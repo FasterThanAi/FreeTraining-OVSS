@@ -144,9 +144,17 @@ def main():
 
     # ------------------------------------------------ evaluate every arm, exactly
     idx_held = np.flatnonzero(held)
-    CA = np.zeros((nc, nc + 1), np.int64)
+    # ⛔ THE WIDTH IS NOT ALWAYS nc + 1. `confusion_at` allocates
+    # (nc, max(nc, bg + 1)): a dataset whose discard target is an unscored SINK
+    # needs the extra column (DLRSD, bg = 17 = nc), and one whose catch-all is a
+    # real class does NOT (Potsdam, bg = 5 < nc = 6). Hardcoding nc + 1 crashed
+    # on Potsdam with "(6,7) vs (6,6)" after 40 minutes of fitting.
+    W = max(nc, bg + 1)
+    CA = np.zeros((nc, W), np.int64)
     CC = np.zeros_like(CA)
     CG = np.zeros_like(CA)
+    CM = np.zeros_like(CA)
+    CS = np.zeros_like(CA)
     CO = np.zeros_like(CA)
     CT = np.zeros_like(CA)
     picked_global = 0
@@ -155,12 +163,42 @@ def main():
     cands = [('global', w_all, tau_all)] + [(g, *per_group[g]) for g in uniq]
     tau_grid = np.arange(NBINS + 1) / NBINS
 
+    # ⭐ CONTROL M -- is the per-group gain just KNOWING WHICH CLASSES OCCUR?
+    # A scene category has a narrow class palette (DLRSD `agricultural` tiles
+    # hold three classes of seventeen), so a per-group fit can encode presence
+    # rather than calibration. M keeps the GLOBAL vector and merely suppresses
+    # the classes absent from that group's CALIBRATION tiles. If M reproduces
+    # most of G, the finding is vocabulary restriction per scene, not
+    # scene-adaptive calibration -- a different claim with a different citation.
+    present = {}
+    for g in uniq:
+        sel = cal & np.array([x == g for x in groups])
+        seen = np.unique(G[sel].reshape(-1))
+        keep = np.zeros(nc, bool)
+        keep[[c - 1 for c in seen if 1 <= c <= nc]] = True
+        wm = np.where(keep, w_all, 1e-6)
+        present[g] = (wm, tau_all, int(keep.sum()))
+    print('  classes present per group (from calibration tiles): '
+          + ', '.join(f'{g} {present[g][2]}' for g in uniq[:6])
+          + (' ...' if len(uniq) > 6 else ''))
+
+    # ⭐ CONTROL S -- the WRONG group's vector. If a per-group vector is doing
+    # scene-specific work, handing a tile another scene's vector should hurt;
+    # if it merely encodes "fit on fewer classes", a wrong one may still help.
+    srng = np.random.default_rng(args.seed + 1)
+    wrong = {g: uniq[int(srng.integers(0, len(uniq) - 1))] for g in uniq}
+    for g in uniq:                      # never the tile's own group
+        if wrong[g] == g:
+            wrong[g] = uniq[(uniq.index(g) + 1) % len(uniq)]
+
     for n, i in enumerate(idx_held, 1):
         Si, Gi = S[i], G[i]
         CA += conf_of(Si, Gi, ones, np.full(nc, args.tau), bg, nc)
         c_glob = conf_of(Si, Gi, w_all, tau_all, bg, nc)
         CC += c_glob
         CG += conf_of(Si, Gi, *per_group[groups[i]], bg, nc)
+        CM += conf_of(Si, Gi, present[groups[i]][0], present[groups[i]][1], bg, nc)
+        CS += conf_of(Si, Gi, *per_group[wrong[groups[i]]], bg, nc)
 
         # ⭐ O: give this tile the best EXISTING vector, chosen on its own labels.
         best, best_c, best_name = -1e9, None, None
@@ -194,6 +232,8 @@ def main():
     rows = [('A', 'published τ, no scale', CA),
             ('C', 'one (w, τ) for the dataset — the method', CC),
             ('G', 'one (w, τ) per scene group — deployable if the scene is known', CG),
+            ('M', 'CONTROL: global (w, τ), classes absent from the group suppressed', CM),
+            ('S', 'CONTROL: the WRONG group\'s vector', CS),
             ('O', '⛔ ORACLE: best existing vector per tile', CO),
             ('T', '⛔ ORACLE: per-tile thresholds on the global scale', CT)]
     m = {k: miou(C) for k, _, C in rows}
@@ -211,6 +251,7 @@ def main():
         md.append(f'| **{k}** | {what} | **{m[k]:.2f}** | {d} |')
 
     gap_o, gap_g, gap_t = m['O'] - m['C'], m['G'] - m['C'], m['T'] - m['C']
+    gap_m, gap_s = m['M'] - m['C'], m['S'] - m['C']
     tile_gain = np.asarray(tile_gain)
     md += ['',
            f'- **G − C = {gap_g:+.2f}** — what a *deployable* per-scene rule gains, '
@@ -219,6 +260,14 @@ def main():
            f'vectors per tile, with the evaluation labels in hand.',
            f'- ⛔ **T − C = {gap_t:+.2f}** — the ceiling for adapting only the '
            f'thresholds, per tile.',
+           f'- ⭐ **M − C = {gap_m:+.2f}** — the same GLOBAL vector with each '
+           f'group\'s absent classes suppressed. **{100 * gap_m / gap_g:.0f}% of '
+           f'G\'s gain** if the ratio is meaningful, and it needs no per-group '
+           f'fitting at all — only knowledge of which classes occur in the scene.'
+           if gap_g > 0.05 else f'- M − C = {gap_m:+.2f}',
+           f'- ⚠️ **S − C = {gap_s:+.2f}** — the WRONG group\'s vector. A gain '
+           f'here means the per-group vectors are not scene-specific; a loss '
+           f'means they are.',
            f'- The oracle keeps the global vector on **{100 * picked_global / len(idx_held):.1f}%** '
            f'of tiles; on the rest the per-tile gain is mean **{tile_gain[tile_gain > 0].mean() if (tile_gain > 0).any() else 0:.2f}** '
            f'and max **{tile_gain.max():.2f}** per-tile mIoU.', '']
