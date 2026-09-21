@@ -217,6 +217,15 @@ at
         Potsdam \emph{costs} \vocPotsGain{}~mIoU}, so the annotation guide's term is
         not automatically the better prompt and no lookup rule exists. Both arms were
         registered before running; one prediction of each pair failed and is reported.
+  \item \textbf{\best{A benchmark with no catch-all class, which removes three
+        objections.}} On DLRSD every pixel carries a real class, so full mIoU
+        \emph{is} catch-all-excluded mIoU, the best possible single threshold is
+        worth \dlrOracleGlobal{}~mIoU against \dlrOraclePer{} for per-class
+        thresholds, and the prompt list was registered before any inference.
+        The method gains \dlrTotal{}~mIoU there (\dlrEEa{}~$\to$~\dlrEEc{},
+        verified end to end), and overall pixel accuracy rises
+        \dlraAccA{}~$\to$~\dlraAccC{}, which no rare class can produce
+        (Sec.~\ref{sec:dlrsd}).
   \item \textbf{A reporting recommendation.} We observe the catch-all moving the
         headline mIoU in both directions, supplying \oemBgGain{}~IoU of an
         apparent gain in one experiment and cancelling a real one in another, and
@@ -323,6 +332,14 @@ We reproduce the baseline at \loveBase{}~mIoU on LoveDA against a published
 different tile mix, the latter is a sanity anchor rather than a reproduction
 gate. A broken class-name to label-value mapping would still have landed far off
 in one direction, so it establishes that the preparation is sound.
+
+We add three further benchmarks as the study proceeds: ISPRS
+Potsdam~\cite{potsdam} (\potsTiles{} tiles, 5\,cm GSD, six classes),
+UAVid~\cite{uavid} (oblique UAV video frames, seven classes), and
+DLRSD~\cite{dlrsd} (\dlrTiles{} tiles, \dlrClasses{} classes), each at the
+threshold its configuration publishes. \best{DLRSD carries no catch-all class at
+all}, which Sec.~\ref{sec:dlrsd} uses to remove three standing objections to the
+rest of this paper.
 
 \paragraph{Instrumentation and its validation gate.} All measurements come from
 an instrumented copy of the baseline segmentor that records, per pixel, the
@@ -985,6 +1002,86 @@ with the other datasets (\loveTotal{} on LoveDA, \potsTotal{} on Potsdam) and it
 the figure that survives the check. We report the uncorrected chain too, because the
 comparison between the two is the finding of the next section.
 
+\subsection{A fifth dataset, with no catch-all class}
+\label{sec:dlrsd}
+
+Every result so far can be met with one of three objections: that the gain is a
+repaired catch-all rather than better land cover, that the baseline's global
+threshold was inherited rather than tuned, or that the prompt list was chosen after
+seeing results. DLRSD~\cite{dlrsd} removes all three at once. Its \dlrTiles{}
+tiles carry \dlrClasses{} classes and \emph{no} background or clutter class: the
+class counts sum to $2100 \times 256^2$ exactly, so full mIoU \emph{is}
+catch-all-excluded mIoU by construction. The baseline publishes no configuration
+for it, so we registered the vocabulary, the threshold, the fold design and a
+predicted discard rate before any inference.
+
+\paragraph{One threshold is worth nothing here; \dlrClasses{} are worth three.}
+With the evaluation labels in hand, the best possible \emph{single} threshold gains
+\dlrOracleGlobal{}~mIoU over the published one. Splitting it per class gains
+\dlrOraclePer{}. \best{The level of the published threshold was already right and
+its shape was wrong}, which is this paper's claim stated as starkly as any dataset
+states it --- and LoveDA's global row is also \oracleGlobalLove{}.
+
+\paragraph{Both levers, verified.} Five-fold, thresholds give
+\dlrTauCV{}~$\pm$~\dlrTauSD{}~mIoU and the scale a further
+\dlrScaleCV{}~$\pm$~\dlrScaleSD{}, each with every fold positive. Deployed on a
+disjoint split of \dlrHeld{} tiles the pipeline measures
+\dlrEEa{}~$\to$~\dlrEEb{}~$\to$~\best{\dlrEEc{}}, against \dlrClasses{} predicted
+per-class values of which 44 of 51 land within $0.20$~IoU.
+
+\paragraph{\best{The picture improves, not only the class average.}} A reader may
+reasonably suspect that a mean over \dlrClasses{} classes was moved by a few small
+ones. Overall pixel accuracy is weighted by pixel count and cannot be moved that
+way, and it rises \dlraAccA{}~$\to$~\best{\dlraAccC{}} here, $76.99 \to 80.76$ on
+Potsdam and \uavaAccA{}~$\to$~\uavaAccC{} on UAVid. \best{The two levers behave
+differently under this metric, and provably so.} Because the thresholds change no
+argmax and this dataset's discard target is unscored, raising any threshold can
+only turn a correct pixel into a discarded one: pixel accuracy is monotone in the
+threshold vector, and the accuracy-optimal vector is zero everywhere. The fit
+raises most thresholds --- discards go $5.88\%\to12.78\%$ --- paying $-0.49$
+accuracy to buy \dlrTauCV{}~mIoU, because mIoU also credits the false positives
+removed. The scale, which changes \emph{which} class wins, supplies all of the
+accuracy gain ($+7.28$).
+
+\paragraph{Two prompts the levers cannot reach, and one they can.} Two classes
+score $0.00$~IoU at every rung. Renaming \texttt{chaparral} to \texttt{shrubs}
+takes it to $13.35$, while no renaming helps \texttt{mobile home}; a large enough
+scale does, once the search range allows it (Sec.~\ref{sec:range}). \best{A class
+the pipeline cannot ground is outside what either lever can reach}, and the
+distinction between the two failures is visible only because both interventions
+were run.
+
+\paragraph{And the cost, per tile.} Against \dlrTilesUp{} tiles that improve,
+\dlrTilesDown{} get worse and \dlrTilesDead{} are emptied entirely. The win mass
+exceeds the loss mass by $2.21\times$ and the median tile moves $+0.07$~mIoU, so
+the rule leaves most scenes alone --- but a single parameter set per dataset is
+correct on average and wrong on particular scenes, which Sec.~\ref{sec:limitations}
+states as a limitation rather than a footnote.
+
+\subsection{The search range is a hyperparameter, and we measure it}
+\label{sec:range}
+
+The scale is searched over \rangeLo{}--\rangeHi{}, a choice no paper reports
+because no paper fits a scale. On DLRSD two classes finish at the ceiling, so we
+re-ran every dataset over \rangeWideLo{}--\rangeWideHi{} at the same step, changing
+nothing else. \best{Widening helps two datasets and hurts two}: DLRSD
+\rangeDlr{}, Potsdam \rangePots{}, LoveDA \rangeLove{} and UAVid \rangeUav{}~mIoU.
+On LoveDA it also destabilises the fit --- the fold standard deviation grows from
+\rangeLoveSDa{} to \rangeLoveSDb{} and the fitted scales spread
+\rangeLoveSpread{} across folds --- so the wider range fails the stability
+criterion we apply throughout. We therefore keep \rangeLo{}--\rangeHi{} and report
+this as a sensitivity.
+
+\paragraph{\best{The ablation also produces a warning about our own metric.}} On
+DLRSD the wider range is verified end to end at \rangeDlrEE{}~mIoU, above the
+\dlrEEc{} we report, while overall pixel accuracy \emph{falls}
+\dlraAccC{}~$\to$~\rangeDlraAcc{}. Four classes covering $7.3\%$ of the pixels gain
+$34$~IoU between them; \texttt{buildings}, \texttt{water} and \texttt{pavement},
+covering $39.4\%$, pay for it. \best{A class-averaged metric can be improved by
+decisions that make the average picture worse} --- the same leverage argument this
+paper makes about catch-all classes, now applied to our own method, and the reason
+we quote the narrower range.
+
 \subsection{A larger lever than either, and no rule for setting it}
 \label{sec:vocab}
 
@@ -1334,6 +1431,18 @@ the same source --- which answers both questions at once.
 
 \section{Limitations}
 \label{sec:limitations}
+
+\paragraph{One parameter set per dataset.} Both levers fit a single vector for
+a whole dataset, so they are correct on average and wrong on individual scenes: on
+DLRSD \dlrTilesDown{} of \dlrTiles{} tiles are worse and \dlrTilesDead{} are
+emptied entirely, and \texttt{pavement}, down-weighted because it over-predicts
+across the dataset, is wrong on precisely the tiles that are mostly pavement. A
+scene-adaptive formulation is the obvious next step and is not attempted here.
+
+\paragraph{Classes the pipeline cannot ground are out of reach.} Neither lever
+moves a class the model does not detect at all: DLRSD's \texttt{chaparral} scores
+$0.00$~IoU at every rung, and only a change of prompt reaches it. We report this
+as a bound on the method rather than as a property of the dataset.
 
 \paragraph{Two datasets for the mechanism.} The method is evaluated on four
 datasets and a second pipeline; the \emph{mechanism} of Section~\ref{sec:mechanism}
