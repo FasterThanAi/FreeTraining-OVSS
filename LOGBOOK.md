@@ -1,5 +1,35 @@
 # Logbook
 
+## 2026-09-22 — the "adapt per scene" idea, priced before building it
+
+We have always used **one** setting for a whole dataset. The long-standing plan was to adapt it
+per scene. Before writing that, we measured what it could possibly be worth.
+
+**DLRSD looked spectacular: 44.59 → 59.06 (+14.47)** when each of the 21 scene types gets its own
+setting. **Then the control explained it.** Keeping the single global setting and merely
+**switching off the classes that cannot appear in that kind of scene** gives **+12.71** — 88% of
+it. So the gain is not "better tuning per scene", it is **"do not offer words that cannot apply
+here"**. Tuning per scene is only the remaining +1.77.
+
+**And on Potsdam the same idea LOSES 2.03.** There every group contains all six classes, so there
+is nothing to switch off, and fitting on 14 images per group is simply worse than fitting on 196.
+Giving a tile the *wrong* group's setting costs only 0.26 more than the right one — the per-group
+settings there carry no real information.
+
+**What this means:**
+- **Adapting the calibration per scene: closed.** +1.77 on one dataset, −2.03 on the other.
+- **Restricting the word list per scene: big, where the dataset allows it.** +12.71 on DLRSD,
+  +0.00 on Potsdam. It also makes inference *cheaper*, since a word we don't ask about is a
+  model run we don't pay for.
+- ⭐ It repairs `water`, the one class our own method hurts (45.94 → 82.08).
+
+**Not proven yet, and I added the checks:** it needs to know the scene type, and giving it the
+wrong one costs 10.75 — so a scene classifier's mistakes could wipe the gain out. The script can
+now simulate a classifier that is wrong x% of the time, and can also compare against a perfect
+word list taken from each image itself.
+
+---
+
 ## 2026-09-18 (night) — the knob range, on all four datasets: wider is not better
 
 Ran the wider knob range on the last two datasets. Both reproduced their old numbers first, so

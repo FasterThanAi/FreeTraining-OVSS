@@ -553,6 +553,11 @@ better one past the deadline.
 > | §7.3 coupled label-free objective | ⛔ **not run** — §9d/§9f bound the family; deprioritised, not forgotten |
 > | §7.4 writing pass | ⏳ open, and now the critical path |
 >
+> ⛔⭐ **The last open objective closed on 22 Sep**: *scene-adaptive parameters* is priced at
+> **+1.77 mIoU on DLRSD and −2.03 on Potsdam** once its control is subtracted, while the
+> control itself — a scene-conditioned class list — is worth **+12.71 / +0.00**.
+> @SCENE_ADAPTIVE_RESULTS.md.
+>
 > ⛔ **The remaining work is writing, not measuring.** The manuscript still
 > describes four datasets and contains no DLRSD, no vocabulary study and no
 > search-range ablation. ⚠️ Mid-project review: `slides/review.tex`, updated

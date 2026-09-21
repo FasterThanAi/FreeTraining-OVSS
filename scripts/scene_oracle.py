@@ -86,6 +86,10 @@ def main():
                     help='a group with fewer calibration tiles than this keeps the '
                          'global vector: fitting 34 parameters on 3 tiles is noise, '
                          'and the ceiling should not be flattered by it')
+    ap.add_argument('--err-rate', type=float, default=0.10,
+                    help='rung E: this fraction of tiles is given the WRONG scene '
+                         'group, simulating a scene classifier of that error rate. '
+                         'The per-scene rule is only deployable if it survives one.')
     ap.add_argument('--md', default=None)
     args = ap.parse_args()
 
@@ -155,8 +159,12 @@ def main():
     CG = np.zeros_like(CA)
     CM = np.zeros_like(CA)
     CS = np.zeros_like(CA)
+    CP = np.zeros_like(CA)
+    CE = np.zeros_like(CA)
     CO = np.zeros_like(CA)
     CT = np.zeros_like(CA)
+    erng = np.random.default_rng(args.seed + 2)
+    sup_px = all_px = 0
     picked_global = 0
     tile_gain = []
 
@@ -177,11 +185,18 @@ def main():
         keep = np.zeros(nc, bool)
         keep[[c - 1 for c in seen if 1 <= c <= nc]] = True
         wm = np.where(keep, w_all, 1e-6)
-        present[g] = (wm, tau_all, int(keep.sum()))
+        present[g] = (wm, tau_all, int(keep.sum()), keep)
     print('  classes present per group (from calibration tiles): '
           + ', '.join(f'{g} {present[g][2]}' for g in uniq[:6])
           + (' ...' if len(uniq) > 6 else ''))
 
+    # ⭐ RUNG P -- the palette from the TILE'S OWN labels instead of from 19
+    # calibration tiles. It peeks, and it separates two different failures: a
+    # palette that is wrong because the scene varies, from one that is wrong
+    # because 19 tiles did not show every class the category contains.
+    # ⭐ RUNG E -- the same per-scene rule with a scene classifier that is wrong
+    # `--err-rate` of the time. A rule that needs a perfect scene label is not a
+    # rule; control S says a wrong vector costs more than the right one gains.
     # ⭐ CONTROL S -- the WRONG group's vector. If a per-group vector is doing
     # scene-specific work, handing a tile another scene's vector should hurt;
     # if it merely encodes "fit on fewer classes", a wrong one may still help.
@@ -199,6 +214,14 @@ def main():
         CG += conf_of(Si, Gi, *per_group[groups[i]], bg, nc)
         CM += conf_of(Si, Gi, present[groups[i]][0], present[groups[i]][1], bg, nc)
         CS += conf_of(Si, Gi, *per_group[wrong[groups[i]]], bg, nc)
+        seen_t = np.unique(Gi)
+        keep_t = np.zeros(nc, bool)
+        keep_t[[c - 1 for c in seen_t if 1 <= c <= nc]] = True
+        CP += conf_of(Si, Gi, np.where(keep_t, w_all, 1e-6), tau_all, bg, nc)
+        g_e = wrong[groups[i]] if erng.random() < args.err_rate else groups[i]
+        CE += conf_of(Si, Gi, *per_group[g_e], bg, nc)
+        sup_px += int(np.isin(Gi, np.flatnonzero(~present[groups[i]][3]) + 1).sum())
+        all_px += int(Gi.size)
 
         # ⭐ O: give this tile the best EXISTING vector, chosen on its own labels.
         best, best_c, best_name = -1e9, None, None
@@ -234,6 +257,9 @@ def main():
             ('G', 'one (w, τ) per scene group — deployable if the scene is known', CG),
             ('M', 'CONTROL: global (w, τ), classes absent from the group suppressed', CM),
             ('S', 'CONTROL: the WRONG group\'s vector', CS),
+            ('P', '⛔ ORACLE palette: classes absent from THIS TILE suppressed', CP),
+            ('E', f'per-scene vectors with a scene classifier wrong '
+                  f'{100 * args.err_rate:.0f}% of the time', CE),
             ('O', '⛔ ORACLE: best existing vector per tile', CO),
             ('T', '⛔ ORACLE: per-tile thresholds on the global scale', CT)]
     m = {k: miou(C) for k, _, C in rows}
@@ -252,6 +278,7 @@ def main():
 
     gap_o, gap_g, gap_t = m['O'] - m['C'], m['G'] - m['C'], m['T'] - m['C']
     gap_m, gap_s = m['M'] - m['C'], m['S'] - m['C']
+    gap_p, gap_e = m['P'] - m['C'], m['E'] - m['C']
     tile_gain = np.asarray(tile_gain)
     md += ['',
            f'- **G − C = {gap_g:+.2f}** — what a *deployable* per-scene rule gains, '
@@ -268,6 +295,15 @@ def main():
            f'- ⚠️ **S − C = {gap_s:+.2f}** — the WRONG group\'s vector. A gain '
            f'here means the per-group vectors are not scene-specific; a loss '
            f'means they are.',
+           f'- ⭐ **G − M = {m["G"] - m["M"]:+.2f}** — what per-scene FITTING adds '
+           f'once the class palette is already known. This is the scene-adaptive '
+           f'calibration claim, separated from the vocabulary claim.',
+           f'- ⛔ **P − C = {gap_p:+.2f}** — the palette taken from each tile\'s own '
+           f'labels, so it bounds the group palette ({gap_m:+.2f}).',
+           f'- ⚠️ **E − C = {gap_e:+.2f}** — the same rule with a scene classifier '
+           f'wrong {100 * args.err_rate:.0f}% of the time. '
+           f'{100 * sup_px / max(all_px, 1):.2f}% of held-out pixels belong to a '
+           f'class its own group palette suppresses.',
            f'- The oracle keeps the global vector on **{100 * picked_global / len(idx_held):.1f}%** '
            f'of tiles; on the rest the per-tile gain is mean **{tile_gain[tile_gain > 0].mean() if (tile_gain > 0).any() else 0:.2f}** '
            f'and max **{tile_gain.max():.2f}** per-tile mIoU.', '']

@@ -302,6 +302,39 @@ lever 2 +2.03) · final **63.62**, still above the Oracle's 59.7.
 ⛔ **The method's UAVid contribution is +3.22, NOT +6.69** — the earlier figure bundled a
 prompt defect into the method. Consistent with LoveDA +2.32 and Potsdam +5.67.
 
+### ⛔⭐ SCENE-ADAPTIVE CALIBRATION IS CLOSED, AND WHAT SURVIVES IS A VOCABULARY RESULT. @SCENE_ADAPTIVE_RESULTS.md, 22 Sep.
+
+The proposal's *"extend beyond one vector per dataset"* objective, priced by its ORACLE CEILING
+before anything was built (the @DROP_CATCHALL_RESULTS.md rule).
+
+| | DLRSD (21 scene categories) | Potsdam (14 source images) |
+|---|---|---|
+| C — one (w, τ) for the dataset | 44.59 | 63.52 |
+| **G — one per scene group** | ⭐ **59.06 (+14.47)** | ⛔ **61.49 (−2.03)** |
+| ⭐ **M — control: global vector, absent classes suppressed** | **57.29 (+12.71)** | **63.52 (+0.00)** |
+| S — the WRONG group's vector | 33.83 (−10.75) | 61.23 (−2.29) |
+| O / T — per-tile oracles | +15.62 / +7.76 | +5.53 / +6.70 |
+
+⭐⭐ **88% of DLRSD's +14.47 is the CONTROL: knowing which classes a scene can contain, with the
+global vector unchanged. Per-scene FITTING is only G − M = +1.77 — and on Potsdam it is −2.03.**
+⛔ **So scene-adaptive calibration is closed; the surviving effect is a scene-conditioned
+VOCABULARY**, `WEEK3 §7b`'s label-space locus arriving from the method side, and free at
+inference (an unprompted class is a forward pass not run).
+⛔ **Potsdam has no palette to restrict** (M = +0.00 exactly — all six classes occur in every
+group), and there the wrong group's vector costs only 0.26 more than the right one: **its
+per-group vectors carry no scene-specific information, they are overfitted on 14 tiles.**
+⭐ DLRSD's gain lands on `field` 21.71 → **85.20**, `sea` 51.41 → **85.20**, `water` 45.94 →
+**82.08** — ⭐ **`water` is the class BOTH levers harm (−2.73), repaired by the vocabulary.**
+⛔ `chaparral` and `mobile home` stay at 0.00: presence cannot reach a class the model cannot
+ground, where the scale can (§14).
+⚠️ **Four caveats before quoting it**: DLRSD's taxonomy is unusually clean and its category is in
+the filename; it needs the scene type at inference and **the wrong vector costs 10.75**; the
+palette comes from 19 tiles; and it is cache arithmetic, not `eval.py`. ⭐ Rungs **P** (palette
+from the tile's own labels) and **E** (`--err-rate`, a scene classifier that is wrong) now price
+the middle two — run before any end-to-end verification.
+⭐ **The per-tile headroom is real and unreachable**: Potsdam's per-tile oracle is +5.53 while the
+scene label gives −2.03. `WEEK3 §9d/§9f` again — name a selector in advance or do not build one.
+
 ### ⭐ PIXEL ACCURACY — the picture improves, and lever 1 PROVABLY cannot move it. @PIXEL_ACCURACY_RESULTS.md, 18 Sep.
 
 Every headline here is mIoU, a mean over CLASSES. `aAcc` is the mean over PIXELS, so a rare

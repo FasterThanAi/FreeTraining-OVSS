@@ -1,0 +1,138 @@
+# Scene-adaptive calibration — closed, and what survives is a VOCABULARY result
+
+**21–22 Sep 2026.** `scripts/scene_oracle.py`, CPU only. *"Extend the correction beyond a single
+vector per dataset"* has sat in the objectives since the proposal. Before building anything, the
+project's own rule applies: **compute what perfect knowledge would be worth first**
+(@DROP_CATCHALL_RESULTS.md killed an idea with an equally good story in two minutes of CPU).
+
+The ladder, every arm on the **same held-out tiles**, pooled over pixels:
+
+| rung | | peeks? |
+|---|---|---|
+| **A** | published τ, no scale | no |
+| **C** | one (w, τ) for the dataset — **the method today** | no |
+| **G** | one (w, τ) **per scene group**, fitted on that group's calibration tiles | no |
+| **M** | ⭐ **control**: the GLOBAL (w, τ), with classes absent from the group's calibration tiles suppressed | no |
+| **S** | control: the **wrong** group's vector | no |
+| **O** | oracle: the best existing vector per tile | ⛔ yes |
+| **T** | oracle: per-tile thresholds on the global scale | ⛔ yes |
+
+---
+
+## 1. The two datasets disagree completely, and that is the result
+
+| | **DLRSD** (21 UC Merced scene categories) | **Potsdam** (14 source images) |
+|---|---|---|
+| A published τ | 37.47 | 57.94 |
+| **C the method** | **44.59** | **63.52** |
+| **G per scene group** | ⭐ **59.06** (+14.47) | ⛔ **61.49** (−2.03) |
+| **M presence only** | **57.29** (+12.71) | **63.52** (+0.00) |
+| S wrong group | 33.83 (−10.75) | 61.23 (−2.29) |
+| O oracle per tile | 60.20 (+15.62) | 69.05 (+5.53) |
+| T oracle thresholds | 52.35 (+7.76) | 70.22 (+6.70) |
+
+---
+
+## 2. ⛔ THE VERDICT: scene-adaptive *calibration* is closed. The gain is the VOCABULARY.
+
+**Decompose DLRSD's +14.47:**
+
+| component | value | what it is |
+|---|---|---|
+| ⭐ **M − C** | **+12.71** | **88%** — knowing which classes occur in the scene, with the *global* vector |
+| **G − M** | **+1.77** | 12% — per-scene *fitting*, once the palette is known |
+| O − G | +1.14 | what a per-tile oracle adds over the scene label |
+
+> ⭐⭐ **Nine tenths of the "scene-adaptive" gain is not calibration at all — it is class
+> presence.** Suppressing the classes a scene cannot contain, while keeping one global parameter
+> set, recovers +12.71 of the +14.47. **The script's own verdict line ("per-scene calibration
+> pays") reads the total and is wrong; the control is what settles it.**
+
+⛔ **And on Potsdam the same machinery is NEGATIVE.** `M − C` is **+0.00 to the hundredth**,
+because every Potsdam group is a crop of the same city and all six classes occur in every group's
+calibration tiles — there is no palette to restrict. With the vocabulary effect removed, what
+remains is pure per-group calibration, and it **costs 2.03 mIoU**: 14 tiles per group fit a
+noisier vector than 196 tiles fit for the dataset. ⭐ **And the wrong group's vector is barely
+worse than the right one (−2.29 against −2.03, a 0.26 gap)** — so Potsdam's per-group vectors
+carry almost **no** scene-specific information. They are just overfitted.
+
+**The claim that survives, stated narrowly:**
+
+> **Restricting the class list to what a scene can contain is worth +12.71 mIoU on DLRSD and
+> +0.00 on Potsdam. Fitting the decision rule per scene is worth +1.77 and −2.03. The first is a
+> vocabulary effect and exists only where the scene type predicts the class palette; the second
+> is not supported on either dataset.**
+
+⭐ This is `WEEK3 §7b/§7c` arriving from the method side: **the causal locus is the label space,
+not the prompt list**, and the largest lever in this pipeline remains which words are offered
+(@VOCABULARY_RESULTS.md). It is also free at inference — a class that is not prompted is a
+forward pass not run, so a scene-restricted vocabulary is **cheaper as well as better** where it
+applies.
+
+---
+
+## 3. Where the DLRSD gain lands, and why it is believable
+
+| class | A | C | **G** | what happened |
+|---|---|---|---|---|
+| ⭐ `field` | 14.91 | 21.71 | **85.20** | the worst class in the dataset (16.4% precision) stops competing outside agricultural scenes |
+| ⭐ `sea` | 41.25 | 51.41 | **85.20** | only beach and harbour scenes may predict it |
+| ⭐ `water` | 48.83 | 45.94 | **82.08** | recovers the class both levers *harmed* (−2.73) |
+| `buildings` | 61.79 | 61.93 | 75.84 | |
+| `tanks` | 24.97 | 36.33 | 64.56 | |
+| ⛔ `chaparral` | 0.00 | 0.00 | **0.00** | a class the model cannot ground is unreachable by this too |
+| ⛔ `mobile home` | 0.00 | 0.13 | **0.00** | ditto — and the scale could reach it (§14) where presence cannot |
+
+⭐ **`water` is the striking row.** Our own method costs it 2.73 IoU; restricting the vocabulary
+per scene takes it to 82.08. The two interventions fix opposite failures.
+
+---
+
+## 4. ⚠️ Four reasons not to over-claim this
+
+1. **DLRSD's scene taxonomy is unusually clean.** 21 UC Merced categories, 100 images each, and
+   the category is *in the filename*. Most benchmarks have no such label. Potsdam's groups are
+   source images and carry none of the effect.
+2. **It needs the scene type at inference.** Not measured yet: how a scene classifier's errors
+   propagate. Control S is the warning — **the wrong vector costs 10.75**, nearly as much as the
+   right one gains.
+3. **The palette comes from 19 labelled tiles per category.** A class that occurs in a category
+   but not in those 19 tiles is suppressed wrongly, and the held-out pixels it owns are lost.
+4. **Cache arithmetic on a 40k-pixel subsample, not verified end to end.** Everything else in
+   this project passes `eval.py` before it is quoted; this has not.
+
+⭐ Points 2 and 3 are now measurable: `scene_oracle.py` gained **rung P** (the palette taken from
+each tile's own labels — an upper bound on any palette) and **rung E** (the same rule with a
+scene classifier wrong `--err-rate` of the time), plus the share of held-out pixels whose class
+its own group palette suppresses.
+
+---
+
+## 5. ⭐ The per-tile headroom is real and remains unreachable
+
+| | DLRSD | Potsdam |
+|---|---|---|
+| O − C (best existing vector per tile) | +15.62 | **+5.53** |
+| T − C (per-tile oracle thresholds) | +7.76 | **+6.70** |
+| the oracle keeps the global vector on | 6.2% of tiles | 5.4% of tiles |
+
+**On Potsdam a per-tile oracle is worth +5.53 and the scene label captures none of it** (G is
+−2.03). That is `WEEK3 §9d/§9f` again: the headroom exists, and the selector is the part no
+label-free rule reaches. ⛔ **Do not start building a selector without naming it in advance** —
+this project has twelve bounded failures in that family already.
+
+⚠️ **O is a greedy oracle** (each tile takes the vector maximising its own mIoU, which is not the
+same as maximising the pooled metric), so it approximates rather than attains the best assignment.
+
+---
+
+## 6. What this closes, and what it opens
+
+| objective | status |
+|---|---|
+| *"scene-adaptive parameters"* as **calibration** | ⛔ **CLOSED by measurement**: +1.77 on DLRSD, **−2.03** on Potsdam, and the scene label carries none of the per-tile headroom |
+| **scene-conditioned vocabulary** | ⭐ **OPEN and large where the taxonomy allows it**: +12.71 on DLRSD, +0.00 on Potsdam |
+| per-tile selection | ⛔ bounded (+15.62 / +5.53) and unreachable without labels |
+
+**Next, in order:** rung P and rung E on DLRSD (CPU, one pass) to price the two risks above; then
+an end-to-end `eval.py` verification of rung M *only if* E survives a realistic error rate.
