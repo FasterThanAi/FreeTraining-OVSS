@@ -63,6 +63,30 @@ def curves(col, K, nbins):
     return TP, N, iou
 
 
+def local_prec_frac(col, t, frac, nbins):
+    """Local precision over the nearest `frac` of this class's won pixels.
+
+    ⛔ WHY THIS EXISTS. A fixed BIN window is not local where the scores pile up.
+    On the ConInfer cache `forest` optimises at tau = 0.955 and a +/-2-bin window
+    holds 179 MILLION pixels -- a quarter of the split -- so "local" precision
+    there is nearly the aggregate, and that class is one of only two misses. A
+    window defined by pixel MASS adapts to the distribution instead.
+    """
+    tot = col.sum(0)
+    target = max(frac * tot.sum(), 1.0)
+    lo = hi = t
+    got = tot[t] if t < nbins else 0.0
+    while got < target and (lo > 0 or hi < nbins - 1):
+        if lo > 0 and (hi >= nbins - 1 or tot[lo - 1] >= tot[hi + 1]):
+            lo -= 1; got += tot[lo]
+        elif hi < nbins - 1:
+            hi += 1; got += tot[hi]
+        else:
+            break
+    n = col[:, lo:hi + 1].sum()
+    return (col[CLS_SELF, lo:hi + 1].sum() / n, int(n)) if n > 0 else (np.nan, 0)
+
+
 def local_prec(col, t, k, nbins):
     """Precision of the MARGINAL pixels: those in a window of k bins around t.
     ⚠️ A single bin is noisy for a rare class and the grid is discrete, so the
@@ -187,6 +211,10 @@ def main():
     ap.add_argument('--split', help='restrict to these tile stems (default: all)')
     ap.add_argument('--window', type=int, default=2,
                     help='bins each side of tau for the LOCAL precision')
+    ap.add_argument('--window-frac', type=float, default=0.02,
+                    help='adaptive window: the nearest this FRACTION of the '
+                         'class\'s won pixels. Reported alongside the fixed-bin '
+                         'window, which is not local where scores pile up.')
     ap.add_argument('--nbins', type=int, default=NBINS)
     ap.add_argument('--name', default=None)
     ap.add_argument('--md')
@@ -224,8 +252,9 @@ def main():
           'curve. The condition predicts that at that threshold the **local** '
           'precision equals **IoU/(1+IoU)**.', '',
           '| class | share | oracle τ | IoU | **q\\* predicted** | **q measured** '
-          '| \\|Δ\\| | q aggregate | \\|Δ agg\\| | px in window |',
-          '|---|---|---|---|---|---|---|---|---|---|']
+          '| \\|Δ\\| | q aggregate | \\|Δ agg\\| | **τ solved** | **ΔIoU** '
+          '| px in window |',
+          '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for r in sorted(rows, key=lambda r: -r['share']):
         e = f" *{r['edge']}*" if r['edge'] else ''
         d = abs(r['q_loc'] - r['q_star']) if np.isfinite(r['q_loc']) else np.nan
@@ -233,7 +262,8 @@ def main():
         md.append(f"| {lab.names[r['cls']]}{e} | {100 * r['share']:.2f}% | "
                   f"{r['tau']:.3f} | {r['iou']:.4f} | **{r['q_star']:.4f}** | "
                   f"**{r['q_loc']:.4f}** | {d:.4f} | {r['q_agg']:.4f} | "
-                  f"{da:.4f} | {r['n_win']:,} |")
+                  f"{da:.4f} | **{r['tau_solved']:.3f}** | "
+                  f"**{r['d_iou']:.4f}** | {r['n_win']:,} |")
 
     if interior:
         dl = np.array([abs(r['q_loc'] - r['q_star']) for r in interior])
@@ -256,7 +286,41 @@ def main():
                f'LOCAL-PRECISION space: sd **{qs.std():.4f}** '
                f'(span {qs.min():.3f}–{qs.max():.3f}), a '
                f'**{taus.std() / max(qs.std(), 1e-9):.2f}×** reduction.']
+        # ⭐ T3 -- the prediction that decides whether this can become a METHOD.
+        # An identity that holds at the optimum is worth little if it cannot FIND
+        # the optimum, so this is what the condition costs in IoU when used to
+        # solve for tau instead of sweeping for it.
+        di = np.array([r['d_iou'] for r in rows])
+        md += [f'- ⭐ **LOCATING the peak** — solving τ by the condition instead of '
+               f'sweeping costs **{di.mean():.4f} IoU** per class on average '
+               f'(median {np.median(di):.4f}, worst {di.max():.4f}), i.e. '
+               f'**{100 * di.mean():.2f} mIoU** over these {len(rows)} classes.']
+        # ⭐ T2 -- at a BOUNDARY the condition makes an inequality, not an equality.
+        fl = [r for r in rows if r['edge'] == 'floor']
+        cl = [r for r in rows if r['edge'] == 'ceiling']
+        if fl or cl:
+            okf = sum(1 for r in fl if r['q_loc'] > r['q_star'])
+            okc = sum(1 for r in cl if r['q_loc'] < r['q_star'])
+            md += [f'- **boundary classes** — at a grid edge the condition predicts '
+                   f'an INEQUALITY, not an equality: floor `q > q*` in **{okf}/{len(fl)}**, '
+                   f'ceiling `q < q*` in **{okc}/{len(cl)}**.']
+        else:
+            md += ['- no class sits at a grid edge, so the boundary inequality is '
+                   'untested here.']
         # sensitivity to the one free choice in the measurement
+        ef = []
+        for r in interior:
+            global CLS_SELF
+            CLS_SELF = r['cls']
+            q, _ = local_prec_frac(H[:, r['cls'], :].astype(np.float64), r['t'],
+                                   args.window_frac, args.nbins)
+            if np.isfinite(q):
+                ef.append(abs(q - r['q_star']))
+        if ef:
+            md += [f'- ⭐ **adaptive window** (nearest {100 * args.window_frac:.0f}% '
+                   f'of the class\'s won pixels, which stays local where a fixed '
+                   f'bin window does not): mean |Δ| = **{np.mean(ef):.4f}** against '
+                   f'{dl.mean():.4f} for ±{args.window} bins.']
         sens = []
         for k in (1, 2, 4, 8):
             e = []
