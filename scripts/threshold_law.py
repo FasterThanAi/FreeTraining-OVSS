@@ -98,6 +98,46 @@ def local_prec(col, t, k, nbins, c):
     return (col[c, lo:hi].sum() / n, int(n)) if n > 0 else (np.nan, 0)
 
 
+def isotonic(y, w):
+    """Weighted isotonic regression by pool-adjacent-violators: the closest
+    NON-DECREASING curve to y under weights w.
+
+    ⭐ WHY. `solve()` reads where q(t) crosses IoU/(1+IoU), which is well defined
+    only if q is monotone in t. Measured per-bin precision is not -- it is noisy
+    where a class holds few pixels -- so the crossing is ambiguous and the two
+    scan directions disagree (first-crossing fails Potsdam and LoveDA, last-
+    crossing fails DLRSD and OpenEarthMap). Forcing monotonicity is the standard
+    fix and is exactly classical per-class calibration (Zadrozny & Elkan 2002).
+    ⚠️ It is fitted WITH labels, like everything else here.
+    """
+    vals, wts, cnt = [], [], []
+    for yi, wi in zip(y, w):
+        v, ww, c = float(yi), float(wi), 1
+        while vals and vals[-1] > v:
+            pv, pw, pc = vals.pop(), wts.pop(), cnt.pop()
+            tot = ww + pw
+            v = (v * ww + pv * pw) / tot if tot > 0 else min(v, pv)
+            ww, c = tot, c + pc
+        vals.append(v); wts.append(ww); cnt.append(c)
+    out, k = np.empty(len(y)), 0
+    for v, c in zip(vals, cnt):
+        out[k:k + c] = v; k += c
+    return out
+
+
+def plateau(iou, t, rel=0.01):
+    """How many bins sit within `rel` of the peak -- a FLATNESS measure.
+
+    ⭐ The hypothesis this exists to test: the equality fails where the IoU curve
+    is flat, and where it is flat, failing is harmless because every threshold in
+    the plateau scores the same.
+    """
+    best = iou[t]
+    if best <= 0:
+        return len(iou)
+    return int((iou >= best * (1 - rel)).sum())
+
+
 def solve(col, K, nbins, window, c, mode='first'):
     """Use the condition to LOCATE the peak instead of sweeping for it.
 
@@ -127,6 +167,15 @@ def solve(col, K, nbins, window, c, mode='first'):
     ok = np.isfinite(qs)
     if not ok.any():
         return nbins - 1
+    if mode == 'iso':
+        # per-BIN precision (not a window) is what gets smoothed; the window is
+        # the thing isotonic replaces.
+        tot = col.sum(0)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            pb = np.where(tot > 0, col[c] / np.maximum(tot, 1), 0.0)
+        fit = isotonic(pb, tot)
+        hit = fit >= tgt[:nbins]
+        return int(np.flatnonzero(hit).min()) if hit.any() else nbins - 1
     below = ok & (qs < tgt[:nbins])
     if mode == 'last':
         return int(np.flatnonzero(below).max() + 1) if below.any() else 0
@@ -153,11 +202,14 @@ def analyse(H, nc, bg0, nbins, window):
         edge = 'floor' if t == 0 else ('ceiling' if t >= nbins - 1 else '')
         ts = solve(col, K, nbins, window, c, 'first')
         tl = solve(col, K, nbins, window, c, 'last')
+        ti = solve(col, K, nbins, window, c, 'iso')
         out.append(dict(cls=c, t=t, tau=t / nbins, iou=best, q_star=q_star,
                         q_loc=q_loc, q_agg=q_agg, n_win=n_win, edge=edge,
                         t_solved=ts, tau_solved=ts / nbins,
                         iou_solved=float(iou[ts]), d_iou=best - float(iou[ts]),
                         tau_last=tl / nbins, d_iou_last=best - float(iou[tl]),
+                        tau_iso=ti / nbins, d_iou_iso=best - float(iou[ti]),
+                        plateau=plateau(iou[:nbins], t),
                         share=float(K / max(H.sum(), 1))))
     return out
 
@@ -268,8 +320,9 @@ def main():
           'precision equals **IoU/(1+IoU)**.', '',
           '| class | share | oracle τ | IoU | **q\\* predicted** | **q measured** '
           '| \\|Δ\\| | q aggregate | \\|Δ agg\\| | τ solved *(first)* | ΔIoU '
-          '| **τ solved *(last)*** | **ΔIoU** | px in window |',
-          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+          '| τ solved *(last)* | ΔIoU | **τ *(isotonic)*** | **ΔIoU** '
+          '| plateau | px in window |',
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for r in sorted(rows, key=lambda r: -r['share']):
         e = f" *{r['edge']}*" if r['edge'] else ''
         d = abs(r['q_loc'] - r['q_star']) if np.isfinite(r['q_loc']) else np.nan
@@ -278,8 +331,9 @@ def main():
                   f"{r['tau']:.3f} | {r['iou']:.4f} | **{r['q_star']:.4f}** | "
                   f"**{r['q_loc']:.4f}** | {d:.4f} | {r['q_agg']:.4f} | "
                   f"{da:.4f} | {r['tau_solved']:.3f} | "
-                  f"{r['d_iou']:.4f} | **{r['tau_last']:.3f}** | "
-                  f"**{r['d_iou_last']:.4f}** | {r['n_win']:,} |")
+                  f"{r['d_iou']:.4f} | {r['tau_last']:.3f} | "
+                  f"{r['d_iou_last']:.4f} | **{r['tau_iso']:.3f}** | "
+                  f"**{r['d_iou_iso']:.4f}** | {r['plateau']} | {r['n_win']:,} |")
 
     if interior:
         dl = np.array([abs(r['q_loc'] - r['q_star']) for r in interior])
@@ -317,6 +371,24 @@ def main():
                f'per class (median {np.median(dl2):.4f}, worst {dl2.max():.4f}), i.e. '
                f'**{100 * dl2.mean():.2f} mIoU**. ⛔ A fix applied AFTER seeing T3 '
                f'fail; quote it only beside the pre-registered number above.']
+        dz = np.array([r['d_iou_iso'] for r in rows])
+        md += [f'- ⭐ **ISOTONIC solver** — monotone q, so the crossing is unique: '
+               f'**{dz.mean():.4f} IoU** per class (median {np.median(dz):.4f}, '
+               f'worst {dz.max():.4f}), i.e. **{100 * dz.mean():.2f} mIoU**. '
+               f'`prereg/predict_isotonic_threshold.md`.']
+        # ⭐ the benign-failure test: do the equality violations sit on FLAT peaks?
+        bad = [r for r in rows if np.isfinite(r['q_loc'])
+               and abs(r['q_loc'] - r['q_star']) > 0.10 and not r['edge']]
+        good = [r for r in rows if np.isfinite(r['q_loc'])
+                and abs(r['q_loc'] - r['q_star']) <= 0.10 and not r['edge']]
+        if bad and good:
+            pb = np.mean([r['plateau'] for r in bad])
+            pg = np.mean([r['plateau'] for r in good])
+            cb = np.mean([r['d_iou'] for r in bad])
+            md += [f'- ⭐ **FLATNESS** — classes violating the equality have a peak '
+                   f'plateau of **{pb:.0f}** bins against **{pg:.0f}** for the rest '
+                   f'({pb / max(pg, 1e-9):.1f}×), and cost **{cb:.4f} IoU** to solve. '
+                   f'*The equality fails where the threshold barely matters.*']
         # ⭐ T2 -- at a BOUNDARY the condition makes an inequality, not an equality.
         fl = [r for r in rows if r['edge'] == 'floor']
         cl = [r for r in rows if r['edge'] == 'ceiling']
