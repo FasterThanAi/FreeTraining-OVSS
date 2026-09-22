@@ -36,6 +36,7 @@ already).
         --md ~/outputs/dlrsd/scene_oracle.md
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -73,6 +74,13 @@ def main():
     ap.add_argument('--group-re', required=True,
                     help="scene group from the tile stem, e.g. '^([a-z]+)' for DLRSD's "
                          "21 UC Merced categories, or a domain regex for LoveDA")
+    ap.add_argument('--exclude-re', default=None,
+                    help='drop cache files whose stem matches this REGEX. The '
+                         'UAVid Kaggle repack ships 200 real train frames plus '
+                         '400 augmented copies (flipped*/shifted*); an original '
+                         'and its own mirror on opposite sides of the '
+                         'calibration split is the same pixels twice. Example: '
+                         '--exclude-re "_(flipped|shifted)"')
     ap.add_argument('--calib', type=int, default=400)
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--subsample', type=int, default=40000)
@@ -111,6 +119,15 @@ def main():
     sup_factors = [float(x) for x in args.suppress.split(',') if x.strip()]
 
     files = sorted(Path(args.cache).expanduser().glob('*.npz'))
+    if args.exclude_re:
+        _ex = re.compile(args.exclude_re)
+        _before = len(files)
+        files = [f for f in files if not _ex.search(f.stem)]
+        if not files:
+            raise SystemExit(f'--exclude-re {args.exclude_re!r} removed every '
+                             f'one of the {_before} cache files')
+        print(f'  --exclude-re {args.exclude_re!r}: dropped '
+              f'{_before - len(files)} of {_before} tiles')
     T = len(files)
     if args.calib >= T:
         raise SystemExit(f'⛔ --calib {args.calib} but the cache holds {T} tiles')
