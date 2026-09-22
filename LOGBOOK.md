@@ -1,5 +1,37 @@
 # Logbook
 
+## 2026-09-22 (housekeeping) — 47 GB reclaimed, and what it cost us
+
+The workstation disk was at **95% full (386 G of 433 G used, 24 G free)** with a job running, so
+we cleared space. Nothing that any recorded number depends on was touched.
+
+**Deleted — the score caches of three CLOSED experiments:**
+
+| folder | size | experiment |
+|---|---|---|
+| `~/outputs/loveda_heads/cache` | 23 G | lever 3, per-class head fusion |
+| `~/outputs/potsdam_heads/cache` | 15 G | same |
+| `~/outputs/week3_heads/cache` | 9.3 G | same |
+
+Lever 3 is closed as a null and fully written up (Potsdam +0.04 ± 0.11, LoveDA +0.22 ± 0.21, the
+fitted rho per class, and the head-dominance analysis). Only the raw per-tile scores are gone; the
+reports, confusion matrices and per-image CSVs beside them were kept, and each folder now carries
+a `CACHE_DELETED.md` saying what was removed and how to rebuild it.
+
+**What this costs:** revisiting lever 3 now needs a GPU re-cache (`--cache-heads`). On LoveDA that
+meant an 800-tile sample last time, because the full stack is ~97 GB. Accepted — the experiment is
+closed on two datasets with bounds.
+
+**Not touched, deliberately:** the caches behind verified numbers (`dlrsd_full`, `potsdam_full`,
+`loveda_full_all`, `uavid_train_full`, `coninfer_loveda`, `dlrsd_v2`, `uavid_train_lowveg`), the
+Hugging Face cache (the SAM 3 checkpoint is symlinked out of it), `~/weights` (the licence-gated
+DINOv3 file), and `~/data`. `conda clean` freed nothing — the environments were built from wheels.
+
+**Next candidates if space is needed again:** `~/outputs/loveda_tta/cache` (12 G, TTA closed),
+then the older superseded caches (`loveda_full`, `potsdam`, `week2_tau0.5_instrumented`).
+
+---
+
 ## 2026-09-22 (evening) — the check passed, and it also showed the check cannot prove the point
 
 Ran one scene category through the real pipeline: **38.86 against a predicted 38.81**. So the

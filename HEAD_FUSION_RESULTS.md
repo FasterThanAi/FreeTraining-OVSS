@@ -247,3 +247,19 @@ where `building` is small enough to test §3.
 sets bg_idx=5."* It does — `POTSDAM_RESULTS.md` §Engineering notes. The check cannot read `bg_idx`
 off a cache, so it prints a **note** rather than a warning, which is the fix from WEEK3 §11 working
 as designed.
+
+---
+
+## ⚠️ The caches behind this file were deleted on 22 Sep 2026
+
+`~/outputs/{loveda_heads,potsdam_heads,week3_heads}/cache` — 47 GB of per-tile score stacks with
+each SAM 3 head kept separately (`--cache-heads`) — were removed to reclaim disk on a workstation
+at 95% full. **Every number in this file was computed before that and is unaffected**; the
+reports, confusion matrices and per-image CSVs remain in those folders, each of which now carries
+a `CACHE_DELETED.md`.
+
+⛔ **Consequence:** re-deriving anything here, or answering a new question about lever 3, needs a
+GPU re-cache. LoveDA used an **800-tile `--sample`** even then, because the full stack is ~97 GB —
+which is exactly why the LoveDA rows are noisier (+0.79 ± 0.74, +1.05 ± 0.69) than the recorded
++1.18 / +1.16 and why the increment is what gets quoted.
+
