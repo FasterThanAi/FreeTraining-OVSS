@@ -86,6 +86,10 @@ def main():
                     help='a group with fewer calibration tiles than this keeps the '
                          'global vector: fitting 34 parameters on 3 tiles is noise, '
                          'and the ceiling should not be flattered by it')
+    ap.add_argument('--err-rates', default=None,
+                    help='comma-separated extra error rates for rung E, e.g. '
+                         '"0.05,0.2,0.4". They cost one extra confusion matrix each '
+                         'and give the curve a single --err-rate cannot.')
     ap.add_argument('--err-rate', type=float, default=0.10,
                     help='rung E: this fraction of tiles is given the WRONG scene '
                          'group, simulating a scene classifier of that error rate. '
@@ -163,6 +167,9 @@ def main():
     CE = np.zeros_like(CA)
     CO = np.zeros_like(CA)
     CT = np.zeros_like(CA)
+    err_rates = [args.err_rate] + [float(x) for x in (args.err_rates or '').split(',')
+                                   if x.strip()]
+    CEs = {r: np.zeros_like(CA) for r in err_rates}
     erng = np.random.default_rng(args.seed + 2)
     sup_px = all_px = 0
     picked_global = 0
@@ -218,8 +225,14 @@ def main():
         keep_t = np.zeros(nc, bool)
         keep_t[[c - 1 for c in seen_t if 1 <= c <= nc]] = True
         CP += conf_of(Si, Gi, np.where(keep_t, w_all, 1e-6), tau_all, bg, nc)
-        g_e = wrong[groups[i]] if erng.random() < args.err_rate else groups[i]
-        CE += conf_of(Si, Gi, *per_group[g_e], bg, nc)
+        u = erng.random()
+        for r in err_rates:
+            # ⭐ ONE draw shared by every rate, so the curve is nested: a tile
+            # misclassified at 10% is also misclassified at 20%. Independent
+            # draws would add noise between points that is not error rate.
+            ge = wrong[groups[i]] if u < r else groups[i]
+            CEs[r] += conf_of(Si, Gi, *per_group[ge], bg, nc)
+        CE = CEs[args.err_rate]
         sup_px += int(np.isin(Gi, np.flatnonzero(~present[groups[i]][3]) + 1).sum())
         all_px += int(Gi.size)
 
@@ -300,6 +313,10 @@ def main():
            f'calibration claim, separated from the vocabulary claim.',
            f'- ⛔ **P − C = {gap_p:+.2f}** — the palette taken from each tile\'s own '
            f'labels, so it bounds the group palette ({gap_m:+.2f}).',
+           ('- ⚠️ **scene-classifier error curve**: '
+            + ' · '.join(f'{100 * r:.0f}% → {miou(CEs[r]) - m["C"]:+.2f}'
+                         for r in sorted(err_rates))
+            if len(err_rates) > 1 else ''),
            f'- ⚠️ **E − C = {gap_e:+.2f}** — the same rule with a scene classifier '
            f'wrong {100 * args.err_rate:.0f}% of the time. '
            f'{100 * sup_px / max(all_px, 1):.2f}% of held-out pixels belong to a '
