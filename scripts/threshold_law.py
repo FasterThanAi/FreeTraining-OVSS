@@ -98,22 +98,40 @@ def local_prec(col, t, k, nbins, c):
     return (col[c, lo:hi].sum() / n, int(n)) if n > 0 else (np.nan, 0)
 
 
-def solve(col, K, nbins, window, c):
+def solve(col, K, nbins, window, c, mode='first'):
     """Use the condition to LOCATE the peak instead of sweeping for it.
 
-    d(IoU)/dt > 0 exactly while q(t) < IoU(t)/(1+IoU(t)), so the optimum is the
-    first crossing. ⚠️ This still reads IoU(t), which needs labels -- it tests
-    whether the condition FINDS the peak, which is the prerequisite for a
-    label-free version, not the label-free version itself.
+    d(IoU)/dt > 0 exactly while q(t) < IoU(t)/(1+IoU(t)), so the optimum is where
+    that sign changes from + to -.
+
+    ⛔ TWO SCANS, AND THE DIFFERENCE IS A RECORDED FAILURE. `first` returns the
+    first upward crossing, which is correct ONLY if q is monotone in t. It is not:
+    at low t an over-firing class has a small IoU(t), hence a small target, which
+    noise crosses easily -- so the scan stops on a spurious crossing. That cost
+    T3 its prediction on Potsdam (0.96 mIoU) and LoveDA (0.88) while the median
+    class cost 0.0002, and on LoveDA `agricultural` the condition held BETTER than
+    for any other class in that table while the solver missed by 0.475 in tau.
+
+    `last` returns the last t at which q < q*, which is what the sign-change
+    argument actually implies and is robust to a spurious low-t crossing.
+    ⚠️ It is a POST-HOC fix to a pre-registered failure. Both are reported, always,
+    so the patched number can never be quoted without the one it replaced.
     """
     TP, N, iou = curves(col, K, nbins, c)
+    tgt = iou / (1.0 + iou)
+    qs = np.full(nbins, np.nan)
     for t in range(nbins):
         q, n = local_prec(col, t, window, nbins, c)
-        if not np.isfinite(q) or n == 0:
-            continue
-        if q >= iou[t] / (1.0 + iou[t]):
-            return t
-    return nbins - 1
+        if n > 0:
+            qs[t] = q
+    ok = np.isfinite(qs)
+    if not ok.any():
+        return nbins - 1
+    below = ok & (qs < tgt[:nbins])
+    if mode == 'last':
+        return int(np.flatnonzero(below).max() + 1) if below.any() else 0
+    hit = ok & (qs >= tgt[:nbins])
+    return int(np.flatnonzero(hit).min()) if hit.any() else nbins - 1
 
 
 def analyse(H, nc, bg0, nbins, window):
@@ -133,11 +151,13 @@ def analyse(H, nc, bg0, nbins, window):
         q_loc, n_win = local_prec(col, t, window, nbins, c)
         q_agg = float(TP[t] / N[t]) if N[t] > 0 else np.nan
         edge = 'floor' if t == 0 else ('ceiling' if t >= nbins - 1 else '')
-        ts = solve(col, K, nbins, window, c)
+        ts = solve(col, K, nbins, window, c, 'first')
+        tl = solve(col, K, nbins, window, c, 'last')
         out.append(dict(cls=c, t=t, tau=t / nbins, iou=best, q_star=q_star,
                         q_loc=q_loc, q_agg=q_agg, n_win=n_win, edge=edge,
                         t_solved=ts, tau_solved=ts / nbins,
                         iou_solved=float(iou[ts]), d_iou=best - float(iou[ts]),
+                        tau_last=tl / nbins, d_iou_last=best - float(iou[tl]),
                         share=float(K / max(H.sum(), 1))))
     return out
 
@@ -247,9 +267,9 @@ def main():
           'curve. The condition predicts that at that threshold the **local** '
           'precision equals **IoU/(1+IoU)**.', '',
           '| class | share | oracle τ | IoU | **q\\* predicted** | **q measured** '
-          '| \\|Δ\\| | q aggregate | \\|Δ agg\\| | **τ solved** | **ΔIoU** '
-          '| px in window |',
-          '|---|---|---|---|---|---|---|---|---|---|---|---|']
+          '| \\|Δ\\| | q aggregate | \\|Δ agg\\| | τ solved *(first)* | ΔIoU '
+          '| **τ solved *(last)*** | **ΔIoU** | px in window |',
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for r in sorted(rows, key=lambda r: -r['share']):
         e = f" *{r['edge']}*" if r['edge'] else ''
         d = abs(r['q_loc'] - r['q_star']) if np.isfinite(r['q_loc']) else np.nan
@@ -257,8 +277,9 @@ def main():
         md.append(f"| {lab.names[r['cls']]}{e} | {100 * r['share']:.2f}% | "
                   f"{r['tau']:.3f} | {r['iou']:.4f} | **{r['q_star']:.4f}** | "
                   f"**{r['q_loc']:.4f}** | {d:.4f} | {r['q_agg']:.4f} | "
-                  f"{da:.4f} | **{r['tau_solved']:.3f}** | "
-                  f"**{r['d_iou']:.4f}** | {r['n_win']:,} |")
+                  f"{da:.4f} | {r['tau_solved']:.3f} | "
+                  f"{r['d_iou']:.4f} | **{r['tau_last']:.3f}** | "
+                  f"**{r['d_iou_last']:.4f}** | {r['n_win']:,} |")
 
     if interior:
         dl = np.array([abs(r['q_loc'] - r['q_star']) for r in interior])
@@ -286,10 +307,16 @@ def main():
         # the optimum, so this is what the condition costs in IoU when used to
         # solve for tau instead of sweeping for it.
         di = np.array([r['d_iou'] for r in rows])
-        md += [f'- ⭐ **LOCATING the peak** — solving τ by the condition instead of '
-               f'sweeping costs **{di.mean():.4f} IoU** per class on average '
+        dl2 = np.array([r['d_iou_last'] for r in rows])
+        md += [f'- ⛔ **LOCATING the peak, PRE-REGISTERED solver (first crossing)** — '
+               f'costs **{di.mean():.4f} IoU** per class on average '
                f'(median {np.median(di):.4f}, worst {di.max():.4f}), i.e. '
-               f'**{100 * di.mean():.2f} mIoU** over these {len(rows)} classes.']
+               f'**{100 * di.mean():.2f} mIoU** over these {len(rows)} classes. '
+               f'This is the number T3 is scored on.',
+               f'- ⚠️ **POST-HOC solver (last crossing)** — **{dl2.mean():.4f} IoU** '
+               f'per class (median {np.median(dl2):.4f}, worst {dl2.max():.4f}), i.e. '
+               f'**{100 * dl2.mean():.2f} mIoU**. ⛔ A fix applied AFTER seeing T3 '
+               f'fail; quote it only beside the pre-registered number above.']
         # ⭐ T2 -- at a BOUNDARY the condition makes an inequality, not an equality.
         fl = [r for r in rows if r['edge'] == 'floor']
         cl = [r for r in rows if r['edge'] == 'ceiling']
