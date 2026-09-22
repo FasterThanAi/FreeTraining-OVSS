@@ -205,3 +205,98 @@ the 2/3 in the report is a divide-by-nothing rather than a real violation.
 aggregate precision of **0.9102** and a local precision at its own optimum of **0.2444**, a gap
 of **0.76**. A rule built on aggregate precision would put `ship`'s threshold in completely the
 wrong place, and eleven such rules did.
+
+---
+
+## 10. ⭐⭐ ISOTONIC SETTLES IT — the condition recovers the oracle threshold EXACTLY
+
+`prereg/predict_isotonic_threshold.md` (`12d70d4`), scored. Fitting a **monotone** precision
+curve per class (weighted pool-adjacent-violators) and reading the crossing there, instead of
+scanning a noisy windowed estimate.
+
+| cache | first crossing | last crossing | ⭐ **isotonic** |
+|---|---|---|---|
+| DLRSD *(1000 bins)* | 1.06 | 1.49 | ⭐ **0.00** |
+| Potsdam | ⛔ 0.96 | 0.22 | ⭐ **0.00** |
+| LoveDA | ⛔ 0.88 | 0.04 | ⭐ **0.00** |
+| UAVid val | 0.04 | 0.03 | ⭐ **0.00** |
+| UAVid train | 0.02 | 0.00 | ⭐ **0.00** |
+| OpenEarthMap | 0.41 | ⛔ 2.06 | ⭐ **0.17** |
+| ConInfer (CLIP) | 0.03 | 0.03 | ⭐ **0.00** |
+
+> ⭐⭐ **The isotonic solver returns the swept oracle threshold EXACTLY on 52 of 54 classes.**
+> Every class of Potsdam, LoveDA, both UAVid splits and ConInfer, 7 of 8 on OpenEarthMap, 16 of
+> 17 on DLRSD. The two misses are DLRSD `ship` (two bins, **0.0000** IoU) and OpenEarthMap
+> `bareland` (0.195 against 0.245, **0.0135** IoU).
+
+### ⛔⛔ THE CAVEAT, AND IT MUST BE READ BEFORE THE RESULT
+
+**The solver reads `IoU(t)` to compute its own target, and `IoU(t)` is the sweep.** So this is
+**not** a reduction in supervision, and it would be dishonest to present it as one. What it
+establishes is narrower and still worth having:
+
+> **The condition is an exact characterisation, not an approximation.** A monotone estimate of
+> the local precision curve, combined with the IoU identity, pins the threshold to the bin. The
+> search over thresholds is not doing anything the condition does not already determine.
+
+⭐ **And it makes the label-free target precise.** Given `q̂(t)` and the single scalar `K_c` (the
+class's true pixel count), everything else follows: `TP(t) = ∫ q dN`, `N(t)` is label-free by
+construction, and `IoU(t) = TP/(N + K − TP)`. **So the unsupervised problem is now exactly two
+objects per class — one curve and one number — instead of the whole IoU curve.** That reduction
+is the actual contribution of this section, and it is a statement about what remains to be done.
+
+⚠️ **The clean follow-up that removes the circularity**: reconstruct `IoU(t)` from `q̂(t)` and
+`K_c` alone and re-solve. If the threshold survives that, the only labelled inputs left are a
+curve and a scalar. **Not run.**
+
+### Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **I1** | isotonic clears 0.5 mIoU on all seven | **0.00 on six, 0.17 on OEM** | ✅ **decisive** |
+| **I2** | beats both raw scans on ≥5 of 7 | 6 clear wins, 1 tie | ✅ |
+| ⛔ **I3** | violating classes sit on plateaus ≥3× **wider** | ⛔ **0.1×–0.5× — NARROWER** | ⛔ **FAIL, backwards** |
+| ⛔ **I4** | the +0.0485 bias falls ≥40% at 1000 bins | OEM **−66%** ✅, DLRSD **+0%** ⛔ | ⛔ **FAIL** |
+| **I5** | isotonic does not worsen T1 | ⚠️ **not printed — unscorable** | — |
+
+### ⛔ I3 failed, and it failed in the OPPOSITE direction — my hypothesis was backwards
+
+I predicted the equality violations would sit on **flat** peaks, where the argmax bin is chosen
+by noise. Measured, they sit on **sharp** ones: violating classes have plateaus of 14 bins
+against 43 (OpenEarthMap), 4 against 77 (ConInfer) and 78 against 159 (DLRSD) — **0.1× to 0.5×,
+never wider.**
+
+⭐ **The correct explanation is simpler and it is the opposite of mine.** A sharp peak means `q`
+rises *steeply* through the target. The discrete argmax always sits one bin past the crossing
+(`IoU(t*) ≥ IoU(t*+1)` forces `q(t*) ≥ q*`), and where `q` is steep, one bin of overshoot is a
+large overshoot **in q**, while remaining a tiny error **in τ**. That is why every violation is
+positive, why the biggest violations cost essentially no IoU, and why isotonic — which pools
+across bins instead of reading one — removes them.
+
+> ⭐ **So T1's "failures" were failures of our ESTIMATE of q, not of the condition.** The
+> decisive evidence is that the isotonic solver, using the same condition with a better `q`,
+> lands on the oracle threshold exactly for those same classes: DLRSD `field` violates by
+> **0.5727** and its solved threshold is **exact**.
+
+### ⛔ I4 failed, and it splits by dataset
+
+The signed bias, computed by hand because the script does not print it:
+
+| | 200 bins | 1000 bins | |
+|---|---|---|---|
+| OpenEarthMap | +0.0724 | **+0.0246** | ✅ **−66%** |
+| DLRSD | +0.0935 | **+0.0936** | ⛔ **0%** |
+
+Finer bins trade discretisation bias for variance. OpenEarthMap's classes are large enough to pay
+that trade; DLRSD's are not — at 1000 bins its `mobile home` window holds **8 pixels** and
+`chaparral` holds **zero**, returning `nan`. ⚠️ The bias hypothesis is therefore **supported on
+one dataset and untestable on the other**, which is weaker than the prediction asked for.
+
+### ⛔ A process failure of mine, and it is the third of its kind
+
+**I4 and I5 were both unscorable from the report I wrote.** I4 is specified on the *signed* bias
+and the script prints only the absolute one; I5 needs `|q_iso − q*|` and the script never computes
+it. This is the same failure as T3 and T2 in the previous round, which were computed and not
+printed. **Three pre-registered predictions across two pre-registrations have now been lost to
+my own reporting gaps** — the fix is to derive the report from the prediction list rather than
+writing it by hand, and that has not been done.

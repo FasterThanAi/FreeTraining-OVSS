@@ -371,6 +371,12 @@ def main():
                f'per class (median {np.median(dl2):.4f}, worst {dl2.max():.4f}), i.e. '
                f'**{100 * dl2.mean():.2f} mIoU**. ⛔ A fix applied AFTER seeing T3 '
                f'fail; quote it only beside the pre-registered number above.']
+        md += [f'- ⚠️ **SIGNED bias** (q − q\\*, not the absolute value): mean '
+               f'**{np.mean([r["q_loc"] - r["q_star"] for r in interior]):+.4f}**, '
+               f'and q > q\\* in '
+               f'**{sum(1 for r in interior if r["q_loc"] > r["q_star"])}/{len(interior)}** '
+               f'classes. The discrete argmax forces q ≥ q\\*, so a positive bias is '
+               f'expected; its SIZE is what finer bins should reduce.']
         dz = np.array([r['d_iou_iso'] for r in rows])
         md += [f'- ⭐ **ISOTONIC solver** — monotone q, so the crossing is unique: '
                f'**{dz.mean():.4f} IoU** per class (median {np.median(dz):.4f}, '
