@@ -242,11 +242,13 @@ at
         scenes genuinely exclude classes, which a taxonomy of six or seven broad
         classes never does (Sec.~\ref{sec:scene}).
   \item \textbf{Pixel accuracy, and a proof about our own first lever.} We report
-        the mean over pixels beside the mean over classes
-        (\paDlrGain{} on DLRSD, \paPotsGain{} on Potsdam), and show that on a
-        benchmark whose discard target is unscored a per-class threshold
-        \emph{cannot} improve it: accuracy is monotone in the threshold vector
-        (Sec.~\ref{sec:pixacc}). The second lever supplies all of it.
+        the mean over pixels beside the mean over classes: \paDlrGain{} on DLRSD,
+        \paPotsGain{} on Potsdam, $+5.57$ on UAVid --- and \best{\paLoveGain{} on
+        LoveDA, where our method gains mIoU and costs accuracy}, on the dataset
+        with much the largest catch-all. We also show that on a benchmark whose
+        discard target is unscored a per-class threshold \emph{cannot} improve
+        accuracy at all: it is monotone in the threshold vector, so the
+        accuracy-optimal thresholds are zero (Sec.~\ref{sec:pixacc}).
   \item \textbf{A reporting recommendation.} We observe the catch-all moving the
         headline mIoU in both directions, supplying \oemBgGain{}~IoU of an
         apparent gain in one experiment and cancelling a real one in another, and
@@ -1090,16 +1092,16 @@ intermediate rung.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{fig_pixel_accuracy_overall.pdf}
-\caption{Overall pixel accuracy per rung. The gain survives a metric that no rare
-class can move: \paDlrGain{} on DLRSD and \paPotsGain{} on Potsdam. \best{The two
-levers do not contribute equally} --- per-class thresholds are flat or negative
-here by construction, and the scale supplies \paDlrLevTwo{} and \paPotsLevTwo{}
-respectively.}
+\caption{Overall pixel accuracy per rung. On three datasets the gain survives a
+metric that no rare class can move --- \paDlrGain{} on DLRSD, \paPotsGain{} on
+Potsdam, $+5.57$ on UAVid --- and \best{on LoveDA it does not} (\paLoveGain{}).
+\best{The two levers do not contribute equally}: per-class thresholds are flat or
+negative here, and the scale supplies \paDlrLevTwo{} and \paPotsLevTwo{}.}
 \label{fig:pixacc}
 \end{figure}
 
 \begin{table}[t]\centering\small
-\caption{Overall pixel accuracy, on the tiles the pipeline evaluated. $^\dagger$UAVid's row is read directly off the evaluator; the other two come from the instrument, gated against it.}
+\caption{Overall pixel accuracy, on the tiles the pipeline evaluated. \best{LoveDA is italicised because it goes the other way}: the method gains \paLoveMiou{}~mIoU there and \emph{costs} \paLoveGain{} points of pixel accuracy. $^\dagger$UAVid's row is read directly off the evaluator; the others come from the instrument, gated against it.}
 \label{tab:pixacc}
 \begin{tabular}{lccc}
 \toprule
@@ -1108,9 +1110,31 @@ respectively.}
 DLRSD (\paDlrTiles{} tiles)   & \paDlrA{}  & \paDlrB{}  & \best{\paDlrC{}} \\
 Potsdam (\paPotsTiles{})      & \paPotsA{} & \paPotsB{} & \best{\paPotsC{}} \\
 UAVid (\uavTiles{})$^\dagger$ & \uavaAccA{} & \uavaAccB{} & \best{\uavaAccC{}} \\
+\emph{LoveDA} (\paLoveTiles{}) & \emph{\paLoveA{}} & \emph{\paLoveB{}} & \emph{\paLoveC{}} \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{\best{And on LoveDA the method costs pixel accuracy, which we report
+rather than omit.}} On the same held-out tiles the pipeline evaluated, the chain
+moves \paLoveA{}~$\to$~\paLoveB{}~$\to$~\paLoveC{}: \paLoveGain{} points, against
+\paLoveMiou{}~mIoU gained. \best{Three datasets improve on both metrics and this
+one does not}, and it is the dataset with by far the largest catch-all ---
+\bgShareLove{} of ground truth, and \paLoveDiscA{} of labelled pixels assigned to
+it at the published threshold. That class is \emph{scored}, so a pixel correctly
+left in it is correct for accuracy; our fit lowers most LoveDA thresholds and pulls
+pixels out of it, taking the discarded share to \paLoveDiscB{}, and every true
+catch-all pixel pulled out is a new error. \best{mIoU divides that cost by seven
+classes while pixel accuracy weighs it by pixels.} We state this as the consistent
+reading and not as an established mechanism: four datasets do not order cleanly by
+catch-all share, since UAVid gains more accuracy than Potsdam from a larger one.
+
+\paragraph{The discarded share is not monotone across our own rungs either.} It
+falls \paLoveDiscA{}~$\to$~\paLoveDiscB{} under the thresholds and then \emph{rises}
+to \paLoveDiscC{} under the scale, because changing which class wins the argmax
+also changes which raw score the threshold reads. \best{The method is therefore not
+well described as ``recovering discarded pixels''}: its second lever partly undoes
+the first lever's recovery and improves the result regardless.
 
 \paragraph{\best{The first lever cannot improve pixel accuracy on DLRSD, and this is
 provable rather than observed.}} A threshold changes no argmax: it only decides

@@ -698,3 +698,15 @@
 \newcommand{\paDlrPlanePrec}{59\%}    % airplane precision before its threshold
 % ---- DLRSD: the method's total on the CORRECTED vocabulary ---------
 \newcommand{\dlrTotalVocB}{+7.14}     % DLRSD §13 W7 -- the levers and the words ADD
+
+% ---- LoveDA pixel accuracy: the fourth dataset, and the first NEGATIVE
+%      @PIXEL_ACCURACY_RESULTS.md §11, 22 Sep 2026.  Gate passed, max gap 0.02.
+\newcommand{\paLoveTiles}{1469}
+\newcommand{\paLoveA}{64.07}
+\newcommand{\paLoveB}{62.51}          % lever 1 costs 1.56 points here
+\newcommand{\paLoveC}{63.70}
+\newcommand{\paLoveGain}{-0.37}       % the method COSTS pixel accuracy on LoveDA
+\newcommand{\paLoveMiou}{+1.38}       % ... while gaining mIoU on the same tiles
+\newcommand{\paLoveDiscA}{42.90\%}    % the largest catch-all share in the project
+\newcommand{\paLoveDiscB}{33.47\%}
+\newcommand{\paLoveDiscC}{35.05\%}    % NOT monotone: the scale re-discards

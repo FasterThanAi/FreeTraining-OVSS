@@ -1,5 +1,52 @@
 # Logbook
 
+## 2026-09-22 (Tue, evening) — LoveDA costs us pixel accuracy, and it goes in the paper
+
+**Ran:** `pixel_accuracy.py --preset loveda` — the last gap in a table I had just published,
+which had LoveDA missing entirely. ✅ Gate passed on all three rungs, largest disagreement with
+`eval.py` **0.02**.
+
+**The result is a negative, and it is the first one this metric has produced:**
+
+| LoveDA, 1469 held-out tiles | mIoU | aAcc | discarded |
+|---|---|---|---|
+| published τ | 47.64 | **64.07** | 42.90% |
+| + per-class τ | 47.66 | **62.51** | 33.47% |
+| + per-class scale | 49.03 | **63.70** | 35.05% |
+| **total** | **+1.38** | **−0.37** | −7.85 pp |
+
+**The method gains mIoU on LoveDA and costs pixel accuracy.** Three datasets gain on both
+(DLRSD +6.79, Potsdam +3.77, UAVid +5.57); this one does not.
+
+**The reading, which is consistent but not established.** LoveDA's `background` is a *scored*
+catch-all covering 36.1% of ground truth, and 42.90% of labelled pixels land in it at the
+published threshold — the largest in the project. A pixel correctly left there is *correct* for
+aAcc. Our fit lowers most LoveDA thresholds and pulls pixels out (discard 42.90% → 33.47%), so
+every true-background pixel pulled out is a new error. mIoU divides that cost by seven classes;
+aAcc weighs it by pixels.
+
+⚠️ **Four points and a post-hoc reading, so it is written as a hypothesis.** They do not order by
+catch-all share: UAVid at 16.16% gains *more* accuracy than Potsdam at 4.29%. And the LoveDA
+per-class accuracy table has not been read, which is what would confirm whether the loss is
+`background`'s recall falling as predicted. This project has fitted a line through four points
+before and been wrong about it, twice this week.
+
+⛔ **A second thing the run exposed, and it corrects how we describe the method.** The discarded
+share across our own rungs is **42.90% → 33.47% → 35.05%** — *not monotone*. Lever 2 re-discards
+1.58 points that lever 1 released, because changing which class wins the argmax also changes
+which raw score the threshold reads. **"The method recovers discarded pixels" is too simple**, and
+the paper now says so.
+
+**Written straight into the paper rather than left in a results file**, because the pixel-accuracy
+table was already there and would otherwise have had a hole exactly where the answer is
+unflattering: the table row is italicised, the figure caption names it, the contribution item
+names it, and a body paragraph explains it. A reviewer computing aAcc on LoveDA must find it in
+our table rather than discover it.
+
+⭐ **One thing that needed no run at all:** UAVid's middle rung was never missing — `eval.py`
+measured 79.24 / 79.52 / 84.81 back on 14 Sep and I had simply not made a macro for it. Checking
+before running saved a pass.
+
 ## 2026-09-22 (Tue, later) — UAVid closes the scene line, and four of six predictions fail
 
 **Ran:** `scene_oracle.py` on the UAVid train cache — 200 real frames, 20 flight sequences,

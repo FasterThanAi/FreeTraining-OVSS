@@ -221,3 +221,71 @@ from numbers that disagree with `eval.py`.
 LoveDA has neither. Each is one CPU pass once its deploy config and held-out split are pointed
 at the script.
 ⚠️ Potsdam's `aAcc` has not been read off a pipeline run on the **default** range (§7).
+
+---
+
+## 11. ⛔⛔ LoveDA LOSES PIXEL ACCURACY — the fourth dataset, and the first negative
+
+**22 Sep 2026.** `pixel_accuracy.py --preset loveda`, the 1469 held-out tiles of the
+**reorder** deployment (@ARGMAX_SCALING_RESULTS.md), τ = 0.5, the deployed vectors read from
+the generated configs. ✅ **Gate passed on all three rungs, largest gap 0.02.**
+
+| LoveDA, 1469 held-out tiles | mIoU | **aAcc** | discarded |
+|---|---|---|---|
+| A published τ = 0.5 | 47.64 *(eval.py 47.65)* | **64.07** | 42.90% |
+| B + per-class τ | 47.66 *(47.68)* | ⛔ **62.51** | 33.47% |
+| C + per-class scale | 49.03 *(49.02)* | **63.70** | 35.05% |
+| **total** | ⭐ **+1.38** | ⛔ **−0.37** | −7.85 pp |
+
+> ⛔⛔ **The method gains 1.38 mIoU on LoveDA and costs 0.37 points of pixel accuracy.
+> Three datasets gain on both metrics; this one does not.**
+
+| dataset | catch-all share of GT | Δ mIoU | **Δ aAcc** |
+|---|---|---|---|
+| DLRSD | **0.00%** | +7.15 | ⭐ **+6.79** |
+| Potsdam | 4.29% | +5.67 | ⭐ **+3.77** |
+| UAVid | 16.16% | +6.69 | ⭐ **+5.57** |
+| ⛔ **LoveDA** | ⛔ **36.1%** | +1.38 | ⛔ **−0.37** |
+
+### ⚠️ The likely mechanism — consistent, and NOT established
+
+LoveDA's `background` is a **scored** catch-all covering **36.1%** of ground truth, and
+**42.90%** of labelled pixels are assigned to it at the published threshold — by far the
+largest in the project. A pixel correctly left in that class is *correct* for `aAcc`. Our
+fit lowers most LoveDA thresholds (`water` 0.5 → 0.175), which pulls pixels **out** of the
+catch-all: discards fall **42.90% → 33.47%** at rung B. Every true-background pixel pulled
+out is a new error, and there are a great many of them to lose.
+
+⭐ **That is the same trade the method is built to make** — @DISCARD_AFTER_RESULTS.md measures
+that rung B recovers real-class pixels at **77.7%** correct and rung C at **79.2%**, far
+better than lowering τ globally (36.6%). **But `aAcc` also counts what the recovery costs the
+catch-all, and mIoU divides that cost by seven classes while `aAcc` weighs it by pixels.**
+
+⛔ **Four points and a post-hoc reading. State it as a hypothesis.** UAVid sits at 16.16%
+catch-all and gains **more** accuracy than Potsdam at 4.29%, so the relation is not monotone
+in catch-all share, and this project has been burned before by fitting a line through four
+points (@SCENE_ADAPTIVE_RESULTS.md §8). ⚠️ **The per-class accuracy table for LoveDA has not
+yet been read**, and it is what would settle whether the loss is `background`'s recall
+falling as predicted or something else.
+
+### ⭐ Two things this sharpens
+
+⭐ **Lever 1 costs 1.56 points of accuracy here for +0.02 mIoU.** ⚠️ That particular
+deployment draw was unlucky for thresholds — τ alone gives +0.03 against a five-fold +1.16 —
+so the *mIoU* figure is not representative. **The accuracy cost is not a draw artefact**: it
+follows from the thresholds moving down on a dataset whose catch-all is a third of every
+image, and the same movement is what the five-fold fits.
+
+⛔ **And the discard rate is NOT monotone across our own rungs**: 42.90% → 33.47% → **35.05%**.
+The scale *re-discards* 1.58 points of pixels the thresholds had released, because changing
+which class wins the argmax also changes which raw score the threshold reads. **Do not
+describe the method as "recovering discarded pixels" without this row** — lever 2 partly
+undoes lever 1's recovery and improves the result anyway.
+
+### What to quote
+
+⭐ **Report all four datasets, including this one.** The paper's claim is that the picture
+improves and not only the class average; on LoveDA that claim **fails**, and it fails on the
+dataset with the largest catch-all — which is the same label-design axis the rest of the
+paper is about. **A reviewer who computes `aAcc` on LoveDA themselves must find it in our
+table, not discover it.**

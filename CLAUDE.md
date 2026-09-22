@@ -389,7 +389,21 @@ too); ⭐ `airplane` −12.8 is INTENDED (precision 59 → 85, IoU +15.6).
 44.42 → 45.52 mIoU while aAcc goes 65.79 → **63.66**. Four rare classes (7.3% of pixels) gain
 34 IoU; `buildings`/`water`/`pavement` (39.4%) pay. **A class-averaged metric can be improved by
 decisions that make the average picture worse.**
-⚠️ LoveDA and UAVid have no per-class accuracy table yet. `scripts/pixel_accuracy.py`,
+⛔⛔ **AND LoveDA is the FOURTH dataset and the FIRST NEGATIVE — 22 Sep, @PIXEL_ACCURACY_RESULTS.md
+§11.** On the 1469 reorder held-out tiles the chain reads **64.07 → 62.51 → 63.70**: the method
+gains **+1.38 mIoU** and **COSTS 0.37 points of aAcc**. ✅ Gate passed on all three rungs, max gap
+0.02. ⭐ **Three datasets improve on both metrics and LoveDA does not** — and it has by far the
+largest catch-all (36.1% of GT, **42.90%** of labelled pixels assigned to it). `background` is
+**scored**, so a pixel correctly left there is correct for aAcc; the fit lowers most LoveDA
+thresholds and pulls pixels out of it (discard **42.90% → 33.47%**), and every true-background
+pixel pulled out is a new error. **mIoU divides that cost by seven classes; aAcc weighs it by
+pixels.** ⚠️ **Hypothesis, not a law** — four points do not order by catch-all share (UAVid at
+16.16% gains *more* aAcc than Potsdam at 4.29%), and the LoveDA per-class accuracy table is not
+yet read. ⛔ **The discard rate is NOT monotone across our own rungs: 42.90% → 33.47% → 35.05%** —
+lever 2 *re-discards* 1.58 pp that lever 1 released, because changing the argmax changes which raw
+score the threshold reads. **Never call the method "recovering discarded pixels" without this row.**
+⚠️ UAVid needs no run — `eval.py` already gives every rung (79.24 / **79.52** / 84.81, UAVID §18).
+⚠️ Only the per-class accuracy TABLES for LoveDA and UAVid are still missing. `scripts/pixel_accuracy.py`,
 `fig_pixel_accuracy.py`, `fig_pixel_maps.py`; figures in `docs/fig_pixel_accuracy_*` and
 `docs/pixel_maps_*`.
 
