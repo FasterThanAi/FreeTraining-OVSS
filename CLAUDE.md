@@ -332,6 +332,16 @@ the filename; it needs the scene type at inference and **the wrong vector costs 
 palette comes from 19 tiles; and it is cache arithmetic, not `eval.py`. ⭐ Rungs **P** (palette
 from the tile's own labels) and **E** (`--err-rate`, a scene classifier that is wrong) now price
 the middle two — run before any end-to-end verification.
+✅ **Instrument check passed: `eval.py` 38.86 against a predicted 38.81** on the `agricultural`
+configuration — the segmentor applies a 1e-6 class scale exactly as the cache says.
+⛔⛔ **But a per-CATEGORY evaluation is STRUCTURALLY BLIND to this result**: the palette's cost is
+local (DLRSD `beach` loses 4 of its 6 GT classes, fixed-denominator **−22.60**) while its benefit
+is elsewhere — suppressing `field` in harbour tiles raises `field`'s DATASET-WIDE precision. The
+pooled +12.71 is the only honest measurement, and mmseg reports 15 of 17 classes as `nan` on a
+single category, which is the denominator artefact in plain sight.
+⭐ **Hard suppression is too blunt** — `--suppress 0.1,0.3` demotes instead of deleting. ⭐ And
+under the palette `field` runs **97.38% precision at 37.69% recall**: its threshold was fitted
+under competition that no longer exists, which is what rung G's +1.77 recovers.
 ⭐ **The per-tile headroom is real and unreachable**: Potsdam's per-tile oracle is +5.53 while the
 scene label gives −2.03. `WEEK3 §9d/§9f` again — name a selector in advance or do not build one.
 

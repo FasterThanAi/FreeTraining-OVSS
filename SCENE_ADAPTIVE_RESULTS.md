@@ -180,3 +180,45 @@ full 17. **+12.71 stands; the per-category deltas must be read in the fixed colu
 ⚠️ `eval.py` computes mmseg's mIoU, artefact included, so the per-category passes are an
 **instrument check** — do they reproduce the cache arithmetic — and not a gain.
 
+### ✅ The pipeline agrees with the arithmetic — and the per-category view is blind to the gain
+
+One `eval.py` pass on the `agricultural` configuration, 81 held-out tiles:
+
+| | predicted | **`eval.py`** | Δ |
+|---|---|---|---|
+| mIoU (mmseg's own definition) | 38.81 | **38.86** | ⭐ **0.05** |
+
+✅ So the segmentor applies a 1e-6 class scale exactly as the cache says, and the palette
+mechanism is real in the pipeline. ⛔ **That is all this pass establishes.** `eval.py` reports
+**15 of 17 classes as `nan`** — their union on these tiles is zero — which is the denominator
+artefact in plain sight: the mmseg number rises 13.40 → 38.86 partly because the average now runs
+over two classes instead of seventeen.
+
+### ⛔⛔ A per-CATEGORY evaluation cannot see this result, and I nearly recommended one
+
+The fixed-denominator columns say the palette is neutral-to-harmful *inside* a category:
+
+| category | mmseg Δ *(inflated)* | **fixed Δ** | GT classes present |
+|---|---|---|---|
+| agricultural | +25.41 | **−1.38** | 2 |
+| harbor | +16.27 | +0.87 | 6 |
+| ⛔ **beach** | +3.89 | ⛔ **−22.60** | 6 (palette keeps 2) |
+| denseresidential | +24.19 | +0.02 | 6 |
+
+> ⭐⭐ **The cost of a scene-conditioned vocabulary is LOCAL and its benefit is ELSEWHERE.**
+> Suppressing `field` in harbour tiles does nothing for harbour's own score — it raises `field`'s
+> **dataset-wide** precision, and `field`'s IoU is computed over every tile at once. A per-category
+> metric sees only the cost. **It is structurally blind to the gain**, so it cannot confirm or
+> refute +12.71, and the pooled figure — immune to the denominator, since every class keeps
+> ground-truth pixels across 1701 tiles — remains the only honest measurement.
+
+⛔ **`beach` is the real warning, not the metric one.** Its palette keeps 2 classes while its
+ground truth holds 6, so four classes are deleted outright: 0.57% of pixels, but four zeroes in a
+six-class average. **Hard suppression is too blunt** — `--suppress 0.1,0.3` now demotes an absent
+class instead of removing it, so a scene that does contain it can still recover it.
+
+⭐ **One more thing the pass shows, and it is useful:** under the palette `field` reaches
+**97.38% precision at 37.69% recall**. With the competition removed its threshold (0.245, fitted
+*under* that competition) is now far too strict. That is exactly the +1.77 that rung G — which
+refits per group — recovers, and it says the two must be fitted together rather than stacked.
+

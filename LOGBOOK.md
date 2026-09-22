@@ -1,5 +1,28 @@
 # Logbook
 
+## 2026-09-22 (evening) — the check passed, and it also showed the check cannot prove the point
+
+Ran one scene category through the real pipeline: **38.86 against a predicted 38.81**. So the
+model really does apply our "switch this class off" setting, exactly as the calculation said.
+
+**But that run also made something clear.** For farmland tiles the report shows 15 of 17 classes
+as blank — they simply do not occur there. So the score jumps from 13.40 to 38.86 partly because
+it is now an average over **two** classes instead of seventeen. Measured over the same fixed set
+of classes, the farmland score actually goes **down** slightly, and for beach tiles it falls a
+lot: its word list keeps 2 classes while the images really contain 6, so four classes are deleted.
+
+**Why the dataset-wide number is still +12.71 and this is not a contradiction:** the cost of
+removing a word is felt in that scene, but the benefit is felt **everywhere else** — `field` stops
+being guessed in harbour and beach images, which raises `field`'s accuracy measured across the
+whole dataset. Looking at one scene at a time can only see the cost.
+
+**Two fixes follow.** Stop deleting a class outright and merely demote it (now an option), and
+re-tune the thresholds after restricting the word list — under the restricted list `field` is
+right 97% of the time it fires but still finds only 38% of the farmland, because its threshold was
+set when it had competition.
+
+---
+
 ## 2026-09-22 (later) — the two risks are small, and an old metric bug tried again
 
 **Risk 1, the word list comes from only 19 images per scene type.** A perfect list, taken from
