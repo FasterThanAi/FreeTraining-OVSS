@@ -86,6 +86,12 @@ def main():
                     help='a group with fewer calibration tiles than this keeps the '
                          'global vector: fitting 34 parameters on 3 tiles is noise, '
                          'and the ceiling should not be flattered by it')
+    ap.add_argument('--suppress', default='1e-6',
+                    help='comma-separated factors for the absent classes in rung M. '
+                         '1e-6 is HARD suppression (the class cannot win); 0.1 or 0.3 '
+                         'merely demote it, so a scene that does contain it can still '
+                         'recover it. Per-category, hard suppression costs whole '
+                         'classes (DLRSD `beach` loses 4 of 6 GT classes).')
     ap.add_argument('--err-rates', default=None,
                     help='comma-separated extra error rates for rung E, e.g. '
                          '"0.05,0.2,0.4". They cost one extra confusion matrix each '
@@ -102,6 +108,7 @@ def main():
     print(f'  classes: {LB}')
     grid = np.round(np.exp(np.linspace(np.log(args.w_min), np.log(args.w_max),
                                        args.w_steps)), 3)
+    sup_factors = [float(x) for x in args.suppress.split(',') if x.strip()]
 
     files = sorted(Path(args.cache).expanduser().glob('*.npz'))
     T = len(files)
@@ -163,6 +170,7 @@ def main():
     CG = np.zeros_like(CA)
     CM = np.zeros_like(CA)
     CS = np.zeros_like(CA)
+    CMs = {f: np.zeros_like(CA) for f in sup_factors}
     CP = np.zeros_like(CA)
     CE = np.zeros_like(CA)
     CO = np.zeros_like(CA)
@@ -191,8 +199,8 @@ def main():
         seen = np.unique(G[sel].reshape(-1))
         keep = np.zeros(nc, bool)
         keep[[c - 1 for c in seen if 1 <= c <= nc]] = True
-        wm = np.where(keep, w_all, 1e-6)
-        present[g] = (wm, tau_all, int(keep.sum()), keep)
+        present[g] = ({f: np.where(keep, w_all, f) for f in sup_factors},
+                      tau_all, int(keep.sum()), keep)
     print('  classes present per group (from calibration tiles): '
           + ', '.join(f'{g} {present[g][2]}' for g in uniq[:6])
           + (' ...' if len(uniq) > 6 else ''))
@@ -219,7 +227,10 @@ def main():
         c_glob = conf_of(Si, Gi, w_all, tau_all, bg, nc)
         CC += c_glob
         CG += conf_of(Si, Gi, *per_group[groups[i]], bg, nc)
-        CM += conf_of(Si, Gi, present[groups[i]][0], present[groups[i]][1], bg, nc)
+        for f in sup_factors:
+            CMs[f] += conf_of(Si, Gi, present[groups[i]][0][f],
+                              present[groups[i]][1], bg, nc)
+        CM = CMs[sup_factors[0]]
         CS += conf_of(Si, Gi, *per_group[wrong[groups[i]]], bg, nc)
         seen_t = np.unique(Gi)
         keep_t = np.zeros(nc, bool)
@@ -313,6 +324,11 @@ def main():
            f'calibration claim, separated from the vocabulary claim.',
            f'- ⛔ **P − C = {gap_p:+.2f}** — the palette taken from each tile\'s own '
            f'labels, so it bounds the group palette ({gap_m:+.2f}).',
+           ('- ⭐ **suppression strength**: '
+            + ' · '.join(f'x{f:g} → {miou(CMs[f]) - m["C"]:+.2f}' for f in sup_factors)
+            + '. A factor below 1 DEMOTES an absent class instead of removing it, so '
+              'a scene that does contain it can still recover it.'
+            if len(sup_factors) > 1 else ''),
            ('- ⚠️ **scene-classifier error curve**: '
             + ' · '.join(f'{100 * r:.0f}% → {miou(CEs[r]) - m["C"]:+.2f}'
                          for r in sorted(err_rates))
