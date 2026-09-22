@@ -1,23 +1,38 @@
 # Paper outline
 
-> ## ⚠️ STATUS, 19 Sep 2026 — this outline is behind the results
+> ## ✅ STATUS, 22 Sep 2026 — the manuscript has CAUGHT UP with the results
 >
-> It was written for **two** datasets and a method of **one** lever. The project now
-> has **five datasets plus a second pipeline**, **two levers**, a vocabulary study
-> and a search-range ablation. What must change before the next draft:
+> ⚠️ **This outline is the plan; `paper/main.tex` is now ahead of it.** The 19 Sep
+> status block listed six gaps between the two. **All six are closed**, and the
+> outline below is kept for its section map and figure list, not as a to-do list.
 >
-> | section | change needed |
+> | gap listed 19 Sep | state |
 > |---|---|
-> | §1 the claim | lever 2 is missing, and it is the larger gain on 3 of 4 datasets |
-> | §3 setup | add UAVid and DLRSD; DLRSD has **no catch-all**, which retires three standing objections |
-> | §7 tables | five datasets, both levers, both metrics, plus pixel accuracy (aAcc) |
-> | new section | the vocabulary result — the largest single lever and no rule for it |
-> | new ablation | the class-scale search range, four datasets |
-> | limitations | per-tile losses (DLRSD 769 of 2100 worse, 22 emptied) and the two dead prompts |
+> | §1 the claim — lever 2 missing | ✅ contribution item 2, `sec:scale` |
+> | §3 setup — add UAVid and DLRSD | ✅ `sec:uavid`, `sec:dlrsd` |
+> | §7 tables — five datasets, both levers, both metrics, **aAcc** | ✅ and `sec:pixacc` now carries pixel accuracy in its own section |
+> | new section — the vocabulary result | ✅ `sec:vocab`, now **three** datasets |
+> | new ablation — the class-scale search range | ✅ `sec:range` |
+> | limitations — per-tile losses, dead prompts | ✅ both, plus three added 22 Sep |
+>
+> ⭐ **Added since, and not in the list above:**
+> - **`sec:pixacc`** — pixel accuracy as its own section, with the proof that lever 1
+>   *cannot* raise it on a dataset whose discard target is unscored, and the
+>   right/wrong map figure that had been rendered but never referenced.
+> - **`sec:scene`** — the proposal's scene-adaptive objective, priced by its control
+>   and closed (+1.77 DLRSD, −2.03 Potsdam, +0.39 UAVid and that is noise), with the
+>   surviving vocabulary effect and its measured precondition.
+> - **DLRSD's vocabulary arm** — the third arm, and the only one with an exact
+>   control (560 identical channels, 0 differing).
 >
 > ⭐ The headline claim as it now stands: *a single confidence threshold is the wrong
 > shape, and the pixel a wrong class already won needs a second lever no threshold
 > can reach.* Verified end to end on **four** datasets by the official evaluator.
+>
+> ⛔ **What is actually left**: ~2,000 words to move to supplementary (page count is
+> 29), the venue decision, and `slides/review.tex` for the mid-project review.
+> ⚠️ **One measurement gap remains visible in a published table** — LoveDA has no
+> pixel-accuracy row at all and UAVid has no middle rung. One CPU pass each.
 
 
 **Purpose.** Fix the shape of the paper so every remaining experiment drops into a section instead

@@ -556,12 +556,20 @@ better one past the deadline.
 > ⛔⭐ **The last open objective closed on 22 Sep**: *scene-adaptive parameters* is priced at
 > **+1.77 mIoU on DLRSD and −2.03 on Potsdam** once its control is subtracted, while the
 > control itself — a scene-conditioned class list — is worth **+12.71 / +0.00**.
-> @SCENE_ADAPTIVE_RESULTS.md.
+> ⛔ **And UAVid closed the control too, the same day**: M − C = **+0.00**, with the
+> per-tile ORACLE palette at **+0.02**, so there is nothing to restrict rather than
+> too little data to see it. **The vocabulary effect is DLRSD-only**, and the
+> precondition is now measurable: it pays iff scenes genuinely EXCLUDE classes,
+> which 6–7 broad land-cover classes never do. @SCENE_ADAPTIVE_RESULTS.md §9.
 >
-> ⛔ **The remaining work is writing, not measuring.** The manuscript still
-> describes four datasets and contains no DLRSD, no vocabulary study and no
-> search-range ablation. ⚠️ Mid-project review: `slides/review.tex`, updated
-> 19 Sep to five datasets and both levers.
+> ⛔ **The remaining work is writing, not measuring** — and as of **22 Sep the
+> manuscript has caught up.** `paper/main.tex` now carries five datasets, both
+> levers, the DLRSD section, the vocabulary study on **three** datasets, the
+> search-range ablation, a pixel-accuracy section (`sec:pixacc`) and the
+> scene-adaptive section (`sec:scene`). It compiles with 0 errors, 0 undefined
+> references and 0 `\todo`. ⚠️ **What is left is cutting, not adding**: 29 pages
+> against a venue limit nobody has chosen yet. ⚠️ Mid-project review:
+> `slides/review.tex`, updated 19 Sep to five datasets and both levers.
 >
 > ⭐ **One extra ablation exists that was never planned:** the class-scale search
 > range, measured on four datasets (@ARGMAX_SCALING_RESULTS.md). It is an
