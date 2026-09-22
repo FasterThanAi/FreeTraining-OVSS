@@ -300,3 +300,82 @@ it. This is the same failure as T3 and T2 in the previous round, which were comp
 printed. **Three pre-registered predictions across two pre-registrations have now been lost to
 my own reporting gaps** — the fix is to derive the report from the prediction list rather than
 writing it by hand, and that has not been done.
+
+---
+
+## 11. ⭐⭐⭐ THE SWEEP IS REPLACEABLE — one curve, one number, and the number is FREE
+
+`prereg/predict_threshold_reconstruct.md` (`16b41e2`), scored. `IoU(t)` is **rebuilt** from the
+monotone precision curve and the class pixel count; the labelled sweep is used only to *score*
+the choice, never to make it.
+
+| | R1 exact | R2 K̂ 0.7–1.5× | R3 curve ±0.05 | R4 naive K fails | R5 N(0)/K span |
+|---|---|---|---|---|---|
+| DLRSD | ✅ 0.00 | ✅ 0.13 | ✅ 0.02 | ⛔ **0.05** | ✅ 3.04× |
+| Potsdam | ✅ 0.00 | ✅ 0.05 | ✅ 0.02 | ⛔ **0.01** | ✅ 3.2× |
+| LoveDA | ✅ 0.00 | ✅ 0.24 | ✅ 0.06 | ⛔ **0.33** | ✅ 4.2× |
+| UAVid val | ✅ 0.00 | ✅ 0.12 | ✅ 0.05 | ⛔ **0.24** | ✅ 5.2× |
+| UAVid train | ✅ 0.00 | ✅ 0.05 | ✅ 0.02 | ⛔ **0.32** | ✅ 4.7× |
+| OpenEarthMap | ✅ 0.00 | ✅ 0.17 | ✅ 0.04 | ⛔ **0.04** | ✅ 7.7× |
+| ConInfer (CLIP) | ✅ 0.00 | ✅ 0.31 | ✅ 0.08 | ✅ 1.09 | ✅ 3.7× |
+
+### ⚠️ R1 first, because it is arithmetic and not a discovery — as the prereg said
+
+**The reconstruction returns the swept oracle threshold exactly on all 54 classes of all seven
+caches, at 0.00 mIoU.** ⛔ That is not evidence the condition is powerful. The true per-bin
+precision, the per-bin counts and `K` **are** the full confusion structure, so computing `IoU(t)`
+from them *is* the sweep in another notation. R1 was pre-registered as a gate for exactly this
+reason and it passed as a gate.
+
+> ⭐ **The finding is R2, R3 and R4: the answer is remarkably INSENSITIVE to both inputs.** You
+> do not need the confusion structure — you need a loose approximation of it, and loose
+> approximations are estimable.
+
+### ⭐⭐ R3 — the specification, and it is generous
+
+| bias added to the whole curve | ±0.02 | **±0.05** | ±0.10 |
+|---|---|---|---|
+| worst cost over seven caches | **0.02** | ⭐ **0.08** | 0.31 |
+
+**A label-free estimator of the precision curve has to be accurate to about ±0.05 to lose under
+a tenth of a point of mIoU, and ±0.10 still costs under a third.** That is a loose target. It
+converts *"build a mixture model"* into *"build one accurate to ±0.05"*, measured before
+anything is built — the `DROP_CATCHALL_RESULTS.md` rule working as intended.
+
+### ⭐⭐⭐ R4 FAILED, and its failure is the biggest result here
+
+R4 predicted the naive label-free estimate `K̂ = N(0)` — *how many pixels the model assigns to
+this class at zero threshold*, which needs no labels at all — would fail. **It fails only on
+ConInfer.** On all six SAM 3 caches it costs **0.01 to 0.33 mIoU**, mean **0.17**.
+
+> ⭐⭐ **So `K` is effectively free on SAM 3, and the labelled input collapses from two objects
+> to ONE: the precision curve.** Every other ingredient — `n(b)`, `N(t)`, `K̂ = N(0)` — is a
+> count over predictions.
+
+⚠️ **Three caveats, and they are not small.**
+1. ⛔ **It fails on ConInfer at 1.09 mIoU**, where `forest` alone costs **3.09** and `road`
+   **2.64** — that pipeline over-predicts so heavily that `N(0)/K` reaches 3.08×. **A CLIP
+   backbone is exactly where the free estimate stops being free.**
+2. ⚠️ **The mean hides per-class damage even where the dataset is fine.** UAVid train's `road`
+   loses **1.68** IoU inside a 0.32 mIoU average, and LoveDA's `barren` loses 0.84.
+3. ⚠️ R5 passed everywhere — `N(0)/K` spans 3.2× to 7.7× across classes — so the estimate *is*
+   badly wrong per class. It survives because R2 says the solution tolerates that.
+
+### Where this leaves the programme
+
+| | supervision required |
+|---|---|
+| ⛔ before this line of work | a labelled sweep per class |
+| ⭐ after §10 | one curve and one number per class |
+| ⭐⭐ **after §11** | **one curve per class, to ±0.05** — the number is a count |
+
+⛔ **Still no label-free method, and no claim of one.** `q(t)` is fitted on labelled per-bin
+precision throughout. What has changed is that the remaining target is a single object with a
+measured tolerance, which is the precondition for attempting it.
+
+⭐ **The obvious candidate, and the caches already hold what it needs.** `WEEK3 §9d` measured
+cross-head agreement as a per-class **scalar** (ρ +0.886 against precision) and it bought
+nothing. **As a CURVE** — the agreement rate between the semantic and instance heads among the
+pixels in each confidence bin — it is a label-free estimate of exactly `q(b)`, and the cache
+stores `iconf/ipred/sconf/spred` for that purpose. ⚠️ That is a candidate, not a result, and it
+gets its own pre-registration with ±0.05 as its gate.
