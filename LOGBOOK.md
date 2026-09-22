@@ -1,5 +1,68 @@
 # Logbook
 
+## 2026-09-22 (Tue, later) — UAVid closes the scene line, and four of six predictions fail
+
+**Ran:** `scene_oracle.py` on the UAVid train cache — 200 real frames, 20 flight sequences,
+5 calibration frames per flight. The question was the one thing still open about the scene
+result: **is DLRSD's +12.71 a finding, or is DLRSD simply the only dataset we have where the
+scene restricts which classes can occur?**
+
+**Predictions were committed first** (`prereg/predict_uavid_palette.md`, `3337682`): a palette
+worth +0.5 to +3.0, led by `human`, with the wrong flight's vector costing almost nothing.
+
+**Answer: DLRSD is the only one. M − C = +0.00.**
+
+Not "small". Exactly zero, and the script reports **0.00% of held-out pixels belong to a
+suppressed class** — because nothing is suppressed. All seven UAVid classes occur in all twenty
+flights, including `human` at 0.19% of pixels.
+
+⭐ **And the oracle closes the loophole.** My first worry was that 5 frames per flight is too thin
+to see a palette. Rung P takes the palette from **each tile's own ground truth** — perfect
+per-tile knowledge — and is worth **+0.02**. There is nothing to see, not too little data to see
+it with.
+
+**So the precondition can now be stated as a property of a dataset rather than a hope:**
+
+| dataset | classes | groups | pixels suppressed | M − C |
+|---|---|---|---|---|
+| DLRSD | 17 fine | 21 *kinds of place* | 0.45% | **+12.71** |
+| UAVid | 7 broad | 20 flights, one city | **0.00%** | **+0.00** |
+| Potsdam | 6 broad | 14 source images | 0.00% | **+0.00** |
+
+**A scene-conditioned vocabulary pays if and only if scenes genuinely exclude classes, and six or
+seven broad land-cover classes never do.** DLRSD qualifies because its categories are different
+*kinds of place* — `beach`, `harbor`, `freeway` — not different instances of the same kind.
+
+**Predictions: UP4 holds, UP1/UP2/UP5 fail, UP3/UP6 are vacuous.**
+
+⛔ **UP5's failure is the useful one.** I argued that 20 flights over one city are not 20 scene
+types, so the wrong flight's vector should cost almost nothing (as on Potsdam, −0.26). It costs
+**3.39**, while the right one gains **0.39** — an **8.7× asymmetry**. Being wrong hurts far more
+than being right helps, which is an argument against deploying per-scene calibration even where
+the headline is positive.
+
+⛔ **And the +0.39 is noise, which its own error curve says out loud.** The scene-classifier curve
+reads 0% → +0.39, **5% → +0.49**, **10% → +0.45**, 20% → +0.02, 40% → −0.48. Giving 5% of tiles
+the *wrong* scene vector beats giving every tile the right one. Rung E can only bound rung G from
+below if the scene label carries information; here it does not.
+
+⛔ **The script still printed "⭐ Verdict — per-scene calibration pays (+0.39)".** Sixth time in
+this project that a generated verdict has been wrong beside a correct table. Fixed: the verdict
+now downgrades to "this is noise, do not deploy it" whenever any point of the error curve reaches
+rung G. The tell was visible in the run's own output and I would have missed it if the curve had
+not been requested in the same pass.
+
+**Where this leaves the line — closed on every branch:**
+
+- scene-adaptive **calibration**: DLRSD +1.77, Potsdam −2.03, UAVid +0.39 (noise). Three datasets,
+  no gate cleared anywhere.
+- scene-conditioned **vocabulary**: DLRSD-only, precondition measured on two more datasets with
+  their per-tile oracles agreeing.
+- what survives for the paper is the **precondition** and the fact that a +14.47 headline was 88%
+  a control — both measurement results of the kind this project's other negatives already are.
+
+**Nothing further to measure here.** Written up as `SCENE_ADAPTIVE_RESULTS.md` §9.
+
 ## 2026-09-22 (Tue) — the suppression curve, and a prediction of mine that was wrong
 
 **Ran:** `scene_oracle.py --suppress 1e-6,0.1,0.3 --err-rates 0.05,0.2,0.4` on the DLRSD cache,

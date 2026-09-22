@@ -352,6 +352,21 @@ under the palette `field` runs **97.38% precision at 37.69% recall**: its thresh
 under competition that no longer exists, which is what rung G's +1.77 recovers.
 ⭐ **The per-tile headroom is real and unreachable**: Potsdam's per-tile oracle is +5.53 while the
 scene label gives −2.03. `WEEK3 §9d/§9f` again — name a selector in advance or do not build one.
+⛔⛔ **AND THE VOCABULARY RESULT IS DLRSD-ONLY — UAVid closed it, 22 Sep (@SCENE_ADAPTIVE_RESULTS.md
+§9).** `prereg/predict_uavid_palette.md` (`3337682`) predicted a palette worth +0.5–3.0 led by
+`human`; measured **M − C = +0.00**, with **0.00%** of pixels suppressed because nothing is absent
+— all 7 classes occur in all 20 flights. ⭐⭐ **And the ORACLE palette, taken from each tile's own
+labels, is worth +0.02**, so this is "there is nothing to see", not "our 5-frame palette was too
+thin". ⭐ **THE PRECONDITION, now measured rather than guessed: a scene-conditioned vocabulary pays
+iff scenes genuinely EXCLUDE classes, and 6–7 broad land-cover classes never do.** DLRSD (17 fine
+classes, 21 *kinds of place*) is the only one of five datasets that qualifies. ⛔ Scene-adaptive
+calibration is now closed on THREE datasets (DLRSD +1.77, Potsdam −2.03, UAVid +0.39) — and UAVid's
++0.39 is **noise**: its own error curve scores **+0.49 at 5% classifier error**, i.e. giving 5% of
+tiles the WRONG vector beats giving every tile the right one. ⛔ UP5 failed and is informative:
+the wrong flight's vector costs **3.39** while the right one gains **0.39**, an **8.7× asymmetry**
+that argues against deploying per-scene calibration even where it is nominally positive.
+⛔ **A sixth "tables right, prose wrong"**: the script printed *"per-scene calibration pays"* on
+that run; `scene_oracle.py` now downgrades the verdict when any error-curve point reaches rung G.
 
 ### ⭐ PIXEL ACCURACY — the picture improves, and lever 1 PROVABLY cannot move it. @PIXEL_ACCURACY_RESULTS.md, 18 Sep.
 

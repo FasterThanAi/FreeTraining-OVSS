@@ -297,3 +297,93 @@ route it arrives by.
 | ⛔ soft suppression | **closed**, measured and negative at both strengths tested |
 | ⭐ the classifier requirement | **≤ 5% error costs ~1% of the gain**; it is still positive at 40% |
 | ⚠️ still open | the per-class question `beach` raises — *which* absent classes are safe to delete — which is a different experiment from *how hard* to delete them |
+
+---
+
+## 9. ⛔⛔ THE PALETTE IS DLRSD-ONLY — UAVid gives +0.00, and so does its ORACLE
+
+`prereg/predict_uavid_palette.md` (`3337682`), committed **before the UAVid cache was read**.
+200 real train frames, **20 flight sequences × 10**, `--calib 100` (5 frames per flight), τ = 0.3.
+⭐ The Kaggle repack buried 19 flights inside the `seq1` directory as `file*`, so the recorded
+flight regex recovers true scene identity where grouping by directory would not.
+
+| rung | UAVid | DLRSD | Potsdam |
+|---|---|---|---|
+| A published τ | 56.09 | 37.47 | — |
+| C one (w, τ) for the dataset | **63.81** | 44.59 | 63.52 |
+| G one (w, τ) per scene group | 64.20 *(+0.39)* | 59.06 *(+14.47)* | 61.49 *(−2.03)* |
+| ⭐ **M palette, global vector** | ⛔ **63.82 (+0.00)** | ⭐ **+12.71** | ⛔ **+0.00** |
+| ⛔ **P ORACLE palette, per TILE** | ⛔ **+0.02** | +14.63 | — |
+| S the wrong group's vector | −3.00 | −10.75 | −2.29 |
+| ⛔ O oracle vector per tile | +1.72 | +15.62 | +5.53 |
+
+> ⛔⛔ **UP1 FAILED. There is no palette on UAVid: M − C = +0.00, and `0.00%` of held-out pixels
+> belong to a class the palette suppresses — because nothing is suppressed. All seven classes
+> occur in all twenty flights.**
+
+⭐⭐ **And the ORACLE closes it, which a thin calibration set could not.** Rung P takes the palette
+from **each tile's own ground truth** — perfect, per-tile knowledge of which classes are present —
+and is worth **+0.02**. So this is not "5 frames per flight was too few to see the palette"; it is
+**"there is nothing to see"**. A UAVid street scene contains building, road, car, tree, vegetation
+and clutter essentially always, and even `human` at 0.19% of pixels appears in every flight.
+
+### ⭐ The precondition, now stated quantitatively instead of guessed
+
+| dataset | classes | scene groups | pixels the palette suppresses | M − C |
+|---|---|---|---|---|
+| ⭐ **DLRSD** | **17 fine-grained** | 21 scene *types* | 0.45% | ⭐ **+12.71** |
+| UAVid | 7 broad | 20 flights of one city | **0.00%** | ⛔ **+0.00** |
+| Potsdam | 6 broad | 14 source images | 0.00% | ⛔ **+0.00** |
+| LoveDA | 7 broad | urban / rural | *(not run — 2 groups, 7 broad classes)* | — |
+| OpenEarthMap | 9 | **none** | — | — |
+
+> ⭐ **A scene-conditioned vocabulary pays if and only if scenes genuinely EXCLUDE classes, and a
+> taxonomy of six or seven broad land-cover classes never does.** DLRSD is the only one of five
+> datasets here that satisfies the precondition, and it satisfies it because its 21 categories are
+> different *kinds of place* (`beach`, `harbor`, `freeway`) rather than different instances of the
+> same kind. **That is a checkable property of a dataset, computable from ground-truth masks in
+> seconds, and it is the honest form of this result.**
+
+### Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| **UP1** | a palette exists (M − C > 0) | ⛔ **+0.00** | ⛔ **FAILED** |
+| **UP2** | M − C in +0.5 … +3.0 | +0.00 | ⛔ **FAILED** *(consequence of UP1)* |
+| **UP3** | `human` leads M − C | ⚠️ **vacuous** — no gain to decompose | — |
+| **UP4** | G − M ≤ +1.0 | **+0.39** | ✅ **holds** |
+| ⭐ **UP5** | \|S − G\| ≤ 1.0 — UAVid resembles Potsdam | ⛔ **−3.39** | ⛔ **FAILED** |
+| **UP6** | the suppression curve falls again | ⚠️ **vacuous** — all three factors give +0.00 | — |
+
+⛔ **UP5's failure is the one that carries information.** I argued 20 flights over one city are not
+20 different scene *types*, so the wrong flight's vector should cost almost nothing, as on Potsdam
+(−0.26). It costs **3.39**. **So the per-flight vectors DO differ substantially — and being right
+is worth +0.39 while being wrong costs 3.39, an 8.7× asymmetry.** That is an argument *against*
+deploying per-scene calibration even where it is nominally positive: the expected value is
+dominated by the downside.
+
+### ⛔ And G − C = +0.39 is NOISE — its own error curve says so
+
+| scene classifier error | 0% *(rung G)* | 5% | 10% | 20% | 40% |
+|---|---|---|---|---|---|
+| gain over C | +0.39 | ⛔ **+0.49** | ⛔ **+0.45** | +0.02 | −0.48 |
+
+**Giving 5% of tiles the WRONG scene vector scores HIGHER than giving every tile the right one.**
+Rung E can only be an upper bound on rung G if the scene label carries information; here it is
+not, so **+0.39 is inside the noise of which vector happens to suit which tile**. It also has no
+error bar — one calibration draw on 100 held-out tiles, never a 5-fold, and the project gate is
+`mean − 2·sd > 0`.
+
+⛔ **The script printed "⭐ Verdict — per-scene calibration pays (+0.39)" anyway**, because the
+template only compared G against a ceiling. **Fifth "tables right, prose wrong" in this project**
+(`WEEK3` §11). A guard is now in `scene_oracle.py`: when any point of the error curve reaches or
+beats rung G, the verdict reports the gain as noise and says not to deploy it.
+
+### What §9 settles, for the whole line
+
+| | |
+|---|---|
+| ⛔ **scene-adaptive calibration** | **closed on three datasets**: DLRSD +1.77, Potsdam −2.03, UAVid +0.39 *(noise)*. No gate cleared anywhere, and the wrong scene costs 2–10× what the right one gains. |
+| ⛔ **scene-conditioned vocabulary** | **DLRSD-only**, with the precondition measured on two further datasets and their per-tile oracles agreeing (+0.02). Not a general method. |
+| ⭐ **what is publishable** | the *precondition*, and the fact that a +14.47 headline was 88% a control. Both are measurement results of the kind this project's negatives already are. |
+| ⚠️ **still open, and now the only thing** | the per-class question `beach` raises — *which* absent classes are safe to delete — and it is only askable on DLRSD. |

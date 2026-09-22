@@ -358,6 +358,15 @@ def main():
            f'of tiles; on the rest the per-tile gain is mean **{tile_gain[tile_gain > 0].mean() if (tile_gain > 0).any() else 0:.2f}** '
            f'and max **{tile_gain.max():.2f}** per-tile mIoU.', '']
 
+    # ⛔ A GUARD, added 22 Sep after UAVid printed "per-scene calibration pays
+    # (+0.39)" on a run whose own error curve PEAKED ABOVE it (5% error -> +0.49).
+    # Rung E hands a fraction of tiles the WRONG scene vector, so it can only be an
+    # upper bound on rung G if the scene label carries information. When E beats G
+    # it does not, and gap_g is noise. Fifth "tables right, prose wrong" in this
+    # project -- see `WEEK3` §11.
+    err_best = max((miou(CEs[r]) - m['C'] for r in err_rates), default=gap_e)
+    err_noise = len(err_rates) > 1 and err_best >= gap_g - 1e-9
+
     # ⭐ The verdict is a decision rule, not an opinion: a ceiling this experiment
     # cannot beat is a closed objective.
     if gap_o < 0.5:
@@ -377,6 +386,16 @@ def main():
                'selector is the missing piece, which is exactly what the label-free '
                'bound says is hard. Do not start building until a candidate selector '
                'is named in advance.']
+    elif err_noise:
+        md += [f'## ⛔ Verdict — G − C = {gap_g:+.2f} is NOISE, not a gain', '',
+               'Rung **E gives a fraction of tiles the WRONG scene vector and still '
+               f'scores {err_best:+.2f}, at or above rung G itself**. E can only be an '
+               'upper bound on G if the scene label carries information, so here it '
+               f'does not. The per-group vectors do genuinely differ — rung S is '
+               f'{gap_s:+.2f} — but which of them suits a given tile is close to '
+               'arbitrary at this scale. ⛔ **Do not report G − C as a deployable '
+               'gain.** ⚠️ It carries no error bar either: this is one calibration '
+               'draw, not a 5-fold, and the project gate is `mean − 2·sd > 0`.']
     else:
         md += [f'## ⭐ Verdict — per-scene calibration pays ({gap_g:+.2f}) against a '
                f'ceiling of {gap_o:+.2f}', '',
