@@ -244,8 +244,11 @@ at
   \item \textbf{Pixel accuracy, and a proof about our own first lever.} We report
         the mean over pixels beside the mean over classes: \paDlrGain{} on DLRSD,
         \paPotsGain{} on Potsdam, $+5.57$ on UAVid --- and \best{\paLoveGain{} on
-        LoveDA, where our method gains mIoU and costs accuracy}, on the dataset
-        with much the largest catch-all. We also show that on a benchmark whose
+        LoveDA, where our method gains mIoU and costs accuracy.} That loss
+        decomposes exactly: the six real classes contribute \paLoveRealGain{}
+        points and the catch-all \paLoveBgCost{}, and over real-class pixels alone
+        LoveDA gains \paLoveExcl{} --- \best{our own metric recommendation,
+        arriving at the pixel level}. We also show that on a benchmark whose
         discard target is unscored a per-class threshold \emph{cannot} improve
         accuracy at all: it is monotone in the threshold vector, so the
         accuracy-optimal thresholds are zero (Sec.~\ref{sec:pixacc}).
@@ -1101,7 +1104,7 @@ negative here, and the scale supplies \paDlrLevTwo{} and \paPotsLevTwo{}.}
 \end{figure}
 
 \begin{table}[t]\centering\small
-\caption{Overall pixel accuracy, on the tiles the pipeline evaluated. \best{LoveDA is italicised because it goes the other way}: the method gains \paLoveMiou{}~mIoU there and \emph{costs} \paLoveGain{} points of pixel accuracy. $^\dagger$UAVid's row is read directly off the evaluator; the others come from the instrument, gated against it.}
+\caption{Overall pixel accuracy, on the tiles the pipeline evaluated. \best{LoveDA is italicised because it goes the other way}: the method gains \paLoveMiou{}~mIoU there and \emph{costs} \paLoveGain{} points of pixel accuracy --- entirely in the catch-all, which is \paLoveBgShare{} of its pixels. Over real-class pixels alone LoveDA gains \paLoveExcl{}. $^\dagger$UAVid's row is read directly off the evaluator; the others come from the instrument, gated against it.}
 \label{tab:pixacc}
 \begin{tabular}{lccc}
 \toprule
@@ -1124,10 +1127,29 @@ one does not}, and it is the dataset with by far the largest catch-all ---
 it at the published threshold. That class is \emph{scored}, so a pixel correctly
 left in it is correct for accuracy; our fit lowers most LoveDA thresholds and pulls
 pixels out of it, taking the discarded share to \paLoveDiscB{}, and every true
-catch-all pixel pulled out is a new error. \best{mIoU divides that cost by seven
-classes while pixel accuracy weighs it by pixels.} We state this as the consistent
-reading and not as an established mechanism: four datasets do not order cleanly by
-catch-all share, since UAVid gains more accuracy than Potsdam from a larger one.
+catch-all pixel pulled out is a new error.
+
+\paragraph{\best{The loss is one class, and the decomposition is exact.}} Overall
+accuracy is the pixel-weighted mean of the per-class recalls, so it decomposes
+without residual. Weighted by their shares, the six real classes contribute
+\paLoveRealGain{} points and \bg{} alone contributes \paLoveBgCost{}, summing to
+the measured \paLoveGain{} to within $0.001$. \best{Every real class improves} ---
+\texttt{water} \paLoveWater{}, \texttt{forest} \paLoveForest{}, and only
+\texttt{agricultural} loses, by \paLoveAgri{} --- while \bg{}'s recall falls
+\paLoveBgRecA{}~$\to$~\paLoveBgRecC{} across \paLoveBgShare{} of every labelled
+pixel. \best{So this is not a failure of the method on LoveDA; it is the catch-all
+paying for a real-class gain, measured at the pixel level.}
+
+\paragraph{\best{And our own reporting recommendation resolves it.}}
+Sec.~\ref{sec:intro} recommends reporting the metric over the real classes beside
+the headline, because a catch-all moves the headline in either direction without
+land cover changing. Applying that to pixel accuracy --- the share of
+\emph{real-class} pixels labelled correctly --- LoveDA reads
+\paLoveExclA{}~$\to$~\best{\paLoveExclC{}}, a gain of \paLoveExcl{}. \best{The same
+recommendation we make about mIoU is what makes this dataset's pixel accuracy
+legible, which is a third independent instance of the artefact} after the two in
+Sec.~\ref{sec:results}. We report the full column as the headline regardless,
+because it is the number a reader will compute.
 
 \paragraph{The discarded share is not monotone across our own rungs either.} It
 falls \paLoveDiscA{}~$\to$~\paLoveDiscB{} under the thresholds and then \emph{rises}

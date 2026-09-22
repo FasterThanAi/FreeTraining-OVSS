@@ -25,11 +25,29 @@ aAcc. Our fit lowers most LoveDA thresholds and pulls pixels out (discard 42.90%
 every true-background pixel pulled out is a new error. mIoU divides that cost by seven classes;
 aAcc weighs it by pixels.
 
-⚠️ **Four points and a post-hoc reading, so it is written as a hypothesis.** They do not order by
-catch-all share: UAVid at 16.16% gains *more* accuracy than Potsdam at 4.29%. And the LoveDA
-per-class accuracy table has not been read, which is what would confirm whether the loss is
-`background`'s recall falling as predicted. This project has fitted a line through four points
-before and been wrong about it, twice this week.
+**✅ Then the per-class table was read, and the hypothesis is confirmed exactly.** `aAcc` is the
+pixel-weighted mean of per-class recalls, so it decomposes with no residual: the six real classes
+contribute **+3.30** and `background` alone **−3.67**, summing to the measured −0.37 to within
+**0.001**. Every real class improves (`water` +15.28, `forest` +14.31); only `agricultural` loses,
+by 0.23. `background`'s recall falls **69.69 → 59.55** across **36.17%** of every labelled pixel.
+
+**⭐⭐ And our own reporting rule resolves it.** `WEEK3 §9h` tells other people to report the metric
+over the real classes beside the headline. Applying it to pixel accuracy — the share of
+*real-class* pixels labelled correctly — LoveDA reads **60.89 → 66.06, +5.16**. So LoveDA is not
+the dataset where the method fails to improve the picture; it is a **third** instance of the
+catch-all artefact, after OpenEarthMap's `background` inflating mIoU by +22.67 and LoveDA-urban's
+deflating it by −3.51. ⭐ **The first two were about mIoU. This one is about pixel accuracy, which
+this project had been treating as the artefact-free metric** — it is artefact-free with respect to
+*rare* classes, which is a weaker property than we had been assuming.
+
+✅ **An unplanned fifth consistency check fell out of it.** The rung-A column reproduces
+`WEEK1 §7.6`'s per-class accuracy table from ten months ago, on a different split through a
+different script: building 78.69/78.6, road 70.69/70.5, agricultural 62.10/62.0, barren
+53.85/53.9, forest 45.24/44.7, water 55.63/54.7.
+
+⚠️ Still true and still stated: four datasets do not order by catch-all share (UAVid at 16.16%
+gains more aAcc than Potsdam at 4.29%), so the *cross-dataset* pattern remains a reading and not
+a law. What is established is the *within-LoveDA* decomposition.
 
 ⛔ **A second thing the run exposed, and it corrects how we describe the method.** The discarded
 share across our own rungs is **42.90% → 33.47% → 35.05%** — *not monotone*. Lever 2 re-discards

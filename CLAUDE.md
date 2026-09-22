@@ -397,9 +397,16 @@ largest catch-all (36.1% of GT, **42.90%** of labelled pixels assigned to it). `
 **scored**, so a pixel correctly left there is correct for aAcc; the fit lowers most LoveDA
 thresholds and pulls pixels out of it (discard **42.90% → 33.47%**), and every true-background
 pixel pulled out is a new error. **mIoU divides that cost by seven classes; aAcc weighs it by
-pixels.** ⚠️ **Hypothesis, not a law** — four points do not order by catch-all share (UAVid at
-16.16% gains *more* aAcc than Potsdam at 4.29%), and the LoveDA per-class accuracy table is not
-yet read. ⛔ **The discard rate is NOT monotone across our own rungs: 42.90% → 33.47% → 35.05%** —
+pixels.** ✅✅ **THE PER-CLASS TABLE IS NOW READ AND THE DECOMPOSITION CLOSES TO 0.001**: the six
+real classes contribute **+3.30** and `background` alone **−3.67** (recall **69.69 → 59.55**
+across **36.17%** of pixels). ⭐ **Every real class improves** — `water` **+15.28**, `forest`
+**+14.31** — and only `agricultural` loses, by 0.23. ⭐⭐ **AND §9h's OWN RECOMMENDATION RESOLVES
+IT: over REAL-CLASS pixels only, LoveDA reads 60.89 → 66.06, +5.16.** So this is a **third**
+instance of the catch-all artefact (after OEM's +22.67 inflating mIoU and LoveDA-urban's −3.51
+deflating it), and the first in the **pixel** metric — **aAcc is artefact-free with respect to
+RARE classes, which is not the same as artefact-free.** ⭐ Quote the full column as the headline
+with the real-class column beside it. ✅ Unplanned fifth consistency check: rung A reproduces
+`WEEK1 §7.6`'s per-class accuracy table to ~0.5 on a different split via a different script. ⛔ **The discard rate is NOT monotone across our own rungs: 42.90% → 33.47% → 35.05%** —
 lever 2 *re-discards* 1.58 pp that lever 1 released, because changing the argmax changes which raw
 score the threshold reads. **Never call the method "recovering discarded pixels" without this row.**
 ⚠️ UAVid needs no run — `eval.py` already gives every rung (79.24 / **79.52** / 84.81, UAVID §18).

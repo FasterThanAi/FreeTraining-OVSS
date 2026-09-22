@@ -247,7 +247,54 @@ the generated configs. ✅ **Gate passed on all three rungs, largest gap 0.02.**
 | UAVid | 16.16% | +6.69 | ⭐ **+5.57** |
 | ⛔ **LoveDA** | ⛔ **36.1%** | +1.38 | ⛔ **−0.37** |
 
-### ⚠️ The likely mechanism — consistent, and NOT established
+### ✅ §11a — THE MECHANISM IS MEASURED, and the decomposition closes to 0.001
+
+The per-class table was read on 22 Sep. `aAcc` is the pixel-weighted mean of the per-class
+recalls, so it decomposes with no residual:
+
+| class | share of pixels | A | C | **C − A** | weighted |
+|---|---|---|---|---|---|
+| ⭐ **water** | 11.64% | 55.63 | 70.91 | ⭐ **+15.28** | +1.779 |
+| ⭐ **forest** | 7.50% | 45.24 | 59.55 | ⭐ **+14.31** | +1.073 |
+| barren | 4.40% | 53.85 | 62.48 | +8.63 | +0.380 |
+| building | 7.29% | 78.69 | 79.86 | +1.17 | +0.085 |
+| road | 4.65% | 70.69 | 71.65 | +0.96 | +0.045 |
+| agricultural | 28.35% | 62.10 | 61.87 | −0.23 | −0.065 |
+| ⛔ **`background`** | ⛔ **36.17%** | 69.69 | 59.55 | ⛔ **−10.14** | ⛔ **−3.668** |
+| | | | | | **−0.371** |
+
+> ⭐⭐ **The six real classes contribute +3.30 and the catch-all alone −3.67. Every real class
+> improves except `agricultural`, which loses 0.23.** The hypothesis in the first draft of this
+> section is confirmed exactly: the loss is `background`'s recall falling 10.14 points across
+> 36.17% of every labelled pixel.
+
+⭐⭐ **AND OUR OWN REPORTING RECOMMENDATION RESOLVES IT.** `WEEK3 §9h` recommends reporting the
+metric over the **real classes** beside the headline, because a catch-all moves the headline in
+either direction without land cover changing. Applied to pixel accuracy — the share of
+*real-class* pixels labelled correctly:
+
+| LoveDA | A | C | Δ |
+|---|---|---|---|
+| full `aAcc` | 64.07 | 63.70 | ⛔ **−0.37** |
+| ⭐ **real-class pixels only** | **60.89** | **66.06** | ⭐ **+5.16** |
+
+**So LoveDA is not the dataset where the method fails to improve the picture; it is a third
+independent instance of the catch-all artefact**, after OpenEarthMap's `background` inflating
+mIoU by +22.67 (§8.1) and LoveDA-urban's deflating it by −3.51 (§9e). ⭐ **The first two were
+about mIoU; this one is about pixel accuracy, which the paper had been treating as the
+artefact-free metric.** It is not artefact-free — it is artefact-free with respect to *rare*
+classes, which is a different property.
+
+✅ **A fifth independent consistency check, unplanned.** The rung-A column here reproduces
+`WEEK1 §7.6`'s per-class accuracy table, measured ten months earlier on a different split by a
+different script: building 78.69 against 78.6, road 70.69 / 70.5, agricultural 62.10 / 62.0,
+barren 53.85 / 53.9, forest 45.24 / 44.7, water 55.63 / 54.7.
+
+⛔ **What to quote:** the full column as the headline, because it is what a reader will compute,
+**with the real-class column beside it** — exactly the discipline this project recommends to
+others.
+
+### ⚠️ The original reading, before the per-class table was read
 
 LoveDA's `background` is a **scored** catch-all covering **36.1%** of ground truth, and
 **42.90%** of labelled pixels are assigned to it at the published threshold — by far the

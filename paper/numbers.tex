@@ -710,3 +710,17 @@
 \newcommand{\paLoveDiscA}{42.90\%}    % the largest catch-all share in the project
 \newcommand{\paLoveDiscB}{33.47\%}
 \newcommand{\paLoveDiscC}{35.05\%}    % NOT monotone: the scale re-discards
+
+% ---- LoveDA, decomposed: the loss is ONE class, and the sum closes to 0.001
+%      @PIXEL_ACCURACY_RESULTS.md §11a, 22 Sep 2026.
+\newcommand{\paLoveBgRecA}{69.69}     % `background' recall, baseline
+\newcommand{\paLoveBgRecC}{59.55}     % ... after both levers: -10.14
+\newcommand{\paLoveBgShare}{36.17\%}  % of every labelled pixel
+\newcommand{\paLoveBgCost}{-3.67}     % its weighted contribution to aAcc
+\newcommand{\paLoveRealGain}{+3.30}   % the six real classes, weighted
+\newcommand{\paLoveExclA}{60.89}      % pixel accuracy over REAL-CLASS pixels only
+\newcommand{\paLoveExclC}{66.06}
+\newcommand{\paLoveExcl}{+5.16}       % ... and there the method is strongly positive
+\newcommand{\paLoveWater}{+15.28}     % best real class
+\newcommand{\paLoveForest}{+14.31}
+\newcommand{\paLoveAgri}{-0.23}       % the ONLY real class that loses, and barely
