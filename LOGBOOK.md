@@ -1,5 +1,28 @@
 # Logbook
 
+## 2026-09-22 (later) — the two risks are small, and an old metric bug tried again
+
+**Risk 1, the word list comes from only 19 images per scene type.** A perfect list, taken from
+each image itself, would be worth +14.63; ours is worth +12.71 — so **87% of the best possible**,
+and only **0.45%** of pixels belong to a class we wrongly switch off.
+
+**Risk 2, we must know the scene type.** With a scene classifier that is **wrong one time in
+ten**, the gain is +11.51 instead of +14.47 — it keeps 80%. Roughly 0.3 mIoU lost per 1% of
+classifier error, so it would take a nearly coin-flip classifier to erase it.
+
+**Then the deployment step nearly produced a fake number.** Per scene category it reported
+`agricultural` 13.40 → 38.81. About half of that is not real: our score averages over classes,
+and a class we stop predicting **drops out of the average entirely** instead of scoring zero. So
+the score goes up because we removed the classes we were failing on. **This is the same bug that
+once reported +17.01 where the truth was +8.65**, arriving inside the experiment about not
+predicting absent classes.
+
+The per-category report now also averages both settings over the same fixed set of classes. The
+dataset-wide +12.71 was never affected — pooled over all 1701 images every class still has real
+pixels, so nothing drops out.
+
+---
+
 ## 2026-09-22 — the "adapt per scene" idea, priced before building it
 
 We have always used **one** setting for a whole dataset. The long-standing plan was to adapt it

@@ -136,3 +136,47 @@ same as maximising the pooled metric), so it approximates rather than attains th
 
 **Next, in order:** rung P and rung E on DLRSD (CPU, one pass) to price the two risks above; then
 an end-to-end `eval.py` verification of rung M *only if* E survives a realistic error rate.
+
+---
+
+## 7. ⭐ The two risks, priced — and a metric trap caught in the deployment step
+
+`--err-rates` and the oracle palette, 22 Sep, same protocol:
+
+| rung | DLRSD | reading |
+|---|---|---|
+| **M** palette from 19 calibration tiles | **+12.71** | the deployable version |
+| ⛔ **P** palette from each tile's OWN labels | **+14.63** | ⭐ the 19-tile palette captures **87%** of a perfect one |
+| GT pixels suppressed wrongly | **0.45%** | the finite calibration set costs almost nothing |
+| ⚠️ **E** scene classifier wrong 10% of the time | **+11.51** | ⭐ keeps **80%**; ≈ **−0.30 mIoU per 1%** of error |
+| S the wrong scene | −10.75 | why E had to be measured |
+
+⭐ **`P − C` (+14.63) and `G − C` (+14.47) land in the same place**, so per-scene *fitting* is not
+adding scene-specific calibration — it is mostly rediscovering the palette. The control said that
+already; this says it from the other side.
+⭐ Extrapolating E, the gain would only vanish near a **~48%** error rate, and scene classification
+on this taxonomy is a solved task. ⚠️ Extrapolation, not measurement — the curve
+(`--err-rates 0.05,0.2,0.4`) is one CPU pass and has not been run.
+
+### ⛔⛔ The trap: per-category mIoU inflates itself when a class is suppressed
+
+`scene_palette_deploy.py` writes one config per scene category so `eval.py` can check the palette.
+Its first per-category numbers looked enormous — `agricultural` 13.40 → **38.81** — and roughly
+half of that is an artefact:
+
+> **mIoU is a nanmean over classes whose union is non-zero. Suppressing a class removes its false
+> positives, its union on that subset falls to zero, and the class silently LEAVES THE AVERAGE.
+> The score rises partly because the denominator shrank.**
+
+⛔ **This is the demo bug of `CLAUDE.md` returning** — the one that reported +17.01 where the truth
+was +8.65 — inside the very experiment about not predicting absent classes. The script now reports
+a **fixed denominator** as well: both rungs averaged over the classes that category's *ground
+truth* contains, which is the same set for both and cannot move. On a synthetic built for it, the
+artefact reads +16.26 against a true +8.26.
+
+✅ **The pooled figure is immune and needs no correction.** Rung M is accumulated over *all* 1701
+held-out tiles, where every class still has ground-truth pixels, so both rungs average over the
+full 17. **+12.71 stands; the per-category deltas must be read in the fixed columns.**
+⚠️ `eval.py` computes mmseg's mIoU, artefact included, so the per-category passes are an
+**instrument check** — do they reproduce the cache arithmetic — and not a gain.
+

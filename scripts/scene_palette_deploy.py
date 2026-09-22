@@ -38,7 +38,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import labels as LB_MOD                                           # noqa: E402
-from tau_oracle import confusion_at, miou, NBINS                  # noqa: E402
+from tau_oracle import confusion_at, per_class_iou, miou, NBINS   # noqa: E402
 from argmax_reorder import hist_at                                # noqa: E402
 from pixel_accuracy import read_vector                            # noqa: E402
 import folds as foldlib                                           # noqa: E402
@@ -134,8 +134,14 @@ def main():
     md = ['# Scene-conditioned vocabulary — configs for `eval.py`', '',
           f'- cache `{args.cache}` · deployed vectors read from `{args.scale_cfg}`',
           '- the palette comes from CALIBRATION tiles only; the vectors are unchanged', '',
-          '| category | held-out tiles | classes kept | predicted mIoU | dataset-wide | Δ | GT px suppressed |',
-          '|---|---|---|---|---|---|---|']
+          '⛔ **Read the FIXED-denominator columns.** mmseg\'s mIoU drops a class '
+          'whose union is zero, so suppressing a class removes it from the average '
+          'as well as from the predictions — the headline rises partly because the '
+          'denominator shrank. The fixed columns average both rungs over the classes '
+          'this category\'s ground truth contains.', '',
+          '| category | tiles | kept | mmseg base | mmseg palette | Δ *(inflated)* | '
+          'fixed base | **fixed palette** | **Δ fixed** | GT px suppressed |',
+          '|---|---|---|---|---|---|---|---|---|---|']
     lost_tot = px_tot = 0
     for g in want:
         stems = [s for s in held if grp[s] == g]
@@ -158,6 +164,18 @@ def main():
             px += int(g_lab.size)
         lost_tot += lost
         px_tot += px
+        # ⛔ A FIXED DENOMINATOR, AND IT IS NOT OPTIONAL. mIoU is a nanmean over
+        # classes whose union is non-zero. Suppressing a class removes its false
+        # positives, its union goes to zero on THIS subset, and it silently
+        # LEAVES THE AVERAGE -- so the mIoU rises partly because the denominator
+        # shrank. That is exactly the demo bug of `CLAUDE.md` (reported +17.01
+        # where the truth was +8.65). Both rungs are therefore also averaged over
+        # the classes this category's GROUND TRUTH contains, which is the same
+        # set for both and cannot move.
+        gt_here = np.flatnonzero(Cbase.sum(1) > 0)
+        iob, iop = per_class_iou(Cbase), per_class_iou(Cpal)
+        fair_b = float(np.nanmean(np.nan_to_num(iob[gt_here], nan=0.0)))
+        fair_p = float(np.nanmean(np.nan_to_num(iop[gt_here], nan=0.0)))
         pred, base = miou(Cpal), miou(Cbase)
         sup = [lab.names[c] for c in range(nc) if not keep[c]]
 
@@ -172,10 +190,13 @@ def main():
                                     for c in range(nc)),
             scale_list=', '.join(f'{x:.6f}' for x in wg),
             thd_list=', '.join(f'{t:.3f}' for t in taus), split=sp))
-        md.append(f'| `{g}` | {len(stems)} | {int(keep.sum())}/{nc} | **{pred:.2f}** | '
-                  f'{base:.2f} | **{pred - base:+.2f}** | {100 * lost / max(px, 1):.2f}% |')
-        print(f'  {g}: {len(stems)} tiles, keeps {int(keep.sum())}/{nc} classes, '
-              f'{base:.2f} -> {pred:.2f}  ({pred - base:+.2f})')
+        md.append(f'| `{g}` | {len(stems)} | {int(keep.sum())}/{nc} | {base:.2f} | '
+                  f'**{pred:.2f}** | {pred - base:+.2f} | {fair_b:.2f} | '
+                  f'**{fair_p:.2f}** | **{fair_p - fair_b:+.2f}** | '
+                  f'{100 * lost / max(px, 1):.2f}% |')
+        print(f'  {g}: keeps {int(keep.sum())}/{nc} · mmseg mIoU {base:.2f} -> {pred:.2f} '
+              f'({pred - base:+.2f}) · FIXED denominator ({len(gt_here)} GT classes) '
+              f'{fair_b:.2f} -> {fair_p:.2f} ({fair_p - fair_b:+.2f})')
 
     md += ['', f'⚠️ **{100 * lost_tot / max(px_tot, 1):.2f}%** of these tiles\' labelled pixels '
            'belong to a class the palette suppresses — they cannot be recovered, and this is '
@@ -185,9 +206,14 @@ def main():
         tail = ' && \\' if i < len(want) - 1 else ''
         md.append(f'  python eval.py ./configs/cfg_scene_{g}.py{tail}')
     md += ['```', '',
-           '⛔ Each pass verifies ONE category against its predicted row above. mmseg cannot '
-           'pool across runs, so the dataset-wide figure stays a cache prediction and must be '
-           'labelled as one.']
+           '⛔ Each pass verifies ONE category against the **mmseg** columns above — that is '
+           'what `eval.py` computes, denominator artefact included, so agreement there is an '
+           'INSTRUMENT check and not a gain. ⭐ **Quote the fixed-denominator columns, and the '
+           'pooled +12.71 from @SCENE_ADAPTIVE_RESULTS.md**, which is immune: pooled over all '
+           'held-out tiles every class still has ground-truth pixels, so the denominator is '
+           'the full class list in both rungs.', '',
+           '⛔ mmseg cannot pool across runs, so the dataset-wide figure stays a cache '
+           'prediction and must be labelled as one.']
     text = '\n'.join(md)
     print('\n' + text)
     if args.md:
