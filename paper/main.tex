@@ -1099,7 +1099,7 @@ respectively.}
 \end{figure}
 
 \begin{table}[t]\centering\small
-\caption{Overall pixel accuracy, on the tiles the pipeline evaluated.}
+\caption{Overall pixel accuracy, on the tiles the pipeline evaluated. $^\dagger$UAVid's row is read directly off the evaluator; the other two come from the instrument, gated against it.}
 \label{tab:pixacc}
 \begin{tabular}{lccc}
 \toprule
@@ -1107,7 +1107,7 @@ respectively.}
 \midrule
 DLRSD (\paDlrTiles{} tiles)   & \paDlrA{}  & \paDlrB{}  & \best{\paDlrC{}} \\
 Potsdam (\paPotsTiles{})      & \paPotsA{} & \paPotsB{} & \best{\paPotsC{}} \\
-UAVid (\uavTiles{})        & \uavaAccA{}& ---        & \best{\uavaAccC{}} \\
+UAVid (\uavTiles{})$^\dagger$ & \uavaAccA{} & \uavaAccB{} & \best{\uavaAccC{}} \\
 \bottomrule
 \end{tabular}
 \end{table}

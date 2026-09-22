@@ -58,6 +58,27 @@ PRESETS = {
         expect_tiles=1816,
         json='results/potsdam/pixel_accuracy.json',
         md='results/potsdam/pixel_accuracy.md'),
+    # ⚠️ LoveDA's reference row is the REORDER deployment (@ARGMAX_SCALING_RESULTS.md
+    # "Verified end to end"), not the tau_deploy one: they are different 1469-tile
+    # draws and their baselines differ (47.65 vs 47.16). Using the wrong split here
+    # would fail the gate rather than mislead, which is the point of the gate.
+    # ⛔ That draw was unlucky for thresholds (tau alone gave +0.03 against a
+    # five-fold +1.16), so rung B moves very little on LoveDA BY CONSTRUCTION.
+    # ⚠️ --cache is a best guess; override it if the gate reports a tile mismatch.
+    'loveda': dict(
+        cache='~/outputs/loveda_full_all/cache', tau=0.5,
+        split='~/splits/loveda_reorder_heldout.txt',
+        tau_cfg='~/SegEarth-OV-3/configs/cfg_loveda_tauonly.py',
+        scale_cfg='~/SegEarth-OV-3/configs/cfg_loveda_reorder.py',
+        ref_miou='47.65,47.68,49.02', ref_aacc=',,',
+        expect_tiles=1469,
+        json='results/loveda/pixel_accuracy.json',
+        md='results/loveda/pixel_accuracy.md'),
+    # ⛔ NO uavid preset, deliberately. Its val split is evaluated whole (70 frames,
+    # no held-out file), and eval.py has already reported every rung's aAcc
+    # (@UAVID_RESULTS.md §18: 79.24 / 79.52 / 84.81) -- a PIPELINE measurement,
+    # which is better than this instrument's. Only the per-class table is missing
+    # there, and it would need a split file that does not exist.
 }
 RUNGS = ['A', 'B', 'C']
 RUNG_NAME = {'A': 'baseline (published τ)', 'B': '+ per-class τ',
