@@ -577,3 +577,123 @@
 
 % LoveDA's own global-tau oracle row, quoted beside DLRSD's (WEEK3 §9a).
 \newcommand{\oracleGlobalLove}{+0.04}
+
+% =====================================================================
+%  PIXEL ACCURACY -- the mean over PIXELS, so a rare class cannot move it.
+%  @PIXEL_ACCURACY_RESULTS.md, 17-18 Sep 2026.  scripts/pixel_accuracy.py,
+%  computed on the SAME held-out tiles eval.py ran on, gated against it.
+% =====================================================================
+\newcommand{\paDlrTiles}{1701}
+\newcommand{\paPotsTiles}{1816}
+\newcommand{\paDlrA}{59.00}           % PIXACC §3  baseline
+\newcommand{\paDlrB}{58.51}           % + per-class tau  -- FALLS, and provably must
+\newcommand{\paDlrC}{65.79}           % + per-class scale
+\newcommand{\paDlrGain}{+6.79}
+\newcommand{\paPotsA}{76.99}
+\newcommand{\paPotsB}{76.98}
+\newcommand{\paPotsC}{80.76}
+\newcommand{\paPotsGain}{+3.77}
+\newcommand{\paGateDlr}{0.06}         % PIXACC §2  instrument vs eval.py, aAcc
+\newcommand{\paGateMax}{0.15}         % the bar the script refuses to pass
+% ---- where the accuracy comes from: lever 2, not lever 1 ------------
+\newcommand{\paDlrLevTwo}{+7.28}      % PIXACC §5  accuracy supplied by the scale
+\newcommand{\paPotsLevTwo}{+3.78}
+\newcommand{\paDlrDiscA}{5.88\%}      % PIXACC §3  discarded share, baseline
+\newcommand{\paDlrDiscB}{12.78\%}     % ... after the thresholds rise
+\newcommand{\paDlrDiscC}{10.56\%}
+\newcommand{\paLevOnePots}{-0.01}     % lever 1 on a SCORED catch-all: neutral
+% ---- per-class recall, the largest moves ---------------------------
+\newcommand{\paPotsTreeA}{38.72}      % PIXACC §5
+\newcommand{\paPotsTreeB}{66.85}
+\newcommand{\paDlrGrassA}{32.25}
+\newcommand{\paDlrGrassB}{58.71}
+\newcommand{\paDlrWaterA}{75.56}      % a genuine LOSS, and its IoU falls too
+\newcommand{\paDlrWaterB}{57.29}
+\newcommand{\paDlrPlaneA}{97.65}      % an INTENDED fall: precision 59 -> 85
+\newcommand{\paDlrPlaneB}{84.89}
+\newcommand{\paDlrPlaneIoU}{+15.6}
+% ---- the right/wrong maps ------------------------------------------
+\newcommand{\paMapLossDlr}{94.1}      % PIXACC §8  the loss tile kept in the sheet
+\newcommand{\paMapLossDlrB}{21.3}
+\newcommand{\paMapLossPots}{88.5}
+\newcommand{\paMapLossPotsB}{45.8}
+
+% =====================================================================
+%  The DLRSD VOCABULARY arm -- a THIRD dataset for the prompt lever, and
+%  the only one with an exact control.  @DLRSD_RESULTS.md §13, 16 Sep 2026.
+% =====================================================================
+\newcommand{\dlrVocWords}{3}          % chaparral->shrubs, mobile home->trailer, field->crop field
+\newcommand{\dlrVocCtrlSame}{560}     % untouched class-channels that are BIT-IDENTICAL
+\newcommand{\dlrVocCtrlDiff}{0}
+\newcommand{\dlrVocGain}{+1.69}       % 37.89 -> 39.58, before either lever
+\newcommand{\dlrVocCourt}{+12.63}     % an UNCHANGED prompt -- released by the fix
+\newcommand{\dlrVocField}{+7.80}      % the renamed class itself
+\newcommand{\dlrVocSoil}{+5.89}       % unchanged
+\newcommand{\dlrVocGrass}{+5.40}      % unchanged
+\newcommand{\dlrVocElsewhere}{75\%}   % share of the benefit landing on OTHER classes
+\newcommand{\dlrVocShrubs}{+5.19}     % chaparral 0.00 -> 5.19 ...
+\newcommand{\dlrVocTrees}{-9.30}      % ... paid for out of `trees'
+\newcommand{\dlrVocShrubsNet}{-4.11}
+\newcommand{\dlrVocTrailer}{0.04}     % a rename cannot reach a VISUAL confusion
+\newcommand{\dlrVocFieldPrec}{16.39\%} % why `field' was eating its neighbours
+\newcommand{\dlrVocDiscA}{6.16\%}     % W5: the vocabulary is NOT the residual's cause
+\newcommand{\dlrVocDiscB}{5.91\%}
+\newcommand{\dlrVocDeadA}{22}         % annihilated tiles got WORSE
+\newcommand{\dlrVocDeadB}{29}
+\newcommand{\dlrVocCropKeep}{+16.84}  % `crop field' gain that survives both levers
+\newcommand{\dlrVocCourtAfter}{-0.58} % `court' gain ABSORBED by lever 2
+
+% =====================================================================
+%  SCENE-ADAPTIVE CALIBRATION -- an objective from the proposal, priced by
+%  its own ceiling and CLOSED.  @SCENE_ADAPTIVE_RESULTS.md, 22 Sep 2026.
+%  Rungs O, T and P peek at the evaluation labels and are bounds, never
+%  results; A, C, G, M, S and E are deployable.
+% =====================================================================
+\newcommand{\scnDlrC}{44.59}          % SCENE §2  one (w, tau) for the dataset
+\newcommand{\scnDlrG}{+14.47}         % one per scene group -- the headline that was not
+\newcommand{\scnDlrM}{+12.71}         % CONTROL: global vector, absent classes suppressed
+\newcommand{\scnDlrFit}{+1.77}        % G - M: what per-scene FITTING adds
+\newcommand{\scnDlrShare}{88\%}       % share of G that is the control
+\newcommand{\scnDlrWrong}{-10.75}     % the WRONG scene's vector
+\newcommand{\scnDlrP}{+14.63}         % ORACLE palette, from each tile's own labels
+\newcommand{\scnDlrPshare}{87\%}      % ... so a 19-tile palette captures 87% of a perfect one
+\newcommand{\scnDlrPalTiles}{19}
+\newcommand{\scnDlrLost}{0.45\%}      % GT pixels a finite palette suppresses wrongly
+\newcommand{\scnPotsFit}{-2.03}       % Potsdam: per-scene fitting COSTS
+\newcommand{\scnPotsM}{+0.00}         % ... and there is no palette to restrict
+\newcommand{\scnPotsWrong}{-0.26}     % wrong scene vs right: they carry no scene information
+% ---- UAVid: the test that closed it --------------------------------
+\newcommand{\scnUavG}{+0.39}          % SCENE §9  per-scene fitting -- and it is NOISE
+\newcommand{\scnUavM}{+0.00}          % no palette: nothing is absent
+\newcommand{\scnUavP}{+0.02}          % the ORACLE per-tile palette agrees
+\newcommand{\scnUavLost}{0.00\%}      % nothing suppressed, because nothing is absent
+\newcommand{\scnUavWrong}{-3.00}      % the wrong flight's vector, vs C
+\newcommand{\scnUavAsym}{8.7$\times$}   % cost of being wrong / gain of being right
+\newcommand{\scnUavErrFive}{+0.49}    % 5% classifier error BEATS the true scene label
+\newcommand{\scnUavGroups}{20}
+% ---- the scene-classifier curve on the one dataset where it pays ----
+\newcommand{\scnErrFive}{+12.59}      % DLRSD, 5% error
+\newcommand{\scnErrTen}{+11.51}
+\newcommand{\scnErrTwenty}{+7.43}
+\newcommand{\scnErrForty}{+3.41}
+% ---- and the suppression curve: DELETE, do not demote ---------------
+\newcommand{\scnSupHard}{+12.71}      % x1e-6
+\newcommand{\scnSupTenth}{+10.50}     % x0.1
+\newcommand{\scnSupThird}{+7.45}      % x0.3
+% ---- the instrument check, and the metric trap ----------------------
+\newcommand{\scnEvalPred}{38.81}      % SCENE §7  predicted, `agricultural' config
+\newcommand{\scnEvalMeas}{38.86}      % eval.py
+\newcommand{\scnEvalNan}{15}          % classes mmseg reports as nan on one category
+\newcommand{\scnBeachFixed}{-22.60}   % beach, FIXED denominator: the palette's local cost
+
+% ---- oracle bounds for the scene table (they PEEK; never results) ---
+\newcommand{\scnDlrO}{+15.62}         % SCENE §2  best existing vector per tile
+\newcommand{\scnPotsO}{+5.53}
+\newcommand{\scnUavO}{+1.72}          % SCENE §9
+\newcommand{\scnErrFiveCost}{0.12}    % mIoU lost to a 5%-error scene classifier
+\newcommand{\scnEvalDelta}{0.05}      % instrument check, predicted vs eval.py
+% ---- pixel accuracy: the price lever 1 pays on an unscored sink -----
+\newcommand{\paDlrLevOne}{-0.49}      % PIXACC §4
+\newcommand{\paDlrPlanePrec}{59\%}    % airplane precision before its threshold
+% ---- DLRSD: the method's total on the CORRECTED vocabulary ---------
+\newcommand{\dlrTotalVocB}{+7.14}     % DLRSD §13 W7 -- the levers and the words ADD

@@ -215,8 +215,13 @@ at
         lever's gain there, so we restate that dataset's contribution as
         \uavCorrMethod{} (Sec.~\ref{sec:vocab}). \best{The same rule applied to
         Potsdam \emph{costs} \vocPotsGain{}~mIoU}, so the annotation guide's term is
-        not automatically the better prompt and no lookup rule exists. Both arms were
-        registered before running; one prediction of each pair failed and is reported.
+        not automatically the better prompt and no lookup rule exists. A third arm on
+        DLRSD carries an exact control --- \dlrVocCtrlSame{} untouched class channels
+        are bit-identical --- and shows where a prompt fix pays: the renamed class
+        keeps \dlrVocField{}~IoU and releases \dlrVocElsewhere{} of the benefit to
+        classes whose prompts never changed. \best{The value of a prompt fix is the
+        argmax competition it ends.} All three arms were registered before running;
+        at least one prediction of each failed and is reported.
   \item \textbf{\best{A benchmark with no catch-all class, which removes three
         objections.}} On DLRSD every pixel carries a real class, so full mIoU
         \emph{is} catch-all-excluded mIoU, the best possible single threshold is
@@ -226,6 +231,22 @@ at
         verified end to end), and overall pixel accuracy rises
         \dlraAccA{}~$\to$~\dlraAccC{}, which no rare class can produce
         (Sec.~\ref{sec:dlrsd}).
+  \item \textbf{\best{An objective of our own, priced by its control and closed.}}
+        One parameter set per dataset is wrong on atypical scenes, so we fitted one
+        per scene type. It gains \scnDlrG{}~mIoU on DLRSD --- and \scnDlrShare{} of
+        that is a control in which the \emph{global} vector is left untouched and
+        only the classes a scene cannot contain are suppressed. Per-scene
+        \emph{fitting} is worth \scnDlrFit{}, and \scnPotsFit{} on Potsdam, so we
+        report it as closed. \best{What survives is a vocabulary effect, and it
+        holds on one dataset of five for a reason we can state}: it pays only where
+        scenes genuinely exclude classes, which a taxonomy of six or seven broad
+        classes never does (Sec.~\ref{sec:scene}).
+  \item \textbf{Pixel accuracy, and a proof about our own first lever.} We report
+        the mean over pixels beside the mean over classes
+        (\paDlrGain{} on DLRSD, \paPotsGain{} on Potsdam), and show that on a
+        benchmark whose discard target is unscored a per-class threshold
+        \emph{cannot} improve it: accuracy is monotone in the threshold vector
+        (Sec.~\ref{sec:pixacc}). The second lever supplies all of it.
   \item \textbf{A reporting recommendation.} We observe the catch-all moving the
         headline mIoU in both directions, supplying \oemBgGain{}~IoU of an
         apparent gain in one experiment and cancelling a real one in another, and
@@ -1026,22 +1047,15 @@ states it --- and LoveDA's global row is also \oracleGlobalLove{}.
 \dlrTauCV{}~$\pm$~\dlrTauSD{}~mIoU and the scale a further
 \dlrScaleCV{}~$\pm$~\dlrScaleSD{}, each with every fold positive. Deployed on a
 disjoint split of \dlrHeld{} tiles the pipeline measures
-\dlrEEa{}~$\to$~\dlrEEb{}~$\to$~\best{\dlrEEc{}}, against \dlrClasses{} predicted
+\dlrEEa{} $\to$ \dlrEEb{} $\to$ \best{\dlrEEc{}}, against \dlrClasses{} predicted
 per-class values of which 44 of 51 land within $0.20$~IoU.
 
 \paragraph{\best{The picture improves, not only the class average.}} A reader may
 reasonably suspect that a mean over \dlrClasses{} classes was moved by a few small
 ones. Overall pixel accuracy is weighted by pixel count and cannot be moved that
-way, and it rises \dlraAccA{}~$\to$~\best{\dlraAccC{}} here, $76.99 \to 80.76$ on
-Potsdam and \uavaAccA{}~$\to$~\uavaAccC{} on UAVid. \best{The two levers behave
-differently under this metric, and provably so.} Because the thresholds change no
-argmax and this dataset's discard target is unscored, raising any threshold can
-only turn a correct pixel into a discarded one: pixel accuracy is monotone in the
-threshold vector, and the accuracy-optimal vector is zero everywhere. The fit
-raises most thresholds --- discards go $5.88\%\to12.78\%$ --- paying $-0.49$
-accuracy to buy \dlrTauCV{}~mIoU, because mIoU also credits the false positives
-removed. The scale, which changes \emph{which} class wins, supplies all of the
-accuracy gain ($+7.28$).
+way, and it rises \paDlrA{}~$\to$~\best{\paDlrC{}} here.
+Sec.~\ref{sec:pixacc} gives that measurement across datasets, together with a proof
+that the first lever \emph{cannot} improve it on a dataset of this design.
 
 \paragraph{Two prompts the levers cannot reach, and one they can.} Two classes
 score $0.00$~IoU at every rung. Renaming \texttt{chaparral} to \texttt{shrubs}
@@ -1057,6 +1071,106 @@ exceeds the loss mass by $2.21\times$ and the median tile moves $+0.07$~mIoU, so
 the rule leaves most scenes alone --- but a single parameter set per dataset is
 correct on average and wrong on particular scenes, which Sec.~\ref{sec:limitations}
 states as a limitation rather than a footnote.
+
+\subsection{Does the picture improve? Pixel accuracy}
+\label{sec:pixacc}
+
+Every headline in this paper is mIoU, a mean over \emph{classes}, and a mean over
+classes can be moved by a class that covers almost none of the image. The obvious
+check is the mean over \emph{pixels} --- overall accuracy, \texttt{aAcc}, the share
+of labelled pixels carrying the right label --- which is weighted by pixel count
+and therefore cannot be moved that way. We compute it on the same held-out tiles
+the pipeline evaluated, applying the same fitted vectors, and gate the instrument
+against the evaluator: it reports its own mIoU beside \texttt{eval.py}'s and
+refuses to produce a figure if any rung disagrees by more than \paGateMax{}. On
+DLRSD the accuracies themselves agree to \paGateDlr{}: the evaluator reads
+\dlraAccA{} and \dlraAccC{} where the instrument reads \paDlrA{} and \paDlrC{}.
+Tables and figures here quote the instrument, because only it reports the
+intermediate rung.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig_pixel_accuracy_overall.pdf}
+\caption{Overall pixel accuracy per rung. The gain survives a metric that no rare
+class can move: \paDlrGain{} on DLRSD and \paPotsGain{} on Potsdam. \best{The two
+levers do not contribute equally} --- per-class thresholds are flat or negative
+here by construction, and the scale supplies \paDlrLevTwo{} and \paPotsLevTwo{}
+respectively.}
+\label{fig:pixacc}
+\end{figure}
+
+\begin{table}[t]\centering\small
+\caption{Overall pixel accuracy, on the tiles the pipeline evaluated.}
+\label{tab:pixacc}
+\begin{tabular}{lccc}
+\toprule
+ & baseline & $+$ thresholds & $+$ scale \\
+\midrule
+DLRSD (\paDlrTiles{} tiles)   & \paDlrA{}  & \paDlrB{}  & \best{\paDlrC{}} \\
+Potsdam (\paPotsTiles{})      & \paPotsA{} & \paPotsB{} & \best{\paPotsC{}} \\
+UAVid (\uavTiles{})        & \uavaAccA{}& ---        & \best{\uavaAccC{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\best{The first lever cannot improve pixel accuracy on DLRSD, and this is
+provable rather than observed.}} A threshold changes no argmax: it only decides
+whether the class that already won is kept or sent to the discard target. On DLRSD
+that target is \emph{unscored} --- it lies outside the class list, so a discarded
+pixel is a false negative for its true class and a false positive for nothing.
+There are then two cases for any pixel, and both are bounded. If the argmax was
+correct, discarding it turns a correct pixel into an incorrect one; if the argmax
+was wrong, discarding it changes nothing. \best{Overall accuracy is therefore
+monotone in the threshold vector, and the accuracy-optimal vector is zero
+everywhere.} Our fit raises most thresholds --- the discarded share goes
+\paDlrDiscA{}~$\to$~\paDlrDiscB{} --- and pays \paDlrLevOne{} accuracy to buy
+\dlrTauCV{}~mIoU, because mIoU additionally credits the false positives removed.
+\best{The two metrics price different things, and we report both.}
+
+\paragraph{The same lever is neutral on Potsdam, for a reason in the label space.}
+Potsdam's discard target is \texttt{clutter}, a \emph{scored} class, so a discard
+can be correct wherever the truth is clutter and the monotonicity argument does not
+apply. Measured, the thresholds land at \paLevOnePots{} there. \best{Whether a
+threshold can help the picture is decided by whether the benchmark scores the class
+it discards into} --- the same label-space dependence this paper documents for the
+residual itself (Sec.~\ref{sec:mechanism}), arriving at the metric.
+
+\paragraph{The second lever is where the pixels come from.} It changes \emph{which}
+class wins, so a wrong pixel can become a right one --- the one thing a threshold
+can never do. Per class the movements are large and interpretable: Potsdam's
+\texttt{tree} recall rises \paPotsTreeA{}~$\to$~\paPotsTreeB{} and DLRSD's
+\texttt{grass} \paDlrGrassA{}~$\to$~\paDlrGrassB{}.
+
+\paragraph{\best{A falling bar is not automatically a loss, and the distinction
+matters.}} Per-class accuracy is recall, so it rises whenever a class is predicted
+more --- including wrongly. DLRSD's \texttt{airplane} falls
+\paDlrPlaneA{}~$\to$~\paDlrPlaneB{} and that is the intended effect: it was firing
+almost everywhere at \paDlrPlanePrec{} precision, and the threshold that costs it recall
+raises its IoU by \paDlrPlaneIoU{}. \texttt{water} falls
+\paDlrWaterA{}~$\to$~\paDlrWaterB{} and that is a genuine loss, because its IoU
+falls with it. \best{The per-class accuracy figure must be read beside precision
+and IoU}, and Fig.~\ref{fig:pixaccclass} is plotted with both available.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig_pixel_accuracy_per_class.pdf}
+\caption{Per-class accuracy, which is recall. Under the threshold rung the argmax
+is fixed, so a class's bar falls \emph{if and only if its own threshold rose} ---
+the rung is separable per class, which is what makes the figure readable. A fall
+is not automatically a loss: \texttt{airplane} is meant to fall.}
+\label{fig:pixaccclass}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig12_pixel_maps_dlrsd.pdf}
+\caption{Every pixel of four held-out tiles, coloured by outcome --- correct,
+wrong, discarded --- for the baseline and for our rule, with a fifth panel showing
+what changed. \best{Tiles are chosen by the script, not by hand}: the largest gain,
+the largest loss, a tile the method barely touches, and a median tile. \best{The
+loss panel stays in the figure}, falling \paMapLossDlr{}\%~$\to$~\paMapLossDlrB{}\%
+accuracy; Potsdam's worst tile falls
+\paMapLossPots{}\%~$\to$~\paMapLossPotsB{}\%. The five-fold gains are averages, and
+a sheet of four wins would misrepresent them.}
+\label{fig:pixelmaps}
+\end{figure}
 
 \subsection{The search range is a hyperparameter, and we measure it}
 \label{sec:range}
@@ -1088,8 +1202,8 @@ we quote the narrower range.
 Every training-free open-vocabulary method inherits a hand-written list of class
 prompts. None of the work we compare against reports how that list was chosen, and
 our own results above are stated at a vocabulary we did not write. We therefore
-tested it, on two datasets, with the prediction committed to version control before
-each run.
+tested it, on three datasets, with the prediction committed to version control
+before each run.
 
 \paragraph{The rule tested is the obvious one, applied uniformly:} replace the
 shipped prompt with the name the dataset's own annotation guide uses. One word
@@ -1097,14 +1211,18 @@ changes; the prompt count per class is unchanged, which matters because prompt
 \emph{arity} moves scores regardless of meaning (Sec.~\ref{sec:intervention}).
 
 \begin{table}[t]\centering\small
-\caption{The same rule, applied to the same class, on two datasets. One word.}
+\caption{The same rule --- use a clearer name for the class --- on three
+datasets. One word each on UAVid and Potsdam, \dlrVocWords{} on DLRSD, with the
+prompt count per class unchanged throughout. \best{The rule helps, hurts and
+half-helps.}}
 \label{tab:vocab}
 \begin{tabular}{llll}
 \toprule
- & shipped prompt & annotation guide & $\Delta$ mIoU \\
+ & shipped prompt & replacement & $\Delta$ mIoU \\
 \midrule
-UAVid   & \texttt{vegetation} & \emph{low vegetation} & \best{\vocUavGain{}} \\
-Potsdam & \texttt{grass}      & \emph{low vegetation} & \best{\vocPotsGain{}} \\
+UAVid   & \texttt{vegetation}  & \emph{low vegetation} & \best{\vocUavGain{}} \\
+Potsdam & \texttt{grass}       & \emph{low vegetation} & \best{\vocPotsGain{}} \\
+DLRSD   & \texttt{field}, $+2$ & \emph{crop field}, $+2$ & \best{\dlrVocGain{}} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1151,15 +1269,168 @@ losing an argmax to a mis-named neighbour, it is simply too conservative. This i
 the second substitution we measure between an intervention that adds or corrects
 evidence and one that fixes the decision.
 
+\paragraph{\best{A third arm, and the only one with an exact control.}} On DLRSD we
+changed \dlrVocWords{} words, again leaving the prompt count per class unchanged:
+\texttt{chaparral} became \texttt{shrubs}, \texttt{mobile home} became
+\texttt{trailer}, and \texttt{field} became \texttt{crop field}. Because each class is an independent forward pass with its own text
+prompt, and the only operation that couples them is the argmax, the
+\emph{untouched} class channels must be bit-identical: over the tiles we checked,
+\dlrVocCtrlSame{} channels are identical and \dlrVocCtrlDiff{} differ. \best{Every
+movement in a class whose prompt did not change is therefore pure argmax
+competition}, which no other arm in this paper can claim.
+
+\paragraph{\best{And that is where the value of a prompt fix turns out to live.}}
+The vocabulary is worth \dlrVocGain{}~mIoU before either lever. The renamed class
+gains \dlrVocField{} for itself --- and releases \dlrVocCourt{} to \texttt{court},
+\dlrVocSoil{} to \texttt{bare soil} and \dlrVocGrass{} to \texttt{grass}, none of
+whose prompts changed. \best{\dlrVocElsewhere{} of the benefit lands on other
+classes.} The mechanism is visible in the baseline: \texttt{field} fires at
+\dlrVocFieldPrec{} precision, winning lawns, bare soil and sports pitches that
+belong elsewhere, and naming it \texttt{crop field} stops it. \best{The value of a
+prompt fix is the argmax competition it ends, not the class it renames.}
+
+\paragraph{Two of the three changes did not do what they were chosen to do.}
+\texttt{shrubs} grounds where \texttt{chaparral} did not ($0.00 \to
+\dlrVocShrubs{}$ absolute IoU) and then takes those pixels from \texttt{trees}
+(\dlrVocTrees{}), for a net \dlrVocShrubsNet{}: \best{a prompt that grounds better
+must still win the \emph{right} pixels.} And \texttt{trailer} reaches
+\dlrVocTrailer{} --- \best{a visual confusion a rename cannot reach}, the same
+negative Potsdam's \texttt{tree} gives from the other direction. This is the first
+dataset where both sides of the vocabulary lever's bound are visible at once.
+
+\paragraph{\best{Here the word and the levers ADD, where on UAVid they
+substituted.}} Verified end to end on the corrected vocabulary, our method is worth
+\dlrTotal{} on the published prompts and \dlrTotalVocB{} on the corrected ones; the
+vocabulary is worth \dlrVocBase{} before the levers and \dlrVocAfter{} after them.
+\best{So ``the vocabulary and the levers are substitutes'' does not generalise} ---
+it was measured on UAVid and it fails here, which is the second time in this work a
+post-hoc reading across interventions has failed on a new dataset. At class level
+the picture is mixed rather than uniform, and that is what produces the exact
+cancellation: \texttt{court}'s \dlrVocCourt{} from the word is \emph{absorbed} by
+the scale (\dlrVocCourtAfter{} once both levers run), while \texttt{crop field}
+keeps \dlrVocCropKeep{} that no lever reached.
+
+\paragraph{The arm also exonerates the vocabulary as a cause of the residual.} We
+had predicted that better prompts would shrink DLRSD's discard rate toward
+OpenEarthMap's; it moves \dlrVocDiscA{}~$\to$~\dlrVocDiscB{}, roughly a tenth of
+the gap, and the count of tiles discarded \emph{entirely} rises
+\dlrVocDeadA{}~$\to$~\dlrVocDeadB{}. \best{The residual on a dataset with no
+catch-all class is structural, not a naming failure} --- which is a firmer negative
+than the prediction alone gave, because the cheapest alternative explanation has
+now been tested and rejected.
+
 \paragraph{What we take from this.} A one-word change is worth \vocUavGain{} on
 UAVid and \vocLoveBarren{} on LoveDA, against \loveTotal{} for our complete
 method on LoveDA. \best{The vocabulary is the largest single lever we have measured
 in this pipeline, it is unreported, and the direction of a change to it is not
 predictable from the class name.} We do not offer a method for choosing prompts ---
-our two arms disagree, which is the point. We offer the measurement, and the
+our three arms give a gain, a loss and a mixed result under one rule, which is the
+point. We offer the measurement, and the
 recommendation that the prompt list be reported and ablated alongside the
 architecture, because on these benchmarks it is worth more than the methods being
 compared.
+
+\subsection{One parameter set for a whole dataset: what per-scene adaptation is worth}
+\label{sec:scene}
+
+Our rule fits one threshold vector and one scale vector per dataset and applies
+them to every tile, and Sec.~\ref{sec:dlrsd} shows the price: \dlrTilesDown{} of
+\dlrTiles{} DLRSD tiles get worse, because a value that is right on average is
+wrong on the scenes that are unlike the average. Fitting \emph{per scene} is the
+obvious remedy, and it was an objective of this work from the outset. We priced it
+before building it, following the rule we apply to every idea with a good mechanism
+story: compute what perfect knowledge would be worth first.
+
+\paragraph{The ladder.} All rungs are scored on the same held-out tiles with a
+pooled confusion matrix. \textbf{C} is our method: one vector for the dataset.
+\textbf{G} fits one vector per scene group --- deployable if the scene type is
+known at inference. \textbf{M} is the control that decides the section: the
+\emph{global} vector, unchanged, with the classes absent from that scene's
+calibration tiles suppressed so they cannot win an argmax. \textbf{S} gives each
+tile the \emph{wrong} group's vector. \textbf{O} lets an oracle pick the best
+available vector per tile using the evaluation labels, and bounds any selector.
+
+\begin{table}[t]\centering\small
+\caption{Scene adaptation, priced against its own control. \best{The gain is not
+calibration.} Rung O peeks at the evaluation labels and is a bound, never a result.}
+\label{tab:scene}
+\begin{tabular}{lccc}
+\toprule
+$\Delta$ mIoU vs.\ C & DLRSD & Potsdam & UAVid \\
+\midrule
+G \ one vector per scene     & \scnDlrG{}     & \scnPotsFit{} & \scnUavG{} \\
+M \ \emph{control:} global vector, & & & \\
+\quad absent classes suppressed & \best{\scnDlrM{}} & \scnPotsM{} & \scnUavM{} \\
+G $-$ M \ \emph{per-scene fitting} & \scnDlrFit{} & \scnPotsFit{} & \scnUavG{} \\
+S \ the wrong scene's vector & \scnDlrWrong{} & \scnPotsWrong{} & \scnUavWrong{} \\
+\midrule
+O \ \emph{oracle bound}      & \scnDlrO{} & \scnPotsO{} & \scnUavO{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\best{\scnDlrShare{} of the headline is the control, and the control is
+not a calibration result.}} On DLRSD a per-scene rule gains \scnDlrG{}~mIoU, which
+would be the largest number in this paper. Suppressing each scene's absent classes
+while leaving the dataset-wide vector untouched gains \scnDlrM{} --- \scnDlrShare{}
+of it. \best{What is left for per-scene \emph{fitting} is \scnDlrFit{}, and on
+Potsdam it is \scnPotsFit{}.} We therefore report scene-adaptive calibration as
+closed: it does not clear our stability criterion on any dataset, and on two of
+three it is negative or indistinguishable from noise.
+
+\paragraph{Two controls say why it fails, and they say different things.} On
+Potsdam the wrong scene's vector costs only \scnPotsWrong{} more than the right
+one: \best{the per-group vectors carry no scene-specific information at all}, being
+fits of many parameters to fourteen tiles. On UAVid they \emph{do} differ --- the
+wrong flight's vector costs \scnUavWrong{} --- and yet the right one gains only
+\scnUavG{}. \best{Being wrong costs \scnUavAsym{} what being right gains}, which is
+an argument against deploying per-scene calibration even where its headline is
+positive. And \scnUavG{} is itself noise: the same rule with a scene classifier
+wrong $5\%$ of the time scores \scnUavErrFive{}, \emph{above} the rule given every
+true scene label, which cannot happen if the scene label carries signal.
+
+\paragraph{\best{What survives is a vocabulary result, not a calibration one.}}
+Rung M needs no per-scene fitting and no additional supervision beyond knowing
+which classes a scene can contain. It is free at inference --- an unprompted class
+is a forward pass not run --- and it is the label-space locus of
+Sec.~\ref{sec:intervention} arriving from the method side. It is also robust in the
+ways that matter for deployment. A palette taken from only \scnDlrPalTiles{}
+calibration tiles per scene captures \scnDlrPshare{} of one taken from each tile's
+own labels (\scnDlrP{}), and wrongly suppresses \scnDlrLost{} of held-out pixels. A
+scene classifier wrong one time in twenty costs \scnErrFiveCost{}~mIoU (\scnErrFive{}), and
+the rule is still positive at a $40\%$ error rate (\scnErrForty{}). \best{And it
+must delete, not demote}: scaling an absent class to $0.1$ or $0.3$ instead of
+suppressing it gives \scnSupTenth{} and \scnSupThird{}, because a factor $f$ lets
+the class win wherever it clears a $1/f$ margin, and the classes a palette
+suppresses are precisely the over-firing ones.
+
+\paragraph{\best{But it is one dataset of five, and we can now say exactly why.}}
+The same control is \scnPotsM{} on Potsdam and \scnUavM{} on UAVid --- zero, not
+small --- and on UAVid the \emph{oracle} palette, taken from each tile's own ground
+truth, is worth \scnUavP{}. So this is not a calibration set too thin to see a
+palette; there is no palette. All seven UAVid classes occur in all \scnUavGroups{}
+flights, and all six Potsdam classes in every group. \best{A scene-conditioned
+vocabulary pays if and only if scenes genuinely exclude classes, and a taxonomy of
+six or seven broad land-cover classes never does.} DLRSD qualifies because its
+categories are different \emph{kinds of place} --- beach, harbour, freeway --- and
+not different instances of one kind. That is a property of a benchmark, computable
+from its masks before any inference, and it is the honest form of this result.
+
+\paragraph{\best{A measurement caution, because we nearly published the wrong
+number.}} Verifying the palette in the pipeline requires one configuration per
+scene category, since the evaluator cannot pool across runs. Those per-category
+scores are inflated by an artefact: mIoU averages over classes whose union is
+non-zero, so suppressing a class removes it from the \emph{denominator} as well as
+from the predictions. On one DLRSD category the evaluator reports \scnEvalNan{} of
+\dlrClasses{} classes as undefined, and agrees with our prediction to \scnEvalDelta{}
+(\scnEvalMeas{} against \scnEvalPred{}) --- which confirms that the pipeline
+applies the palette exactly as the arithmetic says, and confirms nothing about the
+gain. \best{Worse, a per-category metric is structurally blind to this effect.} The
+palette's cost is local --- one category loses four of its six ground-truth classes
+and \scnBeachFixed{}~mIoU on a fixed denominator --- while its benefit is
+elsewhere, since suppressing a class in the scenes that lack it raises that class's
+\emph{dataset-wide} precision. Only the pooled figure, where every class retains
+ground-truth pixels, measures it.
 
 \subsection{Three further levers, and what their failure delimits}
 \label{sec:levers}
@@ -1344,7 +1615,7 @@ deployment needs when a vocabulary grows faster than its annotations.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{fig8_qualitative}
+  \includegraphics[width=\textwidth]{fig8_qualitative.pdf}
   \caption{The correction on four Potsdam tiles, chosen to span its behaviour.
   Same network, same weights, same forward pass: the two right-hand columns
   differ only in the arithmetic applied to the scores. Rows, top to bottom: a
@@ -1379,7 +1650,7 @@ obvious next step and we have not tested one.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{fig9_vocabulary}
+  \includegraphics[width=\textwidth]{fig9_vocabulary.pdf}
   \caption{Open-vocabulary segmentation on \indGSD{} UAV imagery of Indian
   scenes, under two class lists supplied as plain words at inference. Same
   weights, same forward pass; only the vocabulary differs. \textbf{Bottom:} a
@@ -1436,8 +1707,32 @@ the same source --- which answers both questions at once.
 a whole dataset, so they are correct on average and wrong on individual scenes: on
 DLRSD \dlrTilesDown{} of \dlrTiles{} tiles are worse and \dlrTilesDead{} are
 emptied entirely, and \texttt{pavement}, down-weighted because it over-predicts
-across the dataset, is wrong on precisely the tiles that are mostly pavement. A
-scene-adaptive formulation is the obvious next step and is not attempted here.
+across the dataset, is wrong on precisely the tiles that are mostly pavement. The
+obvious remedy is to fit per scene, and Sec.~\ref{sec:scene} reports that we tried
+it and it does not work: once its control is subtracted, per-scene fitting is worth
+\scnDlrFit{}~mIoU on DLRSD and \scnPotsFit{} on Potsdam, and the wrong scene's
+vector costs several times what the right one gains. \best{This limitation is
+therefore measured and open, not merely unattempted.}
+
+\paragraph{\best{The scene-conditioned vocabulary holds on one dataset of five.}}
+The effect that does survive Sec.~\ref{sec:scene} --- not offering a scene the
+classes it cannot contain --- is worth \scnDlrM{}~mIoU on DLRSD and exactly zero on
+Potsdam and UAVid, where the per-tile oracle palette agrees (\scnUavP{}). We can
+state the precondition, and it is restrictive: it requires a taxonomy fine enough
+that scenes genuinely exclude classes. It also requires the scene type at
+inference, and its cost is concentrated --- one DLRSD category loses four of its
+six ground-truth classes. \best{We report it as a conditional result with a
+checkable condition, not as a method.}
+
+\paragraph{The two metrics we report can disagree, including about us.} Class-mean
+IoU and pixel accuracy price different decisions, and Sec.~\ref{sec:range} gives a
+case where a wider search range gains \rangeDlr{}~mIoU on DLRSD while pixel
+accuracy \emph{falls} \paDlrC{}~$\to$~\rangeDlraAcc{}, because four classes
+covering $7.3\%$ of the pixels gain at the expense of three covering $39.4\%$. We
+keep the narrower range for that reason, but the general point cuts at our own
+headline metric as much as at the benchmarks': \best{a class-averaged score can be
+improved by decisions that make the average picture worse}, so we report both
+throughout.
 
 \paragraph{Classes the pipeline cannot ground are out of reach.} Neither lever
 moves a class the model does not detect at all: DLRSD's \texttt{chaparral} scores
@@ -1461,8 +1756,9 @@ difference alone.
 \paragraph{\best{Our remaining results are stated at vocabularies we have not
 audited.}} Section~\ref{sec:vocab} shows a single word is worth \vocUavGain{} on one
 dataset --- more than our complete method earns on LoveDA --- and that the direction
-of such a change is not predictable. We tested two prompts on two datasets. LoveDA's
-and OpenEarthMap's lists are untested by the same rule, and we cannot exclude that
+of such a change is not predictable. We tested \dlrVocWords{}${+}2$ prompts on three
+datasets. LoveDA's and OpenEarthMap's lists are untested by the same rule, and we
+cannot exclude that
 part of the gains reported for them would also be available by rewording. Two things
 bound this rather than excuse it. Potsdam was tested precisely because its scale gain
 has the same signature as UAVid's and it came back clean, with the shipped prompt
