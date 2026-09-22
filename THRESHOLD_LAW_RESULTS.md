@@ -35,20 +35,20 @@ untested is the setting: their result assumes **calibrated probabilities**, wher
 |---|---|---|---|
 | **T1** | interior equality, mean \|Δ\| ≤ 0.10 and ≥70% within ±0.10 | **6 of 7 caches**; OpenEarthMap 62% | ✅ |
 | **T2** | boundary inequality in ≥80% of edge classes | **4 of 5 floor classes** = 80%, exactly at the bar | ✅ *narrowly* |
-| ⛔ **T3** | solving by the condition costs < 0.5 mIoU | ⛔ **Potsdam 0.96, LoveDA 0.88** | ⛔ **FAIL** |
+| ⛔ **T3** | solving by the condition costs < 0.5 mIoU | ⛔ **fails on 2 of 7 — and the post-hoc fix also fails on 2 of 7, different ones** | ⛔ **FAIL** |
 | ⛔ **T4** | spread ≥2× smaller in precision space; DLRSD span < 0.40 | ⛔ 5 of 7 ≥2×; DLRSD span **0.553** | ⛔ **FAIL, and badly posed** |
 | ⭐ **T5** | aggregate precision misses by ≥2× what local does | ⭐ **5.2× to 29.8×, every cache** | ✅ **decisive** |
 | **T6** | it holds on a CLIP backbone too | ConInfer: mean 0.0323, 83%, solve cost **0.03 mIoU** | ✅ |
 
-| cache | classes | mean \|q − q\*\| | within ±0.10 | control | spread ↓ | ⭐ **solve cost** |
+| cache | classes | mean \|q − q\*\| | within ±0.10 | control | spread ↓ | **solve mIoU** *(first / last)* |
 |---|---|---|---|---|---|---|
-| DLRSD | ~15 | 0.0968 | ✅ | 3.96× | 1.88× | *(not captured)* |
-| Potsdam | 5 | **0.0239** | **100%** | **18.1×** | 2.26× | ⛔ **0.96 mIoU** |
-| LoveDA | 6 | 0.0369 | **100%** | 9.2× | 2.42× | ⛔ **0.88 mIoU** |
-| UAVid val | 5 | **0.0160** | **100%** | **27.0×** | 4.21× | ⭐ **0.04** |
-| UAVid train | 5 | **0.0139** | **100%** | **29.8×** | 1.43× | ⭐ **0.02** |
-| ⛔ OpenEarthMap | 8 | 0.0724 | ⛔ **62%** | 5.2× | 2.96× | 0.41 |
-| ⭐ ConInfer (CLIP) | 6 | 0.0323 | 83% | 7.9× | 3.59× | ⭐ **0.03** |
+| DLRSD | **14 of 17** | 0.0968 | **79%** | 3.96× | 1.88× | 0.32 / ⛔ 1.08 |
+| Potsdam | 5 | **0.0239** | **100%** | **18.1×** | 2.26× | ⛔ 0.96 / ✅ 0.22 |
+| LoveDA | 6 | 0.0369 | **100%** | 9.2× | 2.42× | ⛔ 0.88 / ✅ **0.04** |
+| UAVid val | 5 | **0.0160** | **100%** | **27.0×** | 4.21× | ⭐ 0.04 / 0.03 |
+| UAVid train | 5 | **0.0139** | **100%** | **29.8×** | 1.43× | ⭐ 0.02 / **0.00** |
+| ⛔ OpenEarthMap | 8 | 0.0724 | ⛔ **62%** | 5.2× | 2.96× | 0.41 / ⛔ **2.06** |
+| ⭐ ConInfer (CLIP) | 6 | 0.0323 | 83% | 7.9× | 3.59× | ⭐ 0.03 / 0.03 |
 
 ---
 
@@ -87,34 +87,60 @@ scale and means nothing across pipelines; the condition is.**
 
 ---
 
-## 5. ⛔ T3 FAILED, and the failure has a visible shape
+## 5. ⛔⛔ T3 FAILED — and the post-hoc "fix" fails just as often, on other datasets
 
-The prediction was that using the condition to *solve* for τ, rather than sweeping for it,
-costs under 0.5 mIoU. It costs **0.96 on Potsdam** and **0.88 on LoveDA**.
+The prediction was that using the condition to *solve* for τ, rather than sweeping for it, costs
+under 0.5 mIoU. Both a first-crossing and a last-crossing scan were run:
 
-⭐ **But the median class costs 0.0000–0.0002 IoU on every dataset.** The mean is carried by
-exactly **one class per dataset**, and in each the solver jumped to a much *lower* threshold:
+| cache | classes | **first crossing** *(pre-registered)* | **last crossing** *(post-hoc)* |
+|---|---|---|---|
+| DLRSD | 17 | ✅ **0.32** | ⛔ **1.08** |
+| Potsdam | 5 | ⛔ **0.96** | ✅ 0.22 |
+| LoveDA | 6 | ⛔ **0.88** | ✅ **0.04** |
+| UAVid val | 6 | ✅ 0.04 | ✅ 0.03 |
+| UAVid train | 6 | ✅ 0.02 | ✅ **0.00** |
+| OpenEarthMap | 8 | ✅ 0.41 | ⛔ **2.06** |
+| ConInfer | 6 | ✅ 0.03 | ✅ 0.03 |
 
-| cache | class | oracle τ | **solved τ** | ΔIoU | \|q − q\*\| at the oracle |
+> ⛔⛔ **Neither rule works everywhere. Each passes five of seven and fails two — and they fail
+> on DIFFERENT datasets.** Taking the better of the two per dataset would clear the bar
+> everywhere, and choosing which one needs the labels the method is trying to avoid. **So the
+> post-hoc fix is not a fix; it is a second rule with the same failure rate.** It is reported
+> here so the patched number can never be quoted as a rescue.
+
+⭐ **And the median class costs 0.0000–0.0002 IoU under both.** The mean is carried by one or two
+classes per dataset where the crossing is read at the wrong place:
+
+| cache | class | oracle τ | first | last | \|q − q\*\| at the oracle |
 |---|---|---|---|---|---|
-| LoveDA | `agricultural` | 0.510 | ⛔ **0.035** | 0.0495 | ⭐ **0.0030** *(best in that table)* |
-| Potsdam | `car` | 0.405 | ⛔ **0.000** | 0.0473 | 0.0276 |
-| OpenEarthMap | `cropland` | 0.535 | ⛔ **0.140** | 0.0262 | 0.0134 |
-| ConInfer | `water` | 0.295 | 0.165 | **0.0000** | 0.0044 |
+| LoveDA | `agricultural` | 0.510 | ⛔ 0.035 | ✅ 0.535 | ⭐ **0.0030** — *best in that table* |
+| Potsdam | `car` | 0.405 | ⛔ 0.000 | 0.770 | 0.0276 |
+| ⛔ **DLRSD** | **`field`** | **0.005** | ✅ 0.000 | ⛔ **0.910** | ⛔ **0.4258** — *worst in the run* |
+| OpenEarthMap | `bareland` | 0.245 | 0.180 | ⛔ 0.490 | 0.1431 |
 
-⚠️ **Note the last column.** On `agricultural` the condition holds *better than for any other
-LoveDA class* at the true optimum — and the solver still missed by 0.475 in τ. **So this is
-not the condition failing; it is my solver failing**, and the two must not be conflated.
+⚠️ **Note `agricultural`: the condition holds better there than for any other LoveDA class, and
+the first-crossing solver still missed by 0.475 in τ. The condition being TRUE at the optimum
+does not make a naive scan FIND the optimum**, and those two claims must not be conflated.
 
-**The likely cause, stated as a hypothesis.** `solve()` scans upward from t = 0 and returns the
-**first** crossing of `q(t) ≥ q*(t)`. That is correct only if `q` is monotone in t. At low t,
-`IoU(t)` is small for an over-firing class, so `q*(t)` is small and easy to cross by noise —
-and the scan stops there. A downward scan, returning the *last* crossing, would be robust to a
-spurious low-t crossing and is what the sign-change argument actually implies.
+### ⭐ The diagnosis, and it points at the next experiment
 
-⛔ **That fix is NOT applied to this result.** The pre-registration says a failure is reported
-rather than patched. The revised solver is scored as a **separate, post-hoc test** in §7 and
-labelled as one, so a reader can see both numbers.
+`solve()` reads the first (or last) point where `q(t)` crosses `IoU/(1+IoU)`. That is correct
+only if `q(t)` is **monotone** in t — and measured per-bin precision is not: it is noisy where a
+class holds few pixels, and it can be genuinely non-monotone.
+
+⭐ **A monotone estimate of `q(t)` would give a unique crossing and remove the ambiguity
+entirely.** Isotonic regression is the standard tool and is exactly the classical per-class
+calibration method (Zadrozny & Elkan). That converts the open question from *"which crossing do
+we read?"* to *"calibrate each class's score, then the crossing is unique"* — and it is testable
+with labels before any label-free claim.
+
+### ⛔ DLRSD `field` is an anomaly and is NOT explained
+
+Its local precision at the oracle reads **0.5543** where `q*` is **0.1286**, the worst violation
+in the run — and it is the one class where the **aggregate** precision is *closer* to the target
+(0.1709, |Δ| 0.0423) than the local one. `field` is DLRSD's notorious over-firing class (16.39%
+precision, 30.84% of its pixels discarded). Why its lowest score bins should be *more* often
+correct than its average is unknown. **Stated as an anomaly, not explained.**
 
 ## 6. ⛔ T4 failed and it was badly posed — mine
 
@@ -170,5 +196,12 @@ already fitted with labels — the prerequisite for a label-free rule and nothin
 without labels — by mixture modelling of the per-class score distribution — is a separate
 experiment with its own pre-registration, and it is not written until T3 is settled.
 
-⚠️ **DLRSD's per-class table was not captured** from either run; only its summary lines are
-recorded above. It is the widest-spread dataset and the one most worth reading per class.
+✅ **DLRSD's per-class table is now captured** (`~/outputs/threshold_law/dlrsd_v3.md`). Its
+three floor classes are `pavement`, `trees` and `chaparral`; the first two satisfy the boundary
+inequality and `chaparral` is degenerate — 0.0000 IoU, 4 pixels in the window, `q = q* = 0` — so
+the 2/3 in the report is a divide-by-nothing rather than a real violation.
+
+⭐ **And DLRSD carries the sharpest single example of T5 in the project**: `ship` has an
+aggregate precision of **0.9102** and a local precision at its own optimum of **0.2444**, a gap
+of **0.76**. A rule built on aggregate precision would put `ship`'s threshold in completely the
+wrong place, and eleven such rules did.
