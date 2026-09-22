@@ -1,5 +1,66 @@
 # Logbook
 
+## 2026-09-22 (Tue) — the suppression curve, and a prediction of mine that was wrong
+
+**Ran:** `scene_oracle.py --suppress 1e-6,0.1,0.3 --err-rates 0.05,0.2,0.4` on the DLRSD cache,
+the last queued experiment in the scene-adaptive line. Two questions in one CPU pass: *how hard*
+should an absent class be suppressed, and *how good* does the scene classifier have to be.
+
+**What I expected:** that gentle suppression would win. The `beach` category loses 4 of its 6
+ground-truth classes to the palette, so demoting an absent class instead of deleting it should
+have let a scene that really does contain it recover it. I wrote that if the curve peaked at 0.1
+or 0.3 the rule becomes *"down-weight what the scene is unlikely to contain"*, and that this was
+the version worth putting in the paper.
+
+**What happened — the curve is monotone decreasing and my prediction is refuted:**
+
+| absent class scaled to | gain over the dataset-wide vector |
+|---|---|
+| ×1e-6 (delete) | **+12.71** |
+| ×0.1 | +10.50 |
+| ×0.3 | +7.45 |
+
+**Why, and it is simple arithmetic.** A scale `f` does not make an absent class harmless; it makes
+it win the argmax wherever its score beats the true class's by more than `1/f`. At ×0.3 that is
+any margin above 3.3×, and the classes the palette suppresses are precisely the over-firing ones
+(`field` fires at 16.39% precision across the whole dataset). They clear that margin often enough
+to give back 59% of the benefit. **The rule stays "delete what the scene cannot contain."**
+
+⚠️ **What I can and cannot say about `beach`.** This run reports the pooled figure only, so the
+per-category fixed-denominator columns were not recomputed under soft suppression. The honest
+statement is that softening is a net loss pooled — not that `beach` is unrepairable. Repairing it
+is a *per-class* question (which absent classes are safe to delete), which is a different
+experiment from how hard to delete them.
+
+**The second arm is a clean positive, and it corrects a number I published four days ago.** The
+scene-classifier error curve:
+
+| classifier error | gain | keeps |
+|---|---|---|
+| 5% | **+12.59** | 99% |
+| 10% | +11.51 | 91% |
+| 20% | +7.43 | 58% |
+| 40% | **+3.41** | 27% |
+
+A classifier wrong one time in twenty costs **0.12 mIoU**. On a taxonomy whose categories are
+`beach`, `harbor` and `freeway`, that is a solved problem — and it is the strongest evidence yet
+that the scene-conditioned vocabulary is deployable rather than an oracle.
+
+⛔ **The correction:** §7 of `SCENE_ADAPTIVE_RESULTS.md` linearised a single 10% measurement into
+"≈ −0.30 mIoU per 1% of error, vanishing near ~48%". The curve is **convex**, so that rule
+predicts +0.71 at 40% error where the measurement is **+3.41**. The extrapolation is withdrawn and
+the four measured points replace it. **Fitting a line through one point and quoting where it
+crosses zero was the mistake**, and it happened to be pessimistic rather than flattering, which is
+why it survived a read-through.
+
+⭐ **One coincidence that prices the two risks against each other:** a 20%-error scene classifier
+(+7.43) and ×0.3 suppression (+7.45) cost the same. Both are ways of letting an absent class back
+into the argmax, and the method does not care which route it arrives by.
+
+✅ Every other rung reproduced the 22 Sep run to the hundredth (A 37.47 · C 44.59 · G 59.06 ·
+M 57.29 · S 33.83 · P 59.22 · O 60.20 · T 52.35), so the two new arms are the only thing that
+moved. Written up as `SCENE_ADAPTIVE_RESULTS.md` §8.
+
 ## 2026-09-22 (housekeeping) — 47 GB reclaimed, and what it cost us
 
 The workstation disk was at **95% full (386 G of 433 G used, 24 G free)** with a job running, so

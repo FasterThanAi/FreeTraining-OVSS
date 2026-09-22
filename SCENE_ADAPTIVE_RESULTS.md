@@ -154,9 +154,10 @@ an end-to-end `eval.py` verification of rung M *only if* E survives a realistic 
 ⭐ **`P − C` (+14.63) and `G − C` (+14.47) land in the same place**, so per-scene *fitting* is not
 adding scene-specific calibration — it is mostly rediscovering the palette. The control said that
 already; this says it from the other side.
-⭐ Extrapolating E, the gain would only vanish near a **~48%** error rate, and scene classification
-on this taxonomy is a solved task. ⚠️ Extrapolation, not measurement — the curve
-(`--err-rates 0.05,0.2,0.4`) is one CPU pass and has not been run.
+⛔ **The curve has now been RUN (§8) and it corrects this row.** The "−0.30 per 1%" slope was
+fitted at the single 10% point and the curve is convex: at 40% error it predicts +0.71 where the
+measurement is **+3.41**, and the "vanishes near ~48%" extrapolation is withdrawn. ⭐ What survives
+is better than what was claimed: **5% error costs 0.12 mIoU.** Read §8's four measured points.
 
 ### ⛔⛔ The trap: per-category mIoU inflates itself when a class is suppressed
 
@@ -214,11 +215,85 @@ The fixed-denominator columns say the palette is neutral-to-harmful *inside* a c
 
 ⛔ **`beach` is the real warning, not the metric one.** Its palette keeps 2 classes while its
 ground truth holds 6, so four classes are deleted outright: 0.57% of pixels, but four zeroes in a
-six-class average. **Hard suppression is too blunt** — `--suppress 0.1,0.3` now demotes an absent
-class instead of removing it, so a scene that does contain it can still recover it.
+six-class average. **Hard suppression looked too blunt** — so `--suppress 0.1,0.3` was
+added to demote an absent class instead of removing it. ⛔ **It was run, and it LOSES: +12.71 →
++10.50 → +7.45 (§8).** Softening lets the over-firing classes back into the argmax wherever they
+clear a `1/f` margin, and that costs more elsewhere than `beach` recovers locally.
 
 ⭐ **One more thing the pass shows, and it is useful:** under the palette `field` reaches
 **97.38% precision at 37.69% recall**. With the competition removed its threshold (0.245, fitted
 *under* that competition) is now far too strict. That is exactly the +1.77 that rung G — which
 refits per group — recovers, and it says the two must be fitted together rather than stacked.
 
+
+---
+
+## 8. ⛔ "DEMOTE, DON'T DELETE" IS REFUTED — and the classifier curve is now measured
+
+`scene_oracle.py --suppress 1e-6,0.1,0.3 --err-rates 0.05,0.2,0.4`, 22 Sep, same cache, seed,
+stratified calibration draw and 1701 held-out tiles. ✅ Every other rung reproduces the run in §2
+to the hundredth (A 37.47 · C 44.59 · G 59.06 · M 57.29 · S 33.83 · P 59.22 · O 60.20 · T 52.35),
+so the two arms below are the only thing that changed.
+
+### ⛔ The suppression curve is monotone DECREASING — hard suppression is the best setting
+
+| scale given to an absent class | M − C | keeps |
+|---|---|---|
+| ⭐ **×1e-6 — delete it** | ⭐ **+12.71** | **100%** |
+| ×0.1 — demote it hard | **+10.50** | 83% |
+| ×0.3 — demote it gently | ⛔ **+7.45** | 59% |
+
+> ⛔ **I predicted the curve would peak at 0.1 or 0.3, and it does not. Softening the suppression
+> costs 2.21 mIoU at ×0.1 and 5.26 at ×0.3, monotonically. The rule is "delete what the scene
+> cannot contain", not "down-weight what it is unlikely to contain."**
+
+⭐ **The mechanism is visible in the arithmetic of the argmax.** A factor `f` does not make an
+absent class harmless — it makes it win wherever its raw score exceeds `1/f ×` the true class's.
+At ×0.3 that is any margin above **3.3×**, and the classes the palette suppresses are exactly the
+over-firing ones (`field` fires at **16.39%** precision dataset-wide, §DLRSD §10). They clear a
+3.3× margin often enough to give back **59%** of the benefit.
+
+⛔ **And it does not buy `beach` back at a price worth paying.** §7 proposed soft suppression to
+repair the category whose palette deletes 4 of its 6 ground-truth classes (fixed-denominator
+**−22.60**). The pooled gain falls at every softening step, so whatever is returned locally costs
+more elsewhere than it returns. ⚠️ **The per-category fixed-denominator columns were NOT
+recomputed under soft suppression** — this run reports the pooled figure only — so the honest
+statement is that softening is a net loss pooled, not that `beach` is unrepairable. Repairing it
+needs a *per-class* decision (which absent classes to delete), not a global softness knob.
+
+### ⚠️ The scene-classifier curve — measured, and my linearisation was too pessimistic
+
+Nested draws, so a tile wrong at 5% is also wrong at 40% and the curve cannot cross itself:
+
+| scene classifier error | E − C | keeps |
+|---|---|---|
+| 0% *(rung M, the scene label)* | +12.71 | 100% |
+| **5%** | **+12.59** | ⭐ **99%** |
+| 10% | +11.51 | 91% |
+| 20% | +7.43 | 58% |
+| **40%** | ⭐ **+3.41** | 27% |
+
+⭐ **A scene classifier that is wrong one time in twenty costs 0.12 mIoU.** On a 21-category
+taxonomy whose categories are as distinct as `beach`, `harbor` and `freeway`, that is a solved
+problem, and it is the single strongest argument that this result is deployable rather than an
+oracle.
+⛔ **§7's "≈ −0.30 mIoU per 1% of error, vanishing near ~48%" is corrected.** That linearisation
+was fitted at the 10% point and the curve is **convex**: it would have predicted **+0.71** at 40%
+error where the measurement is **+3.41**. The real shape is a steep middle (−0.41 per point
+between 10% and 20%) with shallow ends (−0.22 below 10%, −0.20 above 20%). **Quote the four
+measured points; do not extrapolate a zero crossing** — it lies outside the measured range and the
+convexity makes any linear guess wrong in the pessimistic direction.
+
+⭐ **One coincidence worth noting because it prices the two risks against each other:** a scene
+classifier at **20% error** (+7.43) and gentle suppression at **×0.3** (+7.45) cost the same. Both
+are ways of letting an absent class back into the argmax, and the method is indifferent to which
+route it arrives by.
+
+### What this settles
+
+| | |
+|---|---|
+| ⭐ the deployed setting | **hard suppression (×1e-6)**, unchanged — the curve confirms the default rather than replacing it |
+| ⛔ soft suppression | **closed**, measured and negative at both strengths tested |
+| ⭐ the classifier requirement | **≤ 5% error costs ~1% of the gain**; it is still positive at 40% |
+| ⚠️ still open | the per-class question `beach` raises — *which* absent classes are safe to delete — which is a different experiment from *how hard* to delete them |

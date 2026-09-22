@@ -339,7 +339,15 @@ local (DLRSD `beach` loses 4 of its 6 GT classes, fixed-denominator **−22.60**
 is elsewhere — suppressing `field` in harbour tiles raises `field`'s DATASET-WIDE precision. The
 pooled +12.71 is the only honest measurement, and mmseg reports 15 of 17 classes as `nan` on a
 single category, which is the denominator artefact in plain sight.
-⭐ **Hard suppression is too blunt** — `--suppress 0.1,0.3` demotes instead of deleting. ⭐ And
+⛔⭐ **"DEMOTE, DON'T DELETE" WAS TESTED AND IT LOSES: M − C goes +12.71 → +10.50 (×0.1) →
++7.45 (×0.3), monotone.** A factor `f` lets an absent class win wherever it clears a `1/f` margin,
+and the suppressed classes are the over-firing ones — so **hard suppression is the setting**, and
+the curve confirms the default rather than replacing it. ⭐⭐ **And the scene-classifier curve is
+now measured, not extrapolated: 5% error costs 0.12 mIoU (+12.59), 10% → +11.51, 20% → +7.43,
+40% → +3.41 — still positive.** ⛔ The earlier "−0.30 per 1%, vanishing near ~48%" linearisation
+is withdrawn; the curve is convex and that rule predicted +0.71 where the truth is +3.41.
+⚠️ What `beach` raises is still open, and it is a **per-class** question (*which* absent classes
+are safe to delete), not a global softness knob. ⭐ And
 under the palette `field` runs **97.38% precision at 37.69% recall**: its threshold was fitted
 under competition that no longer exists, which is what rung G's +1.77 recovers.
 ⭐ **The per-tile headroom is real and unreachable**: Potsdam's per-tile oracle is +5.53 while the
