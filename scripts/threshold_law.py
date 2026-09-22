@@ -50,11 +50,11 @@ from tau_cv import per_tile_hists            # noqa: E402
 NBINS = 200
 
 
-def curves(col, K, nbins):
+def curves(col, K, nbins, c):
     """Per-threshold TP, N, IoU for one class. `col` is (nc, nbins): the GT
     composition of the pixels this class wins, by confidence bin."""
     tot = col.sum(0)                                  # pixels won, per bin
-    cor = col[CLS_SELF]                               # ... that are correct
+    cor = col[c]                                      # ... that are correct
     N = np.concatenate([tot[::-1].cumsum()[::-1], [0]])   # N[t] = sum over b >= t
     TP = np.concatenate([cor[::-1].cumsum()[::-1], [0]])
     U = N + K - TP
@@ -63,7 +63,7 @@ def curves(col, K, nbins):
     return TP, N, iou
 
 
-def local_prec_frac(col, t, frac, nbins):
+def local_prec_frac(col, t, frac, nbins, c):
     """Local precision over the nearest `frac` of this class's won pixels.
 
     ⛔ WHY THIS EXISTS. A fixed BIN window is not local where the scores pile up.
@@ -84,10 +84,10 @@ def local_prec_frac(col, t, frac, nbins):
         else:
             break
     n = col[:, lo:hi + 1].sum()
-    return (col[CLS_SELF, lo:hi + 1].sum() / n, int(n)) if n > 0 else (np.nan, 0)
+    return (col[c, lo:hi + 1].sum() / n, int(n)) if n > 0 else (np.nan, 0)
 
 
-def local_prec(col, t, k, nbins):
+def local_prec(col, t, k, nbins, c):
     """Precision of the MARGINAL pixels: those in a window of k bins around t.
     ⚠️ A single bin is noisy for a rare class and the grid is discrete, so the
     window is a real choice -- the report prints the sensitivity to it."""
@@ -95,10 +95,10 @@ def local_prec(col, t, k, nbins):
     if hi <= lo:
         return np.nan, 0
     n = col[:, lo:hi].sum()
-    return (col[CLS_SELF, lo:hi].sum() / n, int(n)) if n > 0 else (np.nan, 0)
+    return (col[c, lo:hi].sum() / n, int(n)) if n > 0 else (np.nan, 0)
 
 
-def solve(col, K, nbins, window):
+def solve(col, K, nbins, window, c):
     """Use the condition to LOCATE the peak instead of sweeping for it.
 
     d(IoU)/dt > 0 exactly while q(t) < IoU(t)/(1+IoU(t)), so the optimum is the
@@ -106,10 +106,9 @@ def solve(col, K, nbins, window):
     whether the condition FINDS the peak, which is the prerequisite for a
     label-free version, not the label-free version itself.
     """
-    global CLS_SELF
-    TP, N, iou = curves(col, K, nbins)
+    TP, N, iou = curves(col, K, nbins, c)
     for t in range(nbins):
-        q, n = local_prec(col, t, window, nbins)
+        q, n = local_prec(col, t, window, nbins, c)
         if not np.isfinite(q) or n == 0:
             continue
         if q >= iou[t] / (1.0 + iou[t]):
@@ -119,24 +118,22 @@ def solve(col, K, nbins, window):
 
 def analyse(H, nc, bg0, nbins, window):
     """H is (nc, nc, nbins) summed over tiles: H[gt, pred, bin]."""
-    global CLS_SELF
     out = []
     for c in range(nc):
         if c == bg0:                     # the catch-all is coupled; excluded
             continue
-        CLS_SELF = c
         col = H[:, c, :].astype(np.float64)
         K = float(H[c].sum())
         if K == 0 or col.sum() == 0:
             continue
-        TP, N, iou = curves(col, K, nbins)
+        TP, N, iou = curves(col, K, nbins, c)
         t = int(np.argmax(iou))
         best = float(iou[t])
         q_star = best / (1.0 + best)
-        q_loc, n_win = local_prec(col, t, window, nbins)
+        q_loc, n_win = local_prec(col, t, window, nbins, c)
         q_agg = float(TP[t] / N[t]) if N[t] > 0 else np.nan
         edge = 'floor' if t == 0 else ('ceiling' if t >= nbins - 1 else '')
-        ts = solve(col, K, nbins, window)
+        ts = solve(col, K, nbins, window, c)
         out.append(dict(cls=c, t=t, tau=t / nbins, iou=best, q_star=q_star,
                         q_loc=q_loc, q_agg=q_agg, n_win=n_win, edge=edge,
                         t_solved=ts, tau_solved=ts / nbins,
@@ -157,7 +154,6 @@ def selftest():
     """
     rng = np.random.default_rng(0)
     nbins, nc = NBINS, 3
-    global CLS_SELF
     cases = [('separated',   5.0, 2.0, 2.0, 5.0, 0.20),
              ('overlapping', 3.0, 3.0, 2.0, 4.0, 0.40),
              ('sharp',       8.0, 2.0, 1.5, 6.0, 0.05),
@@ -178,12 +174,11 @@ def selftest():
         # class's argmax -- constant in t, and the reason IoU rather than
         # precision alone sets the target.
         K = n_ok / (1.0 - lost)
-        CLS_SELF = 0
-        TP, N, iou = curves(col, K, nbins)
+        TP, N, iou = curves(col, K, nbins, 0)
         t = int(np.argmax(iou))
         best = float(iou[t]); q_star = best / (1 + best)
-        q_loc, _ = local_prec(col, t, 2, nbins)
-        ts = solve(col, K, nbins, 2)
+        q_loc, _ = local_prec(col, t, 2, nbins, 0)
+        ts = solve(col, K, nbins, 2, 0)
         d_iou = best - float(iou[ts])
         worst_iou = max(worst_iou, d_iou)
         if t == 0:
@@ -310,10 +305,8 @@ def main():
         # sensitivity to the one free choice in the measurement
         ef = []
         for r in interior:
-            global CLS_SELF
-            CLS_SELF = r['cls']
             q, _ = local_prec_frac(H[:, r['cls'], :].astype(np.float64), r['t'],
-                                   args.window_frac, args.nbins)
+                                   args.window_frac, args.nbins, r['cls'])
             if np.isfinite(q):
                 ef.append(abs(q - r['q_star']))
         if ef:
@@ -325,10 +318,8 @@ def main():
         for k in (1, 2, 4, 8):
             e = []
             for r in interior:
-                global CLS_SELF
-                CLS_SELF = r['cls']
                 q, _ = local_prec(H[:, r['cls'], :].astype(np.float64), r['t'],
-                                  k, args.nbins)
+                                  k, args.nbins, r['cls'])
                 if np.isfinite(q):
                     e.append(abs(q - r['q_star']))
             sens.append(f'±{k} → {np.mean(e):.4f}')
