@@ -724,3 +724,47 @@
 \newcommand{\paLoveWater}{+15.28}     % best real class
 \newcommand{\paLoveForest}{+14.31}
 \newcommand{\paLoveAgri}{-0.23}       % the ONLY real class that loses, and barely
+
+% =====================================================================
+%  THE THRESHOLD CONDITION -- what actually determines tau_c.
+%  @THRESHOLD_LAW_RESULTS.md, 23 Sep 2026.  Seven caches, 54 classes,
+%  two backbones, CPU only.  Pre-registered in prereg/predict_threshold_law.md,
+%  predict_isotonic_threshold.md, predict_threshold_reconstruct.md and
+%  predict_labelfree_curve.md.
+% =====================================================================
+\newcommand{\lawCaches}{seven}
+\newcommand{\lawClasses}{54}
+% ---- T1: does the condition describe the fitted thresholds? ---------
+\newcommand{\lawHolds}{six of seven}   % OpenEarthMap is the exception, 62%
+\newcommand{\lawErrLo}{0.014}          % mean |q - q*|, best cache (UAVid train)
+\newcommand{\lawErrHi}{0.097}          % ... worst that still passes (DLRSD)
+\newcommand{\lawOemPct}{62\%}          % the cache that fails
+% ---- T5: the number that diagnoses twelve failed label-free rules ---
+\newcommand{\lawCtrlLo}{5.2}           % aggregate precision misses by this much more
+\newcommand{\lawCtrlHi}{29.8}          % ... at worst
+\newcommand{\lawShipAgg}{0.910}        % DLRSD `ship', aggregate precision
+\newcommand{\lawShipLoc}{0.244}        % ... local precision at its own optimum
+\newcommand{\lawTreeAgg}{0.924}        % Potsdam `tree'
+\newcommand{\lawTreeLoc}{0.294}
+% ---- the raw threshold is backbone-specific, the condition is not ---
+\newcommand{\lawBuildSam}{0.220}       % LoveDA `building' under SAM 3
+\newcommand{\lawBuildClip}{0.885}      % ... under ConInfer's CLIP
+\newcommand{\lawBuildQSam}{0.348}      % local precision at each
+\newcommand{\lawBuildQClip}{0.330}
+% ---- the sweep is redundant ----------------------------------------
+\newcommand{\lawExact}{52}             % classes where isotonic recovers the oracle exactly
+\newcommand{\lawExactRecon}{54}        % ... and all 54 once IoU is reconstructed
+\newcommand{\lawKlo}{0.01}             % cost of K = N(0), best SAM 3 cache
+\newcommand{\lawKhi}{0.33}             % ... worst
+\newcommand{\lawKconinfer}{1.09}       % ... and where it breaks, on CLIP
+% ---- the tolerance, and the gap ------------------------------------
+\newcommand{\lawTol}{0.05}             % curve accuracy needed: costs <= 0.08 mIoU
+\newcommand{\lawTolCost}{0.08}
+\newcommand{\lawTolWide}{0.10}
+\newcommand{\lawTolWideCost}{0.31}
+\newcommand{\lawBestErr}{0.111}        % best achieved by any label-free estimator
+\newcommand{\lawWorstErr}{0.529}
+\newcommand{\lawBestMiou}{0.67}        % best fully label-free cost, any cache
+\newcommand{\lawGate}{0.5}
+\newcommand{\lawNullWins}{five of seven}  % caches where the NULL beats every proxy
+\newcommand{\lawProxies}{four}

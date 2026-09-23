@@ -29,8 +29,14 @@
 > shape, and the pixel a wrong class already won needs a second lever no threshold
 > can reach.* Verified end to end on **four** datasets by the official evaluator.
 >
-> ⛔ **What is actually left**: ~2,000 words to move to supplementary (page count is
-> 29), the venue decision, and `slides/review.tex` for the mid-project review.
+> ⭐ **Added 23 Sep — `sec:law`, "What *does* determine the threshold"** (~1,050 words): the
+> closed-form condition `q(τ) = IoU/(1+IoU)`, its attribution to Lipton et al. (2014), the
+> 5.2–29.8× local-vs-aggregate gap that diagnoses twelve failed label-free rules, the
+> redundancy of the threshold search (52/54, then 54/54), and the label-free bound measured at
+> both ends (needs ±0.05, best available 0.111). @THRESHOLD_LAW_RESULTS.md.
+>
+> ⛔ **What is actually left**: the venue decision, `slides/review.tex` for the mid-project
+> review, and a length pass once a venue fixes the limit (the user has deferred this).
 > ⚠️ **One measurement gap remains visible in a published table** — LoveDA has no
 > pixel-accuracy row at all and UAVid has no middle rung. One CPU pass each.
 

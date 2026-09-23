@@ -368,6 +368,46 @@ that argues against deploying per-scene calibration even where it is nominally p
 ⛔ **A sixth "tables right, prose wrong"**: the script printed *"per-scene calibration pays"* on
 that run; `scene_oracle.py` now downgrades the verdict when any error-curve point reaches rung G.
 
+### ⭐⭐ THE PER-CLASS THRESHOLD IS DERIVABLE — a closed-form condition. @THRESHOLD_LAW_RESULTS.md, 23 Sep.
+
+⭐ **`d(IoU)/dτ = 0 ⟺ q(τ) = IoU/(1+IoU)`**, where `q` is the **LOCAL** precision at the
+threshold — the fraction of the *marginal* pixels that are correct. Follows from
+@SEPARABILITY_RESULTS.md: the argmax fixed ⇒ the objective separates ⇒ each τ is the peak of a
+1-D curve ⇒ a peak has a first-order condition.
+⚠️ **ATTRIBUTION, non-negotiable: this is the IoU form of Lipton et al. (2014)'s `F1*/2`
+result** (`F1 = 2·IoU/(1+IoU)`). **Cite them; claim no priority.** ⭐ What is new is the
+SETTING — their theorem assumes *calibrated* probabilities, and these scores are not.
+✅ **Holds on 6 of 7 caches and BOTH backbones**, mean |q−q*| **0.014–0.097**; OEM fails at 62%.
+⭐⭐ **AND IT DIAGNOSES TWELVE FAILED LABEL-FREE RULES**: they all used **aggregate** precision,
+which misses the target by **5.2× to 29.8×** what local precision does, every cache without
+exception. DLRSD `ship`: aggregate **0.910**, local at its own optimum **0.244**.
+**They were measuring the wrong precision.**
+⭐ **The raw threshold is backbone-specific and the condition is not**: LoveDA `building`
+optimises at **0.220** under SAM 3 and **0.885** under ConInfer's CLIP; local precision 0.348 vs
+0.330. **A τ transferred between pipelines is meaningless.**
+⭐⭐ **THE SWEEP IS REDUNDANT**: a monotone (isotonic) precision curve recovers the swept oracle
+on **52 of 54** classes, and rebuilding `IoU(t)` from that curve plus `K` — never consulting the
+sweep — recovers **54 of 54**. ⭐ And `K` is nearly free: `K = N(0)` (pixels the model assigns
+the class) costs **0.01–0.33 mIoU** on SAM 3 (⛔ **1.09 on ConInfer**, where `forest` alone
+costs 3.09).
+⛔⛔ **BUT THE LABEL-FREE STEP IS CLOSED, AND BOUNDED AT BOTH ENDS.** The curve needs **±0.05**
+(costs 0.08 mIoU; ±0.10 costs 0.31). Four estimators — the raw score, cross-head agreement ×2,
+a 2-component mixture — reach **0.111 to 0.529**, 2–10× too coarse; best fully unsupervised
+result anywhere **0.67 mIoU** against a pre-set 0.5 bar. **0 of 7 caches pass.** Closure branch
+was pre-registered and fires: ⛔ **no fifth proxy.**
+⛔⭐ **On 5 of 7 caches the NULL wins** — assuming the raw score *is* the local precision beats
+both clever proxies by 2–4×. It fails the bar too, but it is a caution for the obvious next idea.
+⛔ **C5 was BACKWARDS**: cross-head agreement is biased **LOW**, not high, and @HEAD_FUSION_RESULTS
+§3b says why — the instance head wins ≤3.3% of pixels for 5 of 6 LoveDA classes, so the heads
+disagree on most *correct* pixels. **Sixth backwards/badly-posed prediction** after U4, D6, W6,
+T4, I3.
+⭐ **THE FREE REFRAMING, now in `paper/main.tex` §\ref{sec:law}: a per-class threshold IS a
+per-class calibration.** Not N tuned constants — one rule applied to N differently-miscalibrated
+score distributions. Same arithmetic, and it explains why the vector does not transfer.
+⚠️ Four pre-registrations: `predict_threshold_law`, `predict_isotonic_threshold`,
+`predict_threshold_reconstruct`, `predict_labelfree_curve`. **T3, T4, I3, I4, C1–C5 failed** —
+read the scorecards, not the headline.
+
 ### ⭐ PIXEL ACCURACY — the picture improves, and lever 1 PROVABLY cannot move it. @PIXEL_ACCURACY_RESULTS.md, 18 Sep.
 
 Every headline here is mIoU, a mean over CLASSES. `aAcc` is the mean over PIXELS, so a rare

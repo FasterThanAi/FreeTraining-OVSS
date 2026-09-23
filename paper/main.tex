@@ -1629,6 +1629,129 @@ not separate, and on Potsdam we measure a \sepAllMax{} disagreement there agains
 
 \paragraph{The same bound governs whether calibration is worth commissioning.} The same bound also governs \emph{whether} calibration will pay: stratifying by a label-free residual measure predicts neither the size nor the spread of the gain, on either dataset (\suppref{sup:when}). \best{The calibration cost buys the answer and the question together, and neither is available without labels.}
 
+\subsection{What \emph{does} determine the threshold}
+\label{sec:law}
+
+Section~\ref{sec:bound} closes with a negative stated as an absence: the peak's
+position is a property of a whole distribution and no summary of it locates the
+peak. That leaves the obvious question unanswered --- if not a summary, then
+\emph{what}? Because the objective separates, each threshold is the maximum of a
+one-dimensional curve, and a maximum has a first-order condition. Writing $N(t)$
+for the pixels class $c$ wins at score $\ge t$, $\mathrm{TP}(t)$ for the correct
+ones among them, and $K$ for the class's true pixel count --- constant in $t$,
+since a pixel lost to another class's argmax is unreachable by any threshold ---
+the union is $N(t)+K-\mathrm{TP}(t)$ and setting the derivative to zero gives
+
+\begin{equation}
+\label{eq:law}
+q(t^\star) \;=\; \frac{\mathrm{IoU}}{1+\mathrm{IoU}},
+\end{equation}
+
+where $q(t)$ is the \emph{local} precision at the threshold: the fraction of the
+\emph{marginal} pixels, those sitting at $t$, that are correct.
+
+\paragraph{Attribution.} Equation~\ref{eq:law} is the IoU form of a published
+result. Lipton et al.~\cite{lipton2014} show the $F_1$-optimal threshold of a
+calibrated classifier is $F_1^\star/2$, and $F_1 = 2\,\mathrm{IoU}/(1+\mathrm{IoU})$
+makes the two identical. \best{We claim no priority for the identity.} What is new
+is the setting: their result assumes \emph{calibrated} probabilities, where the
+score at $t$ \emph{is} the local precision, and the scores these pipelines produce
+are not calibrated. That difference is the whole content of the present section.
+
+\paragraph{It describes the thresholds we fit.} We test
+Equation~\ref{eq:law} against every threshold in this paper --- \lawClasses{}
+classes over \lawCaches{} caches, including the CLIP pipeline --- by converting
+each fitted threshold into the local precision at which it sits. The mean
+$|q-q^\star|$ runs from \lawErrLo{} to \lawErrHi{} on \lawHolds{} caches, in a
+quantity whose whole range is about $0.15$ to $0.48$. OpenEarthMap is the
+exception at \lawOemPct{} of classes within $\pm0.10$, which is the dataset that
+underperforms throughout this paper.
+
+\paragraph{\best{And it says why every label-free rule failed.}} The rules of
+Section~\ref{sec:bound} used a class's \emph{aggregate} precision. Equation~\ref{eq:law}
+says the quantity that sets the threshold is the precision \emph{at} the
+threshold, and the two are not close: on DLRSD \texttt{ship} has an aggregate
+precision of \lawShipAgg{} and a local precision at its own optimum of
+\lawShipLoc{}; on Potsdam \texttt{tree} reads \lawTreeAgg{} against
+\lawTreeLoc{}. Across all \lawCaches{} caches, aggregate precision misses the
+target by \lawCtrlLo{} to \lawCtrlHi{} times what local precision does, without
+exception. \best{The eleven rules were not measuring a useless quantity; they
+were measuring the wrong precision.} That converts a bare negative into a
+diagnosed one.
+
+\paragraph{\best{The raw threshold is a property of the backbone; the condition is
+not.}} On the same LoveDA tiles, \texttt{building} optimises at
+$\tau=\lawBuildSam{}$ under SAM 3 and $\tau=\lawBuildClip{}$ under ConInfer's
+CLIP --- a factor of four --- and the local precision at those two thresholds is
+\lawBuildQSam{} and \lawBuildQClip{}. A threshold transferred between pipelines
+is meaningless; the condition transfers because it is a statement about the
+metric, not about a score scale.
+
+\paragraph{The search is redundant.} If Equation~\ref{eq:law} determines the
+threshold, the sweep should be unnecessary. It is. Estimating $q$ as a
+\emph{monotone} curve --- isotonic regression, which is classical per-class
+calibration~\cite{zadrozny2002} --- and reading the crossing recovers the swept
+optimum on \lawExact{} of \lawClasses{} classes; rebuilding $\mathrm{IoU}(t)$ from
+that curve and $K$, so the sweep is never consulted at all, recovers it on all
+\lawExactRecon{}. \best{The labelled input collapses from a threshold search to
+two objects per class: one curve and one number.} And the number is nearly free
+--- taking $K$ to be simply the count of pixels the model assigns to that class,
+which needs no labels, costs \lawKlo{}--\lawKhi{}~mIoU on the five SAM 3
+benchmarks. \best{One object remains.}
+
+\paragraph{\best{The remaining object cannot be estimated without labels, and we
+bound the gap at both ends.}} A useful curve must be accurate to about
+$\pm\lawTol{}$: a bias of that size costs \lawTolCost{}~mIoU across
+\lawCaches{} caches, and $\pm\lawTolWide{}$ costs \lawTolWideCost{}. We tested
+\lawProxies{} label-free estimators --- the raw score itself (that is, assuming
+calibration), cross-head agreement in two forms, and a two-component mixture
+fitted to each class's score distribution. \best{None reaches the tolerance on any
+cache.} The best achieves a curve error of \lawBestErr{} and the worst
+\lawWorstErr{}, two to ten times too coarse, and the best fully unsupervised
+result anywhere is \lawBestMiou{}~mIoU lost against a \lawGate{} bar we fixed in
+advance.
+
+\begin{table}[t]\centering\small
+\caption{What the threshold requires, and what is available without labels.
+\best{Both ends are measured.}}
+\label{tab:law}
+\begin{tabular}{lc}
+\toprule
+ & curve accuracy \\
+\midrule
+required for $\le \lawTolCost{}$~mIoU & $\pm\lawTol{}$ \\
+required for $\le \lawTolWideCost{}$~mIoU & $\pm\lawTolWide{}$ \\
+\midrule
+best of \lawProxies{} label-free estimators & \best{\lawBestErr{}} \\
+worst & \lawWorstErr{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two results inside that failure are worth reporting.} First, on
+\lawNullWins{} caches the \emph{best} label-free curve is the assumption that the
+raw score already is the local precision --- the null we included as a control.
+Cross-head agreement and the mixture are both worse, by factors of two to four.
+It fails the bar as well, so this rescues nothing; but it is a caution for the
+obvious next attempt. Second, we predicted cross-head agreement would
+\emph{over}-estimate precision, on the reasoning that two heads can agree and both
+be wrong. It under-estimates it on six of \lawCaches{} caches, and the reason is
+already in our own measurements: the instance head wins at most $3.3\%$ of pixels
+for five of six LoveDA classes (Section~\ref{sec:levers}), so the two heads name
+different classes on most \emph{correct} pixels.
+
+\paragraph{\best{What this changes about the method we report.}} Nothing
+numerical --- every result in this paper is unaffected, because
+Equation~\ref{eq:law} describes the thresholds we already fit rather than
+replacing them. What changes is the account of what the method \emph{is}.
+\best{A per-class threshold is a per-class calibration.} The vector is not $N$
+tuned constants; it is one rule applied to $N$ score distributions that are each
+miscalibrated differently, which is why the fitted values span \eeSpread{} and why
+they do not transfer across domains or pipelines. \best{And the labelled
+calibration set is not an accident of our procedure but a measured requirement}:
+the object it supplies is identified, its necessary accuracy is quantified, and
+the gap to what is available for free is \lawBestErr{} against \lawTol{}.
+
 % =====================================================================
 \section{Deploying the correction}
 \label{sec:deploy}
