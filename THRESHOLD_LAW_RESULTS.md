@@ -379,3 +379,94 @@ nothing. **As a CURVE** — the agreement rate between the semantic and instance
 pixels in each confidence bin — it is a label-free estimate of exactly `q(b)`, and the cache
 stores `iconf/ipred/sconf/spred` for that purpose. ⚠️ That is a candidate, not a result, and it
 gets its own pre-registration with ±0.05 as its gate.
+
+---
+
+## 12. ⛔⛔ THE LABEL-FREE CURVE FAILS ON ALL SEVEN CACHES — the programme closes
+
+`prereg/predict_labelfree_curve.md` (`f990c6c`), scored. **Nothing passes.**
+
+| cache | ⛔ null `identity` | `agree` | `agree_all` | `mixture` | best |
+|---|---|---|---|---|---|
+| DLRSD | **2.72** | 7.49 | 7.52 | 5.22 | ⛔ 2.72 *(the null)* |
+| Potsdam | 5.24 | **1.85** | **1.85** | 8.66 | ⛔ 1.85 |
+| ⭐ LoveDA | 1.56 | 4.37 | 1.53 | **0.67** | ⛔ **0.67** *(closest)* |
+| UAVid val | **1.37** | 3.58 | 3.58 | 9.06 | ⛔ 1.37 *(the null)* |
+| UAVid train | **1.41** | 3.70 | 3.80 | 7.88 | ⛔ 1.41 *(the null)* |
+| OpenEarthMap | **3.24** | 6.35 | 3.80 | 5.43 | ⛔ 3.24 *(the null)* |
+| ConInfer | **2.94** | *(absent)* | *(absent)* | 6.49 | ⛔ 2.94 *(the null)* |
+
+*(mIoU lost, fully label-free: estimated curve **and** `K = N(0)`. The gate was 0.5.)*
+
+| | prediction | result |
+|---|---|---|
+| ⭐ **C1** | a label-free proxy costs < 0.5 mIoU | ⛔ **0 of 7** — best anywhere is **0.67** |
+| **C2** | the best proxy beats the calibrated-score null | ⛔ **2 of 7** |
+| **C3** | curve error < 0.10 | ⛔ **0 of 7** — measured **0.111 to 0.529** |
+| **C4** | `mixture` beats `agree` | ⛔ 3 of 7 |
+| ⭐ **C5** | `agree` is biased HIGH | ⛔ **1 of 7 — and it is biased LOW** |
+
+### ⛔ The closure branch fires, exactly as written
+
+The pre-registration says: *"C1 and C2 both fail → the label-free programme CLOSES … an
+acceptable outcome, and must not be softened, nor followed by a fifth proxy."* **Both failed.
+The programme is closed.**
+
+### ⭐⭐ But the negative is now QUANTITATIVE ON BOTH SIDES, which is the point
+
+| | |
+|---|---|
+| accuracy the curve **needs** (§11) | ⭐ **±0.05** — and ±0.10 still costs only 0.31 mIoU |
+| accuracy the best estimator **achieves** | ⛔ **0.111** (Potsdam `agree`) to **0.529** (OEM) |
+
+> ⛔ **The gap is measured on both ends.** Eleven earlier label-free rules failed with no
+> account of *why* or of *how close* they came. This one names the exact object that must be
+> estimated, the tolerance it must hit, the best accuracy four estimators reach, and the
+> shortfall — roughly **2× to 10× too coarse.** That is the strongest form this project's
+> negatives take.
+
+### ⛔⭐ THE HUMBLING RESULT: "assume the scores are calibrated" beats every clever proxy
+
+On **5 of 7** caches the best label-free curve is `identity` — `q(b) = b/nbins`, the null that
+assumes the raw score already *is* the local precision. Cross-head agreement and a
+two-component mixture are both **worse**, often by 2–4×.
+
+⚠️ **This does not rescue the null**: at 1.37–5.24 mIoU it fails the gate everywhere too. But it
+is a real finding about proxy design, and it is uncomfortable for the obvious next idea.
+
+### ⛔ C5 was backwards, and the explanation is already in this repo
+
+I predicted cross-head agreement would be biased **high** — *two heads can agree and both be
+wrong*. It is biased **low** on 6 of 7 caches (−0.026 to −0.192). ⭐ **`HEAD_FUSION_RESULTS` §3b
+says why**: for five of six LoveDA classes the instance head wins **≤ 3.3%** of pixels, so
+`ipred` usually names a *different* class from the fused prediction even where that prediction
+is correct. **The heads disagree on most correct pixels**, so agreement under-counts precision
+rather than over-counting it.
+⛔ **Sixth badly-posed or backwards prediction of mine in this project**, after U4, D6, W6, T4
+and I3.
+
+### ⚠️ What the closure does and does not cover
+
+**Covered:** label-free estimation of `q(b)` from the arrays these caches hold — the raw score
+itself, cross-head agreement in two forms, and a two-component mixture on logit scores.
+**Not covered:** every conceivable estimator. A better one may exist. ⛔ **The project rule
+stands** (`CLAUDE.md`: *"do not look for a thirteenth statistic"*), and what gets reported is
+the **bound** — needed ±0.05, best achieved ±0.111 — not an invitation to keep trying.
+
+---
+
+## 13. What this line of work established, in total
+
+| | |
+|---|---|
+| ⭐ **a closed-form condition** | the IoU-optimal per-class threshold is where **local** precision equals `IoU/(1+IoU)`; holds on 6 of 7 caches and both backbones. ⚠️ The IoU form of Lipton et al. (2014) — cite them; the *setting* is what is new |
+| ⭐⭐ **a diagnosis of twelve failures** | **aggregate** precision misses that target by **5.2× to 29.8×**. Eleven label-free rules and four precision proxies were measuring the wrong precision — `ship` on DLRSD: aggregate **0.910**, local **0.244** |
+| ⭐ **the raw threshold is meaningless across pipelines** | `building` optimises at **0.220** under SAM 3 and **0.885** under CLIP; both obey the condition |
+| ⭐⭐ **the sweep is redundant** | a monotone precision curve plus one scalar reproduces the swept oracle on **52 of 54** classes; the scalar is free (`K = N(0)`, 0.01–0.33 mIoU on SAM 3) |
+| ⛔ **and it cannot be made label-free** | the curve needs ±0.05; the best of four estimators reaches ±0.111, and on 5 of 7 caches the *null* beats the clever ones |
+
+⭐ **The reframing this licenses, and it is free:** *a per-class threshold is a per-class
+calibration.* The method is not seventeen tuned numbers — it is one rule applied to seventeen
+score distributions that are each miscalibrated differently. **That is a better sentence for the
+paper than the one it replaces**, and it costs nothing to adopt because it is the same
+arithmetic.
