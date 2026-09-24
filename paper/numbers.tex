@@ -768,3 +768,23 @@
 \newcommand{\lawGate}{0.5}
 \newcommand{\lawNullWins}{five of seven}  % caches where the NULL beats every proxy
 \newcommand{\lawProxies}{four}
+
+% ---- the ORACLE threshold vector, re-verified 24 Sep -----------------
+%  tau_oracle.py on ~/outputs/loveda_full_all/cache, all 1669 tiles, published
+%  tau = 0.5, cross-check 47.37 against measure_discard_rate's 47.37.
+%  ⛔ NOT the same object as \eeSpread, which is the FITTED span from the
+%  200-tile deployment (WEEK3 §9c). Mixing the two is what this block fixes:
+%  the oracle paragraph must quote oracle numbers.
+\newcommand{\eeOracleSpan}{0.170--0.595}
+\newcommand{\oracleTauWater}{0.170}
+\newcommand{\oracleTauBuilding}{0.320}
+\newcommand{\oracleTauRoad}{0.570}
+\newcommand{\oracleTauAgri}{0.595}
+\newcommand{\oracleTauBarren}{0.375}
+\newcommand{\precWater}{89.5}         % WEEK1 §5, the SAME 1669 tiles
+\newcommand{\precRoad}{69.6}
+\newcommand{\precBarren}{51.5}
+% Spearman over the six real classes, both columns from the full split.
+% Exact two-sided p by enumerating all 720 relabelings.
+\newcommand{\proxyTauRhoFull}{-0.486}
+\newcommand{\proxyTauPfull}{0.356}

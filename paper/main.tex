@@ -1571,8 +1571,9 @@ to know the two are not additive.
 Sweeping a single global $\tau$ finds \globalOracle{}~mIoU on LoveDA, which is why
 threshold tuning is usually considered closed. Sweeping a threshold \emph{per
 class} is worth \oracleBound{} --- more than thirty times as much --- with the
-real classes gaining $+8.63$~IoU. The chosen thresholds span \eeSpread{}: one
-global value is wrong for different classes in opposite directions.
+real classes gaining $+8.63$~IoU. The oracle thresholds span \eeOracleSpan{} and
+the fitted ones \eeSpread{}: one global value is wrong for different classes in
+opposite directions.
 
 We tested \nAttempts{} label-free rules against that bound: three threshold rules
 (per-class Otsu~\cite{otsu}, a confidence percentile, and presence-scaled
@@ -1593,10 +1594,15 @@ ranks the six classes by precision at $\rho=\proxyConfRho{}$
 precision better is not the missing ingredient.
 
 \paragraph{The restated bound.} Precision does not determine the threshold. The
-relation is not even monotone: \texttt{water} at 88.5\% precision
-takes $\tau=0.175$, \texttt{road} at 68.5\% takes $0.675$, and
-\texttt{barren} at 55.6\% takes $0.375$
-($\rho=\proxyTauRho{}$, $p=\proxyTauP{}$).
+relation is not even monotone. Ordering the six real classes by precision, the
+oracle thresholds run
+$\oracleTauWater{}$, $\oracleTauBuilding{}$, $\oracleTauRoad{}$,
+$\oracleTauAgri{}$, $0.440$, $\oracleTauBarren{}$ --- they rise and then fall.
+\texttt{water}, the most precise class at \precWater{}\%, takes the \emph{lowest}
+threshold $\oracleTauWater{}$; \texttt{barren}, the least precise at
+\precBarren{}\%, takes a \emph{middle} one, $\oracleTauBarren{}$, while the
+highest belongs to \texttt{agricultural}
+($\rho=\proxyTauRhoFull{}$, exact $p=\proxyTauPfull{}$).
 
 \paragraph{The objective separates, and that is why no scalar locates the
 threshold.} For a \emph{fixed} argmax, a pixel predicted class $c$ either clears
