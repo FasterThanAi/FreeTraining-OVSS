@@ -177,6 +177,24 @@ precision**, `q`. Then at the best threshold:
 | 0.80 | **0.444** |
 | 0.90 | 0.474 |
 
+### ⭐ The picture — `scripts/fig_threshold_law.py`
+
+```bash
+python scripts/fig_threshold_law.py --cache ~/outputs/loveda_full_all/cache \
+    --classes water,forest,road --name LoveDA --out docs/fig13_threshold_law
+```
+
+One panel per class, everything on a 0–1 axis: the **IoU curve** being climbed, the **local
+precision** `q(τ)` (faint = raw per bin, bold = monotone fit), and the **target**
+`IoU/(1+IoU)`. A dotted line marks the IoU peak.
+
+> ⭐ **The dotted line passes through the crossing of the other two curves.** That is the entire
+> claim, and a viewer checks it by eye in one second. **This is the slide.**
+
+⚠️ The raw curve is drawn faintly on purpose: it is visibly noisy, which is why the crossing must
+be read off a monotone fit — a naive scan of the raw curve costs up to 1.06 mIoU
+(@THRESHOLD_LAW_RESULTS.md §10).
+
 ### The plain-language version, which is what to say out loud
 
 > **Keep lowering a class's threshold until fewer than about a third of the pixels you are
