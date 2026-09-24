@@ -1,0 +1,77 @@
+{
+ "mode": "transfer",
+ "name": "uavid_lowveg",
+ "src_cache": "/home/priyanshu/outputs/uavid_train_lowveg/cache",
+ "dst_cache": "/home/priyanshu/outputs/uavid_val_lowveg/cache",
+ "classes": [
+  "background",
+  "building",
+  "road",
+  "car",
+  "tree",
+  "low vegetation",
+  "human"
+ ],
+ "bg": 0,
+ "sink": false,
+ "tau": 0.3,
+ "seed": 0,
+ "src_tiles": 200,
+ "dst_tiles": 70,
+ "src_exclude_re": "_(flipped|shifted)",
+ "objective": "real",
+ "subsample": 40000,
+ "w_grid": [
+  0.4,
+  0.48,
+  0.577,
+  0.693,
+  0.833,
+  1.0,
+  1.201,
+  1.443,
+  1.733,
+  2.081,
+  2.5
+ ],
+ "w": [
+  0.7577990868722032,
+  2.1196137989975967,
+  0.4074221622292354,
+  0.5248824844136473,
+  2.2755842709683334,
+  0.45243350272799876,
+  2.8277093920499916
+ ],
+ "tau_B": [
+  0.19,
+  0.145,
+  0.405,
+  0.0,
+  0.19,
+  0.24,
+  0.035
+ ],
+ "tau_C": [
+  0.155,
+  0.16,
+  0.405,
+  0.005,
+  0.105,
+  0.21,
+  0.0
+ ],
+ "at_edge": {
+  "max": [
+   6
+  ],
+  "min": [
+   2
+  ]
+ },
+ "pred": {
+  "A": 60.40416769039716,
+  "B": 61.59069517439271,
+  "C_exact": 63.62391106634296
+ }
+}
