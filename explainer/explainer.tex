@@ -514,11 +514,12 @@ thresholds without one, and they are re-fitted. Two examples from the deployed f
 \begin{tabular}{lcccc}\toprule
 & \multicolumn{2}{c}{LoveDA} & \multicolumn{2}{c}{Potsdam}\\
 & \texttt{water} & \texttt{road} & \texttt{tree} & \texttt{road}\\\midrule
-$\tau_c$ with lever 1 alone (step B) & 0.175 & 0.675 & 0.020 & 0.110\\
+$\tau_c$ with lever 1 alone (step B) & 0.190 & 0.270 & 0.020 & 0.110\\
 $\tau_c$ under the fitted scale (step C) & 0.140 & 0.230 & 0.055 & 0.080\\\bottomrule
 \end{tabular}\end{center}
-\noindent (The LoveDA step-B column is from the first lever-1 deployment; the step-C column is from
-the two-lever deployment.)
+\noindent Both columns come from the same deployment and the same 200 calibration tiles. On DLRSD
+the shifts are larger still: \texttt{tanks} 0.580 $\to$ 0.130, \texttt{chaparral} 0.220 $\to$ 0.020,
+\texttt{cars} 0.155 $\to$ 0.445.
 
 %======================================================================
 \section{Fitting the scales}\label{sec:fitw}
@@ -729,6 +730,12 @@ draw can make things worse.}
   that particular draw. Quote the five-fold as the result and the deployment as the verification.
 \item \textbf{It is mostly a rural result for lever 1:} rural $+2.77\pm0.92$, urban $+0.08$. On urban
   it is lever~2 that works ($+1.25\pm0.56$, every fold positive).
+\item \textbf{\texttt{road}'s threshold is not well determined.} The two LoveDA deployments
+  (different random draws of 200 tiles) fit it at 0.675 and 0.270. Its IoU curve is almost flat
+  between about 0.2 and 0.7 (Fig.~\ref{fig:loveda_curves} and the existing curve figure), so any
+  value on that plateau scores within about one IoU point (checked from the export when it is drawn). A threshold that moves between draws while
+  the IoU does not is a flat direction, not an unstable method; \texttt{water}'s, which does matter,
+  is 0.175 and 0.190.
 \item \textbf{Pixel accuracy falls slightly}, 64.07 $\to$ 63.70, entirely because true
   \texttt{background} pixels are pulled out of the catch-all; over real-class pixels only it rises
   60.89 $\to$ 66.06.
