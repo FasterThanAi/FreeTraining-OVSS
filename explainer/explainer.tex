@@ -1,0 +1,930 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,multirow,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\graphicspath{{figures/}{../docs/}}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{caqua}{HTML}{1baf7a}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+
+\newtcolorbox{plain}[1][]{colback=cblue!5,colframe=cblue!70,fonttitle=\bfseries,
+  title={In plain words},#1}
+\newtcolorbox{deriv}[1][]{colback=cpale,colframe=cink,fonttitle=\bfseries,
+  title={Derivation},breakable,#1}
+\newtcolorbox{viva}[1][]{colback=caqua!6,colframe=caqua!80!black,fonttitle=\bfseries,
+  title={If the guide asks},breakable,#1}
+\newtcolorbox{caution}[1][]{colback=corange!6,colframe=corange!80!black,fonttitle=\bfseries,
+  title={Be careful when quoting},breakable,#1}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\bgc}{\ensuremath{\mathrm{bg}}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\IoU}{\mathrm{IoU}}
+\newcommand{\TP}{\mathrm{TP}}
+\newcommand{\FP}{\mathrm{FP}}
+\newcommand{\FN}{\mathrm{FN}}
+
+\input{generated}
+% a placeholder shown wherever a workstation export has not arrived yet
+\newcommand{\pending}[1]{\begin{tcolorbox}[colback=white,colframe=corange,
+  title={Waiting for workstation data}]This part is drawn from
+  \nolinkurl{results/explainer/#1.npz}, written by
+  \nolinkurl{scripts/run_explainer_export.sh}. It has not been exported yet.\end{tcolorbox}}
+\newcommand{\datafig}[3]{% file, width, caption
+  \IfFileExists{figures/#1.pdf}{\begin{figure}[htbp]\centering
+  \includegraphics[width=#2\linewidth]{#1}\caption{#3}\label{fig:#1}\end{figure}}{}}
+\newcommand{\docfig}[3]{% path under docs/ without extension, width, caption
+  \IfFileExists{../docs/#1.pdf}{\begin{figure}[htbp]\centering
+  \includegraphics[width=#2\linewidth]{../docs/#1.pdf}\caption{#3}\end{figure}}{}}
+
+\title{\textbf{How the per-class threshold and the per-class scale work}\\[4pt]
+\large An explainer: the idea, every equation, the algorithm,\\ and how the numbers were
+obtained on LoveDA, Potsdam, UAVid and DLRSD}
+\author{FreeTraining-OVSS --- final-year project, IIITDM Kurnool}
+\date{Built from the repository, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent SegEarth-OV3 labels each pixel of an aerial image by asking SAM~3 for one score per
+class, keeping the highest, and discarding the pixel to \emph{background} if that score is below
+one threshold $\tau$ shared by every class. We change only that decision rule. \textbf{Lever~1}
+gives every class its own threshold $\tau_c$. \textbf{Lever~2} multiplies each class's score by a
+weight $w_c$ before the highest is chosen. Both are fitted on a few hundred labelled tiles, the
+same supervision the baseline already spends choosing its single $\tau$; no network weight
+changes and inference costs nothing extra. This document explains why a single threshold is the
+wrong shape, derives what the best threshold of a class must satisfy
+($q = \IoU/(1+\IoU)$), shows why a threshold can never repair a pixel that the wrong class
+already won and why a weight can, gives both fitting algorithms step by step, and then walks
+through the four datasets one by one with the fitted values and the verified results.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Reading guide and the answer in one page}
+%======================================================================
+
+\begin{plain}[title={The short answers}]
+\begin{enumerate}
+\item \textbf{Are both levers used at the same time?} Yes. The final configuration on every
+  dataset uses both: first the weighted argmax picks the class, then that class's own threshold
+  decides whether to keep it. We always report three steps --- \textbf{A} baseline,
+  \textbf{B} lever~1 only, \textbf{C} both --- measured on the same held-out tiles.
+\item \textbf{How are they computed?} From one inference pass over labelled tiles we save, per
+  pixel, the true class, the winning class and its score. Everything else is counting. The
+  thresholds are found by trying 201 values per class; the weights by trying 11 values per class,
+  re-fitting all thresholds inside every trial.
+\item \textbf{Why do they work?} A threshold is really a statement about how trustworthy a score
+  is, and SAM~3's scores are trustworthy to different degrees for different classes. Lever~1 fixes
+  \emph{whether} the winner is kept; lever~2 fixes \emph{who} wins, which no threshold can do.
+\item \textbf{Is there a formula for the best threshold?} Not for its value (it depends on the
+  model) but for what happens at it: among the pixels sitting exactly at the best threshold, the
+  fraction that are correct equals $\IoU/(1+\IoU)$. Section~\ref{sec:law}.
+\end{enumerate}
+\end{plain}
+
+\noindent Sections~\ref{sec:pipeline}--\ref{sec:protocol} are the method, in the order a listener
+needs it: the baseline, what goes wrong, lever~1, the threshold condition, lever~2, the fitting
+algorithms, and the evaluation protocol. Section~\ref{sec:datasets} goes dataset by dataset.
+Section~\ref{sec:failed} lists what was tried and did not work, and Section~\ref{sec:limits} the
+limitations. Every box titled \emph{If the guide asks} holds a question we were actually asked, or
+expect to be, with a short answer.
+
+\medskip\noindent\textbf{Notation used throughout.}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+$x$ & a pixel \\
+$s_c(x)\in[0,1]$ & SAM~3's score for class $c$ at $x$ (after fusion and presence gating) \\
+$y(x)$ & the true (ground-truth) class of $x$ \\
+$\hat y(x)$ & the class the pipeline outputs \\
+\bgc & the index pixels are discarded to (the catch-all class, or an unscored sink) \\
+$\tau$, $\tau_c$ & one shared threshold; the threshold of class $c$ \\
+$w_c>0$ & the scale (weight) of class $c$ \\
+$K_c$ & the number of pixels whose true class is $c$ \\
+$\TP_c,\FP_c,\FN_c$ & true positives, false positives, false negatives of class $c$ \\
+$\IoU_c=\TP_c/(\TP_c+\FP_c+\FN_c)$ & intersection over union; mIoU is its mean over classes \\
+\bottomrule\end{tabular}\end{center}
+
+%======================================================================
+\section{The baseline pipeline}\label{sec:pipeline}
+%======================================================================
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm, font=\small,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,fill=white},
+  arr/.style={-{Stealth[length=2mm]},thick,cink}]
+\node[box] (img) {aerial\\image};
+\node[box,right=of img,yshift=9mm] (p1) {SAM 3 with\\prompt ``water''};
+\node[box,right=of img,yshift=-9mm] (p2) {SAM 3 with\\prompt ``road''};
+\node[right=of img,yshift=-19mm,font=\large] (dots) {$\vdots$};
+\node[box,right=of p1] (s1) {$s_{\text{water}}(x)$};
+\node[box,right=of p2] (s2) {$s_{\text{road}}(x)$};
+\node[box,right=16mm of $(s1)!0.5!(s2)$,fill=cblue!8] (am) {$\hat c=\argmax_c\, s_c(x)$};
+\node[box,right=of am,fill=corange!10] (th) {$s_{\hat c}(x)\ge\tau$ ?};
+\node[box,above right=2mm and 7mm of th] (keep) {output $\hat c$};
+\node[box,below right=2mm and 7mm of th] (disc) {output \bgc};
+\draw[arr] (img) -- (p1); \draw[arr] (img) -- (p2);
+\draw[arr] (p1) -- (s1); \draw[arr] (p2) -- (s2);
+\draw[arr] (s1) -- (am); \draw[arr] (s2) -- (am);
+\draw[arr] (am) -- (th);
+\draw[arr] (th) -- node[above left,font=\scriptsize]{yes} (keep);
+\draw[arr] (th) -- node[below left,font=\scriptsize]{no} (disc);
+\node[below=12mm of am,align=center,font=\scriptsize,text=cink] (l2) {\textbf{lever 2}: $\argmax_c\, w_c s_c(x)$};
+\node[below=12mm of th,align=center,font=\scriptsize,text=cink] (l1) {\textbf{lever 1}: $\tau\to\tau_{\hat c}$};
+\draw[dashed,cink] (l2) -- (am); \draw[dashed,cink] (l1) -- (th);
+\end{tikzpicture}
+\caption{The SegEarth-OV3 decision rule and the only two places this project changes it. Each
+class is an independent forward pass with its own text prompt; the argmax is the only operation
+that looks at several classes at once.}
+\label{fig:pipeline}
+\end{figure}
+
+SegEarth-OV3 prompts SAM~3 once per class name. SAM~3 returns three things per prompt: a dense
+\emph{semantic} map, a set of \emph{instance} masks with confidences, and a single \emph{presence}
+score $S^{\text{pres}}_c$ (``is this concept anywhere in the image?''). The baseline fuses them:
+\begin{equation}
+  s_c(x)=S^{\text{pres}}_c\cdot\max\Bigl(P^{\text{sem}}_c(x),\;\max_k P^{\text{inst}}_{c,k}(x)\,
+  \sigma_{c,k}\Bigr),
+\end{equation}
+and then applies the decision rule of Fig.~\ref{fig:pipeline}:
+\begin{equation}\label{eq:baseline}
+  \hat c(x)=\argmax_c s_c(x),\qquad
+  \hat y(x)=\begin{cases}\hat c(x) & \text{if } s_{\hat c(x)}(x)\ge\tau,\\ \bgc & \text{otherwise.}\end{cases}
+\end{equation}
+$\tau$ is tuned per dataset by the baseline's authors, with labels: $0.5$ on LoveDA, $0.1$ on
+Potsdam and DLRSD, $0.3$ on UAVid. We reproduced their published LoveDA result to $0.02$~mIoU
+(47.38 against 47.4) and Potsdam to $0.03$ (57.83 against 57.8) before changing anything.
+
+\begin{plain}
+Every class gets its own ``how sure am I that this pixel is class $c$'' map. The pixel goes to
+whichever class is surest. If even that class is not sure enough --- below one fixed bar
+$\tau$ --- the pixel is thrown into \emph{background}. We never touch the network or the scores;
+we only change the two decisions in the grey boxes.
+\end{plain}
+
+%======================================================================
+\section{Why one threshold is the wrong shape}\label{sec:why}
+%======================================================================
+
+The same $\tau$ is applied to every class, but the scores of different classes do not mean the
+same thing. On LoveDA with the published $\tau=0.5$:
+\begin{center}\small
+\begin{tabular}{lrrl}\toprule
+class & precision & recall & reading \\\midrule
+\texttt{water} & 89.5 & 54.7 & right 9 times in 10 when it fires, but finds only half the water \\
+\texttt{building} & 77.2 & 78.6 & balanced \\
+\texttt{road} & 69.6 & 70.5 & balanced \\
+\texttt{forest} & 57.9 & 44.8 & under-fires \\\bottomrule
+\end{tabular}\end{center}
+\texttt{water}'s correct pixels frequently score below $0.5$ and are thrown away (29.68\% of all
+real-class pixels on LoveDA are discarded, 323 million pixels). Lowering the shared $\tau$ to reach
+them also lets in every other class's doubtful pixels: $0.5\to0.1$ recovers two thirds of the
+discarded mass and \emph{costs} 5.54~mIoU, 1.73 wrong pixels for every right one.
+Fig.~\ref{fig:concept_one_threshold} shows the mechanism on synthetic data.
+
+\datafig{concept_one_threshold}{1.0}{\textbf{Illustration (synthetic data).} Two classes: blue
+histograms are correctly-classified pixels, orange are wrong ones, and the black curve is the IoU
+the class would get if everything left of the cut were discarded. The best cut (green) is low for
+the first class and high for the second. A single dotted $\tau=0.5$ cannot serve both.}
+
+\begin{plain}[title={The measurement that settles it}]
+If one threshold were the right shape, tuning it perfectly would recover most of the available
+gain. It recovers almost none. With the evaluation labels themselves used to pick the value (an
+\emph{oracle}, not a method):
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+& LoveDA & DLRSD \\\midrule
+best possible \emph{single} $\tau$ & $+0.04$ & $+0.04$ \\
+best possible \emph{per-class} $\tau_c$ & $+1.46$ & $+2.99$ \\\bottomrule
+\end{tabular}\end{center}
+The level of the baseline's threshold was already right. The \emph{shape} --- one number for
+every class --- was wrong.
+\end{plain}
+
+%======================================================================
+\section{Lever 1: one threshold per class}\label{sec:lever1}
+%======================================================================
+
+\subsection{The rule}
+Replace the shared $\tau$ in~\eqref{eq:baseline} by the threshold of the class that won:
+\begin{equation}\label{eq:lever1}
+  \hat y(x)=\begin{cases}\hat c(x) & \text{if } s_{\hat c(x)}(x)\ge\tau_{\hat c(x)},\\ \bgc & \text{otherwise.}\end{cases}
+\end{equation}
+With all $\tau_c$ equal this is exactly the baseline, which is why the baseline is always one of
+the candidates the search considers. There is no threshold for \bgc{} itself: a pixel whose argmax
+is \bgc{} goes to \bgc{} whatever its score.
+
+\subsection{What is stored, and why it is enough}\label{sec:hist}
+One GPU pass over the calibration tiles records three numbers per labelled pixel: the true class
+$y$, the argmax $\hat c$, and its score $s_{\hat c}$. They are counted into a histogram
+\begin{equation}
+  H[g,p,b]=\#\{x:\;y(x)=g,\;\hat c(x)=p,\;s_p(x)\in[\tfrac{b}{200},\tfrac{b+1}{200})\},
+  \qquad b=0,\dots,199 .
+\end{equation}
+For LoveDA this is $7\times7\times200$ numbers. Any per-class threshold vector turns into a
+confusion matrix by sums over it:
+\begin{deriv}[title={From the histogram to a confusion matrix}]
+Write $e_p=\operatorname{round}(200\,\tau_p)$ for the first bin at or above $\tau_p$. A pixel with
+argmax $p\ne\bgc$ keeps label $p$ iff its bin is $\ge e_p$; otherwise it goes to \bgc. Hence, for
+every true class $g$,
+\[
+  C[g,p]=\sum_{b\ge e_p}H[g,p,b]\quad(p\ne\bgc),\qquad
+  C[g,\bgc]=\sum_b H[g,\bgc,b]+\sum_{p\ne\bgc}\;\sum_{b<e_p}H[g,p,b].
+\]
+Then $\TP_c=C[c,c]$, $\FP_c=\sum_{g\ne c}C[g,c]$, $\FN_c=\sum_{p\ne c}C[c,p]$. This is
+\texttt{confusion\_at} in \texttt{scripts/tau\_oracle.py}, and \texttt{scripts/verify\_perclass\_tau.py}
+proves it gives the same answer as the segmentor's own rule.
+\end{deriv}
+\noindent A full inference pass costs about 25 minutes on LoveDA; evaluating one threshold vector
+from $H$ costs milliseconds. That is what makes a search over thousands of vectors practical.
+
+\subsection{A worked example by hand}\label{sec:worked}
+Take one class $c$ and, to keep it small, five score bins instead of 200. Suppose that on the
+calibration tiles $c$ wins these pixels, and that $K=120$ pixels are truly $c$ (so 20 true-$c$
+pixels were won by some other class and are out of reach of any threshold of $c$):
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+score bin & 0.0--0.2 & 0.2--0.4 & 0.4--0.6 & 0.6--0.8 & 0.8--1.0\\\midrule
+correct pixels (truly $c$) & 5 & 10 & 20 & 30 & 35\\
+wrong pixels (truly something else) & 30 & 15 & 10 & 5 & 2\\
+local precision $q$ of the bin & 0.143 & 0.400 & 0.667 & 0.857 & 0.946\\\bottomrule
+\end{tabular}\end{center}
+For each candidate threshold, keep the bins at or above it and count:
+\begin{center}\small
+\begin{tabular}{cccccc}\toprule
+threshold $t$ & $\TP$ & $\FP$ & $\FN=K-\TP$ & $\IoU=\TP/(\TP+\FP+\FN)$ & target $\IoU/(1+\IoU)$\\\midrule
+0.0 & 100 & 62 & 20 & 0.549 & 0.355\\
+\textbf{0.2} & \textbf{95} & \textbf{32} & \textbf{25} & \textbf{0.625} & \textbf{0.385}\\
+0.4 & 85 & 17 & 35 & 0.620 & 0.383\\
+0.6 & 65 & 7 & 55 & 0.512 & 0.339\\
+0.8 & 35 & 2 & 85 & 0.287 & 0.223\\\bottomrule
+\end{tabular}\end{center}
+The search picks $t=0.2$: it discards the lowest bin (5 right, 30 wrong) but keeps the 0.2--0.4 bin
+even though \emph{60\% of it is wrong}. Section~\ref{sec:law} explains why that is correct: the bin
+at the optimum has local precision 0.400, just above the target 0.385, while the bin below has
+0.143, far under it. A global $\tau=0.5$ would have cut in the middle of the 0.4--0.6 bin and
+landed near IoU 0.57. The real fit does exactly this, for every class, with 200 bins, and
+\texttt{scripts/tau\_cv.py} does the counting.
+
+\subsection{The key property: the objective separates}\label{sec:sep}
+
+\begin{proposition}[Separability]\label{prop:sep}
+Fix the argmax. For every real class $c\ne\bgc$, the quantities $\TP_c$, $\FP_c$ and $\FN_c$ depend
+on $\tau_c$ only, not on any other class's threshold.
+\end{proposition}
+\begin{deriv}[title={Proof}]
+A pixel's argmax is decided before any threshold is applied, and thresholds never change it.
+Consider a pixel with argmax $p$. Changing $\tau_{c}$ for $c\ne p$ does not touch it at all. Changing
+$\tau_p$ can only move it between label $p$ and label \bgc{} --- never to a third real class.
+So for a real class $c$:
+\begin{itemize}
+\item $\TP_c$ and $\FP_c$ count pixels \emph{labelled} $c$; only pixels with argmax $c$ can be
+labelled $c$, and whether they are depends on $\tau_c$ alone.
+\item $\FN_c=K_c-\TP_c$, where $K_c$ is the fixed number of true-$c$ pixels.
+\end{itemize}
+Therefore $\IoU_c$ is a function of $\tau_c$ alone, and the mean over real classes is a sum of
+one-variable functions:
+\[
+  \textstyle\frac{1}{|R|}\sum_{c\in R}\IoU_c(\tau_1,\dots,\tau_N)=\frac{1}{|R|}\sum_{c\in R}\IoU_c(\tau_c).
+\]
+\textbf{Consequence:} maximising each term separately maximises the sum. Coordinate ascent ---
+optimising one class at a time --- is therefore \emph{exact}, not a greedy approximation, and one
+pass suffices. This was also measured: across 19 class sweeps on three datasets, moving any other
+threshold changed a class's optimum by exactly 0.000000.
+\end{deriv}
+\begin{caution}
+It holds for the \emph{real} classes only. The catch-all class receives every discarded pixel, so
+its IoU depends on all thresholds together. That is one reason the fit maximises mIoU over the
+real classes (next subsection).
+\end{caution}
+
+\subsection{What is maximised: real-class mIoU}\label{sec:objective}
+The fit maximises the mean IoU over the real classes, leaving the catch-all out (option
+\texttt{--objective real}). Reporting is always the full mIoU. The reason is a trap we fell into:
+on OpenEarthMap, maximising full mIoU produced $+5.80$~mIoU while the eight land-cover classes got
+\emph{worse}, because the search had learned to repair an over-predicted \texttt{background}, a
+class that owns $1/9$ of the metric whatever it means.
+
+\subsection{The algorithm}
+\begin{algorithm}[htbp]
+\caption{Fitting the per-class thresholds (\texttt{fit} in \texttt{scripts/tau\_cv.py})}
+\KwIn{histogram $H$ of the calibration tiles; catch-all index \bgc}
+\KwOut{threshold vector $\tau$}
+grid $\leftarrow\{0,\frac1{200},\frac2{200},\dots,1\}$ \tcp*{201 candidates}
+$t_0\leftarrow\argmax_{t\in\text{grid}}\ \text{obj}(t,t,\dots,t)$ \tcp*{best single $\tau$}
+$\tau\leftarrow(t_0,\dots,t_0)$\;
+\Repeat{no class changed (at most 6 passes)}{
+  \ForEach{real class $c$}{
+    $\tau_c\leftarrow\argmax_{t\in\text{grid}}\ \text{obj}(\tau\text{ with }\tau_c=t)$ \tcp*{others fixed}
+  }
+}
+\Return $\tau$\;
+\end{algorithm}
+\noindent Cost: about $201\times N$ evaluations of the objective, each a few sums over $H$ ---
+seconds on a CPU. By Proposition~\ref{prop:sep} the first pass already reaches the optimum; the
+loop exists only as a check.
+
+\begin{viva}
+\textbf{``Isn't fitting on 200 labelled tiles just training?''} No weight of SAM~3 changes, no
+gradient is computed, and the result is $2N$ numbers. The baseline already tunes its one $\tau$
+per dataset with labels; we spend the same supervision on $N$ numbers instead of one.
+
+\textbf{``Why the grid step 0.005?''} It is the histogram resolution (200 bins). A finer grid
+needs a finer histogram; the optimum's plateau is typically many bins wide (\texttt{water} on
+LoveDA: 29 bins), so resolution is not the limiting factor.
+\end{viva}
+
+%======================================================================
+\section{What determines the best threshold}\label{sec:law}
+%======================================================================
+
+The guide's question was whether there is a function linking IoU and the threshold. There is no
+function giving the \emph{value}: on the same LoveDA tiles \texttt{building}'s best threshold is
+0.220 under SAM~3 and 0.885 under ConInfer's CLIP pipeline. A raw threshold only describes how one
+model scales its scores. But there is an exact condition on \emph{what happens at} the best
+threshold.
+
+\subsection{Local precision}
+Take class $c$ and look only at the pixels that sit right at a candidate threshold $t$ (in one bin
+of the histogram). The fraction of them that are truly $c$ is the \emph{local precision}
+\begin{equation}
+  q_c(t)=\frac{\text{correct pixels in the bin at }t}{\text{all pixels class }c\text{ won in that bin}}
+       =\frac{H[c,c,b(t)]}{\sum_g H[g,c,b(t)]} .
+\end{equation}
+It is not the class's overall precision. Overall precision averages over every pixel the class
+keeps; local precision describes only the marginal pixels, the ones the threshold is deciding about.
+
+\subsection{The condition, derived}
+\begin{deriv}
+Fix the argmax (Proposition~\ref{prop:sep}). For class $c$ let
+$N(t)$ = pixels class $c$ wins with score $\ge t$, $\TP(t)$ = the correct ones among them, and $K$
+= true-$c$ pixels (a constant: pixels lost to another class's argmax cannot come back through
+$c$'s threshold). Then
+\[
+  \FP=N-\TP,\qquad \FN=K-\TP,
+\]
+\[
+  \IoU(t)=\frac{\TP}{\TP+(N-\TP)+(K-\TP)}=\frac{\TP(t)}{N(t)+K-\TP(t)} .
+\]
+Lower $t$ slightly so that $dN$ more pixels are admitted, of which a fraction $q$ is correct,
+i.e.\ $d\TP=q\,dN$. Differentiate:
+\[
+  \frac{d\IoU}{dN}=\frac{q\,(N+K-\TP)-\TP\,(1-q)}{(N+K-\TP)^2}.
+\]
+At the best threshold this is zero:
+\[
+  q\,(N+K-\TP)=\TP\,(1-q)\;\Longleftrightarrow\;q\,(N+K)=\TP
+  \;\Longleftrightarrow\;q=\frac{\TP}{N+K}.
+\]
+Now use $\IoU=\TP/(N+K-\TP)$, so $N+K=\TP(1+\IoU)/\IoU$, and substitute:
+\[
+  \boxed{\;q(\tau^\ast)=\frac{\IoU^\ast}{1+\IoU^\ast}\;}
+\]
+Moving the threshold further down admits pixels with $q$ below this value and lowers IoU; stopping
+higher leaves out pixels with $q$ above it and also lowers IoU.
+\end{deriv}
+
+\begin{plain}
+Keep lowering a class's threshold while the pixels you are letting in are correct at least
+$\IoU/(1+\IoU)$ of the time. Stop where they fall below it. Because $\IoU\le1$, that target is
+always below $\tfrac12$: it is worth admitting a group of marginal pixels that is \emph{mostly
+wrong}, because IoU charges a missed pixel exactly as much as a wrong one.
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+class IoU & 0.20 & 0.30 & 0.50 & 0.65 & 0.80 & 0.90\\
+target $q$ & 0.167 & 0.231 & 0.333 & 0.394 & 0.444 & 0.474\\\bottomrule
+\end{tabular}\end{center}
+\end{plain}
+
+\datafig{concept_threshold_law}{0.85}{\textbf{Illustration (synthetic data).} The IoU curve that
+the search climbs (blue), the local precision (orange, made monotone by isotonic regression) and
+the target $\IoU/(1+\IoU)$ (green, dashed). The vertical line through the IoU peak passes through
+the point where orange meets green. The real-data version of this figure, one panel per class, is
+in each dataset section.}
+
+\subsection{What the condition explains}
+\begin{itemize}
+\item \textbf{Why classes want thresholds in opposite directions.} \texttt{water}'s local
+  precision stays above the target far down the score axis, so its optimum is low (0.170 on
+  LoveDA); \texttt{road}'s falls through it early (0.570). Same rule, different score
+  distributions.
+\item \textbf{Why it is not a novelty claim.} This is the IoU form of a known result: Lipton,
+  Elkan and Naryanaswamy~\cite{lipton} showed the F1-optimal threshold of a \emph{calibrated}
+  classifier is $F1^\ast/2$, and $F1=2\IoU/(1+\IoU)$ makes the two identical. What is new is the
+  setting: SAM~3's scores are not calibrated probabilities, and differently so for each class,
+  which is exactly why one global threshold fails.
+\item \textbf{Why a per-class threshold is a per-class calibration.} Fitting $N$ thresholds is
+  not tuning $N$ unrelated constants: it applies one rule to $N$ differently-miscalibrated score
+  distributions.
+\item \textbf{Why twelve label-free rules failed.} Every rule tried to set $\tau_c$ from a
+  statistic available without labels, most of them estimates of a class's \emph{overall}
+  precision. The condition involves the \emph{local} precision, and the two differ by 5 to 30
+  times across our datasets. DLRSD \texttt{ship}: overall precision 0.910, local precision at its
+  optimum 0.244.
+\end{itemize}
+
+\begin{caution}
+Measured on seven cached datasets and two backbones: the condition holds within a mean
+$|q-q^\ast|$ of 0.014--0.097 on six of them; OpenEarthMap is the exception (62\% of classes within
+$\pm0.10$). Using it to \emph{solve} for $\tau$ instead of searching works only when $q(t)$ is
+estimated accurately (to about $\pm0.05$). No label-free estimate we built got closer than 0.11,
+so the calibration tiles are still needed.
+\end{caution}
+
+%======================================================================
+\section{Lever 2: one scale per class, before the argmax}\label{sec:lever2}
+%======================================================================
+
+\subsection{What lever 1 cannot do}
+A threshold acts \emph{after} the argmax. It can only turn the winning label into \bgc, or leave
+it. So consider a true-\texttt{tree} pixel where \texttt{vegetation} scores slightly higher. The
+argmax says \texttt{vegetation}. Lowering \texttt{tree}'s threshold does nothing (\texttt{tree}
+did not win); raising \texttt{vegetation}'s can discard the pixel, but never give it to
+\texttt{tree}. \textbf{No threshold vector can hand a pixel to a class that lost the argmax.}
+
+\begin{plain}[title={The measured example}]
+Potsdam \texttt{tree} has the largest precision--recall gap in the project: precision 93, recall 39.
+Per-class thresholds moved its IoU by $+0.30$; a per-class scale moved it by $+21.2$. Its missing
+pixels were not below a threshold; they were being won by \texttt{grass} and \texttt{clutter}.
+\end{plain}
+
+\subsection{The rule}
+\begin{equation}\label{eq:lever2}
+  \hat c(x)=\argmax_c\ w_c\,s_c(x),\qquad
+  \hat y(x)=\begin{cases}\hat c(x) & \text{if } s_{\hat c(x)}(x)\ge\tau_{\hat c(x)},\\ \bgc & \text{otherwise.}\end{cases}
+\end{equation}
+Note carefully: the argmax reads the \emph{scaled} scores, the threshold reads the \emph{raw}
+score. In the code (\texttt{segearthov3\_segmentor.py}):
+\begin{verbatim}
+seg_pred = argmax(seg_logits * class_scale)                  # who wins: scaled
+max_vals = seg_logits.gather(0, seg_pred)                    # its RAW score
+seg_pred[max_vals < prob_thd_vec[seg_pred]] = bg_idx         # kept or not: raw
+\end{verbatim}
+
+\begin{deriv}[title={Why the threshold must read the raw score}]
+Suppose instead the threshold compared the scaled score: keep iff $w_{\hat c}s_{\hat c}\ge\tau_{\hat c}$.
+That is the same as $s_{\hat c}\ge\tau_{\hat c}/w_{\hat c}$, i.e.\ a threshold of
+$\tau'_{\hat c}=\tau_{\hat c}/w_{\hat c}$ on the raw score. So the $w$ acting on the threshold is
+just a renaming of $\tau$, and all the new power of $w$ must come from the argmax. Keeping the
+threshold on the raw score separates the two jobs cleanly: $w$ decides \emph{who wins},
+$\tau$ decides \emph{whether the winner is kept}.
+\end{deriv}
+
+\datafig{concept_lever2}{1.0}{\textbf{Illustration (synthetic data).} Each dot is a pixel placed by
+its two competing scores. The black line is the argmax boundary. Left: the baseline, where the
+boundary is the diagonal. Right: $w_{\text{tree}}/w_{\text{veg}}=1.6$ rotates the boundary and hands
+many true-tree pixels to \texttt{tree}. The grey area is what is discarded; because the threshold
+reads the raw score of whichever class wins, its shape changes with the boundary.}
+
+\subsection{Only ratios matter}
+\begin{deriv}[title={Gauge freedom and the normalisation}]
+For any constant $k>0$, $\argmax_c k\,w_c s_c=\argmax_c w_c s_c$, and the thresholds read raw
+scores, so $w$ and $k\,w$ give identical outputs. The vector is defined only up to a common
+factor. After each pass of the search we therefore rescale it so that its geometric mean is 1,
+\[ w\leftarrow w\Big/\Bigl(\textstyle\prod_c w_c\Bigr)^{1/N}. \]
+This changes nothing about the predictions; it makes the numbers readable ($w_c>1$: class $c$ is
+promoted relative to the average class, $w_c<1$: demoted) and comparable between folds.
+\emph{Consequence:} a single class's $w$ in isolation is not meaningful --- only its ratio to its
+competitors. A class whose $w$ wanders between folds while its IoU does not move is simply not
+identified (e.g.\ UAVid \texttt{building}).
+\end{deriv}
+
+\subsection{Why the two levers are fitted together}
+Changing $w$ changes which class wins each pixel, so it changes which raw score each threshold is
+compared against. The best thresholds under a scale are therefore different from the best
+thresholds without one, and they are re-fitted. Two examples from the deployed fits:
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule
+& \multicolumn{2}{c}{LoveDA} & \multicolumn{2}{c}{Potsdam}\\
+& \texttt{water} & \texttt{road} & \texttt{tree} & \texttt{road}\\\midrule
+$\tau_c$ with lever 1 alone (step B) & 0.175 & 0.675 & 0.020 & 0.110\\
+$\tau_c$ under the fitted scale (step C) & 0.140 & 0.230 & 0.055 & 0.080\\\bottomrule
+\end{tabular}\end{center}
+\noindent (The LoveDA step-B column is from the first lever-1 deployment; the step-C column is from
+the two-lever deployment.)
+
+%======================================================================
+\section{Fitting the scales}\label{sec:fitw}
+%======================================================================
+
+\subsection{Why the histogram is no longer enough}
+$H$ stores only the winner's score. Under a new $w$ the winner can change, so we need \emph{every}
+class's score at every pixel. That is the full score stack (\texttt{--cache-full}), $N$ numbers per
+pixel. To keep the search fast we draw a fixed random sample of 40\,000 labelled pixels per
+calibration tile once, and search on that sample. The final numbers are then re-computed exactly
+over every pixel.
+
+\subsection{The algorithm}
+\datafig{concept_grid}{0.8}{The 11 candidate values of each $w_c$: evenly spaced on a log scale
+from 0.40 to 2.50 (each is $\times1.2$ the previous), and containing $w=1$, the published rule.
+Log spacing because halving one class is the same kind of move as doubling another.}
+
+\begin{algorithm}[htbp]
+\caption{Fitting the per-class scales (\texttt{fit\_scale} in \texttt{scripts/argmax\_reorder.py})}
+\KwIn{sampled calibration pixels: score vectors $S$ and true classes $G$}
+\KwOut{scales $w$ and thresholds $\tau$}
+\SetKwFunction{Score}{score}
+\SetKwProg{Fn}{function}{}{}
+\Fn{\Score{$w$}}{
+  $H_w\leftarrow$ histogram of (true class, $\argmax_c w_c s_c$, raw score of that winner)\;
+  $\tau\leftarrow$ Algorithm~1 on $H_w$ \tcp*{thresholds re-fitted for this $w$}
+  \Return real-class mIoU of $(H_w,\tau)$, and $\tau$\;
+}
+$w\leftarrow(1,\dots,1)$; best $\leftarrow$ \Score{$w$} \tcp*{starts at the published rule}
+\For{pass $=1$ \KwTo 3}{
+  \ForEach{class $c$ (catch-all included)}{
+    \ForEach{$v$ in the 11-value grid}{
+      trial $\leftarrow w$ with $w_c=v$\;
+      \lIf{\Score{trial} $>$ best}{accept: $w\leftarrow$ trial}
+    }
+  }
+  $w\leftarrow w/\text{geometric-mean}(w)$\;
+  \lIf{nothing changed}{stop}
+}
+$\tau\leftarrow$ Algorithm~1 on $H_w$ \tcp*{final thresholds under the final scales}
+\end{algorithm}
+
+\noindent Cost: $11\times N\times$ (one threshold fit) per pass --- minutes on a CPU.
+
+\begin{caution}[title={Two honest limitations of this search}]
+\begin{enumerate}
+\item \textbf{It is a heuristic.} Unlike the thresholds, the scales are coupled: changing one
+  class's $w$ moves pixels between real classes. Coordinate ascent finds a good point, not
+  provably the best one.
+\item \textbf{The range is a choice.} A class that finishes at 0.40 or 2.50 wanted to go further
+  and its gain is a lower bound (DLRSD \texttt{mobile home} and \texttt{ship}). Widening to 0.10--10
+  was measured on all four datasets: it helps two (DLRSD, Potsdam) and hurts two (LoveDA, UAVid),
+  so every headline number uses 0.40--2.50.
+\end{enumerate}
+\end{caution}
+
+\begin{viva}
+\textbf{``The scale is sampled; can you trust it?''} The sample only drives the search. Every
+reported number is computed on all pixels of the held-out tiles, and the three-step prediction is
+then checked against the unmodified \texttt{eval.py} (Section~\ref{sec:protocol}). On LoveDA the
+sampled prediction of the scale's increment was $+1.31$ and \texttt{eval.py} measured $+1.34$.
+
+\textbf{``Why coordinate ascent and not gradient descent?''} The objective counts pixels, so it is
+piecewise constant in $w$: its gradient is zero almost everywhere. A grid search per coordinate is
+the natural tool.
+\end{viva}
+
+%======================================================================
+\section{How results are measured}\label{sec:protocol}
+%======================================================================
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,node distance=4mm and 6mm,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,text width=26mm,fill=white},
+  arr/.style={-{Stealth[length=2mm]},thick,cink}]
+\node[box,fill=cpale] (gpu) {1. one SAM 3 pass\\(GPU, $\approx$25 min)};
+\node[box,right=of gpu] (cache) {2. cache per tile:\\true, argmax, score\\(+ full stack)};
+\node[box,right=of cache] (split) {3. split tiles:\\calibration /\\held-out};
+\node[box,below=of split,fill=cblue!8] (fit) {4. fit $\tau$ (and $w$)\\on calibration only};
+\node[box,left=of fit] (pred) {5. predict A, B, C\\on held-out,\\from the cache};
+\node[box,left=of pred,fill=corange!10] (eval) {6. write configs,\\run unmodified\\\texttt{eval.py}};
+\node[box,below=of pred,text width=60mm] (gate) {7. gate: \texttt{eval.py} must reproduce the
+prediction (max gap 0.00--0.07 mIoU on all four datasets)};
+\draw[arr] (gpu)--(cache); \draw[arr] (cache)--(split); \draw[arr] (split)--(fit);
+\draw[arr] (fit)--(pred); \draw[arr] (pred)--(eval); \draw[arr] (eval)|-(gate); \draw[arr] (pred)--(gate);
+\end{tikzpicture}
+\caption{The protocol. Nothing fitted on a tile is ever evaluated on that tile. Every number
+quoted as ``verified'' passed step 7.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Three steps on the same tiles.} A (baseline) is recomputed on the held-out tiles,
+  not quoted from the paper, so the differences B$-$A and C$-$B are like-for-like.
+\item \textbf{Five-fold cross-validation} gives the error bar: fit on 4/5 of the tiles, evaluate
+  on the rest, rotate. The project gate for calling a result positive is \emph{every fold
+  positive and mean $-2\,$sd $>0$}.
+\item \textbf{How folds are formed depends on the data.} UAVid's frames come in consecutive runs
+  from the same flight; a frame-level split put near-duplicates on both sides and inflated the gain
+  by $+0.54$, so its folds are grouped by flight. DLRSD's classes such as \texttt{airplane} exist in
+  a single scene category, so its folds are \emph{stratified} (every fold gets every category)
+  instead of grouped.
+\item \textbf{Predictions are committed before runs} (the \texttt{prereg/} folder), and failed
+  predictions are reported.
+\end{itemize}
+
+%======================================================================
+\section{Dataset by dataset}\label{sec:datasets}
+%======================================================================
+
+\begin{table}[htbp]\centering\small
+\caption{Overview. ``Verified'' = step C measured by \texttt{eval.py} on held-out tiles; the
+five-fold columns carry the error bar and are the headline.}
+\label{tab:overview}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccccc@{}}\toprule
+& pub.\ $\tau$ & catch-all share & fitted on & evaluated on & A $\to$ B $\to$ C (\texttt{eval.py}) & five-fold: lever 1 / lever 2\\\midrule
+LoveDA & 0.5 & 36.1\% & 200 tiles & 1469 tiles & 47.65 $\to$ 47.68 $\to$ 49.02 & $+1.18\pm0.45$ / $+1.16\pm0.19$\\
+Potsdam & 0.1 & 4.29\% & 200 tiles & 1816 tiles & 57.60 $\to$ 58.35 $\to$ 63.27 & $+0.59\pm0.50$ / $+4.86\pm0.35$\\
+UAVid & 0.3 & 16.2\% & 200 train fr. & 70 val fr. & 56.86 $\to$ 57.92 $\to$ 63.55 & $+1.34\pm0.39$ / $+5.89\pm1.51$\\
+DLRSD & 0.1 & none & 399 tiles & 1701 tiles & 37.27 $\to$ 39.04 $\to$ 44.42 & $+2.37\pm0.63$ / $+5.84\pm1.03$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent For each dataset below: the setup, the fitted values, the real-data version of the
+threshold-condition figure (one panel per class), what the scale search saw, where the pixels
+moved, and what to say about it.
+
+% ---------- the per-dataset block, reused four times ----------
+\newcommand{\dsblock}[3]{% key, file, name
+  \ifnum\csname have#1\endcsname=1
+  \paragraph{Fitted values and per-class result (from the export).} Each row: the class's threshold
+  without a scale (B), its scale $w$, its threshold under the scale (C), and its IoU at each step on
+  the evaluation tiles. mIoU: A \csname #1mA\endcsname{} $\to$ B \csname #1mB\endcsname{} $\to$ C
+  \csname #1mC\endcsname. The best single shared $\tau$ on these tiles is
+  \csname #1gbestT\endcsname, giving \csname #1gbestM\endcsname{} (published $\tau$:
+  \csname #1gpubM\endcsname).
+  \begin{center}\small\begin{tabular}{@{}lccccccr@{}}\toprule
+  class & $\tau_c$ (B) & $w_c$ & $\tau_c$ (C) & IoU A & IoU B & IoU C & C$-$A\\\midrule
+  \csname #1Table\endcsname
+  \bottomrule\end{tabular}\end{center}
+  \datafig{#2_curves}{1.0}{#3, lever 1 on the calibration tiles, one panel per class. Blue: IoU
+  if this class's threshold were $t$; orange: local precision (isotonic); green dashed: the target
+  $\IoU/(1+\IoU)$. The solid vertical line is the fitted threshold, the dotted one the published
+  $\tau$. The fitted line sits at the IoU peak, and there orange meets green.}
+  \begin{center}\small\begin{tabular}{@{}lcccc@{}}\toprule
+  class & fitted $\tau_c$ & IoU at $\tau_c$ (\%) & local precision $q$ & target $\IoU/(1+\IoU)$\\\midrule
+  \csname #1Law\endcsname
+  \bottomrule\end{tabular}\end{center}
+  \datafig{#2_sens}{1.0}{#3, what the scale search sees: the objective as one class's $w$ moves
+  across the grid, all other classes held at the fitted vector. Orange: the fitted $w$; dotted:
+  $w=1$. A flat curve means the class is not identified; a curve still rising at an end means the
+  range was binding.}
+  \datafig{#2_global}{0.8}{#3, one shared $\tau$ swept over its whole range on the evaluation
+  tiles, against the two per-class rules.}
+  \datafig{#2_flow}{0.75}{#3, where each true class's pixels go: the change from A to C in the
+  row-normalised confusion matrix (percentage points). Red = more pixels land there under the
+  method, blue = fewer. The diagonal gaining is the method working; a column losing is a class
+  that was stealing pixels.}
+  \datafig{#2_bars}{0.95}{#3, per-class IoU on the evaluation tiles at each step.}
+  \else\pending{#2}\fi}
+
+% ---------------------------------------------------------------
+\subsection{LoveDA}
+\paragraph{Setup.} 1669 validation tiles at $1024^2$, 0.3\,m, seven classes including a
+\texttt{background} catch-all that covers 36.1\% of the ground truth. Published $\tau=0.5$.
+Baseline reproduced at 47.38 (published 47.4). Calibration: 200 tiles drawn at random (seed 0);
+evaluation: the other 1469.
+
+\paragraph{What the fit did.} Lever~1 moves four thresholds down and two up, spanning 0.175--0.675:
+\begin{center}\small
+\begin{tabular}{lcccccr}\toprule
+class & $\tau$ A & $\tau$ B & precision A$\to$B & recall A$\to$B & IoU A$\to$B & $\Delta$\\\midrule
+\texttt{water} & 0.5 & 0.175 & 89.7$\to$86.3 & 54.0$\to$63.2 & 50.9$\to$57.4 & $+6.54$\\
+\texttt{barren} & 0.5 & 0.375 & 50.9$\to$48.5 & 53.3$\to$59.0 & 35.2$\to$36.3 & $+1.07$\\
+\texttt{forest} & 0.5 & 0.410 & 57.3$\to$54.0 & 44.5$\to$47.6 & 33.4$\to$33.9 & $+0.45$\\
+\texttt{building} & 0.5 & 0.190 & 77.5$\to$72.1 & 78.8$\to$85.5 & 64.1$\to$64.3 & $+0.13$\\
+\texttt{agricultural} & 0.5 & 0.565 & 67.0$\to$71.2 & 61.5$\to$57.9 & 47.2$\to$46.9 & $-0.25$\\
+\texttt{road} & 0.5 & 0.675 & 69.7$\to$73.4 & 70.6$\to$66.3 & 54.0$\to$53.4 & $-0.54$\\\bottomrule
+\end{tabular}\end{center}
+\noindent (First lever-1 deployment: 47.16 $\to$ 48.35 on its 1469 held-out tiles, predicted and
+measured identically.) \texttt{water} trades a little precision for nine points of recall, exactly
+what its 89.5/54.7 profile predicts. Two classes lose slightly; the mean gains.
+
+The two-lever deployment (a separate draw of 200 tiles) fitted:
+\begin{center}\small
+\begin{tabular}{lccccccc}\toprule
+& \texttt{background} & \texttt{building} & \texttt{road} & \texttt{water} & \texttt{barren} & \texttt{forest} & \texttt{agricultural}\\\midrule
+$w_c$ & 0.412 & 0.594 & 0.594 & 2.145 & 1.238 & 2.145 & 1.205\\
+$\tau_c$ (C) & --- & 0.430 & 0.230 & 0.140 & 0.255 & 0.395 & 0.415\\\bottomrule
+\end{tabular}\end{center}
+The scale demotes \texttt{background} (0.41) and promotes \texttt{water} and \texttt{forest}
+(2.15). That was not programmed in, and it matches an earlier finding: 6\% of the pixels LoveDA
+assigns to background are ones where \texttt{background} \emph{won the argmax} at a confident
+score, and every one of them is water. \texttt{eval.py}: 47.65 $\to$ 47.68 $\to$ 49.02.
+
+\docfig{fig10_tau_curves}{1.0}{LoveDA, real data (existing project figure): per-class IoU against
+the class's own threshold, calibration (dashed) and held out (solid). Each fitted threshold (solid
+vertical) sits at its own curve's peak, far from the shared 0.5 (dotted).}
+\docfig{fig7_method}{1.0}{LoveDA, real data (existing project figure): (a) fitted thresholds against
+the shared 0.5; (b) per-class gains; (c) the calibration budget --- below about 200 tiles a random
+draw can make things worse.}
+
+\dsblock{Loveda}{loveda}{LoveDA}
+
+\begin{caution}
+\begin{itemize}
+\item \textbf{Two protocols, two numbers.} Five-fold: lever 1 $+1.18\pm0.45$, lever 2 $+1.16\pm0.19$,
+  total $+2.32$. The single deployment: $+1.37$, because lever~1 happened to add only $+0.03$ on
+  that particular draw. Quote the five-fold as the result and the deployment as the verification.
+\item \textbf{It is mostly a rural result for lever 1:} rural $+2.77\pm0.92$, urban $+0.08$. On urban
+  it is lever~2 that works ($+1.25\pm0.56$, every fold positive).
+\item \textbf{Pixel accuracy falls slightly}, 64.07 $\to$ 63.70, entirely because true
+  \texttt{background} pixels are pulled out of the catch-all; over real-class pixels only it rises
+  60.89 $\to$ 66.06.
+\end{itemize}
+\end{caution}
+
+% ---------------------------------------------------------------
+\subsection{Potsdam}
+\paragraph{Setup.} ISPRS Potsdam, 2016 tiles at $512^2$, 5\,cm, six classes; the catch-all is
+\texttt{clutter} (4.29\% of ground truth), and pixels are discarded to it (\texttt{bg\_idx}=5).
+Published $\tau=0.1$. Baseline reproduced at 57.83 (published 57.8). Calibration 200 tiles,
+evaluation 1816.
+
+\paragraph{What the fit did.}
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+class & $w_c$ & $\tau_c$ (B) & $\tau_c$ (C) & IoU A $\to$ B $\to$ C (predicted) & C$-$B\\\midrule
+\texttt{tree} & 3.731 & 0.020 & 0.055 & 37.7 $\to$ 38.0 $\to$ 59.1 & $+21.11$\\
+\texttt{grass} & 0.713 & 0.060 & 0.060 & 56.9 $\to$ 57.7 $\to$ 62.0 & $+4.40$\\
+\texttt{road} & 0.594 & 0.110 & 0.080 & 73.2 $\to$ 72.7 $\to$ 75.3 & $+2.49$\\
+\texttt{car} & 0.412 & 0.490 & 0.490 & 76.8 $\to$ 80.8 $\to$ 82.9 & $+2.02$\\
+\texttt{building} & 0.597 & 0.130 & 0.130 & 84.8 $\to$ 84.8 $\to$ 84.9 & $+0.00$\\
+\texttt{clutter} (catch-all) & 2.573 & --- & --- & 16.3 $\to$ 16.6 $\to$ 16.0 & $-0.60$\\\bottomrule
+\end{tabular}\end{center}
+Potsdam's published $\tau$ is already low (0.1), so there is little for lever~1 to recover:
+$+0.59\pm0.50$, not every fold positive. The action is in lever~2 and in one class:
+\texttt{tree} (precision 93, recall 39) goes 37.7 $\to$ 59.1 at $w=3.73$. Its lost pixels were
+being won by other classes, which only a scale can change (Section~\ref{sec:lever2}).
+\texttt{eval.py}: 57.60 $\to$ 58.35 $\to$ 63.27; every step within 0.05 of its prediction, every
+class within 0.23. Pixel accuracy 76.99 $\to$ 80.76.
+
+\docfig{fig10_tau_curves_potsdam}{1.0}{Potsdam, real data (existing project figure): per-class IoU
+against each class's own threshold.}
+
+\dsblock{Potsdam}{potsdam}{Potsdam}
+
+\begin{caution}
+The catch-all \texttt{clutter} is 1/6 of mIoU and scores about 16 IoU; it depresses the headline by
+about 8 points. Quote the real-class figures beside the full mIoU.
+\end{caution}
+
+% ---------------------------------------------------------------
+\subsection{UAVid (both vocabularies)}
+\paragraph{Setup.} Low-altitude drone video frames at $3840\times2160$ and $4096\times2160$, seven
+classes, published $\tau=0.3$. Frames are shrunk so the longest side is 1008 before SAM~3 sees them
+(SAM~3 resizes to $1008^2$ internally anyway). Baseline 56.86 against a published 54.7; the $+2.16$
+gap is unexplained and reported. \textbf{The fit is a transfer}: both levers are fitted on the 200
+real \emph{train} frames (400 flipped/shifted augmented copies excluded) and applied unchanged to
+all 70 \emph{val} frames, so no validation label is touched. Five-fold numbers use folds grouped
+by flight (20 flights).
+
+\paragraph{Published vocabulary.} The class \emph{low vegetation} is prompted with the bare word
+\texttt{vegetation}.
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+class & $w_c$ & $\tau_c$ (C) & IoU A & IoU B & IoU C & C$-$B\\\midrule
+\texttt{tree} & 2.522 & 0.115 & 53.15 & 53.25 & 74.04 & $+20.79$\\
+\texttt{vegetation} & 0.383 & 0.180 & 50.20 & 49.92 & 63.04 & $+13.12$\\
+\texttt{human} & 2.522 & 0.005 & 17.57 & 23.75 & 29.20 & $+5.45$\\
+\texttt{car} & 0.495 & 0.005 & 63.32 & 63.40 & 63.65 & $+0.25$\\
+\texttt{building} & 1.788 & 0.160 & 90.73 & 91.40 & 91.58 & $+0.18$\\
+\texttt{road} & 0.383 & 0.405 & 67.92 & 67.25 & 67.40 & $+0.15$\\
+\texttt{background} & 1.212 & --- & 55.21 & 56.39 & 55.96 & $-0.43$\\\bottomrule
+\end{tabular}\end{center}
+The two green classes carry the result: \texttt{tree} is promoted 6.6$\times$ relative to
+\texttt{vegetation}. \texttt{tree}'s recall goes 56.4 $\to$ 85.5 and \texttt{vegetation}'s
+precision 55.7 $\to$ 79.8: they move towards each other from opposite extremes, which is the argmax
+being rebalanced. \texttt{human} (0.19\% of pixels, discarding 62\% of its pixels at 79\% precision)
+takes a threshold of 0.005 --- effectively never discard it. \texttt{eval.py}: 56.86 $\to$ 57.92
+$\to$ 63.55, the last matching its prediction to 0.00.
+
+\paragraph{Corrected vocabulary.} Changing the single prompt \texttt{vegetation} $\to$
+\texttt{low vegetation} (the dataset's own class name) is worth $+3.53$ by itself (56.86 $\to$
+60.40), and it moves almost only the two green classes (\texttt{tree} $+14.66$,
+\texttt{vegetation} $+11.14$, every other real class within 0.04). The method on top:
+60.40 $\to$ 61.59 $\to$ 63.62, i.e.\ lever~1 $+1.19$, lever~2 $+2.03$.
+
+\begin{plain}[title={How to present the two vocabularies}]
+Both routes end in the same place: bad prompt $+$ both levers $=63.55$; one-word fix $+$ both
+levers $=63.62$. Typing two words and fitting a 6.4$\times$ reweighting on 200 labelled frames repair
+the \emph{same} error. So the honest contribution of the method on UAVid is $+3.22$ over the
+corrected baseline, not $+6.69$; and the vocabulary is the largest single lever measured in the
+project. (\texttt{human} gains the same $\approx+5.4$ either way: no word helps a class that is
+merely too timid.)
+\end{plain}
+
+\subsubsection*{UAVid, published vocabulary: exported data}
+\dsblock{Uavid}{uavid}{UAVid, published vocabulary}
+\subsubsection*{UAVid, corrected vocabulary: exported data}
+\dsblock{UavidLowveg}{uavid_lowveg}{UAVid, corrected vocabulary}
+
+% ---------------------------------------------------------------
+\subsection{DLRSD}
+\paragraph{Setup.} 2100 images at $256^2$ from 21 UC Merced scene categories, 17 classes, and
+\emph{every pixel carries a real class}: there is no catch-all. Discarded pixels are therefore sent
+to index 17, which has no prompt and no column in the metric (an \emph{unscored sink}): a discarded
+pixel is a missed pixel for its true class and a false positive for nobody. Published $\tau$: none
+exists (SegEarth-OV3 does not report DLRSD), so $\tau=0.1$, the vocabulary and the folds were fixed
+in a pre-registration before any run. Calibration: 399 tiles, 19 from each scene category (stratified,
+because \texttt{airplane}, \texttt{dock} and \texttt{tanks} each live in a single category); evaluation:
+the other 1701.
+
+\paragraph{What the fit did.} DLRSD states the central claim most starkly: the best possible
+single $\tau$ is worth $+0.04$, per-class thresholds $+2.99$. Fitted thresholds span 0.000--0.915,
+the widest in the project. Examples:
+\begin{itemize}
+\item \texttt{airplane} fired almost everywhere (recall 97.7\% at precision 59.0\%); $\tau=0.955$
+  takes it to 84.9/85.1, IoU $+15.6$ --- the cleanest single example of lever~1.
+\item \texttt{pavement} gets $\tau=0.000$ (never discard it): on freeway scenes the baseline was
+  discarding the road surface.
+\item \texttt{field} (16\% precision, over-firing on neighbours) is demoted to $w=0.805$; \texttt{grass}
+  gains $+27.0$ IoU with both precision and recall rising, which no threshold can do.
+\item \texttt{mobile home} and \texttt{ship} end at the top of the range ($w=2.488$) and still lose
+  to \texttt{buildings}/\texttt{cars}: the range was binding (Section~\ref{sec:fitw}).
+\end{itemize}
+\texttt{eval.py}: 37.27 $\to$ 39.04 $\to$ 44.42 (predicted 37.33/39.09/44.45); 44 of 51 per-class
+predictions within 0.20. Pixel accuracy 58.94 $\to$ 65.79.
+
+\docfig{dlrsd_compare/dlrsd_compare}{1.0}{DLRSD, real data (existing project figure): tiles compared between the
+baseline and the method.}
+
+\dsblock{Dlrsd}{dlrsd}{DLRSD}
+
+\begin{caution}
+Six classes covering under 2\% of the pixels own 35\% of the metric, so never quote the DLRSD mean
+without the per-class table. Three classes lose (\texttt{water} $-2.73$, \texttt{cars} $-1.28$,
+\texttt{buildings} $-0.08$); \texttt{chaparral} and \texttt{mobile home} score 0.00 at every step;
+1057 tiles improve, 769 get worse, 22 are discarded entirely.
+\end{caution}
+
+%======================================================================
+\section{What was tried and did not work}\label{sec:failed}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright}p{44mm}>{\raggedright}p{34mm}>{\raggedright\arraybackslash}p{78mm}@{}}\toprule
+idea & result & why \\\midrule
+co-occurrence prior over regions (the original proposal) & $+0.2$ over a neighbour vote; perfect matrix $+0.3$ & labelling is easy, \emph{detecting} which pixels to relabel is not \\
+lower the shared $\tau$ to 0.1 & $-5.54$ & 1.73 wrong pixels admitted per right one \\
+remove presence gating & $-11.97$ & gating mainly suppresses \texttt{background} \\
+lever 3: per-class head fusion & $+0.04$ / $+0.22$ & for 5 of 6 classes the instance head almost never wins \\
+lever 4: per-class presence power & $+0.16\pm0.36$ & reshapes evidence, not the decision \\
+lever 5: per-class bias $w_cs_c+b_c$ & $-0.07\pm0.18$ & only the catch-all takes a bias, and that mass is small \\
+label-free thresholds (12 rules) & best $+0.42$ vs random $+0.58$ & they estimate overall precision; the condition needs local precision (Section~\ref{sec:law}) \\
+sliding-window inference & $-3.85$ & crops lose scene context \\
+test-time flips & $+0.42$ alone, $+0.06$ after lever 2 & it improves the same argmax decisions lever 2 fixes \\\bottomrule
+\end{tabular}\end{center}
+\noindent The pattern: everything that changes the \emph{decision} (levers 1 and 2) works;
+everything that reshapes the \emph{evidence} before it did not.
+
+%======================================================================
+\section{Limitations}\label{sec:limits}
+%======================================================================
+\begin{itemize}
+\item \textbf{Calibration must come from the distribution being evaluated.} LoveDA train$\to$val
+  gives $-0.12$; rural thresholds applied to urban are worse than no calibration. UAVid train$\to$val
+  works ($+1.03$ for lever 1) because the two splits discard at the same rate (6.73\% vs 6.81\%).
+\item \textbf{About 25--200 labelled tiles are needed}, and below about 50 a random draw can make
+  things worse. No label-free way to set the values or predict whether they will pay was found.
+\item \textbf{The scale search is a heuristic} with a chosen range.
+\item \textbf{One vector per dataset} is right on average and wrong on some scenes (DLRSD
+  \texttt{parkinglot}). Per-scene vectors were measured and do not help.
+\item \textbf{mIoU can be moved by the catch-all} in either direction; always report the
+  real-class figure and the per-class table beside it.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{lipton} Z.~C.~Lipton, C.~Elkan, B.~Naryanaswamy. Optimal thresholding of classifiers to
+maximize F1 measure. \emph{ECML PKDD}, 2014.
+\bibitem{segearthov3} K.~Li et al. SegEarth-OV3: Exploring SAM~3 for open-vocabulary semantic
+segmentation in remote sensing images. arXiv:2512.08730, 2025.
+\bibitem{sam3} N.~Carion et al. SAM~3: Segment anything with concepts. 2025.
+\bibitem{zadrozny} B.~Zadrozny, C.~Elkan. Transforming classifier scores into accurate multiclass
+probability estimates. \emph{KDD}, 2002.
+\end{thebibliography}
+
+\appendix
+\section{Where every number comes from}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+what & source in the repository \\\midrule
+baseline, discard rate, per-class P/R & \texttt{WEEK1\_RESULTS.md} \\
+lever 1, five-fold, oracle, separability & \texttt{WEEK3\_RESULTS.md}, \texttt{SEPARABILITY\_RESULTS.md} \\
+lever 2 on every dataset & \texttt{ARGMAX\_SCALING\_RESULTS.md}, \texttt{results/week4/reorder\_deploy*.md} \\
+threshold condition & \texttt{THRESHOLD\_LAW\_RESULTS.md} \\
+per dataset & \texttt{POTSDAM\_}, \texttt{UAVID\_}, \texttt{DLRSD\_RESULTS.md} \\
+pixel accuracy & \texttt{PIXEL\_ACCURACY\_RESULTS.md} \\
+figures marked ``export'' & \texttt{results/explainer/*.npz} via \texttt{scripts/export\_explainer\_data.py} \\\bottomrule
+\end{tabular}\end{center}
+
+\section{Rebuilding this document}
+\begin{verbatim}
+# on the workstation (CPU only, reads the caches, writes results/explainer/)
+bash scripts/run_explainer_export.sh
+# anywhere with numpy + matplotlib + LaTeX
+python explainer/make_figures.py
+cd explainer && pdflatex explainer && pdflatex explainer
+\end{verbatim}
+
+\end{document}
