@@ -56,3 +56,5 @@ paper/*.fls
 paper/*.log
 paper/*.out
 slides/*.pdf
+._*
+.DS_Store
