@@ -14,6 +14,9 @@ Do **not** call this "unsupervised" — the vocabulary is given. See @ANALYSIS.m
   empirical foundation. §4 numbers are load-bearing.
 - @ROADMAP.md — 12-week plan, phase gates, reading list.
 - @WEEK1_RESULTS.md — all measurements to date. Current state of the project.
+- ⭐ @PROGRESS_SINCE_LEVERS.md — **everything from 5 Sep onward in one narrative**: nine
+  results files, what was run and why, what came back, and the readings that were
+  RETIRED. Read this before a review instead of nine separate files.
 
 ## Baseline
 
