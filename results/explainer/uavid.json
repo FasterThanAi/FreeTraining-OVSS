@@ -1,0 +1,76 @@
+{
+ "mode": "transfer",
+ "name": "uavid",
+ "src_cache": "/home/priyanshu/outputs/uavid_train_full/cache",
+ "dst_cache": "/home/priyanshu/outputs/uavid_val_full/cache",
+ "classes": [
+  "background",
+  "building",
+  "road",
+  "car",
+  "tree",
+  "vegetation",
+  "human"
+ ],
+ "bg": 0,
+ "sink": false,
+ "tau": 0.3,
+ "seed": 0,
+ "src_tiles": 200,
+ "dst_tiles": 70,
+ "src_exclude_re": "_(flipped|shifted)",
+ "objective": "real",
+ "subsample": 40000,
+ "w_grid": [
+  0.4,
+  0.48,
+  0.577,
+  0.693,
+  0.833,
+  1.0,
+  1.201,
+  1.443,
+  1.733,
+  2.081,
+  2.5
+ ],
+ "w": [
+  1.2115168740180946,
+  1.7877033881700883,
+  0.38290584610581957,
+  0.495151544328703,
+  2.521891910945243,
+  0.38290584610581957,
+  2.521891910945243
+ ],
+ "tau_B": [
+  0.18,
+  0.145,
+  0.405,
+  0.0,
+  0.17,
+  0.185,
+  0.03
+ ],
+ "tau_C": [
+  0.155,
+  0.16,
+  0.405,
+  0.005,
+  0.115,
+  0.18,
+  0.005
+ ],
+ "at_edge": {
+  "max": [],
+  "min": [
+   2,
+   5
+  ]
+ },
+ "pred": {
+  "A": 56.87190320858705,
+  "B": 57.907848054478336,
+  "C_exact": 63.552625615795314
+ }
+}

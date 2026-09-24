@@ -663,8 +663,14 @@ moved, and what to say about it.
   if this class's threshold were $t$; orange: local precision (isotonic); green dashed: the target
   $\IoU/(1+\IoU)$. The solid vertical line is the fitted threshold, the dotted one the published
   $\tau$. The fitted line sits at the IoU peak, and there orange meets green.}
-  \begin{center}\small\begin{tabular}{@{}lcccc@{}}\toprule
-  class & fitted $\tau_c$ & IoU at $\tau_c$ (\%) & local precision $q$ & target $\IoU/(1+\IoU)$\\\midrule
+  \paragraph{Checking the condition, class by class.} If the fitted threshold is where the
+  condition says, the pixels just \emph{below} it must be correct less often than the target, and
+  the pixels \emph{at} it at least as often: $q_{\text{below}}\le\IoU/(1+\IoU)\le q_{\text{at}}$
+  (tolerance 0.02, $q$ made monotone by isotonic regression). A class fitted at $\tau=0$ has no
+  bin below; there the condition says $q$ stays above the target all the way down, i.e.\ never
+  discard.
+  \begin{center}\small\begin{tabular}{@{}lcccccl@{}}\toprule
+  class & fitted $\tau_c$ & IoU (\%) & $q$ just below & target & $q$ at $\tau_c$ & holds?\\\midrule
   \csname #1Law\endcsname
   \bottomrule\end{tabular}\end{center}
   \datafig{#2_sens}{1.0}{#3, what the scale search sees: the objective as one class's $w$ moves
@@ -673,9 +679,9 @@ moved, and what to say about it.
   range was binding.}
   \datafig{#2_global}{0.8}{#3, one shared $\tau$ swept over its whole range on the evaluation
   tiles, against the two per-class rules.}
-  \datafig{#2_flow}{0.75}{#3, where each true class's pixels go: the change from A to C in the
-  row-normalised confusion matrix (percentage points). Red = more pixels land there under the
-  method, blue = fewer. The diagonal gaining is the method working; a column losing is a class
+  \datafig{#2_flow}{0.9}{#3, where each true class's pixels go: the change from A to C in the
+  row-normalised confusion matrix (percentage points). Blue = more of the row's pixels land there
+  under the method, red = fewer. The diagonal gaining is the method working; a column losing is a class
   that was stealing pixels.}
   \datafig{#2_bars}{0.95}{#3, per-class IoU on the evaluation tiles at each step.}
   \else\pending{#2}\fi}
@@ -733,7 +739,7 @@ draw can make things worse.}
 \item \textbf{\texttt{road}'s threshold is not well determined.} The two LoveDA deployments
   (different random draws of 200 tiles) fit it at 0.675 and 0.270. Its IoU curve is almost flat
   between about 0.2 and 0.7 (Fig.~\ref{fig:loveda_curves} and the existing curve figure), so any
-  value on that plateau scores within about one IoU point (checked from the export when it is drawn). A threshold that moves between draws while
+  value on that plateau scores within about 1.3 IoU points (measured from the export: 53.3--54.6 on the calibration tiles for $\tau$ between 0.2 and 0.675). A threshold that moves between draws while
   the IoU does not is a flat direction, not an unstable method; \texttt{water}'s, which does matter,
   is 0.175 and 0.190.
 \item \textbf{Pixel accuracy falls slightly}, 64.07 $\to$ 63.70, entirely because true
@@ -824,6 +830,14 @@ merely too timid.)
 
 \subsubsection*{UAVid, published vocabulary: exported data}
 \dsblock{Uavid}{uavid}{UAVid, published vocabulary}
+\begin{caution}[title={The one class where the check fails}]
+\texttt{human} (0.19\% of UAVid's pixels) fails the check in both vocabularies: the pixels just
+below its fitted threshold (0.030) are still correct 27\% of the time against a target of 20\%, so
+by the condition it should go lower still. Two reasons, both honest: its threshold was fitted on
+the 40\,000-pixel sample per frame while this table uses every pixel, and with about 57\,000 pixels
+won in total its bins near zero are thin and noisy. The practical effect is small, since 0.030 is
+already close to ``never discard''.
+\end{caution}
 \subsubsection*{UAVid, corrected vocabulary: exported data}
 \dsblock{UavidLowveg}{uavid_lowveg}{UAVid, corrected vocabulary}
 

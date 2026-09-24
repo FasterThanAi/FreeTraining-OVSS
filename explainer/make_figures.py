@@ -270,7 +270,8 @@ def fig_curves(name, d, m):
         ax.set_ylim(0, 1)
         ax.set_xlim(0, 1)
         ax.tick_params(labelsize=7)
-        rows.append((names[c], tb, iou[k], q[min(k, NB - 1)], iou[k] / (1 + iou[k])))
+        rows.append((names[c], tb, iou[k], q[min(k, NB - 1)], iou[k] / (1 + iou[k]),
+                     q[k - 1] if k > 0 else float('nan')))
     for ax in list(axs.flat)[len(real):]:
         ax.axis('off')
     h = [plt.Line2D([], [], color=BLUE), plt.Line2D([], [], color=ORANGE),
@@ -281,9 +282,9 @@ def fig_curves(name, d, m):
                loc='lower center', ncol=5, fontsize=7.5, bbox_to_anchor=(.5, -.02))
     fig.tight_layout(rect=(0, .04, 1, 1))
     save(fig, f'{name}_curves')
-    print(f'    {name}: class, tau_B, IoU(tau_B), q, target')
+    print(f'    {name}: class, tau_B, IoU(tau_B), q_below, target, q_at')
     for r in rows:
-        print(f'      {r[0]:<16} {r[1]:.3f}  {r[2]:.3f}  {r[3]:.3f}  {r[4]:.3f}')
+        print(f'      {r[0]:<16} {r[1]:.3f}  {r[2]:.3f}  {r[5]:.3f}  {r[4]:.3f}  {r[3]:.3f}')
     return rows
 
 
@@ -297,12 +298,13 @@ def fig_sens(name, d, m):
     nrow = int(np.ceil(len(names) / ncol))
     fig, axs = plt.subplots(nrow, ncol, figsize=(7.2, 1.65 * nrow), squeeze=False, sharey=True)
     for ax, c in zip(axs.flat, range(len(names))):
-        ax.plot(grid, S[c] * 100, color=BLUE, marker='o', ms=3, lw=1.4)
+        ax.plot(grid, S[c], color=BLUE, marker='o', ms=3, lw=1.4)
         ax.axvline(w[c], color=ORANGE, lw=1.4)
         ax.axvline(1, color=INK2, ls=':', lw=1)
         ax.set_xscale('log')
         ax.set_xticks([.4, 1, 2.5])
         ax.set_xticklabels(['0.4', '1', '2.5'], fontsize=7)
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.tick_params(labelsize=7)
         lbl = names[c] + (' (catch-all)' if c == bg else '')
         ax.set_title(f'{lbl}   w = {w[c]:.2f}', fontsize=7.5)
@@ -331,7 +333,7 @@ def fig_bars(name, d, m):
     for yi, i in enumerate(order):
         ax.text(max(A[i], B[i], C[i]) + 1, yi, f'{C[i] - A[i]:+.1f}', va='center', fontsize=7)
     ax.set_xlabel('IoU (%) on the evaluation tiles   (number = C − A)')
-    ax.legend(loc='lower right', fontsize=7.5)
+    ax.legend(loc='upper center', bbox_to_anchor=(.5, -.12 if nc > 9 else -.2), ncol=3, fontsize=7.5)
     m_ = [np.nanmean(v) for v in (A, B, C)]
     ax.set_title(f'mIoU  A {m_[0]:.2f}  →  B {m_[1]:.2f}  →  C {m_[2]:.2f}'
                  + ('   (* = catch-all)' if bg < nc else ''), fontsize=8.5)
@@ -349,12 +351,14 @@ def fig_flow(name, d, m):
     D = rc - ra
     cols = names + (['discarded'] if CA.shape[1] > nc else [])
     lim = max(5, np.nanmax(np.abs(D)))
-    fig, ax = plt.subplots(figsize=(0.42 * len(cols) + 2.2, 0.38 * nc + 1.3))
+    big = nc > 9
+    fig, ax = plt.subplots(figsize=(7.4, 6.6) if big else (0.42 * len(cols) + 2.2, 0.38 * nc + 1.3))
+    fs = 5.8 if big else 6.5
     im = ax.imshow(D, cmap='RdBu', vmin=-lim, vmax=lim, aspect='auto')
     for i in range(nc):
         for j in range(len(cols)):
             if abs(D[i, j]) >= .5:
-                ax.text(j, i, f'{D[i, j]:+.0f}', ha='center', va='center', fontsize=6.5,
+                ax.text(j, i, f'{D[i, j]:+.0f}', ha='center', va='center', fontsize=fs,
                         color='white' if abs(D[i, j]) > lim * .6 else INK)
     ax.set_xticks(range(len(cols)))
     ax.set_xticklabels(cols, rotation=60, ha='right', fontsize=7)
@@ -383,14 +387,15 @@ def fig_global(name, d, m):
     ax.axhline(C, color=ORANGE, label=f'+ per-class scale (both levers): {C:.2f}')
     k = int(np.argmax(g))
     ax.scatter([t[k]], [g[k]], color=INK, s=18, zorder=4)
-    ax.annotate(f'best shared τ = {t[k]:.3f}: {g[k]:.2f}', (t[k], g[k]),
-                (min(t[k] + .08, .6), g[k] - (max(g) - min(g)) * .35), fontsize=7.5,
-                arrowprops=dict(arrowstyle='-', lw=.7, color=INK2))
+    ax.text(.98, .06, f'best shared τ = {t[k]:.3f} gives {g[k]:.2f}\n'
+            f'published τ = {m["tau"]} gives {g[int(np.rint(m["tau"] * NB))]:.2f}',
+            transform=ax.transAxes, ha='right', va='bottom', fontsize=7.5,
+            bbox=dict(fc='white', ec=GRID))
     ax.axvline(m['tau'], color=INK2, ls=':', lw=1)
     ax.set_xlabel('shared threshold τ')
     ax.set_ylabel('mIoU (%)')
     ax.set_ylim(max(min(g), g[k] - 25), max(C, g[k]) + 2)
-    ax.legend(loc='lower left', fontsize=7.5)
+    ax.legend(loc='upper center', bbox_to_anchor=(.5, -.25), ncol=3, fontsize=7)
     save(fig, f'{name}_global')
     return t[k], g[k], g[int(np.rint(m['tau'] * NB))]
 
@@ -437,8 +442,16 @@ def tex_numbers(results):
                          f'{r["A"][i]:.2f} & {r["B"][i]:.2f} & {r["C"][i]:.2f} & '
                          f'{r["C"][i] - r["A"][i]:+.2f} \\\\')
         L.append(f'\\newcommand{{\\{key}Table}}{{' + '\n'.join(rowsx) + '}')
-        lawx = [f'\\texttt{{{n}}} & {tb:.3f} & {iu * 100:.1f} & {q:.3f} & {tg:.3f} \\\\'
-                for n, tb, iu, q, tg in r['rows']]
+        def qb(v):
+            return '---' if v != v else f'{v:.3f}'
+        def ok(q, tg, qbl, iu):
+            if iu == 0:
+                return 'class never correct'
+            if qbl != qbl:
+                return 'floor: $q>$ target all the way down'
+            return 'yes' if qbl <= tg + 0.02 and q >= tg - 0.02 else 'no'
+        lawx = [f'\\texttt{{{n}}} & {tb:.3f} & {iu * 100:.1f} & {qb(qbl)} & {tg:.3f} & {q:.3f} & {ok(q, tg, qbl, iu)} \\\\'
+                for n, tb, iu, q, tg, qbl in r['rows']]
         L.append(f'\\newcommand{{\\{key}Law}}{{' + '\n'.join(lawx) + '}')
     (ROOT / 'generated.tex').write_text('\n'.join(L) + '\n')
     print('  wrote generated.tex')
