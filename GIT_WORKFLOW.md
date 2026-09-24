@@ -216,3 +216,30 @@ python: can't open file '.../scripts/tau_curves.py': [Errno 2] No such file or d
 That is not a missing file. It is the failed pull, one error earlier in the scrollback.
 **Fix the pull first, then re-run.**
 
+
+---
+
+## Part 5: Which branch owns the paper — decided 24 Sep 2026
+
+Two Claude sessions now work on this repo: this one on `main`, and a separate
+`$100-credit` session on `claude/sam3-eccv2026`.
+
+> ⛔ **`paper/main.tex` and `paper/numbers.tex` belong to `main`, and only to `main`.**
+
+**Why it matters.** `numbers.tex` is the single place a number may be typed (500+ macros).
+If two sessions add macros to it independently, every merge is a conflict in a file where a
+silent bad resolution means a **wrong number in the paper** — the exact failure the
+one-source-of-truth rule exists to prevent. Code and results files merge cleanly; a macro
+list does not.
+
+| file | owned by |
+|---|---|
+| `paper/main.tex`, `paper/numbers.tex`, `paper/refs.bib` | ⭐ **`main`** |
+| `scripts/`, `prereg/`, `*_RESULTS.md` | either — merge normally |
+| `slides/` | `main` |
+
+Before starting work on the other branch, bring it up to `main`'s tip:
+
+```bash
+git push origin main:claude/sam3-eccv2026
+```
