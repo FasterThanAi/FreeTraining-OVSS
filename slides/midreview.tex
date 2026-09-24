@@ -1,0 +1,576 @@
+% ============================================================================
+%  Mid-project review deck, revised after the supervisor's comments (17 Sep 2026).
+%  10 content slides; title, references and thank-you are extra.
+%
+%  Changes from review.tex: logo only on the title page; OpenEarthMap replaced
+%  by DLRSD; thematic literature survey; gaps as bullets; pipeline figure with
+%  the maths of both levers; a slide on how tau_c and w_c are fitted (with
+%  5-fold CV); fitted values for LoveDA and Potsdam; results table; conclusion.
+%  Removed: application study, qualitative results, experimental setup,
+%  objectives, timeline.
+%
+%  Numbers come from paper/numbers.tex where a macro exists; the rest are
+%  defined below, each with its source file.
+%  Build:  tectonic -X compile midreview.tex   (or latexmk -pdf midreview.tex)
+% ============================================================================
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{default}
+\usefonttheme{serif}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,bookmark,amsmath,amssymb,graphicx,booktabs,colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fontawesome5}
+\graphicspath{{midreview_assets/}{../docs/}{./}}
+
+\setbeamercolor{block title}{bg=blue!70!black, fg=white}
+\setbeamercolor{block body}{bg=blue!5}
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{block title}{size=\small}
+\setbeamerfont{title}{size=\large}
+\definecolor{acc}{HTML}{1F3F8B}
+\definecolor{warn}{HTML}{B02418}
+\definecolor{good}{HTML}{1E6B3A}
+\definecolor{levT}{HTML}{0F7C77}   % lever 1: class thresholds tau_c
+\definecolor{levW}{HTML}{C8651B}   % lever 2: class scales (knobs) w_c
+\newcommand{\best}[1]{\textcolor{acc}{\textbf{#1}}}
+\newcommand{\bad}[1]{\textcolor{warn}{#1}}
+\newcommand{\ok}[1]{\textcolor{good}{#1}}
+\newcommand{\bg}{\texttt{background}}
+\input{../paper/numbers}
+
+% ---- numbers not in paper/numbers.tex ---------------------------------------
+% DLRSD_RESULTS.md (15 Sep 2026)
+\newcommand{\dlTiles}{2100}          % s1-s2: 2100 images, 256x256, 17 classes
+\newcommand{\dlBase}{37.89}          % s6: published-tau baseline, full split (no published row exists)
+\newcommand{\dlTauCV}{+2.37}         % s7: lever 1, 5-fold, stratified, 5/5
+\newcommand{\dlTauSD}{0.63}
+\newcommand{\dlScaleCV}{+5.84}       % s8: lever 2 over lever 1, 5-fold, 5/5
+\newcommand{\dlScaleSD}{1.03}
+\newcommand{\dlA}{37.27}             % s1: eval.py, 1701 held-out tiles, 399 calibration tiles
+\newcommand{\dlB}{39.04}
+\newcommand{\dlC}{44.42}
+\newcommand{\dlTotal}{+7.15}
+% ARGMAX_SCALING_RESULTS.md, "Verified end to end" (LoveDA): 200 calibration, 1469 held-out
+\newcommand{\leA}{47.65}
+\newcommand{\leB}{47.68}
+\newcommand{\leC}{49.02}
+\newcommand{\leTotal}{+1.37}
+% ARGMAX_SCALING_RESULTS.md, Potsdam verified end to end: 200 calibration, 1816 held-out
+\newcommand{\pePotsTotal}{+5.67}
+
+\title[\textsc{Mid-Project Review}]
+{\textsc{Class-Specific Threshold Calibration for\\
+Training-Free Open-Vocabulary Semantic Segmentation\\
+of Remote Sensing Imagery}}
+\subtitle{\textsc{Mid-Project Review}}
+\author[\textsc{Priyanshu Kumar}]
+{ \textsc{\textbf{Priyanshu Kumar}} \\
+  \small{under the supervision of} \\
+  \small{Dr.\ Shounak Chakraborty} }
+\institute[]
+{
+  \includegraphics[height=1.2cm]{iiitdm_logo.png}\\[0.2em]
+  \textsc{Department of Computer Science and Engineering,\\
+  Indian Institute of Information Technology Design and Manufacturing, Kurnool}
+}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ===================================================================== 1
+\begin{frame}{\textsc{1. Introduction}}
+\begin{columns}[c]
+\begin{column}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0] (in) {\includegraphics[width=0.43\linewidth]{potsdam_input.png}};
+  \node[inner sep=0, right=0.55cm of in] (gt) {\includegraphics[width=0.43\linewidth]{potsdam_gt.png}};
+  \draw[-{Latex[length=2.2mm]}, line width=1pt, acc] (in.east) -- (gt.west);
+  \node[above=1pt of in, font=\scriptsize] {aerial image tile};
+  \node[above=1pt of gt, font=\scriptsize] {a class for every pixel};
+\end{tikzpicture}\\[2pt]
+{\tiny
+\colorbox[HTML]{000000}{\strut\,} road\;
+\colorbox[HTML]{E6194B}{\strut\,} building\;
+\colorbox[HTML]{3CB44B}{\strut\,} grass\;
+\colorbox[HTML]{FFE119}{\strut\,} tree\;
+\colorbox[HTML]{0082C8}{\strut\,} car\;
+\colorbox[HTML]{F58230}{\strut\,} clutter}\\[2pt]
+{\tiny ISPRS Potsdam~\cite{potsdam}, 5\,cm per pixel}
+\end{column}
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \textbf{Semantic segmentation} of remote sensing images: a class for every
+        pixel of an aerial or satellite tile.
+  \item \textbf{Open vocabulary}: classes are typed as words at inference.
+  \item \textbf{Training-free}: no network weights are updated.
+  \item \textbf{SAM~3}~\cite{sam3}: for each class word, a \emph{presence score},
+        a \emph{semantic map} and \emph{instance masks}.
+  \item \textbf{SegEarth-OV3}~\cite{segearthov3}: fuses them for remote sensing.
+        Our baseline, reproduced at \ok{\loveBase{}} mIoU on LoveDA~\cite{loveda}
+        (published \lovePub{}).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 2
+\begin{frame}{\textsc{2. Motivation --- the baseline discards land cover}}
+\small
+SegEarth-OV3 assigns every pixel whose best score is below \emph{one} threshold
+$\tau$ to a catch-all \bg{} class. On LoveDA val at its published $\tau=0.5$:
+\vspace{2pt}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item \best{\discardPct{}} of all real-class pixels discarded
+        (\best{323 million})
+  \item discard outnumbers real-class confusion \best{\discardRatio{}}
+  \item \texttt{water}: precision \best{\waterPrec\%}, recall \best{\waterRec\%}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Global fixes cost more than they return}
+\footnotesize
+$\tau \to 0.1$: \bad{$\tauCost{}$ mIoU} (\tauRatio{} wrong pixels per right one)\\
+remove presence gating: \bad{$\presCost{}$ mIoU}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{4pt}
+\centering
+\includegraphics[width=0.80\textwidth]{loveda_2524.png}\\
+\footnotesize LoveDA tile: image, ground truth, SegEarth-OV3, discarded pixels (19.0\%).
+Whole water regions are declared \emph{unknown}. \best{The correction must be per class.}
+\end{frame}
+
+% ===================================================================== 3
+\begin{frame}{\textsc{3. Literature survey --- by theme}}
+\scriptsize
+\begin{columns}[T]
+\begin{column}{0.325\textwidth}
+\begin{block}{Vision--language foundations}
+CLIP~\cite{clip}: image--text pretraining, the open-vocabulary idea.\\
+GroupViT~\cite{groupvit}: segments learned from text alone.
+\end{block}
+\begin{block}{Training-free dense CLIP}
+MaskCLIP~\cite{maskclip}, SCLIP~\cite{sclip}, ClearCLIP~\cite{clearclip},
+ProxyCLIP~\cite{proxyclip}: repair CLIP's attention and features so each patch
+carries a usable class score.
+\end{block}
+\end{column}
+\begin{column}{0.325\textwidth}
+\begin{block}{Promptable segmentation}
+SAM~\cite{sam}: class-agnostic masks from clicks and boxes.\\
+SAM~3~\cite{sam3}: masks from \emph{words}, with presence, semantic and instance
+heads.
+\end{block}
+\begin{block}{Remote-sensing OVSS}
+SegEarth-OV~\cite{segearthov}: feature upsampling, CLS-bias removal.\\
+\best{SegEarth-OV3}~\cite{segearthov3}: SAM~3 + dual-head fusion + presence gating
+(\best{baseline}).\\
+ConInfer~\cite{coninfer}: context from a Gaussian mixture over patch features.
+\end{block}
+\end{column}
+\begin{column}{0.325\textwidth}
+\begin{block}{Decisions and calibration}
+Guo et al.~\cite{calibration}: modern networks are miscalibrated.\\
+Otsu~\cite{otsu}: automatic threshold from a histogram.\\
+DenseCRF~\cite{densecrf}: spatial smoothing of predictions.
+\end{block}
+\vspace{4pt}
+\begin{alertblock}{Common thread}
+Every method improves the \textbf{scores}; every one still ends in an
+\texttt{argmax} and \textbf{one global threshold}.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 4
+\begin{frame}{\textsc{4. Research gaps}}
+\begin{itemize}\setlength\itemsep{12pt}
+  \item \textbf{The decision rule is never examined.} All methods end in an
+        \texttt{argmax} and one threshold tuned per dataset; only the scores are
+        studied.
+  \item \textbf{One threshold serves every class.} Classes with opposite
+        precision--recall behaviour (\texttt{water} \waterPrec{}/\waterRec{}) get the
+        same cut-off.
+  \item \textbf{The discarded land cover is not measured.} Papers report mIoU,
+        not how much real land cover is thrown into the catch-all class.
+  \item \textbf{The catch-all class distorts mIoU.} It owns $1/N$ of an unweighted
+        mean, so the score can move while land-cover quality does not.
+\end{itemize}
+\end{frame}
+
+% ===================================================================== 5
+\begin{frame}{\textsc{5. Problem statement}}
+\small
+Let $s_c(p)\in[0,1]$ be the fused, presence-gated score of class $c$ at pixel $p$,
+and $b$ the catch-all (discard) class. \textbf{The baseline decides with one
+global threshold:}
+\[
+  \hat{y}(p)=
+  \begin{cases}
+    \arg\max_{c} s_c(p), & \text{if } \max_c s_c(p) \ge \tau\\[2pt]
+    b, & \text{otherwise}
+  \end{cases}
+\]
+\vspace{-2pt}
+\begin{block}{Problem}
+Find \textbf{class-specific decision parameters} that recover the land cover this
+rule discards, without paying for it in precision.
+\end{block}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Given}
+\begin{itemize}\footnotesize
+  \item frozen SAM~3 / SegEarth-OV3 scores $s_c(p)$
+  \item a small set of labelled calibration tiles --- the same kind of
+        supervision already spent choosing $\tau$
+\end{itemize}
+\end{column}
+\begin{column}{0.50\textwidth}
+\textbf{Constraints}
+\begin{itemize}\footnotesize
+  \item no network weight is updated (training-free)
+  \item fitted on calibration tiles, scored on \emph{disjoint} tiles
+  \item the objective $\mathrm{mIoU}_{\text{real}}$ excludes the catch-all class
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 6
+\begin{frame}{\textsc{6. Proposed solution --- pipeline and the two levers}}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >={Latex[length=2mm]},
+  arr/.style={->, line width=0.7pt},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, line width=0.6pt}]
+  % input tile
+  \node[inner sep=0] (in) at (0,0) {\includegraphics[width=1.7cm]{potsdam_input.png}};
+  \node[below=1pt of in, font=\scriptsize] {image tile};
+  % SAM 3 encoder (trapezoid)
+  \filldraw[fill=teal!25, draw=teal!60!black, line width=0.7pt]
+      (1.35,-0.95) -- (1.35,0.95) -- (3.05,0.55) -- (3.05,-0.55) -- cycle;
+  \node at (2.2,0.05) {\textbf{SAM 3}};
+  \node at (1.62,0.62) {\faLock};
+  \node[font=\scriptsize] at (2.2,-0.35) {frozen};
+  \draw[arr] (in.east) -- (1.35,0);
+  % class words
+  \node[box, fill=gray!12, font=\scriptsize] (words) at (2.2,-1.8)
+       {class words: \texttt{road, building,}\\\texttt{grass, tree, car, clutter}};
+  \draw[arr] (words.north) -- (2.2,-0.78);
+  % heads
+  \node[box, fill=blue!8, font=\scriptsize, minimum width=1.9cm] (h1) at (4.45, 0.66) {presence score};
+  \node[box, fill=blue!8, font=\scriptsize, minimum width=1.9cm] (h2) at (4.45, 0.00) {semantic map};
+  \node[box, fill=blue!8, font=\scriptsize, minimum width=1.9cm] (h3) at (4.45,-0.66) {instance masks};
+  \draw[arr] (3.05,0.35) -- (h1.west);
+  \draw[arr] (3.05,0.00) -- (h2.west);
+  \draw[arr] (3.05,-0.35) -- (h3.west);
+  % fusion
+  \node[box, fill=blue!8, font=\scriptsize] (fuse) at (6.75,0) {SegEarth-OV3\\fusion $\times$\\presence};
+  \draw[arr] (h1.east) -- (fuse.west); \draw[arr] (h2.east) -- (fuse.west); \draw[arr] (h3.east) -- (fuse.west);
+  % score stack
+  \foreach \d/\c in {0.24/red!30, 0.12/green!30, 0/blue!25}
+     \filldraw[fill=\c, draw=black!60] (8.2+\d,-0.5+\d) rectangle (9.2+\d,0.5+\d);
+  \node[font=\scriptsize] at (8.82,0.12) {$s_c(p)$};
+  \node[font=\scriptsize, align=center] at (8.82,-0.95) {one score map\\per class};
+  \draw[arr] (fuse.east) -- (8.2,0);
+  % lever 2: scale
+  \node[circle, draw=levW, fill=levW!15, line width=1pt, inner sep=1pt] (sc) at (10.4,0.12) {$\times\,w_c$};
+  \draw[arr] (9.44,0.12) -- (sc.west);
+  % argmax
+  \node[box, fill=white] (am) at (11.8,0.12) {$\arg\max_c$};
+  \draw[arr] (sc.east) -- (am.west);
+  % lever 1: threshold
+  \node[box, draw=levT, fill=levT!12, line width=1pt] (th) at (13.75,0.12) {$s_{c^\star}(p)\ge\tau_{c^\star}$\,?};
+  \draw[arr] (am.east) -- (th.west);
+  % output
+  \node[inner sep=0] (out) at (16.45,0.12) {\includegraphics[width=1.7cm]{potsdam_ours.png}};
+  \node[below=1pt of out, font=\scriptsize] {segmentation};
+  \draw[arr] (th.east) -- (out.west) node[midway, above, font=\scriptsize] {yes};
+  \draw[arr, warn] ([xshift=0.45cm]th.south) -- ++(0,-0.55) node[below, font=\scriptsize] {no $\Rightarrow$ \bg{}};
+  % calibration
+  \node[box, dashed, fill=yellow!10, font=\scriptsize] (cal) at (11.4,-1.8)
+       {labelled calibration tiles $\rightarrow$ fit $w_c$ and $\tau_c$ (no gradient steps)};
+  \draw[arr, levW, dashed] (cal.north -| sc) -- (sc.south);
+  \draw[arr, levT, dashed] ([xshift=-0.5cm]th.south |- cal.north) -- ([xshift=-0.5cm]th.south);
+  \node[font=\scriptsize\bfseries, text=levW] at (10.4,0.78) {lever 2};
+  \node[font=\scriptsize\bfseries, text=levT] at (13.75,0.72) {lever 1};
+\end{tikzpicture}}
+
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Lever 2 --- class knob $w_c$, \emph{before} the argmax}
+\centering
+$\displaystyle c^\star(p)=\arg\max_{c}\ \textcolor{levW}{w_c}\, s_c(p)$\\[4pt]
+\raggedright\footnotesize
+Changes \emph{which class wins}. Reaches pixels no threshold can: on LoveDA,
+\mechB{} of catch-all pixels are decided at the argmax.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Lever 1 --- class threshold $\tau_c$, \emph{after} the argmax}
+\centering
+$\displaystyle \hat{y}(p)=\begin{cases} c^\star(p), & s_{c^\star}(p)\ge \textcolor{levT}{\tau_{c^\star}}\\ b, & \text{otherwise}\end{cases}$\\[4pt]
+\raggedright\footnotesize
+Reads the \emph{raw} score. Any monotone per-class recalibration reduces to it:
+$g_c(s)\ge\tau \iff s\ge g_c^{-1}(\tau)=\tau_c$.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{2pt}
+\centering\footnotesize
+$(\mathbf{w}^\star,\boldsymbol{\tau}^\star)=\arg\max_{\mathbf{w},\boldsymbol{\tau}}\ \mathrm{mIoU}_{\text{real}}$
+on calibration tiles. \quad Baseline: every $w_c=1$ and every $\tau_c=\tau$.
+\end{frame}
+
+% ===================================================================== 7
+\begin{frame}{\textsc{7. How $\tau_c$ and $w_c$ are computed}}
+\scriptsize
+\centering
+\colorbox{blue!6}{\parbox{0.97\textwidth}{\centering
+\textbf{Cache once:} scores + labels of the calibration tiles $\rightarrow$ a histogram
+$H[\text{true class},\ \text{predicted class},\ \text{confidence bin}]$ with
+\textbf{200 bins} (width 0.005). Any $(\mathbf{w},\boldsymbol{\tau})$ is then scored
+in seconds, without re-running SAM~3.}}
+
+\vspace{3pt}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Lever 1 --- thresholds $\tau_c$ (coordinate ascent)}
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item start at the best single $\tau$ in $\{0, 0.005, \dots, 1\}$
+  \item for class $c$: try all 201 values of $\tau_c$, others fixed
+  \item keep the value with the highest $\mathrm{mIoU}_{\text{real}}$
+  \item next class; repeat passes until no $\tau_c$ moves (max 6)
+\end{enumerate}
+\centering
+\includegraphics[width=0.43\linewidth]{loveda_tau_water.png}\hfill
+\includegraphics[width=0.43\linewidth]{loveda_tau_road.png}\\
+\tiny LoveDA: \texttt{water} moves \emph{down} to 0.175, \texttt{road} \emph{up} to
+0.675 (dotted: published 0.5).
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Lever 2 --- knobs $w_c$ ($\tau$ refitted inside)}
+\begin{enumerate}\setlength\itemsep{0pt}
+  \item start with every $w_c=1$
+  \item for class $c$: try 11 log-spaced values $0.40 \dots 2.50$
+  \item for each try: new \texttt{argmax} of $w_c s_c$ $\rightarrow$ rebuild $H$
+        $\rightarrow$ refit all $\tau$
+  \item keep the best; rescale $\mathbf{w}$ to geometric mean 1; max 3 passes
+\end{enumerate}
+\centering
+\begin{tikzpicture}[x=1.9cm]
+  \draw[line width=0.6pt] ({ln(0.4)},0) -- ({ln(2.5)},0);
+  \foreach \v in {0.4,0.48,0.577,0.693,0.833,1.0,1.201,1.443,1.733,2.081,2.5}
+     \draw[levW, line width=0.9pt] ({ln(\v)},-0.09) -- ({ln(\v)},0.09);
+  \node[below, font=\tiny] at ({ln(0.4)},-0.08) {0.40};
+  \node[below, font=\tiny] at ({ln(1.0)},-0.08) {1.00};
+  \node[below, font=\tiny] at ({ln(2.5)},-0.08) {2.50};
+  \node[above, font=\tiny] at ({ln(1.0)},0.08) {no change};
+  \node[left, font=\tiny, text=levW] at ({ln(0.4)},0) {demote $\leftarrow$};
+  \node[right, font=\tiny, text=levW] at ({ln(2.5)},0) {$\rightarrow$ promote};
+\end{tikzpicture}
+\end{block}
+\begin{block}{Evaluation --- 5-fold cross-validation}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \i in {1,...,5} {
+    \ifnum\i=3
+      \node[draw, fill=warn!20, minimum width=0.95cm, minimum height=0.40cm] at (1.05*\i,0) {test};
+    \else
+      \node[draw, fill=good!15, minimum width=0.95cm, minimum height=0.40cm] at (1.05*\i,0) {fit};
+    \fi }
+\end{tikzpicture}\\[2pt]
+\raggedright
+fit on 4 folds, test on 1, rotate 5 times $\rightarrow$ mean $\pm$ sd.\\
+\textbf{Deployment:} fit on 200 tiles (DLRSD 399), official evaluator on the rest.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 8
+% Values copied verbatim from the deployed configs on the workstation
+% (~/SegEarth-OV-3/configs, printed 17 Sep 2026):
+%   cfg_loveda_reorder.py   class order from cls_loveda.txt
+%     class_scale=[0.412, 0.594, 0.594, 2.145, 1.238, 2.145, 1.205]
+%     prob_thd   =[0.230, 0.430, 0.230, 0.140, 0.255, 0.395, 0.415]
+%   cfg_potsdam_reorder.py  class order from cls_potsdam.txt (tree = index 3)
+%     class_scale=[0.594, 0.597, 0.713, 3.731, 0.412, 2.573]
+%     prob_thd   =[0.080, 0.130, 0.060, 0.055, 0.490, 0.060]
+% These are the vectors behind the end-to-end rows on slide 9. The catch-all's
+% threshold has no effect (a pixel below it is sent to the catch-all anyway).
+\newcommand{\up}{\textcolor{levW}{$\blacktriangle$}}
+\newcommand{\dn}{\textcolor{acc}{$\blacktriangledown$}}
+\newcommand{\hl}{\cellcolor{yellow!35}}
+\begin{frame}{\textsc{8. Fitted thresholds and knobs --- LoveDA and Potsdam}}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.485\textwidth}
+\centering
+\textbf{LoveDA} \quad {\scriptsize published $\tau = 0.5$ for every class}\\[3pt]
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+class & \textcolor{levT}{threshold $\tau_c$} & \textcolor{levW}{knob $w_c$} \\
+\midrule
+\bg{} \scriptsize(catch-all) & --- & 0.412 \dn \\
+building     & 0.430 & 0.594 \dn \\
+road         & 0.230 & 0.594 \dn \\
+\hl\textbf{water}   & \hl\textbf{0.140} & \hl\textbf{2.145} \up \\
+barren       & 0.255 & 1.238 \up \\
+\hl\textbf{forest}  & \hl 0.395 & \hl\textbf{2.145} \up \\
+agricultural & 0.415 & 1.205 \up \\
+\bottomrule
+\end{tabular}
+\begin{itemize}\scriptsize\setlength\itemsep{1pt}
+  \item \textbf{water}: lowest threshold (0.5 $\to$ 0.140) \emph{and} a top knob ---
+        the class right \waterPrec\% of the time but found only \waterRec\%.
+  \item \textbf{catch-all demoted} (0.412): \bg{} wins fewer argmaxes.
+  \item every real-class threshold falls below the published 0.5.
+\end{itemize}
+\end{column}
+\begin{column}{0.485\textwidth}
+\centering
+\textbf{Potsdam} \quad {\scriptsize published $\tau = 0.1$ for every class}\\[3pt]
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+class & \textcolor{levT}{threshold $\tau_c$} & \textcolor{levW}{knob $w_c$} \\
+\midrule
+road      & 0.080 & 0.594 \dn \\
+building  & 0.130 & 0.597 \dn \\
+grass     & 0.060 & 0.713 \dn \\
+\hl\textbf{tree} & \hl 0.055 & \hl\textbf{3.731} \up \\
+\hl\textbf{car}  & \hl\textbf{0.490} & \hl\textbf{0.412} \dn \\
+clutter \scriptsize(catch-all) & --- & 2.573 \up \\
+\bottomrule
+\end{tabular}
+\begin{itemize}\scriptsize\setlength\itemsep{1pt}
+  \item \textbf{tree}: largest knob in either dataset (3.731) ---
+        IoU \treeIoUa{} $\to$ \treeIoUb{}; no threshold could do this.
+  \item \textbf{car}: held back on both levers --- threshold raised furthest
+        (0.1 $\to$ 0.490) and the lowest knob (0.412).
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{3pt}
+\centering\tiny
+Deployed vectors from the verified end-to-end runs (fit on 200 tiles). Only the
+\emph{ratios} of $w_c$ matter; the catch-all's threshold has no effect (---).
+Thresholds are refitted with the knobs, so they differ from slide 7's thresholds-only fit.
+\end{frame}
+
+% ===================================================================== 9
+\begin{frame}{\textsc{9. Results}}
+\centering
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}l ccc@{}}
+\toprule
+ & \textbf{LoveDA}~\cite{loveda} & \textbf{Potsdam}~\cite{potsdam} & \textbf{DLRSD}~\cite{dlrsd} \\
+\footnotesize classes \textperiodcentered{} tiles \textperiodcentered{} catch-all share
+ & \footnotesize 7 \textperiodcentered{} 1669 \textperiodcentered{} \bgShareLove{}
+ & \footnotesize 6 \textperiodcentered{} 2016 \textperiodcentered{} \potsShare{}
+ & \footnotesize 17 \textperiodcentered{} \dlTiles{} \textperiodcentered{} 0\% \\
+\midrule
+Baseline SegEarth-OV3, reproduced \footnotesize(published)
+ & \loveBase{} \footnotesize(\lovePub{}) & \potsBase{} \footnotesize(\potsPub{}) & \dlBase{} \footnotesize(none) \\
+\rowcolor{levT!10}
+\textcolor{levT}{\textbf{+ lever 1}}, thresholds $\tau_c$ \footnotesize(5-fold, folds $>0$)
+ & $\methodGain{}\pm\methodSD{}$ \footnotesize(5/5) & $\potsFull{}\pm\potsFullSd{}$ \footnotesize(4/5) & $\dlTauCV{}\pm\dlTauSD{}$ \footnotesize(5/5) \\
+\rowcolor{levW!12}
+\textcolor{levW}{\textbf{+ lever 2}}, knobs $w_c$ \footnotesize(5-fold, folds $>0$)
+ & $\scLove{}\pm\scLoveSD{}$ \footnotesize(5/5) & $\scPots{}\pm\scPotsSD{}$ \footnotesize(5/5) & $\dlScaleCV{}\pm\dlScaleSD{}$ \footnotesize(5/5) \\
+\midrule
+Official evaluator \footnotesize(baseline $\to$ lever 1 $\to$ both)
+ & \leA{} $\to$ \leB{} $\to$ \leC{} & \eePotsA{} $\to$ \eePotsB{} $\to$ \eePotsC{} & \dlA{} $\to$ \dlB{} $\to$ \dlC{} \\
+\rowcolor{acc!10}
+\textbf{Total gain, end to end}
+ & \best{\leTotal{}} & \best{\pePotsTotal{}} & \best{\dlTotal{}} \\
+\bottomrule
+\end{tabular}}
+
+\vspace{5pt}
+\begin{columns}[c]
+\begin{column}{0.44\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=6.2cm, height=3.1cm, bar width=8pt,
+  xmin=0, xmax=12.5, xtick={0,2,4,6,8}, symbolic y coords={DLRSD,Potsdam,LoveDA}, ytick=data,
+  y tick label style={font=\scriptsize}, x tick label style={font=\tiny},
+  xlabel={\scriptsize 5-fold mean gain (mIoU)}, xlabel style={yshift=4pt},
+  legend style={font=\tiny, draw=none, fill=none}, legend columns=1,
+  legend pos=north east, enlarge y limits=0.3,
+  axis x line*=bottom, axis y line*=left]
+\addplot[fill=levT, draw=levT] coordinates {(1.18,LoveDA) (0.59,Potsdam) (2.37,DLRSD)};
+\addplot[fill=levW, draw=levW] coordinates {(1.16,LoveDA) (4.86,Potsdam) (5.84,DLRSD)};
+\legend{lever 1 ($\tau_c$), lever 2 ($w_c$)}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.54\textwidth}
+\scriptsize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Each end-to-end step's gain matches its prediction from cached scores
+        within 0.03 mIoU.
+  \item Potsdam \texttt{tree}: \best{\treeIoUa{} $\to$ \treeIoUb{}} IoU
+        (precision \treeP\%, recall \treeR\%) --- a lever-2 case.
+  \item DLRSD has \emph{no} catch-all class, so its gain cannot come from repairing one.
+  \item \bad{LoveDA's deployment draw was weak for lever 1 (+0.03)}; its 5-fold mean
+        is \methodGain{}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 10
+\begin{frame}{\textsc{10. Conclusion}}
+\small
+\begin{itemize}\setlength\itemsep{7pt}
+  \item \textbf{One global threshold is the wrong shape.} It discards
+        \discardPct{} of real land cover on LoveDA, and no uniform fix recovers it
+        ($\tau\to0.1$: $\tauCost{}$; no presence gating: $\presCost{}$).
+  \item \textbf{Two class-specific levers, no weights trained:} a knob
+        \textcolor{levW}{$w_c$} before the argmax and a threshold
+        \textcolor{levT}{$\tau_c$} after it, fitted by coordinate ascent on a cached
+        histogram.
+  \item \textbf{Positive on three datasets, confirmed by the official evaluator:}
+        LoveDA \best{\leTotal{}}, Potsdam \best{\pePotsTotal{}}, DLRSD \best{\dlTotal{}} mIoU,
+        with every lever positive in at least 4 of 5 folds.
+  \item \textbf{Limitation:} the fitted values are constant across tiles, so they
+        are right on average, not on every scene.
+  \item \textbf{Next:} scene-adaptive parameters and further high-resolution
+        benchmarks.
+\end{itemize}
+\end{frame}
+
+% ===================================================================== refs
+\begin{frame}[allowframebreaks]{\textsc{References}}
+\scriptsize
+\bibliographystyle{ieeetr}
+\bibliography{../paper/refs,midreview}
+\end{frame}
+
+\begin{frame}{\textsc{}}
+    \centering
+    \vspace{2cm}
+    \Huge
+    \textbf{Thank You}
+\end{frame}
+
+\end{document}
