@@ -169,3 +169,44 @@ A second dataset gets its own file, written before its cache exists.
   found.
 - **This is not label-free.** It spends the same calibration labels the levers already spend, and
   that is the whole claim.
+
+---
+
+## Amendment 1: a stronger arity control, 25 Sep 2026, still before the cache exists
+
+**Why.** The synthetic test (`scripts/test_vocab_calibrate.py`, case 4) showed that
+**control R is too weak**. On a cache where every alternative word is **pure noise**:
+
+- the search still gains **+3.45** (V − B), gated and 5/5 folds;
+- V still beats R's p95 in **2 of 5** folds.
+
+**The first effect is the arity effect.** A max over more channels wins argmax ties, and refitting
+τ does not remove this. **The second is a flaw in R.** A vocabulary of "published words + noise
+words" beats random same-size subsets, because those draws usually **drop** the published words
+and lose the real signal they carry. Beating R therefore does not show that the *added* words carry
+content.
+
+**Added: control R+.**
+
+- For each class, keep the published set.
+- Drop as many published words, chosen at random, as V dropped.
+- Add as many non-published pool words, chosen at random, as V added.
+
+The arity change per class is therefore identical and only the choice of words differs. On the
+pure-noise cache V beats R+'s p95 in **0 of 5** folds, as it should.
+
+**Added prediction V5+:** V beats R+'s p95 (strictly) in ≥ 4 of 5 folds.
+
+⭐ **V5+, not V5, is what decides whether a V1 pass is about the WORDS.**
+
+| V1 | V5+ | reading |
+|---|---|---|
+| passes | passes | the calibrated words carry content beyond their count. **A result.** |
+| passes | fails | the gain is arity: more words acting as a looser decision. **Reported as such, not as vocabulary calibration.** |
+| fails | — | the closure branch above |
+
+Unchanged:
+
+- R is still computed and reported as originally registered.
+- The strict "beats" (V > p95) applies to both R and R+.
+- Nothing else in this file changes.

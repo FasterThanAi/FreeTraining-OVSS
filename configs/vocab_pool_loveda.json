@@ -1,0 +1,161 @@
+{
+ "dataset": "LoveDA",
+ "prereg": "prereg/predict_vocabulary_calibration.md",
+ "classes": [
+  "background",
+  "building",
+  "road",
+  "water",
+  "barren",
+  "forest",
+  "agricultural"
+ ],
+ "bg": 0,
+ "tau": 0.5,
+ "recorded_eval": {
+  "published": 47.38,
+  "k1": 40.9,
+  "k3": 45.13
+ },
+ "pool": {
+  "background": [
+   "background",
+   "other",
+   "unlabeled",
+   "clutter",
+   "pavement"
+  ],
+  "building": [
+   "building",
+   "house",
+   "rooftop",
+   "roof",
+   "residential building"
+  ],
+  "road": [
+   "road",
+   "street",
+   "highway",
+   "path",
+   "paved road"
+  ],
+  "water": [
+   "water",
+   "river",
+   "lake",
+   "pond",
+   "canal"
+  ],
+  "barren": [
+   "barren",
+   "bareland",
+   "soil",
+   "bare soil",
+   "sand",
+   "bare ground"
+  ],
+  "forest": [
+   "forest",
+   "tree",
+   "woodland",
+   "trees",
+   "woods"
+  ],
+  "agricultural": [
+   "agricultural",
+   "farmland",
+   "cropland",
+   "agriculture",
+   "field"
+  ]
+ },
+ "reference_vocabularies": {
+  "published": {
+   "background": [
+    "background"
+   ],
+   "building": [
+    "building",
+    "house"
+   ],
+   "road": [
+    "road"
+   ],
+   "water": [
+    "water"
+   ],
+   "barren": [
+    "barren",
+    "bareland",
+    "soil"
+   ],
+   "forest": [
+    "forest",
+    "tree"
+   ],
+   "agricultural": [
+    "agricultural"
+   ]
+  },
+  "k1": {
+   "background": [
+    "background"
+   ],
+   "building": [
+    "building"
+   ],
+   "road": [
+    "road"
+   ],
+   "water": [
+    "water"
+   ],
+   "barren": [
+    "barren"
+   ],
+   "forest": [
+    "forest"
+   ],
+   "agricultural": [
+    "agricultural"
+   ]
+  },
+  "k3": {
+   "background": [
+    "background",
+    "other",
+    "unlabeled"
+   ],
+   "building": [
+    "building",
+    "house",
+    "rooftop"
+   ],
+   "road": [
+    "road",
+    "street",
+    "highway"
+   ],
+   "water": [
+    "water",
+    "river",
+    "lake"
+   ],
+   "barren": [
+    "barren",
+    "bareland",
+    "bare soil"
+   ],
+   "forest": [
+    "forest",
+    "tree",
+    "woodland"
+   ],
+   "agricultural": [
+    "agricultural",
+    "farmland",
+    "cropland"
+   ]
+  }
+ }
+}
