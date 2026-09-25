@@ -284,3 +284,99 @@ in `UAVID_RESULTS §14`, **train→val transfer should work here** — a predict
 before the run.
 
 ⚠️ One train tile reaches **100%** discard where val's worst is 79.43%. Single tile, noted.
+
+---
+
+## 10. ✅✅ VERIFIED END TO END — 63.02 against a predicted 63.01
+
+Both parameter sets fitted on the **344 train tiles** and applied unchanged to all **398 val
+tiles**. `cfg_vaihingen_scale.py` was written by `scale_transfer.py --deploy-cfg` straight from
+the fit, never transcribed — the segmentor's length check cannot catch a **permutation**.
+
+| | predicted | **`eval.py`** | Δ |
+|---|---|---|---|
+| **mIoU** | 63.01 | ⭐ **63.02** | ⭐ **0.01** |
+| road *(impervious surface)* | 78.85 | 78.84 | 0.01 |
+| tree | 74.00 | 73.99 | 0.01 |
+| building | 87.33 | 87.35 | 0.02 |
+| grass *(low vegetation)* | 58.11 | 58.09 | 0.02 |
+| car | 73.85 | 73.90 | 0.05 |
+| `clutter` | 5.90 | 5.95 | 0.05 |
+
+⭐ **Max per-class disagreement 0.05 — the tightest in the project** (LoveDA 0.04 on the headline
+but 0.04 per class, UAVid 0.14, DLRSD 0.20, Potsdam 0.23). **Eighth verified chain**, and the
+first to exercise a `confidence_threshold` other than 0.5.
+
+### The chain, and both metrics agree
+
+| | A published τ | **C both levers** | Δ |
+|---|---|---|---|
+| full mIoU | 60.76 | ⭐ **63.02** | **+2.26** |
+| ⭐ **catch-all-excluded** | 71.62 | ⭐ **74.43** | ⭐ **+2.81** |
+| `clutter` | 6.37 | 5.95 | −0.42 |
+| ⭐ **aAcc** *(pixel accuracy)* | 81.26 | ⭐ **84.08** | ⭐ **+2.82** |
+
+✅ **Full +2.26, land cover +2.81, catch-all −0.42.** The gain is land cover, not a repaired
+catch-all. ⭐ **And `aAcc` rises 2.82, so the picture improves and not only the class average** —
+the fifth dataset where that holds, against LoveDA's −0.37.
+
+### ✅ The configuration trap the pre-registration named — checked, and clean
+
+`cfg_vaihingen_scale.py` carries **`confidence_threshold=0.4`**, inherited from
+`cfg_vaihingen.py`, not the hardcoded 0.5 that once made generated configs run a *different
+model*. ⭐ **That fix had never been exercised on a dataset whose base value differs. It is now.**
+
+### ⛔ Lever 2 is honestly null here, and two protocols agree
+
+| | lever 1 | lever 2 |
+|---|---|---|
+| 5-fold within val, group-disjoint | **+2.02 ± 0.89**, 5/5 | **+0.60 ± 0.42**, 4/5 — ⛔ *the script refuses to call it* |
+| **train → val transfer** | ⭐ **+1.98** | ⛔ **+0.28** |
+| permutation control, 200 draws | — | ⛔ **5.5% of shuffles match or beat it** |
+
+⭐ **Lever 1 keeps 98% of its within-split value across a split boundary** — better than UAVid's
+77%, and consistent with the 1.04× discard-rate match that predicted it (`§9`, on the record
+before the run).
+⛔ **Lever 2 cannot be claimed.** UAVid's control gave **0 of 200**; here 5.5% of random
+reassignments do as well. **Scaling *something* helps a little; *this* assignment is not shown to
+carry.**
+
+⭐ Its transfer captures **72%** of the destination bound (arm D, +3.13) and lever 1 alone **63%**.
+
+### ⭐⭐ Where Vaihingen leaves the two-lever picture
+
+| | lever 1 | lever 2 |
+|---|---|---|
+| LoveDA (SAM 3) | +1.18 | +1.16 |
+| Potsdam (SAM 3) | +0.59 | ⭐ **+4.86** |
+| UAVid (SAM 3) | +1.34 | ⭐ **+5.89** |
+| DLRSD (SAM 3) | +2.37 | ⭐ **+5.84** |
+| ⭐ **Vaihingen (SAM 3)** | ⭐ **+2.02** | ⛔ **~0** |
+| ConInfer-LoveDA (CLIP) | +2.51 | ⛔ −0.10 |
+| ConInfer-Potsdam (CLIP) | +1.99 | +1.77 |
+
+> ⭐⭐ **Lever 1 is positive in 7 of 7 cells and sits in a narrow band, +0.59 to +2.51. Lever 2
+> ranges from −0.10 to +5.89 and is null in two of seven.** The threshold is the **reliable**
+> lever; the scale is the **high-payoff, high-variance** one. That is a more honest framing than
+> the paper's current one, which leads with lever 2 as *"the biggest result"*.
+
+⭐ **And there is a candidate rule for which you get, measured on two datasets with identical
+prompts:**
+
+| | of its missing recall, lost to the **threshold** | lever 2 |
+|---|---|---|
+| Potsdam `tree` | **2.9%** — 95% lost at the **argmax** | ⭐ **+4.86** |
+| Vaihingen `grass` | ⭐ **15.7%** — 37% threshold-reachable | ⛔ **~0** |
+
+⚠️ **Two points, not a law.** ⭐ But `reachability.py` already computes this statistic and has run
+on LoveDA, OEM and Potsdam, so extending it to all seven cells is CPU work, not GPU work — and it
+would answer the paper's largest open question: *why does lever 2 vary twentyfold?*
+
+### How to quote Vaihingen
+
+| | |
+|---|---|
+| reproduction *(their config, unchanged)* | **60.76** vs published **60.8** |
+| ⭐ **the method, verified end to end** | ⭐ **63.02, +2.26** *(land cover +2.81, aAcc +2.82)* |
+| of which lever 1 | **+1.98** — fitted on a disjoint split, 98% of its within-split value |
+| ⛔ of which lever 2 | **+0.28** — ⛔ **fails its permutation control, do not claim it** |
