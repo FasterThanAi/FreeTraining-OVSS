@@ -380,3 +380,60 @@ would answer the paper's largest open question: *why does lever 2 vary twentyfol
 | ⭐ **the method, verified end to end** | ⭐ **63.02, +2.26** *(land cover +2.81, aAcc +2.82)* |
 | of which lever 1 | **+1.98** — fitted on a disjoint split, 98% of its within-split value |
 | ⛔ of which lever 2 | **+0.28** — ⛔ **fails its permutation control, do not claim it** |
+
+---
+
+## 11. ⭐⭐⭐ WHY LEVER 2 IS NULL HERE — measured on both sides, and it is a candidate RULE
+
+The confusion matrices answer it directly. For each dataset's **starved** class (high precision,
+low recall — the one lever 2 exists to repair), where do its pixels actually go, and **is the
+class holding them right or wrong?**
+
+| | starved class | biggest **donor** | mass it holds | **donor is wrong** | opportunity | lever 2 |
+|---|---|---|---|---|---|---|
+| ⭐ **Potsdam** | `tree` | ⭐ **`grass`** | ⭐ **47.4%** | ⭐ **35.6%** | **16.9** | ⭐ **+4.86** |
+| ⛔ **Vaihingen** | `grass` | **`tree`** | **19.0%** | ⛔ **19.3%** | **3.7** | ⛔ **+0.28** |
+
+> ⭐⭐⭐ **Lever 2 pays in proportion to how much of the starved class a single competitor holds
+> AND how often that competitor is wrong. Potsdam's opportunity is 4.6× Vaihingen's, and both
+> factors point the same way.**
+
+**Vaihingen's full split for `grass` (42.9% of its pixels missing):**
+
+| goes to | share of `grass` | that class's precision | whose lever |
+|---|---|---|---|
+| ⭐ **`clutter`** *(the discard)* | **15.7%** | ⭐ **6.7% — nearly always wrong** | ⭐ **lever 1, cheap** |
+| ⛔ **`tree`** | **19.0%** | ⛔ **80.7% — usually right** | ⛔ lever 2, expensive |
+| `building` | 4.3% | ⛔ **90.5%** | ⛔ expensive |
+| `road` | 3.7% | ⛔ **94.5%** | ⛔ expensive |
+| `car` | 0.2% | 76.4% | — |
+
+⭐ **The cheap mass sits behind the threshold and lever 1 takes it: `grass` +4.02.** The argmax
+mass is held by classes that are right 81–95% of the time, so **roughly four in five of the
+pixels lever 2 would take from `tree` are pixels `tree` gets right.** That is the measured −0.34
+on `tree` and −1.17 on `building` against +1.99 on `grass`, and it is why lever 2 keeps only
+**40%** of what it wins here against Potsdam's **97%**.
+
+⭐⭐ **And the symmetry is striking: on BOTH datasets the starved green class loses to the OTHER
+green class — `tree`→`grass` on Potsdam, `grass`→`tree` on Vaihingen. Identical prompts, identical
+confusion pair, direction flipped by the sensor.**
+
+### ⭐ What this would be worth if it extends
+
+The paper's largest unanswered question is **why lever 2 ranges from −0.10 to +5.89.** This gives
+a mechanism with two measurable terms, computed from a confusion matrix in seconds:
+
+```
+opportunity(c) = (share of class c's pixels held by its biggest competitor)
+               × (that competitor's false-positive rate)
+```
+
+⚠️ **n = 2.** It is motivated rather than fitted, and it is measured on the two datasets that
+share a vocabulary, which is the best-controlled pair available. ⛔ **It is not a law until it is
+computed on the other five cells** — LoveDA, DLRSD, UAVid, and both ConInfer arms — and every one
+of those confusion matrices already exists. **CPU work, not GPU work.**
+
+⚠️ And it must be checked against the case that already resists a simpler version of this story:
+**LoveDA's `barren` runs at 51.49% precision** — a badly-calibrated class — **yet lever 2 there is
+only +1.16.** If the rule is right, LoveDA's *starved* class must have a small or well-calibrated
+donor. If it does not, the rule fails on its first extension and is reported as such.
