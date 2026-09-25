@@ -495,7 +495,7 @@ $\tau$ decides \emph{whether the winner is kept}.
 only. Each dot is one pixel whose true class is one of two competing classes, placed by its two
 scores; the black line is where the two scores (times their $w$) are equal. Left column: the
 baseline. Right column: the fitted scales, which rotate the line. The recalls in each title are
-computed with \emph{all} classes and the real thresholds, not only the two plotted.}}{\pending{pairs}}
+computed with \emph{all} classes and the real thresholds, not only the two plotted (3000 sampled pixels per class). UAVid: \texttt{tree} recall 64\% $\to$ 88\% at a ratio of 6.6. Potsdam: \texttt{tree} 44\% $\to$ 67\% at 5.2. Vaihingen: \texttt{grass} only 49\% $\to$ 60\% at 1.36 --- there the missing \texttt{grass} pixels mostly sit below the threshold, not behind \texttt{tree}, which is why lever~1 does the work on that dataset (Section~\ref{sec:vaihingen}).}}{\pending{pairs}}
 
 \subsection{Only ratios matter}
 \begin{deriv}[title={Gauge freedom and the normalisation}]
