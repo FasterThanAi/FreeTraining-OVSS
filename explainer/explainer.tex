@@ -71,7 +71,7 @@ changes and inference costs nothing extra. This document explains why a single t
 wrong shape, derives what the best threshold of a class must satisfy
 ($q = \IoU/(1+\IoU)$), shows why a threshold can never repair a pixel that the wrong class
 already won and why a weight can, gives both fitting algorithms step by step, and then walks
-through the four datasets one by one with the fitted values and the verified results.
+through the five datasets one by one with the fitted values and the verified results.
 \end{abstract}
 
 \tableofcontents
@@ -197,12 +197,14 @@ class & precision & recall & reading \\\midrule
 real-class pixels on LoveDA are discarded, 323 million pixels). Lowering the shared $\tau$ to reach
 them also lets in every other class's doubtful pixels: $0.5\to0.1$ recovers two thirds of the
 discarded mass and \emph{costs} 5.54~mIoU, 1.73 wrong pixels for every right one.
-Fig.~\ref{fig:concept_one_threshold} shows the mechanism on synthetic data.
+Fig.~\ref{fig:real_one_threshold} shows it on real LoveDA pixels.
 
-\datafig{concept_one_threshold}{1.0}{\textbf{Illustration (synthetic data).} Two classes: blue
-histograms are correctly-classified pixels, orange are wrong ones, and the black curve is the IoU
-the class would get if everything left of the cut were discarded. The best cut (green) is low for
-the first class and high for the second. A single dotted $\tau=0.5$ cannot serve both.}
+\datafig{real_one_threshold}{1.0}{LoveDA, real data: the 200 calibration tiles. For every pixel
+that \texttt{water} (left) or \texttt{road} (right) wins, the bars count how many are correct (blue)
+and wrong (orange) in each score bin; the black curve is the IoU the class would get if everything
+left of the cut were discarded. \texttt{water}'s curve peaks at 0.190 (IoU 52.3) and has fallen to
+45.4 by the shared 0.5 (dotted), because most of its low-scoring pixels are correct.
+\texttt{road}'s curve is almost flat from 0.2 to 0.7, so its threshold barely matters.}
 
 \begin{plain}[title={The measurement that settles it}]
 If one threshold were the right shape, tuning it perfectly would recover most of the available
@@ -413,11 +415,13 @@ target $q$ & 0.167 & 0.231 & 0.333 & 0.394 & 0.444 & 0.474\\\bottomrule
 \end{tabular}\end{center}
 \end{plain}
 
-\datafig{concept_threshold_law}{0.85}{\textbf{Illustration (synthetic data).} The IoU curve that
-the search climbs (blue), the local precision (orange, made monotone by isotonic regression) and
-the target $\IoU/(1+\IoU)$ (green, dashed). The vertical line through the IoU peak passes through
-the point where orange meets green. The real-data version of this figure, one panel per class, is
-in each dataset section.}
+\datafig{real_threshold_law}{0.85}{LoveDA \texttt{water}, real data (200 calibration tiles).
+Blue: the IoU the search climbs. Orange: the local precision at each threshold (faint = raw per
+bin, bold = made monotone by isotonic regression). Green dashed: the target $\IoU/(1+\IoU)$. At
+the IoU peak (0.190, IoU 52.3) the target is 0.343; the pixels just below are correct 29.9\% of the
+time (under the target, so they are rightly discarded) and the pixels at the peak 43.1\% (over it,
+so they are rightly kept). Every class of every dataset is drawn the same way in
+Section~\ref{sec:datasets}.}
 
 \subsection{What the condition explains}
 \begin{itemize}
@@ -487,11 +491,11 @@ threshold on the raw score separates the two jobs cleanly: $w$ decides \emph{who
 $\tau$ decides \emph{whether the winner is kept}.
 \end{deriv}
 
-\datafig{concept_lever2}{1.0}{\textbf{Illustration (synthetic data).} Each dot is a pixel placed by
-its two competing scores. The black line is the argmax boundary. Left: the baseline, where the
-boundary is the diagonal. Right: $w_{\text{tree}}/w_{\text{veg}}=1.6$ rotates the boundary and hands
-many true-tree pixels to \texttt{tree}. The grey area is what is discarded; because the threshold
-reads the raw score of whichever class wins, its shape changes with the boundary.}
+\IfFileExists{figures/real_lever2.pdf}{\datafig{real_lever2}{1.0}{Real pixels, evaluation tiles
+only. Each dot is one pixel whose true class is one of two competing classes, placed by its two
+scores; the black line is where the two scores (times their $w$) are equal. Left column: the
+baseline. Right column: the fitted scales, which rotate the line. The recalls in each title are
+computed with \emph{all} classes and the real thresholds, not only the two plotted.}}{\pending{pairs}}
 
 \subsection{Only ratios matter}
 \begin{deriv}[title={Gauge freedom and the normalisation}]
@@ -533,9 +537,11 @@ calibration tile once, and search on that sample. The final numbers are then re-
 over every pixel.
 
 \subsection{The algorithm}
-\datafig{concept_grid}{0.8}{The 11 candidate values of each $w_c$: evenly spaced on a log scale
-from 0.40 to 2.50 (each is $\times1.2$ the previous), and containing $w=1$, the published rule.
-Log spacing because halving one class is the same kind of move as doubling another.}
+\datafig{real_grid}{0.85}{Every fitted scale on every dataset (real fits), on a log axis; the
+grey lines are the 11 candidate values, evenly spaced on a log scale from 0.40 to 2.50 (each
+$\times1.2$ the previous) and containing $w=1$, the published rule. Values off the grid lines are
+the result of the geometric-mean normalisation. The most promoted and most demoted class of each
+dataset are named.}
 
 \begin{algorithm}[htbp]
 \caption{Fitting the per-class scales (\texttt{fit\_scale} in \texttt{scripts/argmax\_reorder.py})}
@@ -638,11 +644,16 @@ five-fold columns carry the error bar and are the headline.}
 LoveDA & 0.5 & 36.1\% & 200 tiles & 1469 tiles & 47.65 $\to$ 47.68 $\to$ 49.02 & $+1.18\pm0.45$ / $+1.16\pm0.19$\\
 Potsdam & 0.1 & 4.29\% & 200 tiles & 1816 tiles & 57.60 $\to$ 58.35 $\to$ 63.27 & $+0.59\pm0.50$ / $+4.86\pm0.35$\\
 UAVid & 0.3 & 16.2\% & 200 train fr. & 70 val fr. & 56.86 $\to$ 57.92 $\to$ 63.55 & $+1.34\pm0.39$ / $+5.89\pm1.51$\\
-DLRSD & 0.1 & none & 399 tiles & 1701 tiles & 37.27 $\to$ 39.04 $\to$ 44.42 & $+2.37\pm0.63$ / $+5.84\pm1.03$\\\bottomrule
+DLRSD & 0.1 & none & 399 tiles & 1701 tiles & 37.27 $\to$ 39.04 $\to$ 44.42 & $+2.37\pm0.63$ / $+5.84\pm1.03$\\
+Vaihingen & 0.1 & 0.90\% & 344 train tiles & 398 val tiles & 60.76 $\to$ (62.73) $\to$ 63.02 & $+2.02\pm0.89$ / $+0.60\pm0.42$\,$^\dagger$\\\bottomrule
 \end{tabular}}
 \end{table}
 
-\noindent For each dataset below: the setup, the fitted values, the real-data version of the
+\noindent{\small Vaihingen's middle value is the cache prediction (only step C was run through
+\texttt{eval.py}). $^\dagger$ Not established: the fit's scales move 20\% between folds and the
+transfer fails its permutation control (Section~\ref{sec:vaihingen}).}
+
+\medskip\noindent For each dataset below: the setup, the fitted values, the real-data version of the
 threshold-condition figure (one panel per class), what the scale search saw, where the pixels
 moved, and what to say about it.
 
@@ -880,6 +891,92 @@ without the per-class table. Three classes lose (\texttt{water} $-2.73$, \texttt
 1057 tiles improve, 769 get worse, 22 are discarded entirely.
 \end{caution}
 
+
+% ---------------------------------------------------------------
+\subsection{Vaihingen --- the sixth dataset}\label{sec:vaihingen}
+\paragraph{Setup.} ISPRS Vaihingen, 9\,cm, \textbf{IRRG} imagery (near-infrared replaces blue, so
+vegetation looks red), cut into $512^2$ tiles: 344 train, 398 val. Six classes; the catch-all is
+\texttt{clutter}, which covers only 0.90\% of the pixels. Published $\tau=0.1$; SAM~3's decoder
+threshold is 0.4 here (0.5 elsewhere), and the generated configs were checked to inherit it.
+Baseline reproduced at \textbf{60.76 against a published 60.8} --- the gate DLRSD never had.
+
+\paragraph{Why it is the most useful sixth dataset.} Its prompt file is \emph{byte-identical} to
+Potsdam's (\texttt{road, building, grass, tree, car, clutter}), with the same $\tau$ and the same
+class definitions. Only the camera and the city differ. So any difference between the two datasets'
+results cannot be the vocabulary or the method.
+
+\paragraph{How it was fitted.} Like UAVid, as a transfer: both levers fitted on the 344 train
+tiles and applied unchanged to all 398 val tiles. The two splits discard at almost the same rate
+(8.02\% and 7.71\%, ratio 1.04), which by the UAVid experience predicts that the transfer will
+work.
+
+\paragraph{What happened.}
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+& Potsdam (RGB, 5\,cm) & Vaihingen (IRRG, 9\,cm)\\\midrule
+lever 1, five-fold & $+0.59\pm0.50$, 4/5 folds (fails the gate) & $\mathbf{+2.02\pm0.89}$, 5/5 (passes)\\
+lever 2, five-fold & $\mathbf{+4.86\pm0.35}$, 5/5 (passes) & $+0.60\pm0.42$, 4/5 (not established)\\
+the class that under-fires & \texttt{tree}: precision 93, recall 39 & \texttt{grass}: precision 86, recall 57\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Same prompts, and the two levers swap roles.} The reason was written down before the fit,
+from the discard table alone:
+\begin{itemize}
+\item Potsdam \texttt{tree} misses 61\% of its pixels, and 95\% of that is lost \emph{at the
+  argmax} to \texttt{grass}. Only a scale can win it back.
+\item Vaihingen \texttt{grass} misses 43\%, and 37\% of that sits \emph{below the threshold}
+  (discarded to \texttt{clutter}, a class that is right only 6.7\% of the time). A threshold wins it
+  back cheaply: \texttt{grass} $+4.02$ from lever~1. The rest is held by \texttt{tree},
+  \texttt{building} and \texttt{road}, which are right 81--95\% of the time, so taking pixels from
+  them with a scale mostly takes pixels they had right.
+\end{itemize}
+In both datasets the starved green class loses to the \emph{other} green class; the sensor flips
+which one.
+
+\paragraph{Verified end to end.} \texttt{eval.py}: 60.76 $\to$ \textbf{63.02} (+2.26), against a
+cache prediction of 63.01; every class within 0.05, the tightest agreement in the project.
+Without the catch-all: 71.62 $\to$ 74.43 (+2.81). Pixel accuracy 81.26 $\to$ 84.08 (+2.82). Of the
++2.26, lever~1 gives +1.98 (98\% of its within-split value survives the transfer) and lever~2
++0.28, which fails its permutation control: 5.5\% of random reassignments of the same scales do as
+well, so it is not claimed.
+
+\dsblock{Vaihingen}{vaihingen}{Vaihingen}
+
+\begin{caution}
+Vaihingen's \texttt{clutter} scores about 6 IoU and owns 1/6 of mIoU: it depresses the published
+headline by 10.9 points, the most of any dataset. Quote the catch-all-excluded figure beside the
+full one. And the ``oracle'' on this dataset maximises full mIoU, so it repairs \texttt{clutter} at
+the expense of real classes; our fit (real-class objective) beats it on land cover. It is not an
+upper bound for our method here.
+\end{caution}
+
+%======================================================================
+\section{Which lever pays, and why}\label{sec:whichlever}
+%======================================================================
+Across every dataset and both backbones measured (five-fold):
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+& lever 1 (thresholds) & lever 2 (scales, on top)\\\midrule
+LoveDA (SAM 3) & $+1.18$ & $+1.16$\\
+Potsdam (SAM 3) & $+0.59$ & $+4.86$\\
+UAVid (SAM 3) & $+1.34$ & $+5.89$\\
+DLRSD (SAM 3) & $+2.37$ & $+5.84$\\
+Vaihingen (SAM 3) & $+2.02$ & $\approx 0$\\
+ConInfer on LoveDA (CLIP) & $+2.51$ & $-0.10$\\
+ConInfer on Potsdam (CLIP) & $+1.99$ & $+1.77$\\\bottomrule
+\end{tabular}\end{center}
+\begin{plain}
+\textbf{Lever 1 is the reliable lever}: positive in all seven cells, in a narrow band ($+0.59$ to
+$+2.51$). \textbf{Lever 2 is the high-payoff, high-variance lever}: from $-0.10$ to $+5.89$. It is not
+a property of the backbone: on the CLIP pipeline it is null on LoveDA and $+1.77$ on Potsdam, just
+as on SAM~3 it is smallest on LoveDA and large on Potsdam. What it can win is set by the dataset.
+\end{plain}
+\noindent A candidate rule, measured so far on the Potsdam--Vaihingen pair only: lever~2 pays in
+proportion to how much of the under-firing class a single competitor holds, times how often that
+competitor is wrong. Potsdam \texttt{tree}: \texttt{grass} holds 47.4\% of it and is wrong 35.6\% of
+the time (product 16.9). Vaihingen \texttt{grass}: \texttt{tree} holds 19.0\% and is wrong 19.3\%
+(product 3.7), 4.6$\times$ smaller. Two points are not a law; the statistic can be computed from the
+existing confusion matrices of the other five cells, which is CPU work.
+
 %======================================================================
 \section{What was tried and did not work}\label{sec:failed}
 %======================================================================
@@ -942,7 +1039,7 @@ figures marked ``export'' & \texttt{results/explainer/*.npz} via \texttt{scripts
 \section{Rebuilding this document}
 \begin{verbatim}
 # on the workstation (CPU only, reads the caches, writes results/explainer/)
-bash scripts/run_explainer_export.sh
+bash scripts/run_explainer_export.sh && bash scripts/run_explainer_export2.sh
 # anywhere with numpy + matplotlib + LaTeX
 python explainer/make_figures.py
 cd explainer && pdflatex explainer && pdflatex explainer

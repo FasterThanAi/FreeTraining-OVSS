@@ -4,8 +4,8 @@
 
 Two kinds of figure, kept apart on purpose:
 
-  concept_*   ILLUSTRATIONS drawn from synthetic data, to explain a mechanism.
-              Every caption in the PDF says so. No project number comes from them.
+  real_*      the method figures, drawn from the real exports (no synthetic data
+              anywhere in the document).
   <ds>_*      REAL data, drawn only from results/explainer/<ds>.npz, which
               scripts/export_explainer_data.py writes on the workstation. A dataset
               whose export is missing is skipped, and the PDF prints a placeholder.
@@ -109,131 +109,168 @@ def iou_vec(C):
 
 
 # --------------------------------------------------------------------------- #
-# concept figures (synthetic -- illustrations only)
+# method figures -- REAL data only, from results/explainer/
 # --------------------------------------------------------------------------- #
-def concept_one_threshold():
-    """Two classes whose correct pixels sit at different score levels."""
-    rng = np.random.default_rng(0)
-    t = np.linspace(0, 1, 201)
-    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.5), sharey=False)
-    specs = [('"water-like": correct pixels often score low', (0.35, 0.18), (0.12, 0.08)),
-             ('"road-like": wrong pixels score high too', (0.78, 0.10), (0.62, 0.11))]
-    for ax, (title, (mc, sc), (mw, sw)) in zip(axs, specs):
-        ok = np.clip(rng.normal(mc, sc, 60000), 0, 1)
-        bad = np.clip(rng.normal(mw, sw, 25000), 0, 1)
-        K = ok.size + 8000                                  # + pixels lost elsewhere
-        TP = np.array([(ok >= x).sum() for x in t])
-        FP = np.array([(bad >= x).sum() for x in t])
-        iou = TP / (TP + FP + (K - TP))
-        ax.hist(ok, 60, color=BLUE, alpha=.55, density=True, label='correct pixels')
-        ax.hist(bad, 60, color=ORANGE, alpha=.55, density=True, label='wrong pixels')
+LOVEDA_ONE = [('water', 'water: right when it fires, but many correct pixels score low'),
+              ('road', 'road: wrong pixels score as high as correct ones')]
+
+
+def real_one_threshold():
+    """LoveDA calibration tiles: correct vs wrong pixels per score bin, and IoU."""
+    got = load('loveda')
+    if got is None:
+        return
+    d, m = got
+    H = d['H_cal_w1']
+    t = np.arange(NB + 1) / NB
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.7))
+    for ax, (cls, title) in zip(axs, LOVEDA_ONE):
+        c = m['classes'].index(cls)
+        ok = H[c, c, :].astype(float)
+        bad = H[:, c, :].sum(0) - ok
+        g = 5                                             # 200 bins -> 40 for display
+        okg, badg = ok.reshape(-1, g).sum(1) / 1e6, bad.reshape(-1, g).sum(1) / 1e6
+        x = (np.arange(NB // g) + .5) * g / NB
+        ax.bar(x, okg, width=g / NB * .9, color=BLUE, label='correct pixels')
+        ax.bar(x, badg, width=g / NB * .9, bottom=okg, color=ORANGE, label='wrong pixels')
+        iou, _, _ = class_curves(H, c)
         a2 = ax.twinx()
         a2.plot(t, iou * 100, color=INK, lw=1.6)
         a2.set_ylim(0, 100)
-        a2.set_ylabel('IoU if cut here (%)', color=INK2)
+        a2.set_ylabel('IoU if cut here (%)', color=INK2, fontsize=8)
         a2.spines['right'].set_visible(True)
         a2.grid(False)
-        best = t[np.argmax(iou)]
-        ax.axvline(best, color=AQUA, lw=2)
-        ax.axvline(0.5, color=INK2, ls=':', lw=1.2)
-        ax.text(best, ax.get_ylim()[1] * .92, f' best τ = {best:.2f}', color=INK, fontsize=8)
-        ax.set_title(title, fontsize=8.5)
+        tb = float(d['tau_B'][c])
+        ax.axvline(tb, color=AQUA, lw=2)
+        ax.axvline(m['tau'], color=INK2, ls=':', lw=1.2)
+        a2.text(tb + .01, 92, f'fitted τ = {tb:.3f}', fontsize=7.5)
+        ax.set_title(title, fontsize=8)
         ax.set_xlabel('score of the winning class')
-        ax.set_yticks([])
-    axs[0].legend(loc='upper right', fontsize=7.5)
-    fig.tight_layout()
-    save(fig, 'concept_one_threshold')
-
-
-def concept_threshold_law():
-    """IoU(t), local precision q(t) and the target IoU/(1+IoU) cross at the peak."""
-    rng = np.random.default_rng(1)
-    ok = np.clip(rng.beta(3.5, 2.2, 90000), 0, 1)
-    bad = np.clip(rng.beta(1.6, 3.8, 70000), 0, 1)
-    K = ok.size + 15000
-    edges = np.linspace(0, 1, NB + 1)
-    tp_b = np.histogram(ok, edges)[0].astype(float)
-    n_b = tp_b + np.histogram(bad, edges)[0]
-    TP = np.concatenate([np.cumsum(tp_b[::-1])[::-1], [0]])
-    N = np.concatenate([np.cumsum(n_b[::-1])[::-1], [0]])
-    iou = TP / (N + K - TP)
-    q = isotonic(tp_b / np.maximum(n_b, 1), n_b)
-    t = edges
-    k = int(np.argmax(iou))
-    fig, ax = plt.subplots(figsize=(6.2, 3.0))
-    ax.plot(t, iou, color=BLUE, label='IoU(t) — what the search climbs')
-    ax.plot(edges[:-1] + .0025, q, color=ORANGE, label='q(t) — local precision at t')
-    ax.plot(t, iou / (1 + iou), color=AQUA, ls='--', label='IoU(t)/(1+IoU(t)) — the target')
-    ax.axvline(t[k], color=INK2, lw=1)
-    ax.annotate(f'peak τ* = {t[k]:.2f}\nq(τ*) = {q[min(k, NB - 1)]:.2f},  '
-                f'IoU*/(1+IoU*) = {iou[k] / (1 + iou[k]):.2f}',
-                (t[k], iou[k]), (t[k] + .06, .85), fontsize=8,
-                arrowprops=dict(arrowstyle='-', color=INK2, lw=.8))
-    ax.set_xlabel('threshold t for this class')
-    ax.set_ylim(0, 1.02)
-    ax.legend(loc='lower left', fontsize=7.5)
-    ax.set_title('Illustration (synthetic): the vertical line through the IoU peak passes '
-                 'through the crossing of q and the target', fontsize=8.5)
-    save(fig, 'concept_threshold_law')
-
-
-def concept_lever2():
-    """In the plane of two competing scores, w rotates the argmax boundary."""
-    rng = np.random.default_rng(2)
-    n = 700
-    tree = np.c_[rng.beta(4, 3, n) * .9 + .05, rng.beta(4, 3, n) * .9]   # (s_tree, s_veg)
-    tree[:, 1] = np.clip(tree[:, 1] * 1.05 + .05, 0, 1)
-    veg = np.c_[rng.beta(2, 4, n), rng.beta(4, 2, n)]
-    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.4), sharey=True)
-    tau = .3
-    gx, gy = np.meshgrid(np.linspace(0, 1, 400), np.linspace(0, 1, 400))
-    for ax, (wt, wv, title) in zip(axs, [(1, 1, 'w_tree = w_veg = 1 (baseline)'),
-                                         (1.6, 1, 'w_tree / w_veg = 1.6')]):
-        # discard region: the WINNER (by scaled score) has RAW score below tau
-        tree_wins = gx * wt > gy * wv
-        disc = np.where(tree_wins, gx < tau, gy < tau)
-        ax.contourf(gx, gy, disc.astype(float), levels=[.5, 1.5], colors=[GRID], zorder=0)
-        ax.scatter(veg[:, 0], veg[:, 1], s=5, color=ORANGE, alpha=.55, lw=0, label='true vegetation')
-        ax.scatter(tree[:, 0], tree[:, 1], s=5, color=BLUE, alpha=.55, lw=0, label='true tree')
-        x = np.linspace(0, 1, 50)
-        ax.plot(x, np.clip(x * wt / wv, 0, 1), color=INK, lw=1.6)
-        ax.text(.01, .01, 'discarded', fontsize=7, color=INK2)
-        ax.text(.70, .06, 'tree wins', fontsize=8)
-        ax.text(.03, .93, 'vegetation wins', fontsize=8)
-        pt = (tree[:, 0] * wt > tree[:, 1] * wv) & (tree[:, 0] >= tau)
-        pv = (veg[:, 1] * wv >= veg[:, 0] * wt) & (veg[:, 1] >= tau)
-        ax.set_title(f'{title}\ntree recall {pt.mean() * 100:.0f}%,  '
-                     f'vegetation recall {pv.mean() * 100:.0f}%', fontsize=8.5)
-        ax.set_xlabel('score of "tree"  $s_{tree}$')
+        ax.set_ylabel('pixels (millions)', fontsize=8)
         ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-    axs[0].set_ylabel('score of "vegetation"  $s_{veg}$')
-    fig.legend(*axs[0].get_legend_handles_labels(), loc='lower center', ncol=2,
-               fontsize=7.5, markerscale=3, bbox_to_anchor=(.5, -.04))
-    fig.tight_layout(rect=(0, .05, 1, 1))
-    save(fig, 'concept_lever2')
+        print(f'    {cls}: fitted {tb:.3f}, IoU there {iou[int(round(tb * NB))] * 100:.2f}, '
+              f'at 0.5 {iou[NB // 2] * 100:.2f}')
+    fig.legend(*axs[0].get_legend_handles_labels(), loc='lower center', ncol=2, fontsize=7.5,
+               bbox_to_anchor=(.5, -.03))
+    fig.tight_layout(rect=(0, .06, 1, 1))
+    save(fig, 'real_one_threshold')
 
 
-def concept_gauge():
-    """Why only ratios of w matter, and the log-spaced grid."""
-    g = np.round(np.exp(np.linspace(np.log(.4), np.log(2.5), 11)), 3)
-    fig, ax = plt.subplots(figsize=(6.2, 1.3))
-    ax.scatter(g, np.zeros_like(g), s=40, color=BLUE, zorder=3)
-    for v in g:
-        ax.text(v, .35, f'{v:g}', ha='center', fontsize=7.5)
-    ax.scatter([1], [0], s=110, facecolor='none', edgecolor=ORANGE, lw=2, zorder=4)
-    ax.text(1, -.6, 'w = 1 is the published rule', ha='center', fontsize=7.5, color=INK2)
+def real_threshold_law():
+    """The condition on one real class: LoveDA water, calibration tiles."""
+    got = load('loveda')
+    if got is None:
+        return
+    d, m = got
+    c = m['classes'].index('water')
+    iou, tp_b, n_b = class_curves(d['H_cal_w1'], c)
+    q = isotonic(tp_b / np.maximum(n_b, 1), n_b)
+    raw = tp_b / np.maximum(n_b, 1)
+    t = np.arange(NB + 1) / NB
+    k = int(np.argmax(iou))
+    fig, ax = plt.subplots(figsize=(6.4, 3.0))
+    ax.plot(t[:-1] + .0025, raw, color=ORANGE, lw=.6, alpha=.35)
+    ax.plot(t, iou, color=BLUE, label='IoU(t): what the search climbs')
+    ax.plot(t[:-1] + .0025, q, color=ORANGE, label='q(t): local precision at t (faint = raw per bin)')
+    ax.plot(t, iou / (1 + iou), color=AQUA, ls='--', label='IoU(t)/(1+IoU(t)): the target')
+    ax.axvline(t[k], color=INK2, lw=1)
+    ax.text(.52, .70, f'IoU peak at τ = {t[k]:.3f}  (IoU {iou[k] * 100:.1f})\n'
+            f'target there {iou[k] / (1 + iou[k]):.3f};  q just below {q[k - 1]:.3f}, '
+            f'at {q[k]:.3f}', fontsize=7.5, va='top', bbox=dict(fc='white', ec=GRID))
+    ax.set_xlabel('threshold t for class water (LoveDA, 200 calibration tiles)')
+    ax.set_ylim(0, 1.02)
+    ax.set_xlim(0, 1)
+    ax.legend(loc='upper center', bbox_to_anchor=(.5, -.18), ncol=2, fontsize=7)
+    save(fig, 'real_threshold_law')
+    print(f'    water: peak {t[k]:.3f}, IoU {iou[k]:.3f}, target {iou[k] / (1 + iou[k]):.3f}, '
+          f'q below {q[k - 1]:.3f}, q at {q[k]:.3f}')
+
+
+PAIRS = [('uavid', 'UAVid val'), ('potsdam', 'Potsdam held-out'), ('vaihingen', 'Vaihingen val')]
+
+
+def real_lever2():
+    """Real pixels of two competing classes, baseline vs fitted scale.
+
+    Predictions use ALL classes (argmax over the full score vector) and the real
+    thresholds; the plane only shows the two scores that compete.
+    """
+    rows = []
+    for name, label in PAIRS:
+        zp, got = DATA / f'pairs_{name}.npz', load(name)
+        if zp.is_file() and got is not None:
+            rows.append((name, label, np.load(zp), got))
+    if not rows:
+        print('    real_lever2: no pairs_*.npz yet -- skipped')
+        return
+    fig, axs = plt.subplots(len(rows), 2, figsize=(7.2, 3.1 * len(rows)), squeeze=False)
+    for r, (name, label, z, (d, m)) in enumerate(rows):
+        S = z['S'].astype(np.float32)
+        G = z['gt']
+        ca, cb, bg = int(z['a']), int(z['b']), int(z['bg'])
+        na, nb = m['classes'][ca], m['classes'][cb]
+        nc = S.shape[1]
+        w, tC = np.asarray(d['w'], float), np.asarray(d['tau_C'], float)
+        for col, (wv, tv, head) in enumerate([
+                (np.ones(nc), np.full(nc, m['tau']), f'baseline (w = 1, τ = {m["tau"]})'),
+                (w, tC, f'both levers: w_{na}/w_{nb} = {w[ca] / w[cb]:.2f}')]):
+            ax = axs[r][col]
+            pred = np.argmax(S * wv, 1)
+            raw = S[np.arange(len(S)), pred]
+            pred = np.where(raw >= tv[pred], pred, -1)
+            for cc, col_ in ((cb, ORANGE), (ca, BLUE)):
+                sel = G == cc
+                ax.scatter(S[sel, ca], S[sel, cb], s=3, color=col_, alpha=.45, lw=0,
+                           label=f'true {m["classes"][cc]}')
+            x = np.linspace(0, 1, 60)
+            ax.plot(x, np.clip(x * wv[ca] / wv[cb], 0, 1), color=INK, lw=1.4)
+            ra = np.mean(pred[G == ca] == ca) * 100
+            rb = np.mean(pred[G == cb] == cb) * 100
+            ax.set_title(f'{label}, {head}\nrecall: {na} {ra:.0f}%,  {nb} {rb:.0f}%', fontsize=8)
+            ax.set_xlim(0, 1)
+            ax.set_ylim(0, 1)
+            ax.set_xlabel(f'score of "{na}"', fontsize=8)
+            ax.set_ylabel(f'score of "{nb}"', fontsize=8)
+            ax.text(.97, .03, f'{na} wins', ha='right', fontsize=7.5)
+            ax.text(.03, .95, f'{nb} wins', va='top', fontsize=7.5)
+            print(f'    {name} {head}: recall {na} {ra:.1f}  {nb} {rb:.1f}')
+        axs[r][0].legend(loc='center right', fontsize=7, markerscale=3)
+    fig.tight_layout()
+    save(fig, 'real_lever2')
+
+
+DS_ALL = [('loveda', 'LoveDA'), ('potsdam', 'Potsdam'), ('uavid', 'UAVid'),
+          ('uavid_lowveg', 'UAVid (low veg.)'), ('dlrsd', 'DLRSD'), ('vaihingen', 'Vaihingen')]
+
+
+def real_grid():
+    """Every fitted scale on every dataset, on the 11-point log grid."""
+    rows = [(lab, load(n)) for n, lab in DS_ALL]
+    rows = [(lab, g) for lab, g in rows if g is not None]
+    if not rows:
+        return
+    grid = np.round(np.exp(np.linspace(np.log(.4), np.log(2.5), 11)), 3)
+    fig, ax = plt.subplots(figsize=(7.0, 0.45 * len(rows) + 1.0))
+    for v in grid:
+        ax.axvline(v, color=GRID, lw=1, zorder=0)
+    ax.axvline(1, color=INK2, ls=':', lw=1)
+    for i, (lab, (d, m)) in enumerate(rows):
+        w = np.asarray(d['w'], float)
+        ax.scatter(w, np.full_like(w, i), s=22, color=BLUE, zorder=3)
+        lo, hi = int(np.argmin(w)), int(np.argmax(w))
+        ax.text(w[hi] * 1.04, i + .18, m['classes'][hi], fontsize=6.5)
+        ax.text(w[lo] / 1.04, i + .18, m['classes'][lo], fontsize=6.5, ha='right')
     ax.set_xscale('log')
-    ax.set_yticks([])
-    ax.set_ylim(-1, 1)
-    ax.grid(False)
-    ax.spines['left'].set_visible(False)
-    ax.set_xticks([.4, .6, 1, 1.5, 2.5])
-    ax.set_xticklabels(['0.4', '0.6', '1', '1.5', '2.5'])
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows], fontsize=8)
+    ax.set_xticks([.4, .6, 1, 1.5, 2.5, 4])
+    ax.set_xticklabels(['0.4', '0.6', '1', '1.5', '2.5', '4'])
     ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    ax.set_title('The 11 candidate scales: equal steps on a log axis (each is ×1.2 the last)',
-                 fontsize=8.5)
-    save(fig, 'concept_grid')
+    ax.set_xlabel('fitted scale $w_c$ (after geometric-mean normalisation); '
+                  'grey lines = the 11 grid values')
+    ax.set_ylim(-.6, len(rows) - .2)
+    ax.grid(False)
+    save(fig, 'real_grid')
 
 
 # --------------------------------------------------------------------------- #
@@ -458,13 +495,13 @@ def tex_numbers(results):
 
 
 def main():
-    print('concept figures:')
-    concept_one_threshold()
-    concept_threshold_law()
-    concept_lever2()
-    concept_gauge()
+    print('method figures (real data):')
+    real_one_threshold()
+    real_threshold_law()
+    real_lever2()
+    real_grid()
     print('dataset figures:')
-    names = sys.argv[1:] or ['loveda', 'potsdam', 'dlrsd', 'uavid', 'uavid_lowveg']
+    names = sys.argv[1:] or ['loveda', 'potsdam', 'dlrsd', 'uavid', 'uavid_lowveg', 'vaihingen']
     tex_numbers({n: dataset(n) for n in names})
 
 
