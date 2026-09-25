@@ -1,0 +1,72 @@
+{
+ "mode": "transfer",
+ "name": "vaihingen",
+ "src_cache": "/home/priyanshu/outputs/vaihingen_train_full/cache",
+ "dst_cache": "/home/priyanshu/outputs/vaihingen_full/cache",
+ "classes": [
+  "road",
+  "building",
+  "grass",
+  "tree",
+  "car",
+  "clutter"
+ ],
+ "bg": 5,
+ "sink": false,
+ "tau": 0.1,
+ "seed": 0,
+ "src_tiles": 344,
+ "dst_tiles": 398,
+ "src_exclude_re": null,
+ "objective": "real",
+ "subsample": 40000,
+ "w_grid": [
+  0.4,
+  0.48,
+  0.577,
+  0.693,
+  0.833,
+  1.0,
+  1.201,
+  1.443,
+  1.733,
+  2.081,
+  2.5
+ ],
+ "w": [
+  1.8179195981161729,
+  0.6047133798307436,
+  2.6216844654745364,
+  1.9320625253437742,
+  0.4237767016656419,
+  0.4237767016656419
+ ],
+ "tau_B": [
+  0.0,
+  0.25,
+  0.005,
+  0.15,
+  0.825,
+  0.03
+ ],
+ "tau_C": [
+  0.0,
+  0.25,
+  0.005,
+  0.15,
+  0.54,
+  0.01
+ ],
+ "at_edge": {
+  "max": [],
+  "min": [
+   4,
+   5
+  ]
+ },
+ "pred": {
+  "A": 60.74876190786275,
+  "B": 62.72828174555158,
+  "C_exact": 63.006561446808284
+ }
+}
