@@ -298,6 +298,13 @@ def main():
     args = ap.parse_args()
 
     cdir = Path(args.cache).expanduser()
+    # cache_word_scores.py writes _gates.json only after its LAST tile, so its
+    # absence means the cache is incomplete or still being written. Reading a
+    # half-written cache gives a plausible table from the wrong set of tiles.
+    if not (cdir / '_meta.json').is_file() or not (cdir / '_gates.json').is_file():
+        raise SystemExit(f'⛔ {cdir} is not a finished cache_word_scores.py output '
+                         f'(no _meta.json / _gates.json). If the cache run is still going, '
+                         f'wait for its GATES line, then re-run.')
     meta = json.loads((cdir / '_meta.json').read_text())
     P = json.loads(Path(meta['pool_file']).expanduser().read_text()) \
         if Path(meta['pool_file']).expanduser().is_file() else None

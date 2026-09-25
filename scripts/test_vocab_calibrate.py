@@ -62,6 +62,7 @@ def make_cache(d, informative, T=60, S=32, seed=0):
     pool_file = d / 'pool.json'
     pool_file.write_text(json.dumps(dict(classes=CLASSES, bg=0, tau=0.5, pool=POOL,
                                          reference_vocabularies={'published': PUB})))
+    (d / '_gates.json').write_text('{}')
     (d / '_meta.json').write_text(json.dumps(dict(
         pool_file=str(pool_file), classes=CLASSES, bg=0, tau=0.5, words=words,
         owner=owner, stride=1)))
