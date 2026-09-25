@@ -119,8 +119,9 @@ something a word cannot. A one-word change is worth \vocUavGain{} on one dataset
 Every training-free method inherits such a list; none report it.
 Finally, we show the oracle bound is not reachable without labels, and identify
 why: \nAttempts{} label-free rules fail, four of which provably estimate per-class
-precision, because the optimal threshold solves a \emph{coupled} multi-class
-objective that no per-class statistic can express.
+precision. The quantity that sets a threshold is the precision \emph{at} it, not a
+class's aggregate precision, and the two differ by \lawCtrlLo{}--\lawCtrlHi{}
+times on every cache we measure.
 \end{abstract}
 
 % =====================================================================
@@ -960,7 +961,7 @@ classes carry a byte-identical prompt in both pipelines. On those three, one pai
 agrees and one does not. \best{\texttt{tree} must be promoted \ratTreeCarSam{}$\times$
 relative to \texttt{car} under SAM~3 and \ratTreeCarClip{}$\times$ under CLIP} ---
 two architectures sharing no weights, no text encoder and no training data, fitted
-independently, landing within $1.3\times$ of each other. \texttt{building} is the
+independently, landing within $\ratTreeCarAgree{}\times$ of each other. \texttt{building} is the
 opposite: \texttt{tree}:\texttt{building} is \ratTreeBuildSam{}$\times$ under SAM~3
 and \ratTreeBuildClip{}$\times$ under CLIP. The reason is measurable rather than
 speculative --- SAM~3 already recovers \texttt{building} at \recBuildSam{}\% recall
@@ -972,11 +973,11 @@ do not.}
 
 \paragraph{The search range is binding on the CLIP cell.} At the range used
 everywhere else, five of six classes finish \emph{on} a boundary, so \scCIPots{} is
-a lower bound in a way the other cells are not. Widening it to $0.10$--$10$ gives
+a lower bound in a way the other cells are not. Widening it to \wWide{} gives
 \scCIPotsWide{}~$\pm$~\scCIPotsWideSD{}, five of five, and
 \best{the paired increment itself clears our gate at
 \scCIPotsWideInc{}~$\pm$~\scCIPotsWideIncSD{}} --- the only dataset where widening
-does, against DLRSD's $+1.04\pm0.92$ and LoveDA's outright loss. We keep
+does, against DLRSD's \dlrWideInc{}~$\pm$~\dlrWideIncSD{} and LoveDA's outright loss. We keep
 \scCIPots{} in Table~\ref{tab:levers} for comparability and report \scCIPotsWide{}
 as the sensitivity, as we do for DLRSD.
 
