@@ -768,3 +768,63 @@
 \newcommand{\lawGate}{0.5}
 \newcommand{\lawNullWins}{five of seven}  % caches where the NULL beats every proxy
 \newcommand{\lawProxies}{four}
+
+% ---- the ORACLE threshold vector, re-verified 24 Sep -----------------
+%  tau_oracle.py on ~/outputs/loveda_full_all/cache, all 1669 tiles, published
+%  tau = 0.5, cross-check 47.37 against measure_discard_rate's 47.37.
+%  ⛔ NOT the same object as \eeSpread, which is the FITTED span from the
+%  200-tile deployment (WEEK3 §9c). Mixing the two is what this block fixes:
+%  the oracle paragraph must quote oracle numbers.
+\newcommand{\eeOracleSpan}{0.170--0.595}
+\newcommand{\oracleTauWater}{0.170}
+\newcommand{\oracleTauBuilding}{0.320}
+\newcommand{\oracleTauRoad}{0.570}
+\newcommand{\oracleTauAgri}{0.595}
+\newcommand{\oracleTauBarren}{0.375}
+\newcommand{\precWater}{89.5}         % WEEK1 §5, the SAME 1669 tiles
+\newcommand{\precRoad}{69.6}
+\newcommand{\precBarren}{51.5}
+% Spearman over the six real classes, both columns from the full split.
+% Exact two-sided p by enumerating all 720 relabelings.
+\newcommand{\proxyTauRhoFull}{-0.486}
+\newcommand{\proxyTauPfull}{0.356}
+
+% =====================================================================
+% ConInfer on POTSDAM -- 25 Sep 2026. THE RUN THAT REFUTED "lever 2 is
+% a SAM 3 quirk". results/week4/argmax_reorder_coninfer_potsdam.md,
+% 2016 tiles, THEIR published tau=0.1, 5-fold, all rungs exact.
+% The earlier -0.10 was LoveDA, which is also the SAM 3 dataset with the
+% SMALLEST lever-2 gain (+1.16) -- backbone and headroom were confounded.
+\newcommand{\cnPotsBase}{47.32}        % their pipeline, our run, eval.py
+\newcommand{\cnPotsSam}{57.83}         % SegEarth-OV3 on the SAME 2016 tiles
+\newcommand{\cnPotsGap}{-10.51}        % backbone gap; LoveDA's is -10.39
+\newcommand{\cnPotsGapLove}{-10.39}
+\newcommand{\subCIPotstau}{+1.99}      % B-A, per-class tau
+\newcommand{\subCIPotstauSD}{0.17}
+\newcommand{\scCIPots}{+1.77}          % C-B, the scale
+\newcommand{\scCIPotsSD}{0.12}
+\newcommand{\scCIPotsGate}{+1.52}      % mean - 2sd
+\newcommand{\scCIPotsExcl}{+1.86}      % catch-all-excluded
+\newcommand{\scCIPotsBuild}{+4.83}
+\newcommand{\scCIPotsTree}{+3.88}
+\newcommand{\scCIPotsShare}{82\%}      % building+tree share of the gain
+\newcommand{\cnPotsClutter}{16.35}     % their catch-all IoU
+% The two pipelines are NOT given the same prompts on Potsdam.
+\newcommand{\cnVocabDiff}{three of six}
+% ConInfer-Potsdam on the WIDE scale range (0.10-10), 25 Sep. At 0.40-2.50
+% five of six classes were CLAMPED, so +1.77 is a lower bound there.
+\newcommand{\scCIPotsWide}{+2.68}
+\newcommand{\scCIPotsWideSD}{0.21}
+\newcommand{\scCIPotsWideGate}{+2.26}
+\newcommand{\scCIPotsWideExcl}{+2.62}
+\newcommand{\scCIPotsWideInc}{+0.91}   % PAIRED increment, 5/5, mean-2sd +0.69
+\newcommand{\scCIPotsWideIncSD}{0.11}
+\newcommand{\scCIPotsShareWide}{68\%}
+% Gauge-free RATIOS, and only for the 3 classes whose prompt is identical
+% in both vocabularies. Absolute w is defined up to a global constant.
+\newcommand{\ratTreeCarSam}{41}
+\newcommand{\ratTreeCarClip}{53}
+\newcommand{\ratTreeBuildSam}{7.9}
+\newcommand{\ratTreeBuildClip}{1.1}
+\newcommand{\recBuildSam}{92.37}       % SAM 3 already finds building
+\newcommand{\recBuildClip}{62.72}      % CLIP does not

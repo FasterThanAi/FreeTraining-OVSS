@@ -470,3 +470,61 @@ calibration.* The method is not seventeen tuned numbers — it is one rule appli
 score distributions that are each miscalibrated differently. **That is a better sentence for the
 paper than the one it replaces**, and it costs nothing to adopt because it is the same
 arithmetic.
+
+---
+
+## 14. ⚠️ Reconciliation — 0.170 against 0.175, and a mix-up it exposed in the paper
+
+Asked at the review follow-up: *why does the figure show `water` at 0.170 when the paper says
+0.175?* Both are right, and chasing it found a labelling error worth fixing.
+
+| | value | what it is |
+|---|---|---|
+| **0.175** | `\eeSpread` in the paper | the **FITTED** threshold — chosen on 200 calibration tiles, deployed on 1469 held out, verified by `eval.py` (`WEEK3 §9c`) |
+| **0.170** | what the figure draws | the **ORACLE** threshold — the true optimum, swept with the evaluation labels on all 1669 tiles |
+
+⭐ **They are one grid step apart, and that is a result rather than a discrepancy**: a fit using
+200 labelled tiles lands one bin (0.005) from the theoretical best. ⭐ And `water`'s peak
+**plateau is 29 bins wide**, so at that flatness 0.170 and 0.175 are the same answer.
+
+### ✅ The oracle vector, re-verified 24 Sep
+
+`tau_oracle.py` on `~/outputs/loveda_full_all/cache`, all 1669 tiles, cross-check **47.37**
+against `measure_discard_rate.py`'s 47.37:
+
+| class | oracle τ | IoU → | Δ |
+|---|---|---|---|
+| water | **0.170** | 51.41 → 58.11 | **+6.70** |
+| building | 0.320 | 63.80 → 64.57 | +0.76 |
+| barren | 0.375 | 35.75 → 36.77 | +1.02 |
+| forest | 0.440 | 33.75 → 34.18 | +0.43 |
+| road | 0.570 | 53.88 → 53.99 | +0.11 |
+| agricultural | 0.595 | 47.48 → 47.10 | −0.39 |
+
+**Span 0.170–0.595**, matching `WEEK3 §9a` exactly. Per-class oracle **+1.46**, best global τ
+**+0.04**.
+
+### ⛔ What was wrong in the paper, and it is now fixed
+
+`sec:bound` discussed the **oracle** sweep and quoted the **fitted** span — `\eeSpread{}`
+(0.175–0.675), which `numbers.tex` itself comments as *"WEEK3 §9c fitted span"*. Its worked
+example then read *"`road` at 68.5% precision takes 0.675"*, which is road's **fitted**
+threshold; its oracle is **0.570**.
+
+⚠️ **Left alone, the paper would have said `road`'s oracle is 0.675 on one page and the figure
+would have drawn it at 0.570 on the next.** Both numbers are defensible in isolation; together
+they are an error a reviewer would find.
+
+**Fixed:** the oracle paragraph now quotes the oracle span and the oracle vector, with the
+precisions taken from `WEEK1 §5` — the same 1669 tiles — so both columns come from one split.
+Recomputed on that consistent pair, Spearman(precision, oracle τ) = **−0.486**, exact
+two-sided **p = 0.356** over all 720 relabelings, against the **−0.429 / 0.419** previously
+carried from the 1469-tile held-out run. ⭐ **The conclusion is unchanged and slightly
+stronger**: the relation is non-monotone and indistinguishable from chance either way. The old
+pair is recorded here rather than deleted.
+
+⚠️ **And a defect in the figure script's own advice, now corrected.** It told the reader to check
+`q measured` against this file. That is wrong: the figure prints the **isotonic** value at τ\*
+because that is the curve it draws, while §2's table reports a **±2-bin window** — DLRSD
+`bare soil` reads 0.218 in the figure and 0.303 here. **The columns that must agree are `τ*`,
+`IoU` and `q* target`**, and they do.

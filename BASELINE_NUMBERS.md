@@ -12,7 +12,7 @@ would work, when the table settles both. **Check here first before proposing any
 | **LoveDA** | **47.4** | **47.38** | ✅ Δ 0.02 — the primary gate |
 | iSAID | 27.6 | — | ⛔ excluded: 97.11% catch-all, confounded |
 | **Potsdam** | **57.8** | **57.83** | ✅ Δ 0.03 |
-| ⭐ **Vaihingen** | ⭐ **60.8** | — | ⭐ **their 2nd-best RS result** |
+| ⭐ **Vaihingen** | ⭐ **60.8** | ⭐ **60.76** | ✅ **Δ 0.04 — reproduced 25 Sep, @VAIHINGEN_RESULTS.md** |
 | ⭐ **UAVid** | **54.7** | ⭐ **56.86** | ⚠️ **+2.16 ABOVE** — unexplained, @UAVID_RESULTS.md |
 | UDD5 | **71.7** | — | config ✅ vocab ✅ |
 | VDD | **64.5** | — | config ✅ vocab ✅ |

@@ -650,3 +650,191 @@ worth running. ⛔ **Fixed while writing this:** the boundary warning suggested 
 `0.10–10` even when that *was* the range just used, and it now computes a genuinely wider one
 (and checks the suggested grid still contains w = 1).
 
+
+---
+
+## ⭐⭐ ConInfer on POTSDAM — lever 2 DOES transfer to CLIP, and the earlier null was a confound
+
+**25 Sep 2026.** 2016 tiles at **their** published `prob_thd = 0.1`, 5-fold, all three rungs
+evaluated **exactly over every pixel**; the subsample drove only the `w` search and its gate
+passes at **0.016** against a 0.15 bar. Report: `results/week4/argmax_reorder_coninfer_potsdam.md`.
+
+| | mean | sd | folds+ | mean−2sd | gate |
+|---|---|---|---|---|---|
+| per-class τ (B − A) | **+1.99** | 0.17 | 5/5 | +1.65 | ✅ |
+| ⭐ **scale (C − B)** | ⭐ **+1.77** | **0.12** | **5/5** | ⭐ **+1.52** | ✅ **PASS** |
+
+⭐ **Catch-all-excluded +1.86**, so both metrics agree and the gain is land cover.
+
+> ⛔⛔ **THIS REFUTES A CLAIM THIS FILE MADE, AND THE PAPER REPEATED: *"scaling before the argmax
+> adds nothing on a CLIP backbone."* It adds +1.77 ± 0.12, five folds of five.**
+
+### ⛔ Why the first measurement misled us — backbone confounded with headroom
+
+ConInfer had only ever been run on **LoveDA**, and LoveDA is **also the SAM 3 dataset where the
+scale gains least**:
+
+| dataset | lever 2 on SAM 3 | lever 2 on CLIP |
+|---|---|---|
+| ⛔ **LoveDA** | ⛔ **+1.16** *(smallest of four)* | ⛔ **−0.10** |
+| ⭐ **Potsdam** | ⭐ **+4.92** | ⭐ **+1.77** |
+| UAVid | +5.89 | *(not run)* |
+| DLRSD | +5.84 | *(not run)* |
+
+> ⭐ **Read the rows, not the columns: the scale is small on LoveDA and large on Potsdam under
+> BOTH backbones. What the second lever can win is a property of the dataset, and the backbone
+> scales it down — it does not switch it off.**
+
+⚠️ **The general lesson, and it is the reason this is written up rather than quietly patched: a
+negative measured on one dataset bounds that dataset, not the family.** The same mistake shape as
+the retired *"the levers substitute"* reading and the withdrawn *"the gain tracks argmax-lost
+mass"* mechanism.
+
+### ⭐⭐ And the two backbones want the SAME correction
+
+| class | fitted `w` (CLIP) | boundary | Δ IoU |
+|---|---|---|---|
+| ⭐ **building** | **4.14** | **5/5 at the ceiling** | ⭐ **+4.83** |
+| ⭐ **tree** | **4.14** | **5/5 at the ceiling** | ⭐ **+3.88** |
+| impervious surface | 0.73 | — | +0.58 |
+| `clutter` *(catch-all)* | 0.43 | 5/5 at the floor | +1.30 |
+| low vegetation | 0.43 | 5/5 at the floor | −0.01 |
+| car | 0.43 | 5/5 at the floor | +0.00 |
+
+⛔ **CORRECTED BELOW (§wide).** Read off this clamped fit, `building` and `tree` both sit at the
+ceiling and the table looks like SAM 3's. **Unclamping the range separates them**: `building` goes
+to **6.82** where SAM 3 wants **0.78**. See the wide-range section — two of the three
+identically-prompted classes agree across architectures and the third does not.
+
+⭐ **The fitted scales are exceptionally stable**: sd **0.00–0.04**, largest real-class spread
+**1.7%**. Whatever scatter exists in the gains is evaluation noise from small folds, not an
+unstable fit.
+
+### ⚠️ Three caveats that must travel with the number
+
+1. ⚠️ **82% of the gain is two classes** (`building` +4.83, `tree` +3.88 of a +10.58 IoU total
+   over six classes). **Never quote +1.77 without the per-class table** — the UAVid rule.
+2. ⚠️ **5 of 6 classes finish ON a search boundary**, so `0.40–2.50` is binding and **+1.77 may be
+   an underestimate**. ⛔ Wider is not automatically better — on LoveDA 0.10–10 gave +0.97 ± 0.75
+   against +1.16 ± 0.19 and **failed the gate**. Not chased.
+3. ⛔ **Cached-histogram arithmetic, not verified end to end.** By this project's own §9c rule it
+   is a **prediction** until `eval.py` reproduces it.
+
+### ⛔⛔ AND THE TWO PIPELINES ARE NOT GIVEN THE SAME VOCABULARY
+
+`diff ~/SegEarth-OV-3/configs/cls_potsdam.txt ~/ConInfer/prompts/cls_potsdam.txt` —
+**three of six lines differ**, and two of them change the **arity**:
+
+| line | SegEarth-OV3 | ConInfer | |
+|---|---|---|---|
+| 1 | `road` | `road,parking lot` | ⚠️ **arity 1 → 2** |
+| 3 | ⭐ `grass` | ⭐ `low vegetation` | ⛔ **we measured this swap at −2.71 on SAM 3** |
+| 6 | `clutter` | `clutter,background` | ⚠️ **arity 1 → 2** |
+
+> ⛔ **So SAM 3's +4.92 and CLIP's +1.77 are NOT a controlled comparison of backbones — the label
+> →prompt mapping differs as well.** The within-pipeline deltas are unaffected, because each is a
+> delta on its own run at its own operating point, and every claim above rests on those.
+
+⭐⭐ **And line 3 is a finding in its own right for the vocabulary section**: two published
+training-free pipelines evaluate the same benchmark with different words for the same class, and
+@VOCABULARY_RESULTS.md measures that exact substitution at **−2.71 mIoU on SAM 3**. Neither paper
+reports its vocabulary. ⚠️ The −2.71 is a **SAM 3** measurement and does not imply ConInfer loses
+anything by it.
+
+### ✅ The reproduction gates, both passed
+
+| | |
+|---|---|
+| `eval.py` on their config, our tiles | **47.32** mIoU (aAcc 68.78), all six classes present |
+| instrumented cache run | **47.32** — identical, so the wrapper is observation-only |
+| `conf` range observed | **[0.1486, 0.9550]** ✅ inside [0,1], and ⭐ **above their τ = 0.1, so the threshold can actually fire** — unlike OEM, where the floor was 0.1042 against the same τ |
+| rung A from the cache | **47.31** against `eval.py`'s 47.32 |
+
+⭐⭐ **A gate we did not plan and which is stronger than the one we lack.** We have no published
+ConInfer Potsdam number, so there is nothing to reproduce against. But the **backbone gap**
+reproduces across two datasets measured independently:
+
+| same tiles, both rows | SegEarth-OV3 (SAM 3) | ConInfer (CLIP) | gap |
+|---|---|---|---|
+| LoveDA, 1669 tiles | 47.38 | 36.99 | **−10.39** |
+| **Potsdam, 2016 tiles** | **57.83** | **47.32** | ⭐ **−10.51** |
+
+**A wrong label shift, a wrong prompt order or the wrong tiles would not land within 0.12 of a gap
+measured on a different dataset.** ⚠️ It is still not a substitute for their published figure; if
+their Table 1 carries a Potsdam row, check it, and expect something near 49–50 given LoveDA's
+−2.34 reproduction shortfall.
+
+⭐ Their catch-all `clutter` sits at **16.35 IoU** against a real-class mean of 53.5 — a fourth
+pipeline/dataset where the catch-all depresses a published baseline.
+
+
+---
+
+## ⭐⭐ The same run on the WIDE range — +2.68, and it corrects the section above
+
+**25 Sep 2026**, same cache, same folds, same τ, only `--w-min 0.1 --w-max 10.0 --w-steps 27`.
+✅ Rungs A and B are **identical fold for fold**, so this is an exactly paired comparison.
+
+| | default 0.40–2.50 | **wide 0.10–10** |
+|---|---|---|
+| **C − B** | +1.77 ± 0.12 | ⭐ **+2.68 ± 0.21** |
+| folds positive | 5/5 | **5/5**, range +2.46 to +2.95 |
+| mean − 2·sd | +1.52 | ⭐ **+2.26** |
+| catch-all-excluded | +1.86 | ⭐ **+2.62** |
+
+⭐⭐ **And the paired increment itself clears the gate: +0.91 ± 0.11, 5/5 folds, mean−2sd +0.69.**
+⛔ **That is the first time widening has been a gated win rather than a trade.** DLRSD's increment
+was +1.04 ± **0.92** (4/5, mean−2sd **−0.80**) and LoveDA's widening *lost* (+1.16 → +0.97, failing
+its gate at −0.53). **The range remains dataset-specific; this is simply the cleanest case of it.**
+
+✅ **Only the unscored catch-all finishes on a boundary**, so 0.10–10 is wide enough for every
+scored class here and +2.68 is a settled value, not another lower bound.
+⭐ The gain also **broadens**: `building` + `tree` fall from **82%** to **68%** of it, and **every
+class gains** (`impervious surface` +1.16, `low vegetation` +0.51, `car` +0.44).
+
+| class | `w` (wide) | Δ IoU, C over B | *(default run)* |
+|---|---|---|---|
+| ⭐ **building** | **6.82** | ⭐ **+7.66** | *+4.83* |
+| ⭐ **tree** | **7.41** | **+3.33** | *+3.88* |
+| `clutter` *(catch-all)* | 0.08 | +2.97 | *+1.30* |
+| impervious surface | 1.47 | +1.16 | *+0.58* |
+| low vegetation | 1.14 | +0.51 | *−0.01* |
+| car | **0.14** | +0.44 | *+0.00* |
+
+### ⛔⭐ AND IT SPLITS THE CROSS-ARCHITECTURE CLAIM IN TWO
+
+⚠️ **`w` is defined only up to a global constant** (UAVid's U4), so absolute values across two
+fits are gauge-dependent. **Compare RATIOS within each fit, which are gauge-free** — and compare
+only the **three classes whose prompt is byte-identical in both vocabularies** (`building`,
+`tree`, `car`; lines 1, 3 and 6 differ):
+
+| gauge-free ratio | SAM 3 | **CLIP** | agreement |
+|---|---|---|---|
+| ⭐ **`tree` : `car`** | **41×** | ⭐ **53×** | ⭐ **1.3× apart — agree** |
+| ⛔ **`tree` : `building`** | **7.9×** | ⛔ **1.1×** | ⛔ **7.3× apart** |
+| ⛔ **`building` : `car`** | 5.2× | ⛔ **48.7×** | ⛔ **9.4× apart** |
+
+> ⭐ **`tree` must be promoted ~40–50× relative to `car` on Potsdam under BOTH architectures** —
+> two models sharing no weights, no text encoder and no training data, fitted independently, on
+> the one class pair where the prompts are identical. **That part is a property of the scene and
+> the label space, not of the model.**
+> ⛔ **`building` is the opposite: the two fits disagree by ~8× and on opposite sides of 1.**
+
+⭐ **And the reason is measurable, not speculative.** SAM 3 already finds `building` at **92.37%**
+recall on these tiles, so there is nothing to promote and its fit leaves it at 0.78. ConInfer
+finds it at **62.72%** (IoU 59.44), so CLIP's fit pushes it to 6.82 and takes **+7.66 IoU** — the
+largest single gain in the run. **The scale promotes whichever class its own backbone
+under-detects.**
+
+> ⭐⭐ **The corrected claim, narrower than the one it replaces: the per-class correction is part
+> dataset and part backbone. Where a class is mis-scored because of what it is and what surrounds
+> it, both architectures agree; where it is mis-scored because one backbone cannot see it, they do
+> not.** The earlier reading — *"the two backbones want the same correction"* — was read off a fit
+> in which five of six classes were clamped to the search boundary, and is withdrawn.
+
+⚠️ **Which number to quote.** `0.40–2.50` is the method's range on every other dataset, so
+**+1.77** is the comparable figure and **+2.68** is the measured sensitivity — the same
+presentation as DLRSD's 44.42 / 45.52. ⚠️ But say that at the narrow range **5 of 6 classes were
+clamped**, so +1.77 is a lower bound in a way the other datasets' figures are not.
+⛔ Still cache arithmetic on both ranges: ConInfer's segmentor takes no per-class scale, and
+adding one would break the observation-only property the whole comparison rests on.

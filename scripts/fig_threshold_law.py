@@ -150,8 +150,11 @@ def main():
     for ext in ('png', 'pdf'):
         fig.savefig(f'{out}.{ext}', dpi=200)
         print(f'  wrote {out}.{ext}')
-    print('\n  ⭐ Check `q measured` against @THRESHOLD_LAW_RESULTS.md before using '
-          'the figure; a mismatch means the cache or the bin count differs.')
+    print('\n  ⚠️ `q measured` here is the ISOTONIC curve at tau*, which is what the '
+          'figure draws.\n     @THRESHOLD_LAW_RESULTS.md reports a +/-2-bin WINDOW '
+          'instead, so the two columns\n     legitimately differ (DLRSD `bare soil`: '
+          '0.218 here, 0.303 there). Two estimators\n     of the same quantity -- '
+          'compare `tau*`, `IoU` and `q* target`, which must match.')
 
 
 if __name__ == '__main__':
