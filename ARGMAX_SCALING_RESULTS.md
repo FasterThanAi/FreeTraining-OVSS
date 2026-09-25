@@ -650,3 +650,121 @@ worth running. ⛔ **Fixed while writing this:** the boundary warning suggested 
 `0.10–10` even when that *was* the range just used, and it now computes a genuinely wider one
 (and checks the suggested grid still contains w = 1).
 
+
+---
+
+## ⭐⭐ ConInfer on POTSDAM — lever 2 DOES transfer to CLIP, and the earlier null was a confound
+
+**25 Sep 2026.** 2016 tiles at **their** published `prob_thd = 0.1`, 5-fold, all three rungs
+evaluated **exactly over every pixel**; the subsample drove only the `w` search and its gate
+passes at **0.016** against a 0.15 bar. Report: `results/week4/argmax_reorder_coninfer_potsdam.md`.
+
+| | mean | sd | folds+ | mean−2sd | gate |
+|---|---|---|---|---|---|
+| per-class τ (B − A) | **+1.99** | 0.17 | 5/5 | +1.65 | ✅ |
+| ⭐ **scale (C − B)** | ⭐ **+1.77** | **0.12** | **5/5** | ⭐ **+1.52** | ✅ **PASS** |
+
+⭐ **Catch-all-excluded +1.86**, so both metrics agree and the gain is land cover.
+
+> ⛔⛔ **THIS REFUTES A CLAIM THIS FILE MADE, AND THE PAPER REPEATED: *"scaling before the argmax
+> adds nothing on a CLIP backbone."* It adds +1.77 ± 0.12, five folds of five.**
+
+### ⛔ Why the first measurement misled us — backbone confounded with headroom
+
+ConInfer had only ever been run on **LoveDA**, and LoveDA is **also the SAM 3 dataset where the
+scale gains least**:
+
+| dataset | lever 2 on SAM 3 | lever 2 on CLIP |
+|---|---|---|
+| ⛔ **LoveDA** | ⛔ **+1.16** *(smallest of four)* | ⛔ **−0.10** |
+| ⭐ **Potsdam** | ⭐ **+4.92** | ⭐ **+1.77** |
+| UAVid | +5.89 | *(not run)* |
+| DLRSD | +5.84 | *(not run)* |
+
+> ⭐ **Read the rows, not the columns: the scale is small on LoveDA and large on Potsdam under
+> BOTH backbones. What the second lever can win is a property of the dataset, and the backbone
+> scales it down — it does not switch it off.**
+
+⚠️ **The general lesson, and it is the reason this is written up rather than quietly patched: a
+negative measured on one dataset bounds that dataset, not the family.** The same mistake shape as
+the retired *"the levers substitute"* reading and the withdrawn *"the gain tracks argmax-lost
+mass"* mechanism.
+
+### ⭐⭐ And the two backbones want the SAME correction
+
+| class | fitted `w` (CLIP) | boundary | Δ IoU |
+|---|---|---|---|
+| ⭐ **building** | **4.14** | **5/5 at the ceiling** | ⭐ **+4.83** |
+| ⭐ **tree** | **4.14** | **5/5 at the ceiling** | ⭐ **+3.88** |
+| impervious surface | 0.73 | — | +0.58 |
+| `clutter` *(catch-all)* | 0.43 | 5/5 at the floor | +1.30 |
+| low vegetation | 0.43 | 5/5 at the floor | −0.01 |
+| car | 0.43 | 5/5 at the floor | +0.00 |
+
+⭐ **SAM 3 on the same dataset also drives `tree` up hardest** (w 6.17 on the wide range,
+**+23.36 IoU**) **and `car` down** (w 0.15, at the floor). **Two architectures sharing no weights,
+no text encoder and no training data make the same per-class misallocation on the same scene
+type.** That is evidence the scale is correcting something in the **label space**, not in the
+model — `WEEK3 §7b`'s locus arriving from a third direction, after the vocabulary arms and the
+scene palette.
+
+⭐ **The fitted scales are exceptionally stable**: sd **0.00–0.04**, largest real-class spread
+**1.7%**. Whatever scatter exists in the gains is evaluation noise from small folds, not an
+unstable fit.
+
+### ⚠️ Three caveats that must travel with the number
+
+1. ⚠️ **82% of the gain is two classes** (`building` +4.83, `tree` +3.88 of a +10.58 IoU total
+   over six classes). **Never quote +1.77 without the per-class table** — the UAVid rule.
+2. ⚠️ **5 of 6 classes finish ON a search boundary**, so `0.40–2.50` is binding and **+1.77 may be
+   an underestimate**. ⛔ Wider is not automatically better — on LoveDA 0.10–10 gave +0.97 ± 0.75
+   against +1.16 ± 0.19 and **failed the gate**. Not chased.
+3. ⛔ **Cached-histogram arithmetic, not verified end to end.** By this project's own §9c rule it
+   is a **prediction** until `eval.py` reproduces it.
+
+### ⛔⛔ AND THE TWO PIPELINES ARE NOT GIVEN THE SAME VOCABULARY
+
+`diff ~/SegEarth-OV-3/configs/cls_potsdam.txt ~/ConInfer/prompts/cls_potsdam.txt` —
+**three of six lines differ**, and two of them change the **arity**:
+
+| line | SegEarth-OV3 | ConInfer | |
+|---|---|---|---|
+| 1 | `road` | `road,parking lot` | ⚠️ **arity 1 → 2** |
+| 3 | ⭐ `grass` | ⭐ `low vegetation` | ⛔ **we measured this swap at −2.71 on SAM 3** |
+| 6 | `clutter` | `clutter,background` | ⚠️ **arity 1 → 2** |
+
+> ⛔ **So SAM 3's +4.92 and CLIP's +1.77 are NOT a controlled comparison of backbones — the label
+> →prompt mapping differs as well.** The within-pipeline deltas are unaffected, because each is a
+> delta on its own run at its own operating point, and every claim above rests on those.
+
+⭐⭐ **And line 3 is a finding in its own right for the vocabulary section**: two published
+training-free pipelines evaluate the same benchmark with different words for the same class, and
+@VOCABULARY_RESULTS.md measures that exact substitution at **−2.71 mIoU on SAM 3**. Neither paper
+reports its vocabulary. ⚠️ The −2.71 is a **SAM 3** measurement and does not imply ConInfer loses
+anything by it.
+
+### ✅ The reproduction gates, both passed
+
+| | |
+|---|---|
+| `eval.py` on their config, our tiles | **47.32** mIoU (aAcc 68.78), all six classes present |
+| instrumented cache run | **47.32** — identical, so the wrapper is observation-only |
+| `conf` range observed | **[0.1486, 0.9550]** ✅ inside [0,1], and ⭐ **above their τ = 0.1, so the threshold can actually fire** — unlike OEM, where the floor was 0.1042 against the same τ |
+| rung A from the cache | **47.31** against `eval.py`'s 47.32 |
+
+⭐⭐ **A gate we did not plan and which is stronger than the one we lack.** We have no published
+ConInfer Potsdam number, so there is nothing to reproduce against. But the **backbone gap**
+reproduces across two datasets measured independently:
+
+| same tiles, both rows | SegEarth-OV3 (SAM 3) | ConInfer (CLIP) | gap |
+|---|---|---|---|
+| LoveDA, 1669 tiles | 47.38 | 36.99 | **−10.39** |
+| **Potsdam, 2016 tiles** | **57.83** | **47.32** | ⭐ **−10.51** |
+
+**A wrong label shift, a wrong prompt order or the wrong tiles would not land within 0.12 of a gap
+measured on a different dataset.** ⚠️ It is still not a substitute for their published figure; if
+their Table 1 carries a Potsdam row, check it, and expect something near 49–50 given LoveDA's
+−2.34 reproduction shortfall.
+
+⭐ Their catch-all `clutter` sits at **16.35 IoU** against a real-class mean of 53.5 — a fourth
+pipeline/dataset where the catch-all depresses a published baseline.

@@ -788,3 +788,26 @@
 % Exact two-sided p by enumerating all 720 relabelings.
 \newcommand{\proxyTauRhoFull}{-0.486}
 \newcommand{\proxyTauPfull}{0.356}
+
+% =====================================================================
+% ConInfer on POTSDAM -- 25 Sep 2026. THE RUN THAT REFUTED "lever 2 is
+% a SAM 3 quirk". results/week4/argmax_reorder_coninfer_potsdam.md,
+% 2016 tiles, THEIR published tau=0.1, 5-fold, all rungs exact.
+% The earlier -0.10 was LoveDA, which is also the SAM 3 dataset with the
+% SMALLEST lever-2 gain (+1.16) -- backbone and headroom were confounded.
+\newcommand{\cnPotsBase}{47.32}        % their pipeline, our run, eval.py
+\newcommand{\cnPotsSam}{57.83}         % SegEarth-OV3 on the SAME 2016 tiles
+\newcommand{\cnPotsGap}{-10.51}        % backbone gap; LoveDA's is -10.39
+\newcommand{\cnPotsGapLove}{-10.39}
+\newcommand{\subCIPotstau}{+1.99}      % B-A, per-class tau
+\newcommand{\subCIPotstauSD}{0.17}
+\newcommand{\scCIPots}{+1.77}          % C-B, the scale
+\newcommand{\scCIPotsSD}{0.12}
+\newcommand{\scCIPotsGate}{+1.52}      % mean - 2sd
+\newcommand{\scCIPotsExcl}{+1.86}      % catch-all-excluded
+\newcommand{\scCIPotsBuild}{+4.83}
+\newcommand{\scCIPotsTree}{+3.88}
+\newcommand{\scCIPotsShare}{82\%}      % building+tree share of the gain
+\newcommand{\cnPotsClutter}{16.35}     % their catch-all IoU
+% The two pipelines are NOT given the same prompts on Potsdam.
+\newcommand{\cnVocabDiff}{three of six}

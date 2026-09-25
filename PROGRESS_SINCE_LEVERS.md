@@ -451,13 +451,18 @@ pixel-accuracy table. One CPU pass.
 | SAM 3 / Potsdam | +0.75 | **+4.92** |
 | SAM 3 / UAVid | +1.34 | **+5.89** |
 | SAM 3 / DLRSD | +2.37 | **+5.84** |
-| ⛔ **CLIP / ConInfer** | ⭐ **+2.51** | ⛔ **−0.10** |
+| ⛔ CLIP / ConInfer, **LoveDA** | ⭐ **+2.51** | ⛔ **−0.10** |
+| ⭐ **CLIP / ConInfer, Potsdam** | **+1.99** | ⭐ **+1.77** |
 
-> ⛔ **Lever 1 is the architecture-independent claim — two backbones, two methods, two operating
-> points. Lever 2 is demonstrated on SAM 3 only, and the one time it was tested on another
-> backbone it was a null.** ⚠️ And on ConInfer it is not a flat null: the real classes gain
-> **+0.27** catch-all-excluded while `background` pays **−2.31**, which full mIoU turns into
-> −0.10. @ARGMAX_SCALING_RESULTS.md.
+> ⭐⭐ **CORRECTED 25 Sep — both levers transfer to a CLIP backbone.** An earlier version of this
+> file said lever 2 was SAM 3-only. **It was measured on one dataset, and that dataset was LoveDA
+> — which is also where the scale gains least under SAM 3.** Backbone and headroom were
+> confounded. Read the table by **rows**: the scale is small on LoveDA and large on Potsdam under
+> *both* backbones.
+> ⚠️ Two caveats: 82% of the CLIP-Potsdam gain is two classes, and **3 of 6 prompt lines differ**
+> between the two pipelines there, so cross-backbone *magnitudes* are not controlled.
+> ⚠️ On ConInfer-LoveDA the −0.10 is also not a flat null: real classes gain **+0.27** excluded
+> while `background` pays **−2.31**. @ARGMAX_SCALING_RESULTS.md.
 
 ### Readings that were RETIRED — do not quote them
 

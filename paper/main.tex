@@ -95,10 +95,11 @@ provably everything available \emph{after} the argmax, so we also fit one multip
 per class \emph{before} it, on the same tiles and still training nothing. This
 reaches errors no threshold can: Potsdam's \texttt{tree}, which has the largest
 precision--recall gap we measure (\treeGap{}) and which thresholds move \treeTau{},
-gains \treeScale{}~IoU. The two levers turn out to be \best{substitutes} --- the
-scale adds \scPots{}~mIoU where thresholds add \subPotstau{}, and \scCI{} where they
-add \subCItau{} --- so which one pays depends on the pipeline's operating point
-rather than on its backbone.
+gains \treeScale{}~IoU. \best{The two levers act on disjoint error mass and neither
+subsumes the other}: how the total splits between them varies by dataset --- the
+scale adds \scPots{}~mIoU on Potsdam where thresholds add \subPotstau{}, and
+\scLove{} on LoveDA where they add \subLovetau{} --- and both act on a CLIP pipeline
+as well as on SAM~3.
 On a fourth dataset --- low-altitude drone video, a different sensor from the other
 three --- both levers hold under folds grouped by flight, and applied unchanged
 across a split boundary they raise \uavBase{} to \uavEEtwo{}, verified in the
@@ -917,28 +918,60 @@ is independently positive, but we quote both as everywhere else.
 \label{sec:scaleresults}
 
 \begin{table}[t]\centering
-\caption{The two levers are \textbf{substitutes}. Five-fold, all from one script,
-each dataset at its own published $\tau$. Where the threshold collects a great
-deal the scale collects nothing, and the reverse.}
+\caption{Both levers, five-fold, all from one script, each pipeline at its own
+published $\tau$. \best{The scale pays on both backbones.} The one negative cell
+is LoveDA under CLIP --- and LoveDA is also the SAM~3 dataset where the scale has
+least to do, so backbone and headroom are confounded there.}
 \label{tab:levers}
 \small
-\begin{tabular}{llrr}
+\begin{tabular}{lcrr}
 \toprule
-pipeline & $\tau$ & per-class $\tau$ & \;+ scale \\
+pipeline, dataset & $\tau$ & per-class $\tau$ & \;+ scale \\
 \midrule
-ConInfer (CLIP) & $0.8$ & \best{\subCItau{}} & \scCI{} \\
-SAM~3, LoveDA   & $0.5$ & \subLovetau{} & \scLove{} \\
-SAM~3, Potsdam  & $0.1$ & \subPotstau{} & \best{\scPots{}} \\
+ConInfer (CLIP), LoveDA  & $0.8$ & \best{\subCItau{}} & \scCI{} \\
+ConInfer (CLIP), Potsdam & $0.1$ & \subCIPotstau{} & \best{\scCIPots{}} \\
+SAM~3, LoveDA            & $0.5$ & \subLovetau{} & \scLove{} \\
+SAM~3, Potsdam           & $0.1$ & \subPotstau{} & \best{\scPots{}} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Two datasets gain, one does not.} On LoveDA the scale adds
+\paragraph{Three of four cells gain.} On LoveDA the scale adds
 \scLove{}~$\pm$~\scLoveSD{}~mIoU over per-class thresholds, five folds of five
 positive, with the catch-all moving \scLoveBg{} and the catch-all-excluded figure
 \scLoveExcl{}: both metrics agree, so the gain is land cover. On Potsdam it adds
-\scPots{}~$\pm$~\scPotsSD{}, again five of five. On the CLIP pipeline it adds
-\scCI{}~$\pm$~\scCISD{}, \scCIfolds{} folds positive --- \best{nothing}.
+\scPots{}~$\pm$~\scPotsSD{}, again five of five.
+
+\paragraph{The scale is not a SAM~3 artefact.} Applied to ConInfer's CLIP pipeline
+on LoveDA the scale adds \scCI{}~$\pm$~\scCISD{}, \scCIfolds{} folds positive, and
+on that evidence alone one would conclude the second lever needs SAM~3. It does
+not. \best{On Potsdam the same fit on the same CLIP pipeline adds
+\scCIPots{}~$\pm$~\scCIPotsSD{}~mIoU over per-class thresholds, five folds of five,
+with mean${}-{}2$sd${}={}$\scCIPotsGate{}} --- and \scCIPotsExcl{} excluding the
+catch-all, so both metrics agree. The negative cell is explained by \emph{which}
+dataset it was measured on: LoveDA is where the scale gains least under SAM~3 as
+well (\scLove{} against Potsdam's \scPots{}), so the first experiment confounded
+the backbone with the available headroom. We report both cells.
+
+\paragraph{And the two backbones want the same correction.} On Potsdam the CLIP
+fit drives \texttt{building} and \texttt{tree} to the top of the search range and
+\texttt{car}, \texttt{low vegetation} and the catch-all to the bottom; the two
+promoted classes carry \scCIPotsShare{} of the gain (\texttt{building}
+\scCIPotsBuild{}, \texttt{tree} \scCIPotsTree{}~IoU). SAM~3 on the same dataset
+also drives \texttt{tree} up hardest and \texttt{car} down. \best{Two architectures
+that share no weights, no text encoder and no training data make the same per-class
+misallocation on the same scene type}, which is evidence that what the scale
+corrects belongs to the label space rather than to the model --- the reading
+Sec.~\ref{sec:vocab} arrives at from the prompt side.
+
+\paragraph{Three caveats on the CLIP--Potsdam cell.} It is cached-histogram
+arithmetic and has not been run through the segmentor, so it is a prediction by the
+standard the rest of this paper applies. \scCIPotsShare{} of it is two classes of
+six, so it must not be quoted without the per-class table. And the two pipelines are
+\emph{not} given the same vocabulary on Potsdam --- \cnVocabDiff{} prompt lines
+differ, two of them by adding a synonym --- so the SAM~3 and CLIP magnitudes in
+Table~\ref{tab:levers} are not a controlled comparison of backbones. The
+within-pipeline deltas are unaffected.
 
 \paragraph{End-to-end.} Both positives were run through the pipeline, not only the
 cache. On Potsdam three \texttt{eval.py} passes over identical held-out tiles give
@@ -968,10 +1001,13 @@ do anything about it.}
 failed.} We pre-registered that the scale would add more than $+0.50$ there, arguing
 that the gain should track the argmax-loss share. It does not: Potsdam has the
 \emph{smallest} argmax-loss share of the three (\mechBpots{}) and the largest gain.
-That mechanism is withdrawn rather than patched. What the three datasets show is
-Table~\ref{tab:levers}'s substitution, and \best{we state it as a description of
-three points rather than a law} --- it was not pre-registered, and the totals are not
-constant across them.
+That mechanism is withdrawn rather than patched. We also read
+Table~\ref{tab:levers} as showing the two levers \emph{substituting}; that reading
+was pre-registered against and refuted from power
+(Sec.~\ref{sec:limitations}), and the CLIP--Potsdam cell refutes it a second way ---
+there the threshold gains \subCIPotstau{} \emph{and} the scale gains \scCIPots{},
+which a substitution cannot produce. \best{Neither reading survives; the levers are
+independent.}
 
 \subsection{A fourth dataset, and a correction to our own headline}
 \label{sec:uavid}
@@ -1992,6 +2028,26 @@ acting on disjoint error mass --- thresholds on the \mechA{} of the residual tha
 falls below $\tau$, the scale on the \mechB{} the argmax loses plus the real-class
 confusion no threshold reaches. That is two strata of one dataset and inherits
 the same gate.
+
+\paragraph{We also called the second lever SAM~3-specific, on one dataset, and it
+was not.} Having measured \scCI{} on ConInfer's CLIP pipeline we wrote that the
+scale needs SAM~3 while the threshold does not. \best{That inference was drawn from
+a single dataset, and that dataset was LoveDA --- which is also where the scale
+gains least under SAM~3}, so the backbone and the available headroom were
+confounded. Running the same fit on the same CLIP pipeline on Potsdam gives
+\scCIPots{}~$\pm$~\scCIPotsSD{}, five folds of five. We record the sequence rather
+than only the corrected claim, because the failure mode is general: a negative
+measured on one dataset bounds that dataset, not the family.
+
+\paragraph{The two pipelines are not given the same vocabulary.} On Potsdam
+\cnVocabDiff{} prompt lines differ between SegEarth-OV3's class list and
+ConInfer's, and two of those differences add a synonym rather than replace a word,
+so the arity differs too. One of them is a substitution we measure directly
+elsewhere: ConInfer ships \texttt{low vegetation} where SegEarth-OV3 ships
+\texttt{grass}, and Sec.~\ref{sec:vocab} measures that swap at \vocPotsGain{}~mIoU on
+SAM~3. \best{Cross-backbone \emph{magnitudes} in Table~\ref{tab:levers} therefore
+carry a second moving part and are not a controlled comparison}; the
+within-pipeline deltas, which is what every claim here rests on, are unaffected.
 
 \paragraph{The fit captures most of the oracle on two datasets and little on the
 third.} Against the per-class oracle bound, held out, our fitted thresholds
