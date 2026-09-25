@@ -72,8 +72,9 @@ gain there, so we restate that dataset's contribution as \uavCorrMethod{}. The s
 rule applied to Potsdam \emph{costs} \vocPotsGain{}~mIoU. No lookup rule exists, and
 no compared method reports its prompts. Finally, \nAttempts{} label-free rules fail
 to reach the oracle bound, four of which provably estimate per-class precision: the
-optimal threshold solves a \emph{coupled} multi-class objective that no per-class
-statistic can express, so the labelled calibration set is irreducible.
+quantity that sets a threshold is the precision \emph{at} it, which aggregate
+precision misses by \lawCtrlLo{}--\lawCtrlHi{} times, so the labelled calibration
+set is irreducible.
 \end{abstract}
 
 % =====================================================================
@@ -512,12 +513,18 @@ threshold, and the relation is not even monotone --- \texttt{water} at $\bndWate
 precision takes the \emph{lowest} threshold while \texttt{road} at $\bndRoadPrec{}\%$ takes the
 \emph{highest}.
 
-The real bound is structural. The optimal threshold vector solves a \emph{coupled}
-multi-class objective: raising one class's threshold pushes pixels into the catch-all,
-changing every other class's optimum. No per-class scalar can express that, measurable
-or not. \best{That is why a six-parameter fit works and every one-parameter rule
-fails}, and it generalises to any training-free pipeline that thresholds a per-class
-score.
+The real bound is structural, and it is the opposite of coupling. For a
+\emph{fixed} argmax a pixel predicted class $c$ either clears $\tau_c$ or becomes
+the catch-all --- it can never become another \emph{real} class --- so the objective
+\emph{separates} into single-variable terms, which we verify to \sepExact{} over
+\sepSweeps{} class-sweeps. Each $\tau_c$ is therefore the peak of that class's own
+IoU curve, and that peak sits where the \emph{local} precision equals
+$\mathrm{IoU}/(1+\mathrm{IoU})$ --- the fraction of the pixels \emph{at} the
+threshold that are correct. \best{Every failed rule used a class's aggregate
+precision instead, which misses that target by \lawCtrlLo{}--\lawCtrlHi{} times on
+every cache}, so the rules were not measuring a useless quantity but the wrong
+one. The bound generalises to any training-free pipeline that thresholds a
+per-class score.
 
 % =====================================================================
 \section{Limitations}
