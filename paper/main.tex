@@ -1710,6 +1710,22 @@ q(t^\star) \;=\; \frac{\mathrm{IoU}}{1+\mathrm{IoU}},
 where $q(t)$ is the \emph{local} precision at the threshold: the fraction of the
 \emph{marginal} pixels, those sitting at $t$, that are correct.
 
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig13_threshold_law}
+\caption{\textbf{Equation~\ref{eq:law}, drawn.} One panel per LoveDA class, all
+curves on a $0$--$1$ axis: IoU$(\tau)$, the curve the fit climbs; the local
+precision $q(\tau)$, faint where it is measured per bin and bold after a monotone
+fit; and the target $\mathrm{IoU}/(1+\mathrm{IoU})$, dashed. \textbf{The dotted
+line marks the IoU peak, and it passes through the crossing of the other two} ---
+at the best threshold, the fraction of pixels \emph{at} the threshold that are
+correct equals $\mathrm{IoU}/(1+\mathrm{IoU})$. The three classes are the lowest,
+median and highest optimal threshold, so the same condition is shown giving three
+very different answers. \best{The raw $q$ is drawn faintly on purpose}: it is
+visibly noisy, which is why the crossing has to be read off a monotone fit rather
+than a scan.}
+\label{fig:law}
+\end{figure}
+
 \paragraph{Attribution.} Equation~\ref{eq:law} is the IoU form of a published
 result. Lipton et al.~\cite{lipton2014} show the $F_1$-optimal threshold of a
 calibrated classifier is $F_1^\star/2$, and $F_1 = 2\,\mathrm{IoU}/(1+\mathrm{IoU})$
@@ -1718,8 +1734,9 @@ is the setting: their result assumes \emph{calibrated} probabilities, where the
 score at $t$ \emph{is} the local precision, and the scores these pipelines produce
 are not calibrated. That difference is the whole content of the present section.
 
-\paragraph{It describes the thresholds we fit.} We test
-Equation~\ref{eq:law} against every threshold in this paper --- \lawClasses{}
+\paragraph{It describes the thresholds we fit.} Figure~\ref{fig:law} shows the
+condition holding on three LoveDA classes whose optimal thresholds differ by a
+factor of three. We test Equation~\ref{eq:law} against every threshold in this paper --- \lawClasses{}
 classes over \lawCaches{} caches, including the CLIP pipeline --- by converting
 each fitted threshold into the local precision at which it sits. The mean
 $|q-q^\star|$ runs from \lawErrLo{} to \lawErrHi{} on \lawHolds{} caches, in a
