@@ -74,11 +74,25 @@ PRESETS = {
         expect_tiles=1469,
         json='results/loveda/pixel_accuracy.json',
         md='results/loveda/pixel_accuracy.md'),
-    # ⛔ NO uavid preset, deliberately. Its val split is evaluated whole (70 frames,
-    # no held-out file), and eval.py has already reported every rung's aAcc
-    # (@UAVID_RESULTS.md §18: 79.24 / 79.52 / 84.81) -- a PIPELINE measurement,
-    # which is better than this instrument's. Only the per-class table is missing
-    # there, and it would need a split file that does not exist.
+    # ⭐ UAVid, added 25 Sep. The whole val split IS the evaluation set -- both
+    # parameter sets were fitted on TRAIN and applied unchanged (@UAVID_RESULTS §17),
+    # so there is no held-out file and `--split` just lists all 70 stems:
+    #     ls ~/outputs/uavid_val_full/cache/*.npz | xargs -n1 basename \
+    #       | sed 's/\.npz$//' | sort > ~/splits/uavid_val_all.txt
+    # ⭐ All three aAcc references come from eval.py, so this preset is gated on the
+    # PIPELINE's own pixel accuracy, not only on its mIoU -- the strongest gate any
+    # preset here has. Only the per-class recall table was missing.
+    # ⚠️ Two fitted thresholds sit at 0.000/0.015 where float16 binning is coarsest,
+    # so expect per-class gaps nearer 0.14 than LoveDA's 0.04 (@UAVID_RESULTS §15).
+    'uavid': dict(
+        cache='~/outputs/uavid_val_full/cache', tau=0.3,
+        split='~/splits/uavid_val_all.txt',
+        tau_cfg='~/SegEarth-OV-3/configs/cfg_uavid_val_perclass.py',
+        scale_cfg='~/SegEarth-OV-3/configs/cfg_uavid_val_scale.py',
+        ref_miou='56.86,57.92,63.55', ref_aacc='79.24,79.52,84.81',
+        expect_tiles=70,
+        json='results/uavid/pixel_accuracy.json',
+        md='results/uavid/pixel_accuracy.md'),
 }
 RUNGS = ['A', 'B', 'C']
 RUNG_NAME = {'A': 'baseline (published τ)', 'B': '+ per-class τ',
