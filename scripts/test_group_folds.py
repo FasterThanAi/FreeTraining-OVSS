@@ -48,7 +48,9 @@ def main():
     src = SRC.read_text()
     check("ap.add_argument('--group-re', default=None," in src,
           '--group-re defaults to None')
-    check('    if gid is None:\n        order = rng.permutation(n)\n'
+    # `and sid is None` arrived with --stratify-re; the ungrouped, unstratified
+    # path must still be the original permutation split, line for line.
+    check('    if gid is None and sid is None:\n        order = rng.permutation(n)\n'
           '        folds = np.array_split(order, args.folds)' in src,
           'ungrouped path is the original permutation split, verbatim')
     check(src.index('gid = None') < src.index('if args.group_re:'),
@@ -136,7 +138,7 @@ def main():
           'argmax_reorder accepts --group-re')
     check("ap.add_argument('--exclude-re', default=None," in ar,
           'argmax_reorder accepts --exclude-re')
-    check('    if _gid is None:\n        folds = np.array_split(order, args.folds)' in ar,
+    check('    if _gid is None and _sid is None:\n        folds = np.array_split(order, args.folds)' in ar,
           'argmax_reorder ungrouped path is the original split, verbatim')
     # the flag must not perturb the seeded partition of every recorded run
     pre = ar[ar.index('_frng = np.random.default_rng(args.seed)'):ar.index('rng = np.random.default_rng(args.seed + 1000)')]

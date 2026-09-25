@@ -1,6 +1,6 @@
 """scale_transfer.py on synthetic full caches whose answer is worked out by hand.
 
-The construction. Three classes: catch-all `bg`, plus `a` and `b`. Every tile holds
+The construction. Three classes: catch-all `background`, plus `a` and `b`. Every tile holds
 four pixel groups with hand-chosen score stacks:
 
   g1  3000 px  gt=a   scores [bg .10, a .60, b .70]   -> a LOSES the argmax to b
@@ -30,7 +30,10 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-CLASSES = ['bg', 'a', 'b']
+# The catch-all is named `background` so labels.py finds it BY NAME. Naming it
+# `bg` made every run abort in labels.from_cache (an unrecognised catch-all is
+# fatal since the DLRSD fix), so every GATE below passed its setup and never ran.
+CLASSES = ['background', 'a', 'b']
 #       n     gt   bg    a     b
 SAME = [(3000, 2, (.10, .60, .70)),
         (3000, 3, (.10, .20, .80)),
@@ -106,7 +109,7 @@ def main():
             check(v < -5.0, f'OPPOSITE: lever 2 is strongly negative ({v:+.2f})')
             check('does NOT transfer' in r.stdout, 'OPPOSITE: verdict says it fails')
 
-        write(tmp / 'other' / 'd0.npz', SAME, classes=['bg', 'a', 'zzz'])
+        write(tmp / 'other' / 'd0.npz', SAME, classes=['background', 'a', 'zzz'])
         r = run(tmp / 'src', tmp / 'other')
         check(r.returncode != 0 and 'class lists differ' in r.stdout + r.stderr,
               'GATE: differing class list aborts')
