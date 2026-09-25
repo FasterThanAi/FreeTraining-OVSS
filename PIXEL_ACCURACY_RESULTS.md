@@ -216,10 +216,8 @@ from numbers that disagree with `eval.py`.
 
 ## 10. What is not measured yet
 
-⚠️ **LoveDA and UAVid have no `aAcc` row from this instrument.** UAVid's is known from its
-`eval.py` run (79.24 → 84.81, @UAVID_RESULTS.md §18) but not the per-class accuracy table;
-LoveDA has neither. Each is one CPU pass once its deploy config and held-out split are pointed
-at the script.
+✅ **CLOSED.** LoveDA landed in §11 (22 Sep) and UAVid in §12 (25 Sep); all four datasets now
+carry both metrics and a per-class table.
 ⚠️ Potsdam's `aAcc` has not been read off a pipeline run on the **default** range (§7).
 
 ---
@@ -336,3 +334,109 @@ improves and not only the class average; on LoveDA that claim **fails**, and it 
 dataset with the largest catch-all — which is the same label-design axis the rest of the
 paper is about. **A reviewer who computes `aAcc` on LoveDA themselves must find it in our
 table, not discover it.**
+
+---
+
+## 12. ⭐⭐ UAVid — the FIFTH dataset, and the first where lever 1 RAISES pixel accuracy
+
+**25 Sep 2026.** All 70 val frames, 37,324,800 labelled pixels, both parameter sets fitted on the
+**train** split and applied unchanged (@UAVID_RESULTS.md §17). No held-out file, because the whole
+val split *is* the held-out set.
+
+✅✅ **The tightest gate in this file, and it is on BOTH metrics.** UAVid is the only dataset whose
+`eval.py` run reported `aAcc` at every rung, so this preset is checked against the **pipeline's own
+pixel accuracy**, not only its mIoU:
+
+| rung | aAcc | `eval.py` | mIoU | `eval.py` | discarded |
+|---|---|---|---|---|---|
+| **A** published τ = 0.3 | **79.24** | 79.24 *(+0.00)* | 56.87 | 56.86 | 17.64% |
+| **B** + per-class τ | ⭐ **79.48** | 79.52 *(−0.04)* | 57.92 | 57.92 | **15.95%** |
+| **C** + per-class scale | **84.77** | 84.81 *(−0.04)* | 63.55 | 63.55 | 16.58% |
+
+**Largest gap 0.04**, on four independent numbers.
+
+### ⭐⭐ LEVER 1 IS POSITIVE HERE — the first time, and §4's theory predicts it
+
+| dataset | discard target | lever 1 → aAcc |
+|---|---|---|
+| DLRSD | ⛔ **unscored sink** | **−0.49** — ⭐ *provably cannot rise*, §4 |
+| LoveDA | scored, **36.17%** of pixels | ⛔ **−1.56** |
+| Potsdam | scored `clutter`, 4.29% | −0.01 |
+| ⭐ **UAVid** | scored `background`, **16.17%** | ⭐ **+0.24** |
+
+> ⭐ **The ordering is the theory, not an accident.** Where the discard target is unscored, a
+> raised threshold can only destroy correct pixels. Where it is scored, a discard can itself be
+> correct — and then the sign depends on **how much of the image the catch-all owns**. LoveDA's is
+> a third of every tile, so pulling pixels out of it costs more than the real classes gain; UAVid's
+> is half that size and the real classes win.
+
+### ⭐⭐ The decomposition closes to 0.00, and it is ONE class
+
+`aAcc` is the pixel-weighted mean of the per-class recalls, so it decomposes with no residual:
+
+| class | share | A | B | C | **C − A** | weighted |
+|---|---|---|---|---|---|---|
+| ⭐ **tree** | 23.54% | 55.69 | 55.91 | **85.54** | ⭐ **+29.86** | ⭐ **+7.03** |
+| building | 34.00% | 94.36 | 95.90 | 95.86 | +1.50 | +0.51 |
+| car | 1.80% | 70.46 | 72.41 | 72.48 | +2.02 | +0.04 |
+| **human** | **0.19%** | 18.43 | 26.56 | 35.19 | **+16.76** | +0.03 |
+| `background` | 16.17% | 74.67 | 71.93 | 72.96 | −1.71 | −0.28 |
+| ⛔ **road** | 10.16% | 85.61 | 81.80 | 81.36 | ⛔ **−4.25** | −0.43 |
+| ⛔ **vegetation** | 14.15% | 84.68 | 87.79 | 74.98 | ⛔ **−9.70** | ⛔ **−1.37** |
+| | | | | | | **+5.53** ✅ |
+
+> ⭐⭐ **`tree` alone contributes +7.03 points of pixel accuracy and everything else nets −1.50.**
+> ⛔ **Never quote UAVid's +5.57 aAcc without this table** — it is the mIoU leverage warning
+> (`WEEK3 §9h`) reappearing in the metric that was supposed to be immune to it. **`aAcc` cannot be
+> moved by a *rare* class, which is not the same as cannot be moved by ONE class.** `human`, at
+> 0.19% of pixels, gains **+16.76 recall** and moves the headline by **0.03** — that is the
+> protection working; `tree` at 23.54% is simply large.
+
+⭐ **And `tree` / `vegetation` are the same trade, seen in the pixel metric.** They are the two
+green classes the UAVid pre-registration named in advance as competing for identical pixels
+(measured scales 2.52 and 0.38, a 6.6× separation). Here `tree` gains **+29.86** recall while
+`vegetation` loses **9.70** — ⚠️ and `vegetation`'s **precision rises 55.71 → 79.78**, so its IoU
+goes **up** by 13.50. **A recall bar falling is not a loss**, which is exactly what §6 says to
+check before reading this figure.
+
+### ✅✅ §4's SECOND theorem confirmed on a fourth dataset — 6 of 6 real classes
+
+§4 states that under rung B the argmax is fixed, so a class's recall falls **if and only if its own
+threshold rose**. UAVid's fitted vector against the published 0.3:
+
+| class | fitted τ | vs 0.3 | recall A → B | obeys? |
+|---|---|---|---|---|
+| car | **0.000** | ↓ | 70.46 → 72.41 | ✅ |
+| human | 0.015 | ↓ | 18.43 → **26.56** | ✅ |
+| building | 0.150 | ↓ | 94.36 → 95.90 | ✅ |
+| tree | 0.180 | ↓ | 55.69 → 55.91 | ✅ |
+| vegetation | 0.185 | ↓ | 84.68 → 87.79 | ✅ |
+| ⛔ **road** | **0.405** | ⬆ | **85.61 → 81.80** | ✅ |
+
+⭐ **Six of six, including the one class that moves the other way.** `road` is the class UAVid's
+transfer run already flags as fragile (−0.68 IoU, train fits 0.405 where val's oracle wants 0.700),
+and the pixel metric shows the same fact from the recall side.
+
+### ⭐ The discard rate is non-monotone here too — a SECOND dataset
+
+**17.64% → 15.95% → 16.58%.** Lever 2 re-discards **0.63 pp** that lever 1 released, because
+changing which class wins the argmax changes which raw score the threshold reads. ⛔ LoveDA does
+the same (42.90 → 33.47 → **35.05**), so this is **not a LoveDA quirk** and the warning stands on
+two datasets: **never describe the method as "recovering discarded pixels" without this row.**
+
+⚠️ **This 17.64% is not `UAVID_RESULTS`' 6.81%.** Different measures: that one is *real-class*
+pixels lost to the catch-all; this one is *all labelled* pixels sent to the discard target, which
+includes true-background pixels correctly left there. Both correct, different denominators.
+
+### Status of this file after §12
+
+| dataset | Δ mIoU | Δ aAcc | per-class table |
+|---|---|---|---|
+| DLRSD | +7.15 | +6.79 | ✅ |
+| Potsdam | +5.67 | +3.77 | ✅ |
+| LoveDA | +1.38 | ⛔ −0.37 *(real-class only **+5.16**)* | ✅ |
+| ⭐ **UAVid** | **+6.69** | **+5.53** | ⭐ ✅ **added here** |
+
+⭐ **All four datasets now carry both metrics and a per-class table.** §10's outstanding gap is
+closed; the only item left in it is Potsdam's `aAcc` on the **default** search range read off a
+pipeline run rather than the cache.
