@@ -970,12 +970,15 @@ $+2.51$). \textbf{Lever 2 is the high-payoff, high-variance lever}: from $-0.10$
 a property of the backbone: on the CLIP pipeline it is null on LoveDA and $+1.77$ on Potsdam, just
 as on SAM~3 it is smallest on LoveDA and large on Potsdam. What it can win is set by the dataset.
 \end{plain}
-\noindent A candidate rule, measured so far on the Potsdam--Vaihingen pair only: lever~2 pays in
-proportion to how much of the under-firing class a single competitor holds, times how often that
-competitor is wrong. Potsdam \texttt{tree}: \texttt{grass} holds 47.4\% of it and is wrong 35.6\% of
-the time (product 16.9). Vaihingen \texttt{grass}: \texttt{tree} holds 19.0\% and is wrong 19.3\%
-(product 3.7), 4.6$\times$ smaller. Two points are not a law; the statistic can be computed from the
-existing confusion matrices of the other five cells, which is CPU work.
+\noindent\textbf{Why does lever~2 vary so much? Still open, and one candidate rule has been
+tested and failed.} On Potsdam and Vaihingen, lever~2 seemed to pay in proportion to how much of the
+under-firing class a single competitor holds, times how often that competitor is wrong (Potsdam
+16.9, Vaihingen 3.7). That rule was pre-registered with every choice fixed and computed on six
+datasets. It does not rank them: Spearman $\rho=-0.14$ for the pre-registered form and $+0.54$ for a
+class-free variant, against a bar of $0.80$. LoveDA breaks it first: \texttt{background} holds
+20.7\% of \texttt{water} and is wrong 76.8\% of the time, a large ``opportunity'', yet lever~2 gains
+only $+1.36$ there. The two-dataset contrast stands as a description of Potsdam and Vaihingen; it
+is not a predictor (\texttt{OPPORTUNITY\_RULE\_RESULTS.md}).
 
 %======================================================================
 \section{What was tried and did not work}\label{sec:failed}
