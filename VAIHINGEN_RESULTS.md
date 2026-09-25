@@ -116,3 +116,97 @@ published 60.8 — and now by our own 60.76, above both Potsdam and LoveDA.
   that hardcodes 0.5 would run a **different model**. The templates were fixed to inherit from
   `_base_`, but **that fix has never been exercised on a dataset where the base value differs** —
   read every generated config here before deploying it.
+
+---
+
+## 6. ⛔⛔ SIX OF EIGHT PREDICTIONS FAILED — and the failure is the finding
+
+`prereg/predict_vaihingen.md` (`ce8e815`), committed before the cache existed.
+✅ Cross-check: the histogram path recomputes the published-τ row at **60.75** against `eval.py`'s
+**60.76**; fold-averaged rung A is **60.78**. The cache is sound, which is what makes the rest
+readable as a result rather than as a bug.
+
+| | prediction | measured | |
+|---|---|---|---|
+| **V1** | discard **2.0–7.0%** | **7.71%** | ⛔ **FAIL** |
+| **V2** | lever 1 **< +1.5** | ⭐ **+2.02 ± 0.89, 5/5** | ⛔ **FAIL — and it PASSES the gate** |
+| **V3** | lever 2 **> +3.0** | ⛔ **+0.60 ± 0.42, 4/5** | ⛔ **FAIL, badly** |
+| ⭐ **V4** | `grass` largest ΔIoU, **≥ +8**, beats `tree` | **+1.28 vs tree −0.84** | ⚠️ **class right, magnitude wrong** |
+| **V5** | `grass` fits **w > 1.5** | **1.44** (1 of 5 folds above) | ⛔ **FAIL** — direction right |
+| **V6** | `clutter` unidentified; its IoU **falls** | **5/5 at the ceiling** ✅; IoU **rises +2.04** ⛔ | ⚠️ **half** |
+| **V8** | the range binds on `grass` ≥ 3/5 | binds on `car` (floor 5/5) and `clutter` (ceiling 5/5); **never on `grass`** | ⛔ **FAIL** |
+
+### ⭐⭐⭐ THE RESULT: THE TWO LEVERS SWAP ROLES ACROSS A SENSOR CHANGE
+
+| 5-fold, same prompts, same τ = 0.1, same classes, same converter | Potsdam (RGB, 5 cm) | ⭐ **Vaihingen (IRRG, 9 cm)** |
+|---|---|---|
+| **lever 1** — per-class τ | ⛔ **+0.59 ± 0.50, 4/5** *(gate FAIL)* | ⭐ **+2.02 ± 0.89, 5/5, mean−2sd +0.25** *(gate PASS)* |
+| **lever 2** — per-class scale | ⭐ **+4.86 ± 0.35, 5/5** *(gate PASS)* | ⛔ **+0.60 ± 0.42, 4/5** *(gate FAIL)* |
+
+> ⭐⭐ **`cls_vaihingen.txt` is byte-identical to `cls_potsdam.txt`. The threshold and the class
+> definitions are identical. The camera is not — and the two levers trade places.**
+
+⭐ **And the mechanism was identified BEFORE the numbers were seen**, from the discard table alone:
+
+| | missing recall | **threshold discard** | argmax loss |
+|---|---|---|---|
+| Potsdam `tree` | 61.4% | 2.9% | ⭐ **58.4% — 95%, only lever 2 reaches it** |
+| ⭐ **Vaihingen `grass`** | 42.9% | ⭐ **15.7% — 37%, lever 1 reaches it** | 27.2% |
+
+**Potsdam's worst class loses almost everything to the argmax; Vaihingen's loses over a third to
+the threshold.** That was written down as a reason V2 might fail, and V2 failed.
+
+> ⭐⭐ **The claim this licenses, narrower than the one it replaces: which lever pays is set by
+> WHERE a dataset's deficit sits — below the threshold, or lost at the argmax — not by the
+> dataset's vocabulary and not by the method.** Two datasets with identical prompts and opposite
+> answers is the strongest form of that statement available.
+
+### ⛔ Lever 2's number here is NOT READABLE, and the script says so
+
+The fitted scales move **19.7%** between folds. The report's own verdict refuses to call it, and
+that refusal is honoured here. ⚠️ Both causes it names are **ruled out**: rung A is 60.78 against
+a published 60.8, so the cache is not partial; and the subsample gate passed at **0.058** against
+a 0.15 bar.
+
+⭐ **The real cause is power.** Fold baselines span **56.89 to 63.38 — 6.49 mIoU — against an
+effect of 0.60. Noise ÷ effect is 10.8×.** That is OpenEarthMap's position exactly (384 tiles
+swinging 10 points against a ~1 mIoU effect) and UAVid-val's (7 scenes, 18 points).
+⭐ **Lever 1's +2.02 is large enough to clear the same noise; lever 2's +0.60 is not.**
+⛔ **So "lever 2 is small on Vaihingen" is supported; "lever 2 is +0.60 on Vaihingen" is not.**
+
+### ⭐⭐ The oracle says the published THRESHOLD is wrong here — and 72% of that is the catch-all
+
+| rung | free params | mIoU | Δ |
+|---|---|---|---|
+| published τ = 0.1 | 0 | 60.75 | — |
+| ⭐ **best GLOBAL τ = 0.005** | 1 | **64.25** | ⭐ **+3.50** |
+| best per-class τ | 5 | 64.68 | +3.93 |
+
+⛔⛔ **This inverts the project's signature result.** LoveDA's best global τ is worth **+0.04** and
+DLRSD's **+0.04** — *"the level is already right, the shape is wrong"*. **On Vaihingen the level is
+wrong: a single better global threshold captures +3.50 of the +3.93, and the per-class shape adds
+only +0.43.**
+
+⚠️ **But read the decomposition before quoting it.** The oracle maximises **full** mIoU, which
+`WEEK3 §9b` warns lets the search buy the metric by repairing an over-predicted catch-all:
+
+| | Δ IoU | as full mIoU | |
+|---|---|---|---|
+| ⛔ **`clutter` alone** | **+16.90** | **+2.82** | ⛔ **72% of the headline** |
+| the five real classes | +6.70 | +1.12 | ⭐ **+1.34 catch-all-excluded** |
+
+⭐ **So the honest statement is: `clutter` fires at 6.67% precision, and almost any threshold
+change that suppresses it buys ~3 mIoU of a 6-class metric.** That is the OpenEarthMap artefact
+(§8.1) on a third dataset, and it is why this file reports **catch-all-excluded as primary**, as
+the pre-registration fixed in advance.
+
+### What must happen before any of this is quoted
+
+1. ⏳ **A train-split cache and a train→val transfer.** 344 train tiles exist, and their class
+   shares match val within ~1.5 pp. UAVid's val was underpowered the same way (+0.51 ± 0.95,
+   3/5) and fitting on the larger split turned it into **+1.03 transferred, with 0 of 200
+   permutation draws matching it**. That is the right instrument for an underpowered split.
+2. ⏳ **Both metrics** via `metric_report.py`; full mIoU here is levered 16.7% by a class covering
+   0.90% of the pixels.
+3. ⏳ **End-to-end `eval.py`** — and ⛔ read the generated configs first: `confidence_threshold`
+   is **0.4** here, not 0.5.
