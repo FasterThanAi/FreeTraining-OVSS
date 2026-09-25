@@ -953,25 +953,43 @@ dataset it was measured on: LoveDA is where the scale gains least under SAM~3 as
 well (\scLove{} against Potsdam's \scPots{}), so the first experiment confounded
 the backbone with the available headroom. We report both cells.
 
-\paragraph{And the two backbones want the same correction.} On Potsdam the CLIP
-fit drives \texttt{building} and \texttt{tree} to the top of the search range and
-\texttt{car}, \texttt{low vegetation} and the catch-all to the bottom; the two
-promoted classes carry \scCIPotsShare{} of the gain (\texttt{building}
-\scCIPotsBuild{}, \texttt{tree} \scCIPotsTree{}~IoU). SAM~3 on the same dataset
-also drives \texttt{tree} up hardest and \texttt{car} down. \best{Two architectures
-that share no weights, no text encoder and no training data make the same per-class
-misallocation on the same scene type}, which is evidence that what the scale
-corrects belongs to the label space rather than to the model --- the reading
-Sec.~\ref{sec:vocab} arrives at from the prompt side.
+\paragraph{The correction is part dataset and part backbone.} Comparing the two
+fitted vectors is tempting and needs care: a scale is defined only up to a global
+constant, so only \emph{ratios} are meaningful, and only three of the six Potsdam
+classes carry a byte-identical prompt in both pipelines. On those three, one pair
+agrees and one does not. \best{\texttt{tree} must be promoted \ratTreeCarSam{}$\times$
+relative to \texttt{car} under SAM~3 and \ratTreeCarClip{}$\times$ under CLIP} ---
+two architectures sharing no weights, no text encoder and no training data, fitted
+independently, landing within $1.3\times$ of each other. \texttt{building} is the
+opposite: \texttt{tree}:\texttt{building} is \ratTreeBuildSam{}$\times$ under SAM~3
+and \ratTreeBuildClip{}$\times$ under CLIP. The reason is measurable rather than
+speculative --- SAM~3 already recovers \texttt{building} at \recBuildSam{}\% recall
+on these tiles and has nothing to promote, while CLIP reaches \recBuildClip{}\% and
+its fit takes \scCIPotsBuild{}~IoU there, the largest single gain in the run.
+\best{Where a class is mis-scored because of what it is and what surrounds it, both
+architectures agree; where it is mis-scored because one backbone cannot see it, they
+do not.}
+
+\paragraph{The search range is binding on the CLIP cell.} At the range used
+everywhere else, five of six classes finish \emph{on} a boundary, so \scCIPots{} is
+a lower bound in a way the other cells are not. Widening it to $0.10$--$10$ gives
+\scCIPotsWide{}~$\pm$~\scCIPotsWideSD{}, five of five, and
+\best{the paired increment itself clears our gate at
+\scCIPotsWideInc{}~$\pm$~\scCIPotsWideIncSD{}} --- the only dataset where widening
+does, against DLRSD's $+1.04\pm0.92$ and LoveDA's outright loss. We keep
+\scCIPots{} in Table~\ref{tab:levers} for comparability and report \scCIPotsWide{}
+as the sensitivity, as we do for DLRSD.
 
 \paragraph{Three caveats on the CLIP--Potsdam cell.} It is cached-histogram
 arithmetic and has not been run through the segmentor, so it is a prediction by the
-standard the rest of this paper applies. \scCIPotsShare{} of it is two classes of
-six, so it must not be quoted without the per-class table. And the two pipelines are
-\emph{not} given the same vocabulary on Potsdam --- \cnVocabDiff{} prompt lines
-differ, two of them by adding a synonym --- so the SAM~3 and CLIP magnitudes in
-Table~\ref{tab:levers} are not a controlled comparison of backbones. The
-within-pipeline deltas are unaffected.
+standard the rest of this paper applies; ConInfer's segmentor accepts no per-class
+scale, and adding one would break the observation-only property the comparison rests
+on. \scCIPotsShare{} of the gain is two classes of six (\scCIPotsShareWide{} on the
+wider range), so it must not be quoted without the per-class table. And the two
+pipelines are \emph{not} given the same vocabulary on Potsdam --- \cnVocabDiff{}
+prompt lines differ, two of them by adding a synonym --- so the SAM~3 and CLIP
+magnitudes in Table~\ref{tab:levers} are not a controlled comparison of backbones.
+The within-pipeline deltas, on which every claim here rests, are unaffected.
 
 \paragraph{End-to-end.} Both positives were run through the pipeline, not only the
 cache. On Potsdam three \texttt{eval.py} passes over identical held-out tiles give

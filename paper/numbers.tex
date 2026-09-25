@@ -811,3 +811,20 @@
 \newcommand{\cnPotsClutter}{16.35}     % their catch-all IoU
 % The two pipelines are NOT given the same prompts on Potsdam.
 \newcommand{\cnVocabDiff}{three of six}
+% ConInfer-Potsdam on the WIDE scale range (0.10-10), 25 Sep. At 0.40-2.50
+% five of six classes were CLAMPED, so +1.77 is a lower bound there.
+\newcommand{\scCIPotsWide}{+2.68}
+\newcommand{\scCIPotsWideSD}{0.21}
+\newcommand{\scCIPotsWideGate}{+2.26}
+\newcommand{\scCIPotsWideExcl}{+2.62}
+\newcommand{\scCIPotsWideInc}{+0.91}   % PAIRED increment, 5/5, mean-2sd +0.69
+\newcommand{\scCIPotsWideIncSD}{0.11}
+\newcommand{\scCIPotsShareWide}{68\%}
+% Gauge-free RATIOS, and only for the 3 classes whose prompt is identical
+% in both vocabularies. Absolute w is defined up to a global constant.
+\newcommand{\ratTreeCarSam}{41}
+\newcommand{\ratTreeCarClip}{53}
+\newcommand{\ratTreeBuildSam}{7.9}
+\newcommand{\ratTreeBuildClip}{1.1}
+\newcommand{\recBuildSam}{92.37}       % SAM 3 already finds building
+\newcommand{\recBuildClip}{62.72}      % CLIP does not

@@ -452,7 +452,7 @@ pixel-accuracy table. One CPU pass.
 | SAM 3 / UAVid | +1.34 | **+5.89** |
 | SAM 3 / DLRSD | +2.37 | **+5.84** |
 | ⛔ CLIP / ConInfer, **LoveDA** | ⭐ **+2.51** | ⛔ **−0.10** |
-| ⭐ **CLIP / ConInfer, Potsdam** | **+1.99** | ⭐ **+1.77** |
+| ⭐ **CLIP / ConInfer, Potsdam** | **+1.99** | ⭐ **+1.77** *(+2.68 on the wide range)* |
 
 > ⭐⭐ **CORRECTED 25 Sep — both levers transfer to a CLIP backbone.** An earlier version of this
 > file said lever 2 was SAM 3-only. **It was measured on one dataset, and that dataset was LoveDA

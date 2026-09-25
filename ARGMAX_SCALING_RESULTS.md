@@ -701,12 +701,10 @@ mass"* mechanism.
 | low vegetation | 0.43 | 5/5 at the floor | −0.01 |
 | car | 0.43 | 5/5 at the floor | +0.00 |
 
-⭐ **SAM 3 on the same dataset also drives `tree` up hardest** (w 6.17 on the wide range,
-**+23.36 IoU**) **and `car` down** (w 0.15, at the floor). **Two architectures sharing no weights,
-no text encoder and no training data make the same per-class misallocation on the same scene
-type.** That is evidence the scale is correcting something in the **label space**, not in the
-model — `WEEK3 §7b`'s locus arriving from a third direction, after the vocabulary arms and the
-scene palette.
+⛔ **CORRECTED BELOW (§wide).** Read off this clamped fit, `building` and `tree` both sit at the
+ceiling and the table looks like SAM 3's. **Unclamping the range separates them**: `building` goes
+to **6.82** where SAM 3 wants **0.78**. See the wide-range section — two of the three
+identically-prompted classes agree across architectures and the third does not.
 
 ⭐ **The fitted scales are exceptionally stable**: sd **0.00–0.04**, largest real-class spread
 **1.7%**. Whatever scatter exists in the gains is evaluation noise from small folds, not an
@@ -768,3 +766,75 @@ their Table 1 carries a Potsdam row, check it, and expect something near 49–50
 
 ⭐ Their catch-all `clutter` sits at **16.35 IoU** against a real-class mean of 53.5 — a fourth
 pipeline/dataset where the catch-all depresses a published baseline.
+
+
+---
+
+## ⭐⭐ The same run on the WIDE range — +2.68, and it corrects the section above
+
+**25 Sep 2026**, same cache, same folds, same τ, only `--w-min 0.1 --w-max 10.0 --w-steps 27`.
+✅ Rungs A and B are **identical fold for fold**, so this is an exactly paired comparison.
+
+| | default 0.40–2.50 | **wide 0.10–10** |
+|---|---|---|
+| **C − B** | +1.77 ± 0.12 | ⭐ **+2.68 ± 0.21** |
+| folds positive | 5/5 | **5/5**, range +2.46 to +2.95 |
+| mean − 2·sd | +1.52 | ⭐ **+2.26** |
+| catch-all-excluded | +1.86 | ⭐ **+2.62** |
+
+⭐⭐ **And the paired increment itself clears the gate: +0.91 ± 0.11, 5/5 folds, mean−2sd +0.69.**
+⛔ **That is the first time widening has been a gated win rather than a trade.** DLRSD's increment
+was +1.04 ± **0.92** (4/5, mean−2sd **−0.80**) and LoveDA's widening *lost* (+1.16 → +0.97, failing
+its gate at −0.53). **The range remains dataset-specific; this is simply the cleanest case of it.**
+
+✅ **Only the unscored catch-all finishes on a boundary**, so 0.10–10 is wide enough for every
+scored class here and +2.68 is a settled value, not another lower bound.
+⭐ The gain also **broadens**: `building` + `tree` fall from **82%** to **68%** of it, and **every
+class gains** (`impervious surface` +1.16, `low vegetation` +0.51, `car` +0.44).
+
+| class | `w` (wide) | Δ IoU, C over B | *(default run)* |
+|---|---|---|---|
+| ⭐ **building** | **6.82** | ⭐ **+7.66** | *+4.83* |
+| ⭐ **tree** | **7.41** | **+3.33** | *+3.88* |
+| `clutter` *(catch-all)* | 0.08 | +2.97 | *+1.30* |
+| impervious surface | 1.47 | +1.16 | *+0.58* |
+| low vegetation | 1.14 | +0.51 | *−0.01* |
+| car | **0.14** | +0.44 | *+0.00* |
+
+### ⛔⭐ AND IT SPLITS THE CROSS-ARCHITECTURE CLAIM IN TWO
+
+⚠️ **`w` is defined only up to a global constant** (UAVid's U4), so absolute values across two
+fits are gauge-dependent. **Compare RATIOS within each fit, which are gauge-free** — and compare
+only the **three classes whose prompt is byte-identical in both vocabularies** (`building`,
+`tree`, `car`; lines 1, 3 and 6 differ):
+
+| gauge-free ratio | SAM 3 | **CLIP** | agreement |
+|---|---|---|---|
+| ⭐ **`tree` : `car`** | **41×** | ⭐ **53×** | ⭐ **1.3× apart — agree** |
+| ⛔ **`tree` : `building`** | **7.9×** | ⛔ **1.1×** | ⛔ **7.3× apart** |
+| ⛔ **`building` : `car`** | 5.2× | ⛔ **48.7×** | ⛔ **9.4× apart** |
+
+> ⭐ **`tree` must be promoted ~40–50× relative to `car` on Potsdam under BOTH architectures** —
+> two models sharing no weights, no text encoder and no training data, fitted independently, on
+> the one class pair where the prompts are identical. **That part is a property of the scene and
+> the label space, not of the model.**
+> ⛔ **`building` is the opposite: the two fits disagree by ~8× and on opposite sides of 1.**
+
+⭐ **And the reason is measurable, not speculative.** SAM 3 already finds `building` at **92.37%**
+recall on these tiles, so there is nothing to promote and its fit leaves it at 0.78. ConInfer
+finds it at **62.72%** (IoU 59.44), so CLIP's fit pushes it to 6.82 and takes **+7.66 IoU** — the
+largest single gain in the run. **The scale promotes whichever class its own backbone
+under-detects.**
+
+> ⭐⭐ **The corrected claim, narrower than the one it replaces: the per-class correction is part
+> dataset and part backbone. Where a class is mis-scored because of what it is and what surrounds
+> it, both architectures agree; where it is mis-scored because one backbone cannot see it, they do
+> not.** The earlier reading — *"the two backbones want the same correction"* — was read off a fit
+> in which five of six classes were clamped to the search boundary, and is withdrawn.
+
+⚠️ **Which number to quote.** `0.40–2.50` is the method's range on every other dataset, so
+**+1.77** is the comparable figure and **+2.68** is the measured sensitivity — the same
+presentation as DLRSD's 44.42 / 45.52. ⚠️ But say that at the narrow range **5 of 6 classes were
+clamped**, so +1.77 is a lower bound in a way the other datasets' figures are not.
+⛔ Still cache arithmetic on both ranges: ConInfer's segmentor takes no per-class scale, and
+adding one would break the observation-only property the whole comparison rests on.
