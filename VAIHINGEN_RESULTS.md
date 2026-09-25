@@ -210,3 +210,77 @@ the pre-registration fixed in advance.
    0.90% of the pixels.
 3. ⏳ **End-to-end `eval.py`** — and ⛔ read the generated configs first: `confidence_threshold`
    is **0.4** here, not 0.5.
+
+---
+
+## 7. ⭐⭐ BOTH METRICS AGREE ON LEVER 1, AND THE CATCH-ALL MOVES +0.00
+
+`metric_report.py`, 398 val tiles, 5-fold, fit objective `real`:
+
+| | full mIoU | catch-all-excluded | `clutter` |
+|---|---|---|---|
+| published τ | 60.75 | 71.62 | 6.37 |
+| **per-class τ** | **62.77** | **74.05** | 6.38 |
+| **Δ** | **+2.02** | ⭐ **+2.43** | ⭐ **+0.00** |
+
+> ⭐⭐ **The catch-all does not move at all, so Vaihingen's +2.02 is pure land cover.** It is
+> structurally immune to the artefact that qualifies OpenEarthMap's +2.28 (110% catch-all) and
+> ConInfer's +2.51 (a third). Only LoveDA's lever 1 (−0.02) is as clean.
+
+| class | published τ | fitted | Δ |
+|---|---|---|---|
+| ⭐ **car** | 68.67 | 73.06 | ⭐ **+4.39** |
+| ⭐ **grass** | 52.09 | 56.10 | ⭐ **+4.02** |
+| road | 75.99 | 78.21 | +2.22 |
+| building | 87.21 | 88.44 | +1.23 |
+| tree | 74.16 | 74.42 | +0.27 |
+| `clutter` | 6.37 | 6.38 | **+0.00** |
+
+⭐ **`car` and `grass` are 69% of the real-class gain**, and `grass` is the class the
+pre-registration named from the baseline's precision/recall table. ⚠️ **V4 named the right class
+and the wrong lever** — `grass` is repaired by the **threshold** (+4.02), not the scale (+1.28),
+which is exactly what its 37%-threshold-reachable deficit predicts and what Potsdam's
+95%-argmax-lost `tree` does not.
+
+## 8. ⛔⛔ AN INSTRUMENT FINDING: `tau_oracle.py` MAXIMISES FULL mIoU AND HAS NO `--objective`
+
+The fitted real-class gain (**+2.43**) **exceeds the oracle's real-class movement (+1.34)**. That
+is not a paradox and not a bug in the fit — **the two optimise different objectives**:
+
+| | objective | `building` | `tree` | `clutter` | real-class mean |
+|---|---|---|---|---|---|
+| ⛔ `tau_oracle.py` | **full mIoU** | ⛔ **−3.58** | ⛔ **−0.97** | ⭐ **+16.90** | +1.34 |
+| ⭐ our fit | **`real`** | **+1.23** | **+0.27** | **+0.00** | ⭐ **+2.43** |
+
+> ⭐⭐ **The oracle SACRIFICED two real classes to repair the catch-all** — precisely the behaviour
+> `WEEK3 §9b` warns about and the reason every fit in this project uses `--objective real`. It is
+> the first time the warning has been demonstrated on a dataset rather than argued.
+
+⛔ **Consequence: Vaihingen's +3.93 is NOT an upper bound on our method.** It is the bound for a
+*different* objective, and on this dataset the two diverge enormously because `clutter` fires at
+6.67% precision and is hugely repairable. The real-class oracle has **not been computed** —
+`tau_oracle.py` cannot compute it.
+
+⚠️ **And that puts a caveat on every "share of the oracle captured" figure in the project**
+(LoveDA 83%, Potsdam 73%, DLRSD 79%, UAVid 96%, OEM 11%): they compare a `real`-objective fit
+against a full-mIoU oracle. ⭐ Where the catch-all is healthy the two objectives nearly agree and
+the ratio is meaningful — LoveDA's oracle moves `background` **+1.59** of a **+10.22** total, 16%.
+⛔ Where it is pathological the ratio is meaningless, and `WEEK3 §9a` already says so of OEM
+(`background` **+49.22**, real classes **−1.71**). **Vaihingen is the second such case, and it is
+the one where our fit visibly beats "the oracle".**
+
+## 9. ⭐ The train split matches val — transfer is a fair test here
+
+| | train (344) | val (398) | ratio |
+|---|---|---|---|
+| baseline mIoU | **60.91** | **60.75** | 0.16 apart |
+| discard rate | **8.02%** | **7.71%** | ⭐ **1.04×** |
+| `grass` lost to background | 16.26% | 15.71% | 1.03× |
+| `road` lost to background | 12.74% | 11.15% | 1.14× |
+
+⭐ **1.04× puts Vaihingen beside UAVid (1.01× → transfer +1.03)** and far from LoveDA train→val
+(2.04× → **−0.12**) and LoveDA's domain pairs (2.1× → −0.40 / −1.11). By the label-free criterion
+in `UAVID_RESULTS §14`, **train→val transfer should work here** — a prediction on the record
+before the run.
+
+⚠️ One train tile reaches **100%** discard where val's worst is 79.43%. Single tile, noted.
