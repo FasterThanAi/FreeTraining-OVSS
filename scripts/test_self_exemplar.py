@@ -146,6 +146,7 @@ def t_analyse():
             recs.append(dict(stem=f't{t:02d}', g0_maxdiff=0.0, g1_mean_abs=0.05,
                              had_exemplars=True, n_pos={'tree': 1, 'grass': 1}))
         (td / 'tiles.jsonl').write_text('\n'.join(json.dumps(r) for r in recs) + '\n')
+        (td / '_done').write_text('40 tiles\n')
         r = subprocess.run([sys.executable, str(HERE / 'self_exemplar_screen.py'), 'analyse',
                             '--out', str(td), '--subsample', '500',
                             '--json', str(td / 'o.json')], capture_output=True, text=True)

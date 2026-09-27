@@ -2,7 +2,7 @@
 
 Pre-registration: prereg/predict_self_exemplar.md -- every rule below is fixed there.
 
-    # GPU, from inside ~/SegEarth-OV-3 (about an hour on Potsdam)
+    # GPU, from any directory -- the run chdirs to --segearth (default ~/SegEarth-OV-3)
     python ~/FreeTraining-OVSS/scripts/self_exemplar_screen.py run \
         --config configs/cfg_potsdam.py \
         --export ~/FreeTraining-OVSS/results/explainer/potsdam \
@@ -150,7 +150,36 @@ def infer(model, state, h, w, qboxes, torch, F):
 
 
 # --------------------------------------------------------------------------- #
+def preflight(args):
+    """Fail in the first second, with the fix, instead of deep inside mmseg.
+
+    The SegEarth-OV-3 code opens its checkpoint as the RELATIVE path
+    weights/sam3/sam3.pt, and its configs name data/... relatively too, so the
+    process must run with ~/SegEarth-OV-3 as its working directory. We chdir
+    there ourselves rather than depend on the shell."""
+    seg = Path(args.segearth).expanduser().resolve()
+    if not (seg / 'segearthov3_segmentor.py').is_file():
+        raise SystemExit(f'⛔ --segearth {seg} is not the SegEarth-OV-3 clone '
+                         f'(no segearthov3_segmentor.py there)')
+    os.chdir(seg)
+    problems = []
+    ck = seg / 'weights' / 'sam3' / 'sam3.pt'
+    if not ck.exists():
+        problems.append(f'checkpoint missing or a broken symlink: {ck}\n'
+                        f'      ls -la {ck}   (it should point into ~/.cache/huggingface)')
+    if not (seg / args.config).is_file():
+        problems.append(f'config not found: {seg / args.config}   (ls {seg}/configs | grep -i potsdam)')
+    ex = Path(args.export).expanduser()
+    for suf in ('.json', '.npz'):
+        if not ex.with_suffix(suf).is_file():
+            problems.append(f'export missing: {ex.with_suffix(suf)}   (git pull in ~/FreeTraining-OVSS)')
+    if problems:
+        raise SystemExit('⛔ preflight failed -- nothing was run:\n  - ' + '\n  - '.join(problems))
+    print(f'preflight ok: cwd {seg}, checkpoint {ck.resolve()}')
+
+
 def run(args):
+    preflight(args)
     sys.path.insert(0, os.getcwd())
     try:
         import segearthov3_segmentor  # noqa: F401
@@ -257,6 +286,7 @@ def run(args):
             el = time.time() - t0
             print(f'  {i}/{len(pick)}  {el / n_new:.2f} s/tile', flush=True)
 
+    (out / '_done').write_text(f'{len(pick)} tiles\n')
     recs = [json.loads(l) for l in log_p.read_text().splitlines()]
     g0 = [r['g0_maxdiff'] for r in recs if 'g0_maxdiff' in r]
     print(f'\nG0 reimplementation vs model.predict, max |Δ| over {len(g0)} tiles: '
@@ -271,6 +301,10 @@ def analyse(args):
     from tau_oracle import confusion_at, per_class_iou, NBINS
 
     out = Path(args.out).expanduser()
+    if not (out / '_done').is_file():
+        raise SystemExit(f'⛔ {out} is not a finished `run` (no _done marker). If the run is '
+                         f'still going, wait for its "G0 ..." line (tail ~/logs/sep_*.log), '
+                         f'then analyse.')
     meta = json.loads((out / 'T' / '_meta.json').read_text())
     classes, bg = meta['classes'], int(meta['bg_idx'])
     nc = len(classes)
@@ -441,7 +475,9 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='mode', required=True)
     r = sub.add_parser('run')
-    r.add_argument('--config', required=True)
+    r.add_argument('--segearth', default='~/SegEarth-OV-3',
+                   help='the SegEarth-OV-3 clone; the run chdirs there (its paths are relative)')
+    r.add_argument('--config', required=True, help='relative to --segearth')
     r.add_argument('--export', required=True, help='results/explainer/<name> (no suffix)')
     r.add_argument('--out', required=True)
     r.add_argument('--img-dir', default=None)
