@@ -79,6 +79,16 @@ def main():
         assert np.mean([r[1] for r in j['auc']]) > np.mean([r[0] for r in j['auc']]) + 0.05
         assert np.mean(j['dC']) > 1.0, j['dC']
         print(f"2a. informative features: alphas {j['alphas']}, C' - C {np.mean(j['dC']):+.2f}  ok")
+        # --diagnose re-reads the run's alphas and must not refit or overwrite the json
+        before = (td / 'o.json').read_text()
+        r = subprocess.run([sys.executable, str(HERE / 'proto_head.py'), 'analyse', '--feat',
+                            str(td / 'inf' / 'feat'), '--sep', str(td / 'inf' / 'sep'),
+                            '--out', str(td / 'inf' / 'out'), '--subsample', '200',
+                            '--json', str(td / 'o.json'), '--diagnose'],
+                           capture_output=True, text=True)
+        assert r.returncode == 0 and 'exact log space' in r.stdout, r.stdout + r.stderr
+        assert (td / 'o.json').read_text() == before
+        print('2c. --diagnose runs read-only on the same outputs           ok')
         j, so = analyse(*build(td / 'null', False, seed=1), td)
         assert np.mean(j['dC']) < 0.5, j['dC']
         print(f"2b. null features: alphas {j['alphas']}, C' - C {np.mean(j['dC']):+.2f}        ok")

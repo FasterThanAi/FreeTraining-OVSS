@@ -153,6 +153,37 @@ def analyse(args):
     # H1: alpha = 0 is the pipeline, bit for bit
     assert all(fused(x, c, 0) is x for x, c in zip(X[:3], Cz[:3]))
 
+    if args.diagnose:
+        # Read-only check of the H2 failure, with the alphas the run ACTUALLY chose.
+        # Two suspected artefacts of the fused-score SCALE (not of the features):
+        #  (1) s*exp(alpha*(cos-1)) squashes scores toward 0, so the 200-bin threshold
+        #      grid (0.005 wide) loses its resolution;
+        #  (2) the pair statistic log(s+1e-4) saturates once fused scores fall below 1e-4.
+        j = json.loads(Path(args.json).read_text())
+        log('## Diagnose -- is the H2 failure a scale artefact?\n')
+        log('| fold | alpha | winning score < 0.005 (bin 0): text | fused '
+            '| pair AUC text | fused, log(s+1e-4) | fused, exact log space |')
+        log('|---|---|---|---|---|---|---|')
+        for k in range(args.folds):
+            al = j['alphas'][k]
+            Xte, Cte, Gte = cat(X, folds[k]), cat(Cz, folds[k]), cat(G, folds[k])
+            Fte = fused(Xte, Cte, al)
+            pm = np.isin(Gte, [a + 1, b + 1])
+            y = Gte[pm] == a + 1
+            lt = np.log(Xte[pm][:, a].astype(np.float64) + 1e-12) - \
+                np.log(Xte[pm][:, b].astype(np.float64) + 1e-12)
+            lf_eps = np.log(Fte[pm][:, a] + 1e-4) - np.log(Fte[pm][:, b] + 1e-4)
+            lf_exact = lt + al * (Cte[pm][:, a] - Cte[pm][:, b])
+            log(f'| {k + 1} | {al} | {100 * (Xte.max(1) < 0.005).mean():.1f}% | '
+                f'{100 * (Fte.max(1) < 0.005).mean():.1f}% | {fs.auc(lt, y):.3f} | '
+                f'{fs.auc(lf_eps, y):.3f} | {fs.auc(lf_exact, y):.3f} |')
+        q = np.quantile(cat(Cz, range(T)), [0.1, 0.5, 0.9])
+        log(f'\ncosine to prototypes, all classes: p10 {q[0]:.3f}  median {q[1]:.3f}  p90 {q[2]:.3f}')
+        if args.md:
+            Path(args.md).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.md).write_text('\n'.join(lines) + '\n')
+        return
+
     R = {k: [] for k in ('A', 'B', 'C', 'Bp', 'Cp')}
     RR = {k: [] for k in R}
     pooled = {k: np.zeros((nc, max(nc, bg + 1)), np.int64) for k in R}
@@ -286,6 +317,8 @@ def main():
     a.add_argument('--seed', type=int, default=0)
     a.add_argument('--md', default=None)
     a.add_argument('--json', default=None)
+    a.add_argument('--diagnose', action='store_true',
+                   help='read-only: re-check H2 using the alphas in --json (no fitting)')
     args = ap.parse_args()
     run(args) if args.mode == 'run' else analyse(args)
 
