@@ -155,6 +155,9 @@ def run_dinov3(args):
     for p in (repo / 'hubconf.py', wts):
         if not p.exists():
             raise SystemExit(f'⛔ not found: {p}')
+    # hubconf.py does `from dinov3.hub.backbones import ...`, so the repo dir itself
+    # must be importable; torch.hub does not add it on every torch version.
+    sys.path.insert(0, str(repo))
     model = torch.hub.load(str(repo), 'dinov3_vitl16', source='local', weights=str(wts))
     model = model.cuda().eval()
     (out / 'dinov3').mkdir(exist_ok=True)
