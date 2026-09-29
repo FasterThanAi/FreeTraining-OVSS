@@ -39,7 +39,9 @@ def build(td, informative, seed=0):
         g = rng.integers(1, 7, 400)
         f = centers[g - 1] + rng.normal(0, .7, (400, 16))
         np.savez(feat / 'pixels' / f'{s}.npz', gt=g, yx=np.zeros((400, 2), int))
-        np.savez(feat / 'sam3' / f'{s}.npz', vis=f.astype(np.float16))
+        tx = rng.uniform(0, .3, (400, 6))
+        tx[np.arange(400), g - 1] += .5                  # SAM 3's own (mostly right) text scores
+        np.savez(feat / 'sam3' / f'{s}.npz', vis=f.astype(np.float16), text=tx.astype(np.float32))
     for s in held:                                       # 8x8 feature grid, 16x16 stride-2 cache
         blk = rng.integers(1, 7, (8, 8))
         grid = np.transpose(centers[blk - 1] + rng.normal(0, .5, (8, 8, 16)), (2, 0, 1))

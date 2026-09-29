@@ -207,6 +207,34 @@ def cos_maps(out, feat, sep_dir, stems, P, stride):
             print(f'  cosines {i}/{len(stems)}', flush=True)
 
 
+def make_folds(stems, seed, nfolds, group_re, log=print):
+    """Random folds (Potsdam), or group-disjoint folds by a regex on the stem
+    (Vaihingen: whole areas), dealt as tau_cv.py --group-re does."""
+    T = len(stems)
+    if not group_re:
+        return np.array_split(np.random.default_rng(seed).permutation(T), nfolds)
+    import re
+    pat = re.compile(group_re)
+    keys = []
+    for st in stems:
+        mm = pat.search(st)
+        if not mm:
+            raise SystemExit(f'--group-re {group_re!r} matched nothing on {st!r}')
+        keys.append(mm.group(1) if mm.groups() else mm.group(0))
+    uniq = sorted(set(keys))
+    if len(uniq) < nfolds:
+        raise SystemExit(f'{len(uniq)} groups is fewer than {nfolds} folds')
+    gid = np.array([uniq.index(k) for k in keys])
+    gperm = np.random.default_rng(seed).permutation(len(uniq))
+    gof = np.empty(len(uniq), dtype=int)
+    for k, part in enumerate(np.array_split(gperm, nfolds)):
+        gof[part] = k
+    folds = [np.where(gof[gid] == k)[0] for k in range(nfolds)]
+    log(f'grouping: {len(uniq)} groups from {T} tiles, fold sizes '
+        f'{[len(f) for f in folds]}, folds are group-disjoint')
+    return folds
+
+
 def analyse(args):
     from vocab_calibrate import fast_fit_tau, W_GRID, full_and_real
     from argmax_reorder import hist_at, fit_scale
@@ -239,31 +267,7 @@ def analyse(args):
     cos_maps(out, feat, sep_dir, stems, P, stride)
 
     # the SAME folds and paired subsample as self_exemplar_screen.analyse
-    if args.group_re:
-        # group-disjoint folds (Vaihingen: tiles of one area are correlated), the
-        # same dealing as tau_cv.py --group-re. Without the flag: unchanged.
-        import re
-        pat = re.compile(args.group_re)
-        keys = []
-        for st in stems:
-            mm = pat.search(st)
-            if not mm:
-                raise SystemExit(f'--group-re {args.group_re!r} matched nothing on {st!r}')
-            keys.append(mm.group(1) if mm.groups() else mm.group(0))
-        uniq = sorted(set(keys))
-        if len(uniq) < args.folds:
-            raise SystemExit(f'{len(uniq)} groups is fewer than {args.folds} folds')
-        gid = np.array([uniq.index(k) for k in keys])
-        gperm = np.random.default_rng(args.seed).permutation(len(uniq))
-        gof = np.empty(len(uniq), dtype=int)
-        for k, part in enumerate(np.array_split(gperm, args.folds)):
-            gof[part] = k
-        folds = [np.where(gof[gid] == k)[0] for k in range(args.folds)]
-        log(f'grouping: {len(uniq)} groups from {T} tiles, fold sizes '
-            f'{[len(f) for f in folds]}, folds are group-disjoint')
-    else:
-        order = np.random.default_rng(args.seed).permutation(T)
-        folds = np.array_split(order, args.folds)
+    folds = make_folds(stems, args.seed, args.folds, args.group_re, log)
     prng = np.random.default_rng(args.seed + 1000)
     X, Cz, G = [], [], []
     for i in range(T):
