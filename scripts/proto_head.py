@@ -92,6 +92,55 @@ def fit_scale_split(S, Cos, G, alpha, bg, nc, rounds=3):
     return w
 
 
+def build_T(model, meta, sep_T, stride, sep, torch, Image, inference_model):
+    """The text-only (T) cache for the scored tiles, in exactly the format
+    self_exemplar_screen writes (on Potsdam, T came from that run). Gate G0:
+    the forward pass reproduces model.predict on the first 5 tiles."""
+    import torch.nn.functional as F
+    sep_T.mkdir(parents=True, exist_ok=True)
+    classes = meta['classes']
+    nc = len(classes)
+    (sep_T / '_meta.json').write_text(json.dumps(dict(bg_idx=int(meta['bg']), classes=classes,
+                                                      arm='T', stride=stride)))
+    img_dir, ann_dir = Path(meta['img_dir']), Path(meta['ann_dir'])
+    ext, aext, rzl = meta['ext'], meta['aext'], meta['rzl']
+    qidx = model.query_idx.cpu().numpy()
+    g0 = []
+    t0 = time.time()
+    for i, stem in enumerate(meta['held'], 1):
+        if (sep_T / f'{stem}.npz').exists():
+            continue
+        gt = np.array(Image.open(ann_dir / f'{stem}{aext}')).astype(np.int32)
+        if not rzl:
+            gt = np.where(gt == 255, 0, gt + 1)
+        img_p = img_dir / f'{stem}{ext}'
+        image = Image.open(img_p).convert('RGB')
+        W_, H_ = image.size
+        with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16):
+            state = model.processor.set_image(image)
+        S = sep.collapse(sep.infer(model, state, H_, W_, {}, torch, F), qidx, nc)
+        if len(g0) < 5:
+            ref = inference_model(model, str(img_p)).seg_logits.data.float().cpu().numpy()
+            g0.append(float(np.abs(ref - S).max()))
+        L = S[:, ::stride, ::stride].astype(np.float16)
+        top = np.argsort(-L.astype(np.float32), 0)[:2]
+        np.savez_compressed(sep_T / f'{stem}.npz', logits=L,
+                            gt=gt[::stride, ::stride].astype(np.uint8),
+                            conf=np.take_along_axis(L, top[:1], 0)[0],
+                            pred=top[0].astype(np.uint8), classes=np.array(classes))
+        if i % 50 == 0 or i == len(meta['held']):
+            print(f'  T cache {i}/{len(meta["held"])}  {(time.time() - t0) / i:.2f} s/tile',
+                  flush=True)
+    if g0:
+        ok = max(g0) <= 1e-3
+        print(f'G0 T cache reproduces model.predict, max |Δ| {max(g0):.2e} '
+              f'{"✅" if ok else "⛔ STOP -- the cache is not the pipeline"}')
+        if not ok:
+            for f in sep_T.glob('*.npz'):      # never leave a cache G0 rejected
+                f.unlink()
+            raise SystemExit(1)
+
+
 # --------------------------------------------------------------------------- #
 def run(args):
     import self_exemplar_screen as sep
@@ -103,18 +152,22 @@ def run(args):
     import custom_transforms      # noqa: F401
     import torch
     from PIL import Image
-    from mmseg.apis import init_model
+    from mmseg.apis import init_model, inference_model
 
     feat = Path(args.feat).expanduser()
     meta = json.loads((feat / 'meta.json').read_text())
     sep_T = Path(args.sep).expanduser() / 'T'
-    sep_stems = sorted(f.stem for f in sep_T.glob('*.npz'))
-    if sep_stems != sorted(meta['held']):
-        raise SystemExit('⛔ the feature screen and the self-exemplar screen hold different tiles')
     out = Path(args.out).expanduser()
     (out / 'vis').mkdir(parents=True, exist_ok=True)
     model = init_model(args.config, device='cuda')
     img_dir, ext = Path(meta['img_dir']), meta['ext']
+    if args.build_T:
+        build_T(model, meta, sep_T, args.stride, sep, torch, Image, inference_model)
+    sep_stems = sorted(f.stem for f in sep_T.glob('*.npz'))
+    if sep_stems != sorted(meta['held']):
+        raise SystemExit('⛔ the text-only (T) cache and the feature screen hold different tiles '
+                         f'({len(sep_stems)} vs {len(meta["held"])}). On a new dataset pass '
+                         f'--build-T.')
     t0 = time.time()
     for i, stem in enumerate(sep_stems, 1):
         if (out / 'vis' / f'{stem}.npz').exists():
@@ -186,8 +239,31 @@ def analyse(args):
     cos_maps(out, feat, sep_dir, stems, P, stride)
 
     # the SAME folds and paired subsample as self_exemplar_screen.analyse
-    order = np.random.default_rng(args.seed).permutation(T)
-    folds = np.array_split(order, args.folds)
+    if args.group_re:
+        # group-disjoint folds (Vaihingen: tiles of one area are correlated), the
+        # same dealing as tau_cv.py --group-re. Without the flag: unchanged.
+        import re
+        pat = re.compile(args.group_re)
+        keys = []
+        for st in stems:
+            mm = pat.search(st)
+            if not mm:
+                raise SystemExit(f'--group-re {args.group_re!r} matched nothing on {st!r}')
+            keys.append(mm.group(1) if mm.groups() else mm.group(0))
+        uniq = sorted(set(keys))
+        if len(uniq) < args.folds:
+            raise SystemExit(f'{len(uniq)} groups is fewer than {args.folds} folds')
+        gid = np.array([uniq.index(k) for k in keys])
+        gperm = np.random.default_rng(args.seed).permutation(len(uniq))
+        gof = np.empty(len(uniq), dtype=int)
+        for k, part in enumerate(np.array_split(gperm, args.folds)):
+            gof[part] = k
+        folds = [np.where(gof[gid] == k)[0] for k in range(args.folds)]
+        log(f'grouping: {len(uniq)} groups from {T} tiles, fold sizes '
+            f'{[len(f) for f in folds]}, folds are group-disjoint')
+    else:
+        order = np.random.default_rng(args.seed).permutation(T)
+        folds = np.array_split(order, args.folds)
     prng = np.random.default_rng(args.seed + 1000)
     X, Cz, G = [], [], []
     for i in range(T):
@@ -322,7 +398,7 @@ def analyse(args):
 
     log(f'\n## Gates\n')
     log(f'- H0 T row: A {np.mean(R["A"]):.2f} B {np.mean(R["B"]):.2f} C {np.mean(R["C"]):.2f} '
-        f'(self-exemplar screen: 58.97 / 58.96 / 63.99)')
+        f'(Potsdam self-exemplar screen: 58.97 / 58.96 / 63.99; other datasets: no reference)')
     log('- H1 alpha = 0 is the pipeline bit for bit: ✅ (asserted)')
     at, af = np.mean([r[0] for r in auc_rows]), np.mean([r[1] for r in auc_rows])
     log(f'- H2 pair AUC, held-out: text {at:.3f} -> fused {af:.3f} '
@@ -380,6 +456,9 @@ def main():
     r.add_argument('--feat', required=True)
     r.add_argument('--sep', required=True)
     r.add_argument('--out', required=True)
+    r.add_argument('--build-T', action='store_true',
+                   help='build the text-only cache in --sep/T first (a new dataset)')
+    r.add_argument('--stride', type=int, default=2)
     a = sub.add_parser('analyse')
     a.add_argument('--feat', required=True)
     a.add_argument('--sep', required=True)
@@ -387,6 +466,8 @@ def main():
     a.add_argument('--pair', default='tree,grass')
     a.add_argument('--tau', type=float, default=0.1)
     a.add_argument('--folds', type=int, default=5)
+    a.add_argument('--group-re', default=None,
+                   help='group-disjoint folds by this regex on the stem (Vaihingen: "^(area[0-9]+)_")')
     a.add_argument('--subsample', type=int, default=20000)
     a.add_argument('--seed', type=int, default=0)
     a.add_argument('--md', default=None)

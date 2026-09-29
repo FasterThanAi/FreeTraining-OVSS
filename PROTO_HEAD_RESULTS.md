@@ -54,3 +54,51 @@ score. That is the lever-2 convention this project already uses, for exactly thi
 `pred = argmax_c [log s_c + α·cos_c + log w_c]`, then keep the pixel if `s_pred ≥ τ_pred`.
 
 The bar is unchanged (C′ − C ≥ +1.0, mean − 2·sd > 0, 5/5 folds). **v2 is the only re-run.**
+
+## ✅ v2 result: Q1 HOLDS. The first gain beyond both levers in the project
+
+The numbers are from the workstation run of `proto_head.py analyse --version 2`, on the same 300
+tiles, folds and pixels as v1.
+
+| | mean | sd | folds + | gate |
+|---|---|---|---|---|
+| B′ − B | **+4.74** | | | |
+| ⭐ **C′ − C** | ⭐ **+1.87** | **0.84** | **5/5** | ✅ mean − 2sd **+0.19** |
+| C′ − C, catch-all-excluded | **+1.35** | | | |
+
+Per class at C:
+
+| class | Δ IoU |
+|---|---|
+| `clutter` *(catch-all)* | +4.87 |
+| ⭐ **grass** | **+4.56** |
+| ⭐ **tree** | **+2.28** |
+| car | −0.95 |
+
+- **α = 32 in every fold.**
+- **H2′:** the pair AUC rises from 0.877 to **0.917**.
+
+| | prediction | |
+|---|---|---|
+| **Q1** | C′ − C ≥ +1.0, mean − 2sd > 0, 5/5 | ✅ |
+| **Q2** | B′ − B > C′ − C (partial overlap with lever 2) | ✅ +4.74 > +1.87 |
+| **Q3** | tree + grass > 50% of the real-class gain | ✅ (the other real classes net slightly negative) |
+| **Q4** | α > 0 in 5/5 | ✅ |
+| **Q5** | car loses less than v1's −3.54 | ✅ −0.95 |
+
+**What it means.** SAM 3's prompt-free encoder features (`vision_features`) tell tree from grass
+better than its own text-grounded head does. As a second opinion at the argmax, they add +1.87 mIoU
+**on top of** per-class τ and per-class scale. Every earlier input-side intervention was absorbed
+by lever 2 (TTA, the UAVid word, fitted vocabulary, self-exemplars). This one is not, because it
+changes the pair AUC, which no per-class scale can change.
+
+⚠️ **Caveats, stated before a reviewer finds them:**
+
+1. **One dataset.**
+2. **v2 is a second attempt** after a measured design flaw in v1. Disclose both versions.
+3. **The margin is thin.** mean − 2sd is **+0.19**.
+4. **The catch-all carries part of the gain.** Excluded, it is +1.35.
+5. **It is cache arithmetic on a 20 000 px/tile paired subsample**, not yet `eval.py`.
+
+**Next, per the pre-registration:** Vaihingen, with the rule unchanged, under
+`prereg/predict_prototype_head_vaihingen.md`, which is committed before the run.

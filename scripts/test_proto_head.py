@@ -56,15 +56,54 @@ def build(td, informative, seed=0):
     return feat, sep, out
 
 
-def analyse(feat, sep, out, td, version=2):
+def analyse(feat, sep, out, td, version=2, extra=()):
     r = subprocess.run([sys.executable, str(HERE / 'proto_head.py'), 'analyse', '--feat', str(feat),
                         '--sep', str(sep), '--out', str(out), '--subsample', '200',
                         '--version', str(version),
-                        '--json', str(td / 'o.json')], capture_output=True, text=True)
+                        '--json', str(td / 'o.json'), *extra], capture_output=True, text=True)
     if r.returncode:
         print(r.stdout[-3000:], r.stderr[-3000:])
         raise SystemExit('analyse failed')
     return json.loads((td / 'o.json').read_text()), r.stdout
+
+
+def build_T_check(td):
+    """build_T on a fake model: writes the T format analyse reads, keeps gt as
+    stored when reduce_zero_label, and G0 stops the run when the forward pass is
+    not the pipeline."""
+    import types
+    import torch
+    from PIL import Image
+    img, ann = td / 'img', td / 'ann'
+    img.mkdir(parents=True), ann.mkdir()
+    rng = np.random.default_rng(0)
+    for s in ('area1_0_0', 'area2_0_0'):
+        Image.fromarray(rng.integers(0, 255, (16, 16, 3), dtype=np.uint8)).save(img / f'{s}.png')
+        Image.fromarray(rng.integers(0, 7, (16, 16), dtype=np.uint8)).save(ann / f'{s}.png')
+    meta = dict(classes=CLASSES, bg=5, held=['area1_0_0', 'area2_0_0'], img_dir=str(img),
+                ann_dir=str(ann), ext='.png', aext='.png', rzl=True)
+    S = rng.random((6, 16, 16)).astype(np.float32)
+    model = types.SimpleNamespace(query_idx=torch.arange(6),
+                                  processor=types.SimpleNamespace(set_image=lambda im: {}))
+    sep = types.SimpleNamespace(infer=lambda *a: S, collapse=lambda L, q, nc: L)
+    good = lambda m, p: types.SimpleNamespace(seg_logits=types.SimpleNamespace(data=torch.tensor(S)))
+    bad = lambda m, p: types.SimpleNamespace(seg_logits=types.SimpleNamespace(data=torch.tensor(S + .1)))
+    auto = torch.autocast
+    torch.autocast = lambda **k: torch.no_grad()             # CPU-only box
+    try:
+        ph.build_T(model, meta, td / 'T', 2, sep, torch, Image, good)
+        z = np.load(td / 'T' / 'area1_0_0.npz')
+        assert z['logits'].shape == (6, 8, 8) and z['gt'].shape == (8, 8)
+        assert np.array_equal(z['gt'], np.array(Image.open(ann / 'area1_0_0.png'))[::2, ::2])
+        assert json.loads((td / 'T' / '_meta.json').read_text())['bg_idx'] == 5
+        try:
+            ph.build_T(model, meta, td / 'T2', 2, sep, torch, Image, bad)
+            raise AssertionError('G0 did not stop a forward pass that is not the pipeline')
+        except SystemExit:
+            assert not list((td / 'T2').glob('*.npz')), 'a rejected cache was left on disk'
+    finally:
+        torch.autocast = auto
+    print('2f. build_T writes the T format; G0 stops a mismatched pipeline  ok')
 
 
 def main():
@@ -107,6 +146,18 @@ def main():
         assert r.returncode == 0 and 'exact log space' in r.stdout, r.stdout + r.stderr
         assert (td / 'o.json').read_text() == before
         print('2c. --diagnose runs read-only on the same outputs           ok')
+        # group-disjoint folds (Vaihingen): tiles h00-h24 in 10 fake areas by the last digit
+        j, so = analyse(td / 'inf' / 'feat', td / 'inf' / 'sep', td / 'inf' / 'out', td,
+                        extra=('--group-re', '^h[0-9]([0-9])'))
+        assert 'folds are group-disjoint' in so and np.mean(j['dC']) > 1.0, so[-2000:]
+        print(f"2d. --group-re: group-disjoint folds, C' - C {np.mean(j['dC']):+.2f}   ok")
+        r = subprocess.run([sys.executable, str(HERE / 'proto_head.py'), 'analyse', '--feat',
+                            str(td / 'inf' / 'feat'), '--sep', str(td / 'inf' / 'sep'),
+                            '--out', str(td / 'inf' / 'out'), '--group-re', '^zz'],
+                           capture_output=True, text=True)
+        assert r.returncode and 'matched nothing' in (r.stdout + r.stderr)
+        print('2e. --group-re that misses a tile stops the run            ok')
+        build_T_check(td / 'bt')
         j, so = analyse(*build(td / 'null', False, seed=1), td)
         assert np.mean(j['dC']) < 0.5, j['dC']
         print(f"2b. null features: alphas {j['alphas']}, C' - C {np.mean(j['dC']):+.2f}        ok")

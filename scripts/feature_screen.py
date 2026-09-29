@@ -99,7 +99,24 @@ def run_sam3(args):
     exts = ('.png', '.tif', '.jpg')
     ext = next(e for e in exts if any(img_dir.glob(f'*{e}')))
     aext = next((e for e in exts if any(ann_dir.glob(f'*{e}'))), ext)
-    cal, held = tile_lists(meta, img_dir, ext)
+    if args.cal_img_dir:
+        # TRANSFER layout (Vaihingen): prototypes from a separate split (e.g. train),
+        # scored tiles drawn from the config's split (val) exactly as tile_lists does.
+        cal_img = Path(args.cal_img_dir).expanduser()
+        cal_ann = Path(args.cal_ann_dir).expanduser()
+        cal = sorted(p.stem for p in cal_img.glob(f'*{ext}'))
+        vstems = sorted(p.stem for p in img_dir.glob(f'*{ext}'))
+        if set(cal) & set(vstems):
+            raise SystemExit('⛔ calibration and scored splits share tile names')
+        held = [str(s) for s in sorted(np.random.default_rng(0).choice(
+            vstems, min(args.n, len(vstems)), replace=False))]
+    else:
+        cal_img, cal_ann = img_dir, ann_dir
+        cal, held = tile_lists(meta, img_dir, ext, n=args.n)
+    if not cal:
+        raise SystemExit('⛔ no calibration tiles found')
+    dirs = {s: (cal_img, cal_ann) for s in cal}
+    dirs.update({s: (img_dir, ann_dir) for s in held})
     print(f'{len(cal)} calibration tiles (prototypes), {len(held)} held-out tiles (scored)')
 
     model = init_model(args.config, device='cuda')
@@ -109,17 +126,20 @@ def run_sam3(args):
         (out / d).mkdir(parents=True, exist_ok=True)
     (out / 'meta.json').write_text(json.dumps(dict(
         classes=classes, bg=int(meta['bg']), cal=cal, held=held,
-        img_dir=str(Path.cwd() / img_dir), ext=ext, n_px=N_PX)))
+        img_dir=str(Path.cwd() / img_dir), ann_dir=str(Path.cwd() / ann_dir),
+        cal_img_dir=str(Path.cwd() / cal_img), aext=aext, rzl=bool(rzl),
+        ext=ext, n_px=N_PX)))
     t0 = time.time()
     for i, stem in enumerate(cal + held, 1):
         if (out / 'sam3' / f'{stem}.npz').exists():
             continue
-        gt = np.array(Image.open(ann_dir / f'{stem}{aext}')).astype(np.int32)
+        idir, adir = dirs[stem]
+        gt = np.array(Image.open(adir / f'{stem}{aext}')).astype(np.int32)
         if not rzl:
             gt = np.where(gt == 255, 0, gt + 1)
         rng = np.random.default_rng(stem_seed(stem))
         yx = draw_pixels(gt, N_PX, rng)
-        image = Image.open(img_dir / f'{stem}{ext}').convert('RGB')
+        image = Image.open(idir / f'{stem}{ext}').convert('RGB')
         W_, H_ = image.size
         with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16):
             state = model.processor.set_image(image)
@@ -336,6 +356,11 @@ def main():
     s.add_argument('--config', required=True)
     s.add_argument('--export', required=True)
     s.add_argument('--out', required=True)
+    s.add_argument('--n', type=int, default=300, help='held-out tiles to score')
+    s.add_argument('--cal-img-dir', default=None,
+                   help='TRANSFER layout: the calibration split\'s images (relative to '
+                        '--segearth), e.g. Vaihingen train. Omit for Potsdam\'s layout.')
+    s.add_argument('--cal-ann-dir', default=None)
     d = sub.add_parser('dinov3')
     d.add_argument('--out', required=True)
     d.add_argument('--repo', required=True, help='the dinov3 code dir (has hubconf.py)')
