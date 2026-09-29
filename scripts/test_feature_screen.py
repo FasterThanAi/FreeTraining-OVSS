@@ -66,7 +66,60 @@ def main():
         assert 'P1** some text + α·proto gains ≥ +0.05 AUC: **HOLDS' in r.stdout
         print(f"3. analyse: text {j['text']['auc']:.3f} -> text+proto "
               f"{j['sam3_vis']['auc_comb']:.3f}, P1 HOLDS         ok")
+    t_dinov3_layout()
     print('\nALL PASS')
+
+
+# the exact folder layout of ~/ConInfer/dinov3, reduced to what the import touches
+_LAYOUT = {
+    '__init__.py': '',
+    'hubconf.py': 'from dinov3.hub.backbones import dinov3_vitl16  # noqa\n',
+    'hub/__init__.py': '',
+    'hub/backbones.py': ('import torch\n'
+                         'def dinov3_vitl16(weights=None, **kw):\n'
+                         '    return torch.nn.Identity()\n'),
+    'distributed/__init__.py': 'class TorchDistributedEnvironment: pass\n',
+    # the trap: a package named `logging` that needs `dinov3` importable
+    'logging/__init__.py': 'from dinov3.distributed import TorchDistributedEnvironment  # noqa\n',
+}
+
+_PROBE = '''
+import sys
+sys.argv = ["x", "dinov3", "--out", "NONE", "--repo", {repo!r}, "--weights", "w"]
+sys.path.insert(0, {here!r})
+import feature_screen as fs
+repo = fs.Path({repo!r}).resolve()
+root = fs.dinov3_import_root(repo)
+sys.path[:] = [p for p in sys.path if fs.Path(p or ".").resolve() != repo]
+sys.path.insert(0, str(root))
+import torch, logging
+assert hasattr(logging, "getLogger"), "stdlib logging was shadowed"
+m = torch.hub.load(str(repo), "dinov3_vitl16", source="local", weights="w")
+print("LOADED", type(m).__name__)
+'''
+
+
+def t_dinov3_layout():
+    import os
+    with tempfile.TemporaryDirectory() as td:
+        pkg = Path(td) / 'ConInfer' / 'dinov3'
+        for rel, src in _LAYOUT.items():
+            (pkg / rel).parent.mkdir(parents=True, exist_ok=True)
+            (pkg / rel).write_text(src)
+        assert fs.dinov3_import_root(pkg) == pkg.parent
+        # run it the way it was run on the workstation: WITH the bad PYTHONPATH
+        env = dict(os.environ, PYTHONPATH=str(pkg))
+        r = subprocess.run([sys.executable, '-c', _PROBE.format(repo=str(pkg), here=str(HERE))],
+                           capture_output=True, text=True, env=env, cwd=td)
+        assert 'LOADED Identity' in r.stdout, r.stdout + r.stderr
+        # and the standard GitHub layout, <clone>/dinov3/...
+        clone = Path(td) / 'clone'
+        for rel, src in _LAYOUT.items():
+            dst = clone / ('hubconf.py' if rel == 'hubconf.py' else f'dinov3/{rel}')
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(src)
+        assert fs.dinov3_import_root(clone) == clone
+    print('4. dinov3 loads from ConInfer\'s layout, even with PYTHONPATH set   ok')
 
 
 if __name__ == '__main__':

@@ -143,21 +143,41 @@ def run_sam3(args):
 SAT_MEAN, SAT_STD = (0.430, 0.411, 0.296), (0.213, 0.156, 0.143)
 
 
+def dinov3_import_root(repo):
+    """The directory to put on sys.path so that `import dinov3` works.
+
+    hubconf.py does `from dinov3.hub.backbones import ...`. Two layouts exist:
+      * <repo>/dinov3/...        (the GitHub clone)  -> put <repo> on the path
+      * <repo> IS the package    (ConInfer's copy: <repo>/hub, <repo>/logging)
+                                 -> put <repo>.parent on the path
+    ⛔ Never put the package directory itself on the path: its `logging/`
+    subpackage shadows the standard library and breaks `import torch`.
+    """
+    repo = Path(repo)
+    if (repo / 'dinov3' / '__init__.py').is_file():
+        return repo
+    if repo.name == 'dinov3' and (repo / 'hub').is_dir():
+        return repo.parent
+    raise SystemExit(f'⛔ cannot find the dinov3 package under {repo} '
+                     f'(expected {repo}/dinov3/, or {repo} itself to be the package)')
+
+
 def run_dinov3(args):
+    repo = Path(args.repo).expanduser().resolve()
+    root = dinov3_import_root(repo)
+    # drop the package dir if a PYTHONPATH put it there, BEFORE torch is imported
+    sys.path[:] = [p for p in sys.path if Path(p or '.').resolve() != repo]
+    sys.path.insert(0, str(root))
     import torch
     from PIL import Image
     out = Path(args.out).expanduser()
     if not (out / 'sam3' / '_done').is_file():
         raise SystemExit('⛔ run the `sam3` step first -- it draws the pixels this step reads')
     meta = json.loads((out / 'meta.json').read_text())
-    repo = Path(args.repo).expanduser()
     wts = Path(args.weights).expanduser()
     for p in (repo / 'hubconf.py', wts):
         if not p.exists():
             raise SystemExit(f'⛔ not found: {p}')
-    # hubconf.py does `from dinov3.hub.backbones import ...`, so the repo dir itself
-    # must be importable; torch.hub does not add it on every torch version.
-    sys.path.insert(0, str(repo))
     model = torch.hub.load(str(repo), 'dinov3_vitl16', source='local', weights=str(wts))
     model = model.cuda().eval()
     (out / 'dinov3').mkdir(exist_ok=True)
