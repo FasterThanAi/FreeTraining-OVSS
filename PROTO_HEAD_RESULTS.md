@@ -102,3 +102,75 @@ changes the pair AUC, which no per-class scale can change.
 
 **Next, per the pre-registration:** Vaihingen, with the rule unchanged, under
 `prereg/predict_prototype_head_vaihingen.md`, which is committed before the run.
+
+## ✅✅ Vaihingen replication (`prereg/predict_prototype_head_vaihingen.md`): V1 HOLDS
+
+**Run with the rule unchanged**:
+- prototypes from all 344 train tiles;
+- 300 val tiles scored, in 5 folds that keep each area's tiles together;
+- τ = 0.1, v2 code with no edits.
+
+**Gates:**
+- G0: the T cache reproduces `model.predict` at **0.00e+00**.
+- H0′: A = 60.40 against the published 60.76.
+- H1: asserted.
+- H2′: pair AUC 0.892 → **0.920**.
+
+| fold | α | A | B | C | B′ | C′ | pair AUC |
+|---|---|---|---|---|---|---|---|
+| 1 | 16 | 62.07 | 63.04 | 63.07 | 64.13 | 64.83 | 0.918 → 0.927 |
+| 2 | 16 | 58.40 | 59.79 | 60.17 | 60.50 | 61.25 | 0.917 → 0.939 |
+| 3 | 16 | 60.28 | 63.29 | 62.61 | 64.30 | 64.06 | 0.901 → 0.929 |
+| 4 | 16 | 60.26 | 62.92 | 62.98 | 64.79 | 65.14 | 0.852 → 0.898 |
+| 5 | 16 | 61.02 | 62.33 | 62.85 | 63.15 | 63.97 | 0.872 → 0.905 |
+
+| | mean | sd | folds + | mean − 2sd | catch-all-excluded |
+|---|---|---|---|---|---|
+| B′ − B | +1.10 | 0.46 | 5/5 | +0.18 | +0.75 |
+| ⭐ **C′ − C** | ⭐ **+1.51** | **0.45** | **5/5** | ⭐ **+0.61** | **+1.21** |
+
+Per class at C (pooled):
+
+| class | Δ IoU |
+|---|---|
+| ⭐ **grass** | **+3.52** |
+| clutter | +3.13 |
+| road | +1.30 |
+| tree | +0.90 |
+| building | +0.22 |
+| car | −0.38 |
+
+| | prediction | |
+|---|---|---|
+| **V1** ⭐ | C′ − C ≥ +1.0, mean − 2sd > 0, 5/5 | ✅ **+1.51 ± 0.45, 5/5, mean − 2sd +0.61** |
+| **V2** | `grass` has the largest real-class gain (the mirror of Potsdam) | ✅ **+3.52**, next is road +1.30 |
+| **V3** | α > 0 in 5/5 | ✅ (16 in every fold) |
+| **V4** | B′ − B > C′ − C | ⛔ **FAILS** (+1.10 vs +1.51) |
+
+### What it means
+
+- ⭐⭐ **The head replicates on its mirror dataset, and with a wider margin than on Potsdam.**
+  mean − 2sd is **+0.61** here against Potsdam's +0.19, and the folds are group-disjoint here where
+  Potsdam's were random.
+- ⭐ **Per-class scale failed on this pair; the prototype head works on it.** Lever 2 got only
+  +0.28 on Vaihingen and failed its permutation control. The head adds +1.51 on top of it,
+  landing on `grass`, the class that lever 2 and every word change could not reach.
+- ⭐ **V4 failing is informative, not damaging.** On Potsdam the head overlapped with lever 2 (B′ − B
+  +4.74 against C′ − C +1.87). On Vaihingen lever 2 has almost nothing to overlap with, so the head
+  adds **more** after both levers than after lever 1 alone. The two act on the argmax in different
+  ways. A per-class scale cannot re-rank tree against grass, and the head can.
+- ⚠️ **Different α:** 16 here, 32 on Potsdam, in every fold on each. It is fitted per dataset on
+  calibration data only, like τ and w.
+
+### Where the prototype head stands
+
+| | C′ − C | mean − 2sd | folds + | excl. catch-all | main class |
+|---|---|---|---|---|---|
+| Potsdam (RGB 5 cm) | +1.87 ± 0.84 | +0.19 | 5/5 | +1.35 | grass +4.56, tree +2.28 |
+| **Vaihingen (IRRG 9 cm)** | **+1.51 ± 0.45** | **+0.61** | **5/5** | **+1.21** | **grass +3.52** |
+
+⚠️ **Still cache arithmetic on a paired pixel subsample, not `eval.py`.** Per the addendum, the next
+step is an end-to-end verification on Potsdam. It needs the segmentor to compute the cosine
+map, which is a code change to the pipeline, so it gets its own pre-registration first.
+⚠️ The script's closing line on this run was Potsdam boilerplate ("write the Vaihingen
+addendum"). **Tables right, prose wrong**, again. The line is now dataset-neutral.

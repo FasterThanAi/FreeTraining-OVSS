@@ -427,7 +427,7 @@ def analyse(args):
     q1 = gateC and mC >= 1.0
     pos_sum = sum(max(dcls[c], 0) for c in real)
     share = (max(dcls[a], 0) + max(dcls[b], 0)) / pos_sum if pos_sum > 0 else 0.0
-    log('\n## Predictions (prereg/predict_prototype_head.md)\n')
+    log('\n## Predictions (numbered as in prereg/predict_prototype_head_v2.md; Vaihingen maps Q1->V1, Q2->V4, Q4->V3)\n')
     log(f'- **Q1** C\' − C ≥ +1.0, gated: **{"HOLDS" if q1 else "FAILS"}** ({mC:+.2f} ± {sdC:.2f}, {posC}/5)')
     log(f'- **Q2** B\' − B > C\' − C: **{"HOLDS" if dB.mean() > dC.mean() else "FAILS"}** '
         f'({dB.mean():+.2f} vs {dC.mean():+.2f})')
@@ -435,7 +435,7 @@ def analyse(args):
         f'**{"HOLDS" if share > 0.5 else "FAILS"}** ({100 * share:.0f}%)')
     log(f'- **Q4** alpha > 0 in 5/5 folds: **{"HOLDS" if all(x > 0 for x in alphas) else "FAILS"}** '
         f'(alphas {alphas})')
-    log(f'\n**{"CLOSURE FIRES (Q1 fails)" if not q1 else "Q1 HOLDS -- write the Vaihingen addendum, then run it unchanged"}**')
+    log(f'\n**{"CLOSURE FIRES (Q1 fails)" if not q1 else "Q1 HOLDS -- the gain beyond both levers clears the pre-registered bar on this dataset; read the prereg for this dataset for what follows"}**')
 
     if args.md:
         Path(args.md).parent.mkdir(parents=True, exist_ok=True)
