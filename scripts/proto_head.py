@@ -38,6 +38,60 @@ def fused(S, Cos, alpha):
     return (S * np.exp(alpha * (Cos - 1.0))).astype(np.float32)
 
 
+def hist_split(S, Cos, G, w, alpha, nc, nbins, chunk=2_000_000):
+    """v2. (gt, pred, bin) histogram where the ARGMAX reads the fused score
+    log s + alpha*cos + log w, and the BIN (what the threshold reads) is the RAW s.
+
+    alpha = 0, w = 1 gives exactly argmax_reorder.hist_at(S, G, 1): log is
+    monotone, and float16 scores have no values in (0, 1e-12) for the clamp to merge.
+    Log space, so a large alpha cannot overflow.
+    """
+    H = np.zeros(nc * nc * nbins, np.int64)
+    lw = np.log(np.asarray(w, np.float64))
+    for s in range(0, len(S), chunk):
+        e = min(s + chunk, len(S))
+        blk = S[s:e]
+        L = np.log(np.maximum(blk, 1e-12)) + lw
+        if alpha:
+            L = L + alpha * Cos[s:e]
+        pred = np.argmax(L, axis=1)
+        conf = blk[np.arange(e - s), pred]
+        b = np.clip((conf * nbins).astype(np.int32), 0, nbins - 1)
+        H += np.bincount((G[s:e] - 1) * nc * nbins + pred * nbins + b, minlength=nc * nc * nbins)
+    return H.reshape(nc, nc, nbins)
+
+
+def fit_scale_split(S, Cos, G, alpha, bg, nc, rounds=3):
+    """argmax_reorder.fit_scale, with the argmax/threshold split of hist_split:
+    same grid, coordinate ascent, tau refit inside every trial, geometric mean -> 1."""
+    from vocab_calibrate import fast_fit_tau, W_GRID, full_and_real
+    from tau_oracle import confusion_at, NBINS
+
+    def score(w):
+        H = hist_split(S, Cos, G, w, alpha, nc, NBINS)
+        t = fast_fit_tau(H, bg, NBINS, rounds=3)
+        return full_and_real(confusion_at(H, t, bg, NBINS), bg)[1]
+
+    w = np.ones(nc)
+    best = score(w)
+    for _ in range(rounds):
+        moved = False
+        for c in range(nc):
+            for cand in W_GRID:
+                if cand == w[c]:
+                    continue
+                trial = w.copy()
+                trial[c] = cand
+                sc = score(trial)
+                if sc > best + 1e-9:
+                    best, w, moved = sc, trial, True
+        w = w / float(np.exp(np.mean(np.log(w))))
+        best = score(w)
+        if not moved:
+            break
+    return w
+
+
 # --------------------------------------------------------------------------- #
 def run(args):
     import self_exemplar_screen as sep
@@ -150,8 +204,13 @@ def analyse(args):
     ones = np.ones(nc)
     obj = lambda H, t: full_and_real(confusion_at(H, t, bg, NBINS), bg)[1]
 
-    # H1: alpha = 0 is the pipeline, bit for bit
+    # H1: alpha = 0 is the pipeline, bit for bit (both versions)
     assert all(fused(x, c, 0) is x for x, c in zip(X[:3], Cz[:3]))
+    for x, c, g in list(zip(X, Cz, G))[:5]:
+        if len(g):
+            assert np.array_equal(hist_split(x, c, g, ones, 0, nc, NBINS),
+                                  hist_at(x, g, ones, nc, NBINS)), 'H1 failed for v2'
+    log(f'prototype head, version {args.version}\n')
 
     if args.diagnose:
         # Read-only check of the H2 failure, with the alphas the run ACTUALLY chose.
@@ -196,19 +255,28 @@ def analyse(args):
         tB = fast_fit_tau(hist_at(Xtr, Gtr, ones, nc, NBINS), bg, NBINS, rounds=3)
         wC, _ = fit_scale(Xtr, Gtr, bg, nc, NBINS, W_GRID, 'real', 3, 3, verbose=False)
         tC = fast_fit_tau(hist_at(Xtr, Gtr, wC, nc, NBINS), bg, NBINS, rounds=3)
-        # arm P: alpha and tau on calibration folds, then lever 2 on s'
+        # arm P: alpha and tau on calibration folds, then lever 2
+        #   v1: the fused score replaces s everywhere (threshold included) -- badly posed
+        #   v2: the prototype acts at the argmax only; the threshold reads the RAW score
+        if args.version == 1:
+            HP = lambda S_, C_, G_, w_, al_: hist_at(fused(S_, C_, al_), G_, w_, nc, NBINS)
+        else:
+            HP = lambda S_, C_, G_, w_, al_: hist_split(S_, C_, G_, w_, al_, nc, NBINS)
         best = None
         for al in ALPHAS:
-            H = hist_at(fused(Xtr, Ctr, al), Gtr, ones, nc, NBINS)
+            H = HP(Xtr, Ctr, Gtr, ones, al)
             t = fast_fit_tau(H, bg, NBINS, rounds=3)
             sc = obj(H, t)
             if best is None or sc > best[0] + 1e-9:
                 best = (sc, al, t)
         _, al, tBp = best
         alphas.append(al)
-        Ftr = fused(Xtr, Ctr, al)
-        wCp, _ = fit_scale(Ftr, Gtr, bg, nc, NBINS, W_GRID, 'real', 3, 3, verbose=False)
-        tCp = fast_fit_tau(hist_at(Ftr, Gtr, wCp, nc, NBINS), bg, NBINS, rounds=3)
+        if args.version == 1:
+            wCp, _ = fit_scale(fused(Xtr, Ctr, al), Gtr, bg, nc, NBINS, W_GRID, 'real', 3, 3,
+                               verbose=False)
+        else:
+            wCp = fit_scale_split(Xtr, Ctr, Gtr, al, bg, nc)
+        tCp = fast_fit_tau(HP(Xtr, Ctr, Gtr, wCp, al), bg, NBINS, rounds=3)
         # exact evaluation over every cached pixel of the held-out fold
         Hs = {kk: np.zeros((nc, nc, NBINS), np.int64) for kk in ('t1', 'tw', 'p1', 'pw')}
         for j in te:
@@ -218,11 +286,11 @@ def analyse(args):
             if not m.any():
                 continue
             L = z['logits'][:, m].T.astype(np.float32)
-            Fj = fused(L, np.load(out / 'cos' / f'{stems[j]}.npy').astype(np.float32), al)
+            Cj = np.load(out / 'cos' / f'{stems[j]}.npy').astype(np.float32)
             Hs['t1'] += hist_at(L, gt[m], ones, nc, NBINS)
             Hs['tw'] += hist_at(L, gt[m], wC, nc, NBINS)
-            Hs['p1'] += hist_at(Fj, gt[m], ones, nc, NBINS)
-            Hs['pw'] += hist_at(Fj, gt[m], wCp, nc, NBINS)
+            Hs['p1'] += HP(L, Cj, gt[m], ones, al)
+            Hs['pw'] += HP(L, Cj, gt[m], wCp, al)
         for key, (H, t) in {'A': (Hs['t1'], np.full(nc, args.tau)), 'B': (Hs['t1'], tB),
                             'C': (Hs['tw'], tC), 'Bp': (Hs['p1'], tBp),
                             'Cp': (Hs['pw'], tCp)}.items():
@@ -235,8 +303,14 @@ def analyse(args):
         Xte, Cte, Gte = cat(X, te), cat(Cz, te), cat(G, te)
         pm = np.isin(Gte, [a + 1, b + 1])
         y = Gte[pm] == a + 1
-        d = lambda S_: np.log(S_[pm][:, a] + 1e-4) - np.log(S_[pm][:, b] + 1e-4)
-        auc_rows.append((fs.auc(d(Xte), y), fs.auc(d(fused(Xte, Cte, al)), y)))
+        if args.version == 1:
+            d = lambda S_: np.log(S_[pm][:, a] + 1e-4) - np.log(S_[pm][:, b] + 1e-4)
+            auc_rows.append((fs.auc(d(Xte), y), fs.auc(d(fused(Xte, Cte, al)), y)))
+        else:                                    # exact log space (H2')
+            lt = np.log(np.maximum(Xte[pm][:, a], 1e-12).astype(np.float64)) - \
+                np.log(np.maximum(Xte[pm][:, b], 1e-12).astype(np.float64))
+            auc_rows.append((fs.auc(lt, y),
+                             fs.auc(lt + al * (Cte[pm][:, a] - Cte[pm][:, b]), y)))
         log(f'fold {k + 1}: alpha {al:>3}   T  A {R["A"][-1]:.2f} B {R["B"][-1]:.2f} '
             f'C {R["C"][-1]:.2f}   P  B\' {R["Bp"][-1]:.2f} C\' {R["Cp"][-1]:.2f}   '
             f'pair AUC {auc_rows[-1][0]:.3f} -> {auc_rows[-1][1]:.3f}')
@@ -317,6 +391,8 @@ def main():
     a.add_argument('--seed', type=int, default=0)
     a.add_argument('--md', default=None)
     a.add_argument('--json', default=None)
+    a.add_argument('--version', type=int, choices=[1, 2], default=2,
+                   help='1 = the badly-posed v1 (kept for reproduction); 2 = prereg v2')
     a.add_argument('--diagnose', action='store_true',
                    help='read-only: re-check H2 using the alphas in --json (no fitting)')
     args = ap.parse_args()
