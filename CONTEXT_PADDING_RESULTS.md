@@ -115,8 +115,27 @@ But it is a **different inference protocol** from the published tile-by-tile one
 reported as a protocol finding beside the published numbers, never as a like-for-like
 leaderboard entry.
 
-## 5. Next
+## 5. ✅ Verified end to end on Vaihingen: `eval.py` reads 63.58 against a predicted 63.54
 
-1. ⏳ End-to-end `eval.py` on arm c (`context_pad.py materialize`), Vaihingen first (smaller).
+`context_pad.py materialize --arm c` wrote the 398 windows with labels set to *ignore* outside
+each tile, and the **unmodified** `eval.py` scored them.
+
+| class | predicted | **`eval.py`** | Δ |
+|---|---|---|---|
+| impervious surface | 77.80 | 77.87 | 0.07 |
+| building | 90.34 | 90.30 | 0.04 |
+| low vegetation | 59.32 | 59.35 | 0.03 |
+| tree | 77.05 | 77.05 | 0.00 |
+| car | 71.16 | 71.30 | 0.14 |
+| clutter | 5.59 | 5.61 | 0.02 |
+| **mIoU** | **63.54** | ⭐ **63.58** | **0.04** |
+
+⭐ **Vaihingen: 60.76 → 63.58 (+2.82) by the official evaluator, with no labels**, against the
+labelled two-lever method's verified +2.26 on the same tiles. ⭐ **aAcc 81.26 → 83.55 (+2.29)**:
+the picture improves, not only the class average.
+
+## 6. Next
+
+1. ⏳ Potsdam end to end (same two commands, ~5 GB of windows).
 2. ⏳ Pre-register: (a) the downsample-and-back resolution control, and (b) the levers on top of
    arm c, with the absorption question stated in advance.
