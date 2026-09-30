@@ -226,6 +226,20 @@ def dataset(config):
     return stems, img_dir, ann_dir, ext, aext, ds.get('reduce_zero_label', True)
 
 
+def class_names(config):
+    """One class per LINE of the config's prompt file; commas separate synonyms of that class
+    (`building,house` is one class). The first synonym names it. No fallback: refuse instead."""
+    from mmengine.config import Config
+    path = Config.fromfile(config).model.get('classname_path')
+    if not path or not Path(path).is_file():
+        raise SystemExit(f'⛔ cannot read the class list: classname_path={path!r} '
+                         f'(run from ~/SegEarth-OV-3, where the config paths are relative)')
+    names = [l.split(',')[0].strip() for l in Path(path).read_text().splitlines() if l.strip()]
+    if not names:
+        raise SystemExit(f'⛔ {path} is empty')
+    return names
+
+
 def cmd_run(args):
     sys.path.insert(0, os.getcwd())
     import segearthov3_segmentor  # noqa: F401
@@ -238,8 +252,8 @@ def cmd_run(args):
     if args.areas:                                     # smoke test: whole source images only
         keep = sorted({parse(x)[0] for x in stems})[:args.areas]
         stems = [x for x in stems if parse(x)[0] in keep]
+    classes = class_names(args.config)
     model = init_model(args.config, device='cuda')
-    classes = list(model.dataset_meta['classes'])
     nc = len(classes)
     out = Path(args.out).expanduser()
     tmpd = Path(tempfile.mkdtemp(prefix='ctxpad_'))
