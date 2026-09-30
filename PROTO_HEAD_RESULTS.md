@@ -1,4 +1,13 @@
-# Prototype head on Potsdam: v1 was badly posed (the diagnosis is below); v2 is pre-registered
+# Prototype head (a "looks-like" vote from SAM 3's own image features): CLOSED as a mixed result
+
+> **Final status, 30 Sep 2026. Written up; no further runs.**
+> - **5-fold (cache):** Potsdam +1.87 ± 0.84, Vaihingen +1.51 ± 0.45 over both levers.
+> - **End to end, one deployment fit, `eval.py` exact to 0.10:** Potsdam **+0.14** ⛔,
+>   Vaihingen **+2.39** (real classes **+0.81**; `clutter` is 72% of it).
+> - **Not label-free** (Z1 failed on both). Prototypes need only **10–25** labelled tiles.
+>   α does not transfer across sensors.
+> - Paste-ready text for main: `drafts/for_main_prototype_head.md`.
+> - Sections below are in chronological order.
 
 **30 Sep 2026.** Setup: 300 held-out Potsdam tiles, 5 folds (seed 0), prototypes from 200
 calibration tiles. Reports: `results/proto/potsdam_head.md` (v1) and
