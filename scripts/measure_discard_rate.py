@@ -280,6 +280,17 @@ def main():
             model.set_prob_thd(args.tau)
         else:
             model.prob_thd = args.tau
+    # ⛔ The threshold actually in force. `args.tau` is None when --tau is omitted, and the
+    # sidecar below once did float(args.tau) -- which crashed AFTER the whole tile loop
+    # (30 Sep, Potsdam context cache). Read the model's own value instead of assuming.
+    if args.tau is not None:
+        tau_used = float(args.tau)
+    elif getattr(model, 'prob_thd', None) is not None:
+        tau_used = float(model.prob_thd)
+    else:                                           # a per-class vector from the config
+        _v = getattr(model, 'prob_thd_vec', None)
+        tau_used = [float(x) for x in _v.tolist()] if _v is not None else None
+    print(f'  threshold in force: {tau_used}')
     if args.no_presence:
         model.use_presence_score = False   # same trick: read at inference, not init
         print('  PRESENCE GATING DISABLED -- P_final = P_fused. '
@@ -550,7 +561,7 @@ def main():
         (cache_dir / labels.CACHE_META).write_text(json.dumps({
             'bg_idx': int(getattr(model, 'bg_idx', 0)),
             'classes': list(CLASSES),
-            'tau': float(args.tau),
+            'tau': tau_used,
             'sink': bool(_lab.sink),
         }, indent=2))
 
@@ -616,7 +627,7 @@ def main():
                     r[c] if isinstance(r[c], str) else f'{r[c]}' for c in cols) + '\n')
 
     pcts = np.array([r['discard_pct_of_real'] for r in per_image])
-    tau_str = args.tau if args.tau is not None else 'config default (0.5)'
+    tau_str = args.tau if args.tau is not None else f'config default ({tau_used})'
     summary = [
         '# Week 2 — Discard-Rate Diagnostic\n',
         f'- Images: **{len(names)}**  |  τ: **{tau_str}**',
