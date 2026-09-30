@@ -134,8 +134,27 @@ each tile, and the **unmodified** `eval.py` scored them.
 labelled two-lever method's verified +2.26 on the same tiles. ⭐ **aAcc 81.26 → 83.55 (+2.29)**:
 the picture improves, not only the class average.
 
+## 5b. ✅ Verified end to end on Potsdam: `eval.py` reads 62.08 against a predicted 62.07
+
+| class | predicted | **`eval.py`** | Δ |
+|---|---|---|---|
+| impervious surface | 73.81 | 73.78 | 0.03 |
+| building | 88.91 | 88.93 | 0.02 |
+| low vegetation | 63.90 | 63.91 | 0.01 |
+| tree | 47.96 | 47.95 | 0.01 |
+| car | 80.95 | 80.98 | 0.03 |
+| clutter | 16.91 | 16.92 | 0.01 |
+| **mIoU** | **62.07** | ⭐ **62.08** | **0.01** |
+
+⭐ **Potsdam: 57.83 → 62.08 (+4.25) by the official evaluator, no labels.** Max per-class gap
+0.03, the tightest agreement in the project. Both context results are now pipeline-verified.
+
+⚠️ `tree` still sits at **95.71% precision and 49.0% recall** under context: it fires correctly
+and still misses half the trees. So lever 2's target is not gone. Whether it still pays on top is
+`prereg/predict_context_levers.md`, and this is a reason to run it, not a result.
+
 ## 6. Next
 
-1. ⏳ Potsdam end to end (same two commands, ~5 GB of windows).
+1. ✅ Potsdam end to end (§5b).
 2. ⏳ Pre-register: (a) the downsample-and-back resolution control, and (b) the levers on top of
    arm c, with the absorption question stated in advance.
