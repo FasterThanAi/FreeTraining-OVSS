@@ -153,8 +153,65 @@ the picture improves, not only the class average.
 and still misses half the trees. So lever 2's target is not gone. Whether it still pays on top is
 `prereg/predict_context_levers.md`, and this is a reason to run it, not a result.
 
-## 6. Next
+## 7. ⭐⭐ It is the CONTEXT: the controls (`prereg/predict_context_controls.md`, `c887994`)
 
-1. ✅ Potsdam end to end (§5b).
-2. ⏳ Pre-register: (a) the downsample-and-back resolution control, and (b) the levers on top of
-   arm c, with the absorption question stated in advance.
+Two arms put the true tile at exactly arm c's position, surrounded by something else:
+**f** = one flat colour (apparent size only), **e** = real imagery from a **different** source
+image (realistic, but the wrong neighbourhood).
+
+| | Potsdam | Vaihingen |
+|---|---|---|
+| a  the tile | 57.87 | 60.75 |
+| f  flat colour around it | 57.64 | 60.15 |
+| e  WRONG neighbourhood around it | 59.35 | 60.67 |
+| c  RIGHT neighbourhood | **62.07** | **63.54** |
+
+**The +4.20 (Potsdam) splits cleanly into three steps:**
+
+| step | Potsdam | Vaihingen | what it is |
+|---|---|---|---|
+| f − a | **−0.23** [−0.92, +0.38], 5/14 | **−0.60** [−1.38, +0.05], 6/17 | apparent size alone: **nothing** |
+| e − f | +1.71 [−0.11, +3.83], 11/14 | +0.52 [−1.24, +2.36], 9/17 | any realistic surroundings: small, not significant |
+| ⭐ **c − e** | ⭐ **+2.73** [+0.94, +4.38], **12/14** | ⭐ **+2.87** [+1.80, +3.97], **15/17** | ⭐ **the RIGHT neighbourhood** |
+
+> ⭐⭐ **Scale contributes nothing, and the largest single part of the gain on both datasets is
+> having the tile's own neighbourhood rather than someone else's.** The claim is context, and
+> arms e and f are its controls.
+
+### Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **R1** | Potsdam c − e ≥ +1.0, c beats e on ≥ 10/14 | **+2.73, 12/14** | ✅ **HOLDS** |
+| **R2** | Potsdam c − f ≥ +1.0, ≥ 10/14 | **+4.44, 14/14** | ✅ **HOLDS** |
+| **R3** | f − a within [−1.5, +1.0] | **−0.23** (point was −0.3) | ✅ **HOLDS** |
+| **R4** | Vaihingen c − e > 0 and c − f > 0 | **+2.87, +3.40** | ✅ **HOLDS** |
+| **R5** | `tree` has the largest c − e on Potsdam | ⛔ `tree` has the **smallest** (+0.68); `building` the largest (+6.63) | ⛔ **FAILS** |
+
+### ⭐ R5's failure is the most informative row: two kinds of context
+
+| class | e − f *(any realistic surroundings)* | c − e *(the right neighbourhood)* |
+|---|---|---|
+| **tree** | ⭐ **+9.42** (Vaihingen +1.08) | +0.68 (+1.14) |
+| **grass** | ⭐ **+6.32** (Vaihingen **+5.10**) | +1.07 (+2.13) |
+| **building** | −2.67 (−2.13) | ⭐ **+6.63** (+3.53) |
+| **road** | −1.25 (−1.77) | ⭐ **+3.15** (Vaihingen **+8.24**) |
+| **car** | +1.57 (+1.66) | ⭐ +2.77 (+1.87) |
+
+- ⭐ **Vegetation needs *a scene*, not *its* scene.** `tree` and `grass` recover almost all of their
+  gain from any realistic surroundings: a green patch among other aerial imagery is judged
+  differently from a green patch on its own.
+- ⭐ **Buildings and roads need *their own* neighbourhood.** With the wrong one they are
+  **worse** than on a flat colour, and with the right one they gain most. The plausible
+  mechanism, not yet measured: these are the classes cut by tile borders, and only the real
+  neighbourhood completes the roof or the road across the edge.
+- ⛔ I predicted `tree` would need the specific neighbourhood most. It needs it least.
+
+⚠️ Donors come from the same city and sensor, so arm e is realistic imagery of the same kind of
+scene. That makes c − e a **conservative** estimate of the neighbourhood's value.
+
+## 8. Next
+
+1. ✅ Potsdam and Vaihingen end to end (§5, §5b).
+2. ✅ Context vs scale controls (§7).
+3. ⏳ Levers on top of context: `prereg/predict_context_levers.md` (`c887994`), Potsdam.
