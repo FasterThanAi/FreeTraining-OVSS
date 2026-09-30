@@ -174,3 +174,74 @@ step is an end-to-end verification on Potsdam. It needs the segmentor to compute
 map, which is a code change to the pipeline, so it gets its own pre-registration first.
 ⚠️ The script's closing line on this run was Potsdam boilerplate ("write the Vaihingen
 addendum"). **Tables right, prose wrong**, again. The line is now dataset-neutral.
+
+## Ablations (`prereg/predict_prototype_ablations.md`): what the head needs
+
+Reports: `results/proto/{potsdam,vaihingen}_ablate.md`.
+
+- **G1 ✅ on both datasets.** The `full` set reproduces the recorded runs to 0.000, with identical
+  α in every fold.
+- **No class lacked a pseudo prototype.**
+- **Pseudo-label purity**, checked against labels for the record only: Potsdam **92.8%**,
+  Vaihingen **96.9%**.
+
+| | Potsdam | Vaihingen |
+|---|---|---|
+| **A** head alone (labelled, α fitted, published τ, no levers) | ⭐ **+3.40 ± 0.73, 5/5 ✅** | ⛔ **+0.05 ± 0.50, 4/5** |
+| head + lever 1 (B′ − B) | +4.74 | +1.10 |
+| head + both levers (C′ − C) | +1.87 | +1.51 |
+| **Z** label-free (pseudo prototypes, α transferred, no levers) | **+1.15 ± 0.61, 5/5** (⛔ gate: mean − 2sd −0.07) | ⛔ **−0.73 ± 1.01, 1/5** |
+| same α transfer, **labelled** prototypes | +2.80 ± 0.50, 5/5 ✅ | ⛔ −0.35, 1/5 |
+| pseudo prototypes, α fitted, both levers | +0.27 ± 1.16, 4/5 | **+1.10 ± 0.42, 5/5** |
+
+Tile curve. The first column uses α transferred and no levers, so its labelled budget is the
+prototype tiles **only**:
+
+| prototype tiles | Potsdam: α transferred | Potsdam: both levers | Vaihingen: α transferred | Vaihingen: both levers |
+|---|---|---|---|---|
+| 5 | +1.74 | | −0.64 | |
+| 10 | **+2.47** | | −0.61 | |
+| 25 | +2.50 | +1.44 | −0.37 | **+1.65** |
+| 100 | +2.85 | | −0.41 | |
+| full (200 / 344) | +2.80 | +1.87 | −0.35 | +1.51 |
+
+### Scorecard: 6 of 12 dataset-level predictions hold, and none holds on both datasets
+
+| | Potsdam | Vaihingen |
+|---|---|---|
+| **A1** head alone clears the gate | ✅ | ⛔ |
+| **A2** alone > on top of both levers | ✅ | ⛔ |
+| **T1** 25 tiles keep ≥ 80% (both levers) | ⛔ 77% | ✅ 109% |
+| **T2** 5 tiles in total keep ≥ 50% | ✅ 62% | ⛔ |
+| **Z1** ⭐ fully label-free clears the gate | ⛔ (5/5, gate by 0.07) | ⛔ |
+| **Z2** pseudo prototypes + levers keep ≥ 50% | ⛔ | ✅ 73% |
+
+### ⛔ Z1 fails on both datasets, so the closure fires as written
+
+- **The method is few-shot calibrated, not label-free.**
+- **No second pseudo-label rule, no iterative relabelling, no α tuned on the target.**
+- Tip-Adapter (Zhang et al., ECCV 2022) is cited as the precedent for the fusion.
+
+### What the ablations establish
+
+1. ⭐ **The prototypes themselves are cheap.**
+   - On Potsdam, **10 labelled tiles** (α transferred, no levers) give +2.47 of the full +2.80.
+   - On Vaihingen, **25 tiles** match the full set on top of both levers (+1.65 vs +1.51).
+   - The labelled budget is therefore set by the **α / τ / w fit** (~240 tiles), not by the
+     prototypes.
+2. ⛔ **α does not transfer across sensors.**
+   - Potsdam's α = 32 applied to Vaihingen **hurts**, even with labelled prototypes (−0.35).
+   - Vaihingen's 16 on Potsdam still helps (+2.80).
+   - α must be fitted per dataset, which is one more reason the method needs labels.
+3. ⛔ **The head is not a standalone fix; on Vaihingen it only works together with the
+   per-class threshold.**
+   - Alone it is +0.05 (α fitted to 8).
+   - With lever 1 it is +1.10, and with both levers +1.51.
+   - On Potsdam it works alone (+3.40) and partly overlaps lever 2.
+   - **The deployable method is head + levers, and it must be described that way.** Why
+     Vaihingen needs the threshold is **not measured**. A plausible reading is that re-ranking
+     tree/grass changes which raw score the fixed τ reads (the non-monotone discard effect,
+     PIXEL_ACCURACY §11). Stated as a hypothesis.
+4. ⚠️ **Pseudo labels are 93–97% pure and still underperform labelled prototypes.** Confident
+   pixels are the easy ones, so their prototypes miss the tree/grass boundary cases the head
+   exists for. This is the Z1 prior's reason, now observed.
