@@ -245,3 +245,67 @@ prototype tiles **only**:
 4. ⚠️ **Pseudo labels are 93–97% pure and still underperform labelled prototypes.** Confident
    pixels are the easy ones, so their prototypes miss the tree/grass boundary cases the head
    exists for. This is the Z1 prior's reason, now observed.
+
+## ⛔ End-to-end through eval.py (`prereg/predict_prototype_e2e.md`): E1 FAILS on Potsdam
+
+**Setup:**
+- One labelled split per dataset, used for everything: prototypes, α, τ and w. Potsdam used its
+  200 calibration tiles; Vaihingen used its 344 train tiles.
+- `eval.py` on the patched segmentor scored 300 tiles that no fit touched.
+- Predictions were committed in `77b7a72`, **before** `eval.py` ran:
+  `results/proto/*_e2e_pred.md`.
+- The calibration-tile caches passed G0 on both datasets (0.00e+00).
+
+| | rung | predicted | **eval.py** | Δ | real-class mIoU (measured) |
+|---|---|---|---|---|---|
+| Potsdam | A published | 58.70 | **58.62** | −0.08 | 66.38 |
+| | C both levers | 64.27 | **64.17** | −0.10 | 73.72 |
+| | C′ head + levers (α 64) | 64.35 | **64.31** | −0.04 | 73.65 |
+| Vaihingen | A published | 60.91 | **60.92** | +0.01 | 71.82 |
+| | C both levers | 62.77 | **62.79** | +0.03 | 74.38 |
+| | C′ head + levers (α 16) | 65.16 | **65.18** | +0.02 | 75.19 |
+
+Measured C′ − C per class (IoU):
+
+| | road | building | grass | tree | car | clutter | **full** | **real classes** |
+|---|---|---|---|---|---|---|---|---|
+| Potsdam | +0.14 | −1.61 | +0.92 | +1.13 | −0.94 | +1.22 | **+0.14** | **−0.07** |
+| Vaihingen | +1.50 | +0.52 | **+3.49** | −0.28 | −1.17 | **+10.27** | **+2.39** | **+0.81** |
+
+pixel accuracy (aAcc), C → C′: Potsdam 81.53 → 81.31, Vaihingen 83.72 → 85.12.
+
+| | prediction | Potsdam | Vaihingen | |
+|---|---|---|---|---|
+| **E0** | eval.py within 0.30 of the cache, every rung | ✅ max 0.10 | ✅ max 0.03 | ✅ |
+| **E1** ⭐ | measured C′ − C ≥ +1.0 on both | ⛔ **+0.14** | ✅ +2.39 | ⛔ **FAILS** |
+| **E2** | grass among the top two real-class gains | ✅ (tree, grass) | ✅ (grass) | ✅ |
+| **E3** | real-class C′ − C > 0 on both | ⛔ −0.07 | ✅ +0.81 | ⛔ |
+
+### What it means
+
+1. ✅ **The instrument is exact for the new method as well.** The patched segmentor reproduces
+   the cache on all six rungs, to at most 0.10. **Eleventh verified chain.**
+2. ⛔ **Under a single deployment fit, the head is null on Potsdam.** The 5-fold estimate was
+   +1.87 ± 0.84; this fit gives +0.14. The grass and tree gains (+0.92 / +1.13) are paid for by
+   building (−1.61) and car (−0.94).
+3. ⚠️ **On Vaihingen it verifies at +2.39, but 72% of that is the catch-all.** `clutter` goes
+   4.88 → 15.15. **The real classes gain +0.81**, led by grass +3.49, the class predicted in
+   advance. aAcc rises +1.40.
+4. **Per the closure, the measured numbers are what is reported.** The 5-fold cache numbers stay as
+   the development record. There is no refit on scored tiles and no α change.
+
+### ⚠️ Why Potsdam differs: a hypothesis I raised before this run, now largely retracted
+
+Before the A and C numbers were in, I suggested the fit might be biased because α was chosen on
+the **same** tiles that built the prototypes. **That cannot be large.**
+- Each prototype is the mean of roughly 50 000 pixels, so any one fit pixel moves its own
+  prototype by about 1/50 000.
+- Vaihingen used the identical design and verified.
+
+The more likely reading is **fit-to-fit variance**:
+- The fitted α was **64**, against 32 in every Potsdam fold.
+- The lever-2 vector moved as well: `tree` 3.71 → 4.69 (with the head), `building` 0.61 → 0.95.
+- The 5-fold gains themselves ranged widely (sd 0.84 on 60-tile folds).
+
+**How much a single deployment of this head can be trusted is therefore the open question.**
+It is measurable on caches that already exist, without the GPU.
