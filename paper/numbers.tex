@@ -865,3 +865,63 @@
 \newcommand{\phTenTiles}{+2.47}     % Potsdam head alone, 10 labelled tiles, alpha transferred
 \newcommand{\phPseudoPot}{+1.15}    % label-free, Potsdam
 \newcommand{\phPseudoVai}{-0.73}    % label-free, Vaihingen
+% ---- writing pass, 30 Sep: values that were typed inline, now macros -------
+\newcommand{\paUavGain}{+5.57}       % PIXEL_ACCURACY §12 / UAVID §18, aAcc 79.24 -> 84.81
+\newcommand{\cnClaim}{+2.80}         % ConInfer's own reported gain over SegEarth-OV (arXiv:2603.29271)
+\newcommand{\baseSecs}{0.85}         % WEEK1 §6, s/image, baseline on LoveDA
+\newcommand{\relaxApx}{99M}          % WEEK1 §7.2, px recovered tau 0.5 -> 0.3
+\newcommand{\relaxAcost}{0.73}       % ...for this mIoU
+\newcommand{\relaxBcost}{4.81}       % tau 0.3 -> 0.1, a near-identical px count
+\newcommand{\relaxRight}{85.3M}      % WEEK1 §8.2, agricultural px recovered correctly
+\newcommand{\relaxWrong}{147.9M}     % ...and false positives created
+\newcommand{\potsBracketLo}{3.78}    % prereg/predict_dataset (Potsdam), registered discard bracket, %
+\newcommand{\potsBracketHi}{10.88}
+\newcommand{\baseRatePots}{75.1}     % POTSDAM_RESULTS, real-class share among catch-all-assigned px, %
+\newcommand{\baseRateLove}{43.1}     % WEEK3 §7
+\newcommand{\baseRateOem}{82.7}      % WEEK3 §7
+\newcommand{\ivBandHi}{0.62}         % WEEK3 §7b: the 0.58-0.62 band LoveDA sits in (low end = \ivSatLo)
+\newcommand{\agriPrec}{66.9}         % WEEK1 §5, LoveDA agricultural precision
+\newcommand{\agriRec}{62.0}          % ...recall
+\newcommand{\mrOemBuild}{+4.34}      % WEEK3 §9h, OEM per-class gains under the real objective
+\newcommand{\mrOemRoad}{+2.94}
+\newcommand{\mrOemPave}{+2.71}
+\newcommand{\mrOemCrop}{+2.50}
+\newcommand{\mrOemRealBase}{47.54}   % WEEK3 §9h, OEM real-class mean at the published tau
+\newcommand{\potsLandSum}{5.22}      % POTSDAM_RESULTS, summed real-class IoU gain
+\newcommand{\potsClutterIoU}{16.96}  % POTSDAM_RESULTS, clutter IoU at the published tau
+\newcommand{\potsRealBase}{66.05}    % ...real-class mean
+\newcommand{\loveDistort}{0.31}      % WEEK3 §9h, LoveDA headline distortion by the catch-all
+\newcommand{\potsCarGain}{+3.70}     % POTSDAM_RESULTS, per-class tau
+\newcommand{\eePerClassTol}{0.04}    % WEEK3 §9c, max per-class |predicted - eval.py|
+\newcommand{\eeBgGain}{+0.85}        % WEEK3 §9c, background in the single deployment fit
+\newcommand{\eeRoadLoss}{0.53}       % WEEK3 §9c, road's loss in that fit
+\newcommand{\ruleLove}{-0.17}        % WEEK3 §9a, best label-free per-class rule (Otsu), LoveDA
+\newcommand{\ruleOem}{+4.77}         % WEEK3 §9a, presence-scaled rule, OEM (catch-all artefact)
+\newcommand{\cnPreBar}{+0.50}        % prereg/predict_coninfer_scaling.md C1 bar
+\newcommand{\uavScaleKeep}{96\%}     % UAVID §17, scale kept across the split
+\newcommand{\uavTauKeep}{77\%}       % UAVID §17, thresholds kept
+\newcommand{\dlrEEWithin}{44 of 51}  % DLRSD §1, per-class predictions within tolerance
+\newcommand{\dlrEETol}{0.20}
+\newcommand{\dlrShrubsC}{13.35}      % DLRSD §13, shrubs (was chaparral) at rung C
+\newcommand{\dlrWinLoss}{2.21}       % DLRSD §10b, win mass / loss mass
+\newcommand{\dlrMedTile}{+0.07}      % DLRSD §10b, median tile
+\newcommand{\paLoveDecTol}{0.001}    % PIXEL_ACCURACY §11a, decomposition residual
+\newcommand{\rangeRareShare}{7.3}    % DLRSD §14, share of pixels of the 4 rare classes, %
+\newcommand{\rangeRareGain}{34}      % ...their summed IoU gain
+\newcommand{\rangeCommonShare}{39.4} % ...share of buildings+water+pavement, %
+\newcommand{\vcalInstr}{0.02}        % VOCAB_CALIBRATION, one cache vs three eval.py runs, max |delta|
+\newcommand{\oracleTauForest}{0.440} % THRESHOLD_LAW §14, LoveDA oracle vector, forest
+\newcommand{\oracleRealSum}{+8.63}   % WEEK3 §9a, real classes' summed IoU gain at the per-class oracle
+\newcommand{\lvHeadDom}{96\%}        % HEAD_FUSION §3b: one head wins >96% of pixels for 5 of 6 classes
+\newcommand{\lvInstMax}{3.3\%}       % HEAD_FUSION §3b, instance head's max share for 5 of 6 LoveDA classes
+\newcommand{\vaiTiles}{398}          % VAIHINGEN §1, val tiles at 512^2
+\newcommand{\vaiBase}{60.76}         % VAIHINGEN §1, our reproduction
+\newcommand{\vaiPub}{60.8}           % SegEarth-OV3 Table 2
+\newcommand{\isaidShare}{97.11\%}    % WEEK3 §7a, iSAID catch-all share of GT
+\newcommand{\subSpan}{35}            % SUBSTITUTION §2, rural/urban span in threshold gain
+\newcommand{\subScRural}{+1.22}      % SUBSTITUTION §2, scale gain, rural
+\newcommand{\subScUrban}{+1.25}      % ...urban
+\newcommand{\subScDiff}{+0.03}
+\newcommand{\subScSE}{0.35}
+\newcommand{\capOemWaterFix}{+2.14}  % SEPARABILITY, OEM gain if water alone were at its oracle
+\newcommand{\noveltyNoise}{0.966}    % WEEK3 §9, novelty AUC on random-colour control images
