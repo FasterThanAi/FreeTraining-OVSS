@@ -1420,13 +1420,29 @@ catch-all class is structural, not a naming failure} --- which is a firmer negat
 than the prediction alone gave, because the cheapest alternative explanation has
 now been tested and rejected.
 
+\paragraph{\best{A vocabulary fitted on the calibration tiles reaches the scale, and
+stops there.}} The obvious response to an unreported lever worth several points is to
+fit it, on the same labelled tiles as the thresholds. We cached a score map for each
+of \vcalPool{} candidate words on every LoveDA tile, closed the pool before any run,
+and chose each class's word set by exhaustive search with the thresholds refitted in
+every trial. A class prompted with a word set is the maximum over its words' channels
+--- the segmentor's own synonym rule --- so one cache reproduces three independently
+evaluated vocabularies to within 0.02 mIoU. Across five folds the fitted vocabulary
+gains \vcalCV{}~$\pm$~\vcalCVsd{} over the published one, which fails our gate, and
+\vcalOnTop{} on top of both levers. It is not an artefact of prompt count: it beats a
+control that makes the same number of word changes at random in four folds of five,
+and it drops the word \texttt{background} itself in every fold. Verified end to end,
+\best{the fitted words reach \vcalEvalV{}, the class scale \vcalEvalC{}, and both
+together \vcalEvalVC{}}: the two repair the same errors. The scale is free at
+inference; the fitted vocabulary costs \vcalSlow{} more.
+
 \paragraph{What we take from this.} A one-word change is worth \vocUavGain{} on
 UAVid and \vocLoveBarren{} on LoveDA, against \loveTotal{} for our complete
 method on LoveDA. \best{The vocabulary is the largest single lever we have measured
 in this pipeline, it is unreported, and the direction of a change to it is not
-predictable from the class name.} We do not offer a method for choosing prompts ---
-our three arms give a gain, a loss and a mixed result under one rule, which is the
-point. We offer the measurement, and the
+predictable from the class name.} Fitting the prompts on labelled tiles does not beat fitting the scale, and on LoveDA it
+substitutes for it; hand-chosen prompts give a gain, a loss and a mixed result under one
+rule. We therefore offer no method for choosing them. We offer the measurement, and the
 recommendation that the prompt list be reported and ablated alongside the
 architecture, because on these benchmarks it is worth more than the methods being
 compared.
@@ -1971,6 +1987,14 @@ inference, and its cost is concentrated --- one DLRSD category loses four of its
 six ground-truth classes. \best{We report it as a conditional result with a
 checkable condition, not as a method.}
 
+\paragraph{What is left after both levers.} After both levers the dominant remaining error is a wrong class rather than a
+discard on four of five datasets; on Potsdam and Vaihingen a single pair
+(\texttt{grass}/\texttt{tree}) carries \ceilPairPots{} and \ceilPairVaih{} of
+peeking headroom, and SAM 3's own scores separate that pair at an AUC of only
+\pairAUC{}, so reaching it needs evidence beyond the text-conditioned scores. SAM\,3's own
+encoder features rank the pair better, but a vote built on them did not survive
+deployment (Appendix~\ref{sec:proto}).
+
 \paragraph{The two metrics we report can disagree, including about us.} Class-mean
 IoU and pixel accuracy price different decisions, and Sec.~\ref{sec:range} gives a
 case where a wider search range gains \rangeDlr{}~mIoU on DLRSD while pixel
@@ -2163,4 +2187,48 @@ is not true.
 
 \bibliographystyle{plain}
 \bibliography{refs}
+
+\appendix
+
+\section{A prototype head: signal that does not survive deployment}
+\label{sec:proto}
+
+Both levers act on SAM\,3's text-conditioned scores. Any per-class rescaling leaves the ranking of
+two classes' pixels unchanged, so neither lever can separate a pair the text head confuses. We
+asked whether SAM\,3's prompt-free encoder features could.
+
+On 300 held-out Potsdam tiles, a single mean prototype of \texttt{vision\_features} ranks
+\emph{tree} against \emph{grass} at AUC~\phAucProto, above the text head's \phAucText. A DINOv3
+satellite backbone adds nothing further, so no second model is needed.
+
+We therefore add a similarity vote at the argmax only,
+\[
+  \hat{y}(x)=\arg\max_c \big[\log s_c(x)+\log w_c+\alpha\cos(f(x),p_c)\big],
+\]
+with the threshold reading the raw score as before. This is the fusion of
+Tip-Adapter~\cite{zhang2022tipadapter}, and prototypes are the construction of
+\cite{snell2017prototypical}; we claim neither. A first form, which multiplied the scores, was
+badly posed: it pushed 82--100\% of scores into the lowest threshold bin. We report it and ran
+exactly one corrected version.
+
+Pre-registered and five-fold, from the cache, the vote adds \phCvPot$\pm$\phCvPotSd{} mIoU on
+Potsdam and \phCvVai$\pm$\phCvVaiSd{} on Vaihingen \emph{on top of both levers}. The gain lands on
+the starved green class of each dataset, which are mirror images of each other.
+
+It did not survive deployment. With a single fit and \texttt{eval.py} on 300 unseen tiles, the
+pipeline matches the cache to \phEteMaxErr{} mIoU on every rung, yet the gain is \phEtePot{} on
+Potsdam. On Vaihingen it is \phEteVai{}, but only \phEteVaiReal{} over the real classes; the rest
+is the catch-all.
+
+The ablations locate the cost:
+\begin{itemize}
+  \item Ten labelled tiles suffice for the prototypes (\phTenTiles{} on Potsdam).
+  \item The weight $\alpha$ does not transfer across sensors.
+  \item Prototypes built from SAM\,3's own confident pixels, with no labels, give \phPseudoPot{}
+        and \phPseudoVai.
+\end{itemize}
+
+SAM\,3's encoder therefore holds class information its text head does not use. A few-shot vote
+can recover some of it, but in our hands not reliably enough to claim as a method.
+
 \end{document}

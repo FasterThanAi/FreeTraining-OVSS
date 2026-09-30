@@ -305,6 +305,99 @@ lever 2 +2.03) · final **63.62**, still above the Oracle's 59.7.
 ⛔ **The method's UAVid contribution is +3.22, NOT +6.69** — the earlier figure bundled a
 prompt defect into the method. Consistent with LoveDA +2.32 and Potsdam +5.67.
 
+### ⛔⭐ THE PROTOTYPE HEAD: real signal, NOT a verified method. @PROTO_HEAD_RESULTS.md, 30 Sep.
+
+**The idea.** SAM 3's prompt-free encoder features (`vision_features`) rank tree against grass
+better than its own text head does:
+- pair AUC 0.885 against 0.875 from a plain mean prototype;
+- DINOv3 adds nothing over them (0.926 = 0.926), so no second model is needed.
+
+**The head.** At the argmax only, add a "looks like" vote:
+
+`pred = argmax_c [log s_c + log w_c + α·cos(f(x), p_c)]`
+
+- `p_c` is the mean feature of class c over labelled tiles.
+- The threshold still reads the raw score.
+- **This is Tip-Adapter's fusion (Zhang et al. ECCV 2022) moved to dense SAM 3 features. Cite it;
+  claim no priority.**
+
+Why it is outside lever 2's family: a per-class scale cannot change the tree-vs-grass pixel
+ranking (AUC is scale-invariant), and the vote can.
+
+⛔ **v1 was badly posed.** `s·exp(α(cos−1))` crushed 82–100% of scores into threshold bin 0.
+Diagnosed and recorded; v2 was the only re-run.
+
+⭐ **5-fold, from the cache, over both levers:** Potsdam **+1.87 ± 0.84**, Vaihingen
+**+1.51 ± 0.45** (5/5 folds each; Vaihingen folds keep whole areas together). Grass/tree gain on
+both, including the mirror-image starvation (Potsdam `tree`, Vaihingen `grass`).
+
+⛔⛔ **END TO END, it does NOT verify on both** (`prereg/predict_prototype_e2e.md`):
+- One deployment fit per dataset, on 200 / 344 labelled tiles.
+- `eval.py` on 300 unseen tiles matches the cache on all 6 rungs, max 0.10.
+- **Potsdam C′ − C = +0.14** (real classes −0.07; α fitted 64 against 32 in every fold).
+- **Vaihingen +2.39**, but **`clutter` is 72% of it**; real classes +0.81, grass +3.49.
+- **E1 fails. The 5-fold numbers are the development record; the measured numbers are what is
+  reported.** The likely cause is fit-to-fit instability, which is not measured.
+
+⛔ **NOT label-free.** Prototypes from SAM 3's own confident pixels (93–97% pure) fail on both
+datasets:
+- Potsdam +1.15, 5/5 folds but misses the gate by 0.07;
+- Vaihingen −0.73.
+
+Confident pixels are the easy ones. **Few-shot calibrated, not zero-shot.**
+
+⭐ **Prototypes are cheap:** 10 labelled tiles give +2.47 of +2.80 (Potsdam, head alone), and
+25 match the full set (Vaihingen, both levers). ⛔ **α does not transfer across sensors:**
+Potsdam's 32 on Vaihingen costs −0.35. ⛔ **On Vaihingen the head alone is +0.05**; it needs
+the per-class τ.
+
+⛔ **CLOSED.** No second fusion form, no pseudo-label variant, no refit.
+
+### ⛔⭐ FITTING THE VOCABULARY = FITTING THE SCALE. @VOCAB_CALIBRATION_RESULTS.md, 26 Sep.
+
+Direction A: choose each class's words from a closed pool of 36 on the same labelled tiles as
+the levers. The per-word cache (`cache_word_scores.py`) stores every word's score map, so any
+vocabulary is the max over its channels. ✅ **The instrument is exact**: one cache reproduces three
+eval.py runs (published 47.38, k1 40.90, k3 45.13) to 0.02, so on LoveDA **a word question is now
+CPU work**.
+
+⛔ **Closure fired (pre-registered, `07508de`).** 5-fold V − B **+1.00 ± 0.79, 4/5 folds**
+(mean−2sd −0.58); on top of both levers VC − C **+0.25**. Peeking ceiling only **+2.26**: the
+hand-tuned LoveDA vocabulary left little. ⚠️ Under the same stride-4 / 10k-px setup, lever 2 fails
+its gate too (+1.25 ± 0.70 vs the recorded +1.16 ± 0.19). The words are not weaker than the
+scale; the protocol is noisier.
+
+⭐ **The words are real, not arity.** V beats the matched-arity control R+ in 4/5 folds, and R+
+caught pure-noise words 0/5 in the synthetic test. The choices are stable: `barren`→`barren, soil`
+5/5; `agricultural`→`farmland` 5/5; `road`→`highway` 4/5; and ⭐ **`background` drops its own name
+5/5** (median presence 0.022; the model cannot see the word).
+
+⭐⭐ **VERIFIED END TO END (P2, 200 cal / 1469 held out): words 49.02, scale 49.03, both 49.05.**
+Every rung is within 0.05 of prediction; this is the ninth verified chain. **Fourth substitution
+in the project** (TTA, UAVid's word, DLRSD `court`). ⛔ DLRSD's add-up remains the
+counter-example. ⭐ **Deploy the scale, not the words**: same mIoU, better aAcc (63.69 vs 63.60),
+and free, where the fitted vocabulary costs +28% inference time (16 prompts against 11).
+
+### ⭐ WHAT IS LEFT AFTER BOTH LEVERS, priced. @ERROR_CEILINGS_RESULTS.md, 26 Sep.
+
+At rung C, **wrong-class error dominates everywhere except LoveDA**:
+
+- Potsdam 12.8% wrong-class vs 4.2% discarded;
+- Vaihingen 12.2% vs 3.2%;
+- DLRSD 23.6% vs 10.6%;
+- LoveDA 11.3% vs 22.6%.
+
+⭐ **Potsdam and Vaihingen: ONE pair.** Fixing `grass↔tree` alone is worth **+7.96 / +6.59**
+(peeking), about half their wrong-class headroom.
+
+⛔ **DLRSD is diffuse.** All wrong-class error is worth +40.08, but its worst pair only +1.08, so
+no pairwise method reaches it.
+
+⛔⭐ **A pairwise rule on SAM 3's scores is closed.** On `grass/tree`, lever 2's fitted ratio is
+within **0.006** of the best possible ratio rule, and the scores separate the pair at AUC only
+**0.83**. Any further gain on that pair needs **new evidence** (a second feature source), not a
+new decision rule.
+
 ### ⛔⭐ SCENE-ADAPTIVE CALIBRATION IS CLOSED, AND WHAT SURVIVES IS A VOCABULARY RESULT. @SCENE_ADAPTIVE_RESULTS.md, 22 Sep.
 
 The proposal's *"extend beyond one vector per dataset"* objective, priced by its ORACLE CEILING

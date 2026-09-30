@@ -833,3 +833,35 @@
 \newcommand{\dlrWideInc}{+1.04}        % DLRSD's widening increment...
 \newcommand{\dlrWideIncSD}{0.92}       % ...which FAILS its gate at -0.80
 \newcommand{\wWide}{0.10--10}          % the wide scale search range
+% ---- VOCAB_CALIBRATION_RESULTS.md: a FITTED vocabulary (26 Sep) ----------
+\newcommand{\vcalPool}{36}             % candidate words, closed before any run
+\newcommand{\vcalCV}{+1.00}            % 5-fold V - B, full mIoU
+\newcommand{\vcalCVsd}{0.79}           % ...sd; 4/5 folds, fails the gate at -0.58
+\newcommand{\vcalCVreal}{+1.53}        % 5-fold V - B, catch-all-excluded (= C - B's +1.53)
+\newcommand{\vcalOnTop}{+0.25}         % 5-fold VC - C
+\newcommand{\vcalCeil}{+2.26}          % peeking ceiling O - B
+\newcommand{\vcalEvalV}{49.02}         % eval.py, 1469 held-out: fitted words + tau
+\newcommand{\vcalEvalC}{49.03}         % eval.py: published words + tau + scale
+\newcommand{\vcalEvalVC}{49.05}        % eval.py: both
+\newcommand{\vcalSlow}{28\%}           % inference cost of the fitted vocabulary (16 vs 11 prompts)
+% ---- ERROR_CEILINGS_RESULTS.md: what is left after both levers --------------
+\newcommand{\ceilPairPots}{+7.96}      % Potsdam, fix grass<->tree only (peeking)
+\newcommand{\ceilPairVaih}{+6.59}      % Vaihingen, same pair
+\newcommand{\ceilDlrConf}{+40.08}      % DLRSD, fix ALL wrong-class pixels
+\newcommand{\ceilDlrPair}{+1.08}       % DLRSD, fix its worst pair only
+\newcommand{\pairAUC}{0.83}            % SAM 3 score-ratio AUC, grass vs tree
+\newcommand{\pairGap}{0.006}           % lever 2 vs the best possible ratio rule
+% --- prototype head (PROTO_HEAD_RESULTS.md, 30 Sep) -------------------------
+\newcommand{\phAucText}{0.875}      % tree/grass pair AUC, SAM 3 text head, Potsdam
+\newcommand{\phAucProto}{0.885}     % same, mean prototype of vision_features
+\newcommand{\phCvPot}{+1.87}        % 5-fold C'-C, Potsdam (cache)
+\newcommand{\phCvPotSd}{0.84}
+\newcommand{\phCvVai}{+1.51}        % 5-fold C'-C, Vaihingen (cache, area-disjoint folds)
+\newcommand{\phCvVaiSd}{0.45}
+\newcommand{\phEtePot}{+0.14}       % eval.py C'-C, Potsdam, one deployment fit
+\newcommand{\phEteVai}{+2.39}       % eval.py C'-C, Vaihingen
+\newcommand{\phEteVaiReal}{+0.81}   % same, real classes only
+\newcommand{\phEteMaxErr}{0.10}     % max |eval.py - cache| over 6 rungs
+\newcommand{\phTenTiles}{+2.47}     % Potsdam head alone, 10 labelled tiles, alpha transferred
+\newcommand{\phPseudoPot}{+1.15}    % label-free, Potsdam
+\newcommand{\phPseudoVai}{-0.73}    % label-free, Vaihingen
