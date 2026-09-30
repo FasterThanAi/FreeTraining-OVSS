@@ -85,8 +85,8 @@ catch-all that owns a ninth of the metric. That exclusion is itself a recommenda
 unweighted mean, so a catch-all owns $1/N$ of the score however meaningful it is,
 and we observe it moving the headline in both directions.
 The correction also demonstrably reaches the residual the first paragraph is about:
-held out, it lowers the discard rate from \raDiscA{} to \raDiscC{}, and
-\best{\raCorrect{} of the pixels it recovers land on the correct class:
+held out, it lowers the discard rate from \raDiscA{} to \raDiscC{}.
+\best{\raCorrect{} of the pixels it recovers land on the correct class, or
 \raWPR{} wrong per right, against \tauRatio{} for the global threshold sweep that
 reaches the same mass.}
 A \emph{second} correction follows from the same argument. Per-class thresholds are
@@ -157,8 +157,8 @@ prior, adds \priorGain{} over copying the largest neighbouring region, where a
 
 Running the same pipeline on a second dataset explains why, and the explanation
 is the paper's main contribution. On OpenEarthMap, whose \bg{} class is a rare
-genuine label rather than a catch-all, only \discardOEM{} is discarded, there
-are no catastrophic tiles, and the residual is easy to detect: the runner-up
+genuine label rather than a catch-all, only \discardOEM{} is discarded and there
+are no catastrophic tiles. The residual is also easy to detect: the runner-up
 class score reaches AUC \aucOEM{} where on LoveDA nine separate signals sit at
 chance (\suppref{sup:auc}). \best{Detectability is a property of the annotation scheme, not of the
 model.} A catch-all class gives the model a plausible answer everywhere, so a
@@ -277,17 +277,17 @@ headroom is rather than only that we failed to reach it.
 SegEarth-OV~\cite{segearthov} established the setting, introducing a feature
 upsampler trained on unlabelled imagery to recover the spatial detail that
 CLIP's $1/16$ downsampling destroys. Its successor,
-SegEarth-OV3~\cite{segearthov3}, replaces the CLIP stack with SAM~3~\cite{sam3}
-and contributes two components we inherit: \emph{dual-head mask fusion}, which
+SegEarth-OV3~\cite{segearthov3}, replaces the CLIP stack with SAM~3~\cite{sam3}.
+It contributes two components we inherit. \emph{Dual-head mask fusion}
 takes the elementwise maximum of the dense semantic head and the aggregated
-instance head, and \emph{presence-guided filtering}, which multiplies each class
+instance head. \emph{Presence-guided filtering} multiplies each class
 map by a scalar presence score before thresholding. It is our baseline
 throughout, and we reproduce it to within rounding on both datasets.
 
 \paragraph{Dense prediction from vision--language models.}
 The training-free line begins with the observation that CLIP~\cite{clip} carries
 usable dense information once the pooling that destroys it is
-removed~\cite{maskclip}, and continues through corrections to its
+removed~\cite{maskclip}. It continues through corrections to its
 attention~\cite{sclip,clearclip} and to the features guiding it~\cite{proxyclip};
 grouping-based alternatives learn segment structure from text supervision
 alone~\cite{groupvit}. SAM~3 changes the setting rather than extending it:
@@ -461,10 +461,10 @@ returns. Held out over five folds on all 1669 tiles, the discard rate falls from
 \raNew{} newly discarded, a net \raDrop{} points. \best{Of the recovered pixels,
 \raCorrect{} land on the correct class: \raWPR{} wrong per right, against
 \tauRatio{} for the threshold sweep that reaches the same residual.} The
-per-class split is the mechanism in miniature: the four classes whose fitted
+per-class split is the mechanism in miniature. The four classes whose fitted
 threshold moves \emph{down} recover heavily and accurately (\texttt{water}
-\raWaterA{}~$\to$~\raWaterC{} at \raWaterOk{} correct), while
-\texttt{road}, whose threshold moves \emph{up} to \eeSpreadHi{}, discards
+\raWaterA{}~$\to$~\raWaterC{} at \raWaterOk{} correct).
+By contrast \texttt{road}, whose threshold moves \emph{up} to \eeSpreadHi{}, discards
 \raRoadDelta{} points \emph{more} than the baseline and thereby raises its
 precision. The correction is not a recovery method; it recovers where recovery
 is cheap and discards harder where it is not.
@@ -1523,7 +1523,7 @@ own labels (\scnDlrP{}), and wrongly suppresses \scnDlrLost{} of held-out pixels
 scene classifier wrong one time in twenty costs \scnErrFiveCost{}~mIoU (\scnErrFive{}), and
 the rule is still positive at a $40\%$ error rate (\scnErrForty{}). \best{And it
 must delete, not demote}: scaling an absent class to $0.1$ or $0.3$ instead of
-suppressing it gives \scnSupTenth{} and \scnSupThird{}, because a factor $f$ lets
+suppressing it gives \scnSupTenth{} and \scnSupThird{}. A factor $f$ lets
 the class win wherever it clears a $1/f$ margin, and the classes a palette
 suppresses are precisely the over-firing ones.
 
@@ -1607,10 +1607,10 @@ measure why it cannot pay: for five of six real classes one head wins over
 scale already fits. The presence exponent orders the classes by how heavily the
 gate touches them ($\rho=\lvGammaRho{}$, $p=\lvGammaP{}$, exact), placing
 \texttt{forest}, the most-gated and worst-performing class, lowest. The bias
-finds one thing consistently, a negative value for the catch-all alone, which
-reads as \emph{suppress the catch-all where scores are small}; but \mechB{} of
-catch-all assignments are argmax wins and the rest are the threshold rule, so it
-addresses a twentieth of the mechanism and the scale already reorders that.
+finds one thing consistently: a negative value for the catch-all alone, which
+reads as \emph{suppress the catch-all where scores are small}. But only \mechB{} of
+catch-all assignments are argmax wins, and the rest come from the threshold rule. It
+therefore addresses a twentieth of the mechanism and the scale already reorders that.
 
 \paragraph{What this delimits.} Two corrections that change \emph{which label a
 score earns} succeed; three that change \emph{the score itself} do not.
@@ -1631,7 +1631,7 @@ a genuine second measurement, and unlike them it works
 our correction is orthogonal to a better pipeline or compensating for a worse
 one. Paired fold by fold on identical tiles and identical partitions,
 augmentation is worth \ttaAtA{}~mIoU on the baseline, \ttaAtB{} once per-class
-thresholds are applied, and \best{\ttaAtC{} once the per-class scale is}; from
+thresholds are applied, and \best{\ttaAtC{} once the per-class scale is}. From
 the other side, the scale's own gain falls from \ttaScaleWithout{} to
 \ttaScaleWith{} when augmentation precedes it. \best{The two are substitutes, and
 mechanically so: both change which class wins the argmax, while the threshold
@@ -1770,7 +1770,7 @@ underperforms throughout this paper.
 \paragraph{\best{And it says why every label-free rule failed.}} The rules of
 Section~\ref{sec:bound} used a class's \emph{aggregate} precision. Equation~\ref{eq:law}
 says the quantity that sets the threshold is the precision \emph{at} the
-threshold, and the two are not close: on DLRSD \texttt{ship} has an aggregate
+threshold, and the two are not close. On DLRSD \texttt{ship} has an aggregate
 precision of \lawShipAgg{} and a local precision at its own optimum of
 \lawShipLoc{}; on Potsdam \texttt{tree} reads \lawTreeAgg{} against
 \lawTreeLoc{}. Across all \lawCaches{} caches, aggregate precision misses the
@@ -1791,7 +1791,7 @@ metric, not about a score scale.
 threshold, the sweep should be unnecessary. It is. Estimating $q$ as a
 \emph{monotone} curve (isotonic regression, which is classical per-class
 calibration~\cite{zadrozny2002}) and reading the crossing recovers the swept
-optimum on \lawExact{} of \lawClasses{} classes; rebuilding $\mathrm{IoU}(t)$ from
+optimum on \lawExact{} of \lawClasses{} classes. Rebuilding $\mathrm{IoU}(t)$ from
 that curve and $K$, so the sweep is never consulted at all, recovers it on all
 \lawExactRecon{}. \best{The labelled input collapses from a threshold search to
 two objects per class: one curve and one number.} And the number is nearly free:
@@ -1938,20 +1938,20 @@ Sec.~\ref{sec:scene} tests it, and it does not help.
 \paragraph{A vocabulary the benchmarks do not contain.} To see what the
 pipeline does where nothing has been tuned for it, we ran it unchanged on
 \indTiles{} tiles cut from \indScenes{} openly licensed UAV scenes over India at
-\indGSD{}, a region absent from all our benchmarks, under two class lists
+\indGSD{}, a region absent from all our benchmarks. We used two class lists
 typed at inference (Figure~\ref{fig:vocab}). On a flooded building the two
-vocabularies recover the same partition to within half a point
-(\indFloodA{}\%/\indFloodB{}\% for the inundated area under \texttt{water} and
-\texttt{flood water}; \indBldgA{}\%/\indBldgB{}\% for the structure), so
+vocabularies recover the same partition to within half a point. The inundated area reads
+\indFloodA{}\%/\indFloodB{}\% under \texttt{water} and
+\texttt{flood water} respectively, and the structure \indBldgA{}\%/\indBldgB{}\%. So
 \best{the segmentation is stable under renaming and it is the labels that follow
 the vocabulary}. On a photovoltaic array the settlement vocabulary, having no
 word for panels, assigns \indVegA{}\% of the tile to a single class; supplying
 \texttt{solar panel} recovers \indSolarB{}\%.
 
 \best{That last number is our own argument arriving unprompted.} The panels are
-evidently visible to the model, which fires on them, but under one global
-threshold and no calibration it commits to a small fraction of their extent,
-which is the low-recall regime per-class thresholds exist to correct (the
+evidently visible to the model, which fires on them. But under one global
+threshold and no calibration it commits to a small fraction of their extent.
+That is the low-recall regime per-class thresholds exist to correct (the
 \texttt{tree} case of Section~\ref{sec:scaleresults} at \treeP{}\% precision and
 \treeR{}\% recall is the same shape). Here we cannot correct it: the imagery is
 unlabelled, and Section~\ref{sec:limitations} shows thresholds fitted elsewhere
