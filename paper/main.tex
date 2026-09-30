@@ -759,12 +759,13 @@ where it overstated it. The per-class movements are ordinary segmentation gains:
 
 \paragraph{Reporting recommendation.} We therefore report both, and suggest the
 field does. That a single averaged score can hide the behaviour it is meant to
-summarise is not a new worry~\cite{evalmeasure}; what is new here is a concrete,
+summarise is not a new worry~\cite{evalmeasure}. What is new here is a concrete,
 measured instance of it in open-vocabulary segmentation, moving the headline in
 both directions. mIoU is an \emph{unweighted} mean over $N$ classes, so \best{a
-catch-all owns exactly $1/N$ of the metric however meaningful it is}:
-\mrLoveLever{} on LoveDA for a class its annotation guide defines as ``everything
-else'', \mrOemLever{} on OpenEarthMap for a class covering \bgShareOEM{} of the pixels.
+catch-all owns exactly $1/N$ of the metric however meaningful it is}. That is
+\mrLoveLever{} on LoveDA, for a class its annotation guide defines as ``everything
+else'', and \mrOemLever{} on OpenEarthMap, for a class covering \bgShareOEM{} of the
+pixels.
 A ten-point move in that one class is worth more than most methods claim. The
 distortion is present before any method is applied: OpenEarthMap's \bg{} sits at
 \mrOemBgIoU{}~IoU against a real-class mean of \mrOemRealBase{}, so its published headline
@@ -1600,7 +1601,7 @@ multiplier cannot reach.
 \best{The fitted parameters recover real structure; correcting it buys nothing.}
 The fusion ratio reproduces SAM~3's things/stuff duality with no supervision about
 which class is which (Potsdam \texttt{car} $\rho=\lvRhoCar{}$ toward the instance
-head, \texttt{building} $\rho=\lvRhoBuild{}$ toward the semantic one), and we
+head, \texttt{building} $\rho=\lvRhoBuild{}$ toward the semantic one). We also
 measure why it cannot pay: for five of six real classes one head wins over
 \lvHeadDom{} of the pixels, so the ratio is a no-op or a uniform rescale, which the
 scale already fits. The presence exponent orders the classes by how heavily the
@@ -1972,12 +1973,12 @@ the same source. That answers both questions at once.
 \label{sec:limitations}
 
 \paragraph{One parameter set per dataset.} Both levers fit a single vector for
-a whole dataset, so they are correct on average and wrong on individual scenes: on
-DLRSD \dlrTilesDown{} of \dlrTiles{} tiles are worse and \dlrTilesDead{} are
-emptied entirely, and \texttt{pavement}, down-weighted because it over-predicts
+a whole dataset, so they are correct on average and wrong on individual scenes.
+On DLRSD \dlrTilesDown{} of \dlrTiles{} tiles are worse and \dlrTilesDead{} are
+emptied entirely. \texttt{pavement}, down-weighted because it over-predicts
 across the dataset, is wrong on precisely the tiles that are mostly pavement. The
-obvious remedy is to fit per scene, and Sec.~\ref{sec:scene} reports that we tried
-it and it does not work: once its control is subtracted, per-scene fitting is worth
+obvious remedy is to fit per scene, and Sec.~\ref{sec:scene} reports that it does
+not work. Once its control is subtracted, per-scene fitting is worth
 \scnDlrFit{}~mIoU on DLRSD and \scnPotsFit{} on Potsdam, and the wrong scene's
 vector costs several times what the right one gains. \best{This limitation is
 therefore measured and open, not merely unattempted.}
@@ -1993,22 +1994,22 @@ six ground-truth classes. \best{We report it as a conditional result with a
 checkable condition, not as a method.}
 
 \paragraph{What is left after both levers.} After both levers the dominant remaining error is a wrong class rather than a
-discard on four of five datasets; on Potsdam and Vaihingen a single pair
+discard, on four of five datasets. On Potsdam and Vaihingen a single pair
 (\texttt{grass}/\texttt{tree}) carries \ceilPairPots{} and \ceilPairVaih{} of
-peeking headroom, and SAM 3's own scores separate that pair at an AUC of only
+peeking headroom. SAM~3's own scores separate that pair at an AUC of only
 \pairAUC{}, so reaching it needs evidence beyond the text-conditioned scores. SAM\,3's own
 encoder features rank the pair better, but a vote built on them did not survive
 deployment (Appendix~\ref{sec:proto}).
 
 \paragraph{The two metrics we report can disagree, including about us.} Class-mean
-IoU and pixel accuracy price different decisions, and Sec.~\ref{sec:range} gives a
+IoU and pixel accuracy price different decisions. Sec.~\ref{sec:range} gives a
 case where a wider search range gains \rangeDlr{}~mIoU on DLRSD while pixel
 accuracy \emph{falls} \paDlrC{}~$\to$~\rangeDlraAcc{}, because four classes
 covering \rangeRareShare{}\% of the pixels gain at the expense of three covering
-\rangeCommonShare{}\%. We
-keep the narrower range for that reason, but the general point cuts at our own
-headline metric as much as at the benchmarks': \best{a class-averaged score can be
-improved by decisions that make the average picture worse}, so we report both
+\rangeCommonShare{}\%. We keep the narrower range for that reason. The general
+point cuts at our own headline metric as much as at the benchmarks': \best{a
+class-averaged score can be improved by decisions that make the average picture
+worse}, so we report both
 throughout.
 
 \paragraph{Classes the pipeline cannot ground are out of reach.} Neither lever
@@ -2089,8 +2090,8 @@ differ. They are \subScRural{} and \subScUrban{}: a difference of \subScDiff{} a
 standard error of \subScSE{}, where the effect the reading was drawn from spans five points.
 \best{This is a refutation from power, not a null from weakness}, and the ordering
 is withdrawn. What the same measurement shows instead is that the scale gain is
-\emph{invariant} to what the threshold collected, consistent with the two levers
-acting on disjoint error mass: thresholds on the \mechA{} of the residual that
+\emph{invariant} to what the threshold collected. That is consistent with the two
+levers acting on disjoint error mass: thresholds on the \mechA{} of the residual that
 falls below $\tau$, the scale on the \mechB{} the argmax loses plus the real-class
 confusion no threshold reaches. That is two strata of one dataset and inherits
 the same gate.
