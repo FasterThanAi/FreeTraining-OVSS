@@ -56,15 +56,15 @@ def main():
                 cut(img, lab, f'area{i}', d, order=order)
             stems = sorted(p.stem for p in (d / 'img').glob('*.png'))
             out = d / 'out'
-            got = cp.process(stems, d / 'img', d / 'ann', '.png', '.png', ['a', 'b', 'c'], 1024,
+            got = cp.process(stems, d / 'img', d / 'ann', '.png', '.png', ['a', 'b', 'c', 'e', 'f'], 1024,
                              True, NC, fake_infer, out, lambda s: None)
             assert got == order, (got, order)
-            for a in 'abc':
+            for a in 'abcef':
                 conf = sum(cp.load_arm(out, a).values())
                 assert np.isclose(cp.miou(conf), 100.0), (a, cp.miou(conf))
                 assert conf.sum() == sum((np.array(Image.open(d / 'ann' / f'{s}.png')) > 0).sum()
                                          for s in stems), 'scored pixel count differs from the tiles'
-            print(f'1. box order {order!r} detected; arms a/b/c crop back exactly (mIoU 100, '
+            print(f'1. box order {order!r} detected; arms a/b/c/e/f crop back exactly (mIoU 100, '
                   f'same {conf.sum()} scored px)')
             # a WRONG crop must be caught: shift the prediction by one pixel
             shifted = lambda im: np.roll(fake_infer(im), 1, axis=1)
@@ -87,6 +87,21 @@ def main():
     b = cp.arm_image('b', t, None, (0, 0, 1024, 1024, 100, 400))
     assert b.shape == (1024, 1024, 3) and np.array_equal(b[400:912, 100:612], t)
     print('3. arm b: tile at the same offset, mirror padding, no new content')
+    canvas = rng.integers(0, 256, (1300, 1100, 3)).astype(np.uint8)
+    donor = rng.integers(0, 256, (1200, 1500, 3)).astype(np.uint8)
+    win = cp.window((300, 500, 812, 1012), canvas.shape[:2], 1024)
+    wx0, wy0, ww, wh, ox, oy = win
+    t = canvas[500:1012, 300:812]
+    e = cp.arm_image('e', t, canvas, win, donor)
+    f = cp.arm_image('f', t, canvas, win)
+    for im in (e, f):
+        assert im.shape == (wh, ww, 3) and np.array_equal(im[oy:oy + 512, ox:ox + 512], t)
+    outside = np.ones((wh, ww), bool)
+    outside[oy:oy + 512, ox:ox + 512] = False
+    c = cp.arm_image('c', t, canvas, win)
+    assert (e[outside] != c[outside]).any(-1).mean() > 0.9, 'arm e must not reuse the true context'
+    assert len(np.unique(f[outside].reshape(-1, 3), axis=0)) == 1, 'arm f must be one flat colour'
+    print('3b. arms e/f: true tile at the offset; e surroundings from ANOTHER image, f flat')
 
     # bootstrap/report arithmetic on a hand-built confusion
     c = np.array([[5, 1], [2, 8]])

@@ -101,7 +101,9 @@ def window(box, area_hw, W):
     return wx0, wy0, ww, wh, x0 - wx0, y0 - wy0
 
 
-def arm_image(arm, tile, canvas, win):
+def arm_image(arm, tile, canvas, win, donor=None):
+    """a tile | b mirror-padded | c real window | f flat-filled | e WRONG context.
+    Every arm except a puts the tile at the same offset (ox, oy) inside a ww x wh frame."""
     wx0, wy0, ww, wh, ox, oy = win
     th, tw = tile.shape[:2]
     if arm == 'a':
@@ -111,7 +113,20 @@ def arm_image(arm, tile, canvas, win):
     if arm == 'b':
         pad = ((oy, wh - th - oy), (ox, ww - tw - ox)) + ((0, 0),) * (tile.ndim - 2)
         return np.pad(tile, pad, mode='symmetric')
-    raise ValueError(arm)
+    if arm == 'f':                    # the source image's mean colour: scale, no structure
+        mean = canvas.reshape(-1, *canvas.shape[2:]).mean(0)
+        frame = np.empty((wh, ww) + tile.shape[2:], tile.dtype)
+        frame[...] = np.round(mean).astype(tile.dtype)
+    elif arm == 'e':                  # real imagery, but from a DIFFERENT source image
+        DH, DW = donor.shape[:2]
+        if DH < wh or DW < ww:
+            raise SystemExit(f'⛔ donor image {donor.shape[:2]} smaller than the window')
+        dx0, dy0 = min(wx0, DW - ww), min(wy0, DH - wh)
+        frame = donor[dy0:dy0 + wh, dx0:dx0 + ww].copy()
+    else:
+        raise ValueError(arm)
+    frame[oy:oy + th, ox:ox + tw] = tile
+    return frame
 
 
 def choose_order(stems, load_img, log):
@@ -178,7 +193,18 @@ def process(stems, img_dir, ann_dir, ext, aext, arms, W, rzl, nc, infer, out, lo
     areas = {}
     for s, (a, b) in bx.items():
         areas.setdefault(a, []).append((s, b))
-    meta = dict(order=order, window=W, arms=arms, areas={a: len(t) for a, t in areas.items()})
+    names = sorted(areas)
+    dims = {a: (max(b[3] for _, b in t), max(b[2] for _, b in t)) for a, t in areas.items()}
+    donor_of = {}                     # arm e: the next source image (cyclic) that fits the window
+    for i, a in enumerate(names):
+        need = (min(W, dims[a][0]), min(W, dims[a][1]))
+        for k in range(1, len(names)):
+            d = names[(i + k) % len(names)]
+            if dims[d][0] >= need[0] and dims[d][1] >= need[1]:
+                donor_of[a] = d
+                break
+    meta = dict(order=order, window=W, arms=arms, areas={a: len(t) for a, t in areas.items()},
+                donor_of=donor_of)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'meta.json').write_text(json.dumps(meta, indent=1))
     t0, done = time.time(), 0
@@ -191,6 +217,13 @@ def process(stems, img_dir, ann_dir, ext, aext, arms, W, rzl, nc, infer, out, lo
         if not cov.all() or dis:
             raise SystemExit(f'⛔ {area}: tiles do not reassemble cleanly '
                              f'(covered {cov.mean():.4f}, disagreeing px {dis})')
+        donor = None
+        if 'e' in todo:
+            if area not in donor_of:
+                raise SystemExit(f'⛔ arm e: no other source image is large enough for {area}')
+            donor, dcov, _, _ = paste(areas[donor_of[area]], load_img)
+            if not dcov.all():
+                raise SystemExit(f'⛔ donor {donor_of[area]} does not reassemble')
         conf = {a: np.zeros((nc, nc), np.int64) for a in todo}
         for s, b in tl:
             tile = load_img(s)
@@ -198,7 +231,7 @@ def process(stems, img_dir, ann_dir, ext, aext, arms, W, rzl, nc, infer, out, lo
             win = window(b, canvas.shape[:2], W)
             _, _, _, _, ox, oy = win
             for a in todo:
-                img = arm_image(a, tile, canvas, win)
+                img = arm_image(a, tile, canvas, win, donor)
                 p = np.asarray(infer(img))
                 if a != 'a':
                     p = p[oy:oy + tile.shape[0], ox:ox + tile.shape[1]]
@@ -287,7 +320,7 @@ def cmd_report(args):
     nc = len(classes)
     bg = [i for i, c in enumerate(classes) if c.lower() in CATCH_ALL]
     keep = [i for i in range(nc) if i not in bg]
-    arms = [a for a in ('a', 'b', 'c') if (out / a).is_dir()]
+    arms = [a for a in ('a', 'b', 'c', 'e', 'f') if (out / a).is_dir()]
     per = {a: load_arm(out, a) for a in arms}
     areas = sorted(set.intersection(*(set(v) for v in per.values())))
     if not areas:
@@ -300,13 +333,15 @@ def cmd_report(args):
         f"catch-all {[classes[i] for i in bg]}.\n")
     log('| arm | mIoU | catch-all-excluded |')
     log('|---|---|---|')
-    name = dict(a='a  the tile (published)', b='b  tile, mirror-padded', c='c  real context')
+    name = dict(a='a  the tile (published)', b='b  tile, mirror-padded', c='c  real context',
+                e='e  WRONG context (another image)', f='f  tile, flat mean-colour fill')
     res = {}
     for a in arms:
         res[a] = (miou(tot[a]), miou(tot[a], keep))
         log(f'| {name[a]} | {res[a][0]:.2f} | {res[a][1]:.2f} |')
     rng = np.random.default_rng(0)
-    pairs = [(x, y) for x, y in (('c', 'a'), ('c', 'b'), ('b', 'a')) if x in arms and y in arms]
+    pairs = [(x, y) for x, y in (('c', 'a'), ('c', 'b'), ('b', 'a'), ('c', 'e'), ('e', 'f'),
+                                 ('f', 'a'), ('c', 'f')) if x in arms and y in arms]
     log('\n| comparison | Δ mIoU | Δ excluded | 95% CI (bootstrap over source images) | '
         'images where it wins |')
     log('|---|---|---|---|---|')
