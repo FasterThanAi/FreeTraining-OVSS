@@ -92,7 +92,8 @@ def fit_scale_split(S, Cos, G, alpha, bg, nc, rounds=3):
     return w
 
 
-def build_T(model, meta, sep_T, stride, sep, torch, Image, inference_model):
+def build_T(model, meta, sep_T, stride, sep, torch, Image, inference_model,
+            tiles=None, dirs=None):
     """The text-only (T) cache for the scored tiles, in exactly the format
     self_exemplar_screen writes (on Potsdam, T came from that run). Gate G0:
     the forward pass reproduces model.predict on the first 5 tiles."""
@@ -102,12 +103,14 @@ def build_T(model, meta, sep_T, stride, sep, torch, Image, inference_model):
     nc = len(classes)
     (sep_T / '_meta.json').write_text(json.dumps(dict(bg_idx=int(meta['bg']), classes=classes,
                                                       arm='T', stride=stride)))
-    img_dir, ann_dir = Path(meta['img_dir']), Path(meta['ann_dir'])
-    ext, aext, rzl = meta['ext'], meta['aext'], meta['rzl']
+    tiles = meta['held'] if tiles is None else tiles
+    if dirs is None:
+        dirs = (Path(meta['img_dir']), Path(meta['ann_dir']), meta['ext'], meta['aext'], meta['rzl'])
+    img_dir, ann_dir, ext, aext, rzl = dirs
     qidx = model.query_idx.cpu().numpy()
     g0 = []
     t0 = time.time()
-    for i, stem in enumerate(meta['held'], 1):
+    for i, stem in enumerate(tiles, 1):
         if (sep_T / f'{stem}.npz').exists():
             continue
         gt = np.array(Image.open(ann_dir / f'{stem}{aext}')).astype(np.int32)
@@ -128,8 +131,8 @@ def build_T(model, meta, sep_T, stride, sep, torch, Image, inference_model):
                             gt=gt[::stride, ::stride].astype(np.uint8),
                             conf=np.take_along_axis(L, top[:1], 0)[0],
                             pred=top[0].astype(np.uint8), classes=np.array(classes))
-        if i % 50 == 0 or i == len(meta['held']):
-            print(f'  T cache {i}/{len(meta["held"])}  {(time.time() - t0) / i:.2f} s/tile',
+        if i % 50 == 0 or i == len(tiles):
+            print(f'  T cache {i}/{len(tiles)}  {(time.time() - t0) / i:.2f} s/tile',
                   flush=True)
     if g0:
         ok = max(g0) <= 1e-3
@@ -159,14 +162,39 @@ def run(args):
     sep_T = Path(args.sep).expanduser() / 'T'
     out = Path(args.out).expanduser()
     (out / 'vis').mkdir(parents=True, exist_ok=True)
+    # the scored split's dirs come from the CONFIG (the source of truth; older
+    # feature-screen meta files do not record the annotation dir)
+    from mmengine.config import Config
+    ds = Config.fromfile(args.config).test_dataloader['dataset']
+    root = Path(ds['data_root'])
+    v_img, v_ann = root / ds['data_prefix']['img_path'], root / ds['data_prefix']['seg_map_path']
+    rzl = ds.get('reduce_zero_label', True)
+    exts = ('.png', '.tif', '.jpg')
+    ext = next(e for e in exts if any(v_img.glob(f'*{e}')))
+    aext = next((e for e in exts if any(v_ann.glob(f'*{e}'))), ext)
+    if args.tiles == 'held':
+        tiles, img_dir, ann_dir = meta['held'], v_img, v_ann
+    else:
+        # the CALIBRATION tiles (prototype tiles), so alpha/tau/w can be fitted there
+        tiles = meta['cal']
+        img_dir = Path(meta.get('cal_img_dir', meta['img_dir']))
+        if args.cal_ann_dir:
+            ann_dir = Path(args.cal_ann_dir).expanduser()
+        elif img_dir.resolve() == v_img.resolve():
+            ann_dir = v_ann
+        else:
+            raise SystemExit('⛔ calibration images are in a different split: pass --cal-ann-dir '
+                             '(Vaihingen: data/Vaihingen/ann_dir/train)')
+        if not all((ann_dir / f'{s}{aext}').is_file() for s in tiles[:5]):
+            raise SystemExit(f'⛔ no annotations for the calibration tiles in {ann_dir}')
     model = init_model(args.config, device='cuda')
-    img_dir, ext = Path(meta['img_dir']), meta['ext']
     if args.build_T:
-        build_T(model, meta, sep_T, args.stride, sep, torch, Image, inference_model)
+        build_T(model, meta, sep_T, args.stride, sep, torch, Image, inference_model,
+                tiles=tiles, dirs=(img_dir, ann_dir, ext, aext, rzl))
     sep_stems = sorted(f.stem for f in sep_T.glob('*.npz'))
-    if sep_stems != sorted(meta['held']):
+    if sep_stems != sorted(tiles):
         raise SystemExit('⛔ the text-only (T) cache and the feature screen hold different tiles '
-                         f'({len(sep_stems)} vs {len(meta["held"])}). On a new dataset pass '
+                         f'({len(sep_stems)} vs {len(tiles)}). On a new dataset or split pass '
                          f'--build-T.')
     t0 = time.time()
     for i, stem in enumerate(sep_stems, 1):
@@ -180,7 +208,7 @@ def run(args):
         if i % 50 == 0 or i == len(sep_stems):
             print(f'  {i}/{len(sep_stems)}  {(time.time() - t0) / i:.2f} s/tile', flush=True)
     (out / 'vis' / '_done').write_text('ok\n')
-    print('vision_features saved for every held-out tile')
+    print(f'vision_features saved for every {args.tiles} tile')
 
 
 # --------------------------------------------------------------------------- #
@@ -463,6 +491,11 @@ def main():
     r.add_argument('--build-T', action='store_true',
                    help='build the text-only cache in --sep/T first (a new dataset)')
     r.add_argument('--stride', type=int, default=2)
+    r.add_argument('--tiles', choices=['held', 'cal'], default='held',
+                   help='held: the scored tiles (default); cal: the calibration/prototype tiles, '
+                        'for an end-to-end deployment fit (use separate --sep/--out dirs)')
+    r.add_argument('--cal-ann-dir', default=None,
+                   help='annotations of the calibration split when it is not the config split')
     a = sub.add_parser('analyse')
     a.add_argument('--feat', required=True)
     a.add_argument('--sep', required=True)

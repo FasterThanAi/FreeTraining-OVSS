@@ -30,12 +30,39 @@ from sam3 import build_sam3_image_model
 from sam3.model.sam3_image_processor import Sam3Processor
 
 
+def proto_argmax(seg_logits, vis, P, alpha, class_scale=None):
+    """<<< PROTOTYPE HEAD (prereg/predict_prototype_head_v2.md, end-to-end in
+    prereg/predict_prototype_e2e.md).
+
+    seg_logits (nc, h, w) raw per-class scores; vis (C, h0, w0) SAM 3
+    `vision_features` of the SAME image; P (nc, C) unit-norm class prototypes.
+    pred = argmax_c [ log s_c + log w_c + alpha * cos(f(x), p_c) ], exactly the
+    cache arithmetic of scripts/proto_head.hist_split: features rounded to
+    float16 as the cache stored them, bilinear to the pixel (align_corners=False,
+    edge-clamped, == grid_sample border), cosine rounded to float16.
+    The threshold is NOT applied here: the caller reads the RAW winning score.
+    """
+    import torch.nn.functional as _F
+    nc, h, w = seg_logits.shape
+    f = vis.float().half().float()
+    f = _F.interpolate(f[None], size=(h, w), mode='bilinear', align_corners=False)[0]
+    f = f / f.norm(dim=0, keepdim=True).clamp_min(1e-8)
+    cos = torch.einsum('chw,kc->khw', f, P.float()).half().float()
+    L = torch.log(seg_logits.float().clamp_min(1e-12)) + alpha * cos
+    if class_scale is not None:
+        L = L + torch.log(class_scale.float()).view(-1, 1, 1)
+    return torch.argmax(L, dim=0)
+
+
 @MODELS.register_module()
 class SegEarthOV3Segmentation(BaseSegmentor):
     def __init__(self, classname_path,
                  device=torch.device('cuda'),
                  prob_thd=0.0,
                  class_scale=None,
+                 # <<< PROTOTYPE HEAD. None / 0 = the published path, untouched.
+                 proto_path=None,
+                 proto_alpha=0.0,
                  bg_idx=0,
                  slide_stride=0,
                  slide_crop=0,
@@ -107,6 +134,20 @@ class SegEarthOV3Segmentation(BaseSegmentor):
         self.set_prob_thd(prob_thd)
         self.class_scale = None
         self.set_class_scale(class_scale)
+        # <<< PROTOTYPE HEAD
+        self.proto = None
+        self.proto_alpha = float(proto_alpha)
+        self.last_vis = None
+        if proto_path and self.proto_alpha > 0:
+            _pz = np.load(proto_path)
+            _P = torch.as_tensor(_pz['P'], dtype=torch.float32)
+            if _P.shape[0] != self.num_cls:
+                raise ValueError(f'prototypes have {_P.shape[0]} classes, the model {self.num_cls}: '
+                                 f'a misaligned prototype would vote for the wrong class')
+            if 'classes' in _pz.files:
+                print('  prototypes for: ' + ', '.join(str(c) for c in _pz['classes']))
+            self.proto = _P.to(device)
+            print(f'  prototype head: alpha {self.proto_alpha}, {proto_path}')
         self.slide_stride = slide_stride
         self.slide_crop = slide_crop
         if max_side < 0:
@@ -231,6 +272,8 @@ class SegEarthOV3Segmentation(BaseSegmentor):
 
         with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.bfloat16):
             inference_state = self.processor.set_image(image)
+            if self.proto is not None:                                  # <<< PROTOTYPE HEAD
+                self.last_vis = inference_state['backbone_out']['vision_features'][0].detach().clone()
             
             for query_idx, query_word in enumerate(self.query_words):
                 self.processor.reset_all_prompts(inference_state)
@@ -450,6 +493,10 @@ class SegEarthOV3Segmentation(BaseSegmentor):
                     f'tta=d4 needs square input; this image is '
                     f'{image.size[0]}x{image.size[1]}. Use tta=hflip, which '
                     f'involves no rotation.')
+            if self.proto is not None and (self.tta != 'none' or self.slide_crop > 0
+                                           or (self.max_side and max(image.size) > self.max_side)):
+                raise ValueError('the prototype head is defined on one whole-image view: '
+                                 'tta=none, slide_crop=0, no max_side resize')
             _acc = None
             for _k, _f in self._tta_views():
                 _img = image if (_k, _f) == (0, False) else self._tta_fwd(image, _k, _f)
@@ -493,7 +540,11 @@ class SegEarthOV3Segmentation(BaseSegmentor):
             # threshold below reads the RAW ones. Keeping `max_vals` raw is what
             # confines the scale to the reordering -- scaling the score the
             # threshold sees would just reparameterise prob_thd.
-            if self.class_scale is None:
+            if self.proto is not None:                                  # <<< PROTOTYPE HEAD
+                seg_pred = proto_argmax(seg_logits, self.last_vis, self.proto,
+                                        self.proto_alpha, self.class_scale)
+                max_vals = seg_logits.gather(0, seg_pred.unsqueeze(0)).squeeze(0)
+            elif self.class_scale is None:
                 seg_pred = torch.argmax(seg_logits, dim=0)
                 max_vals = seg_logits.max(0)[0]          # original line, untouched
             else:
