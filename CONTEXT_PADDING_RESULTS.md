@@ -378,3 +378,63 @@ check is on arm C.
 
 Next decisions belong to the user: whether this becomes the paper's lead result, and a section in
 `paper/main.tex`.
+
+## 11. ⛔⭐ Where context acts inside SAM 3: NOT the presence gate (`prereg/predict_presence_swap.md`, `4609446`)
+
+`scripts/presence_swap.py`, CPU, the two existing Potsdam caches. Each class score is
+`P_fused(pixel) × S_pres(image)`; the two parts were swapped between the tile run and the context
+run. ✅ Gates: ground truth agrees on every pixel; recombination changes 433 of 132M decisions;
+every arm scores all 122,664,354 labelled px; **arm a 57.87 and arm c 62.07, exactly**. (The first
+run of this script was void: a bug reset its tables per tile; caught by gate G2, fixed in
+`372d623`.)
+
+| arm | dense evidence from | presence from | mIoU | excl. catch-all |
+|---|---|---|---|---|
+| a | tile | tile | 57.87 | 66.05 |
+| P1 | tile | **context** | ⛔ **52.62** | 60.08 |
+| P2 | **context** | tile | 59.48 | 68.14 |
+| c | context | context | 62.07 | 71.10 |
+
+| part of c − a = +4.20 | added first | added second | Shapley |
+|---|---|---|---|
+| presence | ⛔ −5.25 | +2.59 | **−1.33** |
+| dense evidence | +1.61 | +9.45 | **+5.53** |
+| interaction | | | **+7.84** |
+
+### Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **S1** | presence carries ≥ 50% of c − a | **−32%** | ⛔ **FAILS: the hypothesis is refuted** |
+| **S2** | presence share larger for tree + grass than building + road | presence Shapley tree +4.53, grass +1.17 vs building −1.65, road +1.08 | ✅ *holds in direction* |
+| **S3** | for classes present in the tile, context raises `S_pres` (tree, grass) | tree 0.48 → 0.75, grass 0.68 → 0.87 | ✅ |
+| **S4** | for classes absent from the tile, `S_pres` rises ≤ 0.05 | road +0.39, grass +0.37, tree +0.33, car +0.47 | ⛔ **FAILS, and was badly posed** |
+
+⛔ **The pre-registered branch fires: presence < 25%. "Context helps by giving the presence gate a
+scene" is refuted.** Context acts through the **dense evidence**, and only in combination with the
+gate.
+
+⛔ **S4 was badly posed (mine).** `S_pres` is one number for the whole *input*. A class absent from
+the tile is often present in the 1024 window around it, so its presence *should* rise. "Absent
+from the tile" is not "absent from what the model saw".
+
+### ⭐ What the swap does show: the gate and the dense evidence come as a matched pair
+
+- ⛔ **Giving the tile-only dense maps the context presence (P1) costs −5.25**, and `car` alone
+  −26.7 IoU (76.83 → 50.12). Context presence is high whenever a class is anywhere in the window;
+  the tile-only dense maps fire on things that are not there, and their own low presence was what
+  stopped them. This is the sliding-window finding again (`SLIDING_WINDOW_RESULTS.md`): **the gate's
+  job is to suppress what is outside the view, so it must match the view the dense maps came from.**
+- ⭐ **Dense evidence computed with context is cleaner**: P2 − a +1.61 on its own, and **+9.45 once
+  the gate matches it** (c − P1). `car` +16.77 dense; `building` +5.73; `tree` +5.80.
+- ⭐ **The interaction (+7.84) is larger than the total (+4.20).** Neither half works alone; the
+  gain is the two seeing the same scene.
+
+### What this means for "Step 2" (retrieved context for datasets without neighbours)
+
+⛔ **The cheap variant is ruled out**: "presence from a wider view, dense maps from the tile" is
+exactly P1, and it loses 5.25.
+⚠️ **Retrieved context would have to feed the dense head**, i.e. a full forward pass on a mosaic.
+Arm e already measured that with random same-city imagery: **+1.48**, almost all vegetation, with
+`building` and `road` worse. The true neighbourhood is worth +2.73 more (§7). **So Step 2's ceiling
+is about arm e's, and it is not a strong direction.** Recorded before anyone builds it.
