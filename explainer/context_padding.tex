@@ -1,0 +1,490 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,patterns,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{good}{HTML}{1B7F3B}
+\definecolor{bad}{HTML}{B3261E}
+\definecolor{ink}{HTML}{1F3A5F}
+\newcommand{\up}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\down}[1]{\textcolor{bad}{\textbf{#1}}}
+
+\newtcolorbox{answer}[1]{colback=ink!4,colframe=ink,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+\newtcolorbox{warn}[1]{colback=bad!4,colframe=bad!70!black,fonttitle=\bfseries,title=#1,boxrule=0.6pt,arc=2pt}
+
+\title{\textbf{Context padding for SAM~3 remote-sensing segmentation}\\[4pt]
+\large What we did, why it works, what it gives, and what it does not}
+\author{FreeTraining-OVSS project notes}
+\date{1 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{answer}{The short version}
+\begin{itemize}
+\item \textbf{The idea.} Benchmark tiles are small crops of a large aerial photograph. Today the
+  model sees each crop alone. We show it the crop \emph{together with the real photograph around
+  it}, and score only the crop.
+\item \textbf{Did it work?} Yes, on both datasets where it applies, measured by the official
+  evaluator: \textbf{Potsdam 57.83 $\to$ 62.08 (\up{+4.25} mIoU)} and \textbf{Vaihingen 60.76
+  $\to$ 63.58 (\up{+2.82})}.
+\item \textbf{Labels?} None. No training, no calibration, no change to the model or its settings.
+\item \textbf{Is it really the context?} Yes. Surrounding the tile with a flat colour gives
+  nothing ($-0.23$); surrounding it with a \emph{different} place's imagery gives part of the gain;
+  its \emph{own} neighbourhood gives the most (\up{+2.73} over the wrong neighbourhood).
+\item \textbf{With levers 1 and 2?} Not needed, but they still add on Potsdam: 5-fold
+  \textbf{63.30 $\to$ 66.04} (\up{+2.73} over the best tile-based pipeline, every fold). The final
+  check of that number with the official evaluator is running now.
+\end{itemize}
+\end{answer}
+
+\tableofcontents
+\newpage
+
+%=========================================================================================
+\section{The problem: the model never sees past the edge of a tile}
+
+\subsection{How the benchmarks are built}
+ISPRS Potsdam and Vaihingen are large aerial photographs (\emph{orthophotos}). Potsdam has 14
+validation images of $6000\times6000$ pixels at 5\,cm per pixel; Vaihingen has 17 smaller ones
+at 9\,cm. To make a benchmark, the standard converter cuts every photograph into
+$512\times512$ \textbf{tiles}. Potsdam becomes 2016 tiles, Vaihingen 398.
+
+Every published training-free method, including our baseline SegEarth-OV3, then segments
+\textbf{each tile on its own}. A tree whose crown is cut by the tile border, a roof of which only
+a corner is inside, a road that enters and leaves: the model sees only the piece inside the
+square.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.57]
+  % orthophoto grid
+  \fill[green!12] (0,0) rectangle (9,6);
+  \foreach \x in {0,1.5,...,9} \draw[gray!50] (\x,0) -- (\x,6);
+  \foreach \y in {0,1.5,...,6} \draw[gray!50] (0,\y) -- (9,\y);
+  \fill[orange!40] (2.2,2.4) rectangle (4.4,4.1);   % a building across the border
+  \fill[gray!45] (0,0.9) rectangle (9,1.4);         % a road
+  \fill[green!50!black,opacity=.55] (5.6,3.3) circle (0.8); % a tree
+  \draw[very thick,ink] (3,1.5) rectangle (4.5,3);  % the tile
+  \node[ink,font=\small\bfseries] at (3.75,0.45) {};
+  \node[font=\small,align=center] at (4.5,-0.6) {orthophoto, cut into $512\times512$ tiles};
+  % arrow
+  \draw[-{Latex[length=3mm]},thick] (9.6,3) -- (11.2,3);
+  % the tile alone
+  \begin{scope}[shift={(11.8,1.5)}]
+    \fill[green!12] (0,0) rectangle (3,3);
+    \fill[orange!40] (0,1.8) rectangle (2.8,3);
+    \draw[very thick,ink] (0,0) rectangle (3,3);
+    \node[font=\small,align=center] at (1.5,-0.9) {what the model sees today:\\one tile, nothing around it};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{A second, hidden cost: the tile is blown up}
+SAM~3 always resizes its input to $1008\times1008$ pixels. A $512\times512$ tile is therefore
+\textbf{stretched about 2$\times$}. Stretching adds no information; it only spends the model's
+input on a magnified view of the same small square. A $1024\times1024$ window, by contrast,
+fits SAM~3's input almost exactly ($1024\to1008$), so every pixel is seen at about its true size.
+
+\subsection{Why we suspected this mattered}
+We had measured the opposite manipulation earlier. Cutting LoveDA's $1024$ tiles into smaller
+crops (sliding-window inference) \emph{removed} context and cost \down{$-3.85$} mIoU, and a
+follow-up showed the loss came from the lost context, not from the presence gate. If removing
+context costs that much, adding it back might gain. And the error that remains largest on
+Potsdam and Vaihingen is \texttt{tree} versus \texttt{grass}: whether a green patch is a lawn, a
+park or a row of street trees is often only visible \emph{outside} a 512-pixel crop.
+
+%=========================================================================================
+\section{The method: show the neighbourhood, score only the tile}
+
+\subsection{Step by step}
+For every tile:
+\begin{enumerate}
+\item \textbf{Rebuild the photograph.} Each tile's file name ends in its position. For
+  example, \texttt{2\_13\_5488\allowbreak\_3072\allowbreak\_6000\allowbreak\_3584} means the box from $x{=}5488,y{=}3072$ to
+  $x{=}6000,y{=}3584$ of photograph \texttt{2\_13}. Pasting all tiles back gives the full
+  orthophoto. We check this is exact: wherever two edge tiles overlap, they must agree on
+  \emph{every} pixel (Potsdam: 5.2 million overlapping pixels, \textbf{0} disagree).
+\item \textbf{Cut a $1024\times1024$ window centred on the tile.} At the photo border the window
+  is shifted inwards so it stays inside the photograph.
+\item \textbf{Run the unchanged SegEarth-OV3 pipeline on the window.} Same model, same prompts,
+  same threshold ($\tau=0.1$), same everything.
+\item \textbf{Crop the prediction back to the tile} and score only the tile's own pixels.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.5]
+  \fill[green!12] (0,0) rectangle (6,6);
+  \fill[orange!40] (1.2,3.4) rectangle (3.9,5.0);
+  \fill[gray!45] (0,0.9) rectangle (6,1.4);
+  \fill[green!50!black,opacity=.55] (4.6,2.6) circle (0.8);
+  \draw[very thick,ink,dashed] (0.5,0.5) rectangle (5.5,5.5);
+  \draw[very thick,ink] (1.75,1.75) rectangle (4.25,4.25);
+  \node[font=\footnotesize,text width=3.4cm,align=center,anchor=north] at (3,-0.3)
+    {1.~the 1024 window (dashed) around the tile (solid)};
+  \draw[-{Latex[length=3mm]},thick] (6.8,3) -- (9.2,3) node[midway,above,font=\footnotesize]{SAM 3};
+  \begin{scope}[shift={(9.7,0.5)}]
+    \fill[blue!8] (0,0) rectangle (5,5);
+    \draw[very thick,ink,dashed] (0,0) rectangle (5,5);
+    \draw[very thick,ink] (1.25,1.25) rectangle (3.75,3.75);
+    \node[font=\footnotesize,text width=3.4cm,align=center,anchor=north] at (2.5,-0.8)
+      {2.~prediction for the whole window};
+  \end{scope}
+  \draw[-{Latex[length=3mm]},thick] (15.4,3) -- (17.6,3) node[midway,above,font=\footnotesize]{crop};
+  \begin{scope}[shift={(18.1,1.75)}]
+    \fill[blue!8] (0,0) rectangle (2.5,2.5);
+    \draw[very thick,ink] (0,0) rectangle (2.5,2.5);
+    \node[font=\footnotesize,text width=2.8cm,align=center,anchor=north] at (1.25,-2.05)
+      {3.~only the tile is scored};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Why this is fair, and not a leak}
+\begin{itemize}
+\item \textbf{No label crosses the tile border.} The surrounding pixels are \emph{unlabelled
+  imagery}. Their ground truth is never read; in the files used by the official evaluator it is
+  set to ``ignore''.
+\item \textbf{Exactly the same pixels are scored} as in the published pipeline. Our automated
+  test checks this, and the official evaluator confirms the totals.
+\item \textbf{Nothing is fitted.} There is no parameter to tune on test data. The window size
+  (1024) was fixed in advance in a committed pre-registration, and changing it afterwards is
+  forbidden by that document.
+\item \textbf{It is realistic.} In any real deployment the orthophoto exists before anyone cuts
+  it into tiles. Using it is what a practitioner would do.
+\end{itemize}
+\begin{warn}{But it is a different protocol}
+The published numbers process tiles in isolation. Ours use the surrounding photograph. So our
+result must be reported \emph{beside} the published one as an inference-protocol finding, not as
+a like-for-like leaderboard entry.
+\end{warn}
+
+\subsection{Cost}
+One SAM~3 forward pass per tile, exactly as before, and both inputs are resized to $1008^2$, so
+the GPU time per tile is the same (Potsdam: 2016 tiles in about 31 minutes per arm). The
+neighbourhood windows are built in memory; nothing extra needs to be stored.
+
+%=========================================================================================
+\section{Did it work? The measured results}
+
+\subsection{Which datasets, and why only these}
+\begin{tabular}{@{}llp{6.2cm}@{}}
+\toprule
+dataset & used? & why \\
+\midrule
+\textbf{Potsdam} (2016 tiles, 14 photos, 5\,cm RGB) & \up{yes} & tiles of large orthophotos \\
+\textbf{Vaihingen} (398 tiles, 17 photos, 9\,cm IRRG) & \up{yes} & tiles of large orthophotos \\
+LoveDA, DLRSD & no & every tile is an independent image: there is no neighbourhood \\
+UAVid & no & each image is already a whole video frame \\
+OpenEarthMap & no & independent images \\
+\bottomrule
+\end{tabular}
+
+\subsection{Overall, verified by the official evaluator (\texttt{eval.py})}
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & SegEarth-OV3 (tile alone) & \textbf{+ context} & \textbf{gain} & catch-all-excluded gain \\
+\midrule
+Potsdam   & 57.83 & \textbf{62.08} & \up{+4.25} & \up{+5.05} \\
+Vaihingen & 60.76 & \textbf{63.58} & \up{+2.82} & \up{+3.51} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Our own script predicted 62.07 and 63.54 before the official evaluator ran; it then read
+  62.08 and 63.58. Every class agreed within 0.14.
+\item \textbf{Potsdam improves on all 14 photographs; Vaihingen on 15 of 17.} The 95\% interval
+  (bootstrap over photographs) is $[+3.49,+4.95]$ on Potsdam and $[+1.16,+4.20]$ on Vaihingen,
+  so neither includes zero.
+\item Pixel accuracy also rises on Vaihingen (81.26 $\to$ 83.55, \up{+2.29}): the whole picture
+  improves, not only the class average.
+\end{itemize}
+
+\subsection{Each class}
+Paired per-class IoU from our instrument (same pixels, same run as above):
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{\qquad}rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Potsdam}} & \multicolumn{3}{c}{\textbf{Vaihingen}} \\
+class & tile & context & gain & tile & context & gain \\
+\midrule
+road (impervious surface) & 73.70 & 73.81 & +0.11 & 75.99 & 77.80 & \up{+1.80} \\
+building                 & 84.84 & 88.91 & \up{+4.07} & 87.21 & 90.34 & \up{+3.12} \\
+grass (low vegetation)   & 57.27 & 63.90 & \up{+6.64} & 52.09 & 59.32 & \up{+7.23} \\
+tree                     & 37.62 & 47.96 & \up{+10.33} & 74.16 & 77.05 & \up{+2.89} \\
+car                      & 76.83 & 80.95 & \up{+4.12} & 68.67 & 71.16 & \up{+2.49} \\
+clutter (catch-all)      & 16.96 & 16.91 & $-0.05$ & 6.37 & 5.59 & \down{$-0.79$} \\
+\midrule
+\textbf{mIoU}            & 57.87 & 62.07 & \up{+4.20} & 60.75 & 63.54 & \up{+2.79} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Every real class improves on both datasets.} Only the catch-all class
+  \texttt{clutter} (``everything else'') does not.
+\item \textbf{The biggest gain is the class each dataset was worst at:} Potsdam \texttt{tree}
+  (\up{+10.33}) and Vaihingen \texttt{grass} (\up{+7.23}). These two are mirror images. Both
+  datasets use the identical six prompts, but on Potsdam \texttt{tree} was starved and on
+  Vaihingen \texttt{grass} was. Our earlier error analysis had shown that no decision rule on
+  SAM~3's scores could separate tree from grass, and that ``new evidence'' would be needed.
+  Context is that evidence, and it comes from SAM~3 itself, with no second model.
+\end{itemize}
+
+%=========================================================================================
+\section{Is it really the context? The controls}
+
+Showing a $1024$ window changes two things at once: the tile gets \emph{surroundings}, and its
+objects appear \emph{half as big} in SAM~3's input. To tell them apart we ran three extra
+versions of every tile (``arms''). In each, the real tile sits at exactly the same place.
+
+\begin{center}
+\begin{tabular}{@{}clrr@{}}
+\toprule
+arm & what surrounds the tile & Potsdam & Vaihingen \\
+\midrule
+a & nothing (published pipeline) & 57.87 & 60.75 \\
+f & one flat colour (only the size changes) & 57.64 & 60.15 \\
+e & real imagery from a \emph{different} photograph & 59.35 & 60.67 \\
+\textbf{c} & \textbf{its own neighbourhood} & \textbf{62.07} & \textbf{63.54} \\
+b & the tile mirrored outwards & 54.12 & 57.40 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=0.6cm,y=0.45cm]
+  \draw[->] (0,0) -- (0,10) node[above,font=\small]{Potsdam: mIoU gain over the tile alone};
+  \draw (0,0) -- (16,0);
+  \foreach \v/\l in {0/0,2/1,4/2,6/3,8/4} \draw (-0.15,\v) -- (0.15,\v) node[left=4pt,font=\scriptsize]{\l};
+  \fill[gray!60] (1.5,-0.46) rectangle (3.5,0);
+  \node[font=\scriptsize,align=center,anchor=north] at (2.5,-0.8) {arm f\\flat colour\\$-0.23$};
+  \fill[orange!60] (6.5,0) rectangle (8.5,2.96);
+  \node[font=\scriptsize,align=center,anchor=north] at (7.5,-0.8) {arm e\\another place's scene\\$+1.48$};
+  \fill[orange!60] (11.5,0) rectangle (13.5,2.96);
+  \fill[good!80] (11.5,2.96) rectangle (13.5,8.40);
+  \node[font=\scriptsize,align=center,anchor=north] at (12.5,-0.8) {arm c\\its own scene\\$+4.20$};
+  \draw[thick] (13.8,2.96) -- (13.8,8.40);
+  \node[font=\scriptsize,align=left,anchor=west] at (13.9,5.7) {$+2.73$: the right\\neighbourhood};
+\end{tikzpicture}
+\end{center}
+
+\begin{answer}{What the controls say}
+\begin{itemize}
+\item \textbf{Size alone does nothing:} flat colour $-0.23$ (Potsdam), $-0.60$ (Vaihingen).
+\item \textbf{Any realistic surroundings help a little:} $+1.71$ on Potsdam, $+0.52$ on
+  Vaihingen. Neither is statistically certain.
+\item \textbf{The tile's own neighbourhood is the main effect:} $+2.73$ (Potsdam, 12 of 14
+  photographs) and $+2.87$ (Vaihingen, 15 of 17) over the wrong neighbourhood. Both intervals
+  exclude zero.
+\item \textbf{Mirroring is harmful} ($-3.75$): mirrored roads and buildings make shapes that do
+  not exist. That is why arm b could not serve as the control, and why arms e and f were added.
+\end{itemize}
+\end{answer}
+
+\subsection{Two kinds of context: a finding we did not predict}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Potsdam & gain from \emph{any} real scene (e$-$f) & extra gain from \emph{its own} scene (c$-$e) \\
+\midrule
+tree     & \up{+9.42} & +0.68 \\
+grass    & \up{+6.32} & +1.07 \\
+building & \down{$-2.67$} & \up{+6.63} \\
+road     & \down{$-1.25$} & \up{+3.15} \\
+car      & +1.57 & \up{+2.77} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Vegetation needs \emph{a} scene, not \emph{its} scene.} A green patch is judged far
+  better when it sits inside realistic aerial imagery, whichever imagery it is.
+\item \textbf{Buildings and roads need \emph{their own} neighbourhood.} With someone else's
+  surroundings they get \emph{worse}; with their own they gain the most. The likely reason (not
+  yet measured) is that tile borders cut roofs and roads in half, and only the real
+  neighbourhood completes them.
+\item We had predicted that \texttt{tree} would need its own neighbourhood most. It needs it
+  least. We report this as a failed prediction.
+\end{itemize}
+
+%=========================================================================================
+\section{Did we use levers 1 and 2? Is it necessary?}
+
+\subsection{Reminder: what the levers are}
+\begin{itemize}
+\item \textbf{Lever 1, per-class threshold.} The pipeline throws a pixel away (to
+  ``clutter'') if its best score is below a threshold. Lever 1 fits one threshold per class
+  instead of one for all.
+\item \textbf{Lever 2, per-class scale.} Before choosing the winning class, each class's score
+  is multiplied by a fitted factor. This changes which class wins a contested pixel.
+\item Both are fitted on about \textbf{200 labelled tiles}. No weights are trained, but labels
+  \emph{are} needed. Context needs none.
+\end{itemize}
+
+\subsection{Context alone (what is verified)}
+The results in Sections 3 and 4 use \textbf{no levers at all}: the published threshold, no
+scales, no labels. That is the zero-label result: \up{+4.25} and \up{+2.82}.
+
+\subsection{Context plus both levers (Potsdam)}
+We asked whether the levers still add something once context is there. This was not obvious:
+two earlier ideas that changed what SAM~3 sees (test-time augmentation, self-exemplars) were
+fully absorbed by lever 2.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+5-fold, same tiles in every fold & tiles & \textbf{context} & difference \\
+\midrule
+no levers               & 57.84 & 62.03 & +4.19 \\
+lever 1 only            & 58.44 & 61.90 & +3.46 \\
+\textbf{both levers}    & \textbf{63.30} & \textbf{66.04} & \up{\textbf{+2.73}} (5 of 5 folds) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{They add.} Context plus both levers beats the best tile-based pipeline by
+  \up{+2.73}, in every fold. Context is the first ``evidence'' change that lever 2 does not
+  absorb.
+\item \textbf{Lever 1 has nothing left to do on context} ($-0.14$). All of the lever gain comes
+  from lever 2 ($+4.14$), still mainly \texttt{tree} ($+17.55$).
+\item \textbf{Running now:} the official evaluator on 1816 held-out tiles, after fitting on 200.
+  Predicted: 61.97 (context) $\to$ 62.05 (+ lever 1) $\to$ \textbf{65.75} (+ both), against the
+  verified tile-based 57.60 $\to$ 58.35 $\to$ 63.27. Until that finishes, \textbf{66.04 and 65.75
+  are predictions}, and the verified number is context alone.
+\end{itemize}
+
+\begin{answer}{Is it necessary to combine context with the levers?}
+\textbf{No.} Context works on its own and needs no labels. Whether to add the levers depends on
+what you have:
+\begin{itemize}
+\item \textbf{No labels at all:} use context alone. Potsdam 62.08, Vaihingen 63.58.
+\item \textbf{About 200 labelled tiles:} add the levers on top. Potsdam 5-fold 66.04
+  (prediction, being verified). On Potsdam, almost all of that extra comes from lever 2.
+\end{itemize}
+For the paper both are worth reporting: context is the new, label-free contribution, and the
+combination shows that the earlier method still adds on top of it.
+\end{answer}
+
+\begin{warn}{Caveats that travel with the lever numbers}
+\begin{itemize}
+\item One pre-registered gate failed narrowly: the search-subsample check read 0.197 against a
+  0.15 bar, all in one fold. This cannot inflate the result (every score is computed exactly on
+  held-out pixels; the subsample only guides the search), but it is reported as failed.
+\item \texttt{tree}'s scale hit the top of the search range in every fold, so the lever gain may
+  be underestimated. We do not widen the range afterwards.
+\item Vaihingen was not run with levers: its lever 2 was already null on tiles.
+\end{itemize}
+\end{warn}
+
+%=========================================================================================
+\section{How we made sure the numbers are right}
+\begin{enumerate}
+\item \textbf{Pre-registration.} Before every run, the predictions and the rules for reading
+  the result were committed to git (\texttt{prereg/predict\_context\_padding.md},
+  \texttt{\_controls.md}, \texttt{\_levers.md}). The commit time proves they came first.
+\item \textbf{Reproduction gate.} The ``tile alone'' arm had to reproduce the known baseline
+  (57.83 and 60.76, within 0.05) before anything else was read. It did: 57.87 and 60.75.
+\item \textbf{Exact reassembly.} Overlapping tiles agree on every pixel, so the neighbourhood
+  is the real photograph and not a misplaced one.
+\item \textbf{Automated tests} (\texttt{scripts/test\_context\_pad.py}): with a fake model whose
+  answer depends on each pixel's position, every arm scores exactly 100\%, and a one-pixel
+  misalignment is caught.
+\item \textbf{Official evaluator.} The unmodified \texttt{eval.py} reproduced both datasets
+  (62.08 vs predicted 62.07; 63.58 vs 63.54).
+\item \textbf{Uncertainty.} Bootstrap intervals over the source photographs, and counts of how
+  many photographs improve.
+\end{enumerate}
+
+\subsection{Predictions we got wrong (reported, not hidden)}
+\begin{itemize}
+\item We expected $+1.5$ on Potsdam; it was $+4.20$.
+\item We expected cars (seen at half the size) to lose; they gained $+4.12$.
+\item We expected the mirrored tile to be a neutral size control; mirroring hurt by $-3.75$.
+\item We expected \texttt{tree} to need its own neighbourhood most; it needed it least.
+\end{itemize}
+
+%=========================================================================================
+\section{Is this new? (Novelty, stated carefully)}
+\begin{itemize}
+\item \textbf{The technique is not new.} Predicting on a larger window and keeping the centre is
+  U-Net's ``overlap-tile'' strategy (Ronneberger et al., 2015), standard in supervised
+  remote-sensing inference. We cite it and claim no priority.
+\item \textbf{The finding is new, as far as we know.} Training-free open-vocabulary methods on
+  these benchmarks, including the newest SAM~3 ones (SegEarth-OV3, ProC-SAM3, CoCo-SAM3), process
+  each tile alone, because that is how the benchmark ships. We show this throws away
+  \textbf{3--4 mIoU} for SAM~3. That is more than our own labelled calibration method gains on
+  Vaihingen ($+2.26$), and it comes with controls that prove it is the neighbourhood, plus a
+  class-level account of which classes need which kind of context.
+\item \textbf{It combines.} It stacks with the earlier calibration method rather than replacing
+  it (Potsdam 5-fold: $+2.73$ on top of both levers).
+\end{itemize}
+
+%=========================================================================================
+\section{Limitations}
+\begin{itemize}
+\item \textbf{It needs the surrounding photograph.} It applies to tiled orthophotos (Potsdam,
+  Vaihingen), not to datasets of independent images (LoveDA, DLRSD) or whole video frames
+  (UAVid). Borrowed surroundings gave only a small, uncertain gain, so they are not a substitute.
+\item \textbf{One window size.} Only 1024 was tested. Larger windows give more context but
+  shrink objects further; that trade-off is untested and would need its own pre-registration.
+\item \textbf{The catch-all class} does not improve and drops slightly on Vaihingen ($-0.79$).
+\item \textbf{\texttt{tree} on Potsdam is still weak:} 95.7\% precision but only 49\% recall
+  after context. Context fixes part of it; lever 2 fixes more.
+\item \textbf{Different protocol.} Comparisons with published leaderboard numbers must say that
+  ours uses the surrounding imagery.
+\end{itemize}
+
+%=========================================================================================
+\section{Questions you might be asked}
+
+\textbf{Is this training?} No. No weights change, nothing is fitted, no labels are used.
+
+\textbf{Is it cheating to look outside the tile?} No labels are looked at, and the scored pixels
+are identical. It is a different (and realistic) inference protocol, which must be stated.
+
+\textbf{Does it cost more?} The same number of SAM~3 forward passes, at the same input size.
+
+\textbf{Why does the tile alone do worse, if it is shown bigger?} Bigger is not better here: the
+2$\times$ stretch adds no information (the flat-colour arm shows size has no effect), while the
+missing surroundings remove information the model uses.
+
+\textbf{Why not use a much bigger window?} Not tested. More context, but objects would appear
+smaller than their true size. Changing it after seeing the result is not allowed by the
+pre-registration; a new pre-registered test could try it.
+
+\textbf{Why does \texttt{tree} gain so much on Potsdam?} Trees in Potsdam are confused with
+grass. Seen with real aerial surroundings, SAM~3 separates them better: \texttt{tree} rises from
+37.6 to 48.0 IoU.
+
+\textbf{Why did the mirrored tile do so badly?} Mirroring creates impossible shapes, such as a
+road that bends back on itself or a building glued to its own reflection, which mislead the
+model.
+
+\textbf{Can we use it on LoveDA?} Not directly: LoveDA tiles are independent images with no
+surrounding photograph. Borrowed surroundings (arm e) helped only a little and not reliably.
+
+\textbf{What exactly is mIoU?} For each class, the overlap between predicted and true pixels
+divided by their union (IoU), then averaged over the classes. ``Catch-all-excluded'' leaves out
+the ``clutter'' class, which covers whatever is left over.
+
+\section*{Where everything is}
+\begin{itemize}
+\item Results and scoring: \texttt{CONTEXT\_PADDING\_RESULTS.md}
+\item Pre-registrations (in \texttt{prereg/}): \texttt{predict\_context\_padding.md},
+  \texttt{predict\_context\_controls.md} and \texttt{predict\_context\_levers.md}
+\item Code: \texttt{scripts/context\_pad.py} (run, report, materialize) and its tests
+\item Raw reports: \texttt{results/context/}
+\end{itemize}
+
+\end{document}
