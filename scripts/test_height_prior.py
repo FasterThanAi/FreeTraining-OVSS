@@ -119,6 +119,29 @@ def main():
         assert m1['A+Lx'] < m1['A+L'] - 5, m1
         print('✓ --limit 1 works (wrong heights = own map rotated 180°)')
 
+        # 3c. nDSM given in unknown units: the scale is recovered WITHOUT labels
+        rng2 = np.random.default_rng(3)
+        _, dsm2, _ = make_area(rng2)
+        h2 = hp.height_map(dsm2, 'dsm', GSD, 25.0, 1.0, None)
+        nd = np.clip(np.round(h2 / 0.2), 0, 255).astype(np.float32)        # 0.2 m per unit
+        s = hp.fit_ndsm_scale(dsm2, nd, 50)
+        assert abs(s - 0.2) < 0.02, s
+        nd_dir = tmp / 'ndsm'
+        nd_dir.mkdir()
+        for f in files:
+            raw = hp.load_raster(f)
+            hh = hp.height_map(raw, 'dsm', GSD, 25.0, 1.0, None)
+            Image.fromarray(np.clip(np.round(hh / 0.2), 0, 255).astype(np.uint8)).save(
+                nd_dir / (f.stem + '_normalized.png'))
+        Rn = hp.run(cache, CLASSES, sorted(nd_dir.glob('*.png')), 'ndsm', GSD, 25.0, 'auto', None,
+                    0.1, BG, P, nb, log=lambda *_: None, ref_files=files, g1_only=True)
+        assert abs(Rn['ndsm_scale'] - 0.2) < 0.02 and Rn['conf'] == {}
+        assert hp.gate(Rn, CLASSES, P, BG) == []
+        text, _ = hp.report(Rn, CLASSES, BG, P, 0.1)
+        assert 'G1' in text and 'The arms' not in text
+        print(f"✓ nDSM scale recovered without labels ({Rn['ndsm_scale']:.3f} vs 0.200); "
+              '--g1-only evaluates no arm')
+
         # 4. gate: physically sane heights pass; mis-scaled ones fail
         assert hp.gate(R, CLASSES, P, BG) == []
         R2 = hp.run(cache, CLASSES, files, 'ndsm', GSD, 25.0, 0.0, None, 0.1, BG, P, nb,

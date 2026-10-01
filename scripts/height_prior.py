@@ -121,6 +121,28 @@ def height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata):
     return np.clip(a - ground_surface(a, cell), 0, None)
 
 
+def block_mean_up(a, cell):
+    """Local mean over cell x cell blocks (NaN-aware), bilinear back to full size."""
+    H, W = a.shape
+    gy, gx = -(-H // cell), -(-W // cell)
+    pad = np.pad(a, ((0, gy * cell - H), (0, gx * cell - W)), mode='edge')
+    G = np.nanmean(pad.reshape(gy, cell, gx, cell), axis=(1, 3))
+    G = np.where(np.isnan(G), np.nanmean(G), G)
+    return bilinear_up(G, H, W, cell)
+
+
+def fit_ndsm_scale(dsm, ndsm, cell, sat=250):
+    """Metres per nDSM unit, WITHOUT labels: DSM = ground + s * nDSM with a smooth ground, so
+    the high-pass of the DSM regresses on the high-pass of the nDSM with slope s. Saturated
+    (>= sat) and zero nDSM pixels are left out of the fit."""
+    d = dsm.astype(np.float64).copy()
+    d[d < -1000] = np.nan
+    n = ndsm.astype(np.float64)
+    hd, hn = d - block_mean_up(d, cell), n - block_mean_up(n, cell)
+    ok = np.isfinite(hd) & np.isfinite(hn) & (n > 0) & (n < sat)
+    return float((hd[ok] * hn[ok]).sum() / (hn[ok] ** 2).sum())
+
+
 def to_bins(h, bin_m, nbins):
     b = np.full(h.shape, INVALID, np.uint8)
     ok = np.isfinite(h)
@@ -210,7 +232,7 @@ def parse_levers(path, nc):
 # ------------------------------------------------------------------ the run
 def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau, bg, P, nb,
         levers=None, order='xy', split=None, folds=5, seed=0, betas=(0.5, 2.0), log=print,
-        limit=0):
+        limit=0, ref_files=None, g1_only=False):
     stems = sorted(p.stem for p in cache.glob('*.npz'))
     if split:
         keep = {s.strip() for s in split}
@@ -232,6 +254,20 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
     if any(v % st for _, b in bx.values() for v in b):
         raise SystemExit(f'⛔ a tile box is not a multiple of the cache stride {st}')
 
+    scales = {}
+    if mode == 'ndsm' and ndsm_scale == 'auto':
+        if not ref_files:
+            raise SystemExit('⛔ --ndsm-scale auto needs --ref-dsm-dir/--ref-dsm-glob (float DSM)')
+        rmap = match_dsm(areas, ref_files)
+        cell = max(1, int(round(ground_m / gsd)))
+        for a in areas:
+            scales[a] = fit_ndsm_scale(load_raster(rmap[a]), load_raster(dmap[a]), cell)
+        ndsm_scale = float(np.median(list(scales.values())))
+        log(f'  nDSM scale, fitted without labels: median {ndsm_scale:.4f} m/unit '
+            f'(per image {min(scales.values()):.4f}–{max(scales.values()):.4f})')
+    elif mode == 'ndsm':
+        ndsm_scale = float(ndsm_scale)
+
     # ---- pass 1: height-bin map per source image (at cache stride) + GT histograms per image
     hmap, Hc = {}, {a: np.zeros((nc, nb), np.int64) for a in areas}
     for a in areas:
@@ -249,6 +285,10 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
             np.add.at(Hc[a], (g[m].astype(np.int64) - 1, hb[m].astype(np.int64)), 1)
         log(f'  heights: {a} <- {dmap[a].name}')
     Hall = sum(Hc.values())
+    if g1_only:                                  # the instrument check: no arm is evaluated
+        return dict(conf={}, Hc=Hc, Hall=Hall, Hs={}, used=lang_logp(classes, P, nb)[1],
+                    areas=areas, nc=nc, scored=0, stride=st, ndsm_scale=ndsm_scale,
+                    scales=scales)
 
     # donors for the wrong-height control: the next source image that can hold a tile (the
     # box is shifted inside it if needed); with a single source image, its own map rotated 180°
@@ -327,7 +367,8 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
         if sum(int(v.sum()) for v in conf[k].values()) != scored:
             raise SystemExit(f'⛔ arm {k} did not score every labelled pixel')
     return dict(conf=conf, Hc=Hc, Hall=Hall, Hs=Hs, used=used, areas=areas, nc=nc,
-                fold_of=fold_of, donor=donor, scored=scored, stride=st)
+                fold_of=fold_of, donor=donor, scored=scored, stride=st, ndsm_scale=ndsm_scale,
+                scales=scales)
 
 
 def pairs_of(z0, nc):
@@ -352,13 +393,26 @@ def boot(conf_a, conf_b, areas, keep, n=2000, seed=0):
 def report(R, classes, bg, P, tau):
     out = []
     log = out.append
-    nc, areas = R['nc'], R['areas']
-    real = [c for c in range(nc) if c != bg]
-    tot = {k: sum(v.values()) for k, v in R['conf'].items()}
-    m = {k: (cp.miou(c), cp.miou(c, real)) for k, c in tot.items()}
+    areas = R['areas']
     log(f'# Height prior — kill test\n')
     log(f'{len(areas)} source images, τ {tau}, catch-all `{classes[bg]}`, cache stride '
         f'{R["stride"]}, {R["scored"]:,} labelled px scored in every arm (asserted).\n')
+    g1, med = g1_table(R, classes, P)
+    out.extend(g1)
+    if not R['conf']:
+        return '\n'.join(out), {'median_h': {classes[c]: float(v) for c, v in med.items()}}
+    _report_arms(R, classes, bg, P, out, med)
+    res = out.pop()
+    return '\n'.join(out), res
+
+
+def g1_table(R, classes, P):
+    out = []
+    log = out.append
+    nc = R['nc']
+    if R.get('scales'):
+        log(f"nDSM scale fitted without labels: **{R['ndsm_scale']:.4f} m/unit** (per image "
+            + ', '.join(f'{a} {v:.4f}' for a, v in sorted(R['scales'].items())) + ')\n')
     log('## G1 — heights per GT class (must be physically sane before anything is read)\n')
     log('| class | px with height | median h (m) | p10 | p90 | frozen prior |')
     log('|---|---|---|---|---|---|')
@@ -374,6 +428,15 @@ def report(R, classes, bg, P, tau):
         med[c] = q(0.5)
         log(f'| {classes[c]} | {int(h.sum()):,} | {q(0.5):.2f} | {q(0.1):.2f} | {q(0.9):.2f} | '
             f'{R["used"][c].split(": ", 1)[1]} |')
+    return out, med
+
+
+def _report_arms(R, classes, bg, P, out, med):
+    log = out.append
+    nc, areas = R['nc'], R['areas']
+    real = [c for c in range(nc) if c != bg]
+    tot = {k: sum(v.values()) for k, v in R['conf'].items()}
+    m = {k: (cp.miou(c), cp.miou(c, real)) for k, c in tot.items()}
     log('\n## H0 — can height separate the confused pairs better than SAM 3\'s scores?\n')
     log('| pair | AUC height | AUC scores (log ratio) |')
     log('|---|---|---|')
@@ -414,26 +477,31 @@ def report(R, classes, bg, P, tau):
         log(f'| {classes[c]} | ' + ' | '.join(f'{iu[k][c]:.2f}' for k in ks) + ' |')
     res['iou'] = {k: iu[k].tolist() for k in ks}
     res['median_h'] = {classes[c]: float(v) for c, v in med.items()}
-    return '\n'.join(out), res
+    out.append(res)
 
 
 def gate(R, classes, P, bg):
-    """G1: classes whose frozen prior says 'elevated' must sit above 2 m in the GT median, and
-    'ground' ones below 1 m. Otherwise the heights are misaligned or mis-scaled: stop."""
+    """G1 (amendment A2): an ALIGNMENT and SCALE check only. The structurally unambiguous
+    classes -- a building (GT median must exceed 2 m) and a road / impervious surface (below
+    1 m) -- must sit where they physically are. Otherwise the heights are misaligned or
+    mis-scaled: stop. Vegetation medians are a prediction (H8), not part of the gate."""
     cen = (np.arange(R['Hall'].shape[1]) + 0.5) * P['bin_m']
-    bad = []
+    up = {'building', 'buildings', 'roof'}
+    down = {'road', 'impervious surface', 'impervious surfaces', 'pavement'}
+    bad, seen = [], 0
     for c, name in enumerate(classes):
-        key = next((k.strip().lower() for k in name.split(',')
-                    if k.strip().lower() in P['priors']), None)
-        rng = P['priors'].get(key) if key else None
+        keys = {k.strip().lower() for k in name.split(',')}
         h = R['Hall'][c]
-        if rng is None or h.sum() == 0:
+        if h.sum() == 0 or not (keys & (up | down)):
             continue
+        seen += 1
         med = cen[np.searchsorted(np.cumsum(h) / h.sum(), 0.5)]
-        if rng[0] >= 2.0 and med < 2.0:
-            bad.append(f'{name} median {med:.2f} m, prior says elevated')
-        if rng[1] <= 1.0 and med > 1.0:
-            bad.append(f'{name} median {med:.2f} m, prior says ground level')
+        if keys & up and med < 2.0:
+            bad.append(f'{name} median {med:.2f} m, must be above 2 m')
+        if keys & down and med > 1.0:
+            bad.append(f'{name} median {med:.2f} m, must be below 1 m')
+    if seen == 0:
+        bad.append('no building or road class to check the heights against')
     return bad
 
 
@@ -445,7 +513,12 @@ def main():
     ap.add_argument('--mode', choices=('dsm', 'ndsm'), default='dsm')
     ap.add_argument('--gsd', type=float, required=True, help='metres per pixel of the DSM')
     ap.add_argument('--ground-m', type=float, default=25.0, help='ground cell size (pre-registered)')
-    ap.add_argument('--ndsm-scale', type=float, default=1.0)
+    ap.add_argument('--ndsm-scale', default='1.0',
+                    help="metres per nDSM unit, or 'auto' (fitted against --ref-dsm, no labels)")
+    ap.add_argument('--ref-dsm-dir', default=None, help='float DSM, only for --ndsm-scale auto')
+    ap.add_argument('--ref-dsm-glob', default=None)
+    ap.add_argument('--g1-only', action='store_true',
+                    help='instrument check: print the G1 heights table, evaluate NO arm')
     ap.add_argument('--nodata', type=float, default=None)
     ap.add_argument('--tau', type=float, required=True)
     ap.add_argument('--priors', default=str(HERE.parent / 'prereg' / 'height_priors.json'))
@@ -465,8 +538,12 @@ def main():
         raise SystemExit(f'⛔ no files match {args.dsm_glob} in {args.dsm_dir}')
     levers = parse_levers(args.levers_cfg, len(classes)) if args.levers_cfg else None
     split = Path(args.split).expanduser().read_text().split() if args.split else None
-    R = run(cache, classes, files, args.mode, args.gsd, args.ground_m, args.ndsm_scale, args.nodata,
-            args.tau, bg, P, nb, levers, args.order, split, limit=args.limit)
+    ref = (sorted(Path(args.ref_dsm_dir).expanduser().glob(args.ref_dsm_glob))
+           if args.ref_dsm_dir else None)
+    scale = args.ndsm_scale if args.ndsm_scale == 'auto' else float(args.ndsm_scale)
+    R = run(cache, classes, files, args.mode, args.gsd, args.ground_m, scale, args.nodata,
+            args.tau, bg, P, nb, levers, args.order, split, limit=args.limit, ref_files=ref,
+            g1_only=args.g1_only)
     bad = gate(R, classes, P, bg)
     text, res = report(R, classes, bg, P, args.tau)
     if bad:

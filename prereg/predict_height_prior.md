@@ -87,3 +87,40 @@ Vaihingen values, fixed now:
 - **H5** now names the Vaihingen starved class: `grass` (low vegetation) and `tree` carry ≥ 60%.
 - H0, H3, H6, H7 unchanged. **H4** (levers) uses `cfg_vaihingen_scale.py`, fitted on train, on
   the val tiles — the verified 63.02 configuration.
+
+---
+
+## Amendment A2 — 1 Oct 2026, after the smoke test, BEFORE any full run
+
+**What happened.** The smoke test (`--limit 1`, Vaihingen `area10` only) failed **G1**: `grass`
+median **2.38 m** (p10 0.38, p90 5.38) where the frozen prior says ground level, and `road`
+p90 **4.38 m**. `building` (7.62) and `tree` (6.38) were plausible. The script printed the arms
+anyway; recorded verbatim so the change below cannot be read as result-driven: A 55.74,
+A+L −0.05, A+O* +1.04, A+Lx −12.42, A+O +0.00 (no other image to fit on). **None of these is
+interpreted.**
+
+**Diagnosis, stated as two possibilities that one image cannot separate:** (a) our heuristic
+ground surface (25 m cells) is wrong on Vaihingen's terraced, sloping terrain, which inflates
+garden heights; or (b) ISPRS *low vegetation* genuinely includes shrubs and hedges, so the frozen
+prior `[0, 1] m` is physically wrong for this class definition.
+
+**Changes, and nothing else:**
+1. **The instrument is replaced, not tuned.** Heights come from the benchmark's **official
+   normalised DSM** (bare-earth filtered by the data providers, independent of us) wherever it
+   exists: Potsdam `1_DSM_normalisation`, and Vaihingen's nDSM if ISPRS distributes it. Its
+   metres-per-unit scale is **fitted without labels** (`--ndsm-scale auto`: high-pass of the float
+   DSM regressed on high-pass of the nDSM). The home-made ground model is retired, not re-tuned:
+   no cell size or other setting is tried.
+2. **The gate is narrowed to what it was meant to check — alignment and scale.** G1 now requires
+   `building` median > 2 m and `road` median < 1 m only. ⛔ The original G1 also tested the
+   *priors* (`grass`, `tree`), which is a prediction, not an instrument check. **Badly posed, mine.**
+   That half becomes a prediction:
+   - **H8.** On the official nDSM, `grass` median < 1 m and `tree` median > 2 m on both datasets.
+     If H8 fails for `grass`, possibility (b) holds and **the frozen prior is reported as wrong for
+     this class definition. It is NOT edited.**
+3. **Every further instrument check runs `--g1-only`**, which evaluates no arm, so no more
+   outcomes are seen before a full run.
+
+Unchanged: priors, β, bins, folds, kill line, branches. Potsdam (the motivating case: 95% of
+`tree`'s missing recall is lost at the argmax, against Vaihingen `grass`'s 63%) runs as soon as its
+DSM is downloaded.
