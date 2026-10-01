@@ -312,6 +312,55 @@ Every class at every rung within **0.18**.
   `cmp ~/splits/potsdam_ctx_heldout.txt ~/splits/potsdam_reorder_heldout.txt`. Rung A agrees with
   that: +4.38 here against +4.25 on the full split.
 
+## 9b. Vaihingen: context + both levers, train → val (`prereg/predict_context_levers_vaihingen.md`, `8477f34`)
+
+⚠️ Added at the user's request **after** the Potsdam result; the pre-registration says so. Caches:
+val **63.54** (= arm c, **G0 passes**), train **63.46** (tiles: 60.91, so context gives +2.55 on
+train too). Discard 7.42% val vs 7.68% train (ratio 1.03): a fair transfer.
+
+`scale_transfer.py`, fitted on 344 train tiles, evaluated exactly on all 398 val tiles:
+
+| arm | context (cache) | tiles (recorded) | context − tiles |
+|---|---|---|---|
+| A published τ | 63.54 | 60.75 | +2.79 |
+| B + per-class τ (lever 1) | **65.12** | 62.74 | **+2.38** |
+| C + per-class scale (lever 2) | 64.90 *(eval.py pending)* | 63.02 *(eval.py)* | **+1.88** |
+| D fitted on val (a bound) | 66.17 | — | |
+
+| class | published | lever 1 | lever 2 | Δ C − B |
+|---|---|---|---|---|
+| road | 77.80 | 81.50 | 81.25 | −0.25 |
+| building | 90.34 | 91.05 | 89.80 | −1.25 |
+| grass | 59.32 | 63.08 | 64.15 | +1.07 |
+| tree | 77.04 | 77.66 | 77.39 | −0.26 |
+| car | 71.17 | 72.10 | 72.08 | −0.02 |
+| clutter | 5.60 | 5.34 | 4.74 | −0.60 |
+
+Permutation control: real +1.36, shuffled mean +0.82, p95 +1.76; **29.0% of shuffles match or
+beat it**. ⛔ Lever 2's specific assignment does **not** transfer on Vaihingen, with or without
+context.
+
+### Predictions, scored (on the cache; V1 awaits `eval.py`)
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **V1** | context + both levers beats tiles + both levers (63.02) by ≥ +1.0 | **64.90**, **+1.88** | ✅ *holds on the cache* |
+| **V2** | lever 1 adds < +1.0 on context | ⛔ **+1.58** | ⛔ **FAILS** |
+| **V3** | lever 2 small (< +1.0) and fails its permutation control | **−0.22**, 29.0% match | ✅ **HOLDS** |
+| **V4** | full and catch-all-excluded agree in sign | +1.88 full; real-class mean 76.93 vs 74.43 (+2.50) | ✅ |
+
+⭐ **V2's failure is informative: on Vaihingen, unlike Potsdam, lever 1 still pays on top of
+context (+1.58).** The fit sets `road` τ to 0.000 and `grass` to 0.010: it stops discarding the two
+classes that lose most pixels to the threshold even with context (`grass` 13.4%, `road` 12.0% of
+their pixels). On Potsdam lever 1 was +0.09: there, context's gain came through `tree`, which lever 2
+reaches, not the threshold.
+
+⭐ **So the two datasets need different levers on top of context, matching their tile-level
+behaviour**: Potsdam's deficit is lost at the argmax (lever 2), Vaihingen's below the threshold
+(lever 1). The best Vaihingen configuration is **context + lever 1 (65.12, cache)**; lever 2 costs
+0.22 there. ⚠️ That arm has no deploy config yet and is a cache number; the pre-registered `eval.py`
+check is on arm C.
+
 ## 10. Where context padding stands
 
 | | Potsdam | Vaihingen |
@@ -319,7 +368,8 @@ Every class at every rung within **0.18**.
 | ⭐ context alone, `eval.py` | **57.83 → 62.08 (+4.25)** | **60.76 → 63.58 (+2.82)** |
 | it is the neighbourhood (c − e) | +2.73, 12/14 images | +2.87, 15/17 |
 | size alone (f − a) | −0.23 | −0.60 |
-| ⭐ context + both levers, `eval.py`, held out | **57.60 → 65.79 (+8.19)** | *not run (lever 2 null on tiles)* |
+| ⭐ context + both levers, `eval.py`, held out | **57.60 → 65.79 (+8.19)** | 60.76 → 64.90 *(cache; eval.py pending)* |
+| context + lever 1 only | 62.07 *(held out)* | **65.12** *(cache)* |
 
 Next decisions belong to the user: whether this becomes the paper's lead result, and a section in
 `paper/main.tex`.
