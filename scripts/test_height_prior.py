@@ -142,6 +142,21 @@ def main():
         print(f"✓ nDSM scale recovered without labels ({Rn['ndsm_scale']:.3f} vs 0.200); "
               '--g1-only evaluates no arm')
 
+        # 3d. an old cache without the _meta.json sidecar
+        old = tmp / 'oldcache'
+        old.mkdir()
+        np.savez(old / '2_10_0_0_512_512.npz', logits=np.zeros((6, 4, 4), np.float16),
+                 gt=np.zeros((4, 4), np.uint8), classes=np.array(CLASSES))
+        assert hp.cache_meta(old, 5) == (CLASSES, 5)
+        for bad in (None, 9):
+            try:
+                hp.cache_meta(old, bad)
+                raise AssertionError(f'accepted bg_idx {bad}')
+            except SystemExit:
+                pass
+        assert hp.cache_meta(cache) == (CLASSES, BG)
+        print('✓ a cache without _meta.json: classes from the tiles, --bg-idx required')
+
         # 4. gate: physically sane heights pass; mis-scaled ones fail
         assert hp.gate(R, CLASSES, P, BG) == []
         R2 = hp.run(cache, CLASSES, files, 'ndsm', GSD, 25.0, 0.0, None, 0.1, BG, P, nb,

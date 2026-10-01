@@ -505,6 +505,34 @@ def gate(R, classes, P, bg):
     return bad
 
 
+def cache_meta(cache, bg_idx=None):
+    """Classes and bg_idx from the `_meta.json` sidecar; a cache written before the sidecar
+    existed carries its class names inside every tile, and then --bg-idx must be given (it is
+    the segmentor's discard target and cannot be read off the arrays)."""
+    f = cache / '_meta.json'
+    if f.exists():
+        meta = json.loads(f.read_text())
+        classes, bg = list(meta['classes']), int(meta['bg_idx'])
+        if bg_idx is not None and int(bg_idx) != bg:
+            raise SystemExit(f'⛔ --bg-idx {bg_idx} disagrees with {f} ({bg})')
+        return classes, bg
+    first = next(iter(sorted(cache.glob('*.npz'))), None)
+    if first is None:
+        raise SystemExit(f'⛔ no .npz files in {cache}')
+    z = np.load(first)
+    if 'classes' not in z:
+        raise SystemExit(f'⛔ {cache} has no _meta.json and its tiles store no class names')
+    if bg_idx is None:
+        raise SystemExit(f'⛔ {cache} has no _meta.json: pass --bg-idx (the config\'s bg_idx; '
+                         'Potsdam and Vaihingen use 5)')
+    classes = [str(c) for c in z['classes']]
+    if not 0 <= int(bg_idx) < len(classes):
+        raise SystemExit(f'⛔ --bg-idx {bg_idx} outside {len(classes)} classes')
+    print(f'  no _meta.json: classes from the cached tiles {classes}, bg_idx {bg_idx} '
+          f'(`{classes[int(bg_idx)]}`)')
+    return classes, int(bg_idx)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cache', required=True)
@@ -521,6 +549,8 @@ def main():
                     help='instrument check: print the G1 heights table, evaluate NO arm')
     ap.add_argument('--nodata', type=float, default=None)
     ap.add_argument('--tau', type=float, required=True)
+    ap.add_argument('--bg-idx', type=int, default=None,
+                    help='only for a cache without _meta.json (Potsdam/Vaihingen: 5)')
     ap.add_argument('--priors', default=str(HERE.parent / 'prereg' / 'height_priors.json'))
     ap.add_argument('--levers-cfg', default=None)
     ap.add_argument('--split', default=None, help='file of tile stems to score (held-out)')
@@ -530,8 +560,7 @@ def main():
     ap.add_argument('--md', default=None)
     args = ap.parse_args()
     cache = Path(args.cache).expanduser()
-    meta = json.loads((cache / '_meta.json').read_text())
-    classes, bg = meta['classes'], int(meta['bg_idx'])
+    classes, bg = cache_meta(cache, args.bg_idx)
     P, nb = load_priors(args.priors)
     files = sorted(Path(args.dsm_dir).expanduser().glob(args.dsm_glob))
     if not files:
