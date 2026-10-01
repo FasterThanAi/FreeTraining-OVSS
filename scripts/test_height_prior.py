@@ -17,21 +17,21 @@ HEIGHT = {0: 0.0, 1: 8.0, 2: 0.1, 3: 7.0, 4: 1.5, 5: 0.3}
 GSD, A = 0.5, 1024
 
 
-def make_area(rng):
-    gt = np.zeros((A, A), np.int64)                               # road everywhere
+def make_area(rng, H=A):
+    gt = np.zeros((H, A), np.int64)                               # road everywhere
     for c, n, size in ((2, 25, 120), (3, 25, 70), (1, 14, 70), (4, 40, 8), (5, 10, 30)):
         for _ in range(n):
-            y, x = rng.integers(0, A - size, 2)
+            y, x = rng.integers(0, H - size), rng.integers(0, A - size)
             gt[y:y + size, x:x + size] = c
-    yy, xx = np.mgrid[0:A, 0:A]
-    dsm = 100 + 0.01 * xx + 0.005 * yy + rng.normal(0, 0.05, (A, A))
+    yy, xx = np.mgrid[0:H, 0:A]
+    dsm = 100 + 0.01 * xx + 0.005 * yy + rng.normal(0, 0.05, (H, A))
     for c, h in HEIGHT.items():
         dsm = dsm + (gt == c) * h
     # scores: right class 0.8 except grass/tree, which SAM 3 cannot tell apart
-    S = np.full((6, A, A), 0.05, np.float32)
+    S = np.full((6, H, A), 0.05, np.float32)
     np.put_along_axis(S, gt[None], 0.8, 0)
     gt_tree, gt_grass = gt == 3, gt == 2
-    flip = rng.random((A, A)) < 0.5
+    flip = rng.random((H, A)) < 0.5
     S[2][gt_tree & flip], S[3][gt_tree & flip] = 0.7, 0.4          # tree read as grass
     S[3][gt_grass & flip], S[2][gt_grass & flip] = 0.6, 0.45       # grass read as tree
     return gt, dsm.astype(np.float32), S
@@ -45,10 +45,11 @@ def build(tmp, n_areas=3, seed=0):
     truth = {}
     for k in range(n_areas):
         area = f'2_1{k}'
-        gt, dsm, S = make_area(rng)
+        H = 512 if k == n_areas - 1 else A          # the last source image is half height
+        gt, dsm, S = make_area(rng, H)
         Image.fromarray(dsm, mode='F').save(dsm_dir / f'dsm_potsdam_02_1{k}.tif')
         Image.fromarray(np.zeros((8, 8), np.float32), mode='F').save(dsm_dir / f'other_{k}.tif')
-        for y in (0, 512):
+        for y in range(0, H, 512):
             for x in (0, 512):
                 stem = f'{area}_{x}_{y}_{x + 512}_{y + 512}'
                 g = (gt[y:y + 512, x:x + 512] + 1).astype(np.uint8)
@@ -109,6 +110,14 @@ def main():
         assert miou['A+O'] > miou['A'] + 10, 'cross-fitted oracle must fix it'
         assert miou['A+Lx'] < miou['A+L'] - 5, 'wrong-height control must lose most of the gain'
         print('✓ priors fix the confusion; the WRONG-height control does not')
+
+        # 3b. one source image only (smoke test) and source images of different sizes
+        R1 = hp.run(cache, CLASSES, files, 'dsm', GSD, 25.0, 1.0, None, 0.1, BG, P, nb,
+                    limit=1, log=lambda *_: None)
+        assert R1['donor'] == {'2_10': None}
+        m1 = {k: hp.cp.miou(sum(v.values())) for k, v in R1['conf'].items()}
+        assert m1['A+Lx'] < m1['A+L'] - 5, m1
+        print('✓ --limit 1 works (wrong heights = own map rotated 180°)')
 
         # 4. gate: physically sane heights pass; mis-scaled ones fail
         assert hp.gate(R, CLASSES, P, BG) == []

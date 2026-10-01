@@ -250,21 +250,21 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
         log(f'  heights: {a} <- {dmap[a].name}')
     Hall = sum(Hc.values())
 
-    # donors for the wrong-height control: next source image large enough
+    # donors for the wrong-height control: the next source image that can hold a tile (the
+    # box is shifted inside it if needed); with a single source image, its own map rotated 180°
+    th0, tw0 = z0['gt'].shape
     donor = {}
     for i, a in enumerate(areas):
-        for j in range(1, len(areas)):
-            d = areas[(i + j) % len(areas)]
-            if all(hmap[d].shape[k] >= hmap[a].shape[k] for k in (0, 1)) and d != a:
-                donor[a] = d
-                break
-        if a not in donor:
-            raise SystemExit(f'⛔ no donor source image large enough for {a}')
+        donor[a] = next((areas[(i + j) % len(areas)] for j in range(1, len(areas))
+                         if hmap[areas[(i + j) % len(areas)]].shape[0] >= th0
+                         and hmap[areas[(i + j) % len(areas)]].shape[1] >= tw0), None)
+    dmaps = {a: (hmap[donor[a]] if donor[a] else hmap[a][::-1, ::-1]) for a in areas}
 
     rng = np.random.default_rng(seed)
     perm = list(rng.permutation(len(areas)))
     fold_of = {areas[k]: i % folds for i, k in enumerate(perm)}
-    fold_logp = {f: hist_logp(sum(Hc[a] for a in areas if fold_of[a] != f))
+    fold_logp = {f: hist_logp(sum((Hc[a] for a in areas if fold_of[a] != f),
+                                   np.zeros((nc, nb), np.int64)))
                  for f in range(folds)}
     if len(classes) != nc:
         raise SystemExit(f'⛔ _meta.json lists {len(classes)} classes, cache has {nc}')
@@ -292,7 +292,13 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
             S = z['logits'].astype(np.float32)
             g = z['gt']
             sl = (slice(b[1] // st, b[1] // st + g.shape[0]), slice(b[0] // st, b[0] // st + g.shape[1]))
-            hb, hx = hmap[a][sl], hmap[donor[a]][sl]
+            hb = hmap[a][sl]
+            D = dmaps[a]
+            dy = min(sl[0].start, D.shape[0] - g.shape[0])
+            dx = min(sl[1].start, D.shape[1] - g.shape[1])
+            hx = D[dy:dy + g.shape[0], dx:dx + g.shape[1]]
+            if hx.shape != g.shape:
+                raise SystemExit(f'⛔ wrong-height crop {hx.shape} != tile {g.shape} for {s}')
             scored += int((g > 0).sum())
             terms = {}
             for k, (w_, t_, lp, wrong) in arms.items():
