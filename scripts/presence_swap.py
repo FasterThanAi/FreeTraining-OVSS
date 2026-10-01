@@ -78,15 +78,15 @@ def run(tile_dir, ctx_dir, tau, bg, W=1024, order='xy', log=print, limit=0):
     nc = None
     conf = {}
     stats = dict(tiles=0, gt_mismatch_px=0, recon_mismatch_px=0, px=0, nan_dense=0,
-                 odd_offset=0)
+                 odd_offset=0, scored_px=0)
     pres = {'tile': [], 'ctx': [], 'present': []}
     for i, s in enumerate(stems, 1):
         a, b = bx[s]
         _, _, ww, wh, ox, oy = cp.window(b, dims[a], W)
         zt, zc = np.load(tile_dir / f'{s}.npz'), np.load(ctx_dir / f'{s}.npz')
         Lt, Lc = zt['logits'], zc['logits']
-        nc = Lt.shape[0] if nc is None else nc
-        if nc not in conf:
+        if nc is None:                       # create the tables ONCE (a reset per tile was a bug)
+            nc = Lt.shape[0]
             conf = {k: np.zeros((nc, nc), np.int64) for k, _, _ in ARMS}
         th, tw = b[3] - b[1], b[2] - b[0]
         st = th // Lt.shape[1]                                   # tile cache stride
@@ -112,6 +112,7 @@ def run(tile_dir, ctx_dir, tau, bg, W=1024, order='xy', log=print, limit=0):
         rec = (np.nan_to_num(F['tile']) * St.reshape(-1, 1, 1)).argmax(0)
         stats['recon_mismatch_px'] += int((own != rec).sum())
         stats['px'] += own.size
+        stats['scored_px'] += int((gt_t > 0).sum())
         for name, fd, fp in ARMS:
             conf[name] += confusion(gt_t, decide(F[fd], S[fp], tau, bg), nc)
         present = np.zeros(nc, bool)
@@ -124,6 +125,9 @@ def run(tile_dir, ctx_dir, tau, bg, W=1024, order='xy', log=print, limit=0):
         if i % 200 == 0 or i == len(stems):
             log(f'  {i}/{len(stems)}')
     pres = {k: np.array(v) for k, v in pres.items()}
+    for k, v in conf.items():                # every labelled pixel of every tile, in every arm
+        if int(v.sum()) != stats['scored_px']:
+            raise SystemExit(f'⛔ arm {k} scored {int(v.sum())} px, expected {stats["scored_px"]}')
     return conf, stats, pres
 
 
@@ -141,6 +145,7 @@ def report(conf, stats, pres, classes, bg, tau):
     log(f"- ground truth, tile cache vs context cache: **{stats['gt_mismatch_px']}** disagreeing px")
     log(f"- recombining the tile run's own parts: **{stats['recon_mismatch_px']}** argmax changes "
         f"of {stats['px']:,} ({100 * stats['recon_mismatch_px'] / max(stats['px'], 1):.3f}%)")
+    log(f"- every arm scores all **{stats['scored_px']:,}** labelled px (asserted)")
     log(f"- tiles skipped for an odd offset: {stats['odd_offset']}; class maps with S_pres = 0: "
         f"{stats['nan_dense']}\n")
     log('## The four arms\n')

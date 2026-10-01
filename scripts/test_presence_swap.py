@@ -27,7 +27,10 @@ def build(d, world, rng):
     td, cd = d / 'tile', d / 'ctx'
     td.mkdir(), cd.mkdir()
     H = W = 2048
-    gt_area = rng.integers(1, NC + 1, (H, W)).astype(np.uint8)        # raw: class k at k+1
+    # NOT stationary: the left half holds only classes 0-1, the right half only 2-3, so a run
+    # that keeps only one tile's counts cannot reproduce the all-tile mIoU
+    gt_area = np.where(np.arange(W)[None, :] < W // 2,
+                       rng.integers(1, 3, (H, W)), rng.integers(3, NC + 1, (H, W))).astype(np.uint8)
     good = np.zeros((NC, H, W), np.float32)
     for c in range(NC):
         good[c] = np.where(gt_area == c + 1, 0.9, 0.2)                # correct, confident
@@ -67,6 +70,9 @@ def main():
             conf, stats, pres = ps.run(td, cd, TAU, BG, log=lambda s: None)
             assert stats['gt_mismatch_px'] == 0 and stats['recon_mismatch_px'] == 0, stats
             assert stats['tiles'] == 16 and stats['odd_offset'] == 0, stats
+            assert all(int(v.sum()) == 16 * 512 * 512 // 4 for v in conf.values()), \
+                'every arm must score every sampled pixel of all 16 tiles'
+            assert all((v.sum(1) > 0).sum() == NC for v in conf.values()), 'all classes present'
             _, res = ps.report(conf, stats, pres, ['w', 'x', 'y', 'z'], BG, TAU)
             m, sh = res['miou'], res['shapley']
             assert sh['total'] > 5, sh

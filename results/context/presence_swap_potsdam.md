@@ -1,3 +1,11 @@
+# ⛔ VOID -- do not quote. Superseded by the re-run.
+
+This report was produced by a version of `scripts/presence_swap.py` that RESET its confusion tables
+on every tile, so each arm scored only the LAST tile (gate G2 failed: arm a read 32.46 against
+57.87). Fixed in the commit that adds this note; the test now fails on the old code.
+
+---
+
 # Where does context act inside SAM 3? Presence vs dense evidence
 
 2016 tiles, τ 0.1, catch-all `clutter`; scored on the stride-2 grid of each tile (132,120,576 px).
