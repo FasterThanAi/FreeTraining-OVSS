@@ -381,8 +381,9 @@ Our script predicted 61.97, 62.05 and 65.75 before the evaluator ran; every clas
 what you have:
 \begin{itemize}
 \item \textbf{No labels at all:} use context alone. Potsdam 62.08, Vaihingen 63.58.
-\item \textbf{About 200 labelled tiles:} add the levers on top. Potsdam 65.79 on held-out
-  tiles (verified), 66.04 in the 5-fold test. Almost all of that extra comes from lever 2.
+\item \textbf{Labelled tiles available:} add the levers on top. Potsdam \textbf{65.79}
+  (verified, mostly lever 2), Vaihingen \textbf{64.90} (verified, mostly lever 1; lever 2 does
+  not help there). Each dataset needs the lever it needed on plain tiles.
 \end{itemize}
 For the paper both are worth reporting: context is the new, label-free contribution, and the
 combination shows that the earlier method still adds on top of it.
@@ -395,7 +396,10 @@ combination shows that the earlier method still adds on top of it.
   held-out pixels; the subsample only guides the search), but it is reported as failed.
 \item \texttt{tree}'s scale hit the top of the search range in every fold, so the lever gain may
   be underestimated. We do not widen the range afterwards.
-\item Vaihingen was not run with levers: its lever 2 was already null on tiles.
+\item Vaihingen (levers fitted on its 344 train tiles, applied to the 398 val tiles) behaves
+  differently: lever 1 adds $+1.58$ on top of context, lever 2 \emph{costs} $0.22$ and fails its
+  permutation control. Verified with \texttt{eval.py}: context + both levers \textbf{64.90}
+  (tiles + both levers 63.02), so Vaihingen goes 60.76 $\to$ 64.90 (\up{+4.14}).
 \end{itemize}
 \end{warn}
 
