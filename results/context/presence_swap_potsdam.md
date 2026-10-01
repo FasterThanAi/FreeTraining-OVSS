@@ -1,11 +1,3 @@
-# ⛔ VOID -- do not quote. Superseded by the re-run.
-
-This report was produced by a version of `scripts/presence_swap.py` that RESET its confusion tables
-on every tile, so each arm scored only the LAST tile (gate G2 failed: arm a read 32.46 against
-57.87). Fixed in the commit that adds this note; the test now fails on the old code.
-
----
-
 # Where does context act inside SAM 3? Presence vs dense evidence
 
 2016 tiles, τ 0.1, catch-all `clutter`; scored on the stride-2 grid of each tile (132,120,576 px).
@@ -14,36 +6,37 @@ on every tile, so each arm scored only the LAST tile (gate G2 failed: arm a read
 
 - ground truth, tile cache vs context cache: **0** disagreeing px
 - recombining the tile run's own parts: **433** argmax changes of 132,120,576 (0.000%)
+- every arm scores all **122,664,354** labelled px (asserted)
 - tiles skipped for an odd offset: 0; class maps with S_pres = 0: 0
 
 ## The four arms
 
 | arm | dense from | presence from | mIoU | catch-all-excluded |
 |---|---|---|---|---|
-| a | tile | tile | 32.46 | 35.65 |
-| P1 | tile | ctx | 35.69 | 37.03 |
-| P2 | ctx | tile | 45.39 | 52.97 |
-| c | ctx | ctx | 49.25 | 57.08 |
+| a | tile | tile | 57.87 | 66.05 |
+| P1 | tile | ctx | 52.62 | 60.08 |
+| P2 | ctx | tile | 59.48 | 68.14 |
+| c | ctx | ctx | 62.07 | 71.10 |
 
 ## Decomposition of c − a
 
 | | added first | added second | **Shapley** | share |
 |---|---|---|---|---|
-| presence | +3.23 (P1 − a) | +3.86 (c − P2) | **+3.54** | 21% |
-| dense evidence | +12.93 (P2 − a) | +13.56 (c − P1) | **+13.24** | 79% |
-| interaction | | | +0.63 | |
-| **total c − a** | | | **+16.78** | |
+| presence | -5.25 (P1 − a) | +2.59 (c − P2) | **-1.33** | -32% |
+| dense evidence | +1.61 (P2 − a) | +9.45 (c − P1) | **+5.53** | 132% |
+| interaction | | | +7.84 | |
+| **total c − a** | | | **+4.20** | |
 
 ## Per class IoU
 
 | class | a | P1 | P2 | c | presence (Shapley) | dense (Shapley) |
 |---|---|---|---|---|---|---|
-| road | 83.43 | 87.38 | 82.34 | 83.61 | +2.61 | -2.43 |
-| building | 0.00 | 0.00 | 0.00 | 0.00 | +0.00 | +0.00 |
-| grass | 0.00 | 0.00 | nan | nan | +nan | +nan |
-| tree | 1.84 | 4.84 | 30.01 | 45.19 | +9.09 | +34.26 |
-| car | 92.96 | 92.95 | 99.54 | 99.54 | -0.01 | +6.58 |
-| clutter | 16.56 | 29.00 | 15.08 | 17.91 | +7.63 | -6.28 |
+| road | 73.70 | 71.98 | 69.92 | 73.81 | +1.08 | -0.98 |
+| building | 84.84 | 80.44 | 87.82 | 88.91 | -1.65 | +5.73 |
+| grass | 57.27 | 56.73 | 61.02 | 63.90 | +1.17 | +5.46 |
+| tree | 37.62 | 41.13 | 42.40 | 47.95 | +4.53 | +5.80 |
+| car | 76.83 | 50.12 | 79.54 | 80.95 | -12.65 | +16.77 |
+| clutter | 16.97 | 15.34 | 16.18 | 16.91 | -0.45 | +0.39 |
 
 ## Presence itself: tile vs context window
 
