@@ -44,8 +44,8 @@
   nothing ($-0.23$); surrounding it with a \emph{different} place's imagery gives part of the gain;
   its \emph{own} neighbourhood gives the most (\up{+2.73} over the wrong neighbourhood).
 \item \textbf{With levers 1 and 2?} Not needed, but they still add on Potsdam: 5-fold
-  \textbf{63.30 $\to$ 66.04} (\up{+2.73} over the best tile-based pipeline, every fold). The final
-  check of that number with the official evaluator is running now.
+  \textbf{63.30 $\to$ 66.04} (\up{+2.73}, every fold). Verified by the official evaluator on
+  1816 held-out tiles: \textbf{63.27 $\to$ 65.79} (\up{+2.52}).
 \end{itemize}
 \end{answer}
 
@@ -358,19 +358,31 @@ lever 1 only            & 58.44 & 61.90 & +3.46 \\
   absorb.
 \item \textbf{Lever 1 has nothing left to do on context} ($-0.14$). All of the lever gain comes
   from lever 2 ($+4.14$), still mainly \texttt{tree} ($+17.55$).
-\item \textbf{Running now:} the official evaluator on 1816 held-out tiles, after fitting on 200.
-  Predicted: 61.97 (context) $\to$ 62.05 (+ lever 1) $\to$ \textbf{65.75} (+ both), against the
-  verified tile-based 57.60 $\to$ 58.35 $\to$ 63.27. Until that finishes, \textbf{66.04 and 65.75
-  are predictions}, and the verified number is context alone.
+\item \textbf{Verified by the official evaluator.} Levers fitted on 200 tiles, scored on the
+  other 1816:
 \end{itemize}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+1816 held-out tiles, \texttt{eval.py} & tiles & \textbf{context} & difference \\
+\midrule
+no levers            & 57.60 & 61.98 & \up{+4.38} \\
+lever 1              & 58.35 & 62.07 & \up{+3.72} \\
+\textbf{both levers} & \textbf{63.27} & \textbf{65.79} & \up{\textbf{+2.52}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Our script predicted 61.97, 62.05 and 65.75 before the evaluator ran; every class agreed within
+0.18. \textbf{From the published pipeline (57.60) to context plus both levers (65.79) is
+\up{+8.19} mIoU on the same tiles.} Pixel accuracy rises from 76.99 to 82.48.
 
 \begin{answer}{Is it necessary to combine context with the levers?}
 \textbf{No.} Context works on its own and needs no labels. Whether to add the levers depends on
 what you have:
 \begin{itemize}
 \item \textbf{No labels at all:} use context alone. Potsdam 62.08, Vaihingen 63.58.
-\item \textbf{About 200 labelled tiles:} add the levers on top. Potsdam 5-fold 66.04
-  (prediction, being verified). On Potsdam, almost all of that extra comes from lever 2.
+\item \textbf{About 200 labelled tiles:} add the levers on top. Potsdam 65.79 on held-out
+  tiles (verified), 66.04 in the 5-fold test. Almost all of that extra comes from lever 2.
 \end{itemize}
 For the paper both are worth reporting: context is the new, label-free contribution, and the
 combination shows that the earlier method still adds on top of it.

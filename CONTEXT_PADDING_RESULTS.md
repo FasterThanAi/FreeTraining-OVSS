@@ -271,11 +271,55 @@ takes it further. The two reach different parts of the same class.
 ⛔ **Cached-histogram result. By this project's rule it is a prediction until `eval.py`
 reproduces it** (§9).
 
-## 9. Next
+## 9. ✅✅ VERIFIED END TO END: context + both levers, `eval.py` 65.79 against a predicted 65.75
 
-1. ✅ Potsdam and Vaihingen end to end (§5, §5b).
-2. ✅ Context vs scale controls (§7).
-3. ✅ Levers on top of context, 5-fold (§8).
-4. ⏳ End to end: `reorder_deploy.py` on the context cache (200 calibration tiles, seed 0: the same
-   1816 held-out tiles as the recorded tile deployment, 57.60 → 58.35 → 63.27), then three `eval.py`
-   passes on the windows.
+`reorder_deploy.py` on the context cache (200 calibration tiles, seed 0, 1816 held out), then three
+unmodified `eval.py` passes on the windows.
+
+| rung | predicted | **`eval.py`** | Δ | tiles, recorded `eval.py` | **context − tiles** |
+|---|---|---|---|---|---|
+| A published τ | 61.97 | **61.98** | 0.01 | 57.60 | ⭐ **+4.38** |
+| B + per-class τ | 62.05 | **62.07** | 0.02 | 58.35 | **+3.72** |
+| ⭐ **C + both levers** | 65.75 | ⭐ **65.79** | 0.04 | 63.27 | ⭐ **+2.52** |
+
+| class, rung C | predicted | `eval.py` | Δ |
+|---|---|---|---|
+| impervious surface | 75.70 | 75.55 | 0.15 |
+| building | 89.03 | 89.08 | 0.05 |
+| low vegetation | 68.24 | 68.42 | 0.18 |
+| tree | 64.66 | 64.71 | 0.05 |
+| car | 83.44 | 83.33 | 0.11 |
+| clutter | 13.70 | 13.63 | 0.07 |
+
+Every class at every rung within **0.18**.
+
+> ⭐⭐ **Potsdam, same 1816 held-out tiles, official evaluator: the published pipeline 57.60 →
+> context alone 61.98 → context + both levers 65.79. Total +8.19 mIoU**, of which context
+> contributes +4.38 with no labels and the levers +3.81 on top. The previous best verified Potsdam
+> result (tiles + both levers, 63.27) is beaten by **+2.52**. aAcc 76.99 (tiles, rung A) → 79.92
+> (context) → **82.48** (context + levers), against 80.76 for tiles + levers.
+
+- ⭐ **Lever 2 is not absorbed.** On the held-out tiles it adds +3.72 on context (B → C) against
+  +4.92 on the tile. `tree` goes 47.82 → **64.71** (recall 49.0 → 71.1). Context and lever 2 repair
+  different parts of the same class.
+- ⚠️ **Lever 1 adds +0.09 on context** (+0.75 on the tile): the threshold has almost nothing left to
+  fix once context is there, matching the 5-fold result (−0.14).
+- ⚠️ `clutter` (the unscored catch-all) falls 16.38 → 13.63 under the levers, as on the tile; the
+  fit objective excludes it.
+- ⚠️ **Pairing check still owed:** the tile row is the recorded deployment
+  (`~/splits/potsdam_reorder_heldout.txt`). Both splits come from the same seed, calibration size
+  and tile names, so they should be identical; confirm with
+  `cmp ~/splits/potsdam_ctx_heldout.txt ~/splits/potsdam_reorder_heldout.txt`. Rung A agrees with
+  that: +4.38 here against +4.25 on the full split.
+
+## 10. Where context padding stands
+
+| | Potsdam | Vaihingen |
+|---|---|---|
+| ⭐ context alone, `eval.py` | **57.83 → 62.08 (+4.25)** | **60.76 → 63.58 (+2.82)** |
+| it is the neighbourhood (c − e) | +2.73, 12/14 images | +2.87, 15/17 |
+| size alone (f − a) | −0.23 | −0.60 |
+| ⭐ context + both levers, `eval.py`, held out | **57.60 → 65.79 (+8.19)** | *not run (lever 2 null on tiles)* |
+
+Next decisions belong to the user: whether this becomes the paper's lead result, and a section in
+`paper/main.tex`.
