@@ -69,3 +69,21 @@ bin width, the soft edge, or dropping a class or source image.
 ## Cost
 
 CPU only. Potsdam ≈ 40 min (two passes over 2016 cached tiles, 14 DSMs). No GPU.
+
+---
+
+## Amendment A1 — 1 Oct 2026, BEFORE any run (data availability, not a result)
+
+The Potsdam DSM (`1_DSM.zip`) was never downloaded on the workstation; Vaihingen's per-area DSMs
+(`dsm_09cm_matching_areaN.tif`, inside `ISPRS_semantic_labeling_Vaihingen.zip`) are present. So the
+order is swapped: **Vaihingen runs first and carries the kill line**, Potsdam replicates when its DSM
+arrives. Nothing else changes — same priors, β, ground model, bins, folds, gates, branches.
+
+Vaihingen values, fixed now:
+- **G0.** Arm A reproduces the cached baseline **60.75 ± 0.10** (`VAIHINGEN_RESULTS.md` §6).
+- GSD **0.09**, τ **0.1**, same six class names as Potsdam (byte-identical `cls_*.txt`).
+- **H1** kill line: `A+O` − A **≥ +1.5** (point +3.5; Vaihingen's peeking `grass↔tree` ceiling is +6.59).
+- **H2**: `A+L` − A **≥ +1.0**, both metrics agree, **≥ 12 of 17** source images improve (point +2.0).
+- **H5** now names the Vaihingen starved class: `grass` (low vegetation) and `tree` carry ≥ 60%.
+- H0, H3, H6, H7 unchanged. **H4** (levers) uses `cfg_vaihingen_scale.py`, fitted on train, on
+  the val tiles — the verified 63.02 configuration.
