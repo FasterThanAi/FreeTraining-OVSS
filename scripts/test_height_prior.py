@@ -1,0 +1,143 @@
+"""Synthetic tests for height_prior.py. CPU, ~10 s.  python scripts/test_height_prior.py"""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import height_prior as hp                                              # noqa: E402
+
+CLASSES = ['road', 'building', 'grass', 'tree', 'car', 'clutter']
+BG = 5
+HEIGHT = {0: 0.0, 1: 8.0, 2: 0.1, 3: 7.0, 4: 1.5, 5: 0.3}
+GSD, A = 0.5, 1024
+
+
+def make_area(rng):
+    gt = np.zeros((A, A), np.int64)                               # road everywhere
+    for c, n, size in ((2, 25, 120), (3, 25, 70), (1, 14, 70), (4, 40, 8), (5, 10, 30)):
+        for _ in range(n):
+            y, x = rng.integers(0, A - size, 2)
+            gt[y:y + size, x:x + size] = c
+    yy, xx = np.mgrid[0:A, 0:A]
+    dsm = 100 + 0.01 * xx + 0.005 * yy + rng.normal(0, 0.05, (A, A))
+    for c, h in HEIGHT.items():
+        dsm = dsm + (gt == c) * h
+    # scores: right class 0.8 except grass/tree, which SAM 3 cannot tell apart
+    S = np.full((6, A, A), 0.05, np.float32)
+    np.put_along_axis(S, gt[None], 0.8, 0)
+    gt_tree, gt_grass = gt == 3, gt == 2
+    flip = rng.random((A, A)) < 0.5
+    S[2][gt_tree & flip], S[3][gt_tree & flip] = 0.7, 0.4          # tree read as grass
+    S[3][gt_grass & flip], S[2][gt_grass & flip] = 0.6, 0.45       # grass read as tree
+    return gt, dsm.astype(np.float32), S
+
+
+def build(tmp, n_areas=3, seed=0):
+    rng = np.random.default_rng(seed)
+    cache, dsm_dir = tmp / 'cache', tmp / 'dsm'
+    cache.mkdir()
+    dsm_dir.mkdir()
+    truth = {}
+    for k in range(n_areas):
+        area = f'2_1{k}'
+        gt, dsm, S = make_area(rng)
+        Image.fromarray(dsm, mode='F').save(dsm_dir / f'dsm_potsdam_02_1{k}.tif')
+        Image.fromarray(np.zeros((8, 8), np.float32), mode='F').save(dsm_dir / f'other_{k}.tif')
+        for y in (0, 512):
+            for x in (0, 512):
+                stem = f'{area}_{x}_{y}_{x + 512}_{y + 512}'
+                g = (gt[y:y + 512, x:x + 512] + 1).astype(np.uint8)
+                g[:3, :3] = 0                                         # some ignore pixels
+                np.savez(cache / f'{stem}.npz', logits=S[:, y:y + 512, x:x + 512].astype(np.float16),
+                         gt=g, spres=np.ones((1, 6), np.float32))
+                truth[stem] = (g, S[:, y:y + 512, x:x + 512].astype(np.float16).astype(np.float32))
+    (cache / '_meta.json').write_text(json.dumps({'classes': CLASSES, 'bg_idx': BG}))
+    return cache, dsm_dir, truth
+
+
+def main():
+    P, nb = hp.load_priors(HERE.parent / 'prereg' / 'height_priors.json')
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        cache, dsm_dir, truth = build(tmp)
+        files = sorted(dsm_dir.glob('dsm_potsdam_*.tif'))
+
+        # 1. name matching, and refusal when ambiguous
+        mp = hp.match_dsm(['2_10', '2_11', '2_12'], files)
+        assert mp['2_11'].name == 'dsm_potsdam_02_11.tif', mp
+        try:
+            hp.match_dsm(['2_10'], files + [dsm_dir / 'dsm_potsdam_02_10_normalized_lastools.jpg'])
+            raise AssertionError('ambiguous match accepted')
+        except SystemExit:
+            pass
+        print('✓ DSM file matching (and refusal when ambiguous)')
+
+        # 2. ground removal recovers object heights on a sloped terrain
+        rng = np.random.default_rng(0)
+        gt, dsm, _ = make_area(rng)
+        h = hp.height_map(dsm, 'dsm', GSD, 25.0, 1.0, None)
+        for c, want in ((1, 8.0), (3, 7.0), (0, 0.0)):
+            got = float(np.median(h[gt == c]))
+            assert abs(got - want) < 0.6, (c, got, want)
+        print('✓ ground surface: building/tree/road heights recovered within 0.6 m on a slope')
+
+        # 3. the run
+        R = hp.run(cache, CLASSES, files, 'dsm', GSD, 25.0, 1.0, None, 0.1, BG, P, nb,
+                   levers=(np.ones(6), np.full(6, 0.1)), log=lambda *_: None)
+        nc = 6
+        # arm A must equal an independent recomputation of the published rule
+        ref = np.zeros((nc, nc), np.int64)
+        for stem, (g, S) in truth.items():
+            pred = S.argmax(0)
+            pred[S.max(0) < 0.1] = BG
+            m = g > 0
+            ref += np.bincount(nc * (g[m].astype(int) - 1) + pred[m], minlength=nc * nc).reshape(nc, nc)
+        A = sum(R['conf']['A'].values())
+        assert (A == ref).all(), 'arm A is not the published rule'
+        assert (sum(R['conf']['C'].values()) == ref).all(), 'unit levers must equal arm A'
+        print('✓ arm A reproduces the published rule exactly (and unit levers == A)')
+
+        miou = {k: hp.cp.miou(sum(v.values())) for k, v in R['conf'].items()}
+        print('  ', {k: round(v, 2) for k, v in miou.items()})
+        assert miou['A+O*'] > miou['A'] + 10, 'oracle prior must fix the grass/tree confusion'
+        assert miou['A+L'] > miou['A'] + 10, 'frozen language prior must fix it on this world'
+        assert miou['A+O'] > miou['A'] + 10, 'cross-fitted oracle must fix it'
+        assert miou['A+Lx'] < miou['A+L'] - 5, 'wrong-height control must lose most of the gain'
+        print('✓ priors fix the confusion; the WRONG-height control does not')
+
+        # 4. gate: physically sane heights pass; mis-scaled ones fail
+        assert hp.gate(R, CLASSES, P, BG) == []
+        R2 = hp.run(cache, CLASSES, files, 'ndsm', GSD, 25.0, 0.0, None, 0.1, BG, P, nb,
+                    log=lambda *_: None)
+        assert hp.gate(R2, CLASSES, P, BG), 'gate must fail on flat (mis-scaled) heights'
+        print('✓ G1 passes on aligned heights and fails on mis-scaled ones')
+
+        # 5. AUCs and report render
+        text, res = hp.report(R, CLASSES, BG, P, 0.1)
+        assert '| grass / tree |' in text
+        assert hp.auc_from_hist(np.array([0, 0, 5]), np.array([5, 0, 0])) == 1.0
+        assert hp.auc_from_hist(np.array([1, 1]), np.array([1, 1])) == 0.5
+        print('✓ AUC from histograms, report renders')
+
+        # 6. levers config parsing
+        cfg = tmp / 'cfg.py'
+        cfg.write_text("model = dict(\n    class_scale=[1.0, 2.0, 0.5, 4.0, 0.2, 1.1],\n"
+                       "    prob_thd=[0.1, 0.2, 0.3, 0.1, 0.0, 0.1],\n)\n")
+        w, t = hp.parse_levers(cfg, 6)
+        assert w[3] == 4.0 and t[2] == 0.3
+        print('✓ levers config parsed')
+
+        # 7. unknown class names get a uniform (uninformative) prior
+        L, used = hp.lang_logp(['zebra crossing', 'tree,forest'], P, nb)
+        assert np.allclose(L[0], L[0][0]) and 'tree' in used[1]
+        print('✓ unknown class -> uniform prior; synonyms resolved')
+    print('\nALL PASS')
+
+
+if __name__ == '__main__':
+    main()

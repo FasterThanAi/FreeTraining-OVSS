@@ -1,0 +1,28 @@
+{
+  "_note": "FROZEN 1 Oct 2026, before any height data was read. Written from the class NAME alone (physical common sense, the same knowledge an LLM is asked for). Heights in metres above ground. Each entry: [lo, hi]; density is a soft box sigmoid((h-lo)/s)*sigmoid((hi-h)/s), s = 0.5 m, mixed with 2% uniform. A name not listed gets a UNIFORM prior (no information) -- that is the open-vocabulary fallback. Never edited after a run.",
+  "soft_edge_m": 0.5,
+  "uniform_mix": 0.02,
+  "max_height_m": 60.0,
+  "bin_m": 0.25,
+  "priors": {
+    "road": [0.0, 0.5],
+    "impervious surface": [0.0, 0.5],
+    "impervious surfaces": [0.0, 0.5],
+    "pavement": [0.0, 0.5],
+    "building": [2.5, 60.0],
+    "buildings": [2.5, 60.0],
+    "roof": [2.5, 60.0],
+    "grass": [0.0, 1.0],
+    "low vegetation": [0.0, 1.0],
+    "lawn": [0.0, 1.0],
+    "tree": [2.0, 40.0],
+    "trees": [2.0, 40.0],
+    "car": [0.8, 2.5],
+    "cars": [0.8, 2.5],
+    "water": [0.0, 0.3],
+    "bare soil": [0.0, 0.5],
+    "bareland": [0.0, 0.5],
+    "clutter": null,
+    "background": null
+  }
+}
