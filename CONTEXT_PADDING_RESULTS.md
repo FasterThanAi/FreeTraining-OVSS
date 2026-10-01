@@ -210,8 +210,72 @@ image (realistic, but the wrong neighbourhood).
 ⚠️ Donors come from the same city and sensor, so arm e is realistic imagery of the same kind of
 scene. That makes c − e a **conservative** estimate of the neighbourhood's value.
 
-## 8. Next
+## 8. ⭐⭐ Context and the levers ADD (`prereg/predict_context_levers.md`, `c887994`)
+
+Cache of arm c (`measure_discard_rate.py --cache-full --cache-stride 2`, τ 0.1): **mIoU 62.07**,
+exactly arm c, so **G0 passes**. Then `argmax_reorder.py` with every setting of the recorded tile
+run (τ 0.1, 5 folds, seed 0, objective `real`, 40k px subsample, range 0.40–2.50), so each fold
+holds the same tiles as `results/week4/argmax_reorder_potsdam.md`.
+
+| fold | tile: A / C | **context: A / B / C** | **C(context) − C(tile)** |
+|---|---|---|---|
+| 1 | 58.33 / 62.59 | 62.79 / 61.91 / **65.78** | **+3.19** |
+| 2 | 58.00 / 63.21 | 62.14 / 61.87 / **66.49** | **+3.28** |
+| 3 | 57.35 / 63.40 | 62.66 / 62.87 / **66.93** | **+3.53** |
+| 4 | 57.88 / 64.07 | 61.16 / 61.40 / **65.22** | **+1.15** |
+| 5 | 57.65 / 63.24 | 61.41 / 61.43 / **65.76** | **+2.52** |
+| **mean** | 57.84 / 63.30 | 62.03 / 61.90 / **66.04** | ⭐ **+2.73 ± 0.96**, 5/5 |
+
+✅ The pairing is real: A(context) − A(tile) per fold is +4.46 / +4.14 / +5.31 / +3.28 / +3.76,
+mean **+4.19**, which is the full-split +4.20.
+
+> ⭐⭐ **After both levers, context still adds +2.73 mIoU on every fold (mean − 2sd +0.81).
+> Context and the levers are NOT substitutes.** Potsdam's best 5-fold figure moves from 63.30 to
+> **66.04**. This is the first evidence-side change in the project that lever 2 does not absorb
+> (test-time augmentation and self-exemplars both were).
+
+### Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| **L1** | C − A ≥ +2.0 on context, every fold positive | **+4.00** (+2.99 to +4.35), 5/5 | ✅ **HOLDS** |
+| **L2** | lever 2 partly absorbed: C − B on context < +4.86 | **+4.14 ± 0.33** | ✅ **HOLDS** *(far less absorbed than the +2.5 point estimate)* |
+| ⭐ **L3** | C(context) − C(tile) ≥ +1.0 in 5/5 folds | **+2.73**, all five ≥ +1.15 | ✅ **HOLDS** |
+| **L4** | `tree`'s fitted scale smaller on context | **3.55** vs 4.04 on the tile | ✅ *holds, but see the boundary note* |
+
+### ⚠️ Three things that must travel with this number
+
+1. ⛔ **Gate G1 failed narrowly.** The search-subsample check reads **0.197** against a 0.15 bar,
+   all of it in fold 5 (the other folds are ≤ 0.08). This does **not** affect the scores: every rung
+   is evaluated exactly over all pixels, and the subsample only steers the search for `w`. A
+   noisier search can find a worse `w`, never a held-out score that is too high. But the
+   pre-registration listed it as a gate, so it is reported as failed, not waived.
+2. ⚠️ **Lever 1 does nothing on context** (B − A **−0.14 ± 0.47**, against +0.59 on the tile). The
+   threshold has little left to fix once context is there. **The whole lever gain on context is
+   lever 2.**
+3. ⚠️ **`tree` is at the ceiling (2.50 before renormalising) in 5/5 folds**, as it was on the tile,
+   so +4.14 may be an underestimate and L4's comparison is between two clamped values. The
+   pre-registration forbids adding a wider range after seeing this, so none is run.
+   ⚠️ `building`'s scale spreads 37% across folds (1.38 in fold 5). The decisive classes are stable
+   (`tree`, `grass`, `car` within 7%), and the gain holds to ± 0.33: non-uniqueness, not
+   overfitting (the project's standing reading, `ARGMAX_SCALING_RESULTS.md`).
+
+| Δ IoU, C over B on context | road | building | grass | tree | car | clutter |
+|---|---|---|---|---|---|---|
+| | +0.78 | +0.38 | +4.41 | ⭐ **+17.55** | +1.30 | +0.41 |
+
+⭐ **`tree` still gains +17.55 from lever 2 after context** (against +21.56 on the tile). Context
+moved `tree` from 37.6 to 48.0 by recovering it from realistic surroundings (§7), and lever 2 then
+takes it further. The two reach different parts of the same class.
+
+⛔ **Cached-histogram result. By this project's rule it is a prediction until `eval.py`
+reproduces it** (§9).
+
+## 9. Next
 
 1. ✅ Potsdam and Vaihingen end to end (§5, §5b).
 2. ✅ Context vs scale controls (§7).
-3. ⏳ Levers on top of context: `prereg/predict_context_levers.md` (`c887994`), Potsdam.
+3. ✅ Levers on top of context, 5-fold (§8).
+4. ⏳ End to end: `reorder_deploy.py` on the context cache (200 calibration tiles, seed 0: the same
+   1816 held-out tiles as the recorded tile deployment, 57.60 → 58.35 → 63.27), then three `eval.py`
+   passes on the windows.
