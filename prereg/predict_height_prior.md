@@ -124,3 +124,12 @@ prior `[0, 1] m` is physically wrong for this class definition.
 Unchanged: priors, β, bins, folds, kill line, branches. Potsdam (the motivating case: 95% of
 `tree`'s missing recall is lost at the argmax, against Vaihingen `grass`'s 63%) runs as soon as its
 DSM is downloaded.
+
+---
+
+## Amendment A3 — 2 Oct 2026, file choice before any Potsdam height was read
+
+`1_DSM_normalisation.zip` ships TWO nDSM variants per image (`_normalized_lastools.jpg` and
+`_normalized_ownapproach.jpg`) plus `.laz` point clouds. Fixed now, before any height is computed:
+**`lastools`**, the variant used in the ISPRS literature. `ownapproach` is never run. The float
+DSM (`1_DSM.rar` → `dsm_potsdam_XX_YY.tif`) is used only for the label-free scale fit.
