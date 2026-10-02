@@ -133,3 +133,24 @@ DSM is downloaded.
 `_normalized_ownapproach.jpg`) plus `.laz` point clouds. Fixed now, before any height is computed:
 **`lastools`**, the variant used in the ISPRS literature. `ownapproach` is never run. The float
 DSM (`1_DSM.rar` → `dsm_potsdam_XX_YY.tif`) is used only for the label-free scale fit.
+
+---
+
+## Amendment A4 — 2 Oct 2026, after a `--g1-only` check (no arm was evaluated)
+
+**What G1 showed.** On Potsdam (lastools nDSM, label-free scale **0.105 m/unit**, all 14 images
+0.098–0.118), `road` median **1.12 m** failed the gate. Every class bottomed out at **exactly
+1.12 m** at p10: road, grass, car and clutter p10 = 1.12, building median 12.62, tree median 1.88.
+A floor shared by every class is a **zero-point offset**: the 8-bit JPG codes ground as about 10,
+not 0. That is a property of the file, not of any class.
+
+**Change.** In `ndsm` mode, height = scale × (code − zero), where the zero is each image's **1st
+percentile** code, fitted **without labels** (`--ndsm-zero auto`). Synthetic test: a zero of 0
+and of 10 are both recovered, and with the fix switched off a road at +1 m fails G1.
+
+**Unchanged:** priors, β, the scale fit, bins, folds, kill line, branches.
+
+⚠️ **Noted before the corrected run, so it cannot be read as hindsight:** tree's median was only
+0.8 m above that floor (1.88 vs 1.12). If that holds after the correction, **H8 (tree median > 2 m)
+fails**, and many Potsdam `tree` pixels sit low in this nDSM. That would weaken the grass/tree
+separation the whole idea rests on. Prediction H0 (grass/tree AUC ≥ 0.90) is the one to watch.

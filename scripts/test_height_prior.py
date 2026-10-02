@@ -157,6 +157,24 @@ def main():
         assert hp.cache_meta(cache) == (CLASSES, BG)
         print('✓ a cache without _meta.json: classes from the tiles, --bg-idx required')
 
+        # 3f. an nDSM whose ground is coded as 10, not 0 (Potsdam lastools): zero recovered
+        Rz = hp.run(cache, CLASSES, sorted(nd_dir.glob('*.png')), 'ndsm', GSD, 25.0, 0.2, None,
+                    0.1, BG, P, nb, log=lambda *_: None, g1_only=True)
+        assert all(abs(v) < 1e-6 for v in Rz['zeros'].values()), Rz['zeros']
+        z10 = tmp / 'ndsm10'
+        z10.mkdir()
+        for f in sorted(nd_dir.glob('*.png')):
+            a = np.array(Image.open(f)).astype(np.int32)
+            Image.fromarray(np.clip(a + 10, 0, 255).astype(np.uint8)).save(z10 / f.name)
+        R10 = hp.run(cache, CLASSES, sorted(z10.glob('*.png')), 'ndsm', GSD, 25.0, 0.2, None,
+                     0.1, BG, P, nb, log=lambda *_: None, g1_only=True)
+        assert all(abs(v - 10) < 1e-6 for v in R10['zeros'].values()), R10['zeros']
+        assert hp.gate(R10, CLASSES, P, BG) == []
+        Rbad = hp.run(cache, CLASSES, sorted(z10.glob('*.png')), 'ndsm', GSD, 25.0, 0.2, None,
+                      0.1, BG, P, nb, log=lambda *_: None, g1_only=True, zero_mode='0')
+        assert hp.gate(Rbad, CLASSES, P, BG), 'road at 2 m must fail G1 without the zero fix'
+        print('✓ nDSM ground code recovered without labels (0 and 10); without it G1 fails')
+
         # 3e. a raster one column short of its image (Potsdam 03_13) is padded; 3 short stops
         r, note = hp.fit_shape(np.ones((10, 9), np.float32), (10, 10), 'x')
         assert r.shape == (10, 10) and np.isnan(r[:, 9]).all() and note

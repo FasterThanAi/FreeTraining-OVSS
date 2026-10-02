@@ -110,13 +110,21 @@ def ground_surface(dsm, cell):
     return bilinear_up(G3, H, W, cell)
 
 
-def height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata):
+def ndsm_zero(raw, q=1.0):
+    """The code an nDSM uses for ground level, WITHOUT labels: its q-th percentile. Ground is
+    the commonest surface, so the low tail is ground; Potsdam's 8-bit lastools JPGs put it near
+    10, not 0 (every class, roads included, bottomed out at 1.1 m before this)."""
+    v = raw[np.isfinite(raw)]
+    return float(np.percentile(v, q)) if v.size else 0.0
+
+
+def height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata, zero=0.0):
     a = raw.copy()
     if nodata is not None:
         a[a == nodata] = np.nan
     a[a < -1000] = np.nan                                    # common nodata sentinels
     if mode == 'ndsm':
-        return np.clip(a * ndsm_scale, 0, None)
+        return np.clip((a - zero) * ndsm_scale, 0, None)
     cell = max(1, int(round(ground_m / gsd)))
     return np.clip(a - ground_surface(a, cell), 0, None)
 
@@ -249,7 +257,7 @@ def parse_levers(path, nc):
 # ------------------------------------------------------------------ the run
 def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau, bg, P, nb,
         levers=None, order='xy', split=None, folds=5, seed=0, betas=(0.5, 2.0), log=print,
-        limit=0, ref_files=None, g1_only=False):
+        limit=0, ref_files=None, g1_only=False, zero_mode='auto'):
     stems = sorted(p.stem for p in cache.glob('*.npz'))
     if split:
         keep = {s.strip() for s in split}
@@ -285,6 +293,7 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
     elif mode == 'ndsm':
         ndsm_scale = float(ndsm_scale)
 
+    zeros = {}
     # ---- pass 1: height-bin map per source image (at cache stride) + GT histograms per image
     hmap, Hc = {}, {a: np.zeros((nc, nb), np.int64) for a in areas}
     for a in areas:
@@ -294,7 +303,9 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
         raw, note = fit_shape(raw, (AH, AW), dmap[a].name)
         if note:
             log(note)
-        h = height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata)
+        if mode == 'ndsm' and zero_mode == 'auto':
+            zeros[a] = ndsm_zero(raw)
+        h = height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata, zeros.get(a, 0.0))
         hmap[a] = to_bins(h, P['bin_m'], nb)[::st, ::st]
         for s, b in by_area[a]:
             g = np.load(cache / f'{s}.npz')['gt']
@@ -306,7 +317,7 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
     if g1_only:                                  # the instrument check: no arm is evaluated
         return dict(conf={}, Hc=Hc, Hall=Hall, Hs={}, used=lang_logp(classes, P, nb)[1],
                     areas=areas, nc=nc, scored=0, stride=st, ndsm_scale=ndsm_scale,
-                    scales=scales)
+                    scales=scales, zeros=zeros)
 
     # donors for the wrong-height control: the next source image that can hold a tile (the
     # box is shifted inside it if needed); with a single source image, its own map rotated 180°
@@ -386,7 +397,7 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
             raise SystemExit(f'⛔ arm {k} did not score every labelled pixel')
     return dict(conf=conf, Hc=Hc, Hall=Hall, Hs=Hs, used=used, areas=areas, nc=nc,
                 fold_of=fold_of, donor=donor, scored=scored, stride=st, ndsm_scale=ndsm_scale,
-                scales=scales)
+                scales=scales, zeros=zeros)
 
 
 def pairs_of(z0, nc):
@@ -431,6 +442,9 @@ def g1_table(R, classes, P):
     if R.get('scales'):
         log(f"nDSM scale fitted without labels: **{R['ndsm_scale']:.4f} m/unit** (per image "
             + ', '.join(f'{a} {v:.4f}' for a, v in sorted(R['scales'].items())) + ')\n')
+    if R.get('zeros'):
+        log('nDSM ground code fitted without labels (1st percentile): '
+            + ', '.join(f'{a} {v:.1f}' for a, v in sorted(R['zeros'].items())) + '\n')
     log('## G1 — heights per GT class (must be physically sane before anything is read)\n')
     log('| class | px with height | median h (m) | p10 | p90 | frozen prior |')
     log('|---|---|---|---|---|---|')
@@ -561,6 +575,8 @@ def main():
     ap.add_argument('--ground-m', type=float, default=25.0, help='ground cell size (pre-registered)')
     ap.add_argument('--ndsm-scale', default='1.0',
                     help="metres per nDSM unit, or 'auto' (fitted against --ref-dsm, no labels)")
+    ap.add_argument('--ndsm-zero', choices=('auto', '0'), default='auto',
+                    help="nDSM ground code: 'auto' = per-image 1st percentile (no labels)")
     ap.add_argument('--ref-dsm-dir', default=None, help='float DSM, only for --ndsm-scale auto')
     ap.add_argument('--ref-dsm-glob', default=None)
     ap.add_argument('--g1-only', action='store_true',
@@ -590,7 +606,7 @@ def main():
     scale = args.ndsm_scale if args.ndsm_scale == 'auto' else float(args.ndsm_scale)
     R = run(cache, classes, files, args.mode, args.gsd, args.ground_m, scale, args.nodata,
             args.tau, bg, P, nb, levers, args.order, split, limit=args.limit, ref_files=ref,
-            g1_only=args.g1_only)
+            g1_only=args.g1_only, zero_mode=args.ndsm_zero)
     bad = gate(R, classes, P, bg)
     text, res = report(R, classes, bg, P, args.tau)
     if bad:
