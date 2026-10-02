@@ -102,3 +102,11 @@ in fp32 too (`--gate-only`), so both datasets pass the same gate.
 **Already recorded on Potsdam, under the original rules:** G0 57.87 ✅ · J1 AUC grass/tree
 **0.561** vs scores 0.872 ⛔ · J2 **+0.32** ⛔ (below +1.0) · J3 shuffled **−0.95** ✅ ·
 J4 C+head-mean − C **+0.08** ⛔ · J5 readout alone **6.06** mIoU ✅.
+
+---
+
+## Outcome — 2 Oct 2026: ⛔ CLOSED
+
+J2 failed on Potsdam (+0.32 < +1.0) and J4 failed (+0.08), so no LoveDA result can reach a method
+claim. LoveDA was stopped at gate J0 by tolerances I set without measuring GPU numerical noise
+(fp32 CPU: 1.8e-7). Full record: `JOINT_GROUNDING_RESULTS.md`.
