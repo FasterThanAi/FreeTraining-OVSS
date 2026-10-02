@@ -160,7 +160,7 @@ def main():
         # 3f. an nDSM whose ground is coded as 10, not 0 (Potsdam lastools): zero recovered
         Rz = hp.run(cache, CLASSES, sorted(nd_dir.glob('*.png')), 'ndsm', GSD, 25.0, 0.2, None,
                     0.1, BG, P, nb, log=lambda *_: None, g1_only=True)
-        assert all(abs(v) < 1e-6 for v in Rz['zeros'].values()), Rz['zeros']
+        assert all(v <= 1 for v in Rz['zeros'].values()), Rz['zeros']      # ground 0-0.2 m
         z10 = tmp / 'ndsm10'
         z10.mkdir()
         for f in sorted(nd_dir.glob('*.png')):
@@ -168,7 +168,13 @@ def main():
             Image.fromarray(np.clip(a + 10, 0, 255).astype(np.uint8)).save(z10 / f.name)
         R10 = hp.run(cache, CLASSES, sorted(z10.glob('*.png')), 'ndsm', GSD, 25.0, 0.2, None,
                      0.1, BG, P, nb, log=lambda *_: None, g1_only=True)
-        assert all(abs(v - 10) < 1e-6 for v in R10['zeros'].values()), R10['zeros']
+        assert all(10 <= v <= 11 for v in R10['zeros'].values()), R10['zeros']
+        a = np.full((100, 100), 10.0, np.float32)
+        a[:5] = 0                                   # 5% no-data zeros, as in Potsdam 5_13
+        a[50:60, 50:60] = 80
+        assert hp.ndsm_zero(a) == 10.0
+        h = hp.height_map(a, 'ndsm', GSD, 25.0, 0.1, None, 10.0)
+        assert np.isnan(h[:5]).all() and np.allclose(h[55, 55], 7.0) and h[20, 20] == 0
         assert hp.gate(R10, CLASSES, P, BG) == []
         Rbad = hp.run(cache, CLASSES, sorted(z10.glob('*.png')), 'ndsm', GSD, 25.0, 0.2, None,
                       0.1, BG, P, nb, log=lambda *_: None, g1_only=True, zero_mode='0')

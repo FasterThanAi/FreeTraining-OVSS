@@ -110,12 +110,17 @@ def ground_surface(dsm, cell):
     return bilinear_up(G3, H, W, cell)
 
 
-def ndsm_zero(raw, q=1.0):
-    """The code an nDSM uses for ground level, WITHOUT labels: its q-th percentile. Ground is
-    the commonest surface, so the low tail is ground; Potsdam's 8-bit lastools JPGs put it near
-    10, not 0 (every class, roads included, bottomed out at 1.1 m before this)."""
+def ndsm_zero(raw, q=30.0):
+    """The code an nDSM uses for ground level, WITHOUT labels: the MOST FREQUENT code among the
+    lowest 30% of pixels -- ground is the commonest surface. Potsdam's 8-bit lastools JPGs code
+    it as 10, not 0 (every class, roads included, bottomed out at 1.1 m before this), and some
+    images (5_13, 6_13) also carry no-data zeros that a plain low percentile would pick up."""
     v = raw[np.isfinite(raw)]
-    return float(np.percentile(v, q)) if v.size else 0.0
+    if not v.size:
+        return 0.0
+    low = np.round(v[v <= np.percentile(v, q)]).astype(np.int64)
+    low = low[low >= 0]
+    return float(np.bincount(low).argmax()) if low.size else 0.0
 
 
 def height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata, zero=0.0):
@@ -124,6 +129,8 @@ def height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata, zero=0.0):
         a[a == nodata] = np.nan
     a[a < -1000] = np.nan                                    # common nodata sentinels
     if mode == 'ndsm':
+        if zero >= 3:                             # ground coded well above 0 (Potsdam: 10):
+            a[a == 0] = np.nan                    # a code of 0 is no-data, not a 1 m pit
         return np.clip((a - zero) * ndsm_scale, 0, None)
     cell = max(1, int(round(ground_m / gsd)))
     return np.clip(a - ground_surface(a, cell), 0, None)
@@ -443,7 +450,7 @@ def g1_table(R, classes, P):
         log(f"nDSM scale fitted without labels: **{R['ndsm_scale']:.4f} m/unit** (per image "
             + ', '.join(f'{a} {v:.4f}' for a, v in sorted(R['scales'].items())) + ')\n')
     if R.get('zeros'):
-        log('nDSM ground code fitted without labels (1st percentile): '
+        log('nDSM ground code fitted without labels (commonest of the lowest 30% codes): '
             + ', '.join(f'{a} {v:.1f}' for a, v in sorted(R['zeros'].items())) + '\n')
     log('## G1 — heights per GT class (must be physically sane before anything is read)\n')
     log('| class | px with height | median h (m) | p10 | p90 | frozen prior |')

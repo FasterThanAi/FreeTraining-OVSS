@@ -154,3 +154,22 @@ and of 10 are both recovered, and with the fix switched off a road at +1 m fails
 0.8 m above that floor (1.88 vs 1.12). If that holds after the correction, **H8 (tree median > 2 m)
 fails**, and many Potsdam `tree` pixels sit low in this nDSM. That would weaken the grass/tree
 separation the whole idea rests on. Prediction H0 (grass/tree AUC ≥ 0.90) is the one to watch.
+
+---
+
+## Amendment A5 — 2 Oct 2026, after the second `--g1-only` check (still no arm evaluated)
+
+With A4 (1st percentile), G1 **passes**: road median 0.12 m, building median 11.88 m. But two
+images came out with ground code **0** where the other twelve are **10** (5_13, 6_13). Those images
+carry no-data pixels coded 0, so a plain low percentile picked them up and left those two images'
+ground at about +1 m.
+
+**Change.** The ground code is now the **most frequent code among the lowest 30%** of pixels
+(ground is the commonest surface). When the ground code is ≥ 3, a code of 0 is treated as no-data,
+not as a 1 m pit. This is label-free and tested: no-data zeros next to a ground of 10 give 10, and a
+true ground of 0 is still recovered.
+
+**Recorded before the full run.** After A4, `tree` has median **1.12 m** (p10 0.12, p90 11.62),
+`grass` median 0.12 m (p90 1.38). **H8 (tree median > 2 m) FAILS**: about half of Potsdam's
+`tree` pixels sit within about 1 m of the ground in this nDSM. The tree distribution is bimodal, so
+height can only help the upper half. **H0 and the kill line decide; this does not.**
