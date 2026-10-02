@@ -226,37 +226,49 @@ def cmd_run(args):
     max_side = int(getattr(seg, 'max_side', 0) or 0)
     print(f'{len(stems)} tiles, {nc} classes {classes}, {len(words)} query words, '
           f'{len(mods)} attention modules, max_side {max_side}')
-    t0 = time.time()
-    gate = []
-    for i, s in enumerate(stems, 1):
+    def load(s):
         img = Image.open(img_dir / f'{s}{ext}').convert('RGB')
         if max_side and max(img.size) > max_side:
             sc = max_side / float(max(img.size))
             img = img.resize((max(1, int(round(img.size[0] * sc))),
                               max(1, int(round(img.size[1] * sc)))), Image.BILINEAR)
+        return img
+
+    # ---- gate J0 (amendment A1): a LOGIC check, so it runs in fp32, every query word, before
+    # any output is written. The bf16 differences are printed for information only.
+    gate, gate16 = [], []
+    for s in stems[:args.gate_tiles]:
+        img = load(s)
+        with torch.no_grad(), torch.autocast(device_type='cuda', enabled=False):
+            st = proc.set_image(img)
+            gate += [single_check(proc, st, w, 0, mods) for w in words]
+        with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16):
+            st = proc.set_image(img)
+            gate16 += [single_check(proc, st, w, 0, mods) for w in words]
+    d_sem, d_pres = max(g[0] for g in gate), max(g[1] for g in gate)
+    print(f'  GATE J0 (fp32, {len(gate)} phrase checks): max |Δ semantic| {d_sem:.2e}, '
+          f'max |Δ presence| {d_pres:.2e}   [bf16, information only: '
+          f'{max(g[0] for g in gate16):.2e} / {max(g[1] for g in gate16):.2e}]')
+    if d_sem > args.gate_tol or d_pres > args.gate_tol:
+        raise SystemExit('⛔ GATE J0 FAILED: the joint path does not reproduce SAM 3')
+    if args.gate_only:
+        return
+    t0 = time.time()
+    for i, s in enumerate(stems, 1):
+        img = load(s)
         with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16):
             state = proc.set_image(img)
-            if i <= args.gate_tiles:
-                for w in words[:2]:
-                    gate.append(single_check(proc, state, w, 0, mods))
             res, union, pres = joint_pass(proc, state, words, qidx, nc, mods)
         np.savez_compressed(out / f'{s}.npz', union=union[::4, ::4].astype(np.float16),
                             presence=np.float32(pres),
                             **{f'{a}_{b}': v.astype(np.float16) for (a, b), v in res.items()})
-        if i == args.gate_tiles:
-            d_sem = max(g[0] for g in gate)
-            d_pres = max(g[1] for g in gate)
-            print(f'  GATE J0: one phrase through the joint path vs the standard path: '
-                  f'max |Δ semantic| {d_sem:.2e}, max |Δ presence| {d_pres:.2e}')
-            if d_sem > args.gate_tol or d_pres > args.gate_tol:
-                raise SystemExit('⛔ GATE J0 FAILED: the joint path does not reproduce SAM 3')
         if i % 50 == 0 or i == len(stems):
             print(f'  {i}/{len(stems)}  {(time.time() - t0) / i:.2f} s/tile')
     (out / '_meta.json').write_text(json.dumps(dict(
         classes=classes, query_words=words, query_idx=qidx, config=args.config,
         n=len(stems), primary=list(PRIMARY), gate_J0=dict(
-            sem=max((g[0] for g in gate), default=None),
-            pres=max((g[1] for g in gate), default=None))), indent=1))
+            precision='fp32', sem=d_sem, pres=d_pres,
+            bf16_sem=max(g[0] for g in gate16), bf16_pres=max(g[1] for g in gate16))), indent=1))
     print('done. Next: joint_grounding.py analyze --pi', out)
 
 
@@ -462,7 +474,8 @@ def main():
     r.add_argument('--limit', type=int, default=0)
     r.add_argument('--seed', type=int, default=0)
     r.add_argument('--gate-tiles', type=int, default=3)
-    r.add_argument('--gate-tol', type=float, default=2e-2)
+    r.add_argument('--gate-tol', type=float, default=1e-3, help='fp32 (amendment A1)')
+    r.add_argument('--gate-only', action='store_true', help='run gate J0 and stop')
     a = sp.add_parser('analyze')
     a.add_argument('--pi', required=True)
     a.add_argument('--cache', required=True)

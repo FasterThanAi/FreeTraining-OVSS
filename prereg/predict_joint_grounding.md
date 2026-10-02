@@ -82,3 +82,23 @@ reduction, the layer, or dropping a dataset or class.
 GPU: one `set_image` and one grounding pass per tile, plus J0 on 3 tiles. About 10–15 min each for
 Potsdam (2016 tiles) and LoveDA (1669). The analysis runs on CPU over the existing `--cache-full`
 caches.
+
+---
+
+## Amendment A1 — 2 Oct 2026: gate J0 moved to fp32 (after Potsdam, before any LoveDA output)
+
+**What happened.** Gate J0 ran in bf16 against a 2e-2 tolerance I chose without measuring bf16
+noise. Potsdam passed at 1.22e-2 (presence 0). LoveDA failed at **2.15e-2** (presence 1.95e-3)
+and the run stopped after 3 tiles, so no LoveDA result exists. On CPU in fp32 the same check gives
+**1.8e-7**, and the joint path drops the padding tokens, which changes the bf16 reduction order.
+
+**Change.** J0 is a *logic* check, so it now runs in **fp32**, on **every** query word of the first
+3 tiles, with tolerance **1e-3**, before any output is written. The bf16 differences are printed
+for information. The extraction itself stays in bf16, as the pipeline runs. Potsdam's J0 is re-run
+in fp32 too (`--gate-only`), so both datasets pass the same gate.
+
+**Unchanged:** the readout, α, the arms, the kill line and the branches.
+
+**Already recorded on Potsdam, under the original rules:** G0 57.87 ✅ · J1 AUC grass/tree
+**0.561** vs scores 0.872 ⛔ · J2 **+0.32** ⛔ (below +1.0) · J3 shuffled **−0.95** ✅ ·
+J4 C+head-mean − C **+0.08** ⛔ · J5 readout alone **6.06** mIoU ✅.
