@@ -131,10 +131,27 @@ def block_mean_up(a, cell):
     return bilinear_up(G, H, W, cell)
 
 
+def fit_shape(raw, hw, name, slack=2):
+    """Some ISPRS rasters are a pixel short of their image (Potsdam 03_13 is 6000x5999). A
+    mismatch of at most `slack` px per side is padded with NaN (= no height, the term is 0 there)
+    or cropped; anything larger is a misalignment and stops the run."""
+    H, W = hw
+    h, w = raw.shape[:2]
+    if (h, w) == (H, W):
+        return raw, None
+    if abs(h - H) > slack or abs(w - W) > slack:
+        raise SystemExit(f'⛔ {name}: {(h, w)} but tiles cover {(H, W)}')
+    out = np.full((H, W), np.nan, np.float32)
+    out[:min(h, H), :min(w, W)] = raw[:min(h, H), :min(w, W)]
+    return out, f'  note: {name} is {(h, w)} against {(H, W)}; {H * W - min(h, H) * min(w, W)} edge px set to no height'
+
+
 def fit_ndsm_scale(dsm, ndsm, cell, sat=250):
     """Metres per nDSM unit, WITHOUT labels: DSM = ground + s * nDSM with a smooth ground, so
     the high-pass of the DSM regresses on the high-pass of the nDSM with slope s. Saturated
     (>= sat) and zero nDSM pixels are left out of the fit."""
+    hh, ww = min(dsm.shape[0], ndsm.shape[0]), min(dsm.shape[1], ndsm.shape[1])
+    dsm, ndsm = dsm[:hh, :ww], ndsm[:hh, :ww]                # tolerate a 1-px size mismatch
     d = dsm.astype(np.float64).copy()
     d[d < -1000] = np.nan
     n = ndsm.astype(np.float64)
@@ -274,8 +291,9 @@ def run(cache, classes, dsm_files, mode, gsd, ground_m, ndsm_scale, nodata, tau,
         raw = load_raster(dmap[a])
         AH = max(b[3] for _, b in by_area[a])
         AW = max(b[2] for _, b in by_area[a])
-        if raw.shape[:2] != (AH, AW):
-            raise SystemExit(f'⛔ {dmap[a].name}: {raw.shape[:2]} but tiles cover {(AH, AW)}')
+        raw, note = fit_shape(raw, (AH, AW), dmap[a].name)
+        if note:
+            log(note)
         h = height_map(raw, mode, gsd, ground_m, ndsm_scale, nodata)
         hmap[a] = to_bins(h, P['bin_m'], nb)[::st, ::st]
         for s, b in by_area[a]:

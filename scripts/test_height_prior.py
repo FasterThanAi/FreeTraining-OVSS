@@ -157,6 +157,18 @@ def main():
         assert hp.cache_meta(cache) == (CLASSES, BG)
         print('✓ a cache without _meta.json: classes from the tiles, --bg-idx required')
 
+        # 3e. a raster one column short of its image (Potsdam 03_13) is padded; 3 short stops
+        r, note = hp.fit_shape(np.ones((10, 9), np.float32), (10, 10), 'x')
+        assert r.shape == (10, 10) and np.isnan(r[:, 9]).all() and note
+        assert hp.to_bins(hp.height_map(r, 'ndsm', GSD, 25.0, 1.0, None), 0.25, 240)[0, 9] == hp.INVALID
+        try:
+            hp.fit_shape(np.ones((10, 7), np.float32), (10, 10), 'x')
+            raise AssertionError('a 3-px mismatch was accepted')
+        except SystemExit:
+            pass
+        assert abs(hp.fit_ndsm_scale(dsm2[:, :-1], nd, 50) - 0.2) < 0.02
+        print('✓ a 1-px short raster is padded with no-height; a 3-px mismatch stops the run')
+
         # 4. gate: physically sane heights pass; mis-scaled ones fail
         assert hp.gate(R, CLASSES, P, BG) == []
         R2 = hp.run(cache, CLASSES, files, 'ndsm', GSD, 25.0, 0.0, None, 0.1, BG, P, nb,
