@@ -184,6 +184,14 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⛔ LABEL-FREE VOCABULARY IS CLOSED as a method; a pairwise check survives. @VOCAB_LABELFREE_RESULTS.md, 3 Oct.
+
+Exclusivity E = mean winner-minus-runner-up margin, no labels. ⛔ As a SEARCH on LoveDA's 36-word
+pool: **36.20** vs k1 40.89 / published 47.37 (kill bar 44.13) — it rewards words that grab the
+undetectable catch-all. ✅ As a PAIRWISE check it agreed on **4 of 4** scorable swaps (UAVid val/train,
+DLRSD field, chaparral) and picked the label-best combination on both pair datasets (DLRSD 39.78 >
+our reported 39.56). Coverage control wrong on 2/4. ⛔ Sum-to-one label-free scales: 0 of 4.
+
 ### ⛔ CLICK CALIBRATION IS CLOSED — the limit is K = N(0), not the clicks. @CLICK_CALIBRATION_RESULTS.md, 3 Oct.
 
 Thresholds from simulated point labels (law plug-in: q from clicks, n(b) and K = N(0) unlabelled).

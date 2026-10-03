@@ -87,3 +87,12 @@ start vocabulary, the τ, or dropping a cache or swap.
 - **Transductive.** The criterion is computed on the same unlabelled images that are scored.
   Legitimate for a label-free rule, but stated.
 - **A sampled metric.** mIoU is computed on the pixel sample, so G0 checks it.
+
+---
+
+## Outcome — 3 Oct 2026: ⛔ CLOSED as a method (V1 failed)
+
+Gates pass. **V1 ⛔** 36.20 against a 44.13 bar (the catch-all, as listed under known limits).
+**V2 ✅** 3 of 3 scorable swaps, plus UAVid train; on both pair datasets the criterion picked the
+label-best combination. V3 ⛔, V4 ⛔, V5 ✅, **S1 ⛔** 0 of 4. Full record:
+`VOCAB_LABELFREE_RESULTS.md`.
