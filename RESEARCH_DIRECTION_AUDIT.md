@@ -103,3 +103,18 @@ That is about 1–2 weeks to a result on LoveDA, Potsdam and Vaihingen, well ins
 - SatOV 2609.22834
 - DINO Soars 2605.03175
 - Promptable Concept Segmentation from Above 2607.09583
+
+## 6. First look at the ProC-SAM3 repository (3 Oct)
+
+- ✅ **Prompt pools ship for all 8 datasets**, including Potsdam and OEM.
+- ⚠️ **The file name does not match the config.**
+  - `cfg_loveda.py` loads `cfg_loveda_pgrf_max_expanded_prompt_pool_hybrid_strict.pkl`.
+  - The repository ships `cfg_loveda_expanded_prompt_pool_hybrid_strict.pkl`.
+  - The same mismatch exists for Potsdam.
+  - Whether the shipped pool is the one behind the published 46.1 is **unknown**. The reproduction gate will tell us.
+- ⭐ **ProC-SAM3 runs LoveDA at a different operating point** from SegEarth-OV3:
+  - `prob_thd` **0.1** (SegEarth-OV3 uses 0.5);
+  - `confidence_threshold` (SAM 3's decoder threshold) **0.4** (SegEarth-OV3 uses 0.5).
+  - SegEarth-OV3 at τ = 0.1 scores **41.83** (WEEK1 §7.2). So ProC-SAM3's 46.1 is +4.3 over SegEarth-OV3 *at the same τ*, and −1.3 at each method's own τ.
+  - This is the "hidden operating point" the audit exists to separate. It belongs in the decomposition, not in a headline.
+- `data_root` is an absolute path on the authors' machine (`/data/public/...`) and must be overridden.
