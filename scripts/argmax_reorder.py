@@ -291,6 +291,9 @@ def main():
                          'Mutually exclusive with --group-re. '
                          'Example: --stratify-re "^([a-z]+)"')
     ap.add_argument('--md', default=None)
+    ap.add_argument('--json', default=None,
+                    help='write absolute per-class IoU per fold at rungs A/B/C '
+                         '(exact pass only), for cross-pipeline audits')
     args = ap.parse_args()
 
     if args.group_re and args.stratify_re:
@@ -520,6 +523,7 @@ def main():
             if (i + 1) % 50 == 0 or i + 1 == T:
                 print(f'  {i + 1}/{T}')
         exact = []
+        PCABS = []
         for k in range(args.folds):
             te = folds[k]
             Hte = PT[te].sum(0).astype(np.int64)
@@ -535,11 +539,29 @@ def main():
                                        if j != k])].sum(0).astype(np.int64),
                     bg, NBINS, objective=args.objective), bg, NBINS))
             exact.append((k + 1, a_, b_, c_, pcx))
+            # <<< AUDIT: absolute per-class IoU at every rung, for --json. Read-only.
+            _tb = fit_tau(PT[np.concatenate([folds[j] for j in range(args.folds)
+                                             if j != k])].sum(0).astype(np.int64),
+                          bg, NBINS, objective=args.objective)
+            PCABS.append(dict(
+                fold=k + 1,
+                A=per_class_iou(confusion_at(Hte, np.full(nc, args.tau), bg, NBINS)).tolist(),
+                B=per_class_iou(confusion_at(Hte, _tb, bg, NBINS)).tolist(),
+                C=per_class_iou(confusion_at(EX[k], rows[k][5], bg, NBINS)).tolist(),
+                w=np.asarray(rows[k][4]).tolist(), tau_c=np.asarray(rows[k][5]).tolist()))
             print(f'  fold {k + 1} exact: A {a_:.2f}  B {b_:.2f}  C {c_:.2f}  '
                   f'(C−B {c_ - b_:+.2f})')
         rows = [(e[0], e[1], e[2], e[3], r[4], r[5], e[4])
                 for e, r in zip(exact, rows)]
 
+    if args.json and exact is not None:
+        import json as _json
+        _p = Path(args.json).expanduser()
+        _p.parent.mkdir(parents=True, exist_ok=True)
+        _p.write_text(_json.dumps(dict(cache=str(args.cache), tau=args.tau,
+                                       seed=args.seed, classes=list(LB.names),
+                                       bg=int(bg), folds=PCABS), indent=1))
+        print(f'  per-class json -> {_p}')
     gains_ba = np.array([r[2] - r[1] for r in rows])
     gains_cb = np.array([r[3] - r[2] for r in rows])
     pcs = np.nanmean(np.array([r[6] for r in rows]), axis=0)
