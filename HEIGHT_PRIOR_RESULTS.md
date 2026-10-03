@@ -70,3 +70,29 @@ a measured ceiling. No re-written priors."* ⛔ The frozen priors are not edited
 3. **The novelty is modest.** Fusing a DSM is standard in supervised RS. What is new is doing it
    inside a training-free open-vocabulary pipeline, with the same small calibration budget and per
    class. **The label-free version, the stronger claim, is refuted on this data.**
+
+## Vaihingen — ⛔ NOT a valid replication (G1 fails, and the run broke amendment A2)
+
+Vaihingen has no official nDSM on this machine, so the run used the float DSM minus the home-made
+ground surface, which **amendment A2 retired** after it failed G1 on Vaihingen. Running it again
+was my error in the command I gave.
+
+**G1 fails again:** road median **1.38 m** (p90 6.12 m), grass median **3.12 m**. That is a
+spatially varying ground error on sloping, terraced terrain, not a constant offset, so even the
+labelled arm cannot learn around it.
+
+Numbers printed despite the failed gate, recorded and **not interpreted**: A+O − A +0.63
+[−0.02, +1.35], C+O − C −0.03 [−0.70, +0.85], A+L − A −1.39, A+Lx − A −10.32.
+
+**Status:** Potsdam is the only valid measurement. Vaihingen needs a real bare-earth nDSM
+(Gerke's Vaihingen nDSM, if obtainable) before it can count.
+
+## Where this line ends
+
+| | |
+|---|---|
+| ⭐ labelled height on Potsdam | +2.78 at A, **+0.83 on top of both levers** (12/14 images) |
+| ⛔ label-free name → height prior | refuted (−2.38 at A, −6.55 at C) |
+| ⛔ replication | not available: Vaihingen lacks a valid nDSM |
+
+Fit for the paper as **one Potsdam ablation row** with these caveats, not as a contribution.
