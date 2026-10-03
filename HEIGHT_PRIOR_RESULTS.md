@@ -43,8 +43,30 @@ from the official lastools nDSM.
 **H1 holds, H2 fails** → *"The signal exists but the name→height step does not reach it. Report as
 a measured ceiling. No re-written priors."* ⛔ The frozen priors are not edited.
 
-**The open question is H4.** Does the labelled (few-shot, 13 other images) height prior add to the
-two levers? A per-class scale cannot absorb per-pixel evidence, so this is the first input in the
-project that lever 2 cannot absorb **by construction**. If C+O − C is clearly positive, the
-contribution becomes *few-shot height calibration on top of few-shot score calibration*, with the
-same labelled budget.
+## H4 — on top of the two levers (Potsdam held-out 1816 tiles, `cfg_potsdam_reorder.py`)
+
+| contrast | Δ mIoU | 95% CI | images improved |
+|---|---|---|---|
+| A+O − A *(this split)* | +2.78 | [+2.25, +3.31] | 14/14 |
+| ⛔ **C+L − C** *(pre-registered H4, bar +0.8)* | **−6.55** | [−7.48, −5.64] | 0/14 |
+| ⭐ **C+O − C** *(labelled heights + levers; not pre-registered)* | **+0.83** | **[+0.49, +1.16]** | **12/14** |
+| C+Lx − C *(wrong heights)* | −21.86 | | 0/14 |
+
+- ⛔ **H4 as written FAILS.** It names the label-free prior, which loses 6.55.
+- ⭐ **Labelled height adds +0.83 on top of both levers; the CI excludes 0 and 12/14 images
+  improve.** The bar I gave in chat (+0.8) was set after H1 was seen, so this is a **measured
+  result, not a confirmed prediction**.
+- **Lever 2 absorbs most of the TREE gain** (tree +7.64 at A, **+0.64** at C), the seventh
+  absorption. What survives is **building +3.50, grass +1.50, road +1.08**: roofs against ground,
+  which the scale cannot separate per pixel. `clutter` pays −1.64.
+
+## ⚠️ Before this is quoted anywhere
+
+1. **Label budget.** The height histograms are fitted on all labelled tiles of 13 other source
+   images, against 200 tiles for the levers. A fair claim refits the heights on **the same 200
+   calibration tiles**. Not run.
+2. **One dataset.** Vaihingen is next: its float DSM is extracted. The labelled arm learns `p(h|c)`
+   from data, so the ground-model offset that failed the old G1 there is absorbed.
+3. **The novelty is modest.** Fusing a DSM is standard in supervised RS. What is new is doing it
+   inside a training-free open-vocabulary pipeline, with the same small calibration budget and per
+   class. **The label-free version, the stronger claim, is refuted on this data.**
