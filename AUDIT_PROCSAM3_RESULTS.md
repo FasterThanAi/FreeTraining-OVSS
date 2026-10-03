@@ -1,0 +1,79 @@
+# Audit, data point 1: ProC-SAM3 on LoveDA. Its gain is absorbed by calibration
+
+**3 Oct 2026.**
+- Pre-registered in `prereg/predict_procsam3_absorption.md` (`037b729`), before the cache existed.
+- Plan: `RESEARCH_DIRECTION_AUDIT.md`.
+
+## Gates
+
+| | | |
+|---|---|---|
+| reproduction | ProC-SAM3's `eval.py`, shipped prompt pool (sha256 `9c60ef6c…`) | **46.06** vs published 46.1 ✅ |
+| G0 | the cache's published-τ row (`tau_oracle.py`) | **46.06** ✅ |
+| G1 | rule check: the model's prediction vs the thresholded argmax of the cached scores | **0 of 1,704,296,271** px differ ✅ |
+| G2 | SegEarth-OV3 rerun | see below. **The gate was mis-specified**, the run is sound |
+
+### ⚠️ G2 was mine and badly posed
+
+The gate quoted A 47.63 and C − B +1.16 ± 0.19. Those come from the **5 Sep fold partition**, which was replaced when the partition was moved to its own random stream (ARGMAX_SCALING_RESULTS, "two settings of one knob").
+
+The rerun's rung A per fold reads **47.92 / 45.41 / 48.44 / 46.11 / 48.68**, with **B − A = +1.18 ± 0.45**. That is identical, fold by fold, to WEEK3 §9b and to the recorded wide-range control. So the arm is a faithful rerun on the current partition.
+
+The comparison below is paired on identical folds, which is the property that matters. This is recorded as a badly posed gate, like U4, D6 and W6, and is **not** quietly relaxed.
+
+## The result: both arms, same 1669 tiles, same 5 folds
+
+Each arm is run at its own published operating point, then calibrated identically: `argmax_reorder.py`, objective `real`, scale range 0.40–2.50, seed 0.
+
+| rung | SegEarth-OV3 | ProC-SAM3 | **Δ (ProC − OV3)** | folds where ProC is ahead |
+|---|---|---|---|---|
+| **A** published τ | 47.31 | 46.04 | **−1.27 ± 0.56** | 0/5 |
+| **B** + per-class τ | 48.50 | 48.13 | **−0.36 ± 0.35** | 1/5 |
+| ⭐ **C** + per-class scale | **49.68** | **49.42** | ⭐ **−0.26 ± 0.31** | 1/5 |
+
+Per fold, Δ at C is −0.15, +0.15, −0.67, −0.45, −0.19.
+
+> ⭐ **R1 holds: |Δ_C| = 0.26 ≤ 0.5**, against a pre-registered point estimate of −0.3. Once both pipelines receive the same ~200-tile calibration, ProC-SAM3's prompt pool and fusion give **no advantage over SegEarth-OV3 on LoveDA**. Its published-point difference (−1.27) is mostly a difference of *decision rule*, which calibration equalises. Its changes **substitute** for calibration. They do not add evidence that survives it.
+
+### ⭐ The two pipelines want the SAME correction
+
+Mean fitted scales, renormalised to geometric mean 1:
+
+| | background | building | road | water | barren | forest | agricultural |
+|---|---|---|---|---|---|---|---|
+| SegEarth-OV3 | 0.40 | 0.59 | 0.98 | **2.60** | 1.07 | 1.51 | 1.01 |
+| ProC-SAM3 | 0.44 | 0.74 | 1.02 | **2.38** | 1.07 | 1.29 | 0.93 |
+
+- The 28-prompt pool, including two new words for the catch-all, **leaves the water/background competition where it was**. ProC-SAM3 still needs `water` promoted about 2.4× and `background` demoted about 0.44×, as SegEarth-OV3 does.
+- What its prompts did not fix, the scale fixes, in both pipelines.
+
+### ⭐ Its operating point is off-level, and its `water` gain IS the low threshold
+
+| oracle (peeks at labels) | SegEarth-OV3 | ProC-SAM3 |
+|---|---|---|
+| best global τ over published | **+0.04** | ⭐ **+1.45** (τ 0.535 vs published 0.1) |
+| best per-class τ over published | +1.46 | +2.37 |
+| `water`'s oracle τ | 0.170 | 0.310, worth only **+0.19** over 0.1 |
+
+- **R3 ✅.** ProC-SAM3's published τ of 0.1 is wrong *as a level*: one better global value is worth +1.45. SegEarth-OV3's is right as a level (+0.04).
+- **`water` is already close to its own optimum at 0.1.** So ProC-SAM3's headline per-class gain (`water` +9.25 over SegEarth-OV3 at their published points) **is the low global threshold**. Per-class τ gives SegEarth-OV3 the same thing (`water` at 0.170).
+- That low τ costs every class that over-fires: −3.6 to −6.9 IoU on `road`, `building`, `background` and `barren`.
+
+## Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| G0 / G1 | gates | 46.06 · 0 px differ | ✅ |
+| G2 | rerun reproduces A 47.63, C − B +1.16 ± 0.19 | A 47.31, C − B +1.19 ± 0.71, B − A **+1.18 ± 0.45 exact** | ⚠️ **badly posed** (old partition) |
+| **R1** ⭐ | \|Δ_C\| ≤ 0.5 | **0.26** | ✅ |
+| R2 | `water` advantage ≤ +3.0 IoU at C | *pending: per-class rung table* | ⏳ |
+| R3 | best global τ ≥ +1.0 over 0.1 | **+1.45** | ✅ |
+| R4 | lever 1 on ProC-SAM3 ≥ +1.5 | **+2.09 ± 0.73** | ✅ |
+| R5 | catch-all-excluded \|Δ_C\| ≤ 0.5 | *pending* | ⏳ |
+
+## What it is worth, and what it is not
+
+- **The first measured instance of the audit's question.** A 2026 method's change to the baseline is reachable by calibrating the baseline. The two pipelines' independently fitted corrections agree.
+- ⚠️ **One dataset.** ProC-SAM3's headline is an *average over eight datasets*, and on LoveDA its own published number is already below SegEarth-OV3's. **Potsdam (+1.0 published) is the test that could go the other way.**
+- ⚠️ **Cost.** ProC-SAM3 runs 28 prompts per tile against 11. On this card that is about **5.1 s/tile** (20.3 s per 4-tile iteration) against SegEarth-OV3's 0.85 s/tile (WEEK1 §6), roughly 6× slower,, with no LoveDA benefit after calibration. Report this beside the accuracy.
+- Disk: the cache is 19 GB, and the workstation is at 97% (13 GB free). Potsdam needs space freed first.
