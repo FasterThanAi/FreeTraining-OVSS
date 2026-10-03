@@ -127,4 +127,4 @@ Point estimates:
 
 The failure is the pre-stated ceding mode on real classes (`barren` 0/6).
 
-**Potsdam:** cache gates pass. P4 is reported only. Full record: `VOCAB_PAIRWISE_RESULTS.md`.
+**Potsdam:** gates pass. **P4 ⛔ 7/18 = 39%, p 0.88.** P4b ✅. P6 ⛔ −1.40. Full record: `VOCAB_PAIRWISE_RESULTS.md`.

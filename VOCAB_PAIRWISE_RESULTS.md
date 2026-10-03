@@ -41,6 +41,16 @@ It is also not a sound rule on its own terms. Coverage rewards any word that fir
 - **The one-class-per-pixel constraint cannot tell "a collision was removed" apart from "a class gave up".** Both raise the winner's margin. That is the bound, and it holds with or without the catch-all.
 - **Three label-free lines are now closed in one day:** clicks (K = N(0)), vocabulary search (catch-all), and the pairwise check (ceding).
 
-## Potsdam
+## Potsdam (out of sample): ⛔ worse than LoveDA
 
-The word cache gates passed at full resolution: `published` 57.87 against 57.83, and `lowveg` 55.15 against 55.12. **P4 and P4b are reported for completeness and cannot reopen the line.** Results: *pending*.
+The word cache gates pass at full resolution: `published` 57.87 vs 57.83, and `lowveg` 55.15 vs 55.12. The sampled G0 also passes: 57.87 and 55.16.
+
+| | prediction | measured | |
+|---|---|---|---|
+| **P4** ⭐ | real-class agreement ≥ 70%, p < 0.05 | **7/18 = 39%**, p 0.88 | ⛔ |
+| P4b | `grass` → `low vegetation`: ΔE < 0 | ΔE −0.069, ΔmIoU −2.71 | ✅ |
+| P6 | one-step label-free vocabulary ≥ published − 0.3 | 56.47 vs 57.87 (**−1.40**) | ⛔ |
+
+- **Below chance on the unseen dataset.** The agreement rate fell from 57% on LoveDA to 39% here, so it is not a weak signal that generalises.
+- **P4b's pass is the one swap the line already knew about.** It was one of the 4 of 4 that motivated the test, so it carries no new weight.
+- **The selector loses on both datasets:** −7.67 on LoveDA and −1.40 on Potsdam.

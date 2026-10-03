@@ -189,7 +189,7 @@ Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 20
 All 60 single-word LoveDA decisions vs published, prereg `e2be57c`. ⛔ **P1: exclusivity agrees on
 16/28 scorable = 57%, p 0.29** — the earlier 4/4 was luck. It fails by the pre-stated CEDING mode, on
 real classes: a narrower word gives contested pixels away, the neighbour wins by a wider margin, E
-rises, mIoU falls (`barren` 0/6, `sand` ΔE +0.047 / ΔmIoU −5.16). One-step selector **−7.67**.
+rises, mIoU falls (`barren` 0/6, `sand` ΔE +0.047 / ΔmIoU −5.16). One-step selector **−7.67**. ⛔ Potsdam out of sample: **7/18 = 39%** (P4), selector −1.40.
 ⚠️ Coverage (a control) hit 82% — post hoc, NOT a lead. Catch-all decisions: 0 scorable.
 ⛔ **The one-class-per-pixel constraint cannot tell a removed collision from a class giving up.**
 
