@@ -44,6 +44,12 @@ FIGS=$(grep -ho 'includegraphics\[[^]]*\]{[^}]*}' $TEXFILES \
 # document that uses it (slides/), so look there before declaring one missing --
 # adding it to the title page is what broke this bundler on 10 Sep.
 for f in $FIGS; do
+  # \includegraphics{name} without an extension: LaTeX tries .pdf then .png, so do we
+  if [ ! -f "$REPO/docs/$f" ] && [ ! -f "$REPO/$SRC/$f" ]; then
+    for e in pdf png jpg; do
+      if [ -f "$REPO/docs/$f.$e" ] || [ -f "$REPO/$SRC/$f.$e" ]; then f="$f.$e"; break; fi
+    done
+  fi
   if   [ -f "$REPO/docs/$f" ]; then cp "$REPO/docs/$f" "$OUT/"; echo "  + $f"
   elif [ -f "$REPO/$SRC/$f" ]; then cp "$REPO/$SRC/$f" "$OUT/"; echo "  + $f (from $SRC/)"
   else echo "  !! MISSING: $f — not in docs/ or $SRC/; regenerate with scripts/fig_*.py" >&2; exit 1
