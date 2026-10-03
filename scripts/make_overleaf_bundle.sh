@@ -8,6 +8,7 @@
 #
 #   bash scripts/make_overleaf_bundle.sh          -> ~/Desktop/overleaf_paper.zip
 #   bash scripts/make_overleaf_bundle.sh --slides   -> ~/Desktop/overleaf_slides.zip
+#   bash scripts/make_overleaf_bundle.sh --tgrs     -> ~/Desktop/overleaf_tgrs.zip (IEEEtran)
 #
 # The slides share paper/numbers.tex and paper/refs.bib deliberately: no number
 # is typed twice, so a slide cannot disagree with the paper. The bundle must
@@ -17,6 +18,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 SRC=paper; NAME=overleaf_paper
 if [ "${1:-}" = "--slides" ]; then SRC=slides; NAME=overleaf_slides; shift; fi
+if [ "${1:-}" = "--tgrs" ]; then SRC=paper_tgrs; NAME=overleaf_tgrs; shift; fi
 OUT="${1:-$HOME/Desktop/$NAME}"
 rm -rf "$OUT" "$OUT.zip"; mkdir -p "$OUT"
 
@@ -28,7 +30,7 @@ cp "$REPO/paper/numbers.tex" "$REPO/paper/refs.bib" "$OUT/"
 # compile that shares numbers.tex and refs.bib, so it must ship in the same
 # project or its \input{numbers} fails.
 TEXFILES="$REPO/$SRC/main.tex"
-if [ "$SRC" = paper ] && [ -f "$REPO/paper/supplementary.tex" ]; then
+if [ "$SRC" != slides ] && [ -f "$REPO/paper/supplementary.tex" ]; then
   sed '/\\graphicspath/d' "$REPO/paper/supplementary.tex" > "$OUT/supplementary.tex"
   TEXFILES="$TEXFILES $REPO/paper/supplementary.tex"
   echo "  + supplementary.tex"
@@ -71,6 +73,8 @@ echo "Overleaf: New Project -> Upload Project -> that .zip"
 if [ "$SRC" = slides ]; then
   echo "Overleaf compiler: pdfLaTeX. The reference frame needs BibTeX,"
   echo "which Overleaf runs automatically."
+elif [ "$SRC" = paper_tgrs ]; then
+  echo "Overleaf compiler: pdfLaTeX. IEEEtran.cls and IEEEtran.bst are built into Overleaf."
 else
   echo "Then swap the two lines marked % TEMPLATE for the venue class."
 fi
