@@ -92,3 +92,12 @@ isotonic fit, `K = N(0)`, the primary M, the folds, or dropping a cache.
 ## Cost
 
 CPU only, existing caches, about the cost of one `tau_cv.py` run per cache.
+
+---
+
+## Outcome — 3 Oct 2026: ⛔ CLOSED
+
+Gates pass (G0 within 0.04, G1 = 0.000 on all six). **K1 holds on 2 of 6** (DLRSD 102%,
+Vaihingen 96%) against a bar of 4. K2 3/6, K3 3/6, K4 2/6, K5 3/5, K6 ✅. The limiting factor is
+`K = N(0)`, whose held-out cost (0.72–2.80 mIoU where it fails) was understated by the in-sample
+figure this pre-registration relied on. Full record: `CLICK_CALIBRATION_RESULTS.md`.

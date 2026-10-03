@@ -184,6 +184,15 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⛔ CLICK CALIBRATION IS CLOSED — the limit is K = N(0), not the clicks. @CLICK_CALIBRATION_RESULTS.md, 3 Oct.
+
+Thresholds from simulated point labels (law plug-in: q from clicks, n(b) and K = N(0) unlabelled).
+K1 kill line **2 of 6** (DLRSD 102%, Vaihingen 96% of dense with 300 clicks/class) → closed.
+⭐ Clicks track the `law_Khat` ceiling everywhere; that ceiling is low where K = N(0) is wrong.
+⛔ **K = N(0) costs 0.01–0.33 only IN-SAMPLE; held out 0.75 LoveDA, 0.72 UAVid, 2.80 ConInfer.**
+Both papers corrected (`\clkKheldLove`). A K-from-labels follow-up needs its exact-K ceiling first.
+⚠️ **TGRS paper: `paper_tgrs/` (9 pp) + `paper_tgrs/supplementary.tex` (37 pp)**, 3 Oct.
+
 ### ✅✅ UAVid IS A FOURTH DATASET AND LEVER 1 PASSES ON IT. @UAVID_RESULTS.md, 14 Sep.
 
 Baseline **56.86** against a published **54.7** (⚠️ **+2.16, unexplained** — same code,

@@ -625,8 +625,10 @@ CLIP, with local precision \lawBuildQSam{} and \lawBuildQClip{}.
 A monotone (isotonic~\cite{zadrozny2002}) estimate of $q$ recovers the swept optimum
 on \lawExact{} of \lawClasses{} classes, and rebuilding IoU$(t)$ from it and $K$ on
 all \lawExactRecon{}. $K$ can be replaced by the pixel count the model assigns,
-which needs no labels, at a cost of \lawKlo{}--\lawKhi{}~mIoU on SAM~3. One object
-remains, the curve, and it must be accurate to $\pm\lawTol{}$ (cost
+which needs no labels, at a cost of \lawKlo{}--\lawKhi{}~mIoU on SAM~3 when scored
+in-sample. Held out over five folds the same substitution costs up to
+\clkKheldLove{}~mIoU (LoveDA), so in deployment $K$ is not free. Even granting it, the
+curve remains, and it must be accurate to $\pm\lawTol{}$ (cost
 \lawTolCost{}~mIoU). The best of \lawProxies{} label-free estimators reaches
 \lawBestErr{}, and on \lawNullWins{} caches the best is simply assuming the raw score
 is calibrated. \best{So a per-class threshold is a per-class calibration, and the

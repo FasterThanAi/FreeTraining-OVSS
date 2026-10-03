@@ -1794,10 +1794,12 @@ calibration~\cite{zadrozny2002}) and reading the crossing recovers the swept
 optimum on \lawExact{} of \lawClasses{} classes. Rebuilding $\mathrm{IoU}(t)$ from
 that curve and $K$, so the sweep is never consulted at all, recovers it on all
 \lawExactRecon{}. \best{The labelled input collapses from a threshold search to
-two objects per class: one curve and one number.} And the number is nearly free:
+two objects per class: one curve and one number.} And in-sample the number is nearly free:
 taking $K$ to be simply the count of pixels the model assigns to that class,
 which needs no labels, costs \lawKlo{}--\lawKhi{}~mIoU on the five SAM 3
-benchmarks. \best{One object remains.}
+benchmarks when scored in-sample. Held out over five folds it costs more, up to
+\clkKheldLove{}~mIoU on LoveDA and \clkKheldUav{} on UAVid, so in deployment the number
+is not free. \best{Even granting it, one object remains.}
 
 \paragraph{\best{The remaining object cannot be estimated without labels, and we
 bound the gap at both ends.}} A useful curve must be accurate to about
