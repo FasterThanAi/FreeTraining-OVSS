@@ -112,3 +112,19 @@ Point estimates:
 - **Not independent decisions.** Several decisions share a class and its words, so the sign-test p is optimistic. It is reported as descriptive, not as a confirmatory p.
 - **Transductive** and **sampled**, as in the earlier pre-registration. G0 checks the sample.
 - **One reference point.** Each decision is judged relative to the published vocabulary only.
+
+---
+
+## Outcome — 3 Oct 2026: ⛔ CLOSED (P1 failed)
+
+**LoveDA:**
+- G0 ✅ (47.37).
+- **P1 ⛔: 16/28 = 57%, p 0.286.**
+- P2 vacuous: 0 catch-all decisions were scorable.
+- P3 ⛔: 57% vs coverage 82%.
+- P5 ⛔: +0.309.
+- P6 ⛔: −7.67.
+
+The failure is the pre-stated ceding mode on real classes (`barren` 0/6).
+
+**Potsdam:** cache gates pass. P4 is reported only. Full record: `VOCAB_PAIRWISE_RESULTS.md`.

@@ -184,7 +184,16 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
-### ⛔ LABEL-FREE VOCABULARY IS CLOSED as a method; a pairwise check survives. @VOCAB_LABELFREE_RESULTS.md, 3 Oct.
+### ⛔ THE PAIRWISE PROMPT CHECK IS CLOSED TOO. @VOCAB_PAIRWISE_RESULTS.md, 3 Oct.
+
+All 60 single-word LoveDA decisions vs published, prereg `e2be57c`. ⛔ **P1: exclusivity agrees on
+16/28 scorable = 57%, p 0.29** — the earlier 4/4 was luck. It fails by the pre-stated CEDING mode, on
+real classes: a narrower word gives contested pixels away, the neighbour wins by a wider margin, E
+rises, mIoU falls (`barren` 0/6, `sand` ΔE +0.047 / ΔmIoU −5.16). One-step selector **−7.67**.
+⚠️ Coverage (a control) hit 82% — post hoc, NOT a lead. Catch-all decisions: 0 scorable.
+⛔ **The one-class-per-pixel constraint cannot tell a removed collision from a class giving up.**
+
+### ⛔ LABEL-FREE VOCABULARY IS CLOSED as a method (pairwise survival RETIRED, see above). @VOCAB_LABELFREE_RESULTS.md, 3 Oct.
 
 Exclusivity E = mean winner-minus-runner-up margin, no labels. ⛔ As a SEARCH on LoveDA's 36-word
 pool: **36.20** vs k1 40.89 / published 47.37 (kill bar 44.13) — it rewards words that grab the
