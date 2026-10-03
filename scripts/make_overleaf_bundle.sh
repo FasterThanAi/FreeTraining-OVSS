@@ -30,10 +30,20 @@ cp "$REPO/paper/numbers.tex" "$REPO/paper/refs.bib" "$OUT/"
 # compile that shares numbers.tex and refs.bib, so it must ship in the same
 # project or its \input{numbers} fails.
 TEXFILES="$REPO/$SRC/main.tex"
-if [ "$SRC" != slides ] && [ -f "$REPO/paper/supplementary.tex" ]; then
-  sed '/\\graphicspath/d' "$REPO/paper/supplementary.tex" > "$OUT/supplementary.tex"
-  TEXFILES="$TEXFILES $REPO/paper/supplementary.tex"
-  echo "  + supplementary.tex"
+# The TGRS version carries its own (extended) supplementary in paper_tgrs/.
+SUPP="$REPO/paper/supplementary.tex"
+[ -f "$REPO/$SRC/supplementary.tex" ] && SUPP="$REPO/$SRC/supplementary.tex"
+if [ "$SRC" != slides ] && [ -f "$SUPP" ]; then
+  sed -e '/\\graphicspath/d' \
+      -e 's|{\.\./paper/numbers}|{numbers}|g' \
+      -e 's|{\.\./paper/refs}|{refs}|g' \
+      "$SUPP" > "$OUT/supplementary.tex"
+  if grep -q '\.\./' "$OUT/supplementary.tex"; then
+    echo "  !! a ../ path survived flattening in supplementary.tex:" >&2
+    grep -n '\.\./' "$OUT/supplementary.tex" >&2; exit 1
+  fi
+  TEXFILES="$TEXFILES $SUPP"
+  echo "  + supplementary.tex (from ${SUPP#$REPO/})"
 fi
 
 # Only the figures main.tex actually includes -- an unused 33 KB PDF in the

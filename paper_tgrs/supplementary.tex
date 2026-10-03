@@ -1,0 +1,2431 @@
+% =====================================================================
+%  Supplementary Material for the IEEE TGRS submission.
+%  The main paper (paper_tgrs/main.tex) is a ten-page condensation. THIS file is the
+%  complete extended analysis it was condensed from: every section, table and figure
+%  that was MOVED out of the main paper lives here, nothing was deleted.
+%  Numbers and references are shared with paper/ (numbers.tex, refs.bib).
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../docs/}}
+\input{../paper/numbers}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\bg}{\texttt{background}}
+\newcommand{\suppref}[1]{Sec.~\ref{#1}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\title{Calibrating the Decision, Not the Model:\\
+Per-Class Thresholds for Training-Free Open-Vocabulary Remote-Sensing Segmentation\\[4pt]
+\large Supplementary Material: the extended analysis}
+\author{Priyanshu Kumar, Raj Gautam, Shounak Chakraborty, and K.~Sathya Babu}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This document is the complete analysis from which the journal paper is
+condensed. The main paper cites it by section title. Sections S1--S10 follow the
+structure of the extended manuscript; Appendices S-A to S-H hold the prototype-head
+study and the supporting analyses (co-occurrence prior, domain transfer, AUC scoring,
+predicting when calibration pays, dose saturation, presence gating, confusability).
+Every number is drawn from the same source file as the main paper.
+
+\section{Introduction}
+\label{sec:intro}
+
+Open-vocabulary semantic segmentation promises to label an image against a list
+of class names in plain English, with no training on the target dataset. For
+remote sensing this is unusually valuable: annotation is expensive, and it must
+be redone for every new region and sensor. Recent work replaces the multi-model
+CLIP stacks that dominated this area with SAM~3, whose presence, semantic and
+instance heads can be combined into a single pipeline that reports strong
+results across twenty datasets~\cite{segearthov3}.
+
+That pipeline ends in a threshold. Class scores are gated by a presence score,
+the highest-scoring class is taken per pixel, and any pixel whose winning score
+falls below a threshold $\tau$ is assigned to \bg{}. The threshold is tuned per
+dataset using labels, and everything below it is given up on.
+
+We measure what that costs. On LoveDA, \best{\discardPct{} of all real
+land-cover pixels (\discardPx{}) are assigned to \bg{}}, and
+across every class discard outnumbers misclassification by roughly
+\discardRatio{}. The dominant failure of this pipeline is not that it is wrong;
+it is that it is \emph{silent}.
+
+The natural response is to recover those pixels; the natural objection is that a
+lower threshold would do it more cheaply. Neither works
+(Table~\ref{tab:interventions}). Lowering $\tau$ from $0.5$ to $0.1$ recovers
+two-thirds of the residual and costs \tauCost{}~mIoU, at \tauRatio{} wrong pixels
+per right one; removing the presence gate costs \presCost{}. Our original
+proposal, a region-level recovery method built on a corpus-level co-occurrence
+prior, adds \priorGain{} over copying the largest neighbouring region, where a
+\emph{perfect} matrix adds \priorOracle{}.
+
+Running the same pipeline on a second dataset explains why, and the explanation
+is the paper's main contribution. On OpenEarthMap, whose \bg{} class is a rare
+genuine label rather than a catch-all, only \discardOEM{} is discarded and there
+are no catastrophic tiles. The residual is also easy to detect: the runner-up
+class score reaches AUC \aucOEM{} where on LoveDA nine separate signals sit at
+chance (\suppref{sup:auc}). \best{Detectability is a property of the annotation scheme, not of the
+model.} A catch-all class gives the model a plausible answer everywhere, so a
+strong second-place score carries no information about whether a real class was
+suppressed. We do not leave this as a correlation across two datasets. The
+catch-all's share is set by the vocabulary, so we \emph{intervene} on it
+(Section~\ref{sec:intervention}), against a control that makes the same
+vocabulary change without raising the share; the effect follows the share and not
+the class count.
+
+That points somewhere more productive than recovery. One global threshold is
+serving classes with very different precision--recall profiles: on LoveDA
+\texttt{water} is right \waterPrec\% of the time it fires but finds only
+\waterRec\% of what is present, while \texttt{agricultural} is balanced.
+Fitting one threshold per class on \calibTiles{} labelled tiles, with no weights
+trained, gives \methodGain{}~$\pm$~\methodSD{}~mIoU with the catch-all untouched
+at
+\methodBg{}~IoU, so the gain is land cover and not a repaired catch-all.
+
+\paragraph{Contributions.}
+\begin{enumerate}\itemsep2pt
+  \item \textbf{A mechanism for the residual's size, tested as a forecast.} The
+        catch-all's share of ground truth orders how much real land cover a
+        presence-gated pipeline discards, monotonically across three datasets
+        (Table~\ref{tab:mechanism}); we computed the third from ground-truth masks
+        alone and registered it before running the pipeline. We then manipulate
+        that share through the vocabulary, with class count controlled, and the
+        effect follows the share (Table~\ref{tab:intervention}); a further
+        intervention localises it to the label space rather than the prompt list.
+        \best{We also report a registered prediction of ours that failed}: the same
+        variable does \emph{not} order detectability across datasets.
+  \item \textbf{A method.} Calibrated per-class thresholds:
+        \methodGain{}~$\pm$~\methodSD{}~mIoU on LoveDA, catch-all \methodBg{},
+        \oracleShare{} of an oracle bound of \oracleBound{}, verified end-to-end in
+        the pipeline, and positive on \emph{both} datasets on the
+        catch-all-excluded metric (\mrLoveReal{}, \mrOemReal{}). \best{It is not
+        backbone-specific but is dataset-specific}: on a CLIP-based competitor at
+        its own operating point it gives \cnCV{}~$\pm$~\cnCVsd{} on LoveDA and
+        nothing on OpenEarthMap, exactly as for our own pipeline
+        (Table~\ref{tab:transfer}). \best{The rule is also the complete family for
+        this decision}: any per-class monotone recalibration composed with a global
+        threshold reduces to it exactly (Sec.~\ref{sec:method}).
+  \item \textbf{A second lever, and the bound that motivated it.} Because the
+        completeness result above holds only \emph{given} the argmax, we fit a
+        per-class scale \emph{before} it (Sec.~\ref{sec:scale}). It adds
+        \scPots{}~$\pm$~\scPotsSD{}~mIoU on Potsdam, \scLove{}~$\pm$~\scLoveSD{}
+        on LoveDA and \uavScaleCV{}~$\pm$~\uavScaleSD{} on UAVid over thresholds
+        alone, all verified end to end, and \scCI{} on the CLIP pipeline. \best{We pre-registered a positive result there and were
+        wrong}; the mechanism we proposed is withdrawn in Sec.~\ref{sec:scaleresults}.
+  \item \textbf{\best{A larger lever than the method, and a correction to our own
+        result.}} Every training-free method inherits a hand-written prompt list and
+        none report it. Replacing one word with the dataset's own class name is worth
+        \vocUavGain{}~mIoU on UAVid, more than our complete method earns on
+        LoveDA (\loveTotal{}), and it removes \uavScaleLost{} of the second
+        lever's gain there, so we restate that dataset's contribution as
+        \uavCorrMethod{} (Sec.~\ref{sec:vocab}). \best{The same rule applied to
+        Potsdam \emph{costs} \vocPotsGain{}~mIoU}, so the annotation guide's term is
+        not automatically the better prompt and no lookup rule exists. A third arm on
+        DLRSD carries an exact control (\dlrVocCtrlSame{} untouched class channels
+        are bit-identical) and shows where a prompt fix pays: the renamed class
+        keeps \dlrVocField{}~IoU and releases \dlrVocElsewhere{} of the benefit to
+        classes whose prompts never changed. \best{The value of a prompt fix is the
+        argmax competition it ends.} All three arms were registered before running;
+        at least one prediction of each failed and is reported.
+  \item \textbf{\best{A benchmark with no catch-all class, which removes three
+        objections.}} On DLRSD every pixel carries a real class, so full mIoU
+        \emph{is} catch-all-excluded mIoU, the best possible single threshold is
+        worth \dlrOracleGlobal{}~mIoU against \dlrOraclePer{} for per-class
+        thresholds, and the prompt list was registered before any inference.
+        The method gains \dlrTotal{}~mIoU there (\dlrEEa{}~$\to$~\dlrEEc{},
+        verified end to end), and overall pixel accuracy rises
+        \dlraAccA{}~$\to$~\dlraAccC{}, which no rare class can produce
+        (Sec.~\ref{sec:dlrsd}).
+  \item \textbf{\best{An objective of our own, priced by its control and closed.}}
+        One parameter set per dataset is wrong on atypical scenes, so we fitted one
+        per scene type. It gains \scnDlrG{}~mIoU on DLRSD, but \scnDlrShare{} of
+        that is a control in which the \emph{global} vector is left untouched and
+        only the classes a scene cannot contain are suppressed. Per-scene
+        \emph{fitting} is worth \scnDlrFit{}, and \scnPotsFit{} on Potsdam, so we
+        report it as closed. \best{What survives is a vocabulary effect, and it
+        holds on one dataset of five for a reason we can state}: it pays only where
+        scenes genuinely exclude classes, which a taxonomy of six or seven broad
+        classes never does (Sec.~\ref{sec:scene}).
+  \item \textbf{Pixel accuracy, and a proof about our own first lever.} We report
+        the mean over pixels beside the mean over classes: \paDlrGain{} on DLRSD,
+        \paPotsGain{} on Potsdam and \paUavGain{} on UAVid, but \best{\paLoveGain{} on
+        LoveDA, where our method gains mIoU and costs accuracy.} That loss
+        decomposes exactly: the six real classes contribute \paLoveRealGain{}
+        points and the catch-all \paLoveBgCost{}, and over real-class pixels alone
+        LoveDA gains \paLoveExcl{}. \best{This is our own metric recommendation,
+        arriving at the pixel level}. We also show that on a benchmark whose
+        discard target is unscored a per-class threshold \emph{cannot} improve
+        accuracy at all: it is monotone in the threshold vector, so the
+        accuracy-optimal thresholds are zero (Sec.~\ref{sec:pixacc}).
+  \item \textbf{A reporting recommendation.} We observe the catch-all moving the
+        headline mIoU in both directions, supplying \oemBgGain{}~IoU of an
+        apparent gain in one experiment and cancelling a real one in another, and
+        recommend reporting mIoU over the real classes beside it.
+  \item \textbf{A bound, with its reason.} \nAttempts{} label-free rules fail to
+        reach that bound. Four provably estimate per-class precision, which we had
+        supposed was the missing quantity; it is not.
+  \item \textbf{A null-model correction} for co-occurrence analysis on segmentation
+        masks, which refuted one of our own earlier findings and generalises beyond
+        this setting.
+\end{enumerate}
+
+Every negative result is reported with an oracle bound, meaning what a perfect
+version of the missing component would have bought, so a reader learns where the
+headroom is rather than only that we failed to reach it.
+
+% =====================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Training-free open-vocabulary segmentation for remote sensing.}
+SegEarth-OV~\cite{segearthov} established the setting, introducing a feature
+upsampler trained on unlabelled imagery to recover the spatial detail that
+CLIP's $1/16$ downsampling destroys. Its successor,
+SegEarth-OV3~\cite{segearthov3}, replaces the CLIP stack with SAM~3~\cite{sam3}.
+It contributes two components we inherit. \emph{Dual-head mask fusion}
+takes the elementwise maximum of the dense semantic head and the aggregated
+instance head. \emph{Presence-guided filtering} multiplies each class
+map by a scalar presence score before thresholding. It is our baseline
+throughout, and we reproduce it to within rounding on both datasets.
+
+\paragraph{Dense prediction from vision--language models.}
+The training-free line begins with the observation that CLIP~\cite{clip} carries
+usable dense information once the pooling that destroys it is
+removed~\cite{maskclip}. It continues through corrections to its
+attention~\cite{sclip,clearclip} and to the features guiding it~\cite{proxyclip};
+grouping-based alternatives learn segment structure from text supervision
+alone~\cite{groupvit}. SAM~3 changes the setting rather than extending it:
+presence, semantic and instance heads arrive in one model, so the pipeline
+collapses to prompting and thresholding. Its instance head inherits
+DETR's~\cite{detr} set prediction and MaskFormer's~\cite{maskformer} mask
+classification, its semantic head is FCN-style~\cite{fcn}, and the promptable
+setting is SAM's~\cite{sam}. Our results concern what that final threshold does,
+so they apply to any pipeline in the family that ends in one.
+
+\paragraph{Thresholds and calibration.}
+The step we study is a decision rule over per-class scores, and that such scores
+are systematically miscalibrated is well established~\cite{calibration}. What is
+specific here is that the pipeline is training-free, so the usual remedies are
+available only in the restricted sense the baseline's own threshold already is: a
+small labelled calibration set and nothing more. We show what that budget buys
+and bound what can be done without it. Classical automatic
+thresholding~\cite{otsu} is among the label-free rules we test, and it does not
+reach the bound.
+
+\paragraph{Context at inference.} ConInfer~\cite{coninfer} is the nearest
+competitor: it fits a Gaussian mixture over self-supervised patch
+features~\cite{dinov2} and fuses the posterior with the vision--language prior,
+reporting \cnClaim{}~mIoU. Its context is \emph{visual}, at \emph{patch} level,
+fitted \emph{per scene}; our original proposal was semantic context at region
+level mined corpus-wide, which ConInfer's own limitations name as future work. We
+report it as an ablation rather than a contribution because we measured it and it
+does not earn its place (Section~\ref{sec:built}). ConInfer's gain should
+\emph{not} be read as evidence that appearance solves the detection problem we
+identify: it performs context modelling, not residual-class detection.
+\best{The two are orthogonal, and we demonstrate it}: ConInfer changes the
+per-class \emph{scores}, our method changes the \emph{decision rule} applied to
+them, and applying ours on top of theirs improves their pipeline
+(Section~\ref{sec:transfer}).
+
+\paragraph{Spatial context as post-processing.} Dense CRFs~\cite{densecrf}, their
+differentiable successors~\cite{crfasrnn} and global-context encodings of the
+label distribution~\cite{encnet} are the classical answer to ``use spatial
+context to fix segmentation'', and remain the baseline a reviewer will raise
+against any neighbour-propagation scheme. Our findings are relevant to that whole
+family: we show that on a catch-all dataset the limiting factor is not the
+propagation rule but the inability to identify which pixels should be propagated
+to at all. The atoms such a scheme propagates over matter more than the rule:
+we compare connected components against superpixels~\cite{slic,felzenszwalb} and
+find a twenty-point difference in the ceiling (Section~\ref{sec:built}).
+
+\paragraph{Benchmarks.} Both datasets are standard
+here~\cite{loveda,openearthmap}, and a recent benchmark reformulates several
+under one open-vocabulary protocol~\cite{ovrsisbench}. Our reporting
+recommendation (Section~\ref{sec:results}) is aimed at such efforts: any
+benchmark supplying a catch-all hands one class $1/N$ of the headline metric, and
+we show this is not hypothetical.
+
+% =====================================================================
+\section{Setup}
+\label{sec:setup}
+
+We evaluate on LoveDA~\cite{loveda} and OpenEarthMap~\cite{openearthmap}, which
+differ in exactly the property this paper turns out to depend on: LoveDA's
+\bg{} is a catch-all covering a third of every scene, while OpenEarthMap's
+vocabulary very nearly covers it.
+
+\paragraph{Datasets.} LoveDA~\cite{loveda} validation, \loveTiles{} tiles at
+$1024^2$ and 0.3\,m GSD, seven classes including \bg{}, evaluated at
+the baseline's published $\tau=0.5$. OpenEarthMap~\cite{openearthmap} validation,
+\oemTiles{} of the official 500 tiles, nine classes, at its published $\tau=0.1$.
+We reproduce the baseline at \loveBase{}~mIoU on LoveDA against a published
+\lovePub{}, and \oemBase{} on OpenEarthMap against a published \oemPub{}. At 77\% of the OpenEarthMap split, and with a
+different tile mix, the latter is a sanity anchor rather than a reproduction
+gate. A broken class-name to label-value mapping would still have landed far off
+in one direction, so it establishes that the preparation is sound.
+
+We add three further benchmarks as the study proceeds: ISPRS
+Potsdam~\cite{potsdam} (\potsTiles{} tiles, 5\,cm GSD, six classes),
+UAVid~\cite{uavid} (oblique UAV video frames, seven classes), and
+DLRSD~\cite{dlrsd} (\dlrTiles{} tiles, \dlrClasses{} classes), each at the
+threshold its configuration publishes. ISPRS Vaihingen (\vaiTiles{} tiles, 9\,cm near-infrared imagery, the same six prompts
+as Potsdam; baseline \vaiBase{} against a published \vaiPub{}) enters only the
+analysis of what remains after both levers. \best{DLRSD carries no catch-all class at
+all}, which Sec.~\ref{sec:dlrsd} uses to remove three standing objections to the
+rest of this paper.
+
+\paragraph{Instrumentation and its validation gate.} All measurements come from
+an instrumented copy of the baseline segmentor that records, per pixel, the
+winning class and score, the runner-up, the pre-gating fused score, and each
+head's own top-1, plus the per-class presence score. Every tile is a single whole-image view.
+\best{Every instrumented run must reproduce \loveInstr{}~mIoU and \discardPct{}
+discard exactly}; a run that does not has changed behaviour and is rejected. This
+gate is not a formality: it is what establishes that the additions are
+observation-only, and every number below inherits it.
+
+\paragraph{A cached sufficient statistic.} Because the argmax does not depend on
+$\tau$, the histogram $H[\text{gt},\text{pred},\text{conf bin}]$ is a sufficient
+statistic for the confusion matrix at \emph{any} per-class threshold vector.
+Caching it once turns every subsequent threshold sweep, oracle bound and
+cross-validation into a CPU operation on a saved array rather than a GPU run. We
+verify it against the deployed pipeline in Section~\ref{sec:results}.
+
+% =====================================================================
+\paragraph{We run the baseline's published configuration, and the obvious
+alternative costs.} SAM~3 resizes every input to $1008^2$, so a $1024^2$ tile is
+seen at roughly 1:1 while \swCrop{}$^2$ crops would be \emph{upsampled}. That is the
+sliding-window inference the rest of this literature uses, and which
+SegEarth-OV3 does not. We tested it: mIoU falls \swDelta{}, to \swMIoU{}. Mean precision \emph{rises}
+\swPrec{} while mean recall falls \swRec{}, and \texttt{water}, which occupies
+part of a tile rather than all of it, loses \swWater{}~IoU on \swWaterRec{}
+recall.
+
+Because $S_\mathrm{pres}$ is computed per view, the natural reading is that the
+gate is at fault: a class absent from one crop is vetoed there, and
+$P_\mathrm{final}=P_\mathrm{fused}\cdot S_\mathrm{pres}$ then crushes every one of
+its pixels. \best{We tested that reading directly and it is wrong.} Gating instead
+by the maximum presence over crops gives \swMax{} (\swMaxDelta{}), and by a single
+whole-image forward \swGlobal{}, lower still. Precision collapses as
+the gate loosens ($\swPrecDrop{}$; \texttt{building} alone $\swBuildPrec{}$) while
+recall barely moves. \best{The per-crop gate was not destroying valid predictions
+but suppressing false ones}: a class genuinely absent from a crop should be vetoed
+there, and telling the model it is present somewhere in the tile lets it fire
+across the whole grid.
+
+The loss is therefore not resolution offset by gating. \best{Crops cost scene
+context, that degrades every head, and the per-crop gate partly rescues it}.
+This identifies a second role for presence gating beyond the suppression of
+\bg{} reported in Sec.~\ref{sup:presence}: it suppresses classes outside the current
+field of view, worth \swMaxDelta{}~mIoU here. \best{The baseline's whole-image
+choice is correct, and this is why.} We report the whole sequence because the
+alternative is standard practice elsewhere, and because the first explanation we
+reached for was the wrong one.
+
+\paragraph{The multi-view inference that \emph{does} help changes orientation,
+not field of view.} If crops fail because they shrink the scene, the remedy is a
+transform that does not. Averaging the score stacks over dihedral views of the
+\emph{whole} image leaves field of view, scene context and presence semantics
+identical between views, and only the orientation differs. Aerial imagery
+has no canonical orientation, so a mirrored tile is an ordinary image rather than
+an unnatural one. A single horizontal flip gives \ttaHflip{}~mIoU
+(\ttaHflipD{}); all eight dihedral transforms give \ttaDfour{} (\ttaDfourD{}, at
+\ttaCost{}~s per image against \baseSecs{}). \best{Mean precision and mean recall both
+rise (\ttaPrec{}, \ttaRec{}), the only intervention we measure for which they
+do}. The discard rate does not move, so this keeps the same \emph{quantity}
+of pixels and a better \emph{selection} of them. Section~\ref{sec:levers} reports
+what it does and does not compose with.
+
+\section{Anatomy of the residual}
+\label{sec:anatomy}
+
+\paragraph{Two mechanisms, not one.} A real-class pixel can be labelled \bg{} in
+two ways: its winning score falls below $\tau$, or \bg{} wins the argmax outright
+at $\mathrm{conf}\ge\tau$. On LoveDA, \mechA{} of the residual is the first and
+\mechB{} the second: \mechBpx{} pixels in \mechBtiles{} tiles, \emph{all of
+them water}, in large homogeneous scenes where the presence head fires for \bg{}.
+The distinction matters because \best{the second group is unreachable by any
+threshold}: lowering $\tau$ cannot change an argmax. Part of the residual lies
+outside what threshold tuning can address at all.
+
+\paragraph{Threshold relaxation is non-linear, and expensive where it matters.}
+Lowering $\tau$ from $0.5$ to $0.3$ recovers \relaxApx{} pixels for
+\relaxAcost{}~mIoU; from $0.3$ to $0.1$ recovers a nearly identical count for \relaxBcost{}.
+The residual is not a uniform mass: a shallow band sits just below the operating
+point and a deep tail does not. Tracing the confusion matrix, the full sweep
+recovers \relaxRight{} correct agricultural pixels while creating
+\relaxWrong{} false ones, or \tauRatio{} wrong per right. A scalar
+threshold carries no information about \emph{which} class a region plausibly is,
+so it cannot recover selectively.
+
+\paragraph{And the method recovers it selectively, which is the whole claim.}
+Every discard figure above is measured at the published $\tau$, so it is fair to
+ask how much of the residual the correction of Sec.~\ref{sec:method} actually
+returns. Held out over five folds on all 1669 tiles, the discard rate falls from
+\raDiscA{} to \raDiscC{}: \raRecov{} of real-class pixels are recovered and
+\raNew{} newly discarded, a net \raDrop{} points. \best{Of the recovered pixels,
+\raCorrect{} land on the correct class: \raWPR{} wrong per right, against
+\tauRatio{} for the threshold sweep that reaches the same residual.} The
+per-class split is the mechanism in miniature. The four classes whose fitted
+threshold moves \emph{down} recover heavily and accurately (\texttt{water}
+\raWaterA{}~$\to$~\raWaterC{} at \raWaterOk{} correct).
+By contrast \texttt{road}, whose threshold moves \emph{up} to \eeSpreadHi{}, discards
+\raRoadDelta{} points \emph{more} than the baseline and thereby raises its
+precision. The correction is not a recovery method; it recovers where recovery
+is cheap and discards harder where it is not.
+
+\paragraph{Presence gating is a correlate, not a cause.} A presence-gating hypothesis of our own was refuted by counterfactual and is reported as a correlate only (\suppref{sup:presence}).
+
+\section{The mechanism, and what it does not explain}
+\label{sec:mechanism}
+
+\begin{table}[t]\centering\small
+\caption{Three datasets, same pipeline, same code. The catch-all's share of ground
+truth orders the residual's \emph{size}. It does \best{not} order the residual's
+\emph{detectability}: Potsdam has a small catch-all and detects like LoveDA, which
+has a large one. Detection figures are the best cached signal in each case.}
+\label{tab:mechanism}
+\begin{tabular}{lrrr}
+\toprule
+ & LoveDA & OpenEarthMap & Potsdam \\
+\midrule
+baseline mIoU (published) & \loveBase{} (\lovePub{}) & \oemBase{} (\oemPub{}) & \potsBase{} (\potsPub{}) \\
+\best{\bg{} share of GT}  & \best{\bgShareLove{}} & \best{\bgShareOEM{}} & \best{\potsShare{}} \\
+real-class pixels discarded & \discardPct{} & \discardOEM{} & \potsDiscard{} \\
+\midrule
+best detection AUC        & \aucLoveCached{} & \best{\aucOemCached{}} & \potsAuc{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig2_mechanism.pdf}
+\caption{The catch-all class's share of ground truth as a common cause across our
+first two datasets. \best{A third dataset later separated these quantities}: the
+residual's size continues to follow the share, and its detectability does not
+(Table~\ref{tab:mechanism}). We retain the figure for the two datasets it
+describes and state the limitation in the text rather than in a caption.}
+\label{fig:mechanism}
+\end{figure*}
+
+\paragraph{The residual's size follows the catch-all's share.} Fig.~\ref{fig:mechanism} shows the six quantities that move together. Across three
+datasets the ordering is monotone: \bgShareOEM{} of ground truth gives
+\discardOEM{} discarded, \potsShare{} gives \potsDiscard{}, and \bgShareLove{}
+gives \discardPct{}. \best{The third point was predicted before it was measured.}
+From ground-truth masks alone, with no model and no inference, we computed
+Potsdam's catch-all share and registered a bracket of
+\potsBracketLo{}--\potsBracketHi{}\% with a point estimate
+of \potsPoint{} in the repository, then ran the pipeline. The measured value is
+\potsDiscard{}.
+
+\paragraph{Detectability does not.} The same pre-registration predicted a detection
+AUC above \aucLoveCached{}, and named the alternative as disqualifying: a dataset
+near $5\%$ background behaving like LoveDA would mean the mechanism was wrong. That
+is what happened. Potsdam's best cached signal reaches \potsAuc{}, against
+\aucLoveCached{} on LoveDA, whose catch-all is eight times larger. The base rate
+among catch-all-assigned pixels is \baseRatePots{}\% on Potsdam, between LoveDA's
+\baseRateLove{}\% and OpenEarthMap's \baseRateOem{}\%, so this is not an artefact of class balance.
+
+\best{We therefore split the claim.} The catch-all's share of the label space
+governs how much real land cover a presence-gated pipeline discards: three
+datasets, monotone, one of them forecast in advance. It does \emph{not} determine
+whether that residual can be detected: OpenEarthMap at \bgShareOEM{} reaches
+\aucOemCached{} while Potsdam at \potsShare{} reaches \potsAuc{}. Something else
+governs detectability across datasets, and we do not know what it is.
+
+\paragraph{This does not overturn the intervention.} Section~\ref{sec:intervention}
+manipulates the catch-all's share \emph{within} OpenEarthMap and reduces
+detectability, against a control that changes the class count without changing the
+share. Both results stand: share is \emph{a} cause of detectability inside a
+dataset, and is \emph{not} what determines it between datasets. We state that
+distinction rather than choosing whichever reading is more convenient.
+
+\best{We have deliberately not gone looking for a variable that fits three
+points.} Any account constructed now would be fitted to the observations it must
+explain, and the value of the confirmed half of this prediction rests entirely on
+its not having been.
+
+\paragraph{Two of our own claims do not generalise, and we label them.} The
+presence-collapse correlation of Section~\ref{sec:anatomy} (\presCorrLove{} on
+LoveDA, \catTilesLove{} catastrophic tiles) becomes \presCorrOEM{} with
+\catTilesOEM{} catastrophic tiles on OpenEarthMap. It is a property of LoveDA's
+annotation scheme, not of SAM~3. Likewise \best{\discardPct{} is not a general
+figure}: the identical pipeline discards \discardOEM{} on OpenEarthMap and
+\potsDiscard{} on Potsdam.
+
+% =====================================================================
+\paragraph{Confusability is not the driver.} A stratification within LoveDA, where share and confusability dissociate, eliminates confusability as the driver; it is superseded by the intervention above and given in \suppref{sup:confuse}.
+
+\subsection{Catch-all share, intervened on}
+\label{sec:intervention}
+
+The evidence so far is observational: across datasets and across LoveDA's urban
+and rural strata, detectability tracks the catch-all's share. Stratification
+cannot rule out everything those strata differ in. But catch-all share is not a
+property one has to go looking for: \best{it is set by the vocabulary}. So we
+manipulate it.
+
+Every class in the baseline is an independent forward pass with its own text
+prompt, and the only cross-class operation in the pipeline is the \texttt{argmax}.
+Dropping a class from the vocabulary is therefore \emph{exactly} equivalent to
+dropping its channel, and one cached score stack answers every vocabulary
+question. All \ivArms{} arms read identical model outputs, so they differ in the
+vocabulary and in nothing else. There is no run-to-run variation to absorb.
+
+We raise the catch-all's share by removing classes from the vocabulary and
+labelling their pixels catch-all, which leaves the catch-all its own single weak
+prompt. This is the situation a dataset like LoveDA presents. \best{Each dose arm
+is paired with an arity-matched control} that removes the same prompts but labels
+those pixels a real class, so the class count changes identically and only the
+share differs. Without that control the experiment measures ``fewer classes is an
+easier problem''.
+
+\paragraph{Detectability must be scored direction-agnostically.} Detectability is scored as $\max(\mathrm{AUC}, 1-\mathrm{AUC})$ throughout, because AUC is symmetric and an inverted detector is not an absent one; \suppref{sup:auc} gives the arm that forced this and the design flaw it exposed.
+
+\begin{table}[t]\centering\small
+\caption{Raising the catch-all's share from \ivShareA{} to \ivShareD{} of ground
+truth, against an arity-matched control that applies the same vocabulary change
+without raising the share. Detectability is
+$\max(\mathrm{AUC}, 1-\mathrm{AUC})$.}
+\label{tab:intervention}
+\begin{tabular}{lrrrr}
+\toprule
+signal & published & dose & control & ratio \\
+\midrule
+\texttt{conf}  & \ivA{}    & \best{\ivB{}}    & \ivD{}    & \ivRatio{} \\
+\texttt{conf2} & \ivAtwo{} & \best{\ivBtwo{}} & \ivDtwo{} & \ivRatioTwo{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both signals degrade with the share, and neither degradation is explained by the
+class count (Table~\ref{tab:intervention}). The intervention moves OpenEarthMap
+from its own \ivA{} into the \ivSatLo{}--\ivBandHi{} band where LoveDA sits, reproducing
+the observational regime rather than merely correlating with it. Against the
+weakest of the three controls rather than the matched one, the runner-up effect
+is still \ivRatioWorst{}.
+
+\paragraph{The label space is the lever, not the prompt list.} A second
+intervention separates the two things the dose arms change together. Removing the
+catch-all from LoveDA's \emph{vocabulary} while leaving its \emph{label space}
+untouched (\ivSatShare{} of ground truth is still catch-all; those pixels
+merely become unnameable) moves detectability from \ivRevBase{} to \ivRev{},
+i.e.\ not at all. Across both datasets, \best{every arm that changes the
+vocabulary without changing the catch-all's share of ground truth moves at most
+\ivVocabMax{}, while every arm that raises that share moves \ivB{}--\ivBtwo{}}.
+The practical consequence is that a catch-all-heavy benchmark cannot be repaired
+by editing the prompt list.
+
+\paragraph{The effect saturates, which bounds the claim.} The effect saturates by roughly a third of the scene, which bounds the claim and explains why the reverse arm has no room to act; \suppref{sup:saturate} gives the doses.
+
+\section{The method}
+\label{sec:built}
+
+\subsection{Lever one: per-class thresholds}
+\label{sec:method}
+
+A single threshold is being asked to serve classes with very different operating
+points. On LoveDA, \texttt{water} has precision \waterPrec\% against
+recall \waterRec\%: it is right nine times in ten when it fires and finds
+half of what is there, so it can afford to fire far more readily.
+\texttt{agricultural}, at \agriPrec\% against \agriRec\%, cannot.
+
+We therefore fit one threshold per class by coordinate ascent on a calibration
+subset of labelled tiles, and evaluate on disjoint tiles (Fig.~\ref{fig:method}). \best{No model weights
+are trained.} The baseline already tunes its single $\tau$ per dataset using labels, $0.5$ for
+LoveDA and $0.1$ for OpenEarthMap, so this is the same protocol with $N-1$ free
+parameters instead of one. The comparison is parity rather than a leak. The published-$\tau$ baseline is recomputed on the same
+held-out tiles.
+
+\paragraph{The objective excludes the catch-all.} We fit to maximise mIoU over
+the real classes only. This matters: optimising \emph{full} mIoU allows the search
+to buy the metric by repairing an over-predicted background at land cover's
+expense, which on OpenEarthMap trades \texttt{road} and \texttt{building} away for
+a large \bg{} gain. Full mIoU is still what we report.
+
+\paragraph{Per-class thresholds are the complete family, not one option within it.}
+It is natural to ask why we do not instead \emph{calibrate} the scores (Platt
+scaling, isotonic regression, a per-class temperature) and keep the single
+threshold. The answer is that this would be the same method. Let $g_c$ be any
+strictly increasing per-class recalibration map. Applying it and then thresholding
+globally keeps a pixel predicted as class $c$ with score $s$ when $g_c(s)\ge\tau$,
+which holds exactly when $s\ge g_c^{-1}(\tau)$. Setting $\tau_c=g_c^{-1}(\tau)$
+recovers our rule, and setting $g_c$ to any monotone map carrying $\tau_c$ to $\tau$
+recovers theirs. \best{Every per-class monotone recalibration, composed with a global
+threshold, collapses to a per-class threshold vector, and conversely.} Fitting a full
+calibration curve therefore spends parameters this decision cannot use: the threshold
+sees only the single level set $g_c^{-1}(\tau)$, never the shape of $g_c$. Per-class
+thresholds are the minimal sufficient parameterisation of the decision, not a
+heuristic substitute for calibrating it.
+
+\paragraph{And exactly where that argument stops.} The equivalence holds \emph{given
+the argmax}. A recalibration applied \emph{before} the argmax can reorder classes,
+which is a strictly larger family that no threshold vector can reach: lowering a
+threshold cannot change which class won. Two error modes live there and neither is
+addressable by Sec.~\ref{sec:method}'s rule: the argmax-loss mass of
+Sec.~\ref{sec:anatomy} (\mechB{} of the LoveDA residual, \mechBpots{} of Potsdam's),
+and real-class confusion, which is \confusionShare{} of all real-class pixels on
+LoveDA. The next section closes that family.
+
+\subsection{Lever two: scaling before the argmax}
+\label{sec:scale}
+
+We fit one multiplier per class alongside the thresholds:
+\begin{equation}
+\hat{c} = \arg\max_c\ w_c \cdot s_c,
+\qquad\text{keep } \hat{c} \text{ if } s_{\hat{c}} \ge \tau_{\hat{c}}.
+\label{eq:scale}
+\end{equation}
+Both vectors are fitted together by coordinate ascent on the same calibration
+tiles, and no weights are trained. \best{The threshold reads the \emph{raw} score
+$s_{\hat c}$, not the scaled one.} That is forced by the completeness argument
+above: a scale applied to the score the threshold sees is monotone and folds into
+$\tau$, so reading it raw confines $w$ to the reorderings and makes the gain
+attributable to them alone.
+
+\paragraph{This is prior correction, and we claim only where it applies.} Per-class
+logit scaling is standard in the long-tail literature. What is untested is whether
+it helps a training-free open-vocabulary pipeline at an unchanged supervision
+budget, and, more importantly here, whether it adds anything
+\emph{on top of} per-class thresholds. We report it as the increment over
+Sec.~\ref{sec:method}, never over the published baseline, since the latter would
+credit the thresholds to the scale.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig7_method.pdf}
+\caption{The method. \textbf{(a)}~The fitted thresholds span \eeSpread{} against
+a single $0.5$, and move in opposite directions: classes with a large
+precision--recall gap fire more readily, classes without one fire less.
+\textbf{(b)}~The gain is land cover; the catch-all is untouched. Two protocols
+are shown, five-fold cross-validation and the single end-to-end deployment fit,
+because they agree on the shape and disagree on \bg{}. \textbf{(c)}~The
+calibration cost: \calibTiles{} labelled tiles is where every random draw turns
+positive.}
+\label{fig:method}
+\end{figure*}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]\centering\small
+\caption{The method, five-fold cross-validation. Every LoveDA fold is positive.
+On OpenEarthMap land cover improves substantially while full mIoU stays flat;
+see the discussion below.}
+\label{tab:method}
+\begin{tabular}{lrr}
+\toprule
+ & LoveDA & OpenEarthMap \\
+\midrule
+$\Delta$ full mIoU, five-fold    & \best{\methodGain{} $\pm$ \methodSD{}} & \oemTauCV{} $\pm$ \oemTauSD{} \\
+worst fold                      & \methodWorst{} & --- \\
+\midrule
+\multicolumn{3}{l}{\emph{both metrics, one partition, identical held-out pixels}}\\
+$\Delta$ full mIoU              & \mrLoveFull{} & \mrOemFull{} \\
+$\Delta$ excl.\ catch-all       & \best{\mrLoveReal{}} & \best{\mrOemReal{}} \\
+catch-all $\Delta$ IoU          & \mrLoveBg{} & \mrOemBg{} \\
+\midrule
+\texttt{water} alone            & \methodWater{} (at $\tau=\methodWaterTau{}$) & --- \\
+oracle bound, full mIoU         & \oracleBound{} & --- \\
+share of the bound captured     & \oracleShare{} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{LoveDA.} Five-fold cross-validation (Table~\ref{tab:method}) gives
+\methodGain{}~$\pm$~\methodSD{}~mIoU with every fold positive and a worst fold of
+\methodWorst{}. The gain is \best{entirely land cover}: excluding the catch-all
+raises the gain to \methodLandMean{}~mIoU while the catch-all itself moves
+\methodBg{}~IoU (\methodLand{} summed across the six real classes). That makes
+the result structurally immune to the artefact described below, and it captures
+\oracleShare{} of an oracle bound of \oracleBound{}, so little is left on the
+table. It is driven by \texttt{water}, which gains \methodWater{}~IoU alone at a
+fitted threshold of \methodWaterTau{} against a global $0.5$.
+
+\best{The headroom is smaller than it looks, which makes the gain larger than it
+looks.} The baseline paper reports a fully supervised SegFormer-b0, trained on the
+full LoveDA training set, at \oracleSup{}~mIoU. The training-free pipeline starts
+\loveInstr{} and our fit reaches \eeFit{}, so \best{\gapClosed{} of the gap between
+training-free and fully supervised is closed by \calibTiles{} labelled tiles and no
+trained weights}.
+
+\paragraph{OpenEarthMap is positive too, once the catch-all is separated.} Read
+as full mIoU the method looks flat there, \mrOemFull{}. Read as
+catch-all-excluded mIoU it gains \best{\mrOemReal{}}, more than LoveDA does.
+The headline decomposes exactly: \mrOemFull{} is \mrOemLand{} contributed by the
+eight real classes and \mrOemBgC{} contributed by \bg{} alone, whose IoU falls
+\mrOemBg{}. \best{The catch-all cancels a real gain, so here the headline
+\emph{understates} the method}. This is the mirror of Fig.~\ref{fig:oemperclass},
+where it overstated it. The per-class movements are ordinary segmentation gains:
+\texttt{building} \mrOemBuild{}, \texttt{road} \mrOemRoad{}, \texttt{pavement}
+\mrOemPave{}, \texttt{cropland} \mrOemCrop{}. LoveDA is the clean case, where both metrics agree
+(\mrLoveFull{} and \mrLoveReal{}) because the catch-all barely moves at
+\mrLoveBg{}.
+
+\paragraph{Reporting recommendation.} We therefore report both, and suggest the
+field does. That a single averaged score can hide the behaviour it is meant to
+summarise is not a new worry~\cite{evalmeasure}. What is new here is a concrete,
+measured instance of it in open-vocabulary segmentation, moving the headline in
+both directions. mIoU is an \emph{unweighted} mean over $N$ classes, so \best{a
+catch-all owns exactly $1/N$ of the metric however meaningful it is}. That is
+\mrLoveLever{} on LoveDA, for a class its annotation guide defines as ``everything
+else'', and \mrOemLever{} on OpenEarthMap, for a class covering \bgShareOEM{} of the
+pixels.
+A ten-point move in that one class is worth more than most methods claim. The
+distortion is present before any method is applied: OpenEarthMap's \bg{} sits at
+\mrOemBgIoU{}~IoU against a real-class mean of \mrOemRealBase{}, so its published headline
+is depressed by \mrOemDistort{} points by a single pathologically calibrated
+class. We have now measured this artefact moving the headline in both directions,
+inflating it in Fig.~\ref{fig:oemperclass} and deflating it here, which is
+why we treat it as a property of the metric rather than of either result.
+
+\paragraph{The recommended metric is not one that flatters us.} Proposing a
+secondary metric under which one's own method looks better is an obvious hazard,
+so we note that this one has already cost us a result. Our recovery experiment on
+OpenEarthMap produced \recoverOEM{}~mIoU, a headline gain and the only one that
+approach ever achieved. Measured over the real classes it is
+\oemRealLoss{}~IoU, with \texttt{building}, the baseline's strongest class, losing
+\oemBuildLoss{} (Fig.~\ref{fig:oemperclass}). \best{The metric we recommend
+eliminated our own most favourable number before it removed anyone else's}, and it
+also declines to credit the per-class threshold fit with a headline gain on
+OpenEarthMap for either pipeline (Table~\ref{tab:transfer}). We adopted it because
+it changed our conclusions, not because it confirmed them.
+
+\paragraph{A third dataset.} On Potsdam (\potsTiles{} tiles, \potsBase{} baseline
+against a published \potsPub{}) the fit gives \potsFull{}~$\pm$~\potsFullSd{} full
+mIoU across folds. Four of five folds are positive, but the spread covers zero, so
+we report it as \emph{marginal}. On the catch-all-excluded metric it gives
+\potsReal{}, with land cover gaining \potsLandSum{}~IoU in aggregate. \best{Land cover improves on all
+three datasets; the headline follows only where the catch-all is competently
+predicted}, which is the same pattern Section~\ref{sec:transfer} finds across
+pipelines. Potsdam's \texttt{clutter} sits at \potsClutterIoU{}~IoU against a real-class mean
+of \potsRealBase{}, depressing its published headline by \potsDistort{} points before any
+method is applied, against \mrOemDistort{} on OpenEarthMap and \loveDistort{} on LoveDA. One
+result cuts against us: \texttt{car} carries the gain at \potsCarGain{} while
+\texttt{tree} gains \treeTau{} despite a precision--recall gap of \treeGap{}, larger than
+the \texttt{water} asymmetry that drives the entire LoveDA result. The
+precision--recall statistic did not predict which class would move here.
+
+\paragraph{End-to-end verification.} The results above are computed from the
+cached histogram. To confirm that this is a measurement instrument rather than
+merely arithmetic, we deployed a single fit, on \calibTiles{} calibration tiles,
+in the actual pipeline. The prediction was \eeBase{}~$\to$~\eeFit{}~mIoU on
+\eeTiles{} held-out tiles; the pipeline produced \eeBase{}~$\to$~\eeFit{}, with
+every per-class delta agreeing to within \eePerClassTol{}. Two honest notes. In this single
+fit \bg{} gains \eeBgGain{}~IoU, 10\% of the total rather than the
+110\% of the artefact below, and incidental: the objective
+excludes it. And \texttt{road} \emph{loses} \eeRoadLoss{}: a per-class rule can hurt a
+per-class result, which is why we report the full table rather than the mean.
+
+\paragraph{The gain is not uniform, and the thresholds are domain-specific.} The gain is not uniform across domains, and the fitted thresholds do not transfer between them; \suppref{sup:domain} gives the five-fold breakdown and the transfer arms.
+
+\begin{table}[t]\centering\small
+\caption{Every intervention we measured. Each is a trivial alternative a reviewer
+would otherwise propose, and each is reported with an oracle bound where one
+exists.}
+\label{tab:interventions}
+\begin{tabular}{lrr}
+\toprule
+intervention & LoveDA & OpenEarthMap \\
+\midrule
+lower $\tau$ to $0.1$               & \tauCost{} & --- \\
+remove presence gating              & \presCost{} & --- \\
+co-occurrence prior over neighbours & \priorGain{} & --- \\
+honest recovery                     & \recoverLove{} & \recoverOEM{}\,$^\dagger$ \\
+per-class $\tau$, label-free        & \ruleLove{} & \ruleOem{}\,$^\dagger$ \\
+\best{per-class $\tau$, calibrated} & \best{\methodGain{}} & \oemTauCV{} \\
+\bottomrule
+\end{tabular}\\[3pt]
+\footnotesize $^\dagger$ catch-all artefact; see Fig.~\ref{fig:oemperclass}.
+\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig3_oem_per_class.pdf}
+\caption{Per-class decomposition of OpenEarthMap's \recoverOEM{}~mIoU from
+recovery. \bg{} gains \oemBgGain{}~IoU while the eight real classes lose
+\oemRealLoss{} and \texttt{building}, the baseline's strongest class, loses
+\oemBuildLoss{}. A background-assigned real-class pixel is already wrong, so
+relabelling it either fixes it or leaves it wrong in a different class, while
+\bg{} sheds false positives either way. Averaging over nine classes converts a
+worse segmentation into a better number.}
+\label{fig:oemperclass}
+\end{figure}
+
+\subsection{Does it transfer to another pipeline?}
+\label{sec:transfer}
+
+A correction fitted on one pipeline invites the obvious objection that it exploits
+a quirk of that pipeline. We test it on the nearest published competitor, which is
+CLIP-based rather than SAM~3-based and thresholds its per-class scores at its own
+tuned values (\cnTau{} on LoveDA). Nothing about the method changes: we cache its
+per-pixel scores and run the identical fit.
+
+\begin{table}[t]\centering\small
+\caption{The same correction, two pipelines and two datasets. $\Delta$ full mIoU,
+five-fold, calibration and evaluation tiles disjoint, each baseline recomputed on
+its own held-out tiles at its own published threshold. \best{The axis that
+separates success from failure is the dataset, not the backbone.}}
+\label{tab:transfer}
+\begin{tabular}{lrr}
+\toprule
+ & LoveDA & OpenEarthMap \\
+\midrule
+SAM~3 pipeline  & \best{\methodGain{} $\pm$ \methodSD{}} & \mrOemFull{} \\
+CLIP pipeline   & \best{\cnCV{} $\pm$ \cnCVsd{}} & \cnOemCV{} $\pm$ \cnOemCVsd{} \\
+\midrule
+\multicolumn{3}{l}{\emph{excluding the catch-all class}}\\
+SAM~3 pipeline  & \mrLoveReal{} & \mrOemReal{} \\
+CLIP pipeline   & \cnReal{} & \cnOemReal{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{On LoveDA it transfers, and it is larger.} The CLIP pipeline gains
+\cnCV{}~$\pm$~\cnCVsd{}~mIoU against \methodGain{}~$\pm$~\methodSD{} for our own,
+with every fold positive, a worst fold of \cnWorst{}, and \emph{every} class
+improving (\cnFull{} full mIoU on one partition), which our SAM~3 result does
+not manage. It also needs an eighth of
+the calibration data, \cnCalib{} tiles against \calibTiles{}. In absolute terms
+their pipeline moves \cnBase{}~$\to$~\cnFit{}~mIoU, so \best{our contribution
+composes with the competitor rather than displacing it}.
+
+\paragraph{On OpenEarthMap it transfers to neither, and the failure is shared.}
+The CLIP pipeline gives \cnOemCV{}~$\pm$~\cnOemCVsd{} across folds, one of five
+positive, and \cnOemFull{} on a single partition. One caveat belongs with that row
+before it is read as a like-for-like test: on this dataset the competitor's
+published threshold never fires, because the lowest score their pipeline produces,
+\cnOemFloor{}, lies above their published $\tau=\cnOemTau{}$. Their OpenEarthMap
+baseline is therefore an unthresholded argmax, and a fit starting from it can only
+raise thresholds, never lower them. That is the opposite regime from every other cell in
+Table~\ref{tab:transfer}.
+But land cover still improves (\cnOemReal{} excluding the catch-all); what cancels
+it is \bg{}, whose IoU falls \cnOemBg{}. \best{Our own pipeline does the same thing
+on the same dataset}, and to a striking degree: the fit drives that class to
+\mrOemBgAfter{}~IoU for SAM~3 and \cnOemBgAfter{} for CLIP, from a starting value
+near \mrOemBgIoU{} in both cases. Two unrelated models, the same sacrifice, the same
+endpoint.
+
+\best{So the correction is not backbone-specific; it is dataset-specific, and the
+axis is how well the catch-all is calibrated.} Where that class is competently
+predicted, the fit improves land cover \emph{and} the headline, on both
+architectures. Where it is pathological (OpenEarthMap's \bg{} sits at
+\mrOemBgIoU{}~IoU and owns $1/N$ of a nine-class mean), an optimiser told to
+maximise land cover trades it away, and no headline gain is possible on either
+pipeline. This is the same conclusion Section~\ref{sec:results} reaches from our
+own results, arriving independently through a competitor's code.
+
+\paragraph{Two caveats.} The deltas are measured on our own reproduction of their
+pipeline, which reaches \cnRepro{}~mIoU on LoveDA against their published \cnPub{}.
+A delta is robust to a constant offset, but we report the discrepancy rather than
+only the gain. The OpenEarthMap reproduction is considerably further off, so
+we treat that row as supporting rather than independent evidence. On LoveDA their
+catch-all gains \cnBg{}~IoU, about a third of the full-mIoU movement. That is far
+from the pathological case of Fig.~\ref{fig:oemperclass}, and the
+catch-all-excluded column is independently positive, but we quote both, as
+everywhere else.
+
+% =====================================================================
+\subsection{The second lever, measured}
+\label{sec:scaleresults}
+
+\begin{table}[t]\centering
+\caption{Both levers, five-fold, all from one script, each pipeline at its own
+published $\tau$. \best{The scale pays on both backbones.} The one negative cell
+is LoveDA under CLIP, and LoveDA is also the SAM~3 dataset where the scale has
+least to do, so backbone and headroom are confounded there.}
+\label{tab:levers}
+\small
+\begin{tabular}{lcrr}
+\toprule
+pipeline, dataset & $\tau$ & per-class $\tau$ & \;+ scale \\
+\midrule
+ConInfer (CLIP), LoveDA  & $0.8$ & \best{\subCItau{}} & \scCI{} \\
+ConInfer (CLIP), Potsdam & $0.1$ & \subCIPotstau{} & \best{\scCIPots{}} \\
+SAM~3, LoveDA            & $0.5$ & \subLovetau{} & \scLove{} \\
+SAM~3, Potsdam           & $0.1$ & \subPotstau{} & \best{\scPots{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Three of four cells gain.} On LoveDA the scale adds
+\scLove{}~$\pm$~\scLoveSD{}~mIoU over per-class thresholds, five folds of five
+positive, with the catch-all moving \scLoveBg{} and the catch-all-excluded figure
+\scLoveExcl{}: both metrics agree, so the gain is land cover. On Potsdam it adds
+\scPots{}~$\pm$~\scPotsSD{}, again five of five.
+
+\paragraph{The scale is not a SAM~3 artefact.} Applied to ConInfer's CLIP pipeline
+on LoveDA the scale adds \scCI{}~$\pm$~\scCISD{}, \scCIfolds{} folds positive, and
+on that evidence alone one would conclude the second lever needs SAM~3. It does
+not. \best{On Potsdam the same fit on the same CLIP pipeline adds
+\scCIPots{}~$\pm$~\scCIPotsSD{}~mIoU over per-class thresholds, five folds of five,
+with mean${}-{}2$sd${}={}$\scCIPotsGate{}}, and \scCIPotsExcl{} excluding the
+catch-all, so both metrics agree. The negative cell is explained by \emph{which}
+dataset it was measured on: LoveDA is where the scale gains least under SAM~3 as
+well (\scLove{} against Potsdam's \scPots{}), so the first experiment confounded
+the backbone with the available headroom. We report both cells.
+
+\paragraph{The correction is part dataset and part backbone.} Comparing the two
+fitted vectors is tempting and needs care: a scale is defined only up to a global
+constant, so only \emph{ratios} are meaningful, and only three of the six Potsdam
+classes carry a byte-identical prompt in both pipelines. On those three, one pair
+agrees and one does not. \best{\texttt{tree} must be promoted \ratTreeCarSam{}$\times$
+relative to \texttt{car} under SAM~3 and \ratTreeCarClip{}$\times$ under CLIP}:
+two architectures sharing no weights, no text encoder and no training data, fitted
+independently, landing within $\ratTreeCarAgree{}\times$ of each other. \texttt{building} is the
+opposite: \texttt{tree}:\texttt{building} is \ratTreeBuildSam{}$\times$ under SAM~3
+and \ratTreeBuildClip{}$\times$ under CLIP. The reason is measurable rather than
+speculative. SAM~3 already recovers \texttt{building} at \recBuildSam{}\% recall
+on these tiles and has nothing to promote, while CLIP reaches \recBuildClip{}\% and
+its fit takes \scCIPotsBuild{}~IoU there, the largest single gain in the run.
+\best{Where a class is mis-scored because of what it is and what surrounds it, both
+architectures agree; where it is mis-scored because one backbone cannot see it, they
+do not.}
+
+\paragraph{The search range is binding on the CLIP cell.} At the range used
+everywhere else, five of six classes finish \emph{on} a boundary, so \scCIPots{} is
+a lower bound in a way the other cells are not. Widening it to \wWide{} gives
+\scCIPotsWide{}~$\pm$~\scCIPotsWideSD{}, five of five, and
+\best{the paired increment itself clears our gate at
+\scCIPotsWideInc{}~$\pm$~\scCIPotsWideIncSD{}}. It is the only dataset where widening
+does, against DLRSD's \dlrWideInc{}~$\pm$~\dlrWideIncSD{} and LoveDA's outright loss. We keep
+\scCIPots{} in Table~\ref{tab:levers} for comparability and report \scCIPotsWide{}
+as the sensitivity, as we do for DLRSD.
+
+\paragraph{Three caveats on the CLIP--Potsdam cell.} It is cached-histogram
+arithmetic and has not been run through the segmentor, so it is a prediction by the
+standard the rest of this paper applies; ConInfer's segmentor accepts no per-class
+scale, and adding one would break the observation-only property the comparison rests
+on. \scCIPotsShare{} of the gain is two classes of six (\scCIPotsShareWide{} on the
+wider range), so it must not be quoted without the per-class table. And the two
+pipelines are \emph{not} given the same vocabulary on Potsdam: \cnVocabDiff{}
+prompt lines differ, two of them by adding a synonym. The SAM~3 and CLIP
+magnitudes in Table~\ref{tab:levers} are therefore not a controlled comparison of
+backbones.
+The within-pipeline deltas, on which every claim here rests, are unaffected.
+
+\paragraph{End-to-end.} Both positives were run through the pipeline, not only the
+cache. On Potsdam three \texttt{eval.py} passes over identical held-out tiles give
+\eePotsA{}, \eePotsB{} and \eePotsC{}~mIoU: the scale is \eePotsScale{} and both
+levers together \eePotsTotal{}. \best{Every rung lands within \eePotsMiss{}~mIoU of
+its cached prediction and every class within \eePotsClassMiss{}.} On LoveDA the
+measured increment is \eeScaleLove{} against a predicted \eeScaleLovePred{}.
+
+\paragraph{It does not cost more calibration data.} The combined rule fits roughly
+twice the parameters, so the budget is the obvious objection. It is not larger: on
+LoveDA \calibTiles{} labelled tiles remains the point where every random draw turns
+positive, and on Potsdam \scCalibPots{} suffice. On Potsdam the combined rule at
+\scCalibPots{} tiles beats thresholds alone at any budget we tested.
+
+\paragraph{\texttt{tree} is the case that shows the mechanism.} Potsdam's
+\texttt{tree} has the largest precision--recall gap we measure anywhere
+(\treeGap{}: precision \treeP{}, recall \treeR{}). It is the clearest instance of
+the asymmetry Sec.~\ref{sec:method} exploits, and per-class thresholds move it
+\treeTau{}, which is essentially nothing. The reason is that its residual is below the
+threshold with a \emph{different} class winning the argmax, so lowering its own
+threshold returns those pixels wearing the wrong label. At $w = \treeW{}$ the scale
+recovers \best{\treeScale{}~IoU}, measured by \texttt{eval.py}. \best{A large
+precision--recall gap says a class is under-firing; it does not say a threshold can
+do anything about it.}
+
+\paragraph{We predicted the CLIP result wrongly, and report the reasoning that
+failed.} We pre-registered that the scale would add more than \cnPreBar{} there, arguing
+that the gain should track the argmax-loss share. It does not: Potsdam has the
+\emph{smallest} argmax-loss share of the three (\mechBpots{}) and the largest gain.
+That mechanism is withdrawn rather than patched. We also read
+Table~\ref{tab:levers} as showing the two levers \emph{substituting}; that reading
+was pre-registered against and refuted from power
+(Sec.~\ref{sec:limitations}), and the CLIP--Potsdam cell refutes it a second way:
+there the threshold gains \subCIPotstau{} \emph{and} the scale gains \scCIPots{},
+which a substitution cannot produce. \best{Neither reading survives; the levers are
+independent.}
+
+\subsection{A fourth dataset, and a correction to our own headline}
+\label{sec:uavid}
+
+The three datasets above are satellite and airborne imagery. UAVid is low-altitude
+drone video, a different sensor and a different viewpoint, and its official
+training split is \uavTrainTiles{} labelled frames, the same order as the
+calibration budget the method needs. We reproduce the baseline at \uavBase{}
+against a published \uavPub{}, and report both: the \uavGap{} discrepancy survives
+identical code, configuration, vocabulary and thresholds, and their released
+configuration points at a split whose labels are not public, so it is not
+resolvable from the release.
+
+\paragraph{Two properties of the data change the protocol, and both were initially
+got wrong.} UAVid's validation split is \uavValScenes{} drone flights of
+\uavFrames{} \emph{consecutive} video frames. A frame-level cross-validation
+therefore places near-duplicates of every evaluation frame in the calibration set,
+and it reports \uavLeakA{} where the group-disjoint answer is \uavLeakB{}:
+\best{the leak is worth \uavLeak{}~mIoU and flips two of five folds}. Its
+distributed training split further ships \uavAug{} flipped and shifted copies among
+$600$ frames, so an image and its own mirror can land on opposite sides of a fold.
+Both are corrected by grouping folds by flight and excluding the augmented copies;
+all UAVid numbers here use that protocol. We record them because neither is visible
+in the directory structure, and both produce a clean, plausible, wrong result.
+
+\paragraph{Both levers work, and the second transfers better than the first.}
+Group-disjoint five-fold over \uavScenes{} flights gives \uavTauCV{}~$\pm$~\uavTauSD{}
+for thresholds, worst fold \uavTauWorst{}, and \best{\uavScaleCV{}~$\pm$~\uavScaleSD{}}
+for the scale on top, the largest scale gain we measure. Fitting both on the
+training split and applying them \emph{unchanged} to validation gives \uavTauTrans{}
+and \uavScaleTrans{}, so the scale retains \uavScaleKeep{} of its within-split value across a
+split boundary where thresholds retain \uavTauKeep{}. \best{\uavCalibScenes{} flights are
+enough}: \uavCalibGain{} at that budget, with the worst of five draws positive.
+Shuffling which class receives which multiplier costs \uavScaleShuffle{}~mIoU and
+\uavScalePerm{} of $200$ draws match the fitted assignment, so what transfers is the
+assignment and not the fact that some classes were scaled.
+
+\paragraph{Verified end to end.} Deploying both vectors in the unmodified evaluation
+pipeline gives \uavEEone{} for thresholds and \best{\uavEEtwo{}} for both, against a
+cached prediction of \uavEEpred{}: exact on the headline, every class within
+\uavEEmax{}. Pixel accuracy rises \uavaAccA{}~$\to$~\uavaAccC{}, and mean precision
+and recall \emph{both} rise (\uavPrecD{}, \uavRecD{}), which distinguishes a better
+decision from a redistributed one.
+
+\paragraph{\best{And then we found that most of the second lever's gain there was a
+prompt.}} UAVid's class is \emph{low vegetation}; the vocabulary shipped with the
+baseline names it \texttt{vegetation}, a word that also describes trees. Correcting
+that single word (Sec.~\ref{sec:vocab}) removes \uavScaleLost{} of the scale's gain:
+\uavScaleTrans{}~$\to$~\uavCorrTwo{}. \best{We therefore report UAVid's method
+contribution as \uavCorrMethod{}, not the \uavEEtwo{}~$-$~\uavBase{} the uncorrected
+chain suggests}. That is \uavCorrOne{} from thresholds and \uavCorrTwo{} from the scale,
+on a corrected baseline of \uavCorrBase{}, reaching \uavCorrFinal{}. That is in line
+with the other datasets (\loveTotal{} on LoveDA, \potsTotal{} on Potsdam) and it is
+the figure that survives the check. We report the uncorrected chain too, because the
+comparison between the two is the finding of the next section.
+
+\subsection{A fifth dataset, with no catch-all class}
+\label{sec:dlrsd}
+
+Every result so far can be met with one of three objections: that the gain is a
+repaired catch-all rather than better land cover, that the baseline's global
+threshold was inherited rather than tuned, or that the prompt list was chosen after
+seeing results. DLRSD~\cite{dlrsd} removes all three at once. Its \dlrTiles{}
+tiles carry \dlrClasses{} classes and \emph{no} background or clutter class: the
+class counts sum to $2100 \times 256^2$ exactly, so full mIoU \emph{is}
+catch-all-excluded mIoU by construction. The baseline publishes no configuration
+for it, so we registered the vocabulary, the threshold, the fold design and a
+predicted discard rate before any inference.
+
+\paragraph{One threshold is worth nothing here; \dlrClasses{} are worth three.}
+With the evaluation labels in hand, the best possible \emph{single} threshold gains
+\dlrOracleGlobal{}~mIoU over the published one. Splitting it per class gains
+\dlrOraclePer{}. \best{The level of the published threshold was already right and
+its shape was wrong}, which is this paper's claim stated as starkly as any dataset
+states it. LoveDA's global row is also \oracleGlobalLove{}.
+
+\paragraph{Both levers, verified.} Five-fold, thresholds give
+\dlrTauCV{}~$\pm$~\dlrTauSD{}~mIoU and the scale a further
+\dlrScaleCV{}~$\pm$~\dlrScaleSD{}, each with every fold positive. Deployed on a
+disjoint split of \dlrHeld{} tiles the pipeline measures
+\dlrEEa{} $\to$ \dlrEEb{} $\to$ \best{\dlrEEc{}}, against \dlrClasses{} predicted
+per-class values of which \dlrEEWithin{} land within \dlrEETol{}~IoU.
+
+\paragraph{\best{The picture improves, not only the class average.}} A reader may
+reasonably suspect that a mean over \dlrClasses{} classes was moved by a few small
+ones. Overall pixel accuracy is weighted by pixel count and cannot be moved that
+way, and it rises \paDlrA{}~$\to$~\best{\paDlrC{}} here.
+Sec.~\ref{sec:pixacc} gives that measurement across datasets, together with a proof
+that the first lever \emph{cannot} improve it on a dataset of this design.
+
+\paragraph{Two prompts the levers cannot reach, and one they can.} Two classes
+score $0.00$~IoU at every rung. Renaming \texttt{chaparral} to \texttt{shrubs}
+takes it to \dlrShrubsC{}, while no renaming helps \texttt{mobile home}; a large enough
+scale does, once the search range allows it (Sec.~\ref{sec:range}). \best{A class
+the pipeline cannot ground is outside what either lever can reach}, and the
+distinction between the two failures is visible only because both interventions
+were run.
+
+\paragraph{And the cost, per tile.} Against \dlrTilesUp{} tiles that improve,
+\dlrTilesDown{} get worse and \dlrTilesDead{} are emptied entirely. The win mass
+exceeds the loss mass by \dlrWinLoss{}$\times$ and the median tile moves \dlrMedTile{}~mIoU, so
+the rule leaves most scenes alone. But a single parameter set per dataset is
+correct on average and wrong on particular scenes, which Sec.~\ref{sec:limitations}
+states as a limitation rather than a footnote.
+
+\subsection{Does the picture improve? Pixel accuracy}
+\label{sec:pixacc}
+
+Every headline in this paper is mIoU, a mean over \emph{classes}, and a mean over
+classes can be moved by a class that covers almost none of the image. The obvious
+check is the mean over \emph{pixels}: overall accuracy (\texttt{aAcc}), the share
+of labelled pixels carrying the right label. It is weighted by pixel count
+and therefore cannot be moved that way. We compute it on the same held-out tiles
+the pipeline evaluated, applying the same fitted vectors, and gate the instrument
+against the evaluator: it reports its own mIoU beside \texttt{eval.py}'s and
+refuses to produce a figure if any rung disagrees by more than \paGateMax{}. On
+DLRSD the accuracies themselves agree to \paGateDlr{}: the evaluator reads
+\dlraAccA{} and \dlraAccC{} where the instrument reads \paDlrA{} and \paDlrC{}.
+Table~\ref{tab:pixacc} and Fig.~\ref{fig:pixacc} quote the instrument, because
+only it reports the intermediate rung.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig_pixel_accuracy_overall.pdf}
+\caption{Overall pixel accuracy per rung. On three datasets the gain survives a
+metric that no rare class can move: \paDlrGain{} on DLRSD, \paPotsGain{} on
+Potsdam and \paUavGain{} on UAVid, but \best{on LoveDA it does not} (\paLoveGain{}).
+\best{The two levers do not contribute equally}: per-class thresholds are flat or
+negative here, and the scale supplies \paDlrLevTwo{} and \paPotsLevTwo{}.}
+\label{fig:pixacc}
+\end{figure*}
+
+\begin{table}[t]\centering\small
+\caption{Overall pixel accuracy, on the tiles the pipeline evaluated. \best{LoveDA is italicised because it goes the other way}: the method gains \paLoveMiou{}~mIoU there and \emph{costs} \paLoveGain{} points of pixel accuracy, entirely in the catch-all, which is \paLoveBgShare{} of its pixels. Over real-class pixels alone LoveDA gains \paLoveExcl{}. $^\dagger$UAVid's row is read directly off the evaluator; the others come from the instrument, gated against it.}
+\label{tab:pixacc}
+\begin{tabular}{lccc}
+\toprule
+ & baseline & $+$ thresholds & $+$ scale \\
+\midrule
+DLRSD (\paDlrTiles{} tiles)   & \paDlrA{}  & \paDlrB{}  & \best{\paDlrC{}} \\
+Potsdam (\paPotsTiles{})      & \paPotsA{} & \paPotsB{} & \best{\paPotsC{}} \\
+UAVid (\uavTiles{})$^\dagger$ & \uavaAccA{} & \uavaAccB{} & \best{\uavaAccC{}} \\
+\emph{LoveDA} (\paLoveTiles{}) & \emph{\paLoveA{}} & \emph{\paLoveB{}} & \emph{\paLoveC{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\best{And on LoveDA the method costs pixel accuracy, which we report
+rather than omit.}} On the same held-out tiles the pipeline evaluated, the chain
+moves \paLoveA{}~$\to$~\paLoveB{}~$\to$~\paLoveC{}: \paLoveGain{} points, against
+\paLoveMiou{}~mIoU gained. \best{Three datasets improve on both metrics and this
+one does not}, and it is the dataset with by far the largest catch-all:
+\bgShareLove{} of ground truth, and \paLoveDiscA{} of labelled pixels assigned to
+it at the published threshold. That class is \emph{scored}, so a pixel correctly
+left in it is correct for accuracy; our fit lowers most LoveDA thresholds and pulls
+pixels out of it, taking the discarded share to \paLoveDiscB{}, and every true
+catch-all pixel pulled out is a new error.
+
+\paragraph{\best{The loss is one class, and the decomposition is exact.}} Overall
+accuracy is the pixel-weighted mean of the per-class recalls, so it decomposes
+without residual. Weighted by their shares, the six real classes contribute
+\paLoveRealGain{} points and \bg{} alone contributes \paLoveBgCost{}, summing to
+the measured \paLoveGain{} to within \paLoveDecTol{}. \best{Every real class but
+one improves}: \texttt{water} \paLoveWater{}, \texttt{forest} \paLoveForest{}, and
+only \texttt{agricultural} loses, by \paLoveAgri{}. Meanwhile \bg{}'s recall falls
+\paLoveBgRecA{}~$\to$~\paLoveBgRecC{} across \paLoveBgShare{} of every labelled
+pixel. \best{So this is not a failure of the method on LoveDA; it is the catch-all
+paying for a real-class gain, measured at the pixel level.}
+
+\paragraph{\best{And our own reporting recommendation resolves it.}}
+Sec.~\ref{sec:intro} recommends reporting the metric over the real classes beside
+the headline, because a catch-all moves the headline in either direction without
+land cover changing. Applied to pixel accuracy, as the share of
+\emph{real-class} pixels labelled correctly, LoveDA reads
+\paLoveExclA{}~$\to$~\best{\paLoveExclC{}}, a gain of \paLoveExcl{}. \best{The same
+recommendation we make about mIoU is what makes this dataset's pixel accuracy
+legible, which is a third independent instance of the artefact} after the two in
+Sec.~\ref{sec:results}. We report the full column as the headline regardless,
+because it is the number a reader will compute.
+
+\paragraph{The discarded share is not monotone across our own rungs either.} It
+falls \paLoveDiscA{}~$\to$~\paLoveDiscB{} under the thresholds and then \emph{rises}
+to \paLoveDiscC{} under the scale, because changing which class wins the argmax
+also changes which raw score the threshold reads. \best{The method is therefore not
+well described as ``recovering discarded pixels''}: its second lever partly undoes
+the first lever's recovery and improves the result regardless.
+
+\paragraph{\best{The first lever cannot improve pixel accuracy on DLRSD, and this is
+provable rather than observed.}} A threshold changes no argmax: it only decides
+whether the class that already won is kept or sent to the discard target. On DLRSD
+that target is \emph{unscored}: it lies outside the class list, so a discarded
+pixel is a false negative for its true class and a false positive for nothing.
+There are then two cases for any pixel, and both are bounded. If the argmax was
+correct, discarding it turns a correct pixel into an incorrect one; if the argmax
+was wrong, discarding it changes nothing. \best{Overall accuracy is therefore
+monotone in the threshold vector, and the accuracy-optimal vector is zero
+everywhere.} Our fit raises most thresholds (the discarded share goes
+\paDlrDiscA{}~$\to$~\paDlrDiscB{}) and pays \paDlrLevOne{} accuracy to buy
+\dlrTauCV{}~mIoU, because mIoU additionally credits the false positives removed.
+\best{The two metrics price different things, and we report both.}
+
+\paragraph{The same lever is neutral on Potsdam, for a reason in the label space.}
+Potsdam's discard target is \texttt{clutter}, a \emph{scored} class, so a discard
+can be correct wherever the truth is clutter and the monotonicity argument does not
+apply. Measured, the thresholds land at \paLevOnePots{} there. \best{Whether a
+threshold can help the picture is decided by whether the benchmark scores the class
+it discards into}. This is the same label-space dependence this paper documents for the
+residual itself (Sec.~\ref{sec:mechanism}), arriving at the metric.
+
+\paragraph{The second lever is where the pixels come from.} It changes \emph{which}
+class wins, so a wrong pixel can become a right one, which a threshold
+can never do. Per class the movements are large and interpretable: Potsdam's
+\texttt{tree} recall rises \paPotsTreeA{}~$\to$~\paPotsTreeB{} and DLRSD's
+\texttt{grass} \paDlrGrassA{}~$\to$~\paDlrGrassB{}. Fig.~\ref{fig:pixelmaps} shows
+the same effect pixel by pixel on four DLRSD tiles, including the largest loss.
+
+\paragraph{\best{A falling bar is not automatically a loss, and the distinction
+matters.}} Per-class accuracy is recall, so it rises whenever a class is predicted
+more, including wrongly. DLRSD's \texttt{airplane} falls
+\paDlrPlaneA{}~$\to$~\paDlrPlaneB{} and that is the intended effect: it was firing
+almost everywhere at \paDlrPlanePrec{} precision, and the threshold that costs it recall
+raises its IoU by \paDlrPlaneIoU{}. \texttt{water} falls
+\paDlrWaterA{}~$\to$~\paDlrWaterB{} and that is a genuine loss, because its IoU
+falls with it. \best{The per-class accuracy figure must be read beside precision
+and IoU}, and Fig.~\ref{fig:pixaccclass} is plotted with both available.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig_pixel_accuracy_per_class.pdf}
+\caption{Per-class accuracy, which is recall. Under the threshold rung the argmax
+is fixed, so a class's bar falls \emph{if and only if its own threshold rose}:
+the rung is separable per class, which is what makes the figure readable. A fall
+is not automatically a loss: \texttt{airplane} is meant to fall.}
+\label{fig:pixaccclass}
+\end{figure*}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig12_pixel_maps_dlrsd.pdf}
+\caption{Every pixel of four held-out tiles, coloured by outcome (correct,
+wrong, discarded) for the baseline and for our rule, with a fifth panel showing
+what changed. \best{Tiles are chosen by the script, not by hand}: the largest gain,
+the largest loss, a tile the method barely touches, and a median tile. \best{The
+loss panel stays in the figure}, falling \paMapLossDlr{}\%~$\to$~\paMapLossDlrB{}\%
+accuracy; Potsdam's worst tile falls
+\paMapLossPots{}\%~$\to$~\paMapLossPotsB{}\%. The five-fold gains are averages, and
+a sheet of four wins would misrepresent them.}
+\label{fig:pixelmaps}
+\end{figure*}
+
+\subsection{The search range is a hyperparameter, and we measure it}
+\label{sec:range}
+
+The scale is searched over \rangeLo{}--\rangeHi{}, a choice no paper reports
+because no paper fits a scale. On DLRSD two classes finish at the ceiling, so we
+re-ran every dataset over \rangeWideLo{}--\rangeWideHi{} at the same step, changing
+nothing else. \best{Widening helps two datasets and hurts two}: DLRSD
+\rangeDlr{}, Potsdam \rangePots{}, LoveDA \rangeLove{} and UAVid \rangeUav{}~mIoU.
+On LoveDA it also destabilises the fit: the fold standard deviation grows from
+\rangeLoveSDa{} to \rangeLoveSDb{} and the fitted scales spread
+\rangeLoveSpread{} across folds. The wider range therefore fails the stability
+criterion we apply throughout. We therefore keep \rangeLo{}--\rangeHi{} and report
+this as a sensitivity.
+
+\paragraph{\best{The ablation also produces a warning about our own metric.}} On
+DLRSD the wider range is verified end to end at \rangeDlrEE{}~mIoU, above the
+\dlrEEc{} we report, while overall pixel accuracy \emph{falls}
+\dlraAccC{}~$\to$~\rangeDlraAcc{}. Four classes covering \rangeRareShare{}\% of the pixels gain
+\rangeRareGain{}~IoU between them; \texttt{buildings}, \texttt{water} and \texttt{pavement},
+covering \rangeCommonShare{}\%, pay for it. \best{A class-averaged metric can be improved by
+decisions that make the average picture worse}. This is the same leverage argument this
+paper makes about catch-all classes, now applied to our own method, and the reason
+we quote the narrower range.
+
+\subsection{A larger lever than either, and no rule for setting it}
+\label{sec:vocab}
+
+Every training-free open-vocabulary method inherits a hand-written list of class
+prompts. None of the work we compare against reports how that list was chosen, and
+our own results above are stated at a vocabulary we did not write. We therefore
+tested it, on three datasets, with the prediction committed to version control
+before each run.
+
+\paragraph{The rule tested is the obvious one, applied uniformly:} replace the
+shipped prompt with the name the dataset's own annotation guide uses. One word
+changes; the prompt count per class is unchanged, which matters because prompt
+\emph{arity} moves scores regardless of meaning (Sec.~\ref{sec:intervention}).
+
+\begin{table}[t]\centering\small
+\caption{The same rule (use a clearer name for the class) on three
+datasets. One word each on UAVid and Potsdam, \dlrVocWords{} on DLRSD, with the
+prompt count per class unchanged throughout. \best{The rule helps, hurts and
+half-helps.}}
+\label{tab:vocab}
+\begin{tabular}{llll}
+\toprule
+ & shipped prompt & replacement & $\Delta$ mIoU \\
+\midrule
+UAVid   & \texttt{vegetation}  & \emph{low vegetation} & \best{\vocUavGain{}} \\
+Potsdam & \texttt{grass}       & \emph{low vegetation} & \best{\vocPotsGain{}} \\
+DLRSD   & \texttt{field}, $+2$ & \emph{crop field}, $+2$ & \best{\dlrVocGain{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig11_vocab_lever.pdf}
+\caption{One word against the whole method. \textbf{(a)} On UAVid the correction is surgical: two classes move, four move by at most \vocUavElse{}. \textbf{(b)} The same rule on Potsdam \emph{costs} mIoU, and \texttt{tree}'s recall does not move at all. The two datasets present identically in a results table but have different causes. \textbf{(c)} The word and the multiplier are substitutes: correcting the prompt first, or leaving it and letting both levers repair it, end \vocRouteDelta{}~mIoU apart.}
+\label{fig:voclever}
+\end{figure*}
+
+\paragraph{On UAVid it is worth \vocUavGain{}~mIoU, and it is surgical.}
+Fig.~\ref{fig:voclever} summarises all three effects of the word. \texttt{tree} gains \vocUavTree{} and the low-vegetation class \vocUavVeg{}, while
+\emph{every other real class moves by at most \vocUavElse{}}. The mechanism is
+visible in the two numbers we pre-registered: the low-vegetation class was firing on
+anything green, and its precision rises \vocUavVegPrecA{}~$\to$~\vocUavVegPrecB{};
+\texttt{tree} was losing those pixels, and its recall rises
+\vocUavTreeRecA{}~$\to$~\vocUavTreeRecB{}.
+
+\paragraph{On Potsdam the same rule \best{costs} \vocPotsGain{}~mIoU, and we
+predicted the magnitude wrongly.} We pre-registered that the change would move the
+score by less than one point; it moved \vocPotsGain{}. The shipped \texttt{grass} is
+\emph{better} than the official name: specific, visual, and, crucially, it does not
+name the neighbouring class. \best{So the annotation guide's own term is not
+automatically the better prompt, and there is no lookup rule here.}
+
+\paragraph{The prediction that did hold is the one that identifies the mechanism.}
+Potsdam's \texttt{tree} recall is \vocPotsTreeRec{} before the change and
+\vocPotsTreeRec{} after, unchanged to a hundredth of a point, while its
+precision falls \vocPotsTreePrecA{}~$\to$~\vocPotsTreePrecB{} as the weaker prompt
+leaks pixels into it. \best{Renaming a competing class changes nothing about
+\texttt{tree} there.} Potsdam's tree deficit is visual confusion at 5\,cm
+ground sampling distance, not a naming error, which is why the scale reaches it and
+a better word does not. \best{The two datasets look identical in the results table
+(a scale gain carried by \texttt{tree}) and have different causes.}
+
+\paragraph{\best{The word and the multiplier are substitutes.}} On UAVid the two
+routes end in the same place: keeping the flawed prompt and letting both levers
+repair it reaches \vocRouteA{}, while correcting the word first and then applying
+both levers reaches \vocRouteB{}: \vocRouteDelta{}~mIoU apart, and within about
+one point per class. \best{Typing two words and fitting a multiplicative reweighting
+on \uavTrainTiles{} labelled frames address the same pixels.} One class does not
+substitute: \texttt{human} gains the same amount either way, because it is not
+losing an argmax to a mis-named neighbour, it is simply too conservative. This is
+the second substitution we measure between an intervention that adds or corrects
+evidence and one that fixes the decision.
+
+\paragraph{\best{A third arm, and the only one with an exact control.}} On DLRSD we
+changed \dlrVocWords{} words, again leaving the prompt count per class unchanged:
+\texttt{chaparral} became \texttt{shrubs}, \texttt{mobile home} became
+\texttt{trailer}, and \texttt{field} became \texttt{crop field}. Because each class is an independent forward pass with its own text
+prompt, and the only operation that couples them is the argmax, the
+\emph{untouched} class channels must be bit-identical: over the tiles we checked,
+\dlrVocCtrlSame{} channels are identical and \dlrVocCtrlDiff{} differ. \best{Every
+movement in a class whose prompt did not change is therefore pure argmax
+competition}, which no other arm in this paper can claim.
+
+\paragraph{\best{And that is where the value of a prompt fix turns out to live.}}
+The vocabulary is worth \dlrVocGain{}~mIoU before either lever. The renamed class
+gains \dlrVocField{} for itself and releases \dlrVocCourt{} to \texttt{court},
+\dlrVocSoil{} to \texttt{bare soil} and \dlrVocGrass{} to \texttt{grass}, none of
+whose prompts changed. \best{\dlrVocElsewhere{} of the benefit lands on other
+classes.} The mechanism is visible in the baseline: \texttt{field} fires at
+\dlrVocFieldPrec{} precision, winning lawns, bare soil and sports pitches that
+belong elsewhere, and naming it \texttt{crop field} stops it. \best{The value of a
+prompt fix is the argmax competition it ends, not the class it renames.}
+
+\paragraph{Two of the three changes did not do what they were chosen to do.}
+\texttt{shrubs} grounds where \texttt{chaparral} did not ($0.00 \to
+\dlrVocShrubs{}$ absolute IoU) and then takes those pixels from \texttt{trees}
+(\dlrVocTrees{}), for a net \dlrVocShrubsNet{}: \best{a prompt that grounds better
+must still win the \emph{right} pixels.} And \texttt{trailer} reaches
+\dlrVocTrailer{}: \best{a visual confusion a rename cannot reach}, the same
+negative Potsdam's \texttt{tree} gives from the other direction. This is the first
+dataset where both sides of the vocabulary lever's bound are visible at once.
+
+\paragraph{\best{Here the word and the levers ADD, where on UAVid they
+substituted.}} Verified end to end on the corrected vocabulary, our method is worth
+\dlrTotal{} on the published prompts and \dlrTotalVocB{} on the corrected ones; the
+vocabulary is worth \dlrVocBase{} before the levers and \dlrVocAfter{} after them.
+\best{So ``the vocabulary and the levers are substitutes'' does not generalise}.
+It was measured on UAVid and it fails here, which is the second time in this work a
+post-hoc reading across interventions has failed on a new dataset. At class level
+the picture is mixed rather than uniform, and that is what produces the exact
+cancellation: \texttt{court}'s \dlrVocCourt{} from the word is \emph{absorbed} by
+the scale (\dlrVocCourtAfter{} once both levers run), while \texttt{crop field}
+keeps \dlrVocCropKeep{} that no lever reached.
+
+\paragraph{The arm also exonerates the vocabulary as a cause of the residual.} We
+had predicted that better prompts would shrink DLRSD's discard rate toward
+OpenEarthMap's; it moves \dlrVocDiscA{}~$\to$~\dlrVocDiscB{}, roughly a tenth of
+the gap, and the count of tiles discarded \emph{entirely} rises
+\dlrVocDeadA{}~$\to$~\dlrVocDeadB{}. \best{The residual on a dataset with no
+catch-all class is structural, not a naming failure}. This is a firmer negative
+than the prediction alone gave, because the cheapest alternative explanation has
+now been tested and rejected.
+
+\paragraph{\best{A vocabulary fitted on the calibration tiles reaches the scale, and
+stops there.}} The obvious response to an unreported lever worth several points is to
+fit it, on the same labelled tiles as the thresholds. We cached a score map for each
+of \vcalPool{} candidate words on every LoveDA tile, closed the pool before any run,
+and chose each class's word set by exhaustive search with the thresholds refitted in
+every trial. A class prompted with a word set is the maximum over its words' channels
+(the segmentor's own synonym rule), so one cache reproduces three independently
+evaluated vocabularies to within \vcalInstr{}~mIoU. Across five folds the fitted vocabulary
+gains \vcalCV{}~$\pm$~\vcalCVsd{} over the published one, which fails our gate, and
+\vcalOnTop{} on top of both levers. It is not an artefact of prompt count: it beats a
+control that makes the same number of word changes at random in four folds of five,
+and it drops the word \texttt{background} itself in every fold. Verified end to end,
+\best{the fitted words reach \vcalEvalV{}, the class scale \vcalEvalC{}, and both
+together \vcalEvalVC{}}: the two repair the same errors. The scale is free at
+inference; the fitted vocabulary costs \vcalSlow{} more.
+
+\paragraph{What we take from this.} A one-word change is worth \vocUavGain{} on
+UAVid and \vocLoveBarren{} on LoveDA, against \loveTotal{} for our complete
+method on LoveDA. \best{The vocabulary is the largest single lever we have measured
+in this pipeline, it is unreported, and the direction of a change to it is not
+predictable from the class name.} Fitting the prompts on labelled tiles does not beat fitting the scale, and on LoveDA it
+substitutes for it; hand-chosen prompts give a gain, a loss and a mixed result under one
+rule. We therefore offer no method for choosing them. We offer the measurement, and the
+recommendation that the prompt list be reported and ablated alongside the
+architecture, because on these benchmarks it is worth more than the methods being
+compared.
+
+\subsection{One parameter set for a whole dataset: what per-scene adaptation is worth}
+\label{sec:scene}
+
+Our rule fits one threshold vector and one scale vector per dataset and applies
+them to every tile, and Sec.~\ref{sec:dlrsd} shows the price: \dlrTilesDown{} of
+\dlrTiles{} DLRSD tiles get worse, because a value that is right on average is
+wrong on the scenes that are unlike the average. Fitting \emph{per scene} is the
+obvious remedy, and it was an objective of this work from the outset. We priced it
+before building it, following the rule we apply to every idea with a good mechanism
+story: compute what perfect knowledge would be worth first.
+
+\paragraph{The ladder.} All rungs are scored on the same held-out tiles with a
+pooled confusion matrix. \textbf{C} is our method: one vector for the dataset.
+\textbf{G} fits one vector per scene group, which is deployable if the scene type is
+known at inference. \textbf{M} is the control that decides the section: the
+\emph{global} vector, unchanged, with the classes absent from that scene's
+calibration tiles suppressed so they cannot win an argmax. \textbf{S} gives each
+tile the \emph{wrong} group's vector. \textbf{O} lets an oracle pick the best
+available vector per tile using the evaluation labels, and bounds any selector.
+
+\begin{table}[t]\centering\small
+\caption{Scene adaptation, priced against its own control. \best{The gain is not
+calibration.} Rung O peeks at the evaluation labels and is a bound, never a result.}
+\label{tab:scene}
+\begin{tabular}{lccc}
+\toprule
+$\Delta$ mIoU vs.\ C & DLRSD & Potsdam & UAVid \\
+\midrule
+G \ one vector per scene     & \scnDlrG{}     & \scnPotsFit{} & \scnUavG{} \\
+M \ \emph{control:} global vector, & & & \\
+\quad absent classes suppressed & \best{\scnDlrM{}} & \scnPotsM{} & \scnUavM{} \\
+G $-$ M \ \emph{per-scene fitting} & \scnDlrFit{} & \scnPotsFit{} & \scnUavG{} \\
+S \ the wrong scene's vector & \scnDlrWrong{} & \scnPotsWrong{} & \scnUavWrong{} \\
+\midrule
+O \ \emph{oracle bound}      & \scnDlrO{} & \scnPotsO{} & \scnUavO{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\best{\scnDlrShare{} of the headline is the control, and the control is
+not a calibration result.}} On DLRSD a per-scene rule gains \scnDlrG{}~mIoU, which
+would be the largest number in this paper. Suppressing each scene's absent classes
+while leaving the dataset-wide vector untouched gains \scnDlrM{}, which is \scnDlrShare{}
+of it. \best{What is left for per-scene \emph{fitting} is \scnDlrFit{}, and on
+Potsdam it is \scnPotsFit{}.} We therefore report scene-adaptive calibration as
+closed: it does not clear our stability criterion on any dataset, and on two of
+three it is negative or indistinguishable from noise.
+
+\paragraph{Two controls say why it fails, and they say different things.} On
+Potsdam the wrong scene's vector costs only \scnPotsWrong{} more than the right
+one: \best{the per-group vectors carry no scene-specific information at all}, being
+fits of many parameters to fourteen tiles. On UAVid they \emph{do} differ (the
+wrong flight's vector costs \scnUavWrong{}), and yet the right one gains only
+\scnUavG{}. \best{Being wrong costs \scnUavAsym{} what being right gains}, which is
+an argument against deploying per-scene calibration even where its headline is
+positive. And \scnUavG{} is itself noise: the same rule with a scene classifier
+wrong $5\%$ of the time scores \scnUavErrFive{}, \emph{above} the rule given every
+true scene label, which cannot happen if the scene label carries signal.
+
+\paragraph{\best{What survives is a vocabulary result, not a calibration one.}}
+Rung M needs no per-scene fitting and no additional supervision beyond knowing
+which classes a scene can contain. It is free at inference, since an unprompted class
+is a forward pass not run, and it is the label-space locus of
+Sec.~\ref{sec:intervention} arriving from the method side. It is also robust in the
+ways that matter for deployment. A palette taken from only \scnDlrPalTiles{}
+calibration tiles per scene captures \scnDlrPshare{} of one taken from each tile's
+own labels (\scnDlrP{}), and wrongly suppresses \scnDlrLost{} of held-out pixels. A
+scene classifier wrong one time in twenty costs \scnErrFiveCost{}~mIoU (\scnErrFive{}), and
+the rule is still positive at a $40\%$ error rate (\scnErrForty{}). \best{And it
+must delete, not demote}: scaling an absent class to $0.1$ or $0.3$ instead of
+suppressing it gives \scnSupTenth{} and \scnSupThird{}. A factor $f$ lets
+the class win wherever it clears a $1/f$ margin, and the classes a palette
+suppresses are precisely the over-firing ones.
+
+\paragraph{\best{But it is one dataset of five, and we can now say exactly why.}}
+The same control is \scnPotsM{} on Potsdam and \scnUavM{} on UAVid (zero, not
+small), and on UAVid the \emph{oracle} palette, taken from each tile's own ground
+truth, is worth \scnUavP{}. So this is not a calibration set too thin to see a
+palette; there is no palette. All seven UAVid classes occur in all \scnUavGroups{}
+flights, and all six Potsdam classes in every group. \best{A scene-conditioned
+vocabulary pays if and only if scenes genuinely exclude classes, and a taxonomy of
+six or seven broad land-cover classes never does.} DLRSD qualifies because its
+categories are different \emph{kinds of place} (beach, harbour, freeway),
+not different instances of one kind. That is a property of a benchmark, computable
+from its masks before any inference, and it is the honest form of this result.
+
+\paragraph{\best{A measurement caution, because we nearly published the wrong
+number.}} Verifying the palette in the pipeline requires one configuration per
+scene category, since the evaluator cannot pool across runs. Those per-category
+scores are inflated by an artefact: mIoU averages over classes whose union is
+non-zero, so suppressing a class removes it from the \emph{denominator} as well as
+from the predictions. On one DLRSD category the evaluator reports \scnEvalNan{} of
+\dlrClasses{} classes as undefined, and agrees with our prediction to \scnEvalDelta{}
+(\scnEvalMeas{} against \scnEvalPred{}). That confirms that the pipeline
+applies the palette exactly as the arithmetic says, and confirms nothing about the
+gain. \best{Worse, a per-category metric is structurally blind to this effect.} The
+palette's cost is local (one category loses four of its six ground-truth classes
+and \scnBeachFixed{}~mIoU on a fixed denominator), while its benefit is
+elsewhere, since suppressing a class in the scenes that lack it raises that class's
+\emph{dataset-wide} precision. Only the pooled figure, where every class retains
+ground-truth pixels, measures it.
+
+\subsection{Three further levers, and what their failure delimits}
+\label{sec:levers}
+
+Per-class thresholds are provably everything available \emph{after} the argmax,
+and the scale acts \emph{at} it. That leaves the score the argmax reads, and we
+fitted three further per-class corrections on the same tiles, the same protocol
+and the same acceptance gate (mean minus twice the fold standard deviation above
+zero, every fold positive), each pre-registered before it was run.
+Table~\ref{tab:fivelevers} collects all five.
+
+\begin{table}[t]
+\centering
+\caption{Five per-class corrections, one protocol and one budget. The two that
+reshape the \emph{decision} work; the three that reshape the \emph{evidence} the
+decision reads do not. Gains are over the preceding rung, held out, five-fold.}
+\label{tab:fivelevers}
+\small
+\begin{tabular}{llr}
+\toprule
+correction & acts & $\Delta$ mIoU \\
+\midrule
+per-class $\tau$        & after the argmax  & \best{\methodGain{}} \\
+per-class scale         & at the argmax     & \best{\scLove{}} \\
+\midrule
+head fusion             & on the score      & \lvThreeLove{} \\
+presence weight         & on the score      & \lvFour{} \\
+per-class bias          & at the argmax     & \lvFive{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the three add.} SAM~3 fuses its semantic and instance heads with a
+hardcoded $\max$, applied identically to every class, although the duality that
+motivates having two heads is itself class-dependent. We fit that ratio per class.
+The presence score is a per-class, per-tile ceiling applied with the same
+uniformity, and classes sit \emph{forty times} apart on it; we fit an exponent per
+class. Finally, a per-class bias makes the reordering affine rather than
+multiplicative. This is vector scaling, the step the calibration literature places
+immediately after the diagonal case~\cite{guo2017,kull2019}, and it acts
+precisely where scores are small, which is where the residual lives and where a
+multiplier cannot reach.
+
+\paragraph{All three are null, and each diagnosed correctly before failing.}
+\best{The fitted parameters recover real structure; correcting it buys nothing.}
+The fusion ratio reproduces SAM~3's things/stuff duality with no supervision about
+which class is which (Potsdam \texttt{car} $\rho=\lvRhoCar{}$ toward the instance
+head, \texttt{building} $\rho=\lvRhoBuild{}$ toward the semantic one). We also
+measure why it cannot pay: for five of six real classes one head wins over
+\lvHeadDom{} of the pixels, so the ratio is a no-op or a uniform rescale, which the
+scale already fits. The presence exponent orders the classes by how heavily the
+gate touches them ($\rho=\lvGammaRho{}$, $p=\lvGammaP{}$, exact), placing
+\texttt{forest}, the most-gated and worst-performing class, lowest. The bias
+finds one thing consistently: a negative value for the catch-all alone, which
+reads as \emph{suppress the catch-all where scores are small}. But only \mechB{} of
+catch-all assignments are argmax wins, and the rest come from the threshold rule. It
+therefore addresses a twentieth of the mechanism and the scale already reorders that.
+
+\paragraph{What this delimits.} Two corrections that change \emph{which label a
+score earns} succeed; three that change \emph{the score itself} do not.
+\best{On this evidence the miscalibration in a presence-gated open-vocabulary
+pipeline is in the decision rule rather than in the per-class evidence}, which is
+a claim about such pipelines in general and not about SAM~3. We state it as a
+description of five corrections on two datasets, not a law: it is post-hoc, and a
+post-hoc reading elsewhere in this paper did not survive its first committed test
+(Section~\ref{sec:limitations}). What it does establish is negative and firm:
+the family of per-class corrections is bounded, and we bound it by testing rather
+than by asserting.
+
+\paragraph{Adding evidence substitutes for fixing the decision rather than
+compounding with it.} The three corrections above \emph{reallocate} the evidence
+a pixel already carries. Test-time augmentation instead \emph{adds} evidence,
+a genuine second measurement, and unlike them it works
+(Section~\ref{sec:setup}), which makes it the sharpest available test of whether
+our correction is orthogonal to a better pipeline or compensating for a worse
+one. Paired fold by fold on identical tiles and identical partitions,
+augmentation is worth \ttaAtA{}~mIoU on the baseline, \ttaAtB{} once per-class
+thresholds are applied, and \best{\ttaAtC{} once the per-class scale is}. From
+the other side, the scale's own gain falls from \ttaScaleWithout{} to
+\ttaScaleWith{} when augmentation precedes it. \best{The two are substitutes, and
+mechanically so: both change which class wins the argmax, while the threshold
+acts after it and does not compete.} We report this because it bounds our own
+claim: part of what per-class scaling corrects is score noise that a better
+measurement would also remove. It removes it far more cheaply, since the scale is
+fitted once on \calibTiles{} tiles and costs nothing at inference where
+augmentation doubles it for the life of the deployment, but a reader is entitled
+to know the two are not additive.
+
+\subsection{The label-free bound, and why it holds}
+\label{sec:bound}
+
+Sweeping a single global $\tau$ finds \globalOracle{}~mIoU on LoveDA, which is why
+threshold tuning is usually considered closed. Sweeping a threshold \emph{per
+class} is worth \oracleBound{}, more than thirty times as much, with the
+real classes gaining \oracleRealSum{}~IoU. The oracle thresholds span \eeOracleSpan{} and
+the fitted ones \eeSpread{}: one global value is wrong for different classes in
+opposite directions.
+
+We tested \nAttempts{} label-free rules against that bound. Three are threshold
+rules: per-class Otsu~\cite{otsu}, a confidence percentile, and presence-scaled
+thresholds. Eight are per-class statistics converted into thresholds by a single
+fitted knob, the same one-parameter budget the baseline spends on its own $\tau$. \best{None
+reaches it.} The best scores \proxyBest{}~mIoU against a random-proxy control
+whose 95th percentile is \proxyCtrl{}; on LoveDA every one of the three threshold
+rules scores \emph{below} the published $\tau$. The control is not optional: one
+fitted knob over six classes can extract a gain from a meaningless vector.
+
+\paragraph{The reason is not the one we first proposed.} We had supposed the
+oracle exploits per-class \emph{precision}, which is label-derived by definition.
+That is false. Precision \emph{is} predictable without labels. Mean confidence
+ranks the six classes by precision at $\rho=\proxyConfRho{}$
+($p=\proxyConfP{}$, exact), and cross-head agreement at $\rho=\proxyHeadRho{}$
+($p=\proxyHeadP{}$), yet both move mIoU by less than $0.1$. Measuring
+precision better is not the missing ingredient.
+
+\paragraph{The restated bound.} Precision does not determine the threshold. The
+relation is not even monotone. Ordering the six real classes by precision, the
+oracle thresholds run
+$\oracleTauWater{}$, $\oracleTauBuilding{}$, $\oracleTauRoad{}$,
+$\oracleTauAgri{}$, $\oracleTauForest{}$, $\oracleTauBarren{}$: they rise and
+then fall.
+\texttt{water}, the most precise class at \precWater{}\%, takes the \emph{lowest}
+threshold $\oracleTauWater{}$. \texttt{barren}, the least precise at
+\precBarren{}\%, takes a \emph{middle} one, $\oracleTauBarren{}$, and the highest
+belongs to \texttt{agricultural} ($\rho=\proxyTauRhoFull{}$, exact
+$p=\proxyTauPfull{}$).
+
+\paragraph{The objective separates, and that is why no scalar locates the
+threshold.} For a \emph{fixed} argmax, a pixel predicted class $c$ either clears
+$\tau_c$ or becomes the catch-all; it can never become another \emph{real} class,
+because lowering a threshold cannot change which class won. So $\mathrm{TP}_c$,
+$\mathrm{FP}_c$ and $\mathrm{FN}_c$ depend on $\tau_c$ alone, and the objective is a
+sum of single-variable terms. We verify this rather than assume it: sweeping each
+class's threshold across its full range while the others are held anywhere moves
+no other class's optimum by more than \sepExact{}, over \sepSweeps{} class-sweeps
+on three datasets. \best{Coordinate ascent is therefore exact rather than greedy}:
+one pass per class reaches the joint optimum, and the search costs
+\sepCostA{} evaluations instead of \sepCostB{}.
+
+\best{Separation is what makes the bound bite.} Each $\tau_c$ is the peak of that
+class's own IoU curve, and where that peak sits depends on the whole shape of the
+class's score distribution, not on any summary of it. Precision is such a
+summary, which is why it is measurable and still useless, and why the fitted
+thresholds are not monotone in it. No per-class scalar locates a peak whose
+position is a property of a distribution. This explains why an $N$-parameter fit
+works and every one-parameter rule fails, and it generalises to any training-free
+pipeline that thresholds a per-class score.
+
+\emph{An earlier version of this argument attributed the bound to coupling
+between classes, namely that raising one threshold changes every other class's
+optimum. Separation shows that is false for the real classes, and we report the
+correction because the conclusion survives on a stronger footing.} The coupling is
+real only through the catch-all: under an objective that scores it, the vector does
+not separate, and on Potsdam we measure a \sepAllMax{} disagreement there against
+\sepExact{} under the real-class objective.
+
+\paragraph{The same bound governs whether calibration is worth commissioning.} The same bound also governs \emph{whether} calibration will pay: stratifying by a label-free residual measure predicts neither the size nor the spread of the gain, on either dataset (\suppref{sup:when}). \best{The calibration cost buys the answer and the question together, and neither is available without labels.}
+
+\subsection{What \emph{does} determine the threshold}
+\label{sec:law}
+
+Section~\ref{sec:bound} closes with a negative stated as an absence: the peak's
+position is a property of a whole distribution and no summary of it locates the
+peak. That leaves the obvious question unanswered: if not a summary, then
+\emph{what}? Because the objective separates, each threshold is the maximum of a
+one-dimensional curve, and a maximum has a first-order condition. Write $N(t)$
+for the pixels class $c$ wins at score $\ge t$, $\mathrm{TP}(t)$ for the correct
+ones among them, and $K$ for the class's true pixel count. $K$ is constant in $t$,
+since a pixel lost to another class's argmax is unreachable by any threshold. The
+union is then $N(t)+K-\mathrm{TP}(t)$, and setting the derivative to zero gives
+
+\begin{equation}
+\label{eq:law}
+q(t^\star) \;=\; \frac{\mathrm{IoU}}{1+\mathrm{IoU}},
+\end{equation}
+
+where $q(t)$ is the \emph{local} precision at the threshold: the fraction of the
+\emph{marginal} pixels, those sitting at $t$, that are correct.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig13_threshold_law}
+\caption{\textbf{Equation~\ref{eq:law}, drawn.} One panel per class for three LoveDA classes, all
+curves on a $0$--$1$ axis: IoU$(\tau)$, the curve the fit climbs; the local
+precision $q(\tau)$, faint where it is measured per bin and bold after a monotone
+fit; and the target $\mathrm{IoU}/(1+\mathrm{IoU})$, dashed. \textbf{The dotted
+line marks the IoU peak, and it passes through the crossing of the other two}:
+at the best threshold, the fraction of pixels \emph{at} the threshold that are
+correct equals $\mathrm{IoU}/(1+\mathrm{IoU})$. The three classes are the lowest,
+median and highest optimal threshold, so the same condition is shown giving three
+very different answers. \best{The raw $q$ is drawn faintly on purpose}: it is
+visibly noisy, which is why the crossing has to be read off a monotone fit rather
+than a scan.}
+\label{fig:law}
+\end{figure}
+
+\paragraph{Attribution.} Equation~\ref{eq:law} is the IoU form of a published
+result. Lipton et al.~\cite{lipton2014} show the $F_1$-optimal threshold of a
+calibrated classifier is $F_1^\star/2$, and $F_1 = 2\,\mathrm{IoU}/(1+\mathrm{IoU})$
+makes the two identical. \best{We claim no priority for the identity.} What is new
+is the setting: their result assumes \emph{calibrated} probabilities, where the
+score at $t$ \emph{is} the local precision, and the scores these pipelines produce
+are not calibrated. That difference is the whole content of the present section.
+
+\paragraph{It describes the thresholds we fit.} Figure~\ref{fig:law} shows the
+condition holding on three LoveDA classes whose optimal thresholds differ by a
+factor of three. We test Equation~\ref{eq:law} against every threshold in this paper (\lawClasses{}
+classes over \lawCaches{} caches, including the CLIP pipeline) by converting
+each fitted threshold into the local precision at which it sits. The mean
+$|q-q^\star|$ runs from \lawErrLo{} to \lawErrHi{} on \lawHolds{} caches, in a
+quantity whose whole range is about $0.15$ to $0.48$. OpenEarthMap is the
+exception at \lawOemPct{} of classes within $\pm0.10$, which is the dataset that
+underperforms throughout this paper.
+
+\paragraph{\best{And it says why every label-free rule failed.}} The rules of
+Section~\ref{sec:bound} used a class's \emph{aggregate} precision. Equation~\ref{eq:law}
+says the quantity that sets the threshold is the precision \emph{at} the
+threshold, and the two are not close. On DLRSD \texttt{ship} has an aggregate
+precision of \lawShipAgg{} and a local precision at its own optimum of
+\lawShipLoc{}; on Potsdam \texttt{tree} reads \lawTreeAgg{} against
+\lawTreeLoc{}. Across all \lawCaches{} caches, aggregate precision misses the
+target by \lawCtrlLo{} to \lawCtrlHi{} times what local precision does, without
+exception. \best{The eleven rules were not measuring a useless quantity; they
+were measuring the wrong precision.} That converts a bare negative into a
+diagnosed one.
+
+\paragraph{\best{The raw threshold is a property of the backbone; the condition is
+not.}} On the same LoveDA tiles, \texttt{building} optimises at
+$\tau=\lawBuildSam{}$ under SAM 3 and $\tau=\lawBuildClip{}$ under ConInfer's
+CLIP, a factor of four, and the local precision at those two thresholds is
+\lawBuildQSam{} and \lawBuildQClip{}. A threshold transferred between pipelines
+is meaningless; the condition transfers because it is a statement about the
+metric, not about a score scale.
+
+\paragraph{The search is redundant.} If Equation~\ref{eq:law} determines the
+threshold, the sweep should be unnecessary. It is. Estimating $q$ as a
+\emph{monotone} curve (isotonic regression, which is classical per-class
+calibration~\cite{zadrozny2002}) and reading the crossing recovers the swept
+optimum on \lawExact{} of \lawClasses{} classes. Rebuilding $\mathrm{IoU}(t)$ from
+that curve and $K$, so the sweep is never consulted at all, recovers it on all
+\lawExactRecon{}. \best{The labelled input collapses from a threshold search to
+two objects per class: one curve and one number.} And the number is nearly free:
+taking $K$ to be simply the count of pixels the model assigns to that class,
+which needs no labels, costs \lawKlo{}--\lawKhi{}~mIoU on the five SAM 3
+benchmarks. \best{One object remains.}
+
+\paragraph{\best{The remaining object cannot be estimated without labels, and we
+bound the gap at both ends.}} A useful curve must be accurate to about
+$\pm\lawTol{}$: a bias of that size costs \lawTolCost{}~mIoU across
+\lawCaches{} caches, and $\pm\lawTolWide{}$ costs \lawTolWideCost{}. We tested
+\lawProxies{} label-free estimators: the raw score itself (that is, assuming
+calibration), cross-head agreement in two forms, and a two-component mixture
+fitted to each class's score distribution. \best{None reaches the tolerance on any
+cache.} The best achieves a curve error of \lawBestErr{} and the worst
+\lawWorstErr{}, two to ten times too coarse, and the best fully unsupervised
+result anywhere is \lawBestMiou{}~mIoU lost against a \lawGate{} bar we fixed in
+advance.
+
+\begin{table}[t]\centering\small
+\caption{What the threshold requires, and what is available without labels.
+\best{Both ends are measured.}}
+\label{tab:law}
+\begin{tabular}{lc}
+\toprule
+ & curve accuracy \\
+\midrule
+required for $\le \lawTolCost{}$~mIoU & $\pm\lawTol{}$ \\
+required for $\le \lawTolWideCost{}$~mIoU & $\pm\lawTolWide{}$ \\
+\midrule
+best of \lawProxies{} label-free estimators & \best{\lawBestErr{}} \\
+worst & \lawWorstErr{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two results inside that failure are worth reporting.} First, on
+\lawNullWins{} caches the \emph{best} label-free curve is the assumption that the
+raw score already is the local precision, which is the null we included as a control.
+Cross-head agreement and the mixture are both worse, by factors of two to four.
+It fails the bar as well, so this rescues nothing; but it is a caution for the
+obvious next attempt. Second, we predicted cross-head agreement would
+\emph{over}-estimate precision, on the reasoning that two heads can agree and both
+be wrong. It under-estimates it on six of \lawCaches{} caches, and the reason is
+already in our own measurements: the instance head wins at most \lvInstMax{} of pixels
+for five of six LoveDA classes (Section~\ref{sec:levers}), so the two heads name
+different classes on most \emph{correct} pixels.
+
+\paragraph{\best{What this changes about the method we report.}} Nothing
+numerical changes: every result in this paper is unaffected, because
+Equation~\ref{eq:law} describes the thresholds we already fit rather than
+replacing them. What changes is the account of what the method \emph{is}.
+\best{A per-class threshold is a per-class calibration.} The vector is not $N$
+tuned constants; it is one rule applied to $N$ score distributions that are each
+miscalibrated differently, which is why the fitted values span \eeSpread{} and why
+they do not transfer across domains or pipelines. \best{And the labelled
+calibration set is not an accident of our procedure but a measured requirement}:
+the object it supplies is identified, its necessary accuracy is quantified, and
+the gap to what is available for free is \lawBestErr{} against \lawTol{}.
+
+% =====================================================================
+\section{Deploying the correction}
+\label{sec:deploy}
+
+Both levers are two lines of arithmetic over scores a pipeline already computes,
+so what they cost to put into service is worth stating precisely.
+
+\paragraph{What is required.} No weights are trained, no architecture is changed,
+and no second pretrained backbone is downloaded. The complete deployment artefact
+is two vectors of length $N$ (a threshold and a multiplier per class), fitted
+by coordinate ascent on \calibTiles{} labelled tiles in a few minutes of CPU time,
+and applied at the argmax. On our hardware the fit is negligible beside a single
+inference pass over the evaluation split. This matters against the alternative a
+practitioner would otherwise reach for. Adapting an open-vocabulary segmenter to a
+new region by fine-tuning needs labelled data in the thousands of tiles and a
+training run, and it forfeits the training-free property that made the pipeline
+attractive. \best{Our correction asks for roughly a day of annotation and no
+gradient steps.} It is also additive rather than exclusive: applied on top of
+ConInfer it raises that pipeline from \cnRepro{} to \cnFit{}~mIoU
+(Section~\ref{sec:transfer}), so a deployment need not choose between them.
+
+\paragraph{The vocabulary stays open.} Nothing in either lever is tied to a fixed
+class list: the prompts are read at inference, and the fitted vectors are indexed
+by position in whatever vocabulary is supplied. A practitioner mapping a class the
+benchmarks do not contain supplies the prompt and, if labelled tiles exist for it,
+a fitted entry. If they do not, that class runs at the published global threshold
+and the remaining classes keep their calibration. \best{The correction degrades to
+the baseline class by class rather than all at once}, which is the behaviour a
+deployment needs when a vocabulary grows faster than its annotations.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig8_qualitative.pdf}
+  \caption{The correction on four Potsdam tiles, chosen to span its behaviour.
+  Same network, same weights, same forward pass: the two right-hand columns
+  differ only in the arithmetic applied to the scores. Rows, top to bottom: a
+  mixed urban scene, where \texttt{tree} improves while the already
+  well-calibrated \texttt{building} and \texttt{car} are left alone; a tile whose
+  canopy the baseline misses entirely; a tile the correction barely touches,
+  fourteen pixels of a quarter-million; and \best{a tile where it loses
+  \qualLoss{}~mIoU} because a dataset-wide multiplier over-fires on an ambiguous
+  field. Per-row: mIoU under both rules, the same excluding the catch-all, and
+  the class that moves most. The fourth row is included deliberately: the
+  five-fold Potsdam gain is \scPots{}$\pm$\scPotsSD{}~mIoU, an average over
+  tiles, and a figure of four gains would misrepresent it.}
+  \label{fig:qual}
+\end{figure*}
+
+\paragraph{What it looks like in practice.} Figure~\ref{fig:qual} shows four
+Potsdam tiles under both rules, chosen to span the behaviour rather than to
+flatter it. The first two are gains: a mixed urban scene where \texttt{tree}
+improves while \texttt{building} and \texttt{car}, already well calibrated, are
+left within a point of where they were; and a tile where the baseline misses an
+entire canopy and the correction recovers it. The third is a tile the correction
+barely touches (fourteen pixels of a quarter-million change label), which is
+the intended behaviour where nothing is miscalibrated. \best{The fourth is a tile
+where the correction loses \qualLoss{}~mIoU}: the multiplier that repairs
+\texttt{tree}'s recall across the dataset over-fires on a texturally ambiguous
+field, and two thirds of the tile changes label with only \qualLossRight{} of the
+changed pixels becoming correct. That failure is intrinsic to the method as
+specified. The fitted vectors are constant across tiles, so they are right on
+average (\scPots{}$\pm$\scPotsSD{}~mIoU over five folds, every fold positive)
+and can be wrong on any individual scene. Fitting per scene is the obvious remedy;
+Sec.~\ref{sec:scene} tests it, and it does not help.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig9_vocabulary.pdf}
+  \caption{Open-vocabulary segmentation on \indGSD{} UAV imagery of Indian
+  scenes, under two class lists supplied as plain words at inference. Same
+  weights, same forward pass; only the vocabulary differs. \textbf{Bottom:} a
+  building in flood water. The two vocabularies partition the scene almost
+  identically (\indFloodA{}\% \texttt{water} against \indFloodB{}\%
+  \texttt{flood water}, \indBldgA{}\% \texttt{concrete roof} against
+  \indBldgB{}\% \texttt{building}), so the regions are stable and only the
+  naming follows the words given. \textbf{Top:} a photovoltaic array. The
+  settlement vocabulary, which has no word for it, assigns \indVegA{}\% of the
+  tile to \texttt{vegetation}; adding \texttt{solar panel} recovers
+  \indSolarB{}\%, \best{well below the panels' visible extent}. No ground
+  truth exists for this imagery, so these are pixel shares, not accuracy.}
+  \label{fig:vocab}
+\end{figure*}
+
+\paragraph{A vocabulary the benchmarks do not contain.} To see what the
+pipeline does where nothing has been tuned for it, we ran it unchanged on
+\indTiles{} tiles cut from \indScenes{} openly licensed UAV scenes over India at
+\indGSD{}, a region absent from all our benchmarks. We used two class lists
+typed at inference (Figure~\ref{fig:vocab}). On a flooded building the two
+vocabularies recover the same partition to within half a point. The inundated area reads
+\indFloodA{}\%/\indFloodB{}\% under \texttt{water} and
+\texttt{flood water} respectively, and the structure \indBldgA{}\%/\indBldgB{}\%. So
+\best{the segmentation is stable under renaming and it is the labels that follow
+the vocabulary}. On a photovoltaic array the settlement vocabulary, having no
+word for panels, assigns \indVegA{}\% of the tile to a single class; supplying
+\texttt{solar panel} recovers \indSolarB{}\%.
+
+\best{That last number is our own argument arriving unprompted.} The panels are
+evidently visible to the model, which fires on them. But under one global
+threshold and no calibration it commits to a small fraction of their extent.
+That is the low-recall regime per-class thresholds exist to correct (the
+\texttt{tree} case of Section~\ref{sec:scaleresults} at \treeP{}\% precision and
+\treeR{}\% recall is the same shape). Here we cannot correct it: the imagery is
+unlabelled, and Section~\ref{sec:limitations} shows thresholds fitted elsewhere
+would not transfer. We therefore claim nothing about accuracy on these
+scenes, only that the class list is an input and the model responds to it. The
+\calibTiles{} labelled tiles our correction needs are exactly what such a
+deployment must budget for, and this is what not having them looks like.
+
+\paragraph{Where the correction should not be shipped.} The transfer results
+(Section~\ref{sec:limitations}) are a deployment rule, not only a caveat:
+calibrate on the distribution to be evaluated, and do not pool across domains that
+differ as LoveDA's rural and urban halves do. A vector fitted on the wrong domain
+performs \emph{worse} than not calibrating at all. Because no label-free statistic
+we tested predicts whether calibration will pay, the honest deployment procedure
+is to annotate the \calibTiles{} tiles, fit, and measure on held-out tiles from
+the same source. That answers both questions at once.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{One parameter set per dataset.} Both levers fit a single vector for
+a whole dataset, so they are correct on average and wrong on individual scenes.
+On DLRSD \dlrTilesDown{} of \dlrTiles{} tiles are worse and \dlrTilesDead{} are
+emptied entirely. \texttt{pavement}, down-weighted because it over-predicts
+across the dataset, is wrong on precisely the tiles that are mostly pavement. The
+obvious remedy is to fit per scene, and Sec.~\ref{sec:scene} reports that it does
+not work. Once its control is subtracted, per-scene fitting is worth
+\scnDlrFit{}~mIoU on DLRSD and \scnPotsFit{} on Potsdam, and the wrong scene's
+vector costs several times what the right one gains. \best{This limitation is
+therefore measured and open, not merely unattempted.}
+
+\paragraph{\best{The scene-conditioned vocabulary holds on one dataset of five.}}
+The effect that does survive Sec.~\ref{sec:scene} (not offering a scene the
+classes it cannot contain) is worth \scnDlrM{}~mIoU on DLRSD and exactly zero on
+Potsdam and UAVid, where the per-tile oracle palette agrees (\scnUavP{}). We can
+state the precondition, and it is restrictive: it requires a taxonomy fine enough
+that scenes genuinely exclude classes. It also requires the scene type at
+inference, and its cost is concentrated: one DLRSD category loses four of its
+six ground-truth classes. \best{We report it as a conditional result with a
+checkable condition, not as a method.}
+
+\paragraph{What is left after both levers.} After both levers the dominant remaining error is a wrong class rather than a
+discard, on four of five datasets. On Potsdam and Vaihingen a single pair
+(\texttt{grass}/\texttt{tree}) carries \ceilPairPots{} and \ceilPairVaih{} of
+peeking headroom. SAM~3's own scores separate that pair at an AUC of only
+\pairAUC{}, so reaching it needs evidence beyond the text-conditioned scores. SAM\,3's own
+encoder features rank the pair better, but a vote built on them did not survive
+deployment (Appendix~\ref{sec:proto}).
+
+\paragraph{The two metrics we report can disagree, including about us.} Class-mean
+IoU and pixel accuracy price different decisions. Sec.~\ref{sec:range} gives a
+case where a wider search range gains \rangeDlr{}~mIoU on DLRSD while pixel
+accuracy \emph{falls} \paDlrC{}~$\to$~\rangeDlraAcc{}, because four classes
+covering \rangeRareShare{}\% of the pixels gain at the expense of three covering
+\rangeCommonShare{}\%. We keep the narrower range for that reason. The general
+point cuts at our own headline metric as much as at the benchmarks': \best{a
+class-averaged score can be improved by decisions that make the average picture
+worse}, so we report both
+throughout.
+
+\paragraph{Classes the pipeline cannot ground are out of reach.} Neither lever
+moves a class the model does not detect at all: DLRSD's \texttt{chaparral} scores
+$0.00$~IoU at every rung, and only a change of prompt reaches it. We report this
+as a bound on the method rather than as a property of the dataset.
+
+\paragraph{Two datasets for the mechanism.} The method is evaluated on five
+datasets and a second pipeline; the \emph{mechanism} of Section~\ref{sec:mechanism}
+rests on two. It is established by intervention
+(Section~\ref{sec:intervention}) on one of them, and the stratified evidence
+supporting it comes from the other. A third dataset whose catch-all is common but
+visually distinct would strengthen both, and we did not have one: the obvious
+candidate, iSAID, has a catch-all that is \isaidShare{} of ground truth \emph{and}
+maximally confusable, so it would confirm the ordering and discriminate nothing.
+The doses in Section~\ref{sec:intervention} are chosen greedily from the smallest
+classes upward rather than at random, and the arity-matched control is not
+perfectly inert, since dropping a prompt disturbs the scores wherever that class's
+pixels lie. We therefore report the dose-to-control \emph{ratio} rather than the
+difference alone.
+
+\paragraph{\best{Our remaining results are stated at vocabularies we have not
+audited.}} Section~\ref{sec:vocab} shows a single word is worth \vocUavGain{} on one
+dataset, more than our complete method earns on LoveDA, and that the direction
+of such a change is not predictable. We tested \dlrVocWords{}${+}2$ prompts on three
+datasets. LoveDA's and OpenEarthMap's lists are untested by the same rule, and we
+cannot exclude that
+part of the gains reported for them would also be available by rewording. Two things
+bound this rather than excuse it. Potsdam was tested precisely because its scale gain
+has the same signature as UAVid's and it came back clean, with the shipped prompt
+beating the annotation guide's own term. And LoveDA's list already carries hand-tuned
+synonyms whose removal costs \vocLoveBarren{}~mIoU, which is evidence that it was
+written with more care than UAVid's. \best{Neither is a substitute for auditing it,
+and we recommend the field report prompt lists as part of a method rather than as
+part of a configuration file.}
+
+\paragraph{One reproduction does not reproduce.} Our UAVid baseline is \uavGap{}
+above the published figure under identical code, configuration, vocabulary and
+thresholds, and we cannot account for it: the released configuration points at a
+split whose labels are not public, and no preparation procedure is documented. We
+report both numbers and quote gains against our own reproduction throughout, as we do
+in the opposite direction for the CLIP-based competitor, whose LoveDA figure we
+reproduce \cnGap{} \emph{below} its published value. A gain measured as a difference
+on one pipeline is robust to a constant offset in that pipeline; an absolute
+comparison across the two is not, and we do not make one.
+
+\paragraph{UAVid's validation split is seven scenes.} Seventy frames sounds
+comparable to the other datasets and is not: they are \uavFrames{} consecutive video
+frames from each of \uavValScenes{} flights, so the effective sample size is the
+flight count. Five-fold cross-validation inside it scores on one or two flights per
+fold and its baseline swings eighteen mIoU points across folds, which is why we fit
+on the training split and evaluate on validation whole rather than reporting folds
+within it. The same caution applies to any video-derived benchmark evaluated with
+frame-level splits.
+
+\paragraph{Calibration must match the evaluation distribution, and the gain is
+not uniform.} Fitting on LoveDA's \emph{train} split and evaluating on val gives
+\trainToVal{}~mIoU, because those splits differ sharply in discard rate at
+identical background share. Sec.~\ref{sup:domain} bounds this at a
+controlled calibration budget. Thresholds fitted on one LoveDA domain and applied
+to the other give \DOMxr{} and \DOMxu{}~mIoU, \emph{below} the published $\tau$.
+The wrong domain's calibration is an active harm rather than a diminished benefit.
+The method requires calibration data from the deployment distribution, and
+\calibTiles{} tiles of it; below fifty tiles it actively hurts. Within LoveDA the
+gain is also concentrated: \DOMr{} on rural against \DOMu{} on urban, so our
+headline \methodGain{} is a benchmark-level figure and not a claim about every
+stratum of it. We regard this as the sharpest limitation of the work: the method
+is a calibration correction, and calibration is exactly the thing that does not
+transport.
+
+\paragraph{We proposed that the two levers substitute, tested it, and they do
+not.} Table~\ref{tab:levers} appears to order three pipelines cleanly (where the
+threshold collects a lot, the scale collects little), but three post-hoc points
+are not a relationship, and we committed a directional prediction before testing
+it. LoveDA's own domains span a \subSpan{}$\times$ range in threshold gain (\DOMr{} rural
+against \DOMu{} urban), so if the levers substituted their scale gains had to
+differ. They are \subScRural{} and \subScUrban{}: a difference of \subScDiff{} against a
+standard error of \subScSE{}, where the effect the reading was drawn from spans five points.
+\best{This is a refutation from power, not a null from weakness}, and the ordering
+is withdrawn. What the same measurement shows instead is that the scale gain is
+\emph{invariant} to what the threshold collected. That is consistent with the two
+levers acting on disjoint error mass: thresholds on the \mechA{} of the residual that
+falls below $\tau$, the scale on the \mechB{} the argmax loses plus the real-class
+confusion no threshold reaches. That is two strata of one dataset and inherits
+the same gate.
+
+\paragraph{We also called the second lever SAM~3-specific, on one dataset, and it
+was not.} Having measured \scCI{} on ConInfer's CLIP pipeline we wrote that the
+scale needs SAM~3 while the threshold does not. \best{That inference was drawn from
+a single dataset, and that dataset was LoveDA, which is also where the scale
+gains least under SAM~3}, so the backbone and the available headroom were
+confounded. Running the same fit on the same CLIP pipeline on Potsdam gives
+\scCIPots{}~$\pm$~\scCIPotsSD{}, five folds of five. We record the sequence rather
+than only the corrected claim, because the failure mode is general: a negative
+measured on one dataset bounds that dataset, not the family.
+
+\paragraph{The two pipelines are not given the same vocabulary.} On Potsdam
+\cnVocabDiff{} prompt lines differ between SegEarth-OV3's class list and
+ConInfer's, and two of those differences add a synonym rather than replace a word,
+so the arity differs too. One of them is a substitution we measure directly
+elsewhere: ConInfer ships \texttt{low vegetation} where SegEarth-OV3 ships
+\texttt{grass}, and Sec.~\ref{sec:vocab} measures that swap at \vocPotsGain{}~mIoU on
+SAM~3. \best{Cross-backbone \emph{magnitudes} in Table~\ref{tab:levers} therefore
+carry a second moving part and are not a controlled comparison}; the
+within-pipeline deltas, which is what every claim here rests on, are unaffected.
+
+\paragraph{The fit captures most of the oracle on two datasets and little on the
+third.} Against the per-class oracle bound, held out, our fitted thresholds
+capture \capLove{} on LoveDA and \capPots{} on Potsdam but only \capOEM{} on
+OpenEarthMap. The shortfall is one class: OpenEarthMap's \texttt{water} is
+fitted at \capOemWaterFit{} against an oracle \capOemWaterOra{}, costing it
+\capOemWaterA{}~$\to$~\capOemWaterB{}~IoU. Correcting that class alone would take
+the dataset's gain from \mrOemFull{} to \capOemWaterFix{}. It is not a sample-size problem:
+OpenEarthMap calibrates on a \emph{larger} fraction of its tiles than LoveDA
+does. We state the figure because it is a measured bound on the method rather than
+on the benchmark, and a reader would otherwise compute it.
+
+\paragraph{A principled alternative to the fit is worse than the fit.} Because the
+calibration curves are flat near their optima, a one-standard-error rule (take
+the most conservative threshold within one standard error of the best) is the
+textbook response, and we named it as the principled choice before running it. It
+loses: \seLove{} on LoveDA against the deployed \methodGain{}, \sePots{} on
+Potsdam and \seOEM{} on OpenEarthMap, a mean of \seMean{} against what we ship. It
+cannot distinguish a curve that is flat because the class is uninformative from
+one that is flat near a genuinely displaced optimum, and on LoveDA it drags
+\texttt{water}, the one class that needed moving, back toward the published
+value. \best{Selecting \emph{which} classes to calibrate fails for the same reason,
+and there we can bound it exactly}: choosing on the evaluation fold, which no
+deployable rule may do, is worth only \frzOracle{}~mIoU, and an honest inner-CV
+selection gets \frzCv{}. There is nothing to select, so we fit every class.
+
+\paragraph{The scale's parameters are not uniquely identified.} Across folds the
+fitted multipliers vary by up to \scSpread{} on the real classes while the held-out
+gain holds to $\pm$\scPotsSD{}. Coordinate ascent on a coupled objective reaches
+equivalent optima by different routes, so \best{the gain is the result and no single
+fitted vector should be read as ``the'' scales.} The catch-all's multiplier varies
+more still, which is expected: the fit objective excludes it, so it is identified
+only through the pixels it takes from real classes.
+
+\paragraph{Oracle bounds are bounds under our labeller.} Every ``oracle'' figure
+we report gives one component perfect information while holding the rest of our
+implementation fixed. They bound what our design could achieve, not what is
+achievable in principle.
+
+\paragraph{Scope.} OpenEarthMap is evaluated at \oemTiles{} of 500 tiles.
+Recovery is evaluated at one threshold per dataset (each dataset's own tuned
+value), though Section~\ref{sec:bound} bounds what any other threshold could
+have given. Deep features remain untested for detection; we judged this
+unnecessary because detection already succeeds on OpenEarthMap (AUC \aucOEM{})
+and recovery still fails there, so better detection buys nothing.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+The residual that presence-gated segmentation pipelines discard is a property of
+the annotation scheme as much as of the model, and whether it can be detected
+follows the same axis. Neither regime makes recovery worthwhile: where the
+residual is hard to find it cannot be found, and where it is easy to find the
+resulting labels are not accurate enough to beat leaving it alone. What does work is cheaper and less interesting to describe: fitting the threshold
+per class rather than globally. It works because a single threshold is being asked
+to serve classes with incompatible operating points. It is positive on every dataset we
+tested once the catch-all is separated out, and on OpenEarthMap that separation is
+the difference between a result and a null. We give the bound on the idea, show it
+cannot be reached without labels, and identify why: the quantity that sets the
+right threshold is not a per-class property at all.
+
+The two halves meet in the metric. A catch-all class distorts what is measured as
+well as what is predicted, and because mIoU is an unweighted mean it does so with
+leverage $1/N$ regardless of how meaningful that class is. We would rather the
+field reported the real-class mean beside the headline than continue to discover
+this one dataset at a time.
+
+We would emphasise one methodological point. Four of the results in this paper
+are refutations of our own earlier claims, each caught by a test written on
+purpose. They are a null model that inverted a published finding of ours, a
+supervision leak that produced a plausible and quotable number, a detector that
+scored \noveltyNoise{} on random noise, and an intervention whose apparent success
+was a detector changing sign rather than losing information. Reporting a headline mIoU gain without decomposing it
+per class is, on this evidence, the single easiest way to publish something that
+is not true.
+
+\appendix
+\renewcommand{\thesection}{S-\Alph{section}}
+\section{A prototype head: signal that does not survive deployment}
+\label{sec:proto}
+
+Both levers act on SAM\,3's text-conditioned scores. Any per-class rescaling leaves the ranking of
+two classes' pixels unchanged, so neither lever can separate a pair the text head confuses. We
+asked whether SAM\,3's prompt-free encoder features could.
+
+On 300 held-out Potsdam tiles, a single mean prototype of \texttt{vision\_features} ranks
+\emph{tree} against \emph{grass} at AUC~\phAucProto, above the text head's \phAucText. A DINOv3
+satellite backbone adds nothing further, so no second model is needed.
+
+We therefore add a similarity vote at the argmax only,
+\[
+  \hat{y}(x)=\arg\max_c \big[\log s_c(x)+\log w_c+\alpha\cos(f(x),p_c)\big],
+\]
+with the threshold reading the raw score as before. This is the fusion of
+Tip-Adapter~\cite{zhang2022tipadapter}, and prototypes are the construction of
+\cite{snell2017prototypical}; we claim neither. A first form, which multiplied the scores, was
+badly posed: it pushed 82--100\% of scores into the lowest threshold bin. We report it and ran
+exactly one corrected version.
+
+Pre-registered and five-fold, from the cache, the vote adds \phCvPot$\pm$\phCvPotSd{} mIoU on
+Potsdam and \phCvVai$\pm$\phCvVaiSd{} on Vaihingen \emph{on top of both levers}. The gain lands on
+the starved green class of each dataset, which are mirror images of each other.
+
+It did not survive deployment. With a single fit and \texttt{eval.py} on 300 unseen tiles, the
+pipeline matches the cache to \phEteMaxErr{} mIoU on every rung, yet the gain is \phEtePot{} on
+Potsdam. On Vaihingen it is \phEteVai{}, but only \phEteVaiReal{} over the real classes; the rest
+is the catch-all.
+
+The ablations locate the cost:
+\begin{itemize}
+  \item Ten labelled tiles suffice for the prototypes (\phTenTiles{} on Potsdam).
+  \item The weight $\alpha$ does not transfer across sensors.
+  \item Prototypes built from SAM\,3's own confident pixels, with no labels, give \phPseudoPot{}
+        and \phPseudoVai.
+\end{itemize}
+
+SAM\,3's encoder therefore holds class information its text head does not use. A few-shot vote
+can recover some of it, but in our hands not reliably enough to claim as a method.
+
+\section{The co-occurrence prior, in full}
+\label{sup:prior}
+
+Our original proposal was to recover the residual with a corpus-level semantic
+co-occurrence prior over region atoms. The prior is real --- class adjacency
+carries \pmiSignal{}~bits of mean absolute pointwise mutual information against a
+structure-preserving permutation floor of \pmiFloor{}, a factor of \pmiRatio{} ---
+and mining it from the model's own predictions reproduces the ground-truth matrix
+at Spearman $\rho=\rhoMined{}$. \best{It still does not earn its place}: against
+copying the largest neighbouring region it adds \priorGain{} points, and a
+\emph{perfect} matrix adds \priorOracle{}. Adjacent classes are also the confused
+ones, so the prior reinforces the errors it was meant to fix. Building it did
+produce one result that generalises beyond this paper: pointwise mutual information
+over class adjacency must use \emph{boundary} marginals, not the natural choice of
+\emph{area} marginals, and correcting that inverted a published finding of our own.
+The atom choice matters far more than the prior --- superpixels~\cite{slic} reach
+an oracle ceiling of \ceilSLIC{} against \ceilCC{} for connected components.
+
+Our original proposal was to recover the residual with a corpus-level semantic
+co-occurrence prior: cut the discarded region into atoms and label each by
+conditioning on its neighbours through a matrix mined from the model's own
+confident predictions. The prior is real: class adjacency carries \pmiSignal{}~bits of mean absolute
+pointwise mutual information against a structure-preserving permutation floor of
+\pmiFloor{}, a factor of \pmiRatio{}. Mining it without labels reproduces the
+ground-truth matrix at Spearman $\rho=\rhoMined{}$, with error that does
+\emph{not} concentrate on the classes the pipeline discards ($\rho=\rhoCirc{}$),
+which retires the circularity objection with a number.
+\best{It still does not earn its place.} Against copying the largest neighbouring
+region it adds \priorGain{} points, and a \emph{perfect} ground-truth matrix adds
+\priorOracle{}. The reason is structural rather than a mining defect: classes
+that are adjacent are also the classes that get confused, so the prior reinforces
+the errors it was meant to fix. We keep it as an ablation.
+
+\paragraph{A null-model correction, which refuted one of our own findings.}
+Pointwise mutual information over class adjacency compares an observed
+distribution against an independence baseline. The observation is a
+\emph{boundary}-frequency distribution; the natural baseline is built from
+\emph{area} marginals. These are different measures, and the mismatch
+systematically inflates classes with high perimeter per unit area. Under the area
+baseline we found, and believed, that \texttt{road} was a hub attracting every
+other class; under the boundary baseline its entire row collapses to near zero
+and five class pairs change sign. We had been measuring road's perimeter. The
+correction generalises to any co-occurrence analysis over segmentation masks.
+
+\paragraph{Atomisation dominates the prior.} Connected components of the
+discarded region reach an oracle-labeller ceiling of \ceilCC{}, because they
+straddle class boundaries --- the largest was an entire tile. SLIC
+superpixels~\cite{slic} reach \ceilSLIC{} (\ceilSLICoem{} on OpenEarthMap).
+Twenty ceiling points from the choice of atom, against \priorOracle{} for a
+perfect prior.
+
+
+\section{Domain transfer and what the gap is made of}
+\label{sup:domain}
+
+\begin{table}[t]\centering\small
+\caption{Where the gain lives, and how far it transfers. Five-fold within each
+LoveDA domain; then three calibration sources at an \emph{identical}
+\calibTiles{}-tile budget, all scored on the same held-out tiles. Equal budget
+matters: the calibration curve shows sample size dominates below
+\calibTiles{} tiles, so an unequal comparison would confound domain shift with
+data quantity.}
+\label{tab:domain}
+\begin{tabular}{lrr}
+\toprule
+ & rural (992) & urban (677) \\
+\midrule
+$\Delta$ mIoU, five-fold        & \best{\DOMr{} $\pm$ \DOMrsd{}} & \DOMu{} $\pm$ \DOMusd{} \\
+folds positive                  & 5/5 & 2/5 \\
+land-cover classes, aggregate   & \best{\DOMrreal{}} & \best{\DOMureal{}} \\
+catch-all class                 & $+0.79$ & \DOMubg{} \\
+\midrule
+calibrate on own domain         & \DOMmr{} & \DOMmu{} \\
+calibrate on the other domain   & \DOMxr{} & \DOMxu{} \\
+calibrate on a pooled draw      & \DOMpr{} & \DOMpu{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The gain is not uniform, and the thresholds do not transfer.}
+LoveDA's urban and rural splits differ by a factor of two in discard rate and
+flip the sign of ten of fifteen class-adjacency pairs, so fitting within and
+across them is closer to independent replication than to a re-split
+(Table~\ref{tab:domain}). Two things follow, and both narrow the claim.
+First, \best{the gain is a rural result}: \DOMr{}~$\pm$~\DOMrsd{}~mIoU with every
+fold positive, against \DOMu{}~$\pm$~\DOMusd{} on urban, which is not
+distinguishable from zero. The pooled \methodGain{} is carried by the larger
+stratum, and we report it as a result on the benchmark as published rather than
+as a claim about urban imagery. Yet land cover improves in \emph{both} domains
+--- \DOMrreal{} and \DOMureal{}~IoU in aggregate --- and urban's catch-all loses
+\DOMubg{}, which accounts for the flat result exactly. \best{This is the
+OpenEarthMap artefact of the OpenEarthMap per-class figure in the main paper with its sign reversed}, and
+we take it as independent confirmation, arriving from the opposite direction,
+that full mIoU is a poor metric wherever a catch-all class is large.
+
+\paragraph{What the gap is made of.} Because mIoU is an unweighted mean over
+classes, the difference between the domains decomposes exactly into per-class
+contributions, and it is concentrated: \texttt{water} accounts for \cpWater{} of
+it and \texttt{forest} for \cpForest{}, \cpTop{} between them. Across all twelve
+(domain, class) cells, the statistic that ranks which classes move is the
+\best{precision--recall asymmetry} ($\rho=\cpGapRho{}$, permutation
+$p=\cpGapP{}$), not precision itself ($\rho=\cpPrecRho{}$, $p=\cpPrecP{}$) --- the
+same lesson as the label-free bound in the main paper, arriving independently. This is the
+mechanism the method assumes, measured rather than argued: a class that is right
+far more often than it fires can afford a lower threshold. \texttt{forest} is the
+clean case, with the two domains in opposite regimes (recall $9.9$ against
+$68.9$, discard $67\%$ against $12\%$).
+
+\best{It does not, however, explain \texttt{water}}, which is the largest single
+contributor. Its share of each domain ($11.6\%$ against $11.8\%$) and its
+precision--recall gap ($+35.0$ against $+34.4$) are effectively identical, yet its
+IoU gain differs eightfold. So the asymmetry ranks the classes on average while
+roughly half of the gap still lacks a mechanism. We suspect the coupling described in the main paper: in the urban domain, lowering
+\texttt{water}'s threshold takes pixels from the dense \texttt{building} and
+\texttt{road} classes, so the same move buys less. We have not measured this and
+do not claim it.
+
+Second, the two domains want genuinely different thresholds. The mean absolute
+difference is \DOMtaudiff{}, rising to \DOMtaumax{} on \texttt{road}
+($0.725$ rural against $0.225$ urban), and calibrating on the wrong one is
+\best{worse than not calibrating at all}: \DOMxr{} and \DOMxu{}, both below the
+published $\tau$. Pooling is not a safe default either, retaining \DOMpr{} of
+\DOMmr{} on rural. \best{A calibration set spanning two domains fits one
+threshold vector to two optima, which is the same failure as the global $\tau$ it
+replaces, one level up.} The practitioner-facing rule is therefore narrow and
+concrete: calibrate on the distribution you will evaluate on, and do not pool
+across domains that differ this much.
+
+
+
+
+
+
+
+
+\subsection*{The gain is not uniform, and the thresholds are domain-specific}
+\label{sup:domaintau}
+
+LoveDA's urban and rural domains differ by a factor of two in discard rate. Fitting
+and evaluating within each, the gain is \DOMr{}~$\pm$~\DOMrsd{}~mIoU on rural and
+\DOMu{}~$\pm$~\DOMusd{} on urban, which is not distinguishable from zero --- though
+land cover improves in both, and urban's catch-all pays for it exactly. The two
+domains also want genuinely different thresholds (mean absolute difference
+\DOMtaudiff{}, rising to \DOMtaumax{} on \texttt{road}), and calibrating on the
+wrong one is \best{worse than not calibrating at all}: \DOMxr{} and \DOMxu{}~mIoU,
+both below the published $\tau$. Decomposing the gap, \texttt{water} and
+\texttt{forest} account for \cpTop{} of it, and across the twelve (domain, class)
+cells the statistic that ranks which classes move is the precision--recall
+asymmetry ($\rho=\cpGapRho{}$, $p=\cpGapP{}$) rather than precision itself
+($\rho=\cpPrecRho{}$). It does not explain \texttt{water}, the largest single
+contributor, whose share and asymmetry are near-identical across the domains while
+its gain differs eightfold; about half the gap therefore still lacks a mechanism.
+Full tables follow in Table~\ref{tab:domain} and Sec.~\ref{sup:domaintau}.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig4_detection_auc.pdf}
+\caption{Nine detection signals on both datasets against an empirical floor of
+\aucFloor{}. On LoveDA every signal lands between $0.434$ and \aucLove{}; on
+OpenEarthMap the same signals separate the residual well. The floor is empirical
+rather than $0.5$ because region-level features carry a size confound, which we
+control for by computing AUC within size-matched bins.}
+\label{fig:auc}
+\end{figure}
+
+\section{Scoring detectability direction-agnostically}
+\label{sup:auc}
+
+Figure~\ref{fig:auc} gives the nine signals in full.
+ AUC is symmetric,
+so an AUC of $0.208$ is a detector of strength $0.792$ with its sign reversed, not
+an absent signal. We report $\mathrm{det} = \max(\mathrm{AUC}, 1-\mathrm{AUC})$
+throughout. This is not a technicality: under a variant that merges class
+\emph{channels} into the catch-all rather than removing them, the top score does
+not degrade at all --- it \emph{inverts}, because a catch-all assembled from
+strong prompts is confidently correct about the pixels it absorbed. Scoring raw
+AUC would have reported that as a destroyed signal.
+
+\section{Predicting when calibration pays}
+\label{sup:when}
+
+Since the gain is uneven across domains, a practitioner
+needs to know in advance whether their data is the kind where it pays --- and the
+catch-all fraction is computable from predictions alone, with no ground truth
+(it ranks tiles almost identically to the labelled discard rate,
+$\rho=\crProxyRho{}$ on LoveDA and $\crProxyRhoOEM{}$ on OpenEarthMap). It does
+not work. Stratifying LoveDA by it gives a \emph{U-shaped} profile rather than a
+monotone one: the largest and by far the most reliable gain, \crLow{}, falls in
+the stratum with the \emph{least} residual, while the most-affected stratum has
+the biggest mean and is useless as guidance at \crHigh{}, with a negative worst
+fold. Across strata $\rho=\crRho{}$, and on OpenEarthMap $\crRhoOEM{}$ --- the
+opposite sign, with random strata of the same sizes moving nearly as far.
+
+This is not a separate negative. The gain lives in classes with a large
+precision--recall asymmetry, and which classes those are \emph{is} per-class
+precision: the quantity that is measurable without labels and still does not
+determine the threshold. \best{So one bound covers both halves --- the labels
+cannot be avoided in choosing the thresholds, and they cannot be avoided in
+deciding whether to choose them.} The calibration set buys the answer and the
+question at the same time, and its cost is irreducible.
+
+% =====================================================================
+
+\section{The dose--response detail, and saturation}
+\label{sup:saturate}
+ It is concentrated at
+the low-share end: above roughly \ivSatShare{} of the scene, four points across
+both datasets sit within \ivSatLo{}--\ivSatHi{}, and further increases do nothing.
+LoveDA \emph{begins} inside that band, so its own dose arm is underpowered rather
+than null --- its dose and its control move by the same magnitude in opposite
+directions. Two consequences follow, and we state both. The mechanism is
+established where a catch-all grows from rare to roughly a third of the scene, and
+not beyond. And \best{share therefore cannot explain the urban--rural gap} in the
+stratified evidence, since both strata already lie in the saturated regime; that
+stratification eliminates confusability, but the gradient within LoveDA remains
+unexplained.
+
+Predictions were registered in the repository before each run and are scored
+against the outcome, including four that failed. The effect is
+\emph{not} monotone in the interior of the dose range --- the smallest dose is the
+minimum --- so we quote the endpoints. Point predictions from a line fitted to the
+observational data missed at two of three doses, so the direction transfers and
+the rate does not.
+
+% =====================================================================
+% =====================================================================
+
+\section{Presence gating: a refuted hypothesis of our own}
+\label{sup:presence}
+ Tiles that fail
+catastrophically ($\ge$99\% discarded, $n=\catTilesLove{}$) have a
+median maximum presence score of $0.273$ against $0.918$ on healthy tiles, and
+the correlation over all \loveTiles{} tiles is \presCorrLove{}. On one such tile
+the semantic head emits a $+10.13$ logit for \texttt{road} --- effective
+certainty --- while the presence gate crushes the tile's best achievable score to
+$0.076$. We proposed that gating was destroying recoverable evidence, and then
+refuted it: with gating removed, recovery on those tiles is \emph{uncorrelated}
+with how suppressed they were ($r=+0.018$), the same intervention pushes healthy,
+barely-gated tiles from 0.46\% to 54.11\% discard, and
+mIoU falls by \presCost{}. The correlation is partly mechanical --- since
+$P_{\text{final}} = P_{\text{fused}}\cdot S_{\text{pres}}$, a low presence score
+\emph{forces} discard whether or not gating is at fault --- and we report it as an
+observation only.
+
+That counterfactual produced an unexpected finding. \best{SAM~3 essentially never
+detects \bg{}}: its median presence score is $0.022$, against $0.45$--$0.91$ for
+every real class, because \bg{} is not a visual concept but the dataset's
+catch-all. The gate's largest measured effect is therefore \emph{suppressing
+\bg{}} so that $\tau$, rather than the argmax, governs background assignment ---
+which inverts the motivation the baseline paper gives for it.
+
+% =====================================================================
+
+\section{Confusability, eliminated by stratification}
+\label{sup:confuse}
+ Across two datasets the catch-all's
+share moves together with its \emph{confusability} --- how much of it the model
+gives a real class --- and either could explain the ordering. LoveDA's urban and
+rural domains separate them, and in opposite directions: rural has the larger
+share (\SHAREr{} of ground truth against \SHAREu{}) while urban's catch-all is
+much the more confusable (\CONFu{} of it escapes into real classes, against
+\CONFr{}). The two hypotheses therefore name \emph{different} strata as the one
+that should detect worse, and share is right: AUC is \AUCr{} in rural against
+\AUCu{} in urban, so the more confusable stratum is the one where detection works
+\emph{better}. We note what this does and does not settle. It eliminates
+confusability as the driver. It does not explain the gap between those two strata,
+which is large and, by the saturation result below, cannot be attributed to their
+difference in share either; we leave that unexplained rather than fitting a story
+to it.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{../paper/refs}
+
+\end{document}

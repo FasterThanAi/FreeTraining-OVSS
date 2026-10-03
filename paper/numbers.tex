@@ -925,3 +925,19 @@
 \newcommand{\subScSE}{0.35}
 \newcommand{\capOemWaterFix}{+2.14}  % SEPARABILITY, OEM gain if water alone were at its oracle
 \newcommand{\noveltyNoise}{0.966}    % WEEK3 §9, novelty AUC on random-colour control images
+% --- Added 3 Oct 2026 for the TGRS cut ---------------------------------------
+\newcommand{\vaiTauCV}{+2.02}        % VAIHINGEN §6, lever 1, 5-fold, 5/5
+\newcommand{\vaiTauSD}{0.89}
+\newcommand{\vaiScaleCV}{+0.60}      % VAIHINGEN §6, lever 2 over lever 1, 4/5 -- NOT readable
+\newcommand{\vaiScaleSD}{0.42}
+\newcommand{\vaiEE}{63.02}           % VAIHINGEN §10, eval.py, both levers fitted on train
+\newcommand{\vaiEETot}{+2.26}        % ... 60.76 -> 63.02
+\newcommand{\vaiScaleTrans}{+0.28}   % VAIHINGEN §10, lever 2 train->val; fails its permutation control
+\newcommand{\jgGain}{+0.32}          % JOINT_GROUNDING, Potsdam, A+head-mean - A (kill line +1.0)
+\newcommand{\jgLevers}{+0.08}        % ... C+head-mean - C
+\newcommand{\jgAUC}{0.561}           % ... grass/tree AUC of the attention readout
+\newcommand{\jgScoreAUC}{0.872}      % ... same pixels, SAM 3 scores
+\newcommand{\htOracle}{+2.64}        % HEIGHT_PRIOR, Potsdam, cross-fitted labelled height prior A+O - A
+\newcommand{\htLabelFree}{-2.38}     % ... label-free name->height prior A+L - A
+\newcommand{\htLevers}{+0.83}        % ... C+O - C, held out, NOT pre-registered; 12/14 images
+\newcommand{\vaiShare}{0.90\%}        % VAIHINGEN §6, clutter share of labelled pixels
