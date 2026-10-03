@@ -36,7 +36,7 @@ sys.path.insert(0, str(HERE))
 import procsam3_run as PR                                       # noqa: E402
 
 ST = dict(out=None, full=False, stride=1, n=0, lo=float('inf'), hi=float('-inf'),
-          seen=set(), classes=None, thd=None, bg=None, mism=0, px=0, ignore=0)
+          seen=set(), repeat=0, wraps=0, classes=None, thd=None, bg=None, mism=0, px=0, ignore=0)
 
 
 def rule_pred(lg, thd, bg):
@@ -51,6 +51,14 @@ def rule_pred(lg, thd, bg):
 
 def dump(ds):
     import torch
+    stem = Path(ds.metainfo.get('img_path', f'tile{ST["n"]:05d}')).stem
+    if stem in ST['seen']:
+        # eval.py may run the test loop more than once (e.g. a timing pass). The first
+        # pass is cached; later passes are counted and NOT written, so a repeat can never
+        # overwrite a tile or crash a two-hour run.
+        ST['repeat'] += 1
+        return
+    ST['seen'].add(stem)
     lg = ds.seg_logits.data.float()
     if lg.ndim != 3:
         raise RuntimeError(f'expected (C,H,W) seg_logits, got {tuple(lg.shape)}')
@@ -73,10 +81,6 @@ def dump(ds):
     conf = vals[0]
     ST['lo'] = min(ST['lo'], float(conf.min()))
     ST['hi'] = max(ST['hi'], float(conf.max()))
-    stem = Path(ds.metainfo.get('img_path', f'tile{ST["n"]:05d}')).stem
-    if stem in ST['seen']:
-        raise RuntimeError(f'duplicate tile stem {stem!r}')
-    ST['seen'].add(stem)
     np.savez_compressed(
         ST['out'] / f'{stem}.npz',
         conf=conf.cpu().numpy().astype(np.float16),
@@ -145,12 +149,16 @@ def main():
                                  f'use --stride 2 or free space')
         cls = type(model)
         op = cls.predict
+        if getattr(op, '_procsam3_cache', False):      # nested test(): already wrapped
+            return orig_test(self, *a, **k)
+        ST['wraps'] += 1
 
         def predict(slf, *pa, **pk):
             outs = op(slf, *pa, **pk)
             for d in outs:
                 dump(d)
             return outs
+        predict._procsam3_cache = True
         cls.predict = predict
         print(f'  {cls.__name__}.predict wrapped (read-only); prob_thd {ST["thd"]}, '
               f'bg_idx {ST["bg"]}; {len(ST["classes"])} classes')
@@ -167,7 +175,8 @@ def main():
     (out / '_meta.json').write_text(json.dumps(dict(
         bg_idx=ST['bg'], prob_thd=thd, classes=ST['classes'], stride=args.stride,
         pool=pool, config=args.config, tiles=ST['n'], source='ProC-SAM3'), indent=1))
-    print(f'\n  cached {ST["n"]} tiles -> {out}')
+    print(f'\n  cached {ST["n"]} tiles -> {out}  (test passes wrapped: {ST["wraps"]}, '
+          f'repeated tiles skipped: {ST["repeat"]})')
     print(f'  conf range [{ST["lo"]:.4f}, {ST["hi"]:.4f}]'
           + ('  ✅ inside [0,1]' if ST['lo'] >= -1e-6 and ST['hi'] <= 1 + 1e-6
              else '  ⛔ OUTSIDE [0,1]: the threshold grid does not apply'))
