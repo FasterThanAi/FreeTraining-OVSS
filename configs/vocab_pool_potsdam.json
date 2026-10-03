@@ -1,0 +1,33 @@
+{
+ "dataset": "Potsdam",
+ "prereg": "prereg/predict_vocab_pairwise.md",
+ "classes": ["road", "building", "grass", "tree", "car", "clutter"],
+ "bg": 5,
+ "tau": 0.1,
+ "recorded_eval": {
+  "published": 57.83,
+  "lowveg": 55.12
+ },
+ "pool": {
+  "road": ["road", "impervious surface", "pavement", "parking lot"],
+  "building": ["building", "roof", "house"],
+  "grass": ["grass", "low vegetation", "lawn"],
+  "tree": ["tree", "trees", "shrub"],
+  "car": ["car", "vehicle"],
+  "clutter": ["clutter", "background"]
+ },
+ "reference_vocabularies": {
+  "published": {
+   "road": ["road"], "building": ["building"], "grass": ["grass"],
+   "tree": ["tree"], "car": ["car"], "clutter": ["clutter"]
+  },
+  "lowveg": {
+   "road": ["road"], "building": ["building"], "grass": ["low vegetation"],
+   "tree": ["tree"], "car": ["car"], "clutter": ["clutter"]
+  },
+  "coninfer": {
+   "road": ["road", "parking lot"], "building": ["building"], "grass": ["low vegetation"],
+   "tree": ["tree"], "car": ["car"], "clutter": ["clutter", "background"]
+  }
+ }
+}
