@@ -67,3 +67,16 @@ Notation: Δ_C = ProC_C − OV3_C. Δ_A is the published-point gap.
 - **One dataset (LoveDA).** If the gates pass, Potsdam and Vaihingen follow under the same protocol.
 - **The decoder threshold differs between the arms** (0.4 against 0.5). Each arm is calibrated at its own published decoder threshold, and that difference stays inside "the method".
 - **We use our `sam3.pt`.** The reproduction (46.06 vs 46.1) suggests it is the same checkpoint, but this is not verified.
+
+---
+
+## Outcome — 4 Oct 2026
+
+- Gates: G0 ✅ (46.06), G1 ✅ (0 px differ). G2 was badly posed: it quoted the old fold partition. The rerun reproduces the current partition exactly.
+- **R1 ✅** Δ_C −0.26 ± 0.32.
+- **R2 ✅** `water` +9.41 → +1.03.
+- **R3 ✅** +1.45.
+- **R4 ✅** +2.09.
+- **R5 ✅** −0.42 (narrowly).
+
+**Verdict: ProC-SAM3's change on LoveDA is absorbed by calibration.** Full record: `AUDIT_PROCSAM3_RESULTS.md`.

@@ -66,10 +66,37 @@ Mean fitted scales, renormalised to geometric mean 1:
 | G0 / G1 | gates | 46.06 · 0 px differ | ✅ |
 | G2 | rerun reproduces A 47.63, C − B +1.16 ± 0.19 | A 47.31, C − B +1.19 ± 0.71, B − A **+1.18 ± 0.45 exact** | ⚠️ **badly posed** (old partition) |
 | **R1** ⭐ | \|Δ_C\| ≤ 0.5 | **0.26** | ✅ |
-| R2 | `water` advantage ≤ +3.0 IoU at C | *pending: per-class rung table* | ⏳ |
+| R2 | `water` advantage ≤ +3.0 IoU at C | **+9.41 → +2.51 → +1.03** (A → B → C) | ✅ |
 | R3 | best global τ ≥ +1.0 over 0.1 | **+1.45** | ✅ |
 | R4 | lever 1 on ProC-SAM3 ≥ +1.5 | **+2.09 ± 0.73** | ✅ |
-| R5 | catch-all-excluded \|Δ_C\| ≤ 0.5 | *pending* | ⏳ |
+| R5 | catch-all-excluded \|Δ_C\| ≤ 0.5 | **−0.42 ± 0.32** (1/5 ahead) | ✅ *narrowly* |
+
+## Both metrics and every class, paired (`scripts/audit_compare.py`)
+
+| rung | metric | SegEarth-OV3 | ProC-SAM3 | Δ | folds ahead |
+|---|---|---|---|---|---|
+| A | full | 47.31 | 46.05 | −1.27 ± 0.56 | 0/5 |
+| A | excl. catch-all | 47.62 | 47.04 | −0.58 ± 0.62 | 1/5 |
+| B | full | 48.50 | 48.14 | −0.36 ± 0.35 | 1/5 |
+| B | excl. catch-all | 49.00 | 48.43 | −0.57 ± 0.37 | 0/5 |
+| **C** | **full** | **49.68** | **49.42** | **−0.26 ± 0.32** | 1/5 |
+| **C** | **excl. catch-all** | **50.45** | **50.04** | **−0.42 ± 0.32** | 1/5 |
+
+| class | Δ at A | Δ at B | Δ at C |
+|---|---|---|---|
+| background *(catch-all)* | −5.38 | +0.91 | +0.66 |
+| building | −4.19 | −0.25 | −0.07 |
+| road | −3.56 | −0.60 | −1.00 |
+| ⭐ water | **+9.41** | +2.51 | **+1.03** |
+| ⛔ barren | −6.91 | −7.67 | **−3.07** |
+| forest | +1.59 | +1.63 | +0.48 |
+| agricultural | +0.18 | +0.96 | +0.14 |
+
+**How the gaps change as calibration is applied:**
+- **ProC-SAM3's large per-class differences at A are mostly decision-rule differences.** Four of the six real classes end at C within 1 IoU of SegEarth-OV3.
+- **`water`'s +9.41 falls to +1.03.**
+- ⛔ **`barren` is the one class where ProC-SAM3 is genuinely worse evidence**: −3.07 even after calibration. Its expanded words (`bare soil`, `wasteland`) plausibly add collisions (`VOCAB_PAIRWISE_RESULTS`: `barren` single-word swaps all cost 0.5–5.2).
+- ⭐ **Real classes only, ProC-SAM3 is slightly behind at every rung** (−0.42 at C). Its full-mIoU deficit at A was not hiding a land-cover gain.
 
 ## What it is worth, and what it is not
 
