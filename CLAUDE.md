@@ -207,7 +207,10 @@ the published point). ⛔ **After both levers SegEarth-OV leads by 1.92 ± 0.66 
 (`tree` −6.31) — no prereg branch for that sign (a gap, recorded). ✅ K2: lever 1 +2.07 vs +1.99 —
 per-class τ pays on a THIRD pipeline. ⭐ Both challengers' only Potsdam edge is `clutter` (+5.41, +5.30).
 ⚠️ SegEarth-OV's SimFeatUp needs FeatUp's CUDA op; a tested pure-torch equivalent is used (~4 s/tile).
-Next: ConInfer LoveDA (≈2 GPU h, ~20 GB), then Vaihingen.
+⭐⭐ **LoveDA: SegEarth-OV 36.92; ConInfer's land-cover edge at the published point +0.95 (L0 misses its bar by
+0.05) is mostly `water` +10.48 → +1.56 after calibration; after both levers SegEarth-OV leads by 3.41 ± 0.93,
+0/5 folds.** SegEarth-OV's lever 1 is **+4.41** (its τ 0.3 is badly off-level). ⭐ **Audit after 4 pairs: no
+challenger keeps a land-cover lead under equal calibration (−0.42, −0.27, −1.92, −3.41).** Next: Vaihingen.
 
 ### ⛔ THE PAIRWISE PROMPT CHECK IS CLOSED TOO. @VOCAB_PAIRWISE_RESULTS.md, 3 Oct.
 

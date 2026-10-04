@@ -78,4 +78,53 @@ My main expectation, that DINOv3 context is new evidence that survives calibrati
 | ProC-SAM3 → SegEarth-OV3 | Potsdam | +0.56 | −0.27 ± 0.44 (`all`: −0.02) |
 | ConInfer → SegEarth-OV | Potsdam | −0.08 | **−1.92 ± 0.66** |
 
-**Next:** LoveDA for ConInfer, the only place left where its claimed gain could appear (prompts and τ differ there, and our ConInfer reproduction is 2.34 below its published LoveDA figure).
+---
+
+# LoveDA — ConInfer's lead at its published point reverses under calibration
+
+⚠️ Weaker pair than Potsdam: prompts differ (`building,roof,house`/`water` vs `roof`/`river`), τ differs (0.3 vs 0.8), and our ConInfer run is 2.34 below its published 39.33.
+
+Gates: SegEarth-OV **36.92** on our 1669 tiles (G0 ⏳); rule check 0 of 1.70 B px ✅; G3 ✅; G4 ✅ (ConInfer B − A +2.51, C − B −0.10, as recorded).
+
+| rung | metric | SegEarth-OV | ConInfer | Δ | folds ahead |
+|---|---|---|---|---|---|
+| A | full | 36.91 | 37.00 | +0.09 ± 1.12 | 2/5 |
+| A | land cover | 38.11 | 39.06 | +0.95 ± 1.14 | 4/5 |
+| B | full | 41.32 | 39.51 | −1.81 ± 1.18 | 1/5 |
+| B | land cover | 42.72 | 40.99 | −1.73 ± 1.04 | 0/5 |
+| C | full | **42.86** | 39.41 | **−3.45 ± 0.93** | 0/5 |
+| ⭐ C | land cover | **44.67** | 41.26 | ⭐ **−3.41 ± 0.93** | **0/5** |
+
+| class | Δ at A | Δ at C |
+|---|---|---|
+| `background` *(catch-all)* | −5.09 | −3.67 |
+| building | +5.60 | +3.18 |
+| road | −7.81 | −11.82 |
+| ⭐ water | **+10.48** | **+1.56** |
+| barren | +2.61 | −0.96 |
+| forest | −1.78 | −7.36 |
+| agricultural | −3.37 | −5.09 |
+
+| lever gains | lever 1 (B − A) | lever 2 (C − B) |
+|---|---|---|
+| ⭐ SegEarth-OV | ⭐ **+4.41** | **+1.54** |
+| ConInfer | +2.51 | −0.10 |
+
+## Reading
+
+1. **ConInfer's published-point edge on LoveDA is +0.95 on land cover, and it is mostly `water` (+10.48).** Calibrating SegEarth-OV takes `water`'s gap to +1.56: the same thing lever 2 did to ProC-SAM3's `water` (+9.41 → +1.03). **A large single-class gain at a published operating point is, twice now, the other pipeline's mis-set threshold.**
+2. **After both levers SegEarth-OV leads by 3.41 on land cover, every fold, mean + 2sd −1.55.** SegEarth-OV's published τ = 0.3 is badly off-level for it (lever 1 alone is worth **+4.41**, the largest lever-1 gain in the project), so comparing the two at their published points flattered ConInfer.
+3. **L0 missed its bar by 0.05**, so by the letter the absorption question is moot. Read either way the conclusion is the same and it is stated rather than hidden behind the bar.
+
+## The audit after four pairs
+
+| challenger → base | dataset | land cover at the published point | land cover after both levers |
+|---|---|---|---|
+| ProC-SAM3 → SegEarth-OV3 | LoveDA | −0.58 | −0.42 ± 0.32 |
+| ProC-SAM3 → SegEarth-OV3 | Potsdam | +0.56 | −0.27 ± 0.44 (`all`: −0.02) |
+| ConInfer → SegEarth-OV | Potsdam | −0.08 | −1.92 ± 0.66 |
+| ConInfer → SegEarth-OV | LoveDA | +0.95 | **−3.41 ± 0.93** |
+
+> ⭐⭐ **Two 2026 methods, two backbone families, two datasets each: no challenger keeps a land-cover lead once both pipelines get the same ~200-tile calibration. Their published-point gaps (−0.58 to +0.95) span both signs; after calibration all four are ≤ 0, and the CLIP pair goes clearly negative.** The only surviving positives anywhere are on the Potsdam catch-all (`clutter` +5.41 / +5.30), which `--objective real` does not calibrate.
+
+⚠️ What this does **not** show: that the challengers' ideas are useless (they are measured only in combination with their own score scales), or that the published comparisons were run unfairly. It shows that a single published operating point is an unreliable place to compare two pipelines, because each pipeline's threshold is off by a different amount (SegEarth-OV's lever 1 is +4.41 on LoveDA, ConInfer's +2.51).

@@ -116,3 +116,14 @@ Predictions (catch-all-excluded, ConInfer − SegEarth-OV, paired over 5 folds):
 **Branch fired: K0 fails, so the absorption question is moot on Potsdam.** ConInfer shows no land-cover lead over SegEarth-OV on these tiles, where prompts, τ and catch-all are identical. LoveDA decides.
 
 ⚠️ **A gap in this pre-registration:** it has no branch for Δ_C < −0.5. The ProC-SAM3 pre-registration had one ("worse evidence once calibrated"). The measured −1.92 ± 0.66 (0/5 folds, mean + 2sd = −0.60) is reported as a result but does not carry a pre-registered reading.
+
+## Outcome — LoveDA, 4–5 Oct 2026
+
+Gates: SegEarth-OV on our 1669 tiles **36.92** (G0 ⏳, published figure not yet copied in); rule check 0 of 1,704,296,271 px ✅; G3 ✅ (`check_pair_caches.py`); G4 ✅ ConInfer reproduces its recorded LoveDA levers (B − A +2.51, C − B −0.10).
+
+| | prediction | measured (land cover, ConInfer − SegEarth-OV) | |
+|---|---|---|---|
+| L0 | Δ_A ≥ +1.0 | **+0.95 ± 1.14**, 4/5 (full +0.09) | ⛔ by 0.05 |
+| L1 | Δ_C ≥ +0.5 and ≥ 0.5 · Δ_A | **−3.41 ± 0.93, 0/5** (full −3.45) | ⛔ |
+
+L0 misses its bar by 0.05, so by the letter the absorption question is moot here too. ⚠️ That reading is too convenient to lean on: +0.95 is effectively at the bar. **Read either way, the outcome is the same: whatever lead ConInfer has at its published operating point does not survive calibration, and the sign reverses** (−3.41, every fold). Again no branch existed for Δ_C < −0.5; recorded as the same gap.
