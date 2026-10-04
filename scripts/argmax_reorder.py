@@ -713,10 +713,14 @@ def main():
               f'**{100 * worst:.1f}%** '
               f'(`{LB.names[ridx[int(np.argmax(rel[ridx]))]]}`); the catch-all '
               f'`{LB.catch_all}` spreads {100 * bg_rel:.1f}%. '
-              + ('⚠️ The catch-all is the least stable, which is expected: '
-                 '`--objective real` does not score it, so its scale is only '
-                 'weakly identified and its spread is not evidence about the fit. '
-                 if bg_rel > worst else '') +
+              + ('' if bg_rel <= worst else
+                 ('⚠️ The catch-all is the least stable, which is expected: '
+                  '`--objective real` does not score it, so its scale is only '
+                  'weakly identified and its spread is not evidence about the fit. ')
+                 if args.objective == 'real' else
+                 ('⚠️ The catch-all is the least stable. Under `--objective all` it '
+                  'IS scored, so this spread is not explained by identifiability; '
+                  'read it as instability of the catch-all fit. ')) +
               ('⭐ **The fitted scales are stable**, so any scatter in the gains is '
                'evaluation noise from small folds rather than an unstable fit — '
                'which points at a larger cache, not at abandoning the rule.\n'
