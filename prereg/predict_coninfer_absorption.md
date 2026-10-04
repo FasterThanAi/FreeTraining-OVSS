@@ -92,3 +92,27 @@ Notation: Δ_X = ConInfer − SegEarth-OV, paired, catch-all-excluded, at rung X
 - ConInfer's own settings differ from SegEarth-OV's beyond the GMM: `feature_up=False`, `cls_token_lambda=0`, `attn_lambda=0.6`, no sliding window, `keep_ratio=False`. Each arm keeps its own; the comparison is **method against method**, not GMM alone.
 - Our ConInfer runs use torch 2.4.1 instead of their pinned 2.7.1 (`CONINFER_RESULTS.md`).
 - Potsdam has no ConInfer published figure, so the challenger has no reproduction gate there. Its internal consistency (G4) is the substitute.
+
+---
+
+## Outcome — Potsdam, 4 Oct 2026
+
+Gates:
+- **G0 ⏳ open.** SegEarth-OV on our 2016 tiles: **47.13**. The published figure has not yet been copied in, so 47.13 is not yet counted as a faithful reproduction.
+- **G1 ✅** rule check: 0 of 490,655,997 valid pixels differ.
+- **G3 ✅** same 2016 tiles, identical `gt` on every tile.
+- **G4 ✅** ConInfer's rerun reproduces its recorded results exactly (B − A +1.99 ± 0.17, C − B +1.77 ± 0.12, same scales).
+
+Predictions (catch-all-excluded, ConInfer − SegEarth-OV, paired over 5 folds):
+
+| | prediction | measured | |
+|---|---|---|---|
+| **K0** | Δ_A ≥ +1.0 | **−0.08 ± 0.62** (full +0.21 ± 0.93) | ⛔ |
+| **K1** ⭐ | Δ_C ≥ +0.5 and ≥ 0.5 · Δ_A | **−1.92 ± 0.66, 0/5 folds** | ⛔ (and moot: there is no lead to test) |
+| K2 | SegEarth-OV lever 1 within ±1.0 of +1.99 | **+2.07** | ✅ |
+| K3 | ≥ 3 of 5 real classes ahead at C | **1 of 5** (`impervious_surface`) | ⛔ |
+| K4 | full and land-cover Δ_C same sign | −0.72 and −1.92 | ✅ |
+
+**Branch fired: K0 fails, so the absorption question is moot on Potsdam.** ConInfer shows no land-cover lead over SegEarth-OV on these tiles, where prompts, τ and catch-all are identical. LoveDA decides.
+
+⚠️ **A gap in this pre-registration:** it has no branch for Δ_C < −0.5. The ProC-SAM3 pre-registration had one ("worse evidence once calibrated"). The measured −1.92 ± 0.66 (0/5 folds, mean + 2sd = −0.60) is reported as a result but does not carry a pre-registered reading.

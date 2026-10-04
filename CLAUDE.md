@@ -199,7 +199,15 @@ survives on LoveDA (worse evidence). ~6× inference cost. ⚠️ Two of my gates
 posed (LoveDA G2 old fold partition; Potsdam branch mechanism). ⭐ **`--objective all` arm (prereg `2158a9b`)**: calibrating `clutter`
 shrinks its gap **+5.41 → +3.72** (Q1 ⛔, partly absorbed, no verdict); full +0.60 ± 0.88 (Q2 ⛔ narrowly,
 all of it `clutter`); land cover **−0.02 ± 0.69** (Q3 ✅). Land-cover absorption holds under BOTH
-objectives. ⛔ Q4 (the §9b trade in each arm) fails on ProC-SAM3. Next: ConInfer vs SegEarth-OV (CLIP), then Vaihingen.
+objectives. ⛔ Q4 (the §9b trade in each arm) fails on ProC-SAM3.
+⭐ **CLIP pair, @AUDIT_CONINFER_RESULTS.md (prereg `d14ca4f`): ConInfer vs SegEarth-OV on Potsdam** — identical
+prompts/τ/catch-all. SegEarth-OV on our tiles **47.13** (published value not yet copied in, G0 open);
+rule check 0 px, G3 ✅, ConInfer levers reproduce exactly. ⛔ **K0: no lead to test** (land cover −0.08 at
+the published point). ⛔ **After both levers SegEarth-OV leads by 1.92 ± 0.66 on land cover, 0/5 folds**
+(`tree` −6.31) — no prereg branch for that sign (a gap, recorded). ✅ K2: lever 1 +2.07 vs +1.99 —
+per-class τ pays on a THIRD pipeline. ⭐ Both challengers' only Potsdam edge is `clutter` (+5.41, +5.30).
+⚠️ SegEarth-OV's SimFeatUp needs FeatUp's CUDA op; a tested pure-torch equivalent is used (~4 s/tile).
+Next: ConInfer LoveDA (≈2 GPU h, ~20 GB), then Vaihingen.
 
 ### ⛔ THE PAIRWISE PROMPT CHECK IS CLOSED TOO. @VOCAB_PAIRWISE_RESULTS.md, 3 Oct.
 
