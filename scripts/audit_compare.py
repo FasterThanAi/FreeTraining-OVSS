@@ -24,10 +24,20 @@ def main():
     ap.add_argument('--challenger', required=True)
     ap.add_argument('--name', default='challenger')
     ap.add_argument('--md', default=None)
+    ap.add_argument('--allow-renamed', action='store_true',
+                    help='accept different class NAMES if count and catch-all index match '
+                         '(e.g. mmseg metainfo names vs a cache\'s prompt names). Only safe '
+                         'when the ground truth was verified identical tile by tile.')
     a = ap.parse_args()
     B, C = load(a.base), load(a.challenger)
-    if B['classes'] != C['classes'] or B['bg'] != C['bg']:
-        raise SystemExit('class lists or catch-all differ between the two files')
+    if B['bg'] != C['bg'] or len(B['classes']) != len(C['classes']):
+        raise SystemExit('class count or catch-all index differ between the two files')
+    if B['classes'] != C['classes']:
+        if not a.allow_renamed:
+            raise SystemExit(f'class names differ: {B["classes"]} vs {C["classes"]}. If the ground '
+                             f'truth is verified identical, pass --allow-renamed')
+        print('⚠️ names differ, paired by index: ' + ', '.join(
+            f'{x}={y}' for x, y in zip(B['classes'], C['classes']) if x != y) + '\n')
     if len(B['folds']) != len(C['folds']):
         raise SystemExit('fold counts differ')
     cls, bg = B['classes'], B['bg']
