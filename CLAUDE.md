@@ -196,8 +196,10 @@ though its published gaps were −1.27 and +0.95. ⛔ Potsdam's full-mIoU lead s
 **entirely `clutter`** (+5.41 → +0.90 mIoU), which `--objective real` never calibrates — the protocol
 cannot speak to it. ⛔ Its named mechanism (grass↔tree) is refuted: `tree` −1.28. ⛔ `barren` −3.07
 survives on LoveDA (worse evidence). ~6× inference cost. ⚠️ Two of my gates/branches were badly
-posed (LoveDA G2 old fold partition; Potsdam branch mechanism). Next: Vaihingen, `--objective all`
-arm, ConInfer vs SegEarth-OV (CLIP).
+posed (LoveDA G2 old fold partition; Potsdam branch mechanism). ⭐ **`--objective all` arm (prereg `2158a9b`)**: calibrating `clutter`
+shrinks its gap **+5.41 → +3.72** (Q1 ⛔, partly absorbed, no verdict); full +0.60 ± 0.88 (Q2 ⛔ narrowly,
+all of it `clutter`); land cover **−0.02 ± 0.69** (Q3 ✅). Land-cover absorption holds under BOTH
+objectives. ⛔ Q4 (the §9b trade in each arm) fails on ProC-SAM3. Next: ConInfer vs SegEarth-OV (CLIP), then Vaihingen.
 
 ### ⛔ THE PAIRWISE PROMPT CHECK IS CLOSED TOO. @VOCAB_PAIRWISE_RESULTS.md, 3 Oct.
 

@@ -175,7 +175,62 @@ ProC-SAM3's new catch-all words (`mixed`, `scattered`) do raise `clutter` IoU by
 
 > ⭐⭐ **On land cover, ProC-SAM3's changes to SegEarth-OV3 are absorbed by ~200-tile calibration on both datasets**, even though its published differences were large and went in opposite directions on the two (−1.27 and +0.95). What survives is in the classes the calibration objective does not score (the catch-all), or is a loss (`barren`, `tree`). Its prompt pool costs ~6× the inference time.
 
+---
+
+# Data point 2b: Potsdam with the catch-all calibrated (`--objective all`)
+
+Pre-registered in `prereg/predict_procsam3_potsdam_objall.md` before either arm ran. It is identical to data point 2 except that both arms are refitted with `--objective all`, which scores `clutter`, so lever 2 can move it.
+
+✅ **H0 passes in both arms**: rung A per fold is identical to the `real` runs.
+
+## The result, both objectives side by side
+
+ProC-SAM3 − SegEarth-OV3, paired over the same 5 folds:
+
+| rung | metric | `real` | **`all`** |
+|---|---|---|---|
+| A | full | +0.95 ± 0.66 | +0.95 ± 0.66 |
+| A | land cover | +0.56 ± 0.39 | +0.56 ± 0.39 |
+| C | full | +0.68 ± 0.56, 4/5 | **+0.60 ± 0.88**, 4/5 |
+| C | ⭐ land cover | −0.27 ± 0.44 | ⭐ **−0.02 ± 0.69** |
+| C | `clutter` IoU | +5.41 | **+3.72** |
+
+Per class at C under `all`: `road` +1.71, `building` +0.75, `grass` +0.04, `tree` −1.22, `car` −1.37, `clutter` +3.72.
+
+Absolute rung C, each arm:
+
+| | `real` full | `all` full | `real` land cover | `all` land cover |
+|---|---|---|---|---|
+| SegEarth-OV3 | 63.30 | 63.56 | 73.08 | 72.94 |
+| ProC-SAM3 | 63.98 | 64.17 | 72.81 | 72.93 |
+
+## Reading
+
+- **Calibrating the catch-all closes about a third of ProC-SAM3's `clutter` lead (+5.41 → +3.72), not half.** The remaining full-mIoU lead, +0.60, is that `clutter` gap and nothing else: 3.72 / 6 classes = +0.62. It is also inside the noise (sd 0.88, mean − 2sd −1.16).
+- **Land cover is a tie under either objective** (−0.27 and −0.02). The absorption verdict on land cover does not depend on which objective the fit uses.
+- The fits differ on `clutter`. SegEarth-OV3 gives it a scale of **2.19**; ProC-SAM3 gives it **3.66**, tied with `tree`, while `road`, `grass` and `car` are tied at 0.46. ⚠️ That tie structure suggests ProC-SAM3's fit sits on the edge of the search range for several classes, so its `clutter` gain may be under-fitted. Not chased: the pre-registration fixes the range.
+
+## Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| H0 | rung A unchanged | identical in both arms | ✅ |
+| **Q1** ⭐ | `clutter` Δ at C ≤ +2.7 | **+3.72** | ⛔ |
+| Q2 | full \|Δ_C\| ≤ 0.5 | **+0.60** | ⛔ narrowly |
+| Q3 | land cover \|Δ_C\| ≤ 0.5 | **−0.02** | ✅ |
+| Q4 | in each arm, `all` gives higher full and lower land cover than `real` | SegEarth-OV3 ✅; ProC-SAM3 ⛔: its land cover also rises (72.81 → 72.93) | ⛔ |
+
+**Branch fired: `clutter` Δ between +2.7 and +4.0, so the catch-all difference is partly absorbed and gets no verdict.** Q4's failure is mine: I assumed the WEEK3 §9b trade (scoring the catch-all costs land cover) would hold in both arms, and on ProC-SAM3 it does not.
+
+## Where the audit stands after three arms
+
+| | LoveDA | Potsdam `real` | Potsdam `all` |
+|---|---|---|---|
+| land cover, after both levers | −0.42 ± 0.32 | −0.27 ± 0.44 | −0.02 ± 0.69 |
+| full, after both levers | −0.26 | +0.68 | +0.60 (all `clutter`) |
+
+> ⭐ **ProC-SAM3 brings no land-cover evidence that per-class calibration of SegEarth-OV3 cannot reach, on either dataset or objective.** Its one surviving difference is a partly-absorbed `clutter` gain on Potsdam (+3.72 IoU, 0.90% of pixels). It costs ~6× the inference time.
+
 **Next, in order:**
-1. Vaihingen: same prompts as Potsdam, published by ProC-SAM3.
-2. A pre-registered `--objective all` arm on Potsdam, which prices the catch-all difference.
-3. A second method family: ConInfer against SegEarth-OV (CLIP).
+1. A second method family: ConInfer against SegEarth-OV (CLIP).
+2. Vaihingen: same prompts as Potsdam, published by ProC-SAM3.

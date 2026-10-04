@@ -52,3 +52,17 @@ Point estimates: `clutter` Δ +3.0, full Δ_C +0.4. So Q1 is a genuine coin-flip
 - quoting `all` alone.
 
 Both objectives are reported side by side.
+
+---
+
+## Outcome — 4 Oct 2026
+
+- **H0 ✅** in both arms. Rung A per fold is identical to the `real` runs (SegEarth-OV3 58.33 / 58.00 / 57.35 / 57.88 / 57.65; ProC-SAM3 58.81 / 58.07 / 59.02 / 59.11 / 58.94).
+- **Q1 ⛔** `clutter` Δ at C = **+3.72** (from +5.41 under `real`). It shrank by 31%, not by half.
+- **Q2 ⛔** narrowly: full Δ_C = **+0.60 ± 0.88**, 4/5 folds (mean − 2sd −1.16).
+- **Q3 ✅** land-cover Δ_C = **−0.02 ± 0.69**.
+- **Q4 ⛔** holds for SegEarth-OV3 (full 63.30 → 63.56, land cover 73.08 → 72.94) but **not** for ProC-SAM3: its full mIoU rises (63.98 → 64.17) and its land cover rises too (72.81 → 72.93).
+
+**Branch: `clutter` Δ between +2.7 and +4.0 → partly absorbed; no verdict on that class.** Both objectives are reported. Q3 holds, so the land-cover comparison stays the headline: absorbed under either objective.
+
+Full record: `AUDIT_PROCSAM3_RESULTS.md`.
