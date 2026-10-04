@@ -184,6 +184,21 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
+
+Plan `RESEARCH_DIRECTION_AUDIT.md`. Absorption test: give baseline and challenger the SAME ~200-tile
+calibration (both levers, identical folds) and see whether the challenger's gain survives.
+ProC-SAM3 (2606.21863) reproduced exactly (LoveDA **46.06**/46.1, Potsdam **58.83**/58.8) after five
+fixes to its released code (`scripts/procsam3_run.py` freezes the shipped prompt pool;
+`patch_procsam3_paths.sh`). Cache `procsam3_cache.py`, rule check 0 px differ on both.
+⭐ **Land cover only, after calibration: LoveDA −0.42 ± 0.32, Potsdam −0.27 ± 0.44 — ABSORBED on both**,
+though its published gaps were −1.27 and +0.95. ⛔ Potsdam's full-mIoU lead survives (+0.68) but is
+**entirely `clutter`** (+5.41 → +0.90 mIoU), which `--objective real` never calibrates — the protocol
+cannot speak to it. ⛔ Its named mechanism (grass↔tree) is refuted: `tree` −1.28. ⛔ `barren` −3.07
+survives on LoveDA (worse evidence). ~6× inference cost. ⚠️ Two of my gates/branches were badly
+posed (LoveDA G2 old fold partition; Potsdam branch mechanism). Next: Vaihingen, `--objective all`
+arm, ConInfer vs SegEarth-OV (CLIP).
+
 ### ⛔ THE PAIRWISE PROMPT CHECK IS CLOSED TOO. @VOCAB_PAIRWISE_RESULTS.md, 3 Oct.
 
 All 60 single-word LoveDA decisions vs published, prereg `e2be57c`. ⛔ **P1: exclusivity agrees on

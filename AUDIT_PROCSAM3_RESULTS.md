@@ -104,3 +104,78 @@ Mean fitted scales, renormalised to geometric mean 1:
 - ⚠️ **One dataset.** ProC-SAM3's headline is an *average over eight datasets*, and on LoveDA its own published number is already below SegEarth-OV3's. **Potsdam (+1.0 published) is the test that could go the other way.**
 - ⚠️ **Cost.** ProC-SAM3 runs 28 prompts per tile against 11. On this card that is about **5.1 s/tile** (20.3 s per 4-tile iteration) against SegEarth-OV3's 0.85 s/tile (WEEK1 §6), roughly 6× slower,, with no LoveDA benefit after calibration. Report this beside the accuracy.
 - Disk: the cache is 19 GB, and the workstation is at 97% (13 GB free). Potsdam needs space freed first.
+
+---
+
+# Data point 2: Potsdam. The full-mIoU lead survives, and it is entirely the catch-all
+
+**4 Oct 2026.** Pre-registered in `prereg/predict_procsam3_potsdam.md` (`af11344`).
+
+## Gates, all passed
+
+| gate | requirement | measured | |
+|---|---|---|---|
+| G0 | ProC-SAM3 reproduces its published 58.8 | **58.83**; cache cross-check 58.83 | ✅ |
+| G1 | rule check | **0 of 490,655,997** px differ | ✅ |
+| G2 | SegEarth-OV3's rung A per fold equals 58.33 / 58.00 / 57.35 / 57.88 / 57.65 | identical | ✅ |
+| G3 | same tiles and ground truth in both caches | same 2016 tile names, **0** tiles with different gt | ✅ |
+
+## The result, paired over identical folds
+
+| rung | metric | SegEarth-OV3 | ProC-SAM3 | Δ | folds ahead |
+|---|---|---|---|---|---|
+| A | full | 57.84 | 58.79 | +0.95 ± 0.66 | 5/5 |
+| A | excl. catch-all | 66.03 | 66.60 | +0.56 ± 0.39 | 5/5 |
+| B | full | 58.44 | 59.10 | +0.66 ± 0.42 | 5/5 |
+| B | excl. catch-all | 67.08 | 66.96 | −0.12 ± 0.47 | 2/5 |
+| **C** | **full** | **63.30** | **63.98** | **+0.68 ± 0.56** | 4/5 |
+| ⭐ **C** | **excl. catch-all** | **73.08** | **72.81** | ⭐ **−0.27 ± 0.44** | 2/5 |
+
+Per class (Δ IoU, ProC-SAM3 minus SegEarth-OV3):
+
+| class | A | B | C |
+|---|---|---|---|
+| road | +1.78 | +0.97 | +1.18 |
+| building | +0.29 | +0.57 | +0.33 |
+| grass | +0.16 | +0.03 | −0.27 |
+| ⛔ tree | −1.69 | −1.68 | **−1.28** |
+| car | +2.26 | −0.50 | −1.29 |
+| ⭐ **clutter** *(catch-all)* | +2.89 | +4.54 | ⭐ **+5.41** |
+
+> ⭐⭐ **ProC-SAM3's whole full-mIoU lead at C is the catch-all.** `clutter` +5.41 IoU, divided over 6 classes, is **+0.90 mIoU**, more than the +0.68 total. **On the five land-cover classes the lead is absorbed (−0.27 ± 0.44), exactly as on LoveDA (−0.42 ± 0.32).** This is the WEEK3 §9h catch-all artefact a fourth time, now inside a competitor's gain, and it is why both metrics are always reported.
+
+### ⚠️ Why the catch-all difference survives: the protocol never calibrates it
+
+Both arms are fitted with `--objective real`, which does **not** score the catch-all. Its scale and threshold are not identified (`clutter` is fitted at 1.78 in SegEarth-OV3 and 3.36 in ProC-SAM3, with fold-to-fold spreads of 1.26–3.77).
+
+So **the absorption test, as pre-registered, cannot absorb a difference on the catch-all.** "It survives" means "this protocol does not reach it". It does not mean "calibration cannot reach it".
+
+ProC-SAM3's new catch-all words (`mixed`, `scattered`) do raise `clutter` IoU by 2.9–5.4. Whether calibration could produce the same improvement is an open question, and it needs its own pre-registered arm (`--objective all`).
+
+## Predictions, scored
+
+| | prediction | measured | |
+|---|---|---|---|
+| **P1** ⭐ | \|Δ_C\| ≤ 0.5 (full) | **+0.68** | ⛔ **fails**, entirely through the catch-all |
+| P2 | Δ_C ≤ Δ_A − 0.5 | +0.95 → +0.68 | ⛔ |
+| P3 | `tree`:`grass` scale ratio within 30% | 8.2 vs 6.0 (37%) | ⛔ |
+| P4 | ProC-SAM3's `tree` Δ at C ≤ +2.0 | **−1.28** | ✅ |
+| **P5** | catch-all-excluded \|Δ_C\| ≤ 0.5 | **−0.27** | ✅ |
+
+⛔ **The branch the pre-registration named for Δ_C > +0.5 fired, and its stated mechanism is refuted.** It read: *"new evidence on the one pair a decision rule cannot reach"*. But `grass` −0.27 and `tree` −1.28 at C. The `grass`↔`tree` pair is **not** where the lead lives. The extra `grass` words added nothing that survives calibration. That is recorded as a branch whose condition held and whose explanation did not.
+
+## Both data points, read together
+
+| | LoveDA | Potsdam |
+|---|---|---|
+| published-point gap, full | −1.27 | +0.95 |
+| **after both levers, full** | −0.26 | **+0.68** (all catch-all) |
+| ⭐ **after both levers, land cover only** | ⭐ **−0.42 ± 0.32** | ⭐ **−0.27 ± 0.44** |
+| largest surviving per-class gap | `barren` −3.07 | `clutter` +5.41 *(catch-all)*, `tree` −1.28 |
+
+> ⭐⭐ **On land cover, ProC-SAM3's changes to SegEarth-OV3 are absorbed by ~200-tile calibration on both datasets**, even though its published differences were large and went in opposite directions on the two (−1.27 and +0.95). What survives is in the classes the calibration objective does not score (the catch-all), or is a loss (`barren`, `tree`). Its prompt pool costs ~6× the inference time.
+
+**Next, in order:**
+1. Vaihingen: same prompts as Potsdam, published by ProC-SAM3.
+2. A pre-registered `--objective all` arm on Potsdam, which prices the catch-all difference.
+3. A second method family: ConInfer against SegEarth-OV (CLIP).

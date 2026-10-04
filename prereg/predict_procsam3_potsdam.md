@@ -75,3 +75,15 @@ Notation: Δ_X = ProC-SAM3 − SegEarth-OV3 at rung X.
 - The decoder threshold differs (0.4 vs 0.2). Each arm keeps its own, as part of "the method".
 - Our `sam3.pt` is used in both arms.
 - One dataset per data point. Vaihingen is the obvious third: same prompts as Potsdam, and ProC-SAM3 publishes it.
+
+---
+
+## Outcome — 4 Oct 2026
+
+- Gates G0–G3 all pass.
+- **P1 ⛔** +0.68, all of it catch-all: `clutter` +5.41, i.e. +0.90 of full mIoU.
+- **P5 ✅** catch-all-excluded −0.27 ± 0.44.
+- P2 ⛔, P3 ⛔, P4 ✅ (`tree` −1.28).
+- The Δ_C > +0.5 branch fired. **Its stated mechanism (`grass`↔`tree`) is refuted.** The surviving lead lives in the catch-all, which `--objective real` never calibrates.
+
+Full record: `AUDIT_PROCSAM3_RESULTS.md`.
