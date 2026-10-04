@@ -59,6 +59,49 @@ try:                               # absent in the upstream SegEarth-OV repo
 except ImportError:
     ConInfer_segmentor = None
 
+# ---- SimFeatUp's adaptive convolution ---------------------------------------
+# Upstream SegEarth-OV (feature_up=True) calls FeatUp's COMPILED CUDA op
+# `AdaptiveConv`; when it is absent `simfeatup_dev/upsamplers.py` sets it to None
+# and crashes with "'NoneType' object has no attribute 'apply'". It cannot be built
+# here (system nvcc 13.3 vs torch's cu121, WEEK1_RESULTS §2). The same file ships
+# the reference math, `adaptive_conv_py_simple`, but it materialises a
+# (C, k², H, W) unfold -- ~6 GB at the last 112->224 step. This computes the
+# IDENTICAL sum, out[b,c,h,w] = Σ_ij x[b,c,h+i,w+j] · f[b,h,w,i,j], one kernel
+# offset at a time, accumulating in float32. Tested equal to the reference in
+# scripts/test_adaptive_conv.py. ⚠️ A deviation from their environment: report it,
+# and rely on the reproduction gate (published mIoU) to catch any difference.
+def adaptive_conv_offsets(x, filters):
+    b, c, h1, w1 = x.shape
+    b2, h2, w2, k, k2 = filters.shape
+    assert b == b2 and k == k2 and h2 == h1 - k + 1 and w2 == w1 - k + 1
+    out = torch.zeros((b, c, h2, w2), dtype=torch.float32, device=x.device)
+    f = filters.float()
+    for i in range(k):
+        for j in range(k):
+            out += x[:, :, i:i + h2, j:j + w2].float() * f[:, :, :, i, j].unsqueeze(1)
+    return out.to(x.dtype)
+
+
+class AdaptiveConvTorch:
+    @staticmethod
+    def apply(x, filters):
+        return adaptive_conv_offsets(x, filters)
+
+
+try:
+    from simfeatup_dev import upsamplers as _UPS
+except ImportError:                 # repo without SimFeatUp
+    _UPS = None
+ADAPTIVE_CONV = 'n/a'
+if _UPS is not None:
+    if getattr(_UPS, 'AdaptiveConv', None) is None:
+        _UPS.AdaptiveConv = AdaptiveConvTorch
+        ADAPTIVE_CONV = 'torch-fallback'
+        print('  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch '
+              'equivalent (scripts/test_adaptive_conv.py)')
+    else:
+        ADAPTIVE_CONV = 'cuda'
+
 STATE = dict(out=None, classes=None, n=0, lo=float('inf'), hi=float('-inf'),
              ignore=0, seen=set(), full=False, thd=None, bg=None, mism=0, px=0, repeat=0)
 
@@ -218,7 +261,8 @@ def main():
     import json
     (out / '_meta.json').write_text(json.dumps(dict(
         bg_idx=st['bg'], prob_thd=st['thd'], classes=st['classes'], stride=1,
-        config=args.config, tiles=st['n'], source=cls.__name__), indent=1))
+        config=args.config, tiles=st['n'], source=cls.__name__,
+        adaptive_conv=ADAPTIVE_CONV), indent=1))
     print('\n  ⚠️ GATE: the mIoU above must match the un-instrumented run exactly')
     print('     (ConInfer LoveDA: 36.99). A read-only wrapper cannot change it; if it')
     print('     moved, do not use this cache.')
