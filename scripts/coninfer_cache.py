@@ -160,10 +160,17 @@ def main():
         import shutil
         free = shutil.disk_usage(out).free / 1e9
         n_est = len(runner.test_dataloader.dataset)
-        gb = 1024 * 1024 * 2 / 1e9 * len(classes) * n_est      # float16, 1024²
+        # Size from the FIRST tile's real shape (Potsdam is 512², LoveDA 1024²);
+        # an assumed 1024² over-estimated Potsdam 4x and could refuse a run that fits.
+        try:
+            from PIL import Image
+            w0, h0 = Image.open(runner.test_dataloader.dataset.get_data_info(0)['img_path']).size
+        except Exception:                                       # noqa: BLE001
+            w0 = h0 = 1024
+        gb = w0 * h0 * 2 / 1e9 * len(classes) * n_est           # float16, uncompressed
         print(f'  --cache-full: storing the full ({len(classes)}, H, W) score '
-              f'stack.\n    ~{gb:.1f} GB for {n_est} tiles ASSUMING 1024² '
-              f'(scale by (H·W)/1024² otherwise); {free:.1f} GB free.')
+              f'stack.\n    ~{gb:.1f} GB uncompressed for {n_est} tiles at {w0}x{h0}; '
+              f'{free:.1f} GB free.')
         if gb > free * 0.9:
             raise SystemExit(
                 f'\n⛔ Estimated {gb:.1f} GB against {free:.1f} GB free. Refusing '
