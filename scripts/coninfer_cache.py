@@ -53,11 +53,20 @@ from mmengine.runner import Runner
 # dinov3 -- the local copies must win over anything pip installed.
 sys.path.insert(0, str(Path.cwd()))
 import segearth_segmentor          # noqa: F401,E402  (registers SegEarthSegmentation)
-import ConInfer_segmentor          # noqa: E402
 import custom_datasets             # noqa: F401,E402
+try:                               # absent in the upstream SegEarth-OV repo
+    import ConInfer_segmentor      # noqa: F401,E402
+except ImportError:
+    ConInfer_segmentor = None
 
 STATE = dict(out=None, classes=None, n=0, lo=float('inf'), hi=float('-inf'),
-             ignore=0, seen=set(), full=False)
+             ignore=0, seen=set(), full=False, thd=None, bg=None, mism=0, px=0, repeat=0)
+
+
+def rule_pred(lg, thd, bg):
+    """The decision our fitting scripts assume: argmax, winners below prob_thd -> bg_idx."""
+    v, i = lg.max(0)
+    return torch.where(v < thd, torch.full_like(i, bg), i)
 
 
 def dump(ds):
@@ -70,6 +79,16 @@ def dump(ds):
 
     gt = ds.gt_sem_seg.data
     gt = gt[0] if gt.ndim == 3 else gt
+
+    # ---- RULE CHECK: the model's own prediction must equal the thresholded
+    # argmax of the scores we cache, or nothing fitted on the cache describes it.
+    if hasattr(ds, 'pred_sem_seg') and st['bg'] is not None:
+        pm = ds.pred_sem_seg.data
+        pm = pm[0] if pm.ndim == 3 else pm
+        rp = rule_pred(lg, st['thd'], st['bg'])
+        valid = gt != 255
+        st['mism'] += int(((pm.to(rp.device) != rp) & valid.to(rp.device)).sum())
+        st['px'] += int(valid.sum())
 
     # ---- convert to THIS project's convention -----------------------------
     # labels.py: mask value 0 = no-data/ignore, i+1 = classes[i].
@@ -151,8 +170,12 @@ def main():
                 f'to start a multi-hour run that will fill the disk partway '
                 f'through and leave a half-written cache -- which reads as valid.\n')
 
-    # Wrap AFTER the runner is built, so construction is untouched.
-    orig = ConInfer_segmentor.ConInferSegmentation.predict
+    # Wrap AFTER the runner is built, so construction is untouched. The class is
+    # whatever the config built (ConInferSegmentation or SegEarthSegmentation).
+    cls = type(runner.model)
+    orig = cls.predict
+    if getattr(orig, '_ovss_cache', False):
+        raise SystemExit('predict() is already wrapped -- refusing to cache twice')
 
     def wrapped(self, inputs, data_samples):
         outs = orig(self, inputs, data_samples)      # their code, unmodified
@@ -160,8 +183,13 @@ def main():
             dump(d)
         return outs
 
-    ConInfer_segmentor.ConInferSegmentation.predict = wrapped
-    print('  predict() wrapped (read-only)\n')
+    wrapped._ovss_cache = True
+    cls.predict = wrapped
+    m = runner.model
+    STATE['thd'] = float(m.prob_thd)
+    STATE['bg'] = int(m.bg_idx)
+    print(f'  {cls.__name__}.predict wrapped (read-only); prob_thd {STATE["thd"]}, '
+          f'bg_idx {STATE["bg"]}\n')
 
     runner.test()
 
@@ -175,9 +203,19 @@ def main():
     else:
         print('  ✅ conf lies in [0,1], matching the threshold grid our scripts use.')
     print(f'  ignored (255) pixels: {st["ignore"]:,}')
+    if st['px']:
+        r = st['mism'] / st['px']
+        print(f'  RULE CHECK: model pred vs thresholded argmax of seg_logits differ on '
+              f'{st["mism"]:,} of {st["px"]:,} valid px ({100 * r:.4f}%)'
+              + ('  ✅' if r < 1e-4 else '  ⛔ the cache does NOT describe their decision'))
+    import json
+    (out / '_meta.json').write_text(json.dumps(dict(
+        bg_idx=st['bg'], prob_thd=st['thd'], classes=st['classes'], stride=1,
+        config=args.config, tiles=st['n'], source=cls.__name__), indent=1))
     print('\n  ⚠️ GATE: the mIoU above must match the un-instrumented run exactly')
-    print('     (LoveDA: 36.99). A read-only wrapper cannot change it; if it moved,')
-    print('     do not use this cache.')
+    print('     (ConInfer LoveDA: 36.99). A read-only wrapper cannot change it; if it')
+    print('     moved, do not use this cache.')
+    print('ALL_DONE')
 
 
 if __name__ == '__main__':
