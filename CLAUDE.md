@@ -212,6 +212,15 @@ per-class τ pays on a THIRD pipeline. ⭐ Both challengers' only Potsdam edge i
 0/5 folds.** SegEarth-OV's lever 1 is **+4.41** (its τ 0.3 is badly off-level). ⭐ **Audit after 4 pairs: no
 challenger keeps a land-cover lead under equal calibration (−0.42, −0.27, −1.92, −3.41).** Next: Vaihingen.
 
+### ⛔ IDEA 1, LABEL-SHIFT THRESHOLD TRANSFER, IS CLOSED. @LABEL_SHIFT_RESULTS.md, 6 Oct.
+
+Prereg `e1d1127`. Reweight source P(pred,bin|class) by target priors from unlabelled predictions (MLLS/BBSE),
+refit τ. 10 pairs, 4 datasets, 3 pipelines. ⛔ L1: TRUE-prior ceiling closes ≥50% of copy→matched on only
+**2 of 7**; ⛔ L2: label-free beats copying on **0 of 8** (−23.81 at worst); ⛔ MLLS priors worse than none on 7/10.
+⭐ **Reason measured: class-conditional score distributions shift 1.8–6.3× the noise floor on 9 of 10 pairs —
+RS threshold miscalibration across regions is APPEARANCE shift, not class-mix shift.** Only UAVid train→val
+(0.8×) is label shift, and copying already works there. Branch fired: no second reweighting scheme.
+
 ### ⛔ THE PAIRWISE PROMPT CHECK IS CLOSED TOO. @VOCAB_PAIRWISE_RESULTS.md, 3 Oct.
 
 All 60 single-word LoveDA decisions vs published, prereg `e2be57c`. ⛔ **P1: exclusivity agrees on

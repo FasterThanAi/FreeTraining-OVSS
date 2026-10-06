@@ -55,3 +55,33 @@ Point expectation: works on train→val pairs (small appearance change), partial
 - The target marginal uses valid-mask pixels (`gt > 0`): the no-data mask, not the class labels.
 - Prior estimation is transductive (on the evaluation tiles' predictions), as it would be in deployment.
 - S uses all labelled source tiles while M uses 200 target tiles; source arms are therefore not data-starved.
+
+---
+
+## Outcome — 6 Oct 2026 (10 pairs, 4 datasets, 3 pipelines)
+
+| pair | A | S copy | R\* true priors | Rm MLLS | M 200 labels | TV\* / floor |
+|---|---|---|---|---|---|---|
+| SAM 3 LoveDA rural→urban | 53.06 | −1.02 | −0.69 | −2.08 | +0.67 | 3.5× |
+| SAM 3 LoveDA urban→rural | 41.03 | +1.09 | +0.03 | −23.81 | +2.84 | 2.1× |
+| SAM 3 LoveDA train→val | 47.75 | −0.65 | +1.10 | −5.60 | +0.90 | 1.8× |
+| SAM 3 UAVid train→val | 57.33 | +1.03 | +1.04 | +1.05 | +0.91 | **0.8×** |
+| SAM 3 Potsdam→Vaihingen | 75.28 | +0.94 | +1.44 | −11.36 | +2.26 | 6.3× |
+| SAM 3 Vaihingen→Potsdam | 66.08 | −1.00 | −5.73 | −17.98 | +0.90 | 4.2× |
+| SegEarth-OV LoveDA rural→urban | 41.40 | +4.67 | +4.91 | −2.52 | +5.53 | 4.8× |
+| SegEarth-OV LoveDA urban→rural | 34.57 | +4.34 | +3.80 | +3.62 | +4.76 | 6.1× |
+| ConInfer LoveDA rural→urban | 46.38 | −0.33 | +1.46 | −4.01 | +2.56 | 5.0× |
+| ConInfer LoveDA urban→rural | 33.32 | +1.14 | +0.18 | −0.53 | +2.44 | 5.1× |
+
+| | prediction | measured | |
+|---|---|---|---|
+| **L1** | R\* closes ≥ 50% of S→M on ≥ half the within-domain pairs | **2 of 7** scorable (train→val 113%, ConInfer r→u 62%); UAVid unscorable (S ≈ M) | ⛔ |
+| **L2** | Rm − S ≥ +0.5 on ≥ half | **0 of 8**; Rm is catastrophic on several (−23.81, −17.98) | ⛔ |
+| L3 | MLLS prior error < source prior error on every pair | worse on 7 of 10 | ⛔ |
+| L4 | sensor pairs TV\* ≥ 3× floor and Rm − S < +0.5 | 6.3× / 4.2×, Rm far below S | ✅ |
+| L5 | TV\*/floor negatively rank-correlated with R\*'s share | ρ = −0.18 over 9 pairs | ⛔ (sign right, not established) |
+| L6 | LoveDA rural↔urban TV\* ≥ 2× floor | 2.1–6.1× on all six | ✅ |
+
+**Branch fired: R\* fails broadly → label shift is not the shift that breaks thresholds in remote sensing. The idea is closed; no second reweighting scheme.**
+
+⭐ **What it establishes instead:** in 9 of 10 pairs, including same-sensor train→val, the class-conditional score distribution itself moves (TV\* 1.8–6.3× its no-shift floor). Only UAVid train→val (0.8×) behaves as label shift, and there plain copying already works (+1.03). The MLLS estimator makes the prior *worse* under that conditional shift, because the mixture components it assumes are wrong. **Threshold miscalibration across RS regions is appearance shift, not class-mix shift**, measured on four datasets and three pipelines.
