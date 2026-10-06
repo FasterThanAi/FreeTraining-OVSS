@@ -212,6 +212,20 @@ per-class τ pays on a THIRD pipeline. ⭐ Both challengers' only Potsdam edge i
 0/5 folds.** SegEarth-OV's lever 1 is **+4.41** (its τ 0.3 is badly off-level). ⭐ **Audit after 4 pairs: no
 challenger keeps a land-cover lead under equal calibration (−0.42, −0.27, −1.92, −3.41).** Next: Vaihingen.
 
+### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
+
+Prereg `4ebacb7`. Dawid–Skene over SAM 3 / SegEarth-OV / ConInfer votes on unlabelled tiles, the target's own (pred, bin) as a 4th annotator (EM), then the usual τ fit. 2 datasets × 3 targets.
+⛔ I1 0/6 (DS best 44% of M; SAM 3 target −3.13 LoveDA, −1.46 Potsdam).
+⛔ I2 0/6: even the LABELLED ceiling P\* misses the ±0.05 curve spec (0.066–0.173).
+⭐ **Reason measured: errors are correlated GIVEN THE CLASS, φ +0.16 to +0.42 on every pair**, highest for the two CLIP pipelines (I4 ✅).
+⚠️ Unregistered: the consensus baseline lifts the weaker CLIP models (LoveDA SegEarth-OV +4.21) but not SAM 3. That is pseudo-labelling by a stronger model; not claimed.
+⭐ **Three routes now closed with measured reasons:**
+- own scores, curve error 0.111;
+- transfer, appearance shift;
+- agreement, correlated errors.
+
+**The ~200-tile cost is irreducible.**
+
 ### ⛔ IDEA 1, LABEL-SHIFT THRESHOLD TRANSFER, IS CLOSED. @LABEL_SHIFT_RESULTS.md, 6 Oct.
 
 Prereg `e1d1127`. Reweight source P(pred,bin|class) by target priors from unlabelled predictions (MLLS/BBSE),

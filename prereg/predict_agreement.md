@@ -63,3 +63,30 @@ Point expectation: the models share failures on hard pixels (shadows, mixed land
 - Three models is the minimum that makes Dawid–Skene identifiable. Two of the three share a CLIP ViT-B/16, so the independence assumption is weakest for that pair. That is what I4 measures.
 - On LoveDA the vocabularies differ across models (`building,roof,house` vs `roof`, `water` vs `river`). Classes are paired by index, as in the audit.
 - Deployment would cost three forward passes per tile.
+
+---
+
+## Outcome — 6 Oct 2026 (2 datasets × 3 targets)
+
+| dataset · target | A land cover | DS | CONS | P\* | M | O | curve err DS / P\* | DS folds + |
+|---|---|---|---|---|---|---|---|---|
+| LoveDA · SAM 3 | 47.66 | −3.13 | −1.12 | +0.85 | +1.15 | +1.79 | 0.178 / 0.111 | 0/5 |
+| LoveDA · SegEarth-OV | 38.12 | +1.06 | +4.21 | +4.01 | +4.57 | +4.70 | 0.308 / 0.173 | 5/5 |
+| LoveDA · ConInfer | 39.04 | −0.40 | +0.30 | +1.63 | +1.96 | +2.09 | 0.264 / 0.158 | 0/5 |
+| Potsdam · SAM 3 | 66.04 | −1.46 | +0.05 | +1.19 | +1.05 | +1.44 | 0.154 / 0.066 | 1/5 |
+| Potsdam · SegEarth-OV | 53.65 | +1.20 | +1.89 | +2.84 | +2.90 | +2.97 | 0.132 / 0.118 | 5/5 |
+| Potsdam · ConInfer | 53.52 | +1.11 | +1.62 | +2.42 | +2.52 | +2.55 | 0.110 / 0.116 | 5/5 |
+
+Within-class φ: LoveDA SAM 3~SegEarth-OV +0.236, SAM 3~ConInfer +0.155, SegEarth-OV~ConInfer **+0.316**; Potsdam +0.335, +0.318, **+0.423**.
+
+| | prediction | measured | |
+|---|---|---|---|
+| **I1** | DS ≥ +0.5 and ≥ 50% of M on ≥ 3 of 6 | **0 of 6** (best 44%, Potsdam ConInfer) | ⛔ |
+| **I2** | P\* curve error ≤ 0.05 on ≥ 3 of 6 | **0 of 6** (0.066–0.173) | ⛔ |
+| I3 | DS beats CONS on ≥ 4 of 6 | **0 of 6** | ⛔ |
+| I4 | CLIP pair shares errors most, φ ≥ 0.2, both datasets | 0.316 and 0.423, highest on both | ✅ |
+| I5 | DS curve error within 0.02 of P\* on ≥ 4 of 6 | 2 of 6 | ⛔ |
+
+**Branch fired: I2 ⛔.** The three pipelines' errors are correlated given the class (φ 0.16–0.42, all positive), so even the labelled ceiling misses the ±0.05 curve spec. Cross-model agreement cannot replace labels for thresholds. The label-free threshold family closes; no fourth model and no correlated-annotator extension.
+
+⚠️ Unregistered observation, reported and not claimed: the label-free CONS baseline reaches ≥ 50% of M on 3 of 6 cells (LoveDA SegEarth-OV +4.21 = 92% of M). All three are CLIP targets whose other two annotators include SAM 3, and it fails or is flat with SAM 3 as the target (−1.12, +0.05). That is a stronger model pseudo-labelling a weaker one, not a label-free calibration of the best pipeline.
