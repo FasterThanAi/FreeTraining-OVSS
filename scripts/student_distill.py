@@ -1,0 +1,409 @@
+"""
+Idea 3 — does a TRAINED student add evidence beyond the calibrated training-free teacher?
+
+WHY. Everything that reshapes the DECISION of a training-free pipeline works (per-class τ,
+per-class scale); everything that reshapes its EVIDENCE has failed, and three label-free routes
+to the decision are closed (AGREEMENT_RESULTS). What is left on Potsdam / Vaihingen after both
+levers is mostly ONE confusion (grass↔tree, +7.96 / +6.59 peeking, ERROR_CEILINGS), and SAM 3's
+scores separate that pair at AUC 0.83 only, so further gain needs NEW evidence.
+
+THE TEST. A small segmentation network trained on the target imagery is the cheapest source of
+new evidence. Two students, both judged against the teacher under EQUAL calibration (the audit
+rule: a gain that a 200-tile calibration also buys is not evidence):
+
+  PL    trained on the calibrated teacher's own decisions over all target tiles
+        (pseudo-labels; label-free beyond the 200 tiles the teacher's levers already use)
+  SUP   trained on the 200 labelled calibration tiles themselves — the reviewer's question:
+        "why not just train a segmenter on the 200 tiles you label anyway?"
+
+Fusion, fitted on the 200 calibration tiles together with both levers:
+
+    pred = argmax_c [ log s_c + log w_c + α · log p_student(c) ],   keep if s_pred ≥ τ_pred
+
+α = 0 is the teacher with both levers (rung C) exactly, and α is chosen from a grid that contains
+0, so the fit can always fall back to the teacher. SUP students are CROSS-FITTED: two students,
+each trained on one half of the calibration tiles and scored on the other, so α, w, τ are never
+fitted on pixels a student was trained on. On evaluation tiles the two are averaged.
+
+ARMS on the held-out evaluation tiles (Δ against C):
+  A   published τ             C   teacher + both levers (the method today)
+  FP  C fused with PL         FS  C fused with SUP
+  SP  PL student alone        SS  SUP student alone (argmax, no threshold)
+
+Phases are resumable (pseudo-labels and checkpoints are kept under --out).
+
+    python scripts/student_distill.py --name potsdam --cache ~/outputs/potsdam_full/cache \
+        --img-dirs ~/SegEarth-OV-3/data/potsdam/img_dir/val --tau 0.1 \
+        --out ~/outputs/student/potsdam --md out.md --json out.json
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import labels                                                     # noqa: E402
+from tau_oracle import confusion_at, per_class_iou, NBINS         # noqa: E402
+from proto_head import hist_split, fit_scale_split                # noqa: E402
+from vocab_calibrate import fast_fit_tau                          # noqa: E402
+
+ALPHAS = [0.0, 0.25, 0.5, 1.0, 2.0, 4.0]
+IGNORE = 255
+EXTS = ('.png', '.tif', '.tiff', '.jpg', '.jpeg', '.bmp')
+
+
+# ------------------------------------------------------------------ teacher rule
+def teacher_decision(L, w, tau, bg):
+    """L (nc, H, W) raw scores -> (pred, kept) under scale w and per-class τ on the RAW score."""
+    pred = np.argmax(L * w[:, None, None], 0)
+    conf = np.take_along_axis(L, pred[None], 0)[0]
+    kept = (pred == bg) | (conf >= tau[pred])
+    return pred, kept
+
+
+def pseudo_label(L, w, tau, bg):
+    """The teacher's calibrated decision as a training label. A pixel the threshold
+    discards is IGNORED, not taught as the catch-all: a discard means 'not confident'."""
+    pred, kept = teacher_decision(L, w, tau, bg)
+    return np.where(kept, pred, IGNORE).astype(np.uint8)
+
+
+def scores(C, bg):
+    v = per_class_iou(C)
+    return float(np.nanmean(v)), float(np.nanmean([v[c] for c in range(len(v)) if c != bg])), v
+
+
+def fit_rule(S, Lp, G, alpha, bg, nc):
+    """(w, τ) for a fusion weight α on calibration pixels; returns w, τ, objective."""
+    w = fit_scale_split(S, Lp, G, alpha, bg, nc)
+    H = hist_split(S, Lp, G, w, alpha, nc, NBINS)
+    t = fast_fit_tau(H, bg, NBINS, rounds=3)
+    return w, t, scores(confusion_at(H, t, bg, NBINS), bg)[1]
+
+
+# ------------------------------------------------------------------ the student
+def build_model(nc, arch, torch, pretrained=True):
+    nn = torch.nn
+    F = torch.nn.functional
+    if arch == 'tiny':                                  # synthetic tests only
+        class Tiny(nn.Module):
+            def __init__(s):
+                super().__init__()
+                s.f = nn.Sequential(nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(),
+                                    nn.Conv2d(16, 16, 3, padding=1), nn.ReLU(), nn.Conv2d(16, nc, 1))
+
+            def forward(s, x):
+                return s.f(x)
+        return Tiny()
+    import torchvision
+    wts = torchvision.models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
+    r = torchvision.models.resnet18(weights=wts)
+
+    class FPN(nn.Module):
+        """ResNet-18 encoder + a light FPN decoder at 1/4 resolution."""
+        def __init__(s):
+            super().__init__()
+            s.stem = nn.Sequential(r.conv1, r.bn1, r.relu, r.maxpool)
+            s.l1, s.l2, s.l3, s.l4 = r.layer1, r.layer2, r.layer3, r.layer4
+            s.lat = nn.ModuleList([nn.Conv2d(c, 128, 1) for c in (64, 128, 256, 512)])
+            s.head = nn.Sequential(nn.Conv2d(128, 128, 3, padding=1), nn.BatchNorm2d(128),
+                                   nn.ReLU(), nn.Conv2d(128, nc, 1))
+
+        def forward(s, x):
+            h, w = x.shape[-2:]
+            c1 = s.l1(s.stem(x)); c2 = s.l2(c1); c3 = s.l3(c2); c4 = s.l4(c3)
+            p = s.lat[3](c4)
+            for lat, c in ((s.lat[2], c3), (s.lat[1], c2), (s.lat[0], c1)):
+                p = lat(c) + F.interpolate(p, size=c.shape[-2:], mode='bilinear', align_corners=False)
+            return F.interpolate(s.head(p), size=(h, w), mode='bilinear', align_corners=False)
+    return FPN()
+
+
+MEAN = np.array([0.485, 0.456, 0.406], np.float32)
+STD = np.array([0.229, 0.224, 0.225], np.float32)
+
+
+def load_img(path):
+    from PIL import Image
+    return (np.asarray(Image.open(path).convert('RGB'), np.float32) / 255.0 - MEAN) / STD
+
+
+def train_student(items, nc, args, seed, torch, log):
+    """items: list of (img_path, label_fn). Fixed iteration budget for every arm."""
+    rng = np.random.default_rng(seed)
+    torch.manual_seed(seed)
+    dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+    model = build_model(nc, args.arch, torch, pretrained=not args.no_pretrained).to(dev)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: (1 - i / args.iters) ** 0.9)
+    lossf = torch.nn.CrossEntropyLoss(ignore_index=IGNORE)
+    model.train()
+    t0 = time.time()
+    for it in range(args.iters):
+        xs, ys = [], []
+        for j in rng.integers(0, len(items), args.batch):
+            x = load_img(items[j][0]); y = items[j][1]()
+            H, W = y.shape
+            cs = min(args.crop, H, W)
+            r0, c0 = rng.integers(0, H - cs + 1), rng.integers(0, W - cs + 1)
+            x, y = x[r0:r0 + cs, c0:c0 + cs], y[r0:r0 + cs, c0:c0 + cs]
+            k = int(rng.integers(0, 4))
+            x, y = np.rot90(x, k), np.rot90(y, k)
+            if rng.random() < 0.5:
+                x, y = x[:, ::-1], y[:, ::-1]
+            xs.append(np.ascontiguousarray(x.transpose(2, 0, 1))); ys.append(np.ascontiguousarray(y))
+        x = torch.from_numpy(np.stack(xs)).to(dev)
+        y = torch.from_numpy(np.stack(ys).astype(np.int64)).to(dev)
+        with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=dev == 'cuda'):
+            out = model(x)
+        loss = lossf(out.float(), y)
+        opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+        if (it + 1) % max(1, args.iters // 10) == 0:
+            log(f'    iter {it + 1}/{args.iters} loss {loss.item():.4f} ({time.time() - t0:.0f}s)')
+    model.eval()
+    return model
+
+
+def predict_logp(model, img_path, torch):
+    dev = next(model.parameters()).device
+    x = torch.from_numpy(load_img(img_path).transpose(2, 0, 1)[None].copy()).to(dev)
+    with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16,
+                                         enabled=dev.type == 'cuda'):
+        o = model(x).float()
+        o = o + model(torch.flip(x, [3])).float().flip([3])      # cheap flip-averaging
+    return torch.log_softmax(o[0] / 2, 0).cpu().numpy()       # (nc, H, W)
+
+
+# ------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--name', required=True)
+    ap.add_argument('--cache', required=True, help='teacher --cache-full of the EVALUATION tiles')
+    ap.add_argument('--cal-cache', default=None,
+                    help='teacher cache to draw the labelled calibration tiles from (default: --cache; '
+                         'then calibration tiles are removed from evaluation)')
+    ap.add_argument('--img-dirs', nargs='+', required=True)
+    ap.add_argument('--tau', type=float, required=True)
+    ap.add_argument('--calib', type=int, default=200)
+    ap.add_argument('--seeds', type=int, nargs='+', default=[0, 1])
+    ap.add_argument('--split-seed', type=int, default=0)
+    ap.add_argument('--px', type=int, default=10000, help='calibration pixels per tile for fitting')
+    ap.add_argument('--iters', type=int, default=2000)
+    ap.add_argument('--batch', type=int, default=8)
+    ap.add_argument('--crop', type=int, default=512)
+    ap.add_argument('--lr', type=float, default=3e-4)
+    ap.add_argument('--arch', choices=['resnet18', 'tiny'], default='resnet18')
+    ap.add_argument('--no-pretrained', action='store_true')
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--md', default=None)
+    ap.add_argument('--json', default=None)
+    a = ap.parse_args()
+    import torch
+
+    out = Path(a.out).expanduser(); out.mkdir(parents=True, exist_ok=True)
+    (out / 'pl').mkdir(exist_ok=True); (out / 'models').mkdir(exist_ok=True)
+    logf = open(out / 'log.txt', 'a')
+
+    def log(s):
+        print(s, flush=True); logf.write(s + '\n'); logf.flush()
+
+    ev_dir = Path(a.cache).expanduser()
+    cal_dir = Path(a.cal_cache).expanduser() if a.cal_cache else ev_dir
+    LB = labels.from_cache(ev_dir)
+    nc, bg = LB.n, LB.bg - 1
+    real = [c for c in range(nc) if c != bg]
+    ev_files = {p.stem: p for p in sorted(ev_dir.glob('*.npz'))}
+    cal_files = {p.stem: p for p in sorted(cal_dir.glob('*.npz'))}
+    if cal_dir != ev_dir and set(ev_files) & set(cal_files):
+        raise SystemExit(f'{len(set(ev_files) & set(cal_files))} tile names occur in both caches; '
+                         f'images would be ambiguous — fatal')
+    rs = np.random.default_rng(a.split_seed)
+    cal = sorted(rs.choice(sorted(cal_files), a.calib, replace=False).tolist())
+    ev = sorted(set(ev_files) - (set(cal) if cal_dir == ev_dir else set()))
+    pool = {**ev_files, **cal_files}                     # every tile with imagery: the PL pool
+
+    imgs = {}
+    for d in a.img_dirs:
+        for p in Path(d).expanduser().iterdir():
+            if p.suffix.lower() in EXTS:
+                imgs.setdefault(p.stem, p)
+    miss = [s for s in pool if s not in imgs]
+    if miss:
+        raise SystemExit(f'{len(miss)} tiles have no image in --img-dirs (e.g. {miss[:3]}); fatal')
+    log(f'== {a.name}: {nc} classes {LB.names}, catch-all {LB.names[bg]} | calib {len(cal)} | '
+        f'eval {len(ev)} | PL pool {len(pool)} | published τ {a.tau}')
+
+    # ---- calibration pixels (fixed subsample) and the teacher's levers
+    rp = np.random.default_rng(a.split_seed + 1)
+    Sc, Gc, sel = [], [], {}
+    for s in cal:
+        z = np.load(cal_files[s])
+        if 'logits' not in z.files:
+            raise SystemExit(f'{s}: no `logits` — this needs a --cache-full teacher cache')
+        L = z['logits'].astype(np.float32); gt = z['gt'].astype(np.int64)
+        idx = np.flatnonzero(gt.ravel() > 0)
+        if len(idx) == 0:
+            continue
+        idx = rp.choice(idx, min(a.px, len(idx)), replace=False)
+        sel[s] = idx
+        Sc.append(L.reshape(nc, -1)[:, idx].T); Gc.append(gt.ravel()[idx])
+    Sc, Gc = np.concatenate(Sc), np.concatenate(Gc).astype(np.int32)
+    wT, tT, objT = fit_rule(Sc, None, Gc, 0.0, bg, nc)
+    log(f'teacher levers on {len(Sc)} calibration px: objective {objT:.2f} | '
+        f'w {np.round(wT, 3).tolist()} | τ {np.round(tT, 3).tolist()}')
+
+    # ---- pseudo-labels for the whole pool, and their quality where labels exist
+    qual = np.zeros((nc, nc + 1), np.int64)              # gt × (label or ignore)
+    for i, (s, f) in enumerate(sorted(pool.items())):
+        pf = out / 'pl' / f'{s}.npz'
+        z = np.load(f)
+        if not pf.exists():
+            np.savez_compressed(pf, y=pseudo_label(z['logits'].astype(np.float32), wT, tT, bg))
+        y = np.load(pf)['y']; gt = z['gt'].astype(np.int64); m = gt > 0
+        qual += np.bincount((gt[m] - 1) * (nc + 1) + np.minimum(y[m], nc),
+                            minlength=nc * (nc + 1)).reshape(nc, nc + 1)
+        if (i + 1) % 250 == 0 or i + 1 == len(pool):
+            log(f'  pseudo-labels {i + 1}/{len(pool)}')
+    cov = 1 - qual[:, nc].sum() / qual.sum()
+    acc = np.trace(qual[:, :nc]) / max(qual[:, :nc].sum(), 1)
+    log(f'pseudo-labels: coverage {cov:.1%}, accuracy where labelled {acc:.1%} (diagnostic, labels used)')
+
+    def _gt(f):
+        g = np.load(f)['gt'].astype(np.int64)
+        return np.where(g > 0, g - 1, IGNORE).astype(np.uint8)
+
+    def pl_label(s):
+        return lambda: np.load(out / 'pl' / f'{s}.npz')['y']
+
+    res = []
+    for seed in a.seeds:
+        rh = np.random.default_rng(1000 + seed)
+        perm = rh.permutation(len(cal))
+        halves = [sorted(cal[i] for i in perm[: len(cal) // 2]), sorted(cal[i] for i in perm[len(cal) // 2:])]
+        specs = {'PL': [(imgs[s], pl_label(s)) for s in sorted(pool)],
+                 'SUPa': [(imgs[s], (lambda f: lambda: _gt(f))(cal_files[s])) for s in halves[0]],
+                 'SUPb': [(imgs[s], (lambda f: lambda: _gt(f))(cal_files[s])) for s in halves[1]]}
+        models = {}
+        for arm, items in specs.items():
+            ck = out / 'models' / f'{arm}_s{seed}.pt'
+            m = build_model(nc, a.arch, torch, pretrained=False)
+            if ck.exists():
+                m.load_state_dict(torch.load(ck, map_location='cpu'))
+                m.to('cuda' if torch.cuda.is_available() else 'cpu').eval()
+                log(f'  seed {seed} {arm}: loaded {ck.name}')
+            else:
+                log(f'  seed {seed} {arm}: training on {len(items)} tiles, {a.iters} iters')
+                m = train_student(items, nc, a, seed, torch, log)
+                torch.save(m.state_dict(), ck)
+            models[arm] = m
+
+        # ---- calibration-pixel student log-probs (SUP cross-fitted)
+        Lp = {'PL': [], 'SUP': []}
+        for s in sel:
+            Lp['PL'].append(predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
+            other = models['SUPb'] if s in halves[0] else models['SUPa']
+            Lp['SUP'].append(predict_logp(other, imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
+        Lp = {k: np.concatenate(v).astype(np.float32) for k, v in Lp.items()}
+        fus = {}
+        for k in ('PL', 'SUP'):
+            best = None
+            for al in ALPHAS:
+                w, t, ob = (wT, tT, objT) if al == 0 else fit_rule(Sc, Lp[k], Gc, al, bg, nc)
+                log(f'  seed {seed} fuse {k} α={al}: calibration objective {ob:.2f}')
+                if best is None or ob > best[3] + 1e-9:
+                    best = (al, w, t, ob)
+            fus[k] = best
+            log(f'  seed {seed} {k}: chose α={best[0]}')
+
+        # ---- evaluation pass, exact over every labelled pixel
+        Hs = {k: np.zeros((nc, nc, NBINS), np.int64) for k in ('A', 'C', 'FP', 'FS')}
+        Cs = {k: np.zeros((nc, nc), np.int64) for k in ('SP', 'SS')}
+        ones = np.ones(nc)
+        for i, s in enumerate(ev):
+            z = np.load(ev_files[s])
+            gt = z['gt'].astype(np.int64); m = gt > 0
+            if not m.any():
+                continue
+            S = z['logits'].astype(np.float32).reshape(nc, -1)[:, m.ravel()].T
+            G = gt[m].astype(np.int32)
+            lp = predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T
+            pa = np.exp(predict_logp(models['SUPa'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T)
+            pb = np.exp(predict_logp(models['SUPb'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T)
+            ls = np.log(np.maximum((pa + pb) / 2, 1e-12)).astype(np.float32)
+            Hs['A'] += hist_split(S, None, G, ones, 0, nc, NBINS)
+            Hs['C'] += hist_split(S, None, G, wT, 0, nc, NBINS)
+            Hs['FP'] += hist_split(S, lp, G, fus['PL'][1], fus['PL'][0], nc, NBINS)
+            Hs['FS'] += hist_split(S, ls, G, fus['SUP'][1], fus['SUP'][0], nc, NBINS)
+            Cs['SP'] += np.bincount((G - 1) * nc + lp.argmax(1), minlength=nc * nc).reshape(nc, nc)
+            Cs['SS'] += np.bincount((G - 1) * nc + ls.argmax(1), minlength=nc * nc).reshape(nc, nc)
+            if (i + 1) % 250 == 0 or i + 1 == len(ev):
+                log(f'  seed {seed} eval {i + 1}/{len(ev)}')
+        taus = {'A': np.full(nc, a.tau), 'C': tT, 'FP': fus['PL'][2], 'FS': fus['SUP'][2]}
+        r = {'seed': seed, 'alpha_PL': fus['PL'][0], 'alpha_SUP': fus['SUP'][0]}
+        for k, H in Hs.items():
+            fu, rl, v = scores(confusion_at(H, taus[k], bg, NBINS), bg)
+            r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
+        for k, Cm in Cs.items():
+            fu, rl, v = scores(Cm, bg)
+            r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
+        log(f'  seed {seed}: land cover ' + ' | '.join(f'{k} {r[k]["real"]:.2f}'
+                                                     for k in ('A', 'C', 'FP', 'FS', 'SP', 'SS')))
+        res.append(r)
+
+    # ------------------------------------------------------------------ report
+    arms = ['A', 'C', 'FP', 'FS', 'SP', 'SS']
+    names = {'A': 'teacher, published τ', 'C': 'teacher + both levers (the method)',
+             'FP': '⭐ C fused with PL student (label-free beyond the 200 tiles)',
+             'FS': 'C fused with SUP student (200 labelled tiles, cross-fitted)',
+             'SP': 'PL student alone', 'SS': 'SUP student alone'}
+
+    def mean(k, met):
+        return float(np.mean([r[k][met] for r in res]))
+
+    def dlt(k, met):
+        x = np.array([r[k][met] - r['C'][met] for r in res])
+        return float(x.mean()), int((x > 0).sum())
+    md = [f'# Student distillation under equal calibration — {a.name}\n',
+          f'- {len(cal)} labelled calibration tiles · {len(ev)} evaluation tiles · PL pool {len(pool)} · '
+          f'published τ {a.tau} · student {a.arch}, {a.iters} iters, batch {a.batch}, seeds {a.seeds}',
+          f'- pseudo-labels: coverage **{cov:.1%}**, accuracy where labelled **{acc:.1%}**',
+          f'- fitted α: PL {[r["alpha_PL"] for r in res]}, SUP {[r["alpha_SUP"] for r in res]}\n',
+          '| arm | what | land cover | Δ vs C | seeds > C | full | Δ vs C |', '|---|---|---|---|---|---|---|']
+    for k in arms:
+        dr, pr = dlt(k, 'real'); df, _ = dlt(k, 'full')
+        md.append(f'| **{k}** | {names[k]} | {mean(k, "real"):.2f} | **{dr:+.2f}** | {pr}/{len(res)} | '
+                  f'{mean(k, "full"):.2f} | {df:+.2f} |')
+    md += ['\n## Per-class IoU (mean over seeds)\n', '| class | ' + ' | '.join(arms) + ' |',
+           '|---' * (len(arms) + 1) + '|']
+    for c in range(nc):
+        md.append(f'| {LB.names[c]}{" *(catch-all)*" if c == bg else ""} | '
+                  + ' | '.join(f'{np.mean([r[k]["pc"][c] for r in res]):.2f}' for k in arms) + ' |')
+    pq = qual[:, :nc].diagonal() / np.maximum(qual[:, :nc].sum(0), 1)
+    md += ['\n## Pseudo-label precision per class (labels used, diagnostic)\n',
+           '| class | precision | share of class pixels labelled |', '|---|---|---|']
+    for c in range(nc):
+        md.append(f'| {LB.names[c]} | {pq[c]:.1%} | {qual[c, :nc].sum() / max(qual[c].sum(), 1):.1%} |')
+    text = '\n'.join(md)
+    log('\n' + text)
+    if a.md:
+        Path(a.md).expanduser().parent.mkdir(parents=True, exist_ok=True)
+        Path(a.md).expanduser().write_text(text)
+    summ = dict(name=a.name, classes=LB.names, bg=bg, calib=len(cal), eval=len(ev), pl_cov=float(cov),
+                pl_acc=float(acc), seeds=res,
+                summary={k: dict(real=mean(k, 'real'), full=mean(k, 'full'),
+                                 d_real=dlt(k, 'real')[0], d_full=dlt(k, 'full')[0],
+                                 pos=dlt(k, 'real')[1]) for k in arms})
+    if a.json:
+        Path(a.json).expanduser().write_text(json.dumps(summ, indent=1))
+    S_ = summ['summary']
+    log(f'SUMMARY | {a.name} | C {S_["C"]["real"]:.2f} | ' + ' | '.join(
+        f'{k} {S_[k]["d_real"]:+.2f} ({S_[k]["pos"]}/{len(res)})' for k in ('A', 'FP', 'FS', 'SP', 'SS'))
+        + f' | α PL {[r["alpha_PL"] for r in res]} SUP {[r["alpha_SUP"] for r in res]}')
+
+
+if __name__ == '__main__':
+    main()
