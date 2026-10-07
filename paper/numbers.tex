@@ -945,3 +945,94 @@
 \newcommand{\clkKheldLove}{0.75}     % LoveDA: law_exact +1.18 vs law_Khat +0.43, held out
 \newcommand{\clkKheldUav}{0.72}      % UAVid train: +1.34 vs +0.62
 \newcommand{\clkKheldCI}{2.80}       % ConInfer LoveDA: +2.51 vs -0.29
+% =====================================================================
+% --- Added 7 Oct 2026 for the TGRS restructure: audit, label-free bound, student
+% =====================================================================
+% AUDIT_PROCSAM3_RESULTS.md / AUDIT_CONINFER_RESULTS.md. Delta = challenger - base,
+% land cover (catch-all excluded); A = each at its published threshold, C = both
+% pipelines given both levers on the SAME 200 tiles and folds.
+\newcommand{\audPcPubLove}{-1.27}    % ProC-SAM3 - SegEarth-OV3, LoveDA, published full mIoU
+\newcommand{\audPcPubPots}{+0.95}    % ... Potsdam
+\newcommand{\audPcLoveA}{-0.58}      % ProC-SAM3, LoveDA, land cover at A
+\newcommand{\audPcLoveC}{-0.42}      % ... at C
+\newcommand{\audPcLoveSD}{0.32}
+\newcommand{\audPcPotsA}{+0.56}      % ProC-SAM3, Potsdam, land cover at A
+\newcommand{\audPcPotsC}{-0.27}      % ... at C, --objective real
+\newcommand{\audPcPotsSD}{0.44}
+\newcommand{\audPcPotsAll}{-0.02}    % ... at C, --objective all
+\newcommand{\audPcClutter}{+5.41}    % ProC-SAM3 Potsdam clutter IoU gap at C (real)
+\newcommand{\audPcClutterAll}{+3.72} % ... under --objective all
+\newcommand{\audPcCost}{6}           % ProC-SAM3 inference time, x SegEarth-OV3
+\newcommand{\audPcWaterA}{+9.41}     % ProC-SAM3 LoveDA water gap at A
+\newcommand{\audPcWaterC}{+1.03}     % ... at C
+\newcommand{\audCnPotsA}{-0.08}      % ConInfer - SegEarth-OV, Potsdam, land cover at A
+\newcommand{\audCnPotsC}{-1.92}      % ... at C, 0/5 folds
+\newcommand{\audCnPotsSD}{0.66}
+\newcommand{\audCnPotsClutter}{+5.30}% ConInfer Potsdam clutter IoU gap at C
+\newcommand{\audCnLoveA}{+0.95}      % ConInfer - SegEarth-OV, LoveDA, land cover at A
+\newcommand{\audCnLoveC}{-3.41}      % ... at C, 0/5 folds
+\newcommand{\audCnLoveSD}{0.93}
+\newcommand{\audCnWaterA}{+10.48}    % ConInfer LoveDA water gap at A
+\newcommand{\audCnWaterC}{+1.56}     % ... at C
+\newcommand{\audSoLove}{36.92}       % SegEarth-OV on our 1669 LoveDA tiles (published value not copied in)
+\newcommand{\audSoPots}{47.13}       % SegEarth-OV on our 2016 Potsdam tiles
+\newcommand{\audSoLevOneLove}{+4.41} % SegEarth-OV lever 1, LoveDA, 5-fold
+\newcommand{\audSoLevOnePots}{+2.07} % ... Potsdam
+% LABEL_SHIFT_RESULTS.md: label-shift (MLLS/BBSE) threshold transfer, 10 pairs
+\newcommand{\lsShiftLo}{1.8}         % class-conditional shift, x the no-shift noise floor
+\newcommand{\lsShiftHi}{6.3}
+\newcommand{\lsShiftPairs}{9 of 10}
+\newcommand{\lsBeatsCopy}{0 of 8}    % label-free reweighting beats copying the source vector
+\newcommand{\lsCeil}{2 of 7}         % TRUE target priors close >= 50% of copy -> matched
+% AGREEMENT_RESULTS.md: Dawid-Skene over three pipelines, 2 datasets x 3 targets
+\newcommand{\agPhiLo}{+0.16}         % within-class error correlation, smallest pair
+\newcommand{\agPhiHi}{+0.42}         % ... largest (the two CLIP pipelines, Potsdam)
+\newcommand{\agCeilLo}{0.066}        % curve error of the LABELLED ceiling P*
+\newcommand{\agCeilHi}{0.173}
+\newcommand{\agCells}{0 of 6}        % cells where the label-free arm meets the spec
+\newcommand{\agDSLove}{-3.13}        % DS on SAM 3 target, LoveDA (vs published tau)
+\newcommand{\agDSPots}{-1.46}        % ... Potsdam
+% STUDENT_RESULTS.md: scene-disjoint labels, 200 tiles, 2 seeds, Delta vs C.
+% Land cover unless named "Full" (full mIoU, from the break-even SUMMARY, N=200).
+\newcommand{\stPotsC}{71.94}
+\newcommand{\stVaiC}{73.73}
+\newcommand{\stLoveC}{50.08}
+\newcommand{\stPotsFP}{+5.02}        % PL student fused (no labels beyond the 200)
+\newcommand{\stVaiFP}{+2.90}
+\newcommand{\stLoveFP}{+1.45}
+\newcommand{\stLoveFPbg}{-25.23}     % ... LoveDA catch-all IoU under FP
+\newcommand{\stPotsFS}{+8.84}        % SUP student fused
+\newcommand{\stVaiFS}{+7.00}
+\newcommand{\stLoveFS}{+10.89}
+\newcommand{\stPotsSP}{+4.78}        % PL student alone
+\newcommand{\stVaiSP}{+0.88}
+\newcommand{\stLoveSP}{-2.00}
+\newcommand{\stPotsSS}{+6.09}        % SUP student alone
+\newcommand{\stVaiSS}{+4.26}
+\newcommand{\stLoveSS}{+9.17}
+\newcommand{\stPotsFSFull}{+7.08}
+\newcommand{\stVaiFSFull}{+8.94}
+\newcommand{\stLoveFSFull}{+11.28}
+\newcommand{\stPotsSSFull}{+4.17}
+\newcommand{\stVaiSSFull}{+5.85}
+\newcommand{\stLoveSSFull}{+10.44}
+\newcommand{\stLeakSS}{+8.71}        % Potsdam SUP alone on a RANDOM split (leaks scenes)
+\newcommand{\stPLcovLove}{64.1\%}    % pseudo-label coverage, LoveDA
+\newcommand{\stPLaccLove}{65.8\%}    % ... accuracy where labelled
+% Break-even curve, land cover, Delta vs C at the SAME budget N (a=25, b=50, c=100; 200 above)
+\newcommand{\cvPotsSSa}{+0.59}  \newcommand{\cvPotsFSa}{+6.25}
+\newcommand{\cvPotsSSb}{-0.35}  \newcommand{\cvPotsFSb}{+6.10}
+\newcommand{\cvPotsSSc}{+3.05}  \newcommand{\cvPotsFSc}{+7.83}
+\newcommand{\cvVaiSSa}{-2.35}   \newcommand{\cvVaiFSa}{+2.89}
+\newcommand{\cvVaiSSb}{-0.98}   \newcommand{\cvVaiFSb}{+4.51}
+\newcommand{\cvVaiSSc}{+1.81}   \newcommand{\cvVaiFSc}{+5.66}
+\newcommand{\cvLoveSSa}{-21.28} \newcommand{\cvLoveFSa}{+0.00}
+\newcommand{\cvLoveSSb}{-10.50} \newcommand{\cvLoveFSb}{+3.60}
+\newcommand{\cvLoveSSc}{-6.31}  \newcommand{\cvLoveFSc}{+3.59}
+\newcommand{\cvGapPotsA}{+5.66}  % FS - SS at 25 tiles: SAM 3's value on top of the student
+\newcommand{\cvGapVaiA}{+5.24}
+\newcommand{\cvGapLoveA}{+21.28}
+\newcommand{\cvGapPotsD}{+2.75}  % ... at 200 tiles
+\newcommand{\cvGapVaiD}{+2.74}
+\newcommand{\cvGapLoveD}{+1.72}
+\newcommand{\cvWins}{11 of 12}   % fused > C; the 12th falls back exactly (alpha = 0)

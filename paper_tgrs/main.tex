@@ -1,7 +1,8 @@
 % =====================================================================
-%  Calibrating the Decision, Not the Model -- IEEE TGRS VERSION (10 pages)
-%  A condensation of paper/main.tex in the IEEE journal class. Everything cut for
-%  length was MOVED to paper_tgrs/supplementary.tex (the extended analysis), not
+%  Training-Free Is Not Label-Free -- IEEE TGRS VERSION
+%  Restructured 7 Oct 2026 around the label budget: calibrate (Secs. IV-VI), audit
+%  (VII), the label-free bound (VIII) and the student / break-even budget (IX).
+%  Everything cut for length was MOVED to paper_tgrs/supplementary.tex, not
 %  deleted. Numbers and references are SHARED with paper/ (numbers.tex, refs.bib):
 %  no number is typed twice.
 %
@@ -31,46 +32,45 @@
 \newcommand{\bg}{\texttt{background}}
 \newcommand{\supp}[1]{Supplementary~Sec.~#1}
 
-\title{Calibrating the Decision, Not the Model:\\
-       Per-Class Thresholds for Training-Free Open-Vocabulary
-       Remote-Sensing Segmentation}
+\title{Training-Free Is Not Label-Free:\\
+       Calibration, Distillation and the Break-Even Label Budget\\
+       of SAM~3 for Remote-Sensing Segmentation}
 
 \author{Priyanshu~Kumar, Raj~Gautam, Shounak~Chakraborty, and K.~Sathya~Babu%
 \thanks{The authors are with the Indian Institute of Information Technology Design and
-Manufacturing, Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iiitk.ac.in).}}
+Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iiitk.ac.in).}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Training-free open-vocabulary segmentation pipelines built on SAM~3 take the
-highest-scoring class at each pixel and send it to a \bg{} class when its score
-falls below one global threshold. On LoveDA this discards \discardPct{} of all
-real land-cover pixels, and silence outnumbers misclassification \discardRatio{}.
-We show that the size of this residual is governed by the dataset's label design:
-it follows the share of ground truth held by a catch-all class, across three
-datasets, one of them forecast before it was measured, and an intervention on the
-vocabulary with class count controlled confirms it. Recovering the residual after
-the fact does not pay, but correcting the decision does. Fitting one threshold
-\emph{per class} on \calibTiles{} labelled tiles, with no weights trained, gains
-\methodGain{}~$\pm$~\methodSD{}~mIoU on LoveDA. Because per-class thresholds are
-provably everything available after the argmax, we also fit one multiplier per
-class before it. On LoveDA the two together recover discarded pixels at \raWPR{} wrong per
-right, against \tauRatio{} for lowering the global threshold, and gain
-\vaiEETot{} to \dlrTotal{}~mIoU on five SAM~3 benchmarks, each verified end to end
-with the unmodified evaluator; both levers also transfer to a CLIP pipeline. The per-class threshold obeys a
-closed-form condition: the precision of the pixels \emph{at} the threshold equals
-$\mathrm{IoU}/(1+\mathrm{IoU})$. This explains why \nAttempts{} label-free rules,
-which used aggregate precision, fail. We also report that a one-word prompt change
-is worth up to \vocUavGain{}~mIoU, more than our method gains on LoveDA, with no
-rule for its sign,
-and that a catch-all class moves mIoU in both directions; we recommend reporting
-the real-class mean beside it.
+Training-free open-vocabulary segmenters for remote sensing are not label-free: each
+one tunes its confidence threshold on labelled tiles of the target dataset. We ask
+what that labelled budget is worth and how it should be spent. First, it should not
+be spent on one number. A single threshold is the wrong \emph{shape}: on LoveDA it
+discards \discardPct{} of real land-cover pixels, and fitting one threshold and one
+score multiplier per class on the same \calibTiles{} tiles, with no weights trained,
+gains \vaiEETot{} to \dlrTotal{}~mIoU on five SAM~3 benchmarks, verified end to end,
+and transfers to a CLIP pipeline. The optimal per-class threshold obeys a closed-form
+condition on \emph{local} precision, $q=\mathrm{IoU}/(1+\mathrm{IoU})$. Second,
+equal calibration changes comparisons: when two 2026 methods and their baselines all
+receive it, no challenger keeps a land-cover lead in four of four pairs, although
+published gaps reached \audPcPubPots{}. Third, the labels cannot be removed: label-free
+calibration fails by three independent routes, each with a measured reason (scores
+are not local precision, regional appearance shift, and errors correlated across
+pipelines). Fourth, the same labels are worth more as training data. A ResNet-18
+trained on \calibTiles{} scene-disjoint tiles beats calibrated SAM~3 by
+\stVaiSS{} to \stLoveSS{}~mIoU on land cover, and fusing the two at the argmax
+gains \stVaiFS{} to \stLoveFS{} over it. Over 25--200 tiles the fused rule is never below
+calibrated SAM~3, the student alone overtakes it from about 50--100 tiles, and the
+foundation model is worth most when labels are fewest. We also show that one prompt word
+can move mIoU more than most methods do, and that a catch-all class moves it in both
+directions.
 \end{abstract}
 
 \begin{IEEEkeywords}
 Open-vocabulary semantic segmentation, remote sensing, SAM~3, training-free, calibration,
-confidence threshold, label design.
+confidence threshold, knowledge distillation, label budget, label design.
 \end{IEEEkeywords}
 
 % =====================================================================
@@ -85,64 +85,68 @@ multi-model CLIP stacks of earlier work with SAM~3~\cite{sam3}, whose presence,
 semantic and instance heads combine into one pipeline with strong results across
 twenty datasets.
 
-That pipeline ends in a threshold. Each class score is gated by a presence score,
-the highest-scoring class is taken per pixel, and any pixel whose winning score
-falls below a threshold $\tau$ is assigned to \bg{}. The threshold is tuned per
-dataset with labels. We measure what it costs. On LoveDA, \best{\discardPct{} of
-all real land-cover pixels (\discardPx{}) are assigned to \bg{}}, and discard
-outnumbers misclassification by about \discardRatio{}. The dominant failure is not
-that the pipeline is wrong; it is that it is \emph{silent}.
+\paragraph*{Training-free is not label-free}
+That pipeline ends in a threshold. The highest-scoring class is taken per pixel, and
+any pixel whose winning score falls below a threshold $\tau$ is assigned to \bg{}.
+The threshold is tuned \emph{per dataset, with labels}, and so is that of every
+competitor we examine~\cite{coninfer,procsam3}. The field therefore already spends a
+labelled budget on every benchmark; it just spends it on one number and does not
+count it. This paper asks the question that follows: \best{given a small labelled
+budget, what is the best thing to do with it, and what is it worth?}
 
-The obvious responses fail (Table~\ref{tab:interventions}). Lowering $\tau$ from
-$0.5$ to $0.1$ recovers two thirds of the residual and costs \tauCost{}~mIoU, at
-\tauRatio{} wrong pixels per right one. Removing the presence gate costs
-\presCost{}. A region-level recovery method with a corpus-level co-occurrence prior,
-our original proposal, adds \priorGain{} over copying the largest neighbouring
-region, and a \emph{perfect} prior adds \priorOracle{}.
+\paragraph*{One number is the wrong shape}
+On LoveDA, \best{\discardPct{} of all real land-cover pixels (\discardPx{}) are
+assigned to \bg{}}, and discard outnumbers misclassification about \discardRatio{}.
+The obvious responses fail: lowering $\tau$ from $0.5$ to $0.1$ recovers two thirds
+of the residual at \tauRatio{} wrong pixels per right one, changing mIoU by \tauCost{}.
+The reason is that one threshold serves classes with very different operating points:
+LoveDA's \texttt{water} is right \waterPrec\% of the time it fires but finds only
+\waterRec\% of what is present. Spending the same \calibTiles{} tiles on one
+threshold and one multiplier \emph{per class} repairs this.
 
-Running the same pipeline on more datasets explains part of this. The residual's
-size follows the share of ground truth held by a catch-all class: on OpenEarthMap,
-where the vocabulary covers the scene, only \discardOEM{} is discarded. Because that
-share is set by the vocabulary, we can intervene on it rather than correlate with it.
-
-What does work is cheaper. One global threshold serves classes with very different
-operating points: LoveDA's \texttt{water} is right \waterPrec\% of the time it fires
-but finds only \waterRec\% of what is present. A threshold per class, fitted on
-\calibTiles{} labelled tiles, the same supervision the baseline already spends on
-its single $\tau$, repairs this. Per-class thresholds are provably the complete
-family of corrections acting after the argmax, so we add one multiplier per class
-acting at it.
+\paragraph*{What the budget is worth}
+The budget then answers three further questions. Published comparisons between
+training-free methods are made at each method's own threshold, so part of any gain
+may be a better-set threshold rather than better evidence; we re-run two 2026
+methods with the budget spent equally and find that their land-cover advantages are
+absorbed. The budget is a cost, so we try to remove it by three independent routes
+and show it cannot be. And the same tiles could train a network: we find that they
+are worth more that way, and measure the label count at which that becomes true.
 
 \paragraph*{Contributions}
 \begin{enumerate}\itemsep1pt
-  \item \textbf{A mechanism for the residual.} The catch-all's share orders the
-        discard rate monotonically over three datasets, the third forecast from
-        ground-truth masks before inference; a vocabulary intervention with an
-        arity-matched control localises the effect to the \emph{label space}, not
-        the prompt list (Sec.~\ref{sec:mechanism}). A registered prediction that the
-        same variable orders detectability failed, and we report it.
-  \item \textbf{Two levers, fitted on \calibTiles{} tiles with no training.}
-        Per-class thresholds (after the argmax) and per-class scales (at it), on
-        five benchmarks and two backbones, verified end to end, reported in both
-        full and catch-all-excluded mIoU and in pixel accuracy
-        (Sec.~\ref{sec:method}--\ref{sec:results}).
-  \item \textbf{What sets the threshold.} The optimum satisfies
-        $q(\tau^\star)=\mathrm{IoU}/(1+\mathrm{IoU})$ for the \emph{local} precision
-        $q$, the IoU form of Lipton et al.~\cite{lipton2014}. It explains why
-        \nAttempts{} label-free rules fail and bounds the label-free problem at both
-        ends (Sec.~\ref{sec:law}).
-  \item \textbf{The vocabulary is a larger lever than the method}, and it has no
-        rule: one word gains \vocUavGain{} on UAVid and costs \vocPotsGain{} on
-        Potsdam (Sec.~\ref{sec:vocab}).
-  \item \textbf{A measured bound on the decision family.} Three further per-class
-        corrections, test-time augmentation, scene-adaptive calibration, joint
-        grounding inside SAM~3 and a height prior are each pre-registered and
-        reported, with what they do and do not add (Sec.~\ref{sec:nohelp}).
+  \item \textbf{Calibrate the decision, per class.} Per-class thresholds (the complete
+        family after the argmax) and per-class scales (at it), fitted on
+        \calibTiles{} tiles with no training, on five SAM~3 benchmarks and a CLIP
+        pipeline, verified end to end and reported in full mIoU, catch-all-excluded
+        mIoU and pixel accuracy. The optimum obeys
+        $q(\tau^\star)=\mathrm{IoU}/(1+\mathrm{IoU})$ for the \emph{local} precision,
+        the IoU form of Lipton et al.~\cite{lipton2014}, which explains why
+        \nAttempts{} label-free rules fail (Secs.~\ref{sec:method}--\ref{sec:results}).
+  \item \textbf{An equal-calibration audit.} Given the same \calibTiles{} tiles and
+        folds, no challenger keeps a land-cover lead over its baseline in four of
+        four method--dataset pairs (Sec.~\ref{sec:audit}). A published operating point
+        is an unreliable place to compare two pipelines.
+  \item \textbf{The labels are irreducible.} Label-free calibration fails through the
+        model's own scores, through transfer from a labelled region and through
+        agreement between independent pipelines, each with a measured cause
+        (Sec.~\ref{sec:bound}).
+  \item \textbf{The labels are worth more as training data, and the break-even budget.}
+        A small student trained on the calibration tiles beats calibrated SAM~3 under
+        scene-disjoint evaluation; fusing them is never worse than SAM~3 at any budget
+        from 25 to 200 tiles, and SAM~3's contribution grows as labels shrink
+        (Sec.~\ref{sec:student}). The fusion is not new~\cite{foma2024}; the
+        equal-budget comparison and the break-even curve are, to our knowledge.
+  \item \textbf{Label design moves the metric.} The residual follows the share of a
+        catch-all class, confirmed by an intervention with class count controlled;
+        a one-word prompt change is worth up to \vocUavGain{}~mIoU with no rule for
+        its sign; and we recommend reporting the real-class mean beside mIoU
+        (Secs.~\ref{sec:mechanism}, \ref{sec:vocab}).
 \end{enumerate}
 
-Every negative result is reported with an oracle bound, and every prediction was
-committed to version control before its run. The extended analysis, with all
-tables and figures moved here from the main text, is in the supplementary material.
+Every prediction was committed to version control before its run, and every negative
+is reported with an oracle bound. The extended analysis is in the supplementary
+material.
 
 % =====================================================================
 \section{Related Work}
@@ -157,6 +161,8 @@ feature upsampler, and SegEarth-OV3~\cite{segearthov3}, our baseline, moves to
 SAM~3~\cite{sam3}, whose instance head inherits DETR~\cite{detr} and
 MaskFormer~\cite{maskformer} and whose semantic head is FCN-style~\cite{fcn}. It
 contributes dual-head fusion and presence-guided filtering, both of which we keep.
+ProC-SAM3~\cite{procsam3} expands SAM~3's prompts and filters them; we audit it in
+Sec.~\ref{sec:audit}.
 Because our results concern the final threshold, they apply to any pipeline in this
 family that ends in one, which Sec.~\ref{sec:results} confirms on a CLIP pipeline.
 
@@ -179,7 +185,18 @@ calibrated scores, and isotonic regression is classical per-class
 calibration~\cite{zadrozny2002}. Automatic thresholding~\cite{otsu} is among the
 label-free rules we test. What is specific here is that the pipeline is
 training-free, so the only remedy available is the one the baseline already uses: a
-small labelled calibration set.
+small labelled calibration set. Removing it by transfer is the setting of label-shift
+correction~\cite{saerens2002,lipton2018bbse}, and by agreement between models that of
+Dawid--Skene annotator models~\cite{dawidskene}; both are tested in
+Sec.~\ref{sec:bound}.
+
+\paragraph*{Few labels and foundation models}
+Distilling a large model into a small one~\cite{hinton2015} and fusing foundation-model
+predictions into few-shot remote-sensing segmentation~\cite{foma2024} are established.
+We use a standard ResNet-18~\cite{resnet} with a feature pyramid~\cite{fpn} and do
+not claim the fusion. What we have not found is a comparison of a label-tuned
+training-free pipeline against a small network trained on the \emph{same} labels,
+or a measured budget at which one overtakes the other.
 
 \paragraph*{Benchmarks}
 We use LoveDA~\cite{loveda}, OpenEarthMap~\cite{openearthmap},
@@ -307,28 +324,16 @@ channel, and one cached score stack answers every vocabulary question. On
 OpenEarthMap we raise the catch-all's share by removing prompts and labelling their
 pixels catch-all; each dose is paired with an arity-matched control that removes the
 same prompts but relabels the pixels as a real class. Detectability, scored as
-$\max(\mathrm{AUC},1-\mathrm{AUC})$, falls with share and not with class count
-(Table~\ref{tab:intervention}). Removing the catch-all's \emph{prompt} from LoveDA
+$\max(\mathrm{AUC},1-\mathrm{AUC})$, falls with share and not with class count: raising
+the share \ivShareA{}~$\to$~\ivShareD{} moves the top score \ivA{}~$\to$~\ivB{} and
+the runner-up \ivAtwo{}~$\to$~\ivBtwo{}, against \ivD{} and \ivDtwo{} for the
+control (\ivRatio{} and \ivRatioTwo{} the control's effect). Removing the catch-all's \emph{prompt} from LoveDA
 while its pixels stay catch-all moves detectability \ivRevBase{}~$\to$~\ivRev{};
 across both datasets every arm that changes the vocabulary without changing the
 share moves at most \ivVocabMax{}. \best{The lever is the label space, so a
 catch-all-heavy benchmark cannot be repaired by editing its prompt list.} The effect
 saturates by about a third of the scene (\supp{S-F}).
 
-\begin{table}[t]\centering\small
-\caption{Raising the catch-all's share \ivShareA{}~$\to$~\ivShareD{} on
-OpenEarthMap against an arity-matched control. Detectability is
-$\max(\mathrm{AUC},1-\mathrm{AUC})$.}
-\label{tab:intervention}
-\begin{tabular}{lrrrr}
-\toprule
-signal & published & dose & control & ratio \\
-\midrule
-top score      & \ivA{}    & \best{\ivB{}}    & \ivD{}    & \ivRatio{} \\
-runner-up      & \ivAtwo{} & \best{\ivBtwo{}} & \ivDtwo{} & \ivRatioTwo{} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 % =====================================================================
 \section{Method}
@@ -373,15 +378,6 @@ would fold into $\tau$, so this confines $w$ to reorderings. Per-class logit sca
 is prior correction from the long-tail literature; what we test is whether it adds
 anything \emph{on top of} thresholds at the same supervision budget.
 
-\begin{figure*}[!t]\centering
-\includegraphics[width=\textwidth]{fig7_method.pdf}
-\caption{Lever one on LoveDA. \textbf{(a)}~Fitted thresholds span \eeSpread{} against
-a single $0.5$, moving in opposite directions per class. \textbf{(b)}~The gain is
-land cover; the catch-all is untouched. Five-fold and single deployment fit are both
-shown. \textbf{(c)}~\calibTiles{} labelled tiles is where every random draw turns
-positive.}
-\label{fig:method}
-\end{figure*}
 
 % =====================================================================
 \section{Results}
@@ -543,41 +539,15 @@ number first.
 \end{figure}
 
 \paragraph*{Pixel accuracy}
-Overall accuracy weights by pixels, so no rare class can move it
-(Table~\ref{tab:pixacc}). It rises \paDlrGain{} on DLRSD, \paPotsGain{} on Potsdam
-and \paUavGain{} on UAVid, and \best{falls \paLoveGain{} on LoveDA}. That loss
-decomposes exactly: the real classes contribute \paLoveRealGain{} and the catch-all,
-\paLoveBgShare{} of the pixels, \paLoveBgCost{}; over real-class pixels LoveDA gains
-\paLoveExcl{}. On DLRSD, whose discard target is unscored, accuracy is provably
-monotone in the threshold vector: discarding a correct pixel loses it and discarding
-a wrong one changes nothing, so lever one \emph{cannot} raise accuracy there. The
-pixels come from lever two, which turns wrong pixels into right ones
-(Fig.~\ref{fig:pixelmaps}).
-
-\begin{figure*}[!t]\centering
-\includegraphics[width=\textwidth]{fig12_pixel_maps_dlrsd.pdf}
-\caption{Every pixel of four held-out DLRSD tiles coloured by outcome (correct,
-wrong, discarded) for the baseline and for both levers, with a fifth panel showing
-what changed. The script, not a person, picks the largest gain, \best{the largest
-loss} (\paMapLossDlr{}\%~$\to$~\paMapLossDlrB{}\% accuracy), a tile the method barely
-touches and a median tile.}
-\label{fig:pixelmaps}
-\end{figure*}
-
-\begin{table}[t]\centering\small
-\caption{Overall pixel accuracy on the held-out tiles the evaluator scored.}
-\label{tab:pixacc}
-\begin{tabular}{lccc}
-\toprule
- & baseline & $+$ thresholds & $+$ scale \\
-\midrule
-DLRSD   & \paDlrA{}   & \paDlrB{}   & \best{\paDlrC{}} \\
-Potsdam & \paPotsA{}  & \paPotsB{}  & \best{\paPotsC{}} \\
-UAVid   & \uavaAccA{} & \uavaAccB{} & \best{\uavaAccC{}} \\
-\emph{LoveDA} & \emph{\paLoveA{}} & \emph{\paLoveB{}} & \emph{\paLoveC{}} \\
-\bottomrule
-\end{tabular}
-\end{table}
+Overall accuracy weights by pixels, so no rare class can move it. It rises
+\paDlrA{}~$\to$~\paDlrC{} on DLRSD, \paPotsA{}~$\to$~\paPotsC{} on Potsdam and
+\uavaAccA{}~$\to$~\uavaAccC{} on UAVid, and \best{falls \paLoveGain{} on LoveDA}.
+That loss decomposes exactly: the real classes contribute \paLoveRealGain{} and the
+catch-all, \paLoveBgShare{} of the pixels, \paLoveBgCost{}; over real-class pixels
+LoveDA gains \paLoveExcl{}. On DLRSD, whose discard target is unscored, accuracy is
+provably monotone in the threshold vector, so lever one \emph{cannot} raise it there;
+the pixels come from lever two, which turns wrong pixels into right ones (per-class
+tables and outcome maps in \supp{S7.5}).
 
 \paragraph*{The search range is a hyperparameter}
 Widening the scale range to \rangeWideLo{}--\rangeWideHi{} changes the gain by
@@ -734,29 +704,232 @@ pre-registered); the label-free version, heights implied by the class names, cos
 cross-validation and did not survive deployment (\supp{S-A}).
 
 % =====================================================================
-\section{Deploying the Correction}
+\section{An Equal-Calibration Audit}
+\label{sec:audit}
+
+Training-free methods are compared at each method's published threshold. Our
+results say those thresholds are off by different amounts in different pipelines, so a
+published gap mixes better evidence with a better-set decision. We therefore re-ran
+two 2026 methods against their own baselines with the labelled budget spent
+\emph{equally}: both pipelines receive both levers, fitted on the same \calibTiles{}
+tiles and scored on the same folds. Each pair was pre-registered with a stated reading
+for each outcome before its baseline was run. Both SAM~3 pipelines reproduce their
+published numbers (ProC-SAM3 sits \audPcPubLove{} below SegEarth-OV3 on LoveDA and
+\audPcPubPots{} above it on Potsdam, as published). SegEarth-OV scores \audSoLove{} and
+\audSoPots{} on our tiles; we have not yet checked these against its published table,
+and our ConInfer reproduction is \cnGap{} below its own on LoveDA.
+
+\begin{table}[t]\centering\small
+\caption{Challenger minus baseline, land-cover mIoU (catch-all excluded), five folds.
+A: each pipeline at its published threshold. C: both pipelines with both levers fitted
+on the same \calibTiles{} tiles. $^\dagger$ProC-SAM3 is a SAM~3 method against
+SegEarth-OV3; ConInfer a CLIP+DINOv3 method against SegEarth-OV, with identical
+Potsdam prompts.}
+\label{tab:audit}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\toprule
+challenger$^\dagger$ & dataset & A & C (equal calibration) \\
+\midrule
+ProC-SAM3 & LoveDA  & \audPcLoveA{} & \best{\audPcLoveC{} $\pm$ \audPcLoveSD{}} \\
+ProC-SAM3 & Potsdam & \audPcPotsA{} & \best{\audPcPotsC{} $\pm$ \audPcPotsSD{}} \\
+ConInfer  & Potsdam & \audCnPotsA{} & \best{\audCnPotsC{} $\pm$ \audCnPotsSD{}} \\
+ConInfer  & LoveDA  & \audCnLoveA{} & \best{\audCnLoveC{} $\pm$ \audCnLoveSD{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{No land-cover lead survives}
+At the published points the land-cover gaps take both signs (Table~\ref{tab:audit}).
+Under equal calibration all four are at or below zero, and the CLIP pair falls
+behind its baseline in every fold. The largest per-class advantages at the published
+points were the same class on LoveDA, \texttt{water}, and both nearly vanish once the
+\emph{baseline} is calibrated: \audPcWaterA{}~$\to$~\audPcWaterC{}~IoU for ProC-SAM3
+and \audCnWaterA{}~$\to$~\audCnWaterC{} for ConInfer.
+SegEarth-OV's own threshold is so far off on LoveDA that lever one alone gains it
+\audSoLevOneLove{}, the largest lever-one gain we measure.
+
+\paragraph*{What remains is the catch-all}
+Both challengers keep one Potsdam advantage: \texttt{clutter}, by \audPcClutter{} and
+\audCnPotsClutter{}~IoU. The fit objective does not score the catch-all, so this
+protocol cannot speak to it; refitting with the catch-all scored shrinks ProC-SAM3's
+to \audPcClutterAll{}, and land cover stays tied (\audPcPotsAll{}).
+
+\paragraph*{What the audit does and does not say}
+It does not say the challengers' ideas are useless, only that their land-cover
+evidence does not exceed what equal calibration recovers in their baselines, at
+\audPcCost{}$\times$ the inference cost in ProC-SAM3's case. It does say that a
+comparison at published operating points measures thresholds as much as methods, and
+we recommend that training-free methods be compared after an equal, reported
+calibration.
+
+% =====================================================================
+\section{The Labels Cannot Be Removed}
+\label{sec:bound}
+
+A labelled budget is a cost, so we tried to eliminate it three ways, each
+pre-registered, each with an oracle arm that separates a weak estimator from an
+impossible problem (Table~\ref{tab:bound}).
+
+\begin{table}[t]\centering\small
+\caption{Three label-free routes to the per-class threshold, and the measured reason
+each fails.}
+\label{tab:bound}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.24\columnwidth}p{0.30\columnwidth}p{0.36\columnwidth}}
+\toprule
+route & result & measured reason \\
+\midrule
+the model's own scores & curve error \lawBestErr{} vs.\ $\pm$\lawTol{} needed & a score is not its local precision \\
+transfer from a labelled region & beats copying on \lsBeatsCopy{} pairs & appearance shift, \lsShiftLo{}--\lsShiftHi{}$\times$ noise \\
+agreement of three pipelines & \agCells{} cells; labelled ceiling \agCeilLo{}--\agCeilHi{} & errors correlated given the class \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Own scores}
+Sec.~\ref{sec:law} reduced the threshold to one object per class, the local precision
+curve, needed to $\pm\lawTol{}$. Four label-free estimators of it reach
+\lawBestErr{} at best.
+
+\paragraph*{Transfer}
+If regions differed only in class mix, a labelled source could be reweighted to an
+unlabelled target by estimated class priors~\cite{saerens2002,lipton2018bbse}. Over
+ten source--target pairs on four datasets and three pipelines this beats simply
+copying the source thresholds on \lsBeatsCopy{} within-domain pairs, and even the
+\emph{true} target priors close half the gap on only \lsCeil{}. With true priors the
+reweighted histogram still differs from the real one by \lsShiftLo{}--\lsShiftHi{}
+times the no-shift noise floor on \lsShiftPairs{} pairs. \best{Threshold
+miscalibration across regions is appearance shift, not class-mix shift}, which rules
+out the prior-correction family for this problem.
+
+\paragraph*{Agreement}
+SAM~3, SegEarth-OV and ConInfer are three different evidence stacks (the last two
+share a CLIP encoder but not their dense features), so their votes could be combined by a Dawid--Skene model~\cite{dawidskene}, with each target's own scores as a
+fourth annotator. On synthetic data with independent errors this recovers the curve to
+within a hundredth. On real data it meets the specification in \agCells{} cells, and
+the \emph{labelled} ceiling misses it too (\agCeilLo{}--\agCeilHi{}): the pipelines'
+errors are positively correlated given the true class on every pair
+(\agPhiLo{} to \agPhiHi{}, highest for the two CLIP pipelines), so the model learns
+their shared mistakes as truth and lowers SAM~3 by \agDSLove{} and \agDSPots{}.
+
+\paragraph*{Consequence}
+Each route fails for a reason that belongs to the pipelines rather than the
+estimator. \best{For these pipelines the labelled budget is irreducible}, which makes
+the next question, how best to spend it, the practical one.
+
+% =====================================================================
+\section{The Labels Are Worth More as Training Data}
+\label{sec:student}
+
+If \calibTiles{} labelled tiles are unavoidable, they could also train a network.
+We compare the two uses at equal budget, with predictions committed beforehand.
+
+\paragraph*{Protocol}
+The teacher is SAM~3 with both levers fitted on the labelled tiles (rung C). A
+ResNet-18~\cite{resnet} with a light feature pyramid~\cite{fpn}, ImageNet-initialised,
+is trained for 2000 iterations in two ways: on the labelled tiles themselves (SUP), or
+on the teacher's calibrated decisions over all tiles, discarded pixels ignored (PL, no
+labels beyond the budget). The two are fused at the argmax,
+\begin{equation}
+\hat c=\arg\max_c\big[\log s_c+\log w_c+\alpha\log p_c\big],
+\quad\text{keep if } s_{\hat c}\ge\tau_{\hat c},
+\label{eq:fuse}
+\end{equation}
+with $\alpha$, $w$ and $\tau$ refitted on the same tiles; $\alpha=0$ is in the grid and
+recovers the teacher exactly. SUP students are cross-fitted in halves so that the
+fusion is never fitted on pixels a student was trained on. \best{Labels are
+scene-disjoint}: on Potsdam whole source images are held out, on Vaihingen whole
+areas, on LoveDA blocks of consecutive tile identifiers as a proxy for scenes. A
+random split leaked on Potsdam: the student alone reads \stLeakSS{} there against
+\stPotsSS{} scene-disjoint, while the fused rule did not move. Two seeds; every
+reported difference has the same sign in both.
+
+\begin{table}[t]\centering\small
+\caption{Spending the same \calibTiles{} scene-disjoint labelled tiles four ways,
+land-cover mIoU change against calibrated SAM~3 (C). Full mIoU in parentheses where
+measured. FP/FS: fused with the PL/SUP student; SP/SS: the student alone.}
+\label{tab:student}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+dataset & C & FP & SP & SS & FS \\
+\midrule
+Potsdam   & \stPotsC{} & \stPotsFP{} & \stPotsSP{} & \stPotsSS{} (\stPotsSSFull{}) & \best{\stPotsFS{}} (\stPotsFSFull{}) \\
+Vaihingen & \stVaiC{}  & \stVaiFP{}  & \stVaiSP{}  & \stVaiSS{} (\stVaiSSFull{})   & \best{\stVaiFS{}} (\stVaiFSFull{}) \\
+LoveDA    & \stLoveC{} & \stLoveFP{}$^\ast$ & \stLoveSP{} & \stLoveSS{} (\stLoveSSFull{}) & \best{\stLoveFS{}} (\stLoveFSFull{}) \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\ast$the catch-all IoU falls \stLoveFPbg{}: the PL student never sees \bg{}.}
+\end{tabular}
+\end{table}
+
+\paragraph*{A small network trained on the budget beats the calibrated foundation model}
+Trained on the same tiles, the student alone beats calibrated SAM~3 on all three
+datasets (Table~\ref{tab:student}), in both metrics, and fusing them beats both, with
+SAM~3 adding \cvGapVaiD{} to \cvGapPotsD{} on top of the student on Potsdam and
+Vaihingen and \cvGapLoveD{} on LoveDA. Distilling the teacher without further labels
+also helps when fused (FP), but less, and on LoveDA it gives up the catch-all. It is the
+first pre-registered change to the evidence in this paper that survives both levers;
+those of Sec.~\ref{sec:nohelp} did not.
+
+\begin{table}[t]\centering\small
+\caption{The break-even budget. Land-cover mIoU change against calibrated SAM~3 fitted
+on the \emph{same} $N$ scene-disjoint tiles. SS: student alone; FS: fused.}
+\label{tab:curve}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Potsdam} & \multicolumn{2}{c}{Vaihingen} & \multicolumn{2}{c}{LoveDA} \\
+$N$ & SS & FS & SS & FS & SS & FS \\
+\midrule
+25  & \cvPotsSSa{} & \cvPotsFSa{} & \cvVaiSSa{} & \cvVaiFSa{} & \cvLoveSSa{} & \cvLoveFSa{} \\
+50  & \cvPotsSSb{} & \cvPotsFSb{} & \cvVaiSSb{} & \cvVaiFSb{} & \cvLoveSSb{} & \cvLoveFSb{} \\
+100 & \cvPotsSSc{} & \cvPotsFSc{} & \cvVaiSSc{} & \cvVaiFSc{} & \cvLoveSSc{} & \cvLoveFSc{} \\
+200 & \stPotsSS{}  & \stPotsFS{}  & \stVaiSS{}  & \stVaiFS{}  & \stLoveSS{}  & \stLoveFS{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{The break-even budget}
+Table~\ref{tab:curve} repeats the comparison from 25 to 200 tiles. Three findings, all
+registered before the run, hold. \best{The student alone needs about 50--100 labelled
+tiles to overtake calibrated SAM~3} on Potsdam and Vaihingen, and 100--200 on LoveDA;
+below that the training-free model is the better use of labels. \best{The fused rule is
+never below calibrated SAM~3}: it wins in \cvWins{} cells and in the twelfth, LoveDA at
+25 tiles, the fit selects $\alpha=0$ and returns SAM~3 exactly. And \best{SAM~3 is worth
+most when labels are fewest}: its contribution on top of the student falls from
+\cvGapPotsA{}, \cvGapVaiA{} and \cvGapLoveA{} at 25 tiles to \cvGapPotsD{},
+\cvGapVaiD{} and \cvGapLoveD{} at 200. On LoveDA the curve is monotone in scenes, not
+tiles: 100 tiles from one region lose to SAM~3 and 200 from two regions win, so label
+budgets in remote sensing are better counted in scenes.
+
+\paragraph*{What this concedes}
+The paper's starting premise, that a few hundred labelled tiles are best spent
+calibrating a training-free model, does not hold once those tiles are labelled anyway.
+Calibration remains the right use below the break-even budget, and the foundation
+model remains the right partner above it. The training-free pipeline's value is as a
+\emph{prior that pays most when labels are scarce}, not as a substitute for the labels.
+
+% =====================================================================
+\section{Spending a Labelled Budget}
 \label{sec:deploy}
 
-\paragraph*{What is required}
-No weights are trained, no architecture changes and no second backbone is
-downloaded. The deployment artefact is two vectors of length $N$, fitted on
-\calibTiles{} labelled tiles in minutes of CPU time and applied at the argmax at no
-inference cost. Adapting an open-vocabulary segmenter by fine-tuning needs thousands
-of labelled tiles and a training run and forfeits the training-free property; this
-needs roughly a day of annotation. It also composes with other score-level methods,
-as the CLIP result shows.
+\paragraph*{A recipe}
+Count the budget in scenes. With labels from only a few scenes, calibrate the
+training-free pipeline per class: two vectors of length $N$, fitted in minutes on a
+CPU, at no inference cost. From roughly 50--100 tiles drawn from several scenes, also
+train a small student on them and fuse it at the argmax by Eq.~(\ref{eq:fuse}); with
+$\alpha$ chosen on the same tiles, this is not worse than calibration alone at any
+budget we measured. In either case, evaluate on held-out tiles from the same source:
+a vector fitted on another domain performs \emph{worse} than no calibration, and no
+label-free statistic we tested predicts whether calibration will pay (\supp{S-E}).
 
 \paragraph*{The vocabulary stays open}
-The fitted vectors are indexed by position in whatever class list is supplied. A
-class without labelled tiles runs at the published global threshold while the others
-keep their calibration, so the correction degrades to the baseline class by class
-rather than all at once.
-
-\paragraph*{Where not to ship it}
-A vector fitted on another domain performs \emph{worse} than no calibration, and no
-label-free statistic we tested predicts whether calibration will pay
-(\supp{S-E}). The honest procedure is to annotate the tiles, fit, and measure on
-held-out tiles from the same source; that answers both questions at once.
+The fitted vectors are indexed by position in whatever class list is supplied. A class
+without labelled tiles runs at the published global threshold while the others keep
+their calibration, so the correction degrades to the baseline class by class. A
+student, by contrast, is closed-vocabulary; adding a class needs its labels and a
+retraining, which is the price of the larger gain.
 
 % =====================================================================
 \section{Limitations}
@@ -765,54 +938,48 @@ held-out tiles from the same source; that answers both questions at once.
 \paragraph*{One vector per dataset}
 Both levers are right on average and wrong on atypical scenes: on DLRSD
 \dlrTilesDown{} of \dlrTiles{} tiles get worse and \dlrTilesDead{} are emptied,
-against \dlrTilesUp{} that improve. Per-scene fitting, the obvious remedy, does not
-help (Sec.~\ref{sec:nohelp}).
+against \dlrTilesUp{} that improve. Per-scene fitting does not help
+(Sec.~\ref{sec:nohelp}).
+
+\paragraph*{The student results are narrower than the calibration results}
+They cover three SAM~3 datasets, one student architecture and two seeds, and are
+measured from cached scores rather than verified through the evaluator. LoveDA's scenes
+are a proxy built from consecutive tile identifiers. SUP students are cross-fitted, so
+each sees half the budget and the student-alone curve understates a single deployed
+student. Full mIoU for the label-free fused arm is not reported here.
 
 \paragraph*{Calibration does not transport}
-The vectors must be fitted on the deployment distribution: across LoveDA's domains
-and splits they perform below the uncorrected baseline. Discard-rate similarity
-ordered transfer success on the four split pairs we have, which is an ordering, not
-a law. Below fifty labelled tiles calibration hurts.
+Across LoveDA's domains and splits fitted vectors perform below the uncorrected
+baseline, and Sec.~\ref{sec:bound} measures why. Below fifty labelled tiles calibration
+alone hurts on LoveDA.
 
 \paragraph*{The two metrics can disagree about us}
-Widening the scale range raises DLRSD's mIoU while lowering its pixel accuracy, and
-the method costs LoveDA pixel accuracy while raising its mIoU. A class-averaged score
-can be improved by decisions that make the average picture worse, so we report both
-throughout and keep the narrower range.
+Widening the scale range raises DLRSD's mIoU while lowering its pixel accuracy, and the
+method costs LoveDA pixel accuracy while raising its mIoU. We report both throughout.
 
-\paragraph*{Small and correlated validation sets}
-UAVid's validation split is \uavValScenes{} flights, so its effective sample size is
-the flight count and its fold baselines swing widely; we therefore fit on its
-training split and evaluate on validation whole. OpenEarthMap's \oemTiles{} tiles
-cannot resolve a one-point effect under five folds, and our fit captures only
-\capOEM{} of its oracle against \capLove{} on LoveDA, the shortfall being one class.
-
-\paragraph*{Reach}
+\paragraph*{Reach and reproduction}
 Neither lever reaches a class the model cannot ground (DLRSD \texttt{chaparral} is at
-$0.00$~IoU at every rung). The mechanism rests on three datasets for size and one
-for the intervention. LoveDA's and OpenEarthMap's vocabularies were not audited by
-the rule of Sec.~\ref{sec:vocab}, so part of their gains may also be available by
-rewording. Our UAVid reproduction is \uavGap{} above the published value and our
+$0.00$~IoU at every rung). The mechanism rests on three datasets for size and one for
+the intervention. Our UAVid reproduction is \uavGap{} above the published value and our
 ConInfer reproduction \cnGap{} below; all gains are differences on our own runs. The
-CLIP--Potsdam scale result is cache arithmetic, and its two pipelines use different
-prompts on three of six classes, so cross-backbone magnitudes are not controlled.
-The fitted scales are not uniquely identified: the gain is the result, not any one
-vector.
+audit covers two challengers and two datasets each, and its CLIP-side baselines are
+measured on our tiles only. The fitted scales are not uniquely identified: the gain is
+the result, not any one vector.
 
 % =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-The residual that presence-gated pipelines discard follows the label space as much
-as the model, and recovering it after the fact does not pay. Correcting the decision
-does: one threshold per class, and one multiplier per class before the argmax,
-fitted on a few hundred labelled tiles with nothing trained, gain on five
-benchmarks and two backbones and verify end to end. The threshold obeys a closed-form
-condition on local precision, which explains why the label-free rules failed and
-measures how far label-free estimation remains from sufficient. Two findings reach
-beyond the method. The prompt vocabulary is a larger and unruly lever that the field
-does not report, and a catch-all class moves mIoU in both directions; we recommend
-reporting both the prompt list and the real-class mean.
+Training-free remote-sensing segmenters already spend labels to set one threshold. Spent
+per class instead, the same budget gains on five benchmarks and two backbones, obeys a
+closed-form condition on local precision, and erases the land-cover advantage of two
+2026 methods over their baselines once everyone receives it. It cannot be removed by
+the model's own scores, by transfer or by agreement between models. And it is worth
+more still as training data: a small network trained on it overtakes the calibrated
+foundation model from about 50--100 tiles, while their fusion is never worse than the
+foundation model and gains most from it when labels are fewest. We recommend that
+training-free methods report their labelled budget, compare after equal calibration,
+and report the prompt list and the real-class mean beside mIoU.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper/refs}
