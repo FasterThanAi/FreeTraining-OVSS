@@ -890,6 +890,15 @@ $N$ & SS & FS & SS & FS & SS & FS \\
 \end{tabular}
 \end{table}
 
+\paragraph*{A stronger student}
+Replacing ResNet-18 with SegFormer-B2~\cite{segformer} (ImageNet-pretrained, its standard
+optimiser recipe, everything else fixed and registered in advance) makes the student alone
+stronger on all three datasets (\sfPotsSS{}, \sfVaiSS{}, \sfLoveSS{}) and the fused rule
+remains best (\sfPotsFS{}, \sfVaiFS{}, \sfLoveFS{}). What SAM~3 adds on top shrinks
+(\sfPotsGap{}, \sfVaiGap{}, \sfLoveGap{}) but stays positive everywhere, and it sits on the
+classes the student handles worst: Vaihingen \texttt{car} moves \sfVaiCarSS{} alone and
+\sfVaiCarFS{}~IoU fused.
+
 \paragraph*{The break-even budget}
 Table~\ref{tab:curve} repeats the comparison from 25 to 200 tiles. Three findings, all
 registered before the run, hold. \best{The student alone needs about 50--100 labelled
@@ -942,7 +951,7 @@ against \dlrTilesUp{} that improve. Per-scene fitting does not help
 (Sec.~\ref{sec:nohelp}).
 
 \paragraph*{The student results are narrower than the calibration results}
-They cover three SAM~3 datasets, one student architecture and two seeds, and are
+They cover three SAM~3 datasets, two student architectures and two seeds, and are
 measured from cached scores rather than verified through the evaluator. LoveDA's scenes
 are a proxy built from consecutive tile identifiers. SUP students are cross-fitted, so
 each sees half the budget and the student-alone curve understates a single deployed

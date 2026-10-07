@@ -81,11 +81,13 @@ MiT-B2, the standard SegFormer optimiser recipe). SUP students only. Land cover,
 |---|---|---|---|---|---|
 | Potsdam (C 71.94) | +6.09 | **+7.12** | +8.84 | **+9.18** | +2.75 → +2.06 |
 | LoveDA (C 50.08) | +9.17 | **+10.78** | +10.89 | **+11.59** | +1.72 → +0.81 |
-| Vaihingen | +4.26 | ⛔ void (wrong cache picked by the runner; re-run pending) | +7.00 | ⛔ void | — |
+| Vaihingen (C 73.73) | +4.26 | **+5.94** | +7.00 | **+7.80** | +2.74 → +1.86 |
 
 - ⭐ The stronger student is stronger, the fused rule is still best, and SAM 3 still adds something
   on top. Its share shrinks with student strength, as predicted (G3).
-- Full mIoU agrees: SS +5.33 / +12.07, FS +7.28 / +12.23.
+- Full mIoU agrees: SS +5.33 / +7.35 / +12.07, FS +7.28 / +9.61 / +12.23 (Potsdam / Vaihingen / LoveDA).
+- ✅ **All five pre-registered predictions hold on 3 of 3.** The first Vaihingen run was void (the runner picked the context-padding cache; the C gate caught it) and was re-run with the correct caches.
+- ⭐ SAM 3's remaining value sits on the student's weakest classes: Vaihingen `car` +0.66 → +5.41, LoveDA `building` −1.30 → +2.49.
 
 ### Prior art (checked 7 Oct, not exhaustive)
 

@@ -234,7 +234,7 @@ Land cover Δ vs C (both levers), **scene-disjoint labels**, 2 seeds, every Δ s
   - SAM 3's added value grows as labels shrink (FS − SS +5.7 / +5.2 / +21.3 at 25 tiles → +2.7 / +2.7 / +1.7 at 200).
   - ⚠️ LoveDA is monotone in SCENES, not tiles. SUP students are cross-fitted (N/2 each).
   - ⚠️ Prior art: foundation-model fusion for few-shot RS exists (FoMA, CVPRW 2024). The novelty is the equal-budget comparison and the break-even budget, not the fusion.
-- ⏳ **Stronger student pre-registered** (`prereg/predict_student_segformer.md`): SegFormer-B2 (`scripts/segformer_lite.py`, pure torch, matches HF to 2e-6, strict weight load), SUP only, same splits; runner `scripts/run_student_segformer.sh`. C must reproduce 71.94 / 73.73 / 50.08 or the comparison is void.
+- ✅ **Stronger student, SegFormer-B2 (`prereg/predict_student_segformer.md`, 5/5 held):** SS +7.12 / +5.94 / +10.78 (ResNet +6.09 / +4.26 / +9.17), FS +9.18 / +7.80 / +11.59, SAM 3's share FS − SS shrinks to +2.06 / +1.86 / +0.81 but stays positive everywhere. `scripts/segformer_lite.py` (pure torch, matches HF to 2e-6). ⚠️ First Vaihingen run void: the runner picked `vaihingen_ctx_full`; the C gate caught it.
 
 ### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
 

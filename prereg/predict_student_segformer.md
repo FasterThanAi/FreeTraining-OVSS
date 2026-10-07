@@ -106,3 +106,24 @@ SegFormer student alone loses `building` (−1.30) and the fusion turns it into 
 ⚠️ LoveDA's FS − SS of +0.81 is small (+0.59 and +1.02 per seed): at 200 tiles from two scenes, with
 a modern student, SAM 3 is close to its break-even on that dataset.
 Cost: ~12 min per student on Potsdam/Vaihingen and ~20 min on LoveDA, peak 7.6 GiB at batch 8.
+
+## Outcome, complete (7 Oct 2026, Vaihingen re-run with the correct caches) — ✅ 5 of 5
+
+| dataset | C | SS ResNet | **SS SegFormer** | FS ResNet | **FS SegFormer** | FS − SS ResNet → SegFormer | α |
+|---|---|---|---|---|---|---|---|
+| Potsdam | 71.94 ✅ | +6.09 | **+7.12** [+5.33] | +8.84 | **+9.18** [+7.28] | +2.75 → +2.06 | 2, 2 |
+| Vaihingen | 73.73 ✅ | +4.26 | **+5.94** [+7.35] | +7.00 | **+7.80** [+9.61] | +2.74 → +1.86 | 2, 1 |
+| LoveDA | 50.08 ✅ | +9.17 | **+10.78** [+12.07] | +10.89 | **+11.59** [+12.23] | +1.72 → +0.81 | 2, 2 |
+
+| | bar | result | |
+|---|---|---|---|
+| G1 | SS SegFormer > SS ResNet on ≥ 2 of 3 | **3 of 3** (+1.03, +1.68, +1.61) | ✅ |
+| G2 | FS ≥ C on 3 of 3 | 3 of 3 | ✅ |
+| G3 ⭐ | FS − SS smaller than ResNet's on ≥ 2 of 3 | **3 of 3** | ✅ |
+| G4 | FS − SS > 0 on ≥ 2 of 3 | **3 of 3** | ✅ |
+| G5 | full and land cover agree in sign | 3 of 3 | ✅ |
+
+**Branch: G1, G3, G4 hold — the expected one.** A modern student is +1.0 to +1.7 stronger; SAM 3's
+contribution on top shrinks by a third to a half (to +0.81–2.06) but stays positive on every dataset,
+and the fused rule remains the best arm everywhere. ⭐ SAM 3's surviving value sits on the classes the
+student handles worst: Vaihingen `car` +0.66 alone → +5.41 fused, LoveDA `building` −1.30 → +2.49.
