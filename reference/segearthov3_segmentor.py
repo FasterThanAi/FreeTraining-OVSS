@@ -63,6 +63,14 @@ class SegEarthOV3Segmentation(BaseSegmentor):
                  # <<< PROTOTYPE HEAD. None / 0 = the published path, untouched.
                  proto_path=None,
                  proto_alpha=0.0,
+                 # <<< STUDENT FUSION (prereg/predict_student_e2e.md). None = the
+                 # published path, untouched. A dict with keys
+                 #   fuse:   path to FreeTraining-OVSS/scripts/student_fuse.py
+                 #   arch:   'segformer-b2'
+                 #   ckpts:  [SUPa checkpoint, SUPb checkpoint]  (one seed)
+                 #   alpha:  the fitted fusion weight
+                 # pred = argmax[log s + log w + alpha log p_student], threshold on RAW s.
+                 student=None,
                  bg_idx=0,
                  slide_stride=0,
                  slide_crop=0,
@@ -148,6 +156,18 @@ class SegEarthOV3Segmentation(BaseSegmentor):
                 print('  prototypes for: ' + ', '.join(str(c) for c in _pz['classes']))
             self.proto = _P.to(device)
             print(f'  prototype head: alpha {self.proto_alpha}, {proto_path}')
+        # <<< STUDENT FUSION
+        self.student = None
+        if student:
+            import importlib.util as _ilu
+            _spec = _ilu.spec_from_file_location('student_fuse', student['fuse'])
+            self._sf = _ilu.module_from_spec(_spec)
+            _spec.loader.exec_module(self._sf)
+            self.student = self._sf.load_students(student['arch'], student['ckpts'],
+                                                  self.num_cls, device)
+            self.student_alpha = float(student['alpha'])
+            print(f"  student fusion: {student['arch']} x{len(self.student)}, "
+                  f"alpha {self.student_alpha}")
         self.slide_stride = slide_stride
         self.slide_crop = slide_crop
         if max_side < 0:
@@ -540,7 +560,19 @@ class SegEarthOV3Segmentation(BaseSegmentor):
             # threshold below reads the RAW ones. Keeping `max_vals` raw is what
             # confines the scale to the reordering -- scaling the score the
             # threshold sees would just reparameterise prob_thd.
-            if self.proto is not None:                                  # <<< PROTOTYPE HEAD
+            if self.student is not None:                                # <<< STUDENT FUSION
+                if self.tta != 'none' or self.slide_crop > 0 or self.proto is not None or \
+                        (self.max_side and max(image.size) > self.max_side):
+                    raise ValueError('student fusion is defined on one whole-image view: '
+                                     'tta=none, slide_crop=0, no max_side resize, no proto head')
+                _ls = self._sf.ensemble_logp(self.student, image_path)
+                if tuple(_ls.shape) != tuple(seg_logits.shape):
+                    raise ValueError(f'student output {tuple(_ls.shape)} != scores '
+                                     f'{tuple(seg_logits.shape)}')
+                seg_pred = self._sf.fused_argmax(seg_logits, _ls, self.class_scale,
+                                                 self.student_alpha)
+                max_vals = seg_logits.gather(0, seg_pred.unsqueeze(0)).squeeze(0)
+            elif self.proto is not None:                                # <<< PROTOTYPE HEAD
                 seg_pred = proto_argmax(seg_logits, self.last_vis, self.proto,
                                         self.proto_alpha, self.class_scale)
                 max_vals = seg_logits.gather(0, seg_pred.unsqueeze(0)).squeeze(0)
