@@ -228,7 +228,12 @@ Land cover Δ vs C (both levers), **scene-disjoint labels**, 2 seeds, every Δ s
 - ⭐ Fusion beats both: SAM 3 adds +1.7 to +2.8 over the student.
 - The random-split leak was real but small, and only for the student alone (Potsdam −2.6).
 - ⚠️ LoveDA PL fused costs the catch-all −25 IoU; read full mIoU before quoting it.
-- ⏳ Next: the break-even budget (`predict_student_curve.md`, N = 25/50/100).
+- ⭐⭐ **Break-even budget measured (4/4 predictions held):**
+  - The student alone beats calibrated SAM 3 from ~50–100 tiles (Potsdam, Vaihingen) and 100–200 (LoveDA).
+  - **The fused rule is never below calibrated SAM 3 at any budget**: 11/12 cells win, and the 12th falls back exactly via α = 0. At 25 tiles it gives +6.25 Potsdam and +2.89 Vaihingen.
+  - SAM 3's added value grows as labels shrink (FS − SS +5.7 / +5.2 / +21.3 at 25 tiles → +2.7 / +2.7 / +1.7 at 200).
+  - ⚠️ LoveDA is monotone in SCENES, not tiles. SUP students are cross-fitted (N/2 each).
+  - ⚠️ Prior art: foundation-model fusion for few-shot RS exists (FoMA, CVPRW 2024). The novelty is the equal-budget comparison and the break-even budget, not the fusion.
 
 ### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
 

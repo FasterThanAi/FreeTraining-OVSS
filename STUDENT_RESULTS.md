@@ -55,6 +55,27 @@ Predictions: D0 ✅, **D1 ✅ 3/3**, **D2 ✅ 3/3**, D3 ⛔ 0/3, D4 ⛔ (Potsdam
 - ⭐ **Label-free distillation (FP) also survives: +1.45 to +5.02**, with no labels beyond the 200 the levers use.
 - ⚠️ LoveDA FP costs the catch-all −25.23 IoU in the grouped run, because the PL student never learns `background`. Read full mIoU before quoting any LoveDA FP number.
 
-## Status
+## ⭐⭐ The break-even budget (`prereg/predict_student_curve.md`, 4/4 predictions held)
 
-⏳ **Break-even budget:** at what N do the two cross? `prereg/predict_student_curve.md`, `scripts/run_student_curve.sh` (N = 25, 50, 100).
+Land cover Δ vs calibrated SAM 3 at the same labelled budget, scene-disjoint, 2 seeds.
+
+| N labelled tiles | Potsdam SUP alone | Potsdam fused | Vaihingen SUP alone | Vaihingen fused | LoveDA SUP alone | LoveDA fused |
+|---|---|---|---|---|---|---|
+| 25 | +0.59 | +6.25 | −2.35 | +2.89 | −21.28 | +0.00 *(falls back to SAM 3)* |
+| 50 | −0.35 | +6.10 | −0.98 | +4.51 | −10.50 | +3.60 |
+| 100 | +3.05 | +7.83 | +1.81 | +5.66 | −6.31 | +3.59 |
+| 200 | +6.09 | +8.84 | +4.26 | +7.00 | +9.17 | +10.89 |
+
+1. ⭐ **The student alone needs ~50–100 labelled tiles to beat calibrated SAM 3 on Potsdam and Vaihingen, and 100–200 on LoveDA.** Below that, the training-free model is the better use of labels.
+2. ⭐⭐ **The fused rule is never below calibrated SAM 3, at any budget, on any dataset.** It wins in 11 of 12 cells and falls back exactly (α = 0) in the 12th. At 25 tiles it is already **+6.25** on Potsdam and **+2.89** on Vaihingen.
+3. ⭐ **SAM 3's contribution grows as labels shrink.** FS − SS falls from +5.66 / +5.24 / +21.28 at 25 tiles to +2.75 / +2.74 / +1.72 at 200. The foundation model is most valuable exactly where labels are scarce.
+4. ⚠️ **LoveDA is monotone in scenes, not tiles.** 100 tiles from one region (−6.31) lose to the teacher; 200 tiles from two regions win (+9.17). Label budgets in remote sensing should be counted in scenes.
+5. ⚠️ SUP students are cross-fitted (each sees N/2 tiles), so the student-alone curve understates a single deployed student.
+
+### Prior art (checked 7 Oct, not exhaustive)
+
+Fusing foundation models into few-shot RS segmentation exists:
+- FoMA, *Enrich, Distill and Fuse*, CVPRW 2024: [mlanthology](https://mlanthology.org/cvprw/2024/gao2024cvprw-enrich);
+- SAM-guided few-shot segmentation: [arXiv 2311.13200](https://arxiv.org/pdf/2311.13200).
+
+**The fusion is not our novelty.** What we did not find is an **equal-budget comparison** between label-tuned training-free OVSS pipelines and a small network trained on the same labels, nor a measured **break-even budget**. Claim that carefully ("we are not aware of"), and cite both.
