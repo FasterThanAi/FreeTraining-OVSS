@@ -80,4 +80,14 @@ with tempfile.TemporaryDirectory() as td:
     line = [l for l in r3.stdout.splitlines() if 'group-disjoint split' in l][0]
     print(line.strip())
     assert '9 groups; calibration from 3' in line and 'evaluation 60 tiles' in line, line
+    # --skip-pl: SUP students only, same SUP numbers as the full run (same seed, same halves)
+    cmd_s = [c for c in cmd] + ['--skip-pl']
+    cmd_s[cmd_s.index('--out') + 1] = str(td / 'run_s')
+    cmd_s[cmd_s.index('--json') + 1] = str(td / 's.json')
+    r4 = subprocess.run(cmd_s, capture_output=True, text=True)
+    assert r4.returncode == 0, r4.stdout[-2000:] + r4.stderr[-2000:]
+    js = json.loads((td / 's.json').read_text())['summary']
+    assert 'FP' not in js and 'SP' not in js, js.keys()
+    assert abs(js['SS']['real'] - j['SS']['real']) < 0.5, (js['SS'], j['SS'])
+    print('skip-pl:', {k: round(v['real'], 2) for k, v in js.items()})
 print('student_distill: all checks passed ✅')

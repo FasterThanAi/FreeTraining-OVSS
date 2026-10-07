@@ -40,3 +40,31 @@ Notation: Δ = arm − C, land cover, mean of 2 seeds; "random" = the recorded r
 | G2 ✅ on FP | Label-free distillation survives the stricter split: calibrate-then-distill stands as a label-free-beyond-calibration gain |
 
 ⛔ **Not allowed after seeing a result:** changing the group definition, the LoveDA block size, the seeds or anything fixed in `predict_student.md`.
+
+---
+
+## Outcome — 7 Oct 2026
+
+Land cover Δ vs C (teacher with both levers), mean of 2 seeds; every value has both seeds the same sign.
+
+| run | eval tiles | C | FP | FS | SP | SS |
+|---|---|---|---|---|---|---|
+| Potsdam, random split *(recorded)* | 1816 | 72.73 | +4.30 | +8.76 | +3.91 | +8.71 |
+| ⭐ Potsdam, whole source images held out | 1728 | 71.94 | **+5.02** | **+8.84** | +4.78 | **+6.09** |
+| LoveDA, random split *(recorded)* | 1469 | 50.20 | +1.91 | +10.40 | −2.04 | +9.35 |
+| ⭐ LoveDA, id blocks of 100 held out *(proxy)* | 1469 | 50.08 | **+1.45** | **+10.89** | −2.00 | **+9.17** |
+| Vaihingen, area-disjoint *(recorded)* | 398 | 73.73 | +2.90 | +7.00 | +0.88 | +4.26 |
+
+| | prediction | measured | |
+|---|---|---|---|
+| **G1** | Potsdam SS − C > 0, both seeds | **+6.09**, 2/2 | ✅ |
+| **G2** | Potsdam FS and FP ≥ +0.5, both seeds | +8.84 and +5.02 | ✅ |
+| G3 | leak: SS − C falls ≥ 1.0 from +8.71 | falls **2.62** | ✅ |
+| G4 | LoveDA SS > 0 and FS ≥ +0.5 | +9.17 / +10.89 | ✅ |
+| G5 | FP moves < 1.0 | +0.72 Potsdam, −0.46 LoveDA | ✅ |
+
+**Branch fired: G1 ✅ (and Vaihingen stands).** On three datasets with scene-disjoint labels, 200 labelled tiles train a small segmenter that beats calibrated SAM 3, and fusing the two beats both.
+
+The leak was real but confined to the student alone: −2.62 on Potsdam SUP alone, while the fused arm is unchanged (+8.76 → +8.84).
+
+⚠️ **LoveDA PL fused costs the catch-all −25.23 IoU in the grouped run** (−0.50 in the random run). The PL student never learns `background`, because discards are ignored as labels. The land-cover metric excludes the catch-all; full mIoU must be read beside it before any LoveDA FP number is quoted.

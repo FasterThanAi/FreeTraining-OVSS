@@ -202,6 +202,8 @@ def main():
     ap.add_argument('--lr', type=float, default=3e-4)
     ap.add_argument('--arch', choices=['resnet18', 'tiny'], default='resnet18')
     ap.add_argument('--no-pretrained', action='store_true')
+    ap.add_argument('--skip-pl', action='store_true',
+                    help='train only the SUP students (learning curves over the labelled budget)')
     ap.add_argument('--out', required=True)
     ap.add_argument('--md', default=None)
     ap.add_argument('--json', default=None)
@@ -265,6 +267,9 @@ def main():
     else:
         cal = sorted(rs.choice(sorted(cal_files), a.calib, replace=False).tolist())
         ev = sorted(set(ev_files) - (set(cal) if cal_dir == ev_dir else set()))
+    if len(ev) < 20:
+        raise SystemExit(f'only {len(ev)} evaluation tiles left after taking {len(cal)} calibration '
+                         f'tiles; fatal')
     pool = {**ev_files, **cal_files}                     # every tile with imagery: the PL pool
 
     imgs = {}
@@ -299,7 +304,7 @@ def main():
 
     # ---- pseudo-labels for the whole pool, and their quality where labels exist
     qual = np.zeros((nc, nc + 1), np.int64)              # gt × (label or ignore)
-    for i, (s, f) in enumerate(sorted(pool.items())):
+    for i, (s, f) in enumerate([] if a.skip_pl else sorted(pool.items())):
         pf = out / 'pl' / f'{s}.npz'
         z = np.load(f)
         if not pf.exists():
@@ -309,8 +314,8 @@ def main():
                             minlength=nc * (nc + 1)).reshape(nc, nc + 1)
         if (i + 1) % 250 == 0 or i + 1 == len(pool):
             log(f'  pseudo-labels {i + 1}/{len(pool)}')
-    cov = 1 - qual[:, nc].sum() / qual.sum()
-    acc = np.trace(qual[:, :nc]) / max(qual[:, :nc].sum(), 1)
+    cov = 1 - qual[:, nc].sum() / qual.sum() if qual.sum() else float('nan')
+    acc = np.trace(qual[:, :nc]) / qual[:, :nc].sum() if qual[:, :nc].sum() else float('nan')
     log(f'pseudo-labels: coverage {cov:.1%}, accuracy where labelled {acc:.1%} (diagnostic, labels used)')
 
     def _gt(f):
@@ -325,9 +330,9 @@ def main():
         rh = np.random.default_rng(1000 + seed)
         perm = rh.permutation(len(cal))
         halves = [sorted(cal[i] for i in perm[: len(cal) // 2]), sorted(cal[i] for i in perm[len(cal) // 2:])]
-        specs = {'PL': [(imgs[s], pl_label(s)) for s in sorted(pool)],
-                 'SUPa': [(imgs[s], (lambda f: lambda: _gt(f))(cal_files[s])) for s in halves[0]],
-                 'SUPb': [(imgs[s], (lambda f: lambda: _gt(f))(cal_files[s])) for s in halves[1]]}
+        specs = {} if a.skip_pl else {'PL': [(imgs[s], pl_label(s)) for s in sorted(pool)]}
+        specs |= {'SUPa': [(imgs[s], (lambda f: lambda: _gt(f))(cal_files[s])) for s in halves[0]],
+                  'SUPb': [(imgs[s], (lambda f: lambda: _gt(f))(cal_files[s])) for s in halves[1]]}
         models = {}
         for arm, items in specs.items():
             ck = out / 'models' / f'{arm}_s{seed}.pt'
@@ -343,14 +348,16 @@ def main():
             models[arm] = m
 
         # ---- calibration-pixel student log-probs (SUP cross-fitted)
-        Lp = {'PL': [], 'SUP': []}
+        kinds = ('SUP',) if a.skip_pl else ('PL', 'SUP')
+        Lp = {k: [] for k in kinds}
         for s in sel:
-            Lp['PL'].append(predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
+            if 'PL' in Lp:
+                Lp['PL'].append(predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
             other = models['SUPb'] if s in halves[0] else models['SUPa']
             Lp['SUP'].append(predict_logp(other, imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
         Lp = {k: np.concatenate(v).astype(np.float32) for k, v in Lp.items()}
         fus = {}
-        for k in ('PL', 'SUP'):
+        for k in kinds:
             best = None
             for al in ALPHAS:
                 w, t, ob = (wT, tT, objT) if al == 0 else fit_rule(Sc, Lp[k], Gc, al, bg, nc)
@@ -361,8 +368,9 @@ def main():
             log(f'  seed {seed} {k}: chose α={best[0]}')
 
         # ---- evaluation pass, exact over every labelled pixel
-        Hs = {k: np.zeros((nc, nc, NBINS), np.int64) for k in ('A', 'C', 'FP', 'FS')}
-        Cs = {k: np.zeros((nc, nc), np.int64) for k in ('SP', 'SS')}
+        Hs = {k: np.zeros((nc, nc, NBINS), np.int64) for k in ('A', 'C', 'FP', 'FS')
+              if not (a.skip_pl and k == 'FP')}
+        Cs = {k: np.zeros((nc, nc), np.int64) for k in ('SP', 'SS') if not (a.skip_pl and k == 'SP')}
         ones = np.ones(nc)
         for i, s in enumerate(ev):
             z = np.load(ev_files[s])
@@ -371,20 +379,25 @@ def main():
                 continue
             S = z['logits'].astype(np.float32).reshape(nc, -1)[:, m.ravel()].T
             G = gt[m].astype(np.int32)
-            lp = predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T
+            lp = None if a.skip_pl else \
+                predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T
             pa = np.exp(predict_logp(models['SUPa'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T)
             pb = np.exp(predict_logp(models['SUPb'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T)
             ls = np.log(np.maximum((pa + pb) / 2, 1e-12)).astype(np.float32)
             Hs['A'] += hist_split(S, None, G, ones, 0, nc, NBINS)
             Hs['C'] += hist_split(S, None, G, wT, 0, nc, NBINS)
-            Hs['FP'] += hist_split(S, lp, G, fus['PL'][1], fus['PL'][0], nc, NBINS)
+            if lp is not None:
+                Hs['FP'] += hist_split(S, lp, G, fus['PL'][1], fus['PL'][0], nc, NBINS)
             Hs['FS'] += hist_split(S, ls, G, fus['SUP'][1], fus['SUP'][0], nc, NBINS)
-            Cs['SP'] += np.bincount((G - 1) * nc + lp.argmax(1), minlength=nc * nc).reshape(nc, nc)
+            if lp is not None:
+                Cs['SP'] += np.bincount((G - 1) * nc + lp.argmax(1), minlength=nc * nc).reshape(nc, nc)
             Cs['SS'] += np.bincount((G - 1) * nc + ls.argmax(1), minlength=nc * nc).reshape(nc, nc)
             if (i + 1) % 250 == 0 or i + 1 == len(ev):
                 log(f'  seed {seed} eval {i + 1}/{len(ev)}')
-        taus = {'A': np.full(nc, a.tau), 'C': tT, 'FP': fus['PL'][2], 'FS': fus['SUP'][2]}
-        r = {'seed': seed, 'alpha_PL': fus['PL'][0], 'alpha_SUP': fus['SUP'][0]}
+        taus = {'A': np.full(nc, a.tau), 'C': tT, 'FS': fus['SUP'][2]}
+        if 'PL' in fus:
+            taus['FP'] = fus['PL'][2]
+        r = {'seed': seed, 'alpha_PL': fus['PL'][0] if 'PL' in fus else None, 'alpha_SUP': fus['SUP'][0]}
         for k, H in Hs.items():
             fu, rl, v = scores(confusion_at(H, taus[k], bg, NBINS), bg)
             r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
@@ -392,11 +405,11 @@ def main():
             fu, rl, v = scores(Cm, bg)
             r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
         log(f'  seed {seed}: land cover ' + ' | '.join(f'{k} {r[k]["real"]:.2f}'
-                                                     for k in ('A', 'C', 'FP', 'FS', 'SP', 'SS')))
+                                                     for k in ('A', 'C', 'FP', 'FS', 'SP', 'SS') if k in r))
         res.append(r)
 
     # ------------------------------------------------------------------ report
-    arms = ['A', 'C', 'FP', 'FS', 'SP', 'SS']
+    arms = [k for k in ['A', 'C', 'FP', 'FS', 'SP', 'SS'] if k in res[0]]
     names = {'A': 'teacher, published τ', 'C': 'teacher + both levers (the method)',
              'FP': '⭐ C fused with PL student (label-free beyond the 200 tiles)',
              'FS': 'C fused with SUP student (200 labelled tiles, cross-fitted)',
@@ -442,7 +455,7 @@ def main():
         Path(a.json).expanduser().write_text(json.dumps(summ, indent=1))
     S_ = summ['summary']
     log(f'SUMMARY | {a.name} | C {S_["C"]["real"]:.2f} | ' + ' | '.join(
-        f'{k} {S_[k]["d_real"]:+.2f} ({S_[k]["pos"]}/{len(res)})' for k in ('A', 'FP', 'FS', 'SP', 'SS'))
+        f'{k} {S_[k]["d_real"]:+.2f} ({S_[k]["pos"]}/{len(res)})' for k in ('A', 'FP', 'FS', 'SP', 'SS') if k in S_)
         + f' | α PL {[r["alpha_PL"] for r in res]} SUP {[r["alpha_SUP"] for r in res]}')
 
 

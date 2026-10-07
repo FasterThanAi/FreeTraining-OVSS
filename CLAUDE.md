@@ -212,19 +212,23 @@ per-class τ pays on a THIRD pipeline. ⭐ Both challengers' only Potsdam edge i
 0/5 folds.** SegEarth-OV's lever 1 is **+4.41** (its τ 0.3 is badly off-level). ⭐ **Audit after 4 pairs: no
 challenger keeps a land-cover lead under equal calibration (−0.42, −0.27, −1.92, −3.41).** Next: Vaihingen.
 
-### ⭐⭐ IDEA 3: A TRAINED STUDENT BEATS THE CALIBRATED TEACHER — leak check pending. @STUDENT_RESULTS.md, 7 Oct.
+### ⭐⭐⭐ IDEA 3: A 200-TILE STUDENT BEATS CALIBRATED SAM 3 — survives scene-disjoint labels. @STUDENT_RESULTS.md, 7 Oct.
 
-Prereg `208d1aa`. ResNet-18 students, fused with SAM 3 at the argmax under equal 200-tile calibration. Land cover Δ vs C (both levers), 2 seeds, every Δ same sign on both:
+Prereg `208d1aa` + `predict_student_groups.md` (5/5 held). ResNet-18 students fused with SAM 3 at the argmax under equal 200-tile calibration.
+
+Land cover Δ vs C (both levers), **scene-disjoint labels**, 2 seeds, every Δ same sign on both:
 
 | dataset | PL fused *(label-free)* | SUP fused | SUP alone |
 |---|---|---|---|
-| Potsdam | +4.30 | +8.76 | +8.71 |
-| Vaihingen | +2.90 | +7.00 | +4.26 |
-| LoveDA | +1.91 | +10.40 | +9.35 |
+| Potsdam (images held out) | +5.02 | +8.84 | +6.09 |
+| Vaihingen (areas held out) | +2.90 | +7.00 | +4.26 |
+| LoveDA (id blocks, proxy) | +1.45 | +10.89 | +9.17 |
 
-- D1 ✅ and D2 ✅ 3/3. ⛔ D3 0/3: **200 labelled tiles train a segmenter better than calibrated SAM 3.**
-- ⚠️ Potsdam and LoveDA calibrate on random crops of the same scenes as their evaluation tiles (the UAVid leak risk). Only **Vaihingen is scene-disjoint**, so quote Vaihingen only until `prereg/predict_student_groups.md` runs.
-- ⛔ If it holds, the training-free framing must concede that the 200-tile budget is better spent training + fusing than calibrating alone.
+- ⛔ **The 200 labelled tiles are worth more as training data than as calibration.** The paper's training-free framing must concede this.
+- ⭐ Fusion beats both: SAM 3 adds +1.7 to +2.8 over the student.
+- The random-split leak was real but small, and only for the student alone (Potsdam −2.6).
+- ⚠️ LoveDA PL fused costs the catch-all −25 IoU; read full mIoU before quoting it.
+- ⏳ Next: the break-even budget (`predict_student_curve.md`, N = 25/50/100).
 
 ### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
 

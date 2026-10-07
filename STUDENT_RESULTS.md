@@ -42,6 +42,19 @@ Predictions: D0 ✅, **D1 ✅ 3/3**, **D2 ✅ 3/3**, D3 ⛔ 0/3, D4 ⛔ (Potsdam
 3. ⚠️ **Not yet quotable for Potsdam and LoveDA.** Their calibration tiles were random crops of the same scenes as the evaluation tiles, which a trained student can exploit. **Vaihingen is clean** (train areas vs val areas) and already shows SUP alone +4.26 and fused +7.00. The scene-disjoint re-run is pre-registered in `prereg/predict_student_groups.md`.
 4. The fusion weight is never 0. The fit always keeps the student (α 1–4), so the teacher-only fallback is never chosen.
 
+## ✅ The leak check — it survives scene-disjoint labels (`prereg/predict_student_groups.md`, 5/5 predictions held)
+
+| land cover, Δ vs C | FP | FS | SP | SS | FS − SS |
+|---|---|---|---|---|---|
+| ⭐ Potsdam, whole source images held out (C 71.94) | **+5.02** | **+8.84** | +4.78 | **+6.09** | +2.75 |
+| ⭐ Vaihingen, area-disjoint (C 73.73) | **+2.90** | **+7.00** | +0.88 | **+4.26** | +2.74 |
+| ⭐ LoveDA, id blocks held out, proxy (C 50.08) | **+1.45** | **+10.89** | −2.00 | **+9.17** | +1.72 |
+
+- The leak was real but **only for the student alone**: Potsdam SUP alone +8.71 → +6.09. The fused arm did not move (+8.76 → +8.84).
+- ⭐⭐ **On three datasets with scene-disjoint labels, 200 labelled tiles train a ResNet-18 that beats calibrated SAM 3 (+4.26 to +9.17), and fusing them beats both.** SAM 3 still adds +1.7 to +2.8 on top of the student.
+- ⭐ **Label-free distillation (FP) also survives: +1.45 to +5.02**, with no labels beyond the 200 the levers use.
+- ⚠️ LoveDA FP costs the catch-all −25.23 IoU in the grouped run, because the PL student never learns `background`. Read full mIoU before quoting any LoveDA FP number.
+
 ## Status
 
-⏳ **Pending the scene-disjoint re-run** (`scripts/run_student_groups.sh`). Until then, quote Vaihingen only.
+⏳ **Break-even budget:** at what N do the two cross? `prereg/predict_student_curve.md`, `scripts/run_student_curve.sh` (N = 25, 50, 100).
