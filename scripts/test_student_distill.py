@@ -71,4 +71,13 @@ with tempfile.TemporaryDirectory() as td:
     assert r2.returncode == 0 and 'loaded' in r2.stdout, r2.stdout[-2000:]
     j2 = json.loads(out.read_text())['summary']
     assert abs(j2['FP']['real'] - j['FP']['real']) < 1e-6, (j2['FP'], j['FP'])
+    # group-disjoint split: calibration takes whole groups of 10 tiles, and no evaluation tile
+    # shares a group with a calibration tile
+    cmd_g = [c for c in cmd] + ['--group-block', '10']
+    cmd_g[cmd_g.index('--out') + 1] = str(td / 'run_g')
+    r3 = subprocess.run(cmd_g, capture_output=True, text=True)
+    assert r3.returncode == 0, r3.stdout[-2000:] + r3.stderr[-2000:]
+    line = [l for l in r3.stdout.splitlines() if 'group-disjoint split' in l][0]
+    print(line.strip())
+    assert '9 groups; calibration from 3' in line and 'evaluation 60 tiles' in line, line
 print('student_distill: all checks passed ✅')

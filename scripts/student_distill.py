@@ -191,6 +191,10 @@ def main():
     ap.add_argument('--calib', type=int, default=200)
     ap.add_argument('--seeds', type=int, nargs='+', default=[0, 1])
     ap.add_argument('--split-seed', type=int, default=0)
+    ap.add_argument('--group-re', default=None,
+                    help='regex whose group(1) is the scene of a tile; calibration takes whole scenes')
+    ap.add_argument('--group-block', type=int, default=0,
+                    help='scene = numeric tile id // N (a proxy where names carry no scene)')
     ap.add_argument('--px', type=int, default=10000, help='calibration pixels per tile for fitting')
     ap.add_argument('--iters', type=int, default=2000)
     ap.add_argument('--batch', type=int, default=8)
@@ -222,8 +226,45 @@ def main():
         raise SystemExit(f'{len(set(ev_files) & set(cal_files))} tile names occur in both caches; '
                          f'images would be ambiguous — fatal')
     rs = np.random.default_rng(a.split_seed)
-    cal = sorted(rs.choice(sorted(cal_files), a.calib, replace=False).tolist())
-    ev = sorted(set(ev_files) - (set(cal) if cal_dir == ev_dir else set()))
+    if a.group_re or a.group_block:
+        # ⛔ GROUP-DISJOINT calibration: whole scenes go to calibration, and every scene that
+        # contributes a calibration tile is removed from evaluation. A random tile split puts
+        # labelled tiles next to evaluation tiles of the same scene, which a trained student can
+        # memorise and a 2N-parameter calibration cannot (the UAVid leak, +0.54 and two folds).
+        if cal_dir != ev_dir:
+            raise SystemExit('--group-re/--group-block only apply when calibration and evaluation '
+                             'share one cache')
+        import re
+        rx = re.compile(a.group_re) if a.group_re else None
+
+        def grp(s):
+            if rx:
+                m = rx.search(s)
+                if not m:
+                    raise SystemExit(f'--group-re matches no group in tile {s!r}; fatal')
+                return m.group(1)
+            return str(int(re.sub(r'\D', '', s)) // a.group_block)
+        groups = {}
+        for s in sorted(cal_files):
+            groups.setdefault(grp(s), []).append(s)
+        if len(groups) < 3:
+            raise SystemExit(f'only {len(groups)} groups found; fatal')
+        cal, used = [], []
+        for gname in rs.permutation(sorted(groups)):
+            if len(cal) >= a.calib:
+                break
+            members = groups[gname]
+            take = a.calib - len(cal)
+            cal += members if len(members) <= take else rs.choice(members, take, replace=False).tolist()
+            used.append(gname)
+        cal = sorted(cal)
+        ev = sorted(s for g, m in groups.items() if g not in used for s in m)
+        print(f'  group-disjoint split: {len(groups)} groups; calibration from {len(used)} '
+              f'({", ".join(map(str, used))}); evaluation {len(ev)} tiles from the other '
+              f'{len(groups) - len(used)}')
+    else:
+        cal = sorted(rs.choice(sorted(cal_files), a.calib, replace=False).tolist())
+        ev = sorted(set(ev_files) - (set(cal) if cal_dir == ev_dir else set()))
     pool = {**ev_files, **cal_files}                     # every tile with imagery: the PL pool
 
     imgs = {}

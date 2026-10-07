@@ -72,3 +72,28 @@ Point expectation: D1 holds on 1 of 3, most likely Vaihingen, where IRRG colour 
 - One student architecture and one schedule. A larger student or a longer run could do better. A null here bounds this budget, not training in general.
 - The PL student is transductive: it trains on the evaluation tiles' imagery, never their labels. That is the deployment setting.
 - On LoveDA the teacher's discards (the dominant error there) are ignored, so the PL student rarely learns `background`.
+
+---
+
+## Outcome — 7 Oct 2026 (3 datasets × 2 seeds)
+
+Land cover; Δ is against C (teacher with both levers); in brackets, seeds with Δ > 0.
+
+| dataset | A | C | FP *(PL fused)* | FS *(SUP fused)* | SP *(PL alone)* | SS *(SUP alone)* | PL coverage / accuracy |
+|---|---|---|---|---|---|---|---|
+| Potsdam | 65.90 | 72.73 | +4.30 (2/2) | +8.76 (2/2) | +3.91 (2/2) | +8.71 (2/2) | 96.0% / 83.7% |
+| Vaihingen | 71.62 | 73.73 | +2.90 (2/2) | +7.00 (2/2) | +0.88 (2/2) | +4.26 (2/2) | 96.5% / 87.4% |
+| LoveDA | 47.73 | 50.20 | +1.91 (2/2) | +10.40 (2/2) | −2.04 (0/2) | +9.35 (2/2) | 64.1% / 65.8% |
+
+| | prediction | measured | |
+|---|---|---|---|
+| D0 | C − A > 0 on all 3 | +6.83 / +2.10 / +2.46 | ✅ |
+| **D1** | FP − C ≥ +0.5, both seeds, on ≥ 2 of 3 | **3 of 3** | ✅ |
+| **D2** | FS − C ≥ +0.5, both seeds, on ≥ 2 of 3 | **3 of 3**, and 2–5× larger than FP | ✅ |
+| D3 | SUP student alone below C on ≥ 2 of 3 | **0 of 3**: +8.71, +4.26, +9.35 above C | ⛔ |
+| D4 | grass + tree ≥ 50% of FP's real-class gain | Potsdam 64% ✅, Vaihingen 46% ⛔ | ⛔ |
+| D5 | PL student alone below C on ≥ 2 of 3 | 1 of 3 (LoveDA only) | ⛔ |
+
+**Branch fired: D1 ✅.** But D2 also holds and is far larger, a combination the branch table did not name. That is a gap, recorded here.
+
+⚠️ **Not interpreted yet.** On Potsdam the 200 labelled tiles are random crops of the same 14 scenes as the evaluation tiles. On LoveDA they may be too. A student can memorise neighbouring tiles; a 2N-parameter calibration cannot. That is the UAVid leak, which was worth +0.54 and two folds. Vaihingen is clean by construction: calibration tiles come from train areas, evaluation from val areas. A group-disjoint re-run is pre-registered separately in `prereg/predict_student_groups.md`. This check was added after seeing the result, and is stated as such.

@@ -212,6 +212,20 @@ per-class τ pays on a THIRD pipeline. ⭐ Both challengers' only Potsdam edge i
 0/5 folds.** SegEarth-OV's lever 1 is **+4.41** (its τ 0.3 is badly off-level). ⭐ **Audit after 4 pairs: no
 challenger keeps a land-cover lead under equal calibration (−0.42, −0.27, −1.92, −3.41).** Next: Vaihingen.
 
+### ⭐⭐ IDEA 3: A TRAINED STUDENT BEATS THE CALIBRATED TEACHER — leak check pending. @STUDENT_RESULTS.md, 7 Oct.
+
+Prereg `208d1aa`. ResNet-18 students, fused with SAM 3 at the argmax under equal 200-tile calibration. Land cover Δ vs C (both levers), 2 seeds, every Δ same sign on both:
+
+| dataset | PL fused *(label-free)* | SUP fused | SUP alone |
+|---|---|---|---|
+| Potsdam | +4.30 | +8.76 | +8.71 |
+| Vaihingen | +2.90 | +7.00 | +4.26 |
+| LoveDA | +1.91 | +10.40 | +9.35 |
+
+- D1 ✅ and D2 ✅ 3/3. ⛔ D3 0/3: **200 labelled tiles train a segmenter better than calibrated SAM 3.**
+- ⚠️ Potsdam and LoveDA calibrate on random crops of the same scenes as their evaluation tiles (the UAVid leak risk). Only **Vaihingen is scene-disjoint**, so quote Vaihingen only until `prereg/predict_student_groups.md` runs.
+- ⛔ If it holds, the training-free framing must concede that the 200-tile budget is better spent training + fusing than calibrating alone.
+
 ### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
 
 Prereg `4ebacb7`. Dawid–Skene over SAM 3 / SegEarth-OV / ConInfer votes on unlabelled tiles, the target's own (pred, bin) as a 4th annotator (EM), then the usual τ fit. 2 datasets × 3 targets.
