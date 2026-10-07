@@ -86,9 +86,15 @@ def fit_rule(S, Lp, G, alpha, bg, nc):
 
 
 # ------------------------------------------------------------------ the student
-def build_model(nc, arch, torch, pretrained=True):
+def build_model(nc, arch, torch, pretrained=True, weights=None):
     nn = torch.nn
     F = torch.nn.functional
+    if arch.startswith('segformer-'):                  # the stronger student (segformer_lite.py)
+        from segformer_lite import build_segformer, fetch_mit_weights
+        v = arch.split('-')[1]
+        if pretrained and not weights:
+            weights = fetch_mit_weights(v)
+        return build_segformer(nc, v, weights=weights if pretrained else None)
     if arch == 'tiny':                                  # synthetic tests only
         class Tiny(nn.Module):
             def __init__(s):
@@ -137,33 +143,47 @@ def train_student(items, nc, args, seed, torch, log):
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-    model = build_model(nc, args.arch, torch, pretrained=not args.no_pretrained).to(dev)
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: (1 - i / args.iters) ** 0.9)
+    model = build_model(nc, args.arch, torch, pretrained=not args.no_pretrained,
+                        weights=args.student_weights).to(dev)
+    if args.arch.startswith('segformer-'):
+        # the SegFormer recipe: AdamW, decoder at 10x, wd 0.01, linear warm-up, then poly
+        from segformer_lite import param_groups
+        opt = torch.optim.AdamW(param_groups(model, args.lr), lr=args.lr)
+        wu = min(150, args.iters // 10)
+        sched = torch.optim.lr_scheduler.LambdaLR(
+            opt, lambda i: min(1.0, (i + 1) / max(1, wu)) * (1 - i / args.iters) ** 0.9)
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: (1 - i / args.iters) ** 0.9)
     lossf = torch.nn.CrossEntropyLoss(ignore_index=IGNORE)
     model.train()
     t0 = time.time()
     for it in range(args.iters):
-        xs, ys = [], []
-        for j in rng.integers(0, len(items), args.batch):
-            x = load_img(items[j][0]); y = items[j][1]()
-            H, W = y.shape
-            cs = min(args.crop, H, W)
-            r0, c0 = rng.integers(0, H - cs + 1), rng.integers(0, W - cs + 1)
-            x, y = x[r0:r0 + cs, c0:c0 + cs], y[r0:r0 + cs, c0:c0 + cs]
-            k = int(rng.integers(0, 4))
-            x, y = np.rot90(x, k), np.rot90(y, k)
-            if rng.random() < 0.5:
-                x, y = x[:, ::-1], y[:, ::-1]
-            xs.append(np.ascontiguousarray(x.transpose(2, 0, 1))); ys.append(np.ascontiguousarray(y))
-        x = torch.from_numpy(np.stack(xs)).to(dev)
-        y = torch.from_numpy(np.stack(ys).astype(np.int64)).to(dev)
-        with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=dev == 'cuda'):
-            out = model(x)
-        loss = lossf(out.float(), y)
-        opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+        opt.zero_grad()
+        for _acc in range(args.accum):               # accum 1 = the original loop exactly
+            xs, ys = [], []
+            for j in rng.integers(0, len(items), args.batch):
+                x = load_img(items[j][0]); y = items[j][1]()
+                H, W = y.shape
+                cs = min(args.crop, H, W)
+                r0, c0 = rng.integers(0, H - cs + 1), rng.integers(0, W - cs + 1)
+                x, y = x[r0:r0 + cs, c0:c0 + cs], y[r0:r0 + cs, c0:c0 + cs]
+                k = int(rng.integers(0, 4))
+                x, y = np.rot90(x, k), np.rot90(y, k)
+                if rng.random() < 0.5:
+                    x, y = x[:, ::-1], y[:, ::-1]
+                xs.append(np.ascontiguousarray(x.transpose(2, 0, 1))); ys.append(np.ascontiguousarray(y))
+            x = torch.from_numpy(np.stack(xs)).to(dev)
+            y = torch.from_numpy(np.stack(ys).astype(np.int64)).to(dev)
+            with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=dev == 'cuda'):
+                out = model(x)
+            loss = lossf(out.float(), y)
+            (loss / args.accum).backward()
+        opt.step(); sched.step()
         if (it + 1) % max(1, args.iters // 10) == 0:
-            log(f'    iter {it + 1}/{args.iters} loss {loss.item():.4f} ({time.time() - t0:.0f}s)')
+            mem = (f', peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB'
+                   if dev == 'cuda' else '')
+            log(f'    iter {it + 1}/{args.iters} loss {loss.item():.4f} ({time.time() - t0:.0f}s{mem})')
     model.eval()
     return model
 
@@ -199,8 +219,14 @@ def main():
     ap.add_argument('--iters', type=int, default=2000)
     ap.add_argument('--batch', type=int, default=8)
     ap.add_argument('--crop', type=int, default=512)
-    ap.add_argument('--lr', type=float, default=3e-4)
-    ap.add_argument('--arch', choices=['resnet18', 'tiny'], default='resnet18')
+    ap.add_argument('--lr', type=float, default=None,
+                    help='default 3e-4 (resnet18), 6e-5 encoder / 6e-4 decoder (segformer-*)')
+    ap.add_argument('--arch', default='resnet18',
+                    choices=['resnet18', 'tiny'] + [f'segformer-b{i}' for i in range(6)])
+    ap.add_argument('--student-weights', default=None,
+                    help='segformer-*: local Hugging Face nvidia/mit-bX checkpoint (else downloaded)')
+    ap.add_argument('--accum', type=int, default=1,
+                    help='gradient accumulation steps (effective batch = batch x accum)')
     ap.add_argument('--no-pretrained', action='store_true')
     ap.add_argument('--skip-pl', action='store_true',
                     help='train only the SUP students (learning curves over the labelled budget)')
@@ -208,6 +234,8 @@ def main():
     ap.add_argument('--md', default=None)
     ap.add_argument('--json', default=None)
     a = ap.parse_args()
+    if a.lr is None:
+        a.lr = 6e-5 if a.arch.startswith('segformer-') else 3e-4
     import torch
 
     out = Path(a.out).expanduser(); out.mkdir(parents=True, exist_ok=True)

@@ -234,6 +234,7 @@ Land cover Δ vs C (both levers), **scene-disjoint labels**, 2 seeds, every Δ s
   - SAM 3's added value grows as labels shrink (FS − SS +5.7 / +5.2 / +21.3 at 25 tiles → +2.7 / +2.7 / +1.7 at 200).
   - ⚠️ LoveDA is monotone in SCENES, not tiles. SUP students are cross-fitted (N/2 each).
   - ⚠️ Prior art: foundation-model fusion for few-shot RS exists (FoMA, CVPRW 2024). The novelty is the equal-budget comparison and the break-even budget, not the fusion.
+- ⏳ **Stronger student pre-registered** (`prereg/predict_student_segformer.md`): SegFormer-B2 (`scripts/segformer_lite.py`, pure torch, matches HF to 2e-6, strict weight load), SUP only, same splits; runner `scripts/run_student_segformer.sh`. C must reproduce 71.94 / 73.73 / 50.08 or the comparison is void.
 
 ### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
 
