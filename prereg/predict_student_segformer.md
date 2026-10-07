@@ -70,6 +70,39 @@ Point guesses: SS +1 to +3 above ResNet on Potsdam and Vaihingen; FS − SS abou
 Two seeds, three datasets, one stronger architecture. It is not a survey of segmenters, and the
 student-alone numbers are cross-fitted (each student sees 100 tiles), as in the ResNet runs.
 
-## Outcome
+## Outcome (7 Oct 2026, run 1) — Potsdam and LoveDA scored; Vaihingen VOID, re-run pending
 
-*(appended after the run)*
+Land cover, Δ vs C, 2 seeds, every Δ the same sign in both seeds. Full mIoU in brackets.
+
+| dataset | C | SS SegFormer | SS ResNet | FS SegFormer | FS ResNet | FS − SS SegFormer | FS − SS ResNet | α |
+|---|---|---|---|---|---|---|---|---|
+| Potsdam | 71.94 ✅ | **+7.12** [+5.33] | +6.09 | **+9.18** [+7.28] | +8.84 | +2.06 | +2.75 | 2, 2 |
+| LoveDA | 50.08 ✅ | **+10.78** [+12.07] | +9.17 | **+11.59** [+12.23] | +10.89 | +0.81 | +1.72 | 2, 2 |
+| Vaihingen | ⛔ 77.21 ≠ 73.73 | *void* | +4.26 | *void* | +7.00 | — | +2.74 | — |
+
+⛔ **Vaihingen is void, and the cause is my runner, not the data.** `run_student_segformer.sh` found
+the Vaihingen caches with a simpler glob than `run_student.sh` and lost its exclusion filter, so it
+took `~/outputs/vaihingen_ctx_full` (context-padding windows, `CONTEXT_PADDING_RESULTS.md` §3) for
+both splits. The C gate caught it exactly as designed (77.21 against 73.73). The students trained on
+labels that do not line up with the image tiles (SS 18.68), and the fusion fell back to α = 0.
+Fixed: the runner now uses `run_student.sh`'s selector verbatim, and `student_distill.py` refuses to
+reuse an output directory produced from different caches. **The Vaihingen re-run is an input fix
+of a run that never reached its data, not a re-run after seeing a result**; Potsdam and LoveDA are
+unaffected (their C reproduces to the hundredth).
+
+| | bar | Potsdam | LoveDA | Vaihingen | status |
+|---|---|---|---|---|---|
+| **G1** | SS SegFormer > SS ResNet on ≥ 2 of 3 | ✅ +1.03 | ✅ +1.61 | pending | ✅ **holds already** |
+| **G2** | FS ≥ C on 3 of 3 | ✅ | ✅ | pending | ⏳ |
+| **G3** ⭐ | FS − SS smaller than ResNet's on ≥ 2 of 3 | ✅ 2.06 < 2.75 | ✅ 0.81 < 1.72 | pending | ✅ **holds already** |
+| **G4** | FS − SS > 0 on ≥ 2 of 3 | ✅ | ✅ (0.59, 1.02 per seed) | pending | ✅ **holds already** |
+| **G5** | full and land cover agree in sign, SS and FS, 3 of 3 | ✅ | ✅ | pending | ⏳ |
+
+**Branch reached: "G1 holds, G3 holds, G4 holds", the expected one.** A stronger student is
+stronger (+1.0 to +1.6 alone). It shrinks what SAM 3 adds on top (Potsdam +2.75 → +2.06, LoveDA
++1.72 → +0.81) but does not remove it, and the fused rule is still the best arm on both datasets.
+⭐ Per class, SAM 3's surviving contribution is visible where the student is weak: on LoveDA the
+SegFormer student alone loses `building` (−1.30) and the fusion turns it into +2.49.
+⚠️ LoveDA's FS − SS of +0.81 is small (+0.59 and +1.02 per seed): at 200 tiles from two scenes, with
+a modern student, SAM 3 is close to its break-even on that dataset.
+Cost: ~12 min per student on Potsdam/Vaihingen and ~20 min on LoveDA, peak 7.6 GiB at batch 8.

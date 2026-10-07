@@ -72,6 +72,21 @@ Land cover Δ vs calibrated SAM 3 at the same labelled budget, scene-disjoint, 2
 4. ⚠️ **LoveDA is monotone in scenes, not tiles.** 100 tiles from one region (−6.31) lose to the teacher; 200 tiles from two regions win (+9.17). Label budgets in remote sensing should be counted in scenes.
 5. ⚠️ SUP students are cross-fitted (each sees N/2 tiles), so the student-alone curve understates a single deployed student.
 
+## A stronger student: SegFormer-B2 (`prereg/predict_student_segformer.md`), 7 Oct
+
+Same scene-disjoint splits, seeds and budget; only the student changes (SegFormer-B2, ImageNet
+MiT-B2, the standard SegFormer optimiser recipe). SUP students only. Land cover, Δ vs C.
+
+| dataset | SS ResNet-18 | **SS SegFormer-B2** | FS ResNet-18 | **FS SegFormer-B2** | SAM 3's share (FS − SS): ResNet → SegFormer |
+|---|---|---|---|---|---|
+| Potsdam (C 71.94) | +6.09 | **+7.12** | +8.84 | **+9.18** | +2.75 → +2.06 |
+| LoveDA (C 50.08) | +9.17 | **+10.78** | +10.89 | **+11.59** | +1.72 → +0.81 |
+| Vaihingen | +4.26 | ⛔ void (wrong cache picked by the runner; re-run pending) | +7.00 | ⛔ void | — |
+
+- ⭐ The stronger student is stronger, the fused rule is still best, and SAM 3 still adds something
+  on top. Its share shrinks with student strength, as predicted (G3).
+- Full mIoU agrees: SS +5.33 / +12.07, FS +7.28 / +12.23.
+
 ### Prior art (checked 7 Oct, not exhaustive)
 
 Fusing foundation models into few-shot RS segmentation exists:

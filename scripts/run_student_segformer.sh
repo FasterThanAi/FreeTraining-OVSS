@@ -26,14 +26,19 @@ PY
 ); }
 first() { for d in "$@"; do [ -d "$d" ] && ls "$d"/*.npz >/dev/null 2>&1 && { echo "$d"; return; }; done; }
 P_CACHE=$(first ~/outputs/potsdam_full/cache); L_CACHE=$(first ~/outputs/loveda_full_all/cache)
+# ⛔ The SAME selector as run_student.sh (the recorded ResNet-18 rows). A simpler glob picked
+# ~/outputs/vaihingen_ctx_full (context-padding windows, 1024² with labels outside the tile
+# ignored) on the first run of this script and voided its Vaihingen row.
 read V_VAL V_TRN < <(python - <<'PY'
-import glob, os
-val = trn = '-'
+import glob, numpy as np, os, re
+val = trn = ''
 for d in sorted(glob.glob(os.path.expanduser('~/outputs/*vaihingen*/cache'))):
-    if not glob.glob(d + '/*.npz'): continue
-    if 'train' in d and trn == '-': trn = d
-    elif 'train' not in d and val == '-': val = d
-print(val, trn)
+    if re.search(r'proc|word|head|ctx|feat|sep|proto', d): continue
+    f = sorted(glob.glob(d + '/*.npz'))
+    if not f or 'logits' not in np.load(f[0]).files: continue
+    if len(f) == 398 and not val: val = d
+    if len(f) == 344 and not trn: trn = d
+print(val or '-', trn or '-')
 PY
 )
 P_IMG=$(imgdir cfg_potsdam.py); V_IMG=$(imgdir cfg_vaihingen.py); L_IMG=$(imgdir cfg_loveda.py)
@@ -50,6 +55,9 @@ else   # fetch once up front, so a hub failure stops the run before any GPU time
 fi
 
 run() { local tag=$1; shift; echo; echo "######## $tag  $(date)"
+        if [ -d "$OUT/$tag" ] && [ ! -f "$OUT/$tag/inputs.json" ]; then   # made before the input stamp existed
+          echo "   moving unstamped $OUT/$tag aside -> ${tag}_unstamped (its checkpoints may come from other caches)"
+          rm -rf "$OUT/${tag}_unstamped"; mv "$OUT/$tag" "$OUT/${tag}_unstamped"; fi
         local common=(--name "$tag" --arch "$ARCH" --skip-pl "${WARGS[@]}" --out "$OUT/$tag"
                       --md "$OUT/$tag.md" --json "$OUT/$tag.json")
         python scripts/student_distill.py "${common[@]}" "$@" > "$OUT/$tag.log" 2>&1
@@ -62,11 +70,14 @@ run() { local tag=$1; shift; echo; echo "######## $tag  $(date)"
         grep -E "^==|group-disjoint|teacher levers|chose|iter 2000/|seed [0-9]: land|SUMMARY|Error|error" "$OUT/$tag.log" | tail -n 30
         [ $rc -eq 0 ] || { echo "!! $tag FAILED (exit $rc) — last lines:"; tail -n 15 "$OUT/$tag.log"; }; }
 
-[ -n "$P_CACHE" ] && run potsdam_grp --cache "$P_CACHE" --img-dirs "$P_IMG" --tau 0.1 --group-re '^(\d+_\d+)_' || echo "!! skip Potsdam"
-if [ "$V_VAL" != "-" ] && [ "$V_TRN" != "-" ]; then
+ONLY=${ONLY:-potsdam,vaihingen,loveda}     # e.g. ONLY=vaihingen to re-run one dataset
+want() { [[ ",$ONLY," == *",$1,"* ]]; }
+want potsdam && { [ -n "$P_CACHE" ] && run potsdam_grp --cache "$P_CACHE" --img-dirs "$P_IMG" --tau 0.1 --group-re '^(\d+_\d+)_' || echo "!! skip Potsdam"; }
+if ! want vaihingen; then :
+elif [ "$V_VAL" != "-" ] && [ "$V_TRN" != "-" ]; then
   run vaihingen --cache "$V_VAL" --cal-cache "$V_TRN" --img-dirs "$V_IMG" "$V_IMG_TR" --tau 0.1
 else echo "!! skip Vaihingen"; fi
-[ -n "$L_CACHE" ] && run loveda_grp --cache "$L_CACHE" --img-dirs "$L_IMG" --tau 0.5 --group-block 100 || echo "!! skip LoveDA"
+want loveda && { [ -n "$L_CACHE" ] && run loveda_grp --cache "$L_CACHE" --img-dirs "$L_IMG" --tau 0.5 --group-block 100 || echo "!! skip LoveDA"; }
 
 echo; echo "==== SUMMARY  ($ARCH vs the recorded ResNet-18 rows; land cover, Δ vs C; full mIoU in brackets)"
 python - "$OUT" <<'PY'

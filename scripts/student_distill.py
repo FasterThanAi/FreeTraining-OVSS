@@ -247,6 +247,14 @@ def main():
 
     ev_dir = Path(a.cache).expanduser()
     cal_dir = Path(a.cal_cache).expanduser() if a.cal_cache else ev_dir
+    # ⛔ resumable outputs must not outlive their inputs: checkpoints trained on one cache were
+    # silently reloaded for another would score a student that never saw these labels.
+    stamp = {'cache': str(ev_dir.resolve()), 'cal_cache': str(cal_dir.resolve()), 'arch': a.arch}
+    sf = out / 'inputs.json'
+    if sf.exists() and json.loads(sf.read_text()) != stamp:
+        raise SystemExit(f'{out} was produced from different inputs {sf.read_text()}; '
+                         f'delete it or use another --out (fatal: its checkpoints would be reused)')
+    sf.write_text(json.dumps(stamp))
     LB = labels.from_cache(ev_dir)
     nc, bg = LB.n, LB.bg - 1
     real = [c for c in range(nc) if c != bg]
