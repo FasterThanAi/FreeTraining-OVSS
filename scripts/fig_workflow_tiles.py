@@ -212,15 +212,17 @@ def main():
             ax.set_title(ttl + (f'\ntile mIoU {scores[k]:.1f}' if scores[k] is not None else '\n'),
                          fontsize=9)
             fig.savefig(out / f'{stem}_{k}.png', dpi=110, bbox_inches='tight'); plt.close(fig)
-        fig, axs = plt.subplots(2, 4, figsize=(12.8, 7.4))
+        fig, axs = plt.subplots(2, 4, figsize=(12.8, 8.0), gridspec_kw=dict(hspace=0.32))
         for ax, p, ttl, sc in zip(axs.ravel(), panels, STAGES, scores):
             ax.imshow(p); ax.axis('off')
             ax.set_title(ttl.replace('\n', ' ') + (f'\ntile mIoU {sc:.1f}' if sc is not None else '\n'),
                          fontsize=9)
         handles = [plt.Rectangle((0, 0), 1, 1, fc=pal[c] / 255, ec='k', lw=0.4) for c in range(nc)]
-        fig.legend(handles, names, loc='lower center', ncol=nc, frameon=False, fontsize=9)
+        handles.append(plt.Rectangle((0, 0), 1, 1, fc='k'))
+        fig.legend(handles, list(names) + ['not scored (eroded boundary)'], loc='lower center',
+                   ncol=nc + 1, frameon=False, fontsize=9)
         fig.suptitle(f'{pj["tag"]} held-out tile {stem}: every stage of the deployed rule', fontsize=11)
-        fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+        fig.subplots_adjust(left=0.01, right=0.99, top=0.9, bottom=0.07)
         fig.savefig(out / f'{stem}_sheet.png', dpi=110); plt.close(fig)
         frames = [Image.open(out / f'{stem}_{k}.png').convert('RGB') for k in range(8)]
         size = frames[0].size

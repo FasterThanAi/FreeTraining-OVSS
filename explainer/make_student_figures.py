@@ -512,6 +512,10 @@ def frames():
     for k in range(len(STAGES)):
         draw_frame(k, FRM / f'frame_{k}.png')
     print(f'  wrote frames/frame_0..{len(STAGES) - 1}.png')
+    from PIL import Image                       # the same frames as a GIF: plays in any viewer
+    ims = [Image.open(FRM / f'frame_{k}.png').convert('RGB') for k in range(len(STAGES))]
+    ims[0].save(FRM / 'workflow.gif', save_all=True, append_images=ims[1:], duration=1800, loop=0)
+    print('  wrote frames/workflow.gif')
 
 
 def main():

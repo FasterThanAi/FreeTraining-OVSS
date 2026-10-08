@@ -724,11 +724,25 @@ title and introduce the name in the abstract.
 
 %==================================================================================================
 \section{Seeing the workflow}\label{sec:visual}
-A PDF cannot embed a video file portably. Three alternatives are used here.
+A PDF cannot embed a video file portably. The workflow is therefore shown three ways.
 
-\paragraph{1. Animated figure.} Figure~\ref{fig:anim} steps through the pipeline. It plays in Adobe
-Acrobat Reader (and other viewers with PDF JavaScript); browser viewers show the first frame. The
-same frames are in \texttt{explainer/frames/}.
+\begin{keybox}{How to view the moving versions}
+\begin{itemize}
+\item \textbf{In this PDF} (Figure~\ref{fig:anim}, and the real-tile animation when the document is built on the workstation): open the file in
+  \textbf{Adobe Acrobat Reader} (free, on macOS, Windows and Linux) and press the play button under
+  the frame. macOS Preview, Safari, Chrome and most browser viewers do not run PDF animations: they
+  show the first frame only, and the buttons do nothing.
+\item \textbf{As GIFs}, which play in any image viewer, browser or slide deck:
+  \texttt{explainer/frames/workflow.gif} (the schematic, in the repository) and
+  \texttt{explainer/real\_frames/<tile>.gif} (one per real tile, written on the workstation by
+  \texttt{fig\_workflow\_tiles.py}). On a Mac, select the file in Finder and press the space bar.
+\item \textbf{Without animation}: Figures~\ref{fig:sheetA}--\ref{fig:sheetB} show every stage of
+  four real tiles side by side, and work in every viewer.
+\end{itemize}
+\end{keybox}
+
+\paragraph{1. Animated figure.} Figure~\ref{fig:anim} steps through the pipeline. The same frames
+are in \texttt{explainer/frames/}.
 
 \begin{figure}[h]\centering
 \animategraphics[controls,loop,width=\linewidth]{0.7}{frames/frame_}{0}{6}
@@ -774,6 +788,23 @@ against 62.8): $\alpha$ is one number for the whole dataset, so on some tiles SA
 more than it adds. On the median tile the gain is moderate and split between the two parts: the levers add
 4.1 (55.8 $\to$ 59.9) and the student 6.5 (to 66.4). The thresholds also cut both ways at tile level: A is above the plain
 argmax on one tile and below it on three.
+
+\newcommand{\sheet}[3]{\IfFileExists{real_frames/#1_sheet.png}{%
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{real_frames/#1_sheet.png}
+\caption{#2}\label{#3}\end{figure}}{}}
+\sheet{5_13_4096_4608_4608_5120}{Held-out tile \texttt{5\_13\_4096}, every stage. SAM~3 labels
+the monument \texttt{building}; the published threshold and both levers turn much of the lower
+area into \texttt{clutter}; the student finds the grass and the hedge but still calls most of the
+monument \texttt{building}. The fused rule gets the monument (\texttt{clutter}), the grass and the
+hedge: tile mIoU 34.5 $\to$ 43.1 (C) $\to$ 81.0 (FS). Black: eroded boundary, not scored. Selected
+as one of the three largest gains.}{fig:sheetA}
+\sheet{2_14_1024_2048_1536_2560}{Held-out tile \texttt{2\_14\_1024}: the case where the student
+alone (67.9) beats the fused rule (62.8). Selected as one of the three largest FS $-$ A gains.}{fig:sheet2}
+\sheet{2_13_4608_1536_5120_2048}{Held-out tile \texttt{2\_13\_4608}: C 44.0, student 73.2, fused
+74.4. Selected as one of the three largest gains.}{fig:sheet3}
+\sheet{2_14_512_1024_1024_1536}{Held-out tile \texttt{2\_14\_512}, the median-gain tile of the
+scan: A 55.8, C 59.9, student 66.3, fused 66.4.}{fig:sheetB}
 
 \paragraph{3. Real tiles, both levers (already rendered).} Figure~\ref{fig:qual} is the paper's
 qualitative figure: four real Potsdam tiles, baseline against both levers, including a tile where
