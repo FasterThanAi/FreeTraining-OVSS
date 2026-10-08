@@ -22,8 +22,9 @@ and <out>/anim_<k>.png, a copy of the first tile's frames that explainer/student
 animates when the folder is explainer/real_frames.
 
     python scripts/fig_workflow_tiles.py --pred-json ~/outputs/student_segformer/potsdam_grp/e2e_pred_s0.json \
-        --cache ~/outputs/potsdam_full/cache --img-dir ~/SegEarth-OV-3/data/potsdam/img_dir/val \
-        --tau 0.1 --auto 3 --scan 80 --out explainer/real_frames
+        --cache ~/outputs/potsdam_full/cache --tau 0.1 --auto 3 --scan 80 --out explainer/real_frames
+
+The image folder is read from the deployed config (pass --img-dir only to override it).
 """
 import argparse
 import json
@@ -61,12 +62,26 @@ def load_cfg(path):
     return ns.get('model', {})
 
 
-def find_img(img_dir, stem):
-    for e in EXTS:
-        p = Path(img_dir) / f'{stem}{e}'
-        if p.exists():
-            return p
-    raise FileNotFoundError(f'{stem}.* in {img_dir}')
+def img_dir_from_cfg(cfg_path):
+    """The test image folder exactly as eval.py resolves it: data_root + data_prefix.img_path from
+    the deployed config (mmengine follows its _base_), relative to the SegEarth-OV-3 checkout,
+    i.e. the folder that holds configs/. Same rule as run_student_e2e.sh's imgdir()."""
+    from mmengine.config import Config
+    cfg_path = Path(cfg_path)
+    d = Config.fromfile(str(cfg_path)).test_dataloader.dataset
+    root = Path(d.data_root).expanduser()
+    if not root.is_absolute():
+        root = cfg_path.resolve().parent.parent / root
+    return (root / d.data_prefix['img_path']).resolve()
+
+
+def find_img(img_dirs, stem):
+    for d in img_dirs:
+        for e in EXTS:
+            p = Path(d) / f'{stem}{e}'
+            if p.exists():
+                return p
+    raise FileNotFoundError(f'no {stem}.<{"|".join(e[1:] for e in EXTS)}> in {[str(d) for d in img_dirs]}')
 
 
 def tile_miou(pred, g, nc):
@@ -116,7 +131,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--pred-json', required=True, help='e2e_pred_s0.json written by the deployment')
     ap.add_argument('--cache', required=True)
-    ap.add_argument('--img-dir', required=True)
+    ap.add_argument('--img-dir', nargs='*', default=[],
+                    help='optional; by default read from the deployed config, as eval.py does')
     ap.add_argument('--tau', type=float, required=True, help='the published τ (rung A)')
     ap.add_argument('--stems', nargs='*', default=[])
     ap.add_argument('--auto', type=int, default=0,
@@ -144,10 +160,18 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(a.cache).expanduser()
+    img_dirs = [Path(d).expanduser() for d in a.img_dir]
+    if not img_dirs:
+        img_dirs = [img_dir_from_cfg(pj['cfgs']['A'])]
+        print(f'images: {img_dirs[0]}  (from {Path(pj["cfgs"]["A"]).name}, as eval.py resolves it)')
+    missing = [d for d in img_dirs if not d.is_dir()]
+    if missing:
+        raise SystemExit(f'image folder(s) not found: {[str(d) for d in missing]}')
+    find_img(img_dirs, held[0])            # fail now, not after loading the students
 
     def run(stem):
         z = np.load(cache / f'{stem}.npz')
-        img = find_img(a.img_dir, stem)
+        img = find_img(img_dirs, stem)
         preds = stages(z, img, models, cfg, a.tau, bg, nc)
         g = z['gt'].astype(np.int64) - 1                       # -1 = ignore
         return z, img, preds, g

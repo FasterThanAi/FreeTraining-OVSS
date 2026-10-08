@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as td:
     C = {k: np.zeros((nc, nc), np.int64) for k in ('A', 'C', 'FS')}
     for s in held:
         z = np.load(cache / f'{s}.npz')
-        raw, a, l2, c, stu, fs = fw.stages(z, fw.find_img(img, s), models, cfg, 0.5, bg, nc)
+        raw, a, l2, c, stu, fs = fw.stages(z, fw.find_img([img], s), models, cfg, 0.5, bg, nc)
         g = z['gt'].astype(np.int64); m = g > 0
         for k, p in (('A', a), ('C', c), ('FS', fs)):
             C[k] += np.bincount((g[m] - 1) * nc + p[m], minlength=nc * nc).reshape(nc, nc)
@@ -63,4 +63,18 @@ with tempfile.TemporaryDirectory() as td:
     for f in [f'{stem}_{k}.png' for k in range(8)] + [f'{stem}_sheet.png', f'{stem}.gif']:
         assert (out / f).exists(), f
     print(f'2. end to end: {len(t)} tiles, frames + sheet + gif written')
+# ---- 3. the image folder is resolved from the deployed config, as eval.py resolves it
+with tempfile.TemporaryDirectory() as td:
+    seg = Path(td) / 'SegEarth-OV-3'
+    (seg / 'configs').mkdir(parents=True)
+    (seg / 'data' / 'pots' / 'img_dir' / 'val').mkdir(parents=True)
+    (seg / 'configs' / 'cfg_base.py').write_text(
+        "data_root = 'data/pots'\n"
+        "test_dataloader = dict(dataset=dict(data_root=data_root, data_prefix=dict(img_path='img_dir/val',"
+        " seg_map_path='ann_dir/val')))\n")
+    (seg / 'configs' / 'cfg_x_e2e_A.py').write_text(
+        "_base_ = './cfg_base.py'\ntest_dataloader = dict(dataset=dict(ann_file='/tmp/split.txt'))\n")
+    got = fw.img_dir_from_cfg(seg / 'configs' / 'cfg_x_e2e_A.py')
+    assert got == (seg / 'data' / 'pots' / 'img_dir' / 'val').resolve(), got
+    print(f'3. image folder from the deployed config: {got.relative_to(Path(td).resolve())}')
 print('fig_workflow_tiles: all checks passed ✅')

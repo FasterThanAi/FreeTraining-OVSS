@@ -44,6 +44,6 @@ Real-tile animation (workstation; then rebuild the PDF and it animates a real he
 
 ```bash
 python scripts/fig_workflow_tiles.py --pred-json ~/outputs/student_segformer/potsdam_grp/e2e_pred_s0.json \
-    --cache ~/outputs/potsdam_full/cache --img-dir ~/SegEarth-OV-3/data/potsdam/img_dir/val \
+    --cache ~/outputs/potsdam_full/cache \
     --tau 0.1 --auto 3 --scan 80 --out explainer/real_frames
 ```
