@@ -1,0 +1,790 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,multirow,xcolor,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{animate}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{3pt}
+\graphicspath{{figures/}{../docs/}}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{cgreen}{HTML}{1b7f3b}
+\definecolor{cred}{HTML}{b3261e}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+\newcommand{\up}[1]{\textcolor{cgreen}{\textbf{#1}}}
+\newcommand{\down}[1]{\textcolor{cred}{\textbf{#1}}}
+
+\newtcolorbox{keybox}[1]{colback=cblue!4,colframe=cblue!75!black,fonttitle=\bfseries,title=#1,
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{mathbox}[1]{colback=cpale,colframe=cink,fonttitle=\bfseries,title=#1,boxrule=0.6pt,
+  arc=2pt,breakable}
+\newtcolorbox{caution}[1]{colback=corange!5,colframe=corange!80!black,fonttitle=\bfseries,title=#1,
+  boxrule=0.6pt,arc=2pt,breakable}
+
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\IoU}{\mathrm{IoU}}
+\newcommand{\bg}{\mathrm{bg}}
+
+\input{student_generated}
+
+\title{\textbf{Calibration, a Trained Student, and the Break-Even Label Budget of SAM~3}\\[4pt]
+\large A structured account of the method, the evidence behind it, and the open choices}
+\author{FreeTraining-OVSS, IIITDM Kurnool --- prepared for project review}
+\date{8 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{keybox}{Summary}
+\begin{enumerate}
+\item \textbf{Setting.} Training-free, open-vocabulary semantic segmentation of aerial imagery with
+  SAM~3, as packaged by SegEarth-OV3. The class names are given; no network weights are trained in
+  the base method.
+\item \textbf{Observed failure.} The pipeline keeps a pixel's winning class only if its score clears
+  one global threshold $\tau$. On LoveDA this discards 29.68\% of real land-cover pixels, and
+  lowering $\tau$ recovers them at 1.73 wrong labels per correct one.
+\item \textbf{Method, part 1: two levers.} On $\sim$200 labelled tiles (the supervision the baseline
+  already spends to tune its single $\tau$), fit one threshold per class (\emph{lever~1}) and one
+  multiplicative scale per class before the argmax (\emph{lever~2}). Verified by the unmodified
+  evaluator on five datasets.
+\item \textbf{No label-free substitute exists.} Twenty-six label-free or reduced-label
+  alternatives were tested and closed, along three independent routes, each with a measured reason.
+\item \textbf{Method, part 2: a student.} If the 200 labelled tiles are unavoidable, they can also
+  train a small segmentation network. Fusing its log-probabilities into SAM~3's argmax beats both
+  levers on all three datasets tested, and the fused rule is never below calibrated SAM~3 at any
+  budget from 25 to 200 tiles.
+\item \textbf{Verified result} (\texttt{eval.py}, SegFormer-B2 student): Potsdam 57.88 $\to$ 62.30
+  $\to$ \up{69.61}, Vaihingen 60.76 $\to$ 62.36 $\to$ \up{72.49}, LoveDA 47.58 $\to$ 48.73 $\to$
+  \up{60.60} mIoU (published $\tau$ $\to$ both levers $\to$ fused student). SegEarth-OV3 publishes
+  57.8 / 60.8 / 47.4.
+\end{enumerate}
+\end{keybox}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\section{The problem}
+
+\subsection{Task and terminology}
+The input is an aerial image and a list of class names (for example \texttt{building, road, water,
+forest}). The output is one class label per pixel. Three terms are used precisely in this document:
+
+\begin{itemize}
+\item \textbf{Open-vocabulary}: the classes are given as text at inference and can be changed
+  without retraining.
+\item \textbf{Training-free}: no network weights are updated. The baseline and both levers are
+  training-free. The student of Section~\ref{sec:student} is \emph{not}, and this is stated wherever
+  it is used.
+\item \textbf{Not unsupervised}: the vocabulary is supervision. Every training-free method on these
+  benchmarks also tunes its global threshold with labels. This observation is the origin of the
+  phrase \emph{training-free is not label-free}.
+\end{itemize}
+
+\subsection{The baseline pipeline (SegEarth-OV3)}
+SAM~3 is queried once per class prompt $c$. For each pixel $x$ it returns a dense semantic
+probability $P^{\text{sem}}_c(x)$, instance masks aggregated into $P^{\text{inst}}_c(x)$, and one
+image-level presence score $S^{\text{pres}}_c\in[0,1]$. SegEarth-OV3 combines them as
+\begin{equation}
+s_c(x) = \max\!\big(P^{\text{sem}}_c(x),\,P^{\text{inst}}_c(x)\big)\cdot S^{\text{pres}}_c,
+\qquad
+\hat y(x)=\begin{cases}\argmax_c s_c(x) & \text{if } \max_c s_c(x)\ge\tau,\\ \bg & \text{otherwise,}\end{cases}
+\label{eq:baseline}
+\end{equation}
+where $\bg$ is the dataset's catch-all class (LoveDA \texttt{background}, Potsdam \texttt{clutter}).
+The threshold $\tau$ is a single number per dataset, tuned on labels (LoveDA 0.5, Potsdam 0.1,
+UAVid 0.3). The baseline reproduces to within 0.04 mIoU of the published table on LoveDA (47.38 vs
+47.4), Potsdam (57.83 vs 57.8) and Vaihingen (60.76 vs 60.8).
+
+\subsection{What goes wrong}
+Figure~\ref{fig:residual} and Table~\ref{tab:residual} summarise the measured failure on LoveDA.
+
+\begin{table}[h]\centering\small
+\caption{The residual on LoveDA val (1669 tiles). WEEK1\_RESULTS \S7, \S8.}\label{tab:residual}
+\begin{tabular}{lr}\toprule
+real-class pixels assigned to the catch-all at $\tau=0.5$ & 323{,}184{,}908 (\textbf{29.68\%})\\
+real-class pixels confused with another real class & $\sim$9.9\% (discard : confusion $\approx$ 3 : 1)\\
+\texttt{water}: precision / recall & 89.5 / 54.7\\
+lower $\tau$ to 0.1: pixels discarded / mIoU & 10.88\% / 41.83 (\down{$-$5.54})\\
+lower $\tau$ to 0.1: wrong labels per correct recovered label & \down{1.73}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_residual}
+\caption{LoveDA, real measurements. Left: lowering the one threshold recovers discarded pixels and
+loses mIoU. Right: per-class discard rate at three thresholds; some classes sit just below the
+threshold (\texttt{barren}), others are deep below it (\texttt{water}, \texttt{agricultural}).}
+\label{fig:residual}
+\end{figure}
+
+The dominant error is therefore \emph{silence} (no confident answer) rather than a wrong answer,
+and no single global threshold can fix it: the classes are miscalibrated in different directions.
+
+%==================================================================================================
+\section{Why one threshold has the wrong shape}\label{sec:shape}
+
+Figure~\ref{fig:shape} is computed directly from the exported LoveDA histogram of all 1669 tiles
+(it reproduces the published-$\tau$ score \exBase\ exactly). Each class's IoU, as a function of its
+own threshold, peaks at a different place. The best possible \emph{single} threshold
+($\tau=\exGlobTau$) gives \exGlob, only $+0.04$ above the published value; one threshold per class
+gives \exPer\ ($+1.46$). The per-class optima span 0.170 to 0.595: \exBest.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_shape}
+\caption{LoveDA, all 1669 tiles, thresholds chosen with the evaluation labels (an oracle bound).
+Left: each class's IoU against its own threshold; dots mark the per-class oracle. Right: sweeping
+one shared threshold never approaches the per-class rule.}\label{fig:shape}
+\end{figure}
+
+The same pattern holds where there is no catch-all at all: on DLRSD (17 classes, every pixel a
+real class) the best global threshold is worth $+0.04$ and per-class thresholds $+2.99$.
+\textbf{The level of the threshold is right; its shape is wrong.} Vaihingen is the one exception
+(the best global $\tau$ is worth $+3.50$, of which 72\% is the catch-all \texttt{clutter}).
+
+%==================================================================================================
+\section{Lever 1: one threshold per class}\label{sec:lever1}
+
+\begin{mathbox}{The rule}
+Replace the scalar $\tau$ in \eqref{eq:baseline} by a vector $\boldsymbol\tau=(\tau_1,\dots,\tau_N)$
+indexed by the \emph{winning} class:
+\[
+\hat y(x)=\begin{cases}c^*(x) & \text{if } s_{c^*}(x)\ge\tau_{c^*},\\ \bg & \text{otherwise,}\end{cases}
+\qquad c^*(x)=\argmax_c s_c(x).
+\]
+The argmax is untouched. Lever~1 decides only \emph{whether the winner is kept}.
+\end{mathbox}
+
+\subsection{Fitting: exact, from a histogram}
+One inference pass over the calibration tiles stores, for every pixel, the true class $g$, the
+winning class $c^*$ and its score binned into 200 bins: a table $H[g,c^*,b]$. Any threshold
+question becomes a sum over this table. The fit tries 201 values per class and keeps the best,
+maximising mIoU over the \emph{real} classes (the catch-all is excluded from the objective, because
+optimising full mIoU lets the search buy the metric by repairing an over-predicted catch-all).
+
+\begin{proposition}[Separability]
+With the argmax fixed, a pixel won by class $c$ either clears $\tau_c$ or goes to $\bg$; it can
+never become another real class. Hence $\mathrm{TP}_c$, $\mathrm{FP}_c$ and $\mathrm{FN}_c$ depend
+on $\tau_c$ alone, the real-class objective is a sum of one-variable terms, and one coordinate pass
+over the classes is the global optimum.
+\end{proposition}
+This was measured as exact (0.000000 disagreement over 19 class sweeps on three datasets), so the
+fit costs $201\times N$ evaluations instead of $201^N$.
+
+\subsection{What determines the optimal threshold}
+Let $N(t)$ be the pixels class $c$ wins with score $\ge t$, $\mathrm{TP}(t)$ the correct ones and
+$K$ the class's true pixel count (constant in $t$). Then
+\[
+\IoU(t)=\frac{\mathrm{TP}(t)}{N(t)+K-\mathrm{TP}(t)},\qquad
+\frac{d\,\IoU}{dt}=0\;\Longleftrightarrow\; q(t)=\frac{\IoU(t)}{1+\IoU(t)},
+\]
+where $q(t)$ is the \emph{local} precision: the fraction of the marginal pixels, those exactly at
+the threshold, that are correct. This is the IoU form of Lipton et~al.\ (2014)'s $F_1^*/2$ result
+($F_1=2\,\IoU/(1+\IoU)$); it is cited, not claimed. What is new is the setting: their theorem
+assumes calibrated probabilities, and SAM~3's scores are not calibrated. The condition holds on 6
+of 7 caches and on both backbones tested (Figure~\ref{fig:law}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig13_threshold_law}
+\caption{Real LoveDA classes. The dotted line through the IoU peak passes through the crossing of
+the local-precision curve and the target $\IoU/(1+\IoU)$. THRESHOLD\_LAW\_RESULTS.}\label{fig:law}
+\end{figure}
+
+Two consequences matter for the rest of the document. First, \textbf{the raw threshold means
+nothing across pipelines}: LoveDA \texttt{building} optimises at 0.220 under SAM~3 and 0.885 under
+a CLIP pipeline, while both satisfy the condition. Second, every earlier label-free rule estimated
+\emph{aggregate} precision, which misses the target by 5.2--29.8$\times$ more than local precision
+does (DLRSD \texttt{ship}: aggregate 0.910, local 0.244). Section~\ref{sec:labelfree} returns to
+this.
+
+%==================================================================================================
+\section{Lever 2: one scale per class, before the argmax}\label{sec:lever2}
+
+\begin{mathbox}{The rule}
+\[
+c^*(x)=\argmax_c\; w_c\,s_c(x),\qquad
+\hat y(x)=\begin{cases}c^*(x) & \text{if } s_{c^*}(x)\ge\tau_{c^*}\ (\text{the RAW score}),\\ \bg & \text{otherwise.}\end{cases}
+\]
+Lever~2 decides \emph{which class wins}; lever~1 still decides \emph{whether it is kept}. The
+threshold deliberately reads the raw score: if it read $w_c s_c$, the scale would only rescale
+$\tau_c$ and add nothing.
+\end{mathbox}
+
+Lever~1 cannot touch a pixel that another class has already won. Lever~2 can. Only ratios
+$w_c/w_{c'}$ matter to an argmax, so the vector is renormalised to geometric mean~1. It is fitted by
+coordinate ascent over 11 log-spaced values in $[0.40, 2.50]$, refitting the whole threshold vector
+inside every trial. Unlike lever~1 this search is a heuristic, because scales move pixels between
+classes.
+
+Figure~\ref{fig:geom} shows the geometry on real Potsdam pixels: the argmax boundary between
+\texttt{tree} and \texttt{grass} is a line through the origin, and lever~2 rotates it.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.86\linewidth]{st_lever2_geometry}
+\caption{A real sample of 6000 held-out Potsdam pixels whose true class is \texttt{tree} or
+\texttt{grass}, plotted by their two SAM~3 scores. The fitted ratio $w_\text{tree}/w_\text{grass}$
+moves the decision line so that far more true trees fall on the tree side.}\label{fig:geom}
+\end{figure}
+
+\subsection{Results of the two levers}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_levers}
+\caption{Five-fold cross-validated gains (calibration and evaluation tiles disjoint), on five
+datasets with SAM~3 and two datasets with a CLIP pipeline (ConInfer). Lever~1 is positive in every
+cell; lever~2 ranges from $-0.10$ to $+5.89$.}\label{fig:levers}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Every headline is reproduced by the unmodified \texttt{eval.py} on held-out tiles.
+A = published $\tau$, B = lever~1, C = both levers. Full mIoU.}\label{tab:chains}
+\begin{tabular}{lrrrrl}\toprule
+dataset & held-out tiles & A & B & C & note\\\midrule
+LoveDA & 1469 & 47.65 & 47.68 & 49.02 & 5-fold: +1.18 and +1.16\\
+Potsdam & 1816 & 57.60 & 58.35 & 63.27 & \texttt{tree} 37.92 $\to$ 59.09\\
+UAVid (train $\to$ val) & 70 & 56.86 & 57.92 & 63.55 & corrected method gain +3.22\\
+DLRSD & 1701 & 37.27 & 39.04 & 44.42 & no catch-all\\
+Vaihingen (train $\to$ val) & 398 & 60.76 & --- & 63.02 & lever~2 fails its control\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The recovery is selective.} The per-class rule recovers discarded pixels at 79.2\%
+correct (0.26 wrong per right) against 36.6\% (1.73 wrong per right) for lowering the global
+threshold (Figure~\ref{fig:recovery}). This is the most direct answer to \emph{why not just lower
+the threshold}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\linewidth]{st_recovery}
+\caption{Share of recovered pixels that are correct. LoveDA unless marked. DISCARD\_AFTER\_RESULTS.}
+\label{fig:recovery}
+\end{figure}
+
+\begin{caution}{Quoting the levers}
+\begin{itemize}
+\item Lever~2's gain is concentrated: on UAVid two classes carry 96\% of it, and 64\% of it was
+  repaired by changing one prompt word (\texttt{vegetation} $\to$ \texttt{low vegetation}).
+\item On Vaihingen lever~2 is not readable (5-fold) and fails its permutation control after transfer.
+\item LoveDA's pixel accuracy falls by 0.37 under the method because the catch-all loses recall;
+  over real-class pixels it rises by 5.16.
+\end{itemize}
+\end{caution}
+
+%==================================================================================================
+\section{Why a label-free rule does not work}\label{sec:labelfree}
+
+The obvious objection to Sections~\ref{sec:lever1}--\ref{sec:lever2} is that they use labels. The
+project spent most of September and early October trying to remove them. Table~\ref{tab:tried}
+lists every alternative tested; each was pre-registered or bounded by an oracle before it was
+built, and each was closed with a measured reason.
+
+\begin{table}[p]\centering\footnotesize
+\caption{Alternatives tested and closed. ``Labels'' = what the approach needs beyond the vocabulary.
+Results are against the labelled method or the published baseline, as stated.}\label{tab:tried}
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm}lX}\toprule
+approach & labels & result and measured reason\\\midrule
+\multicolumn{3}{l}{\textbf{A. Label-free thresholds: from the model's own scores (route 1)}}\\
+3 threshold rules: per-class Otsu, equal commitment, presence-scaled & none & $-0.17$, $-2.98$, $-0.74$ on LoveDA: all below the published $\tau$\\
+8 per-class precision proxies (incl.\ 2 cross-head) & none & 4 rank precision at $p\le0.033$; best gain +0.42 vs a random control's p95 +0.58. Precision does not set the threshold ($\rho=-0.486$, $p=0.356$)\\
+reachability of the discard & none & $\rho=+0.400$, worse than the discard rate it was to replace\\
+discard rate as a ``when to calibrate'' rule & none & gain U-shaped in it; opposite signs on two datasets\\
+4 estimators of the local-precision curve & none & curve must be within $\pm0.05$; best reaches 0.111; 0 of 7 caches within 0.5 mIoU\\
+\multicolumn{3}{l}{\textbf{B. Label-free thresholds: transfer from another region (route 2)}}\\
+label-shift reweighting (MLLS / BBSE), 10 pairs, 3 pipelines & source only & beats copying on 0 of 8; even true priors close $\ge$50\% of the gap on 2 of 7. Shift is in \emph{appearance} (1.8--6.3$\times$ the noise floor), not class mix\\
+\multicolumn{3}{l}{\textbf{C. Label-free thresholds: agreement between models (route 3)}}\\
+Dawid--Skene over SAM~3, SegEarth-OV, ConInfer; consensus & none & 0 of 6 targets reach the bar; even the labelled-prior ceiling P$^*$ misses. Errors are correlated given the class ($\varphi$ +0.16 to +0.42)\\
+\multicolumn{3}{l}{\textbf{D. Fewer labels or label-free vocabulary}}\\
+thresholds from clicks (300 / class) & points & $\ge$80\% of dense on 2 of 6 caches; the limit is the class-size estimate $K$\\
+label-free vocabulary search (36 words) & none & 36.20 vs published 47.37: rewards words that capture the catch-all\\
+pairwise prompt-exclusivity check & none & agrees on 16 of 28 scorable decisions ($p=0.29$)\\
+prototypes from confident pixels & none & Potsdam +1.15 (misses gate), Vaihingen $-0.73$\\
+height prior from class names (nDSM) & none & $-2.38$; the labelled prior gives +2.64\\
+joint (competitive) grounding attention & none & grass/tree AUC 0.561; +0.32, absorbed to +0.08 by lever~2\\
+\multicolumn{3}{l}{\textbf{E. Other changes that did not earn a place}}\\
+co-occurrence prior (original thesis) & GT/pred & +0.2 over a neighbour vote; a perfect matrix +0.3\\
+region-level recovery of the discard & none & +0.04 on LoveDA; detection AUC $\le0.622$ over 9 signals\\
+lever 3: per-class head fusion & 200 tiles & +0.04 / +0.22 (null)\\
+lever 4: per-class presence power & 200 tiles & +0.16 (null)\\
+lever 5: affine $w_c s_c+b_c$ & 200 tiles & $-0.07$ (null)\\
+choosing which classes to calibrate & 200 tiles & even choosing on the test fold: +0.08\\
+dropping the catch-all prompt & none & oracle ceiling +0.146\\
+sliding-window inference & none & $-3.85$\\
+test-time augmentation (flips) & none & +0.29, absorbed by lever~2 (+0.06 on top)\\
+scene-adaptive calibration & 200 tiles & +1.77 DLRSD, $-2.03$ Potsdam, noise on UAVid\\
+self-exemplar prompting & none & +2.12 before the levers, $-0.40$ after\\
+prototype (``looks-like'') head & 200 tiles & 5-fold +1.87 / +1.51; end to end Potsdam +0.14 only\\
+lever-2 ``opportunity'' predictor & 200 tiles & $\rho=-0.143$ on 6 cells\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{keybox}{Counting}
+Parts A--D of Table~\ref{tab:tried} contain \textbf{26 separate attempts} to set the decision
+without dense labels (3 rules, 8 proxies, reachability, the discard criterion, 4 curve estimators,
+label shift, Dawid--Skene, consensus, clicks, vocabulary search, pairwise check, confident-pixel
+prototypes, height prior, joint grounding) plus \textbf{13 further changes} in part E.
+None reaches the labelled method.
+\end{keybox}
+
+\subsection{The three routes and their measured reasons}
+Every label-free attempt to choose the per-class decision falls into one of three routes, and each
+route is now closed by a quantity that was measured rather than argued:
+
+\begin{enumerate}
+\item \textbf{The model's own scores.} The threshold law (Section~\ref{sec:lever1}) says exactly
+  what must be estimated: the local precision curve, to within $\pm0.05$. The best of four
+  estimators reaches 0.111; on 5 of 7 caches the naive assumption that the score \emph{is} the
+  precision beats every clever estimator. Figure~\ref{fig:labelfree}, left.
+\item \textbf{Transfer from a labelled region.} Reweighting by class priors cannot work because
+  the class-conditional score distributions themselves move between regions, by 1.8--6.3$\times$
+  the no-shift noise floor on 9 of 10 pairs. Remote-sensing threshold miscalibration across regions
+  is appearance shift.
+\item \textbf{Agreement between models.} Three pipelines with different backbones make
+  correlated mistakes on the same pixels, so their agreement carries the wrong information. Even
+  with labelled class priors the estimated curve misses (0.066--0.173). Figure~\ref{fig:labelfree},
+  right.
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_labelfree}
+\caption{Left: mIoU lost by a fully label-free threshold, four estimators on seven caches; the gate
+was 0.5. Right: cross-model agreement against 200 labelled tiles (M); P$^*$ is the ceiling with
+labelled priors. THRESHOLD\_LAW\_RESULTS \S12, AGREEMENT\_RESULTS.}\label{fig:labelfree}
+\end{figure}
+
+\paragraph{Conclusion.} About 200 labelled tiles (25 on some pipelines) are irreducible for the
+decision rule. The one large label-free gain in the project is of a different kind: \emph{context
+padding} (giving SAM~3 the orthophoto around each tile) raises Potsdam 57.83 $\to$ 62.08 and
+Vaihingen 60.76 $\to$ 63.58 by \texttt{eval.py}, with no labels. It changes the input, not the
+decision, and it composes with the levers on Potsdam (63.27 $\to$ 65.79). It applies only where the
+benchmark tiles are crops of a larger image.
+
+%==================================================================================================
+\section{The audit: equal calibration as the fair comparison}\label{sec:audit}
+If labels are irreducible, a fair comparison between two training-free methods must give both the
+same labelled calibration. Two 2026 methods were reproduced and re-compared this way
+(Figure~\ref{fig:audit}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.86\linewidth]{st_audit}
+\caption{Challenger minus base, land-cover mIoU. Orange: at each method's published threshold.
+Blue: both pipelines given the same 200-tile calibration (both levers, identical folds), mean
+$\pm$ sd over 5 folds. AUDIT\_PROCSAM3\_RESULTS, AUDIT\_CONINFER\_RESULTS.}\label{fig:audit}
+\end{figure}
+
+No challenger keeps a land-cover lead under equal calibration. Their published-point gaps span both
+signs ($-0.58$ to $+0.95$); afterwards all four are at or below zero. A large single-class gain at a
+published operating point (ConInfer \texttt{water} +10.48 on LoveDA) turned out twice to be the
+other pipeline's mis-set threshold. The only surviving edges are on the Potsdam catch-all
+(\texttt{clutter} +5.41 and +5.30), which the land-cover objective does not calibrate.
+
+%==================================================================================================
+\section{From calibration to a student}\label{sec:student}
+
+\subsection{How the project arrived here}
+The teacher--student approach was not the starting plan. It follows from four measured facts, in
+this order:
+
+\begin{enumerate}
+\item \textbf{Labels are unavoidable} (Section~\ref{sec:labelfree}): the method already needs
+  $\sim$200 labelled tiles.
+\item \textbf{After both levers, the remaining error is mostly a wrong class, not silence.} On
+  Potsdam 12.8\% of real-class pixels are wrongly labelled against 4.2\% discarded; on Vaihingen
+  12.2\% against 3.2\%. One confusion, \texttt{grass}$\leftrightarrow$\texttt{tree}, is worth
+  +7.96 / +6.59 mIoU if fixed (an oracle bound).
+\item \textbf{SAM~3's own scores cannot fix it.} They separate grass from tree at AUC 0.83, and
+  lever~2's ratio is within 0.006 of the best possible ratio rule. A different decision rule cannot
+  help; new evidence is required.
+\item \textbf{Every evidence change drawn from SAM~3 itself was absorbed by lever~2}: test-time
+  augmentation, self-exemplar prompts, joint grounding. A prototype head (Tip-Adapter style) was
+  real in cross-validation but did not verify end to end.
+\end{enumerate}
+
+This leaves one question that had not been asked: \emph{is calibrating SAM~3 the best use of the
+200 labelled tiles?} The cheapest source of new evidence about these images is a small segmentation
+network trained on them.
+
+\subsection{Definitions}
+\begin{itemize}
+\item \textbf{Teacher}: SAM~3 with both levers fitted on the 200 calibration tiles (rung~C). It
+  produces scores $s_c(x)$ and a calibrated decision.
+\item \textbf{Student}: an ordinary segmentation network (ResNet-18 + FPN, or SegFormer-B2) trained
+  for 2000 iterations on the target imagery. Two kinds:
+  \begin{itemize}
+  \item \textbf{PL student} (pseudo-labels): trained on the teacher's calibrated decisions over
+    all target tiles; pixels the teacher discards are ignored. This is knowledge distillation in
+    the usual sense (Hinton et~al.\ 2015). It needs no labels beyond the 200 the levers use.
+  \item \textbf{SUP student} (supervised): trained on the 200 labelled tiles themselves. It is a
+    ``student'' by role in the fused rule, not by distillation.
+  \end{itemize}
+\item \textbf{Fused student}: the teacher's decision rule with the student's log-probabilities
+  added at the argmax (Section~\ref{sec:fusion}). It is one rule, not a vote between two models.
+\item \textbf{Arms} on held-out tiles: A (published $\tau$), C (both levers), SP / SS (PL / SUP
+  student alone), FP / FS (C fused with PL / SUP student).
+\end{itemize}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=0.95cm,inner sep=4pt},
+  arr/.style={-{Latex[length=2mm]},thick}]
+\node[box,fill=cblue!8] (img) {aerial tile\\+ class names};
+\node[box,fill=cblue!8,right=0.6cm of img] (sam) {SAM~3 (frozen)\\$s_c(x)$};
+\node[box,fill=corange!15,right=0.6cm of sam,text width=3.2cm] (arg)
+  {\textbf{fused argmax}\\$\argmax_c \log w_c s_c(x)$\\$+\,\alpha\log p_c(x)$};
+\node[box,fill=cblue!8,right=0.6cm of arg] (thr) {keep if\\$s_{c^*}\ge\tau_{c^*}$};
+\node[box,fill=cblue!8,right=0.6cm of thr] (out) {label\\map};
+\node[box,fill=cgreen!12,below=1.0cm of sam] (stu) {student network\\$p_c(x)$};
+\node[box,fill=cpale,below=1.0cm of arg,text width=3.2cm] (cal)
+  {200 labelled tiles\\fit $w$, $\tau$, $\alpha$; train student};
+\draw[arr] (img) -- (sam); \draw[arr] (sam) -- (arg); \draw[arr] (arg) -- (thr); \draw[arr] (thr) -- (out);
+\draw[arr] (img.south) |- (stu.west); \draw[arr] (stu) -- (arg.south west);
+\draw[arr,dashed] (cal) -- (arg); \draw[arr,dashed] (cal.west) -- (stu.east);
+\draw[arr,dashed] (cal.east) -| (thr.south);
+\node[above=1pt of arg,font=\scriptsize,text=corange!80!black] {lever 2 + student};
+\node[above=1pt of thr,font=\scriptsize,text=cblue] {lever 1};
+\end{tikzpicture}
+\caption{The deployed rule. Solid arrows run at inference; dashed arrows are the one-time fitting
+on the labelled tiles. With $\alpha=0$ the student disconnects and the rule is calibrated SAM~3.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{The mathematics of the fused rule}\label{sec:fusion}
+
+\begin{mathbox}{Decision rule}
+\[
+c^*(x)=\argmax_c\Big[\log s_c(x)+\log w_c+\alpha\,\log p_c(x)\Big],
+\qquad
+\hat y(x)=\begin{cases}c^*(x) & \text{if } s_{c^*}(x)\ge\tau_{c^*},\\ \bg & \text{otherwise.}\end{cases}
+\]
+Equivalently $c^*(x)=\argmax_c\, w_c\, s_c(x)\, p_c(x)^{\alpha}$: a product of experts (log-linear
+pooling) of the calibrated teacher and the student, with the student tempered by $\alpha$.
+\end{mathbox}
+
+\paragraph{Relation to the levers.} Write the rule as $\argmax_c[\log s_c(x)+b_c(x)]$. Lever~2 is
+the special case of a per-class \emph{constant} offset, $b_c=\log w_c$: it can move the decision
+line of Figure~\ref{fig:geom} but cannot tell one tree pixel from another. The student adds a
+\emph{pixel-dependent} offset $\alpha\log p_c(x)$, which is new evidence from the image. Lever~1 is
+unchanged: the keep-or-discard decision still reads SAM~3's raw score, so the discard behaviour
+remains SAM~3's.
+
+\paragraph{The student's output.} $p_c(x)=\mathrm{softmax}_c\big(z_c(x)/T\big)$ with $T=2$, where
+$z$ is the average of the network's logits on the tile and on its horizontal mirror. For the SUP
+student, $p$ is the average of the two cross-fitted halves' probabilities (below).
+
+\paragraph{Fitting.} $\alpha$ is chosen from $\{0, 0.25, 0.5, 1, 2, 4\}$. For each $\alpha>0$ the
+scales $w$ and thresholds $\tau$ are refitted (Sections~\ref{sec:lever1}--\ref{sec:lever2}) on the
+calibration pixels, and the triple with the best real-class mIoU is kept. $\alpha=0$ reproduces
+rung~C exactly and is always in the grid, so on the calibration tiles the fused rule can never score
+below the teacher.
+
+\paragraph{Cross-fitting.} A student evaluated on the tiles it was trained on looks almost perfect,
+which would inflate $\alpha$. The SUP student is therefore trained twice, on two halves of the
+calibration tiles (SUPa, SUPb); each half's pixels are scored only by the student that did not see
+them, and $\alpha$, $w$, $\tau$ are fitted on those out-of-fold scores. On evaluation tiles the two
+students are averaged.
+
+\paragraph{Training.} Cross-entropy on 512$\times$512 crops with random rotations and flips, 2000
+iterations, batch 8. ResNet-18: AdamW, learning rate $3\times10^{-4}$, polynomial decay.
+SegFormer-B2: the standard SegFormer recipe (AdamW $6\times10^{-5}$, decoder at 10$\times$, weight
+decay 0.01, 150-iteration warm-up, then polynomial decay), ImageNet-pretrained encoder. Peak memory
+7.6\,GiB; about 12 minutes per student on Potsdam and Vaihingen.
+
+\paragraph{Splits.} Calibration and evaluation tiles never share a scene: Potsdam holds out whole
+source images, Vaihingen uses the train areas for calibration and the val areas for evaluation, and
+LoveDA holds out blocks of 100 tile ids. A first random split leaked (Potsdam SUP alone +8.71 fell
+to +6.09 once scenes were separated); the fused arm did not move.
+
+\subsection{Results with a ResNet-18 student}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{st_student_resnet}
+\caption{Land-cover mIoU change over calibrated SAM~3 (C), scene-disjoint, mean of two seeds; every
+change has the same sign in both seeds. STUDENT\_RESULTS.}\label{fig:resnet}
+\end{figure}
+
+\begin{itemize}
+\item A student trained on the 200 tiles alone (SS) beats calibrated SAM~3 on all three datasets
+  (+4.26 to +9.17). The labelled tiles are worth more as training data than as calibration.
+\item Fusing both (FS) beats each alone (+7.00 to +10.89). SAM~3 still adds +1.7 to +2.8 on top
+  of the student.
+\item The label-free fused arm FP gains +1.45 to +5.02. On LoveDA its full mIoU must be read too:
+  the PL student never learns \texttt{background}, and the catch-all loses 25.23 IoU.
+\end{itemize}
+
+\subsection{The break-even label budget}
+Repeating the experiment at 25, 50, 100 and 200 labelled tiles (Figure~\ref{fig:breakeven},
+Table~\ref{tab:breakeven}) measures where a trained network overtakes the training-free model.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_breakeven}
+\caption{Land-cover change over calibrated SAM~3 fitted on the same $N$ tiles. Scene-disjoint, two
+seeds, ResNet-18. STUDENT\_RESULTS.}\label{fig:breakeven}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Student alone (SS) and fused (FS), land-cover $\Delta$ vs C at the same budget.}
+\label{tab:breakeven}
+\begin{tabular}{rrrrrrr}\toprule
+& \multicolumn{2}{c}{Potsdam} & \multicolumn{2}{c}{Vaihingen} & \multicolumn{2}{c}{LoveDA}\\
+$N$ & SS & FS & SS & FS & SS & FS\\\midrule
+25 & +0.59 & +6.25 & $-$2.35 & +2.89 & $-$21.28 & +0.00\\
+50 & $-$0.35 & +6.10 & $-$0.98 & +4.51 & $-$10.50 & +3.60\\
+100 & +3.05 & +7.83 & +1.81 & +5.66 & $-$6.31 & +3.59\\
+200 & +6.09 & +8.84 & +4.26 & +7.00 & +9.17 & +10.89\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}
+\item The student alone needs about 50--100 labelled tiles to beat calibrated SAM~3 on Potsdam and
+  Vaihingen, and 100--200 on LoveDA. Below that, the training-free model is the better use of
+  labels.
+\item The fused rule is never below calibrated SAM~3: it wins 11 of 12 cells and falls back exactly
+  ($\alpha=0$) in the twelfth.
+\item SAM~3's contribution (FS $-$ SS) grows as labels shrink: +5.66 / +5.24 / +21.28 at 25 tiles
+  against +2.75 / +2.74 / +1.72 at 200.
+\item LoveDA is monotone in \emph{scenes}, not tiles: 100 tiles from one region lose to the teacher,
+  200 tiles from two regions win. Label budgets in remote sensing should be counted in scenes.
+\end{enumerate}
+
+\subsection{A stronger student: SegFormer-B2}
+SegFormer (Xie et~al., NeurIPS 2021) is a transformer segmenter: a hierarchical Mix Transformer
+encoder with overlapping patch embeddings, self-attention whose keys and values are spatially
+reduced (by 8, 4, 2, 1 across the four stages), and convolutional feed-forward layers in place of
+positional encodings; the decoder is a light all-MLP head that fuses the four scales. B2 has 27.4\,M
+parameters against ResNet-18 + FPN's 11.4\,M (counted on our implementations). The implementation in
+\texttt{scripts/segformer\_lite.py} matches the Hugging Face reference to $2\times10^{-6}$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_segformer}
+\caption{Same splits, seeds and budget; only the student changes. All five pre-registered
+predictions hold. prereg/predict\_student\_segformer.md.}\label{fig:segformer}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Land-cover $\Delta$ vs C, two seeds. Full mIoU in brackets.}\label{tab:segformer}
+\begin{tabular}{lrrrrr}\toprule
+dataset & C & SS ResNet & SS SegFormer & FS ResNet & FS SegFormer\\\midrule
+Potsdam & 71.94 & +6.09 & +7.12 [+5.33] & +8.84 & \textbf{+9.18} [+7.28]\\
+Vaihingen & 73.73 & +4.26 & +5.94 [+7.35] & +7.00 & \textbf{+7.80} [+9.61]\\
+LoveDA & 50.08 & +9.17 & +10.78 [+12.07] & +10.89 & \textbf{+11.59} [+12.23]\\\bottomrule
+\end{tabular}
+\end{table}
+
+A stronger student is stronger by 1.0--1.7 points; SAM~3's share on top shrinks by a third to a
+half (to +0.81--2.06) but stays positive on every dataset. That share sits on the classes the
+student handles worst: Vaihingen \texttt{car} +0.66 alone $\to$ +5.41 fused; LoveDA
+\texttt{building} $-1.30$ alone $\to$ +2.49 fused.
+
+\subsection{Verified end to end}
+The patched segmentor applies the fused rule inside the official pipeline. \texttt{eval.py}
+reproduces every rung to within 0.03 mIoU of the cached prediction and every class to within 0.10
+(Figure~\ref{fig:e2e}, Table~\ref{tab:e2e}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_e2e}
+\caption{\texttt{eval.py} on the held-out tiles, SegFormer-B2 student, seed 0. Dashed: SegEarth-OV3's
+published value (all tiles). prereg/predict\_student\_e2e.md.}\label{fig:e2e}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Final comparison with the base paper. Full mIoU; land cover in brackets.}\label{tab:e2e}
+\begin{tabular}{lrrrrr}\toprule
+dataset & published & A: our run & C: both levers & FS: + student & FS $-$ A\\\midrule
+Potsdam (1728 tiles) & 57.8 & 57.88 [66.00] & 62.30 [71.92] & \textbf{69.61} [81.11] & +11.73\\
+Vaihingen (398, all val) & 60.8 & 60.76 [71.64] & 62.36 [73.73] & \textbf{72.49} [81.74] & +11.73\\
+LoveDA (1469 tiles) & 47.4 & 47.58 [47.88] & 48.73 [50.07] & \textbf{60.60} [61.43] & +13.02\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{st_perclass}
+\caption{Per-class IoU gain of the fused student over both levers, \texttt{eval.py}. The gains land
+on the classes the levers could not reach: \texttt{tree} and \texttt{grass}.}\label{fig:perclass}
+\end{figure}
+
+\begin{caution}{Quoting the student results}
+\begin{itemize}
+\item The fused rule trains a network: it is not training-free. The paper says so in its title.
+\item The \texttt{eval.py} numbers are one seed and one 200-tile draw; the two-seed cache means are
+  the headline, these are the verification.
+\item Vaihingen's full-mIoU gain includes \texttt{clutter} +20.72 IoU; quote land cover beside it.
+\item Prior art: foundation-model fusion for few-shot remote-sensing segmentation exists (FoMA,
+  CVPRW 2024). The fusion is not the novelty; the equal-budget comparison and the break-even budget
+  are.
+\end{itemize}
+\end{caution}
+
+%==================================================================================================
+\section{Which student encoder to use next}\label{sec:encoders}
+
+The pre-registered SegFormer run (prediction G3) established the direction of the effect: a stronger
+student gains more on its own and leaves less for SAM~3 to add. A further encoder is therefore
+expected to raise the fused score and to move the break-even budget earlier; how much is not
+measured. Candidates, with the constraints of this project (16\,GB GPU, the pinned \texttt{segov3}
+environment, 200 labelled tiles):
+
+\begin{table}[h]\centering\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm}>{\raggedright}p{3.2cm}X}\toprule
+encoder & cost to try here & assessment\\\midrule
+SegFormer-B5 (84.6\,M params) & none: \texttt{--arch segformer-b5}, batch 4 $\times$ 2 accumulation & the same family scaled up; the cheapest next step\\
+DINOv3 ViT-L/16, satellite-pretrained (SAT-493M), frozen, light decoder & weights already on disk (ConInfer); a small decoder to write & pretrained on satellite imagery; a frozen encoder trains only the head, which suits 200 tiles. In our feature screen its prototypes separated grass/tree at AUC 0.888, equal to SAM~3's own image features\\
+Mask2Former / UPerNet with Swin or ConvNeXt & a separate environment (mmdet), never \texttt{segov3} & strong supervised segmenters; more parameters to fit on 200 tiles\\
+SAM~3's own image encoder + light head & features already computed per tile & no second backbone, but adds the least independent evidence\\
+remote-sensing foundation models (SatMAE, Scale-MAE, Prithvi, RemoteCLIP) & varies; check licence and input resolution & several target multispectral or 10--30\,m imagery and may not match 5--30\,cm RGB\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Recommendation: SegFormer-B5 first (no engineering), then a frozen DINOv3 SAT-493M encoder with a
+light decoder, each pre-registered against the SegFormer-B2 table above. Whether the result
+improves cannot be stated before the run; the prediction to register is that SS rises and
+FS $-$ SS shrinks further.
+
+%==================================================================================================
+\section{Assessment: novelty, contribution, naming}\label{sec:assess}
+
+\subsection{What is not new}
+Per-class thresholds and per-class score scaling (prior correction, logit adjustment) are classical;
+the threshold condition is the IoU form of Lipton et~al.\ (2014); knowledge distillation is Hinton
+et~al.\ (2015); fusing a foundation model with a few-shot learner exists (FoMA, CVPRW 2024; a
+Tip-Adapter-style cache is ECCV 2022); predicting on a larger window and keeping the centre is
+U-Net's overlap-tile strategy. None of these is claimed.
+
+\subsection{What is new, by field}
+\begin{description}
+\item[Remote sensing.] (i) On five datasets and three pipelines, the labelled budget that
+  training-free methods already spend on one threshold buys substantially more when spent on a
+  per-class decision, verified end to end. (ii) Under equal calibration, no 2026 challenger keeps
+  its land-cover lead. (iii) The break-even label budget between SAM~3 and a trained network, and
+  the observation that it is counted in scenes. (iv) Threshold miscalibration across regions is
+  appearance shift, not class-mix shift. (v) Catch-all classes move mIoU and pixel accuracy without
+  land cover changing; a reporting recommendation follows. (vi) The prompt vocabulary moves results
+  by more than most methods (one word: +3.53 on UAVid). (vii) Tile context is worth +4.25 / +2.82
+  with no labels.
+\item[Computer vision.] An evaluation methodology: compare training-free methods under equal
+  calibration, report oracle bounds for every negative, and pre-register. The diagnosis that a
+  dozen label-free threshold rules failed because they estimated aggregate rather than local
+  precision, and the closure of label-free thresholding along three routes with measured mechanisms.
+\item[Vision-language models.] Open-vocabulary grounding scores are miscalibrated differently per
+  class and per backbone (the same class optimises at 0.220 and 0.885), so a transferred threshold
+  is meaningless; and a foundation model's value over a small trained network shrinks as labels
+  grow, with the crossover measured.
+\end{description}
+The work is an empirical and methodological contribution with a simple, verified method, not a new
+architecture. That profile fits IEEE TGRS.
+
+\subsection{Is it a pipeline?}
+Yes, in the operational sense: input tile $\to$ SAM~3 $\to$ fused argmax $\to$ per-class threshold
+$\to$ label map, plus a one-time fitting stage on labelled tiles (Figure~\ref{fig:workflow}). More
+precisely it is a \emph{post-hoc decision layer} (the two levers) with an optional \emph{fused
+student}, wrapped around an unmodified foundation model. The levers are model-agnostic (verified on
+SAM~3, SegEarth-OV and ConInfer); the student fusion has been tested on SAM~3 only. ``A calibrated
+fusion pipeline for SAM~3'' is accurate; ``a new segmentation model'' would not be.
+
+\subsection{The title}
+Current title: \emph{Training-Free Is Not Label-Free: Calibration, Distillation and the Break-Even
+Label Budget of SAM~3 for Remote-Sensing Segmentation}.
+\begin{itemize}
+\item \textbf{``Training-Free Is Not Label-Free''} is a measured claim, not a slogan: every method
+  in the audit tunes its threshold on labels, and Section~\ref{sec:labelfree} shows the labels
+  cannot be removed. It is memorable and it states the concession honestly. It is also
+  confrontational towards the field, so the abstract must show the evidence in its first lines.
+\item \textbf{``Break-Even Label Budget''} names the most novel measurement. ``Label budget'' and
+  ``annotation budget'' are standard terms (active learning, few-shot segmentation), so the wording
+  is safe.
+\item \textbf{``Distillation'' is only half accurate.} The best arm (FS) uses a \emph{supervised}
+  student; distillation proper is the PL arm. A more precise middle part is \emph{Calibration,
+  Student Fusion and the Break-Even Label Budget}.
+\item Length (about 20 words) is acceptable for TGRS.
+\end{itemize}
+Suggested final form: \emph{Training-Free Is Not Label-Free: Calibration, Student Fusion and the
+Break-Even Label Budget of SAM~3 for Remote-Sensing Segmentation}.
+
+\subsection{A short name}
+This subfield names its methods (SegEarth-OV3, ConInfer, ProC-SAM3), and a name makes tables and
+citations easier. The name should denote the method (levers plus fused student), not the whole
+paper. Options:
+\begin{itemize}
+\item \textbf{CaliFuse} (calibrate and fuse): pronounceable, describes both parts. Recommended.
+\item \textbf{CaFS-SAM3} (calibrated, fused student): mirrors the arm names used in the tables.
+\item \textbf{LeverSeg}: describes the levers only, omits the student.
+\end{itemize}
+Before adopting a name, search arXiv and GitHub for collisions; this was not checked here. A
+possible title form is \emph{CaliFuse: Training-Free Is Not Label-Free \ldots}, or keep the current
+title and introduce the name in the abstract.
+
+%==================================================================================================
+\section{Seeing the workflow}\label{sec:visual}
+A PDF cannot embed a video file portably. Three alternatives are used here.
+
+\paragraph{1. Animated figure.} Figure~\ref{fig:anim} steps through the pipeline. It plays in Adobe
+Acrobat Reader (and other viewers with PDF JavaScript); browser viewers show the first frame. The
+same frames are in \texttt{explainer/frames/}.
+
+\begin{figure}[h]\centering
+\animategraphics[controls,loop,width=\linewidth]{0.7}{frames/frame_}{0}{6}
+\caption{The deployed rule, step by step. The read-outs are the measured Potsdam \texttt{eval.py}
+numbers. Use the controls below the frame, or open in Adobe Acrobat Reader.}\label{fig:anim}
+\end{figure}
+
+\paragraph{2. Real tiles, stage by stage.}
+\IfFileExists{real_frames/anim_0.png}{%
+Figure~\ref{fig:realanim} shows one real held-out Potsdam tile at every stage of the deployed rule,
+computed from the cached SAM~3 scores and the deployed checkpoints by
+\texttt{scripts/fig\_workflow\_tiles.py}.
+\begin{figure}[h]\centering
+\animategraphics[controls,loop,width=0.62\linewidth]{0.6}{real_frames/anim_}{0}{7}
+\caption{A real held-out tile: image, ground truth, SAM~3 argmax, A, lever~2, C, student, FS.}
+\label{fig:realanim}
+\end{figure}}{%
+\texttt{scripts/fig\_workflow\_tiles.py} renders the same eight stages (image, ground truth, SAM~3
+argmax, A, lever~2, C, student, fused) on real held-out tiles, from the cached scores and the
+deployed checkpoints, as PNG frames, a sheet and an animated GIF. Its output, pooled over the
+held-out tiles of a synthetic deployment, reproduces the deployment's per-class prediction exactly
+(\texttt{scripts/test\_fig\_workflow\_tiles.py}). It needs the workstation's cache; once run with
+\texttt{--out explainer/real\_frames}, rebuilding this document animates the real tile here.}
+
+\paragraph{3. Real tiles, both levers (already rendered).} Figure~\ref{fig:qual} is the paper's
+qualitative figure: four real Potsdam tiles, baseline against both levers, including a tile where
+the method loses.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.78\linewidth]{fig8_qualitative}
+\caption{Real Potsdam tiles: input, ground truth, baseline, both levers. Row four is a loss and is
+kept deliberately.}\label{fig:qual}
+\end{figure}
+
+%==================================================================================================
+\section{Limitations to state}
+\begin{itemize}
+\item The fused rule trains a network; only the levers are training-free.
+\item Calibration must match the evaluation distribution; thresholds and scales do not transfer
+  across domains (LoveDA rural $\to$ urban $-0.40$ / $-1.11$).
+\item Lever~2 is high-variance across datasets and was null on Vaihingen and on ConInfer-LoveDA.
+\item The student was tested on three datasets with SAM~3 only, two seeds in the cache and one seed
+  end to end.
+\item Student-alone numbers are cross-fitted (each student sees half the tiles), so they understate
+  a single deployed student.
+\item On LoveDA the method lowers full pixel accuracy (catch-all recall); real-class pixel accuracy
+  rises.
+\end{itemize}
+
+\subsection*{Sources}
+{\raggedright Every number in this document is quoted from a results file in the repository:
+WEEK1\_RESULTS, WEEK3\_RESULTS, ARGMAX\_SCALING\_RESULTS, DISCARD\_AFTER\_RESULTS,
+THRESHOLD\_LAW\_RESULTS, LABEL\_SHIFT\_RESULTS, AGREEMENT\_RESULTS, AUDIT\_PROCSAM3\_RESULTS,
+AUDIT\_CONINFER\_RESULTS, ERROR\_CEILINGS\_RESULTS, CONTEXT\_PADDING\_RESULTS, STUDENT\_RESULTS and
+the pre-registrations under \texttt{prereg/}. Figures \ref{fig:shape} and \ref{fig:geom} are
+recomputed from \texttt{results/explainer/*.npz} by \texttt{explainer/make\_student\_figures.py},
+which refuses to plot if the recomputed baseline does not match the recorded value.\par}
+
+\end{document}
