@@ -899,6 +899,15 @@ remains best (\sfPotsFS{}, \sfVaiFS{}, \sfLoveFS{}). What SAM~3 adds on top shri
 classes the student handles worst: Vaihingen \texttt{car} moves \sfVaiCarSS{} alone and
 \sfVaiCarFS{}~IoU fused.
 
+\paragraph*{Verified in the pipeline}
+We added the fused rule to the segmentor as an option that is off by default, and ran the
+unmodified evaluator on the same held-out tiles with the seed-0 SegFormer students. Every rung
+reproduces its cached prediction within \eeStTol{}~mIoU and every class within
+\eeStTolPc{}. In full mIoU, published threshold $\to$ both levers $\to$ fused student reads
+\eeStPotsA{}~$\to$~\eeStPotsC{}~$\to$~\eeStPotsF{} on Potsdam,
+\eeStVaiA{}~$\to$~\eeStVaiC{}~$\to$~\eeStVaiF{} on Vaihingen, whose held-out set is the whole
+validation split, and \eeStLoveA{}~$\to$~\eeStLoveC{}~$\to$~\eeStLoveF{} on LoveDA.
+
 \paragraph*{The break-even budget}
 Table~\ref{tab:curve} repeats the comparison from 25 to 200 tiles. Three findings, all
 registered before the run, hold. \best{The student alone needs about 50--100 labelled
@@ -951,8 +960,9 @@ against \dlrTilesUp{} that improve. Per-scene fitting does not help
 (Sec.~\ref{sec:nohelp}).
 
 \paragraph*{The student results are narrower than the calibration results}
-They cover three SAM~3 datasets, two student architectures and two seeds, and are
-measured from cached scores rather than verified through the evaluator. LoveDA's scenes
+They cover three SAM~3 datasets, two student architectures and two seeds. The
+evaluator verifies one seed of the SegFormer fusion; the ResNet-18 rows and the break-even
+curve are cache arithmetic. LoveDA's scenes
 are a proxy built from consecutive tile identifiers. SUP students are cross-fitted, so
 each sees half the budget and the student-alone curve understates a single deployed
 student. Full mIoU for the label-free fused arm is not reported here.

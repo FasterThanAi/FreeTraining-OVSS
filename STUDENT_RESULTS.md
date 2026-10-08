@@ -89,6 +89,23 @@ MiT-B2, the standard SegFormer optimiser recipe). SUP students only. Land cover,
 - ✅ **All five pre-registered predictions hold on 3 of 3.** The first Vaihingen run was void (the runner picked the context-padding cache; the C gate caught it) and was re-run with the correct caches.
 - ⭐ SAM 3's remaining value sits on the student's weakest classes: Vaihingen `car` +0.66 → +5.41, LoveDA `building` −1.30 → +2.49.
 
+## ✅ Verified end to end by eval.py (`prereg/predict_student_e2e.md`, 8 Oct)
+
+SegFormer-B2, seed 0, the patched segmentor (`student=` option, `scripts/student_fuse.py`). Every
+rung is within 0.03 mIoU of its cache prediction, and every class within 0.10.
+
+| dataset | tiles | published τ | + both levers | **+ SegFormer student** | total |
+|---|---|---|---|---|---|
+| Potsdam, full mIoU | 1728 | 57.88 | 62.30 | **69.61** | **+11.73** |
+| Potsdam, land cover | | 66.00 | 71.92 | **81.11** | +15.11 |
+| Vaihingen, full mIoU | 398 (all val) | 60.76 | 62.36 | **72.49** | **+11.73** |
+| Vaihingen, land cover | | 71.64 | 73.73 | **81.74** | +10.10 |
+| LoveDA, full mIoU | 1469 | 47.58 | 48.73 | **60.60** | **+13.02** |
+| LoveDA, land cover | | 47.88 | 50.07 | **61.43** | +13.55 |
+
+SegEarth-OV3's published table, over all tiles: Potsdam 57.8, Vaihingen 60.8, LoveDA 47.4.
+⚠️ Vaihingen's full gain includes `clutter` +20.72 IoU; quote land cover beside it.
+
 ### Prior art (checked 7 Oct, not exhaustive)
 
 Fusing foundation models into few-shot RS segmentation exists:

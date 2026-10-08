@@ -43,6 +43,30 @@ taken on float32 scores against a cache fitted on float16.
   and the published baseline. ⚠️ They are a **single seed** and a **single 200-tile draw**; the
   two-seed cache means stay the headline, as for every other verified chain.
 
-## Outcome
+## Outcome (8 Oct 2026) — ✅ E1–E4 hold on all three datasets
 
-*(appended after the run)*
+`eval.py`, unmodified evaluator, seed-0 deployment, against the cache prediction for the same seed:
+
+| dataset (held-out tiles) | rung | eval.py full | predicted | Δ | land cover | worst class Δ |
+|---|---|---|---|---|---|---|
+| Potsdam (1728) | A | 57.88 | 57.89 | −0.02 | 66.00 | 0.07 |
+| | C | 62.30 | 62.32 | −0.03 | 71.92 | 0.09 |
+| | **FS** | **69.61** | 69.60 | +0.01 | **81.11** | 0.05 |
+| Vaihingen (398, all of val) | A | 60.76 | 60.75 | +0.01 | 71.64 | 0.06 |
+| | C | 62.36 | 62.35 | +0.01 | 73.73 | 0.06 |
+| | **FS** | **72.49** | 72.48 | +0.02 | **81.74** | 0.10 |
+| LoveDA (1469) | A | 47.58 | 47.58 | +0.01 | 47.88 | 0.04 |
+| | C | 48.73 | 48.75 | −0.01 | 50.07 | 0.08 |
+| | **FS** | **60.60** | 60.60 | −0.00 | **61.43** | 0.01 |
+
+- **E1–E3 ✅.** Every rung is within 0.03 mIoU of its prediction and every class within 0.10.
+  - The patched segmentor's default path is unchanged (A).
+  - Its student path reproduces the cache exactly (FS).
+- **E4 ✅.** FS − C in land cover is +9.19 / +8.01 / +11.36, matching the cache's seed-0 deltas.
+- ⭐ **The tenth, eleventh and twelfth verified chains in the project.**
+- ⭐ **Vaihingen's held-out set is the whole val split.** So its A row (60.76) *is* the published-table
+  reproduction (60.8), and 60.76 → 72.49 is a like-for-like comparison with the base paper's number.
+- ⚠️ **Vaihingen's full-mIoU gain leans on `clutter` (+20.72 IoU).** Quote land cover beside it:
+  +8.01 over both levers, +10.10 over the published τ.
+- ⚠️ **Single seed, single 200-tile draw.** The two-seed cache means stay the headline; these are
+  the verification.

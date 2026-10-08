@@ -235,6 +235,7 @@ Land cover Δ vs C (both levers), **scene-disjoint labels**, 2 seeds, every Δ s
   - ⚠️ LoveDA is monotone in SCENES, not tiles. SUP students are cross-fitted (N/2 each).
   - ⚠️ Prior art: foundation-model fusion for few-shot RS exists (FoMA, CVPRW 2024). The novelty is the equal-budget comparison and the break-even budget, not the fusion.
 - ✅ **Stronger student, SegFormer-B2 (`prereg/predict_student_segformer.md`, 5/5 held):** SS +7.12 / +5.94 / +10.78 (ResNet +6.09 / +4.26 / +9.17), FS +9.18 / +7.80 / +11.59, SAM 3's share FS − SS shrinks to +2.06 / +1.86 / +0.81 but stays positive everywhere. `scripts/segformer_lite.py` (pure torch, matches HF to 2e-6). ⚠️ First Vaihingen run void: the runner picked `vaihingen_ctx_full`; the C gate caught it.
+- ✅✅ **VERIFIED END TO END by eval.py (`prereg/predict_student_e2e.md`, E1–E4 ✅), SegFormer-B2 seed 0:** full mIoU Potsdam 57.88 → 62.30 → **69.61**, Vaihingen 60.76 → 62.36 → **72.49** (all 398 val tiles, so like-for-like with the published 60.8), LoveDA 47.58 → 48.73 → **60.60**. Every rung within 0.03 of the cache, every class within 0.10. Segmentor `student=` option + `scripts/student_fuse.py`. ⚠️ Vaihingen full includes `clutter` +20.72; land cover 71.64 → 73.73 → 81.74.
 
 ### ⛔ IDEA 2, CROSS-MODEL AGREEMENT, IS CLOSED — label-free thresholds closed by a THIRD route. @AGREEMENT_RESULTS.md, 6 Oct.
 
