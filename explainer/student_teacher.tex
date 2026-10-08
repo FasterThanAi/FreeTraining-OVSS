@@ -753,6 +753,28 @@ held-out tiles of a synthetic deployment, reproduces the deployment's per-class 
 (\texttt{scripts/test\_fig\_workflow\_tiles.py}). It needs the workstation's cache; once run with
 \texttt{--out explainer/real\_frames}, rebuilding this document animates the real tile here.}
 
+\begin{table}[h]\centering\small
+\caption{Four real held-out Potsdam tiles, every stage of the deployed rule
+(\texttt{fig\_workflow\_tiles.py}, SegFormer-B2, seed 0). Tile mIoU is the mean IoU over the
+classes present in that tile's ground truth. The first three are the largest FS $-$ A gains among
+80 random held-out tiles with at least three classes, so they are \emph{selected wins}; the fourth
+is the median-gain tile of the same scan.}\label{tab:tiles}
+\begin{tabular}{lrrrrrr}\toprule
+tile & SAM~3 argmax & A & lever 2 & C & student & FS\\\midrule
+\texttt{2\_14\_1024\_2048} (top) & 16.3 & 16.2 & 31.0 & 31.0 & \textbf{67.9} & 62.8\\
+\texttt{5\_13\_4096\_4608} (top) & 34.5 & 38.5 & 37.8 & 43.1 & 59.5 & \textbf{81.0}\\
+\texttt{2\_13\_4608\_1536} (top) & 36.7 & 32.8 & 35.3 & 44.0 & 73.2 & \textbf{74.4}\\
+\texttt{2\_14\_512\_1024} (median) & 59.9 & 55.8 & 61.8 & 59.9 & 66.3 & \textbf{66.4}\\\bottomrule
+\end{tabular}
+\end{table}
+The tiles show the three things the dataset-level numbers average over. On \texttt{5\_13\_4096}
+neither model is good alone (C 43.1, student 59.5) and the fused rule reaches 81.0: the two make
+different mistakes. On \texttt{2\_14\_1024} the student alone is better than the fusion (67.9
+against 62.8): $\alpha$ is one number for the whole dataset, so on some tiles SAM~3's opinion costs
+more than it adds. On the median tile the gain is moderate and split between the two parts: the levers add
+4.1 (55.8 $\to$ 59.9) and the student 6.5 (to 66.4). The thresholds also cut both ways at tile level: A is above the plain
+argmax on one tile and below it on three.
+
 \paragraph{3. Real tiles, both levers (already rendered).} Figure~\ref{fig:qual} is the paper's
 qualitative figure: four real Potsdam tiles, baseline against both levers, including a tile where
 the method loses.
