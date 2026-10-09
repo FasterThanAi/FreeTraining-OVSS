@@ -67,3 +67,51 @@ re-evaluated from their saved checkpoints to report it.
 - **T2 fails (still below C at 400).** On a fine-grained 17-class dataset, 400 small tiles are
   not enough for the student alone. Report the fused rule as the only arm that pays.
 - **T3 fails.** The α fit is unreliable on this dataset; read the fitted α values and report.
+
+## Outcome (9 Oct 2026) — G0 ✅; T2, T3, T5, T6, T7 hold; ⛔ T1 and T4 fail
+
+G0: rung A on the evaluation tiles 37.52–38.08 across the five draws, against 37.89 all tiles ✅.
+
+Land cover (= full mIoU, no catch-all), Δ vs C at the same N, mean of 2 seeds, both seeds the
+same sign unless noted. ResNet-18 unless marked.
+
+| N | C | SS | FS | FS − SS | α (2 seeds) | discard A → C → FS |
+|---|---|---|---|---|---|---|
+| 25 | 41.13 | −8.63 | **+0.00** (falls back) | +8.63 | 0, 0 | 6.15 → 13.22 → 13.22% |
+| 50 | 41.75 | **+5.26** | +7.81 | +2.55 | 0.25, 0.5 | 6.18 → 13.10 → 10.76% |
+| 100 | 41.71 | +15.50 | +12.66 | ⛔ **−2.84** | 0.5, 0.25 | 6.13 → 11.41 → 4.91% |
+| 200 | 44.06 | +20.01 | +21.53 | +1.52 | 1, 1 | 6.29 → 13.49 → 4.92% |
+| 400 | 45.71 | +21.42 | +22.63 | +1.21 | 1, 1 | 6.23 → 10.27 → 2.16% |
+| 200, SegFormer-B2 | 44.06 | **+25.57** | +23.18 | ⛔ **−2.39** | 1, 1 | → FS 2.46% |
+
+At N = 200 the label-free arms: FP **+5.35** (2/2), SP −0.71 (0/2). At N = 100 the two seeds
+disagree widely (FS 59.31 vs 49.44 at α 0.5 vs 0.25).
+
+| | bar | result | |
+|---|---|---|---|
+| T1 ⭐ | SS − C ≤ +2.0 at 200 and < 0 at 100 | **+20.01** and **+15.50** | ⛔ **FAIL** |
+| T2 | SS − C > 0 at 400 | +21.42 | ✅ |
+| T3 | FS − C ≥ −0.3 at every N | +0.00 / +7.81 / +12.66 / +21.53 / +22.63 | ✅ |
+| T4 ⭐ | FS − SS at 200 > +2.75 | +1.52 | ⛔ FAIL |
+| T5 | FS − SS at 25 > at 400 | +8.63 > +1.21 | ✅ (not monotone: −2.84 at 100) |
+| T6 | FP − C > 0 at 200, both seeds | +5.35, 2/2 | ✅ |
+| T7 | SS SegFormer > SS ResNet at 200 | +25.57 > +20.01 | ✅ |
+
+**Branch reached: T1 fails.** The student alone breaks even between **25 and 50** labelled tiles,
+EARLIER than on Potsdam/Vaihingen (50–100) and LoveDA (100–200), the opposite of the prediction.
+Per this pre-registration the break-even budget is reported as **not driven by class count**, and
+no explanation is offered after the fact.
+
+⚠️ **One caution that is not an explanation:** DLRSD's calibration draw is stratified, not
+scene-disjoint. Every UC Merced image is a separate scene, but images of one category may come from
+neighbouring areas; on Potsdam a random (non-disjoint) split inflated the student alone by 2.6.
+The gap here (+15 to +20) is far larger than that, but the separation is weaker than on the other
+three datasets and must be stated beside the number.
+
+⛔ **New: on DLRSD the fused rule falls BELOW the student alone** at N = 100 (−2.84) and with
+SegFormer at N = 200 (−2.39). The SegFormer pre-registration's branch named this mechanism in
+advance: α is fitted against C and the grid {0 … 4} cannot express "student alone", so once the
+student is far stronger than calibrated SAM 3, fusion can only add SAM 3's errors. This is the
+first dataset where a fixed α is the wrong shape, and the measured case for adaptive fusion.
+
+⭐ The fused rule is still never below calibrated SAM 3 (T3), and falls back exactly at N = 25.

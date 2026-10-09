@@ -113,3 +113,41 @@ Fusing foundation models into few-shot RS segmentation exists:
 - SAM-guided few-shot segmentation: [arXiv 2311.13200](https://arxiv.org/pdf/2311.13200).
 
 **The fusion is not our novelty.** What we did not find is an **equal-budget comparison** between label-tuned training-free OVSS pipelines and a small network trained on the same labels, nor a measured **break-even budget**. Claim that carefully ("we are not aware of"), and cite both.
+
+## DLRSD — a fourth dataset, and the break-even comes EARLY (`prereg/predict_student_dlrsd.md`, 9 Oct)
+
+17 classes, no catch-all, 256² tiles; calibration stratified by scene category (not
+scene-disjoint, see the caution). Land cover = full mIoU, Δ vs C at the same N, 2 seeds.
+
+| N | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| C (calibrated SAM 3) | 41.13 | 41.75 | 41.71 | 44.06 | 45.71 |
+| SS (student alone) | −8.63 | **+5.26** | +15.50 | +20.01 | +21.42 |
+| FS (fused) | +0.00 *(α = 0)* | +7.81 | +12.66 | +21.53 | +22.63 |
+
+- ⛔ **The prediction failed: the student alone beats calibrated SAM 3 from 25–50 tiles**, earlier
+  than on any other dataset. Break-even is not set by class count.
+- ⛔ **Fusion falls below the student alone** at N = 100 (−2.84) and with SegFormer-B2 at 200
+  (SS +25.57, FS +23.18). A single α per dataset cannot say "trust the student here".
+- ✅ The fused rule is never below C, and falls back exactly at 25 tiles.
+- ✅ Label-free distillation pays here too: FP +5.35 at 200, both seeds.
+- Discard (sink): A 6.29% → C 13.49% → FS 4.92% (SegFormer 2.46%). Lever 1 RAISES the discard on
+  DLRSD, as recorded in DLRSD_RESULTS §4 (discarding a wrong pixel is free under a sink).
+
+## LoveDA — how much is still discarded (`scripts/run_loveda_discard.sh`, 9 Oct)
+
+Same 1469 held-out tiles, saved checkpoints re-evaluated; both runs reproduce the recorded land
+cover exactly (C 50.08, FS +11.59 / +10.89). Real-class pixels sent to `background`:
+
+| rule | SegFormer-B2 run | ResNet-18 run |
+|---|---|---|
+| A published τ = 0.5 | 29.23% | 29.23% |
+| C both levers | 21.12% | 21.12% |
+| **FS + student** | **13.52%** (seeds 12.85 / 14.19) | 12.18% |
+| FP + pseudo-label student | — | 7.48% |
+
+⭐ **The fused rule more than halves the discard of the published pipeline (29.23% → 13.52%)**
+while land cover rises +11.59. ⚠️ A lower discard is not by itself better: FP's 7.48% comes with
+the catch-all losing 25 IoU, because its student never learns `background` and pulls true
+background pixels into real classes. The recovery precision of FS (how many of the recovered pixels
+are right) is not yet measured.
