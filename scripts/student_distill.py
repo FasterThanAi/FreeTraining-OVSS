@@ -72,6 +72,14 @@ def pseudo_label(L, w, tau, bg):
     return np.where(kept, pred, IGNORE).astype(np.uint8)
 
 
+def discard_rate(C, bg):
+    """% of REAL-class labelled pixels assigned to the discard target (the catch-all, or the
+    unscored sink): WEEK1 §7's 29.68%, measured on whatever rule produced C. The student-alone
+    arms have no threshold, so they are not given one."""
+    real = [c for c in range(C.shape[0]) if c != bg]
+    return float(100.0 * C[real, bg].sum() / max(C[real].sum(), 1))
+
+
 def scores(C, bg):
     v = per_class_iou(C)
     return float(np.nanmean(v)), float(np.nanmean([v[c] for c in range(len(v)) if c != bg])), v
@@ -259,6 +267,11 @@ def main():
                     help='regex whose group(1) is the scene of a tile; calibration takes whole scenes')
     ap.add_argument('--group-block', type=int, default=0,
                     help='scene = numeric tile id // N (a proxy where names carry no scene)')
+    ap.add_argument('--stratify-re', default=None,
+                    help='regex whose group(1) is a tile\'s stratum (DLRSD: the scene category, '
+                         '"^([a-z]+)"); calibration takes the same number of tiles from every stratum. '
+                         'For datasets whose classes live in one stratum, where a scene-disjoint '
+                         'draw would leave a class with no labelled pixel')
     ap.add_argument('--px', type=int, default=10000, help='calibration pixels per tile for fitting')
     ap.add_argument('--iters', type=int, default=2000)
     ap.add_argument('--batch', type=int, default=8)
@@ -316,7 +329,39 @@ def main():
         raise SystemExit(f'{len(set(ev_files) & set(cal_files))} tile names occur in both caches; '
                          f'images would be ambiguous — fatal')
     rs = np.random.default_rng(a.split_seed)
-    if a.group_re or a.group_block:
+    if a.stratify_re and (a.group_re or a.group_block):
+        raise SystemExit('--stratify-re and --group-re/--group-block are opposite corrections; '
+                         'pick the one the data needs (DLRSD_RESULTS §7)')
+    if a.stratify_re:
+        # ⭐ STRATIFIED calibration: the same number of tiles from every stratum, the rest spread
+        # one each over randomly chosen strata. DLRSD needs this, not group-disjointness: five of
+        # its classes live in at most two of the 21 scene categories (airplane, dock, tanks in
+        # exactly one), so holding a category out would leave a class with no labelled pixel.
+        # Each DLRSD image is a separate UC Merced scene, so no tile has a near-duplicate neighbour.
+        if cal_dir != ev_dir:
+            raise SystemExit('--stratify-re only applies when calibration and evaluation share one cache')
+        import re
+        rx = re.compile(a.stratify_re)
+        strata = {}
+        for st_ in sorted(cal_files):
+            m = rx.search(st_)
+            if not m:
+                raise SystemExit(f'--stratify-re matches no stratum in tile {st_!r}; fatal')
+            strata.setdefault(m.group(1), []).append(st_)
+        keys = sorted(strata)
+        per, extra = divmod(a.calib, len(keys))
+        bonus = set(rs.permutation(keys)[:extra].tolist())
+        cal = []
+        for k in keys:
+            take = per + (k in bonus)
+            if take > len(strata[k]):
+                raise SystemExit(f'stratum {k} has {len(strata[k])} tiles, {take} requested; fatal')
+            cal += rs.choice(strata[k], take, replace=False).tolist()
+        cal = sorted(cal)
+        ev = sorted(set(ev_files) - set(cal))
+        print(f'  stratified split: {len(keys)} strata; {per}{"-" + str(per + 1) if extra else ""} '
+              f'calibration tiles from each ({len(cal)} total); evaluation {len(ev)} tiles')
+    elif a.group_re or a.group_block:
         # ⛔ GROUP-DISJOINT calibration: whole scenes go to calibration, and every scene that
         # contributes a calibration tile is removed from evaluation. A random tile split puts
         # labelled tiles next to evaluation tiles of the same scene, which a trained student can
@@ -358,6 +403,8 @@ def main():
     if len(ev) < 20:
         raise SystemExit(f'only {len(ev)} evaluation tiles left after taking {len(cal)} calibration '
                          f'tiles; fatal')
+    (out / 'split_calib.txt').write_text('\n'.join(cal) + '\n')     # the draw, for audit
+    (out / 'split_eval.txt').write_text('\n'.join(ev) + '\n')
     pool = {**ev_files, **cal_files}                     # every tile with imagery: the PL pool
 
     imgs = {}
@@ -368,7 +415,7 @@ def main():
     miss = [s for s in pool if s not in imgs]
     if miss:
         raise SystemExit(f'{len(miss)} tiles have no image in --img-dirs (e.g. {miss[:3]}); fatal')
-    log(f'== {a.name}: {nc} classes {LB.names}, catch-all {LB.names[bg]} | calib {len(cal)} | '
+    log(f'== {a.name}: {nc} classes {LB.names}, catch-all {LB.catch_all or "none (unscored sink)"} | calib {len(cal)} | '
         f'eval {len(ev)} | PL pool {len(pool)} | published τ {a.tau}')
 
     # ---- calibration pixels (fixed subsample) and the teacher's levers
@@ -487,8 +534,9 @@ def main():
             taus['FP'] = fus['PL'][2]
         r = {'seed': seed, 'alpha_PL': fus['PL'][0] if 'PL' in fus else None, 'alpha_SUP': fus['SUP'][0]}
         for k, H in Hs.items():
-            fu, rl, v = scores(confusion_at(H, taus[k], bg, NBINS), bg)
-            r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
+            Cm = confusion_at(H, taus[k], bg, NBINS)
+            fu, rl, v = scores(Cm, bg)
+            r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v], discard=discard_rate(Cm, bg))
         for k, Cm in Cs.items():
             fu, rl, v = scores(Cm, bg)
             r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
@@ -516,11 +564,13 @@ def main():
           f'published τ {a.tau} · student {a.arch}, {a.iters} iters, batch {a.batch}, seeds {a.seeds}',
           f'- pseudo-labels: coverage **{cov:.1%}**, accuracy where labelled **{acc:.1%}**',
           f'- fitted α: PL {[r["alpha_PL"] for r in res]}, SUP {[r["alpha_SUP"] for r in res]}\n',
-          '| arm | what | land cover | Δ vs C | seeds > C | full | Δ vs C |', '|---|---|---|---|---|---|---|']
+          '| arm | what | land cover | Δ vs C | seeds > C | full | Δ vs C | real px discarded |',
+          '|---|---|---|---|---|---|---|---|']
     for k in arms:
         dr, pr = dlt(k, 'real'); df, _ = dlt(k, 'full')
+        dc = f'{mean(k, "discard"):.2f}%' if 'discard' in res[0][k] else '— (no threshold)'
         md.append(f'| **{k}** | {names[k]} | {mean(k, "real"):.2f} | **{dr:+.2f}** | {pr}/{len(res)} | '
-                  f'{mean(k, "full"):.2f} | {df:+.2f} |')
+                  f'{mean(k, "full"):.2f} | {df:+.2f} | {dc} |')
     md += ['\n## Per-class IoU (mean over seeds)\n', '| class | ' + ' | '.join(arms) + ' |',
            '|---' * (len(arms) + 1) + '|']
     for c in range(nc):
@@ -540,13 +590,17 @@ def main():
                 pl_acc=float(acc), seeds=res,
                 summary={k: dict(real=mean(k, 'real'), full=mean(k, 'full'),
                                  d_real=dlt(k, 'real')[0], d_full=dlt(k, 'full')[0],
-                                 pos=dlt(k, 'real')[1]) for k in arms})
+                                 pos=dlt(k, 'real')[1],
+                                 **({'discard': mean(k, 'discard')} if 'discard' in res[0][k] else {}))
+                         for k in arms})
     if a.json:
         Path(a.json).expanduser().write_text(json.dumps(summ, indent=1))
     S_ = summ['summary']
     log(f'SUMMARY | {a.name} | C {S_["C"]["real"]:.2f} | ' + ' | '.join(
         f'{k} {S_[k]["d_real"]:+.2f} ({S_[k]["pos"]}/{len(res)})' for k in ('A', 'FP', 'FS', 'SP', 'SS') if k in S_)
         + f' | α PL {[r["alpha_PL"] for r in res]} SUP {[r["alpha_SUP"] for r in res]}')
+    log('DISCARD | real-class px to the discard target: ' + ' | '.join(
+        f'{k} {S_[k]["discard"]:.2f}%' for k in ('A', 'C', 'FP', 'FS') if k in S_ and 'discard' in S_[k]))
 
 
 if __name__ == '__main__':
