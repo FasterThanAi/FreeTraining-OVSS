@@ -285,6 +285,9 @@ def main():
     ap.add_argument('--accum', type=int, default=1,
                     help='gradient accumulation steps (effective batch = batch x accum)')
     ap.add_argument('--no-pretrained', action='store_true')
+    ap.add_argument('--analysis', action='store_true',
+                    help='also measure the recovery precision of every rule and the adaptive-fusion '
+                         'ceiling (student_analysis.py) on the evaluation tiles')
     ap.add_argument('--skip-pl', action='store_true',
                     help='train only the SUP students (learning curves over the labelled budget)')
     ap.add_argument('--out', required=True)
@@ -491,11 +494,12 @@ def main():
             other = models['SUPb'] if s in halves[0] else models['SUPa']
             Lp['SUP'].append(predict_logp(other, imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
         Lp = {k: np.concatenate(v).astype(np.float32) for k, v in Lp.items()}
-        fus = {}
+        fus, fits = {}, {}
         for k in kinds:
             best = None
             for al in ALPHAS:
                 w, t, ob = (wT, tT, objT) if al == 0 else fit_rule(Sc, Lp[k], Gc, al, bg, nc)
+                fits[(k, al)] = (w, t)
                 log(f'  seed {seed} fuse {k} α={al}: calibration objective {ob:.2f}')
                 if best is None or ob > best[3] + 1e-9:
                     best = (al, w, t, ob)
@@ -507,6 +511,21 @@ def main():
               if not (a.skip_pl and k == 'FP')}
         Cs = {k: np.zeros((nc, nc), np.int64) for k in ('SP', 'SS') if not (a.skip_pl and k == 'SP')}
         ones = np.ones(nc)
+        an = None
+        if a.analysis:
+            from student_analysis import Analysis
+            opts = {'A': (ones, np.full(nc, a.tau), 0, None), 'C': (wT, tT, 0, None),
+                    'FS': (fus['SUP'][1], fus['SUP'][2], fus['SUP'][0], 'SUP'),
+                    'SS': (None, None, None, 'student')}
+            if 'PL' in fus:
+                opts['FP'] = (fus['PL'][1], fus['PL'][2], fus['PL'][0], 'PL')
+            grid = []
+            for al in ALPHAS:
+                nm = f'a={al:g}'
+                opts[nm] = (*fits[('SUP', al)], al, 'SUP' if al else None)
+                grid.append(nm)
+            dep = f'a={fus["SUP"][0]:g}'
+            an = Analysis(nc, bg, NBINS, opts, grid + ['SS'], dep)
         for i, s in enumerate(ev):
             z = np.load(ev_files[s])
             gt = z['gt'].astype(np.int64); m = gt > 0
@@ -527,6 +546,8 @@ def main():
             if lp is not None:
                 Cs['SP'] += np.bincount((G - 1) * nc + lp.argmax(1), minlength=nc * nc).reshape(nc, nc)
             Cs['SS'] += np.bincount((G - 1) * nc + ls.argmax(1), minlength=nc * nc).reshape(nc, nc)
+            if an is not None:
+                an.add_tile(S, G, ls, lp)
             if (i + 1) % 250 == 0 or i + 1 == len(ev):
                 log(f'  seed {seed} eval {i + 1}/{len(ev)}')
         taus = {'A': np.full(nc, a.tau), 'C': tT, 'FS': fus['SUP'][2]}
@@ -542,6 +563,32 @@ def main():
             r[k] = dict(full=fu, real=rl, pc=[float(x) for x in v])
         log(f'  seed {seed}: land cover ' + ' | '.join(f'{k} {r[k]["real"]:.2f}'
                                                      for k in ('A', 'C', 'FP', 'FS', 'SP', 'SS') if k in r))
+        if an is not None:
+            # ⛔ GATE: the per-pixel path must reproduce the histogram path exactly, or nothing
+            # below describes the rule that was scored.
+            for k in [k for k in ('A', 'C', 'FS', 'FP') if k in Hs]:
+                ref = confusion_at(Hs[k], taus[k], bg, NBINS)
+                if not np.array_equal(an.C[k][:, :ref.shape[1]], ref):
+                    raise SystemExit(f'⛔ analysis gate: per-pixel {k} differs from the histogram '
+                                     f'path by {int(np.abs(an.C[k][:, :ref.shape[1]] - ref).sum())} px; fatal')
+            if not np.array_equal(an.C['SS'][:, :nc], Cs['SS']):
+                raise SystemExit('⛔ analysis gate: per-pixel SS differs from the confusion path; fatal')
+            ana = {'gate': 'per-pixel == histogram, exact', 'tiles': an.tiles,
+                   'deployed_alpha': fus['SUP'][0],
+                   'fixed': {k: scores(an.C[k], bg)[1] for k in grid},
+                   'tile_oracle': scores(an.C['tile_oracle'], bg)[1],
+                   'pixel_oracle': scores(an.C['pixel_oracle'], bg)[1],
+                   'choice': {k: v for k, v in an.choice.items() if v},
+                   'recovery': {x: an.recovery(x) for x in an.rec}}
+            r['analysis'] = ana
+            rc = ana['recovery']
+            log(f'  seed {seed} ANALYSIS gate ✅ | FS {r["FS"]["real"]:.2f} SS {r["SS"]["real"]:.2f} | '
+                f'best fixed α on eval {max(ana["fixed"].values()):.2f} | tile oracle {ana["tile_oracle"]:.2f} '
+                f'| pixel oracle {ana["pixel_oracle"]:.2f} | tiles choose {ana["choice"]}')
+            log(f'  seed {seed} RECOVERY vs A: ' + ' | '.join(
+                f'{x} recovers {v["recovered"]:.2f}% of real px at {v["correct"]:.1f}% correct '
+                f'({v["wrong_per_right"]:.2f} wrong/right), newly discards {v["newly"]:.2f}%'
+                for x, v in rc.items()))
         res.append(r)
         if a.deploy_cfg_dir:
             write_deploy(a, out, seed, ev, nc, bg, LB.names, wT, tT, fus['SUP'], r, log)
@@ -581,6 +628,29 @@ def main():
            '| class | precision | share of class pixels labelled |', '|---|---|---|']
     for c in range(nc):
         md.append(f'| {LB.names[c]} | {pq[c]:.1%} | {qual[c, :nc].sum() / max(qual[c].sum(), 1):.1%} |')
+    if 'analysis' in res[0]:
+        A_ = [r['analysis'] for r in res]
+        mn = lambda f: float(np.mean([f(x) for x in A_]))          # noqa: E731
+        md += ['\n## Recovery precision (evaluation tiles; vs rung A, real-class pixels)\n',
+               '| rule | discard A | discard rule | recovered | of which correct | wrong per right | newly discarded |',
+               '|---|---|---|---|---|---|---|']
+        for x in A_[0]['recovery']:
+            md.append(f'| {x} | ' + ' | '.join(
+                f'{mn(lambda q: q["recovery"][x][k]):.2f}{u}' for k, u in
+                (('discard_A', '%'), ('discard_X', '%'), ('recovered', '%'), ('correct', '%'),
+                 ('wrong_per_right', ''), ('newly', '%'))) + ' |')
+        md += ['\n## Adaptive-fusion ceiling (land cover; oracles PEEK at the labels)\n',
+               '| rule | land cover | Δ vs deployed FS |', '|---|---|---|']
+        fs = mean('FS', 'real')
+        for nm in A_[0]['fixed']:
+            md.append(f'| fixed {nm} (its own fitted w, τ) | {mn(lambda q: q["fixed"][nm]):.2f} | '
+                      f'{mn(lambda q: q["fixed"][nm]) - fs:+.2f} |')
+        md += [f'| student alone (SS) | {mean("SS", "real"):.2f} | {mean("SS", "real") - fs:+.2f} |',
+               f'| ⛔ tile oracle (best option per tile) | {mn(lambda q: q["tile_oracle"]):.2f} | '
+               f'{mn(lambda q: q["tile_oracle"]) - fs:+.2f} |',
+               f'| ⛔ pixel oracle (C, SS or FS right) | {mn(lambda q: q["pixel_oracle"]):.2f} | '
+               f'{mn(lambda q: q["pixel_oracle"]) - fs:+.2f} |',
+               f'\n- deployed α {[q["deployed_alpha"] for q in A_]}; tile-oracle choices {[q["choice"] for q in A_]}']
     text = '\n'.join(md)
     log('\n' + text)
     if a.md:
@@ -599,6 +669,21 @@ def main():
     log(f'SUMMARY | {a.name} | C {S_["C"]["real"]:.2f} | ' + ' | '.join(
         f'{k} {S_[k]["d_real"]:+.2f} ({S_[k]["pos"]}/{len(res)})' for k in ('A', 'FP', 'FS', 'SP', 'SS') if k in S_)
         + f' | α PL {[r["alpha_PL"] for r in res]} SUP {[r["alpha_SUP"] for r in res]}')
+    if 'analysis' in res[0]:
+        A_ = [r['analysis'] for r in res]
+        mn = lambda f: float(np.mean([f(x) for x in A_]))          # noqa: E731
+        summ['analysis'] = dict(
+            best_fixed=mn(lambda q: max(q['fixed'].values())), tile_oracle=mn(lambda q: q['tile_oracle']),
+            pixel_oracle=mn(lambda q: q['pixel_oracle']),
+            recovery={x: {k: mn(lambda q: q['recovery'][x][k]) for k in A_[0]['recovery'][x]}
+                      for x in A_[0]['recovery']})
+        if a.json:
+            Path(a.json).expanduser().write_text(json.dumps(summ, indent=1))
+        sa = summ['analysis']
+        log(f'ANALYSIS | FS {S_["FS"]["real"]:.2f} | SS {S_["SS"]["real"]:.2f} | best fixed α {sa["best_fixed"]:.2f} | '
+            f'tile oracle {sa["tile_oracle"]:.2f} | pixel oracle {sa["pixel_oracle"]:.2f} | recovery: ' + ' | '.join(
+                f'{x} {v["recovered"]:.2f}% at {v["correct"]:.1f}% correct, newly {v["newly"]:.2f}%'
+                for x, v in sa['recovery'].items()))
     log('DISCARD | real-class px to the discard target: ' + ' | '.join(
         f'{k} {S_[k]["discard"]:.2f}%' for k in ('A', 'C', 'FP', 'FS') if k in S_ and 'discard' in S_[k]))
 
