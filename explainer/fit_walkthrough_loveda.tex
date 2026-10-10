@@ -168,6 +168,46 @@ Right: pass~1, each class swept over its 201 values (dot = value kept).}\label{f
   already exact'' property, now seen on real data.
 \end{itemize}
 
+\subsection{Inside one row: the 201 tries behind ``pass 1, building''}
+
+Each row of Figure~\ref{fig:ascent} looks like one step, but it is \textbf{201 tries}; the table
+prints only the winner. The row ``pass 1, building'' works like this. Every class is at the start
+value 0.265. Building's threshold is then set to each of $0.000, 0.005, \dots, 1.000$ in turn, with
+the other five classes left at 0.265. For each candidate $t$ the program reads three numbers for
+building straight from the count table:
+\begin{itemize}
+\item \textbf{kept and right}: pixels SAM~3 called building, score range at or above $t$, true
+  class building;
+\item \textbf{kept and wrong}: the same, but the true class is something else;
+\item \textbf{missed}: every true building pixel not kept and right (below $t$, or given to another
+  class by SAM~3).
+\end{itemize}
+Building's Intersection over Union is right $\div$ (right $+$ wrong $+$ missed); the land-cover mean
+averages it with the other five scores, which do not move. That is one try, and it needs no image.
+The highest of the 201 means is at \textbf{0.190} (50.16, against 50.14 at the start 0.265), so
+0.190 is what the row shows.
+
+\IfFileExists{walk_figs_real/w15_inside_one_row.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w15_inside_one_row}
+\caption{Real data: the row ``pass 1, building'' opened up. Left: the land-cover mean for each of
+building's 201 candidate thresholds, the other classes held at 0.265. Right: the counts at eight of
+those tries, read straight from the count table.}\label{fig:inside}
+\end{figure}}{%
+\begin{careful}{The real counts for this row need one re-run}
+The per-try counts come from the LoveDA count table, which only the workstation has. Pull and re-run
+the command on the first page; it adds \texttt{w15\_inside\_one\_row} to
+\texttt{walk\_figs\_real/}, and this box is replaced by the real figure. The worked-example document
+shows the same figure on its made-up data.
+\end{careful}}
+
+\q{Why building's step is so small.}
+The gain is +0.02 on a mean of six classes, about +0.12 on building's own score. Building's curve
+(blue in Figure~\ref{fig:sweeps}, right) is almost flat between about 0.2 and 0.3, so moving from
+0.265 to 0.190 buys very little. Agricultural's curve has a clear peak far from 0.265, which is why
+its row gives the largest step (+0.72). Every class row hides the same 201 tries: pass~1 is
+$6 \times 201 = 1{,}206$ tries, and pass~2 another 1,206 that change nothing.
+
 \q{On the 300 held-out tiles.}
 The land-cover mean goes from \textbf{45.42} with the published 0.5 to \textbf{47.60} with the
 fitted thresholds (Figure~\ref{fig:result}): \textbf{+2.18}, on tiles the fit never saw. (This is a

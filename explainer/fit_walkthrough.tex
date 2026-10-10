@@ -236,6 +236,44 @@ Pass~1 raises building from 0.195 to 0.635 (the mean jumps from 60.74 to 75.09),
 it was, then nudges grass and tree. Pass~2 changes nothing, so the program stops: 2 passes, 9 steps,
 about 1,800 look-ups in the table in total.
 
+\subsection{Inside one row: the 201 tries behind ``pass 1, building''}
+
+Each row of Figure~\ref{fig:ascent} looks like one step, but it is \textbf{201 tries}; the table
+prints only the winner. Figure~\ref{fig:inside} opens the first row of pass~1.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w15_inside_one_row}
+\caption{Worked example: the row ``pass 1, building'' opened up. Left: the land-cover mean for each
+of building's 201 candidate thresholds, every other class held at the start value 0.195. Right: the
+counts at eight of those tries, read straight from the count table.}\label{fig:inside}
+\end{figure}
+
+\q{How each try is scored.}
+For a candidate building threshold $t$, every other class stays at 0.195. From the count table the
+program adds up, for the pixels SAM~3 called building:
+\begin{itemize}
+\item \textbf{kept and right}: score range at or above $t$, true class building;
+\item \textbf{kept and wrong}: score range at or above $t$, true class something else;
+\item \textbf{missed}: every true building pixel not counted as kept and right (those below $t$,
+  plus those SAM~3 gave to another class).
+\end{itemize}
+Building's Intersection over Union is right $\div$ (right $+$ wrong $+$ missed), and the land-cover
+mean averages it with the other classes' scores, which do not move. That is one try. The program
+does this for $t = 0.000, 0.005, \dots, 1.000$ and keeps the highest.
+
+\q{Reading the table.}
+\begin{itemize}
+\item At the start value 0.195 (try~40), building keeps 26,497 right pixels but also 163,824 wrong
+  ones: building fires far too readily. Its Intersection over Union is only 13.90.
+\item Raising the bar to 0.635 (try~128) throws away 162,320 wrong pixels at the cost of 6,343
+  right ones. Building's score jumps to 71.31 and the land-cover mean to 75.09. That is the value in
+  the row ``pass 1, building'' of Figure~\ref{fig:ascent}.
+\item Going higher still loses right pixels faster than wrong ones: at 1.000 nothing is kept,
+  building scores 0 and the mean falls to 57.26.
+\end{itemize}
+So 0.635 is not guessed or calculated by a formula; it is simply the best of 201 tries. Every class
+row of the record hides the same 201 tries.
+
 \begin{why}{Why one pass is already the answer}
 With the winners fixed, changing water's threshold only moves water pixels between ``water'' and
 ``background''; it never changes another real class's counts. So each class's best threshold does

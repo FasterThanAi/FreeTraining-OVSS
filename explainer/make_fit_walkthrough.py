@@ -406,6 +406,68 @@ def f_ascent(out, log, names, bg):
     save(fig, out, 'w07_ascent_table')
 
 
+def f_inside_row(out, H, names, bg, log, sweeps):
+    """The first row of pass 1 opened up: one class, all 201 candidate thresholds."""
+    nc = len(names)
+    grid = np.arange(NBINS + 1) / NBINS
+    c = log[1]['cls']
+    start = np.array(log[0]['tau'], dtype=float)
+    curve = np.asarray(sweeps[0][c])
+    best_obj, win = max(zip(curve, grid))
+    rows = []
+    for i, t in enumerate(grid):
+        taus = start.copy(); taus[c] = t
+        C = confusion_at(H, taus, bg, NBINS)
+        tp = int(C[c, c]); fp = int(C[:, c].sum() - tp); fn = int(C[c, :].sum() - tp)
+        mean = obj_miou(C, bg, OBJ)
+        assert abs(mean - curve[i]) < 1e-9
+        rows.append((float(t), tp, fp, fn, 100 * tp / max(tp + fp + fn, 1), float(mean)))
+    g0 = float(start[c])
+    pick = sorted({0.0, 0.1, float(win), g0, 0.4, 0.6, 0.8, 1.0})
+    shown = [r for r in rows if any(abs(r[0] - q) < 1e-9 for q in pick)]
+
+    fig = plt.figure(figsize=(11.5, 3.9))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.35], wspace=0.08)
+    a = fig.add_subplot(gs[0]); b = fig.add_subplot(gs[1]); b.axis('off')
+    a.plot(grid, curve, color=BLUE, lw=1.6, zorder=2)
+    a.scatter(grid, curve, color=BLUE, s=5, zorder=3)
+    a.axvline(g0, color=INK2, ls=':', lw=1.2)
+    a.text(g0 + 0.01, a.get_ylim()[0] + 0.05 * np.ptp(a.get_ylim()), f'start {g0:.3f}', fontsize=8, color=INK2)
+    for r in shown:
+        a.scatter([r[0]], [r[5]], s=26, facecolor='white', edgecolor=INK, zorder=4)
+    a.scatter([win], [best_obj], s=70, color=ORANGE, zorder=5)
+    iw = int(np.rint(win * NBINS)) + 1
+    a.set_xlim(-0.02, 1.02)
+    a.set_xlabel(f'{names[c]} threshold tried (other classes held at {g0:.3f})')
+    a.set_ylabel('land-cover mean (calibration)')
+    a.set_title(f'the 201 tries hidden in the row "pass 1, {names[c]}"\n'
+                f'highest: try {iw}, threshold {win:.3f}, mean {best_obj:.2f} (orange dot)', fontsize=10)
+
+    cols = ['try', f'{names[c]}\nthreshold', 'kept and\nright', 'kept and\nwrong', 'missed',
+            f'{names[c]}\nIoU', 'land-cover\nmean']
+    xs = [0.0, 0.09, 0.27, 0.45, 0.62, 0.78, 0.92]
+    for j, h in enumerate(cols):
+        b.text(xs[j], 0.97, h, fontsize=8, weight='bold', va='top', transform=b.transAxes)
+    n = len(shown)
+    for k, r in enumerate(shown):
+        y = 0.80 - k * (0.78 / n)
+        i = int(np.rint(r[0] * NBINS)) + 1
+        is_win = abs(r[0] - win) < 1e-9; is_start = abs(r[0] - g0) < 1e-9
+        tag = '  kept' if is_win else ('  start' if is_start else '')
+        vals = [f'{i}', f'{r[0]:.3f}{tag}', f'{r[1]:,}', f'{r[2]:,}', f'{r[3]:,}', f'{r[4]:.2f}', f'{r[5]:.2f}']
+        for j, v in enumerate(vals):
+            b.text(xs[j], y, v, fontsize=8.3, transform=b.transAxes, va='top',
+                   color=ORANGE if is_win else (INK2 if is_start else INK),
+                   weight='bold' if is_win else 'normal', style='italic' if is_start else 'normal')
+    b.text(0.0, 0.0, f'Every try changes only {names[c]}\'s counts; the other {nc - 2} classes keep their '
+           f'scores, so the highest mean is\nthe highest {names[c]} IoU. The table of every step of '
+           f'lever 1 shows only the kept try.', fontsize=7.8, color=INK2, transform=b.transAxes)
+    save(fig, out, 'w15_inside_one_row')
+    return dict(cls=names[c], start=g0, winner=float(win), best_obj=float(best_obj),
+                n_tries=len(grid), rows=[list(r) for r in shown],
+                curve=[round(float(v), 4) for v in curve])
+
+
 # ------------------------------------------------------------------ figures: lever 2
 def f_overview2(out):
     fig, ax = plt.subplots(figsize=(11, 5.0)); ax.axis('off'); ax.set_xlim(0, 11); ax.set_ylim(0, 5.0)
@@ -645,6 +707,7 @@ def main():
     tp_rows, lost = f_tp_fp_fn(out, H, names, bg, shown[0], taus1, _three(float(taus1[shown[0]]), PUB))
     f_sweeps(out, sweeps, glob_curve, names, bg, taus1, log)
     f_ascent(out, log, names, bg)
+    inside = f_inside_row(out, H, names, bg, log, sweeps)
     f_overview2(out)
     pix = f_one_pixel(out, tile, names, w, taus2, (load(t) for t in cal[:40]))
     f_maps_before_after(out, tile, names, w, taus1, taus2, bg)
@@ -671,6 +734,7 @@ def main():
                    start_obj2=float(trials[0]['obj']), eval=dict(A=evalC[0], B=evalC[1], C=evalC[2]),
                    tp_rows=[[float(t), tp, fp, fn, float(i)] for t, tp, fp, fn, i in tp_rows],
                    tp_class=names[shown[0]], lost_elsewhere=lost,
+                   inside_row=inside,
                    pixel=dict(true=pix[0], raw=[float(x) for x in pix[1]], scaled=[float(x) for x in pix[2]]))
     json.dump(summary, open(out / 'summary.json', 'w'), indent=1)
     print(json.dumps({k: summary[k] for k in ('taus1', 'w', 'taus2', 'eval', 'n_trials', 'passes1')}, indent=1))
