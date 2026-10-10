@@ -468,6 +468,119 @@ def f_inside_row(out, H, names, bg, log, sweeps):
                 curve=[round(float(v), 4) for v in curve])
 
 
+def _fmt_px(v, big):
+    return f'{v / 1e6:.2f} M' if big else f'{int(v):,}'
+
+
+def f_pass1_detail(out, H, names, bg, log, sweeps, pub):
+    """Pass 1 of lever 1, opened class by class: one overview and one three-panel figure per step."""
+    nc = len(names)
+    grid = np.arange(NBINS + 1) / NBINS
+    x = (np.arange(NBINS) + 0.5) / NBINS
+    cols = colors(names)
+    big = H.sum() > 5e6
+    unit = 'millions of pixels' if big else 'pixels'
+    sc = 1e6 if big else 1.0
+    steps = [(i, e) for i, e in enumerate(log) if e['step'] == 'pass 1']
+    detail = []
+    for k, (i, e) in enumerate(steps, 1):
+        c = e['cls']
+        before = np.array(log[i - 1]['tau'], dtype=float)
+        tp = np.zeros(len(grid)); fp = np.zeros(len(grid)); fn = np.zeros(len(grid))
+        iou = np.zeros(len(grid)); mean = np.zeros(len(grid))
+        for j, t in enumerate(grid):
+            taus = before.copy(); taus[c] = t
+            C = confusion_at(H, taus, bg, NBINS)
+            tp[j] = C[c, c]; fp[j] = C[:, c].sum() - C[c, c]; fn[j] = C[c, :].sum() - C[c, c]
+            iou[j] = 100 * tp[j] / max(tp[j] + fp[j] + fn[j], 1)
+            mean[j] = obj_miou(C, bg, OBJ)
+        assert np.allclose(mean, sweeps[0][c])
+        t0 = float(before[c]); t1 = float(e['tau'][c])
+        j0 = int(np.rint(t0 * NBINS)); j1 = int(np.rint(t1 * NBINS))
+        floor = H[c, :, :].sum() - H[c, c, :].sum()                # true c, won by another class
+        d = dict(cls=names[c], step=k, before=t0, after=t1, n_tries=len(grid),
+                 tp=[int(tp[j0]), int(tp[j1])], fp=[int(fp[j0]), int(fp[j1])], fn=[int(fn[j0]), int(fn[j1])],
+                 iou=[float(iou[j0]), float(iou[j1])], mean=[float(mean[j0]), float(mean[j1])],
+                 lost_to_other_class=int(floor), others=[float(v) for v in before])
+        detail.append(d)
+
+        fig, ax = plt.subplots(1, 3, figsize=(13.5, 3.9), gridspec_kw=dict(wspace=0.32))
+        right = H[c, c, :] / sc; wrong = (H[:, c, :].sum(0) - H[c, c, :]) / sc
+        a = ax[0]
+        a.bar(x, right, 1 / NBINS, color=AQUA, label='right (true class is ' + names[c] + ')')
+        a.bar(x, wrong, 1 / NBINS, bottom=right, color=RED, label='wrong (true class is another)')
+        a.axvline(t0, color=INK2, ls=':', lw=1.5); a.axvline(t1, color=ORANGE, lw=2)
+        a.axvspan(min(t0, t1), max(t0, t1), color=ORANGE, alpha=0.12)
+        a.set_xlim(0, 1); a.set_xlabel('winning score (200 ranges)'); a.set_ylabel(unit)
+        moved = 'down' if t1 < t0 else ('up' if t1 > t0 else 'not at all')
+        dr = (tp[j1] - tp[j0]); dw = (fp[j1] - fp[j0])
+        f = (lambda v: f'{v / 1e6:+.2f} M') if big else (lambda v: f'{int(v):+,}')
+        band = (f'band {"added" if t1 < t0 else "removed"}: right {f(dr)}, wrong {f(dw)}'
+                if t1 != t0 else 'no change: the start value was already best')
+        a.set_title(f'1. pixels SAM 3 called "{names[c]}"\n{band}', fontsize=9.5)
+        a.legend(fontsize=7, loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=1)
+
+        b = ax[1]
+        b.plot(grid, tp / sc, color=AQUA, label='kept and right')
+        b.plot(grid, fp / sc, color=RED, label='kept and wrong')
+        b.plot(grid, fn / sc, color=INK2, label='missed')
+        b.axhline(floor / sc, color=INK2, ls='--', lw=1, label='missed even at 0 (SAM 3 gave\nthe pixel to another class)')
+        b.axvline(t0, color=INK2, ls=':', lw=1.5); b.axvline(t1, color=ORANGE, lw=2)
+        b.set_xlim(0, 1); b.set_xlabel(f'{names[c]} threshold tried'); b.set_ylabel(unit)
+        b.set_title('2. the three counts at each of the 201 tries', fontsize=10)
+        b.legend(fontsize=7, loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=2)
+
+        g = ax[2]
+        g.plot(grid, iou, color=cols[c] if cols[c] != '#d9d7d0' else INK2, lw=1.6, label=f'{names[c]} IoU (left axis)')
+        g.set_ylabel(f'{names[c]} Intersection over Union')
+        g.axvline(t0, color=INK2, ls=':', lw=1.5); g.axvline(t1, color=ORANGE, lw=2)
+        g.scatter([t0], [iou[j0]], s=30, color='white', edgecolor=INK, zorder=5)
+        g.scatter([t1], [iou[j1]], s=55, color=ORANGE, zorder=6)
+        g2 = g.twinx(); g2.plot(grid, mean, color=INK, lw=1, ls='--', label='land-cover mean (right axis)')
+        g2.set_ylabel('land-cover mean (dashed)', color=INK); g2.grid(False)
+        g2.spines['right'].set_visible(True)
+        g.set_xlim(0, 1); g.set_xlabel(f'{names[c]} threshold tried')
+        g.set_title(f'3. score: {iou[j0]:.2f} → {iou[j1]:.2f}  (mean {mean[j0]:.2f} → {mean[j1]:.2f})', fontsize=10)
+        h1, l1 = g.get_legend_handles_labels(); h2, l2 = g2.get_legend_handles_labels()
+        g.legend(h1 + h2, l1 + l2, fontsize=7, loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=1)
+        g.text(0.5, -0.36, f'same shape: the mean is the other classes\' fixed scores\nplus {names[c]}\'s IoU '
+               f'divided by {nc - 1}', transform=g.transAxes, ha='center', va='top', fontsize=7.5, color=INK2)
+        fig.suptitle(f'Pass 1, step {k} of {len(steps)}: "{names[c]}" — 201 tries, the other classes held fixed. '
+                     f'Dotted = value before this step ({t0:.3f}); orange = value kept ({t1:.3f}), moved {moved}.',
+                     fontsize=10, y=1.04)
+        save(fig, out, f'w17_pass1_step{k}')
+
+    # overview: the staircase of the mean, and every threshold's move
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 4.2), gridspec_kw=dict(width_ratios=[1.15, 1], wspace=0.3))
+    labels = ['start'] + [d['cls'] for d in detail]
+    vals = [log[0]['obj']] + [d['mean'][1] for d in detail]
+    a.plot(range(len(vals)), vals, color=BLUE, lw=2)
+    a.scatter(range(len(vals)), vals, color=[INK2] + [cols[names.index(d['cls'])] for d in detail],
+              edgecolor=INK, s=60, zorder=5)
+    for k in range(1, len(vals)):
+        a.annotate(f'{vals[k] - vals[k - 1]:+.2f}', (k, vals[k]), xytext=(0, 9), textcoords='offset points',
+                   ha='center', fontsize=8.5, weight='bold')
+    a.set_xticks(range(len(vals)), labels, rotation=20)
+    a.set_ylabel('land-cover mean (calibration)')
+    a.set_ylim(min(vals) - 0.1 * np.ptp(vals) - 0.05, max(vals) + 0.18 * np.ptp(vals) + 0.05)
+    a.set_title(f'the mean after each step of pass 1: {vals[0]:.2f} → {vals[-1]:.2f}', fontsize=10.5)
+    for r, d in enumerate(detail):
+        c = names.index(d['cls']); y = len(detail) - 1 - r
+        col = cols[c] if cols[c] != '#d9d7d0' else INK2
+        b.annotate('', (d['after'], y), (d['before'], y),
+                   arrowprops=dict(arrowstyle='-|>', color=col, lw=2.2, mutation_scale=14))
+        b.scatter([d['before']], [y], color='white', edgecolor=INK, s=34, zorder=5)
+        b.text(max(d['before'], d['after']) + 0.03, y, f"{d['before']:.3f} → {d['after']:.3f}  "
+               f"(IoU {d['iou'][1] - d['iou'][0]:+.2f})", va='center', fontsize=8.3)
+    b.axvline(pub, color=INK, ls='--', lw=1); b.text(pub, len(detail) - 0.45, f' published {pub:g}', fontsize=8)
+    b.set_yticks(range(len(detail)), [d['cls'] for d in detail][::-1])
+    b.set_xlim(0, 1.25); b.set_ylim(-0.6, len(detail) - 0.2)
+    b.set_xlabel('threshold (white dot = before the step, arrow head = kept)')
+    b.set_title('where each threshold went (arrow left = lowered, right = raised)', fontsize=10.5)
+    save(fig, out, 'w16_pass1_overview')
+    return detail
+
+
 # ------------------------------------------------------------------ figures: lever 2
 def f_overview2(out):
     fig, ax = plt.subplots(figsize=(11, 5.0)); ax.axis('off'); ax.set_xlim(0, 11); ax.set_ylim(0, 5.0)
@@ -708,6 +821,7 @@ def main():
     f_sweeps(out, sweeps, glob_curve, names, bg, taus1, log)
     f_ascent(out, log, names, bg)
     inside = f_inside_row(out, H, names, bg, log, sweeps)
+    pass1 = f_pass1_detail(out, H, names, bg, log, sweeps, PUB)
     f_overview2(out)
     pix = f_one_pixel(out, tile, names, w, taus2, (load(t) for t in cal[:40]))
     f_maps_before_after(out, tile, names, w, taus1, taus2, bg)
@@ -734,7 +848,7 @@ def main():
                    start_obj2=float(trials[0]['obj']), eval=dict(A=evalC[0], B=evalC[1], C=evalC[2]),
                    tp_rows=[[float(t), tp, fp, fn, float(i)] for t, tp, fp, fn, i in tp_rows],
                    tp_class=names[shown[0]], lost_elsewhere=lost,
-                   inside_row=inside,
+                   inside_row=inside, pass1_detail=pass1,
                    pixel=dict(true=pix[0], raw=[float(x) for x in pix[1]], scaled=[float(x) for x in pix[2]]))
     json.dump(summary, open(out / 'summary.json', 'w'), indent=1)
     print(json.dumps({k: summary[k] for k in ('taus1', 'w', 'taus2', 'eval', 'n_trials', 'passes1')}, indent=1))

@@ -208,6 +208,110 @@ The gain is +0.02 on a mean of six classes, about +0.12 on building's own score.
 its row gives the largest step (+0.72). Every class row hides the same 201 tries: pass~1 is
 $6 \times 201 = 1{,}206$ tries, and pass~2 another 1,206 that change nothing.
 
+\subsection{Pass 1, class by class}
+
+\IfFileExists{walk_figs_real/w16_pass1_overview.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w16_pass1_overview}
+\caption{Real data, pass~1. Left: the land-cover mean after each step (the number is that step's
+gain). Right: where each class's threshold went, from the start value 0.265 (white dot) to the value
+kept (arrow head), with the change in that class's own Intersection over Union.}\label{fig:p1ov}
+\end{figure}}{%
+\begin{careful}{The real class-by-class figures need the same re-run}
+The overview and the six three-panel figures for this section are drawn from the LoveDA count table.
+The re-run that produces \texttt{w15\_inside\_one\_row} also produces \texttt{w16\_pass1\_overview}
+and \texttt{w17\_pass1\_step1}--\texttt{step6}; they then appear here automatically. The
+worked-example document shows the same figures on its made-up data.
+\end{careful}}
+
+\begin{idea}{How to read each class figure}
+Each figure has three panels for one class, the other five frozen at their current values.
+\begin{enumerate}
+\item \textbf{The histogram} of the pixels SAM~3 called this class (green = right, red = wrong).
+  Dotted line = the threshold before the step; orange = the value kept. The shaded band between them
+  is exactly the pixels this step adds or removes, counted in the title.
+\item \textbf{The three counts} (kept and right, kept and wrong, missed) at each of the 201 tries.
+  The dashed floor is the pixels SAM~3 gave to \emph{another} class: missed at every threshold.
+\item \textbf{The score}: the class's Intersection over Union (solid) and the land-cover mean
+  (dashed). Same shape, because the mean is the other five frozen scores plus this one divided by
+  six; the best mean is the best score for this class.
+\end{enumerate}
+\end{idea}
+
+\q{When is a band ``worth keeping''?}
+A band of pixels is worth keeping when the share of right pixels in it is above a break-even share,
+and that break-even is the class's Intersection over Union divided by (1 + Intersection over Union):
+about 0.33 for a class scoring 50, 0.39 for one scoring 64. It is always below a half, because a
+missed pixel costs as much as a wrong one. So ``raised'' below means the pixels just under the new
+bar were right less often than that, and ``lowered'' means they were right more often.
+(\texttt{HOW\_THE\_FIT\_WORKS.md} \S5 derives this.)
+
+\begin{center}\small
+\begin{tabular}{rlccccc}\toprule
+step & class & before & kept & mean before & mean after & gain\\\midrule
+1 & building & 0.265 & 0.190 & 50.14 & 50.16 & +0.02\\
+2 & road & 0.265 & 0.675 & 50.16 & 50.38 & +0.22\\
+3 & water & 0.265 & 0.175 & 50.38 & 50.57 & +0.19\\
+4 & barren & 0.265 & 0.375 & 50.57 & 50.68 & +0.11\\
+5 & forest & 0.265 & 0.410 & 50.68 & 50.83 & +0.15\\
+6 & agricultural & 0.265 & 0.565 & 50.83 & 51.55 & +0.72\\
+\bottomrule
+\end{tabular}\end{center}
+
+\IfFileExists{walk_figs_real/w17_pass1_step1.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w17_pass1_step1}
+\caption{Real data, pass~1, step~1: building, 0.265 $\to$ 0.190.}
+\end{figure}}{}
+
+\q{Step 1, building (0.265 $\to$ 0.190, mean 50.14 $\to$ 50.16).}
+Lowered a little. Enough of the pixels in the band 0.190--0.265 are right to be worth keeping, but the curve is almost flat there, so the gain is tiny.
+
+\IfFileExists{walk_figs_real/w17_pass1_step2.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w17_pass1_step2}
+\caption{Real data, pass~1, step~2: road, 0.265 $\to$ 0.675.}
+\end{figure}}{}
+
+\q{Step 2, road (0.265 $\to$ 0.675, mean 50.16 $\to$ 50.38).}
+Raised a lot. Road's histogram has a large red hump below about 0.2 (mostly background pixels that road claims) and red mass up to about 0.6; its right pixels are mostly above 0.8. The new bar cuts away that red mass.
+
+\IfFileExists{walk_figs_real/w17_pass1_step3.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w17_pass1_step3}
+\caption{Real data, pass~1, step~3: water, 0.265 $\to$ 0.175.}
+\end{figure}}{}
+
+\q{Step 3, water (0.265 $\to$ 0.175, mean 50.38 $\to$ 50.57).}
+Lowered. Water is right about nine times in ten when it fires, so the band 0.175--0.265 is mostly green. Note panel~2's dashed floor: most of water's missed pixels were given to another class, which no threshold can reach.
+
+\IfFileExists{walk_figs_real/w17_pass1_step4.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w17_pass1_step4}
+\caption{Real data, pass~1, step~4: barren, 0.265 $\to$ 0.375.}
+\end{figure}}{}
+
+\q{Step 4, barren (0.265 $\to$ 0.375, mean 50.57 $\to$ 50.68).}
+Raised. Too few of barren's pixels between 0.265 and 0.375 are right to be worth keeping.
+
+\IfFileExists{walk_figs_real/w17_pass1_step5.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w17_pass1_step5}
+\caption{Real data, pass~1, step~5: forest, 0.265 $\to$ 0.410.}
+\end{figure}}{}
+
+\q{Step 5, forest (0.265 $\to$ 0.410, mean 50.68 $\to$ 50.83).}
+Raised. Forest loses many pixels to agricultural at the argmax (the floor in panel~2); among the pixels it does win, too few of the low-score ones are right to be worth keeping.
+
+\IfFileExists{walk_figs_real/w17_pass1_step6.pdf}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{walk_figs_real/w17_pass1_step6}
+\caption{Real data, pass~1, step~6: agricultural, 0.265 $\to$ 0.565.}
+\end{figure}}{}
+
+\q{Step 6, agricultural (0.265 $\to$ 0.565, mean 50.83 $\to$ 51.55).}
+Raised, and the largest step of the pass (+0.72). Agricultural is 44.7\% of LoveDA and at 0.265 too many of the pixels it claims with middling scores belong to other classes; cutting them is worth about +4.3 on its own score.
+
 \q{On the 300 held-out tiles.}
 The land-cover mean goes from \textbf{45.42} with the published 0.5 to \textbf{47.60} with the
 fitted thresholds (Figure~\ref{fig:result}): \textbf{+2.18}, on tiles the fit never saw. (This is a
