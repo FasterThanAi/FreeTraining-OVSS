@@ -141,9 +141,15 @@ MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
 
-def load_img(path):
+def load_img(path, shape=None):
+    """Normalised RGB. With `shape` (H, W) the image is resized to it when it differs: a cache
+    written with --cache-stride k (UAVid, stride 4) holds labels and scores at 1/k of the frame,
+    and the student must see the image on that same grid."""
     from PIL import Image
-    return (np.asarray(Image.open(path).convert('RGB'), np.float32) / 255.0 - MEAN) / STD
+    im = Image.open(path).convert('RGB')
+    if shape is not None and im.size != (shape[1], shape[0]):
+        im = im.resize((shape[1], shape[0]), Image.BILINEAR)
+    return (np.asarray(im, np.float32) / 255.0 - MEAN) / STD
 
 
 def train_student(items, nc, args, seed, torch, log):
@@ -171,7 +177,7 @@ def train_student(items, nc, args, seed, torch, log):
         for _acc in range(args.accum):               # accum 1 = the original loop exactly
             xs, ys = [], []
             for j in rng.integers(0, len(items), args.batch):
-                x = load_img(items[j][0]); y = items[j][1]()
+                y = items[j][1](); x = load_img(items[j][0], y.shape)
                 H, W = y.shape
                 cs = min(args.crop, H, W)
                 r0, c0 = rng.integers(0, H - cs + 1), rng.integers(0, W - cs + 1)
@@ -196,9 +202,9 @@ def train_student(items, nc, args, seed, torch, log):
     return model
 
 
-def predict_logp(model, img_path, torch):
+def predict_logp(model, img_path, torch, shape=None):
     dev = next(model.parameters()).device
-    x = torch.from_numpy(load_img(img_path).transpose(2, 0, 1)[None].copy()).to(dev)
+    x = torch.from_numpy(load_img(img_path, shape).transpose(2, 0, 1)[None].copy()).to(dev)
     with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16,
                                          enabled=dev.type == 'cuda'):
         o = model(x).float()
@@ -272,6 +278,9 @@ def main():
                          '"^([a-z]+)"); calibration takes the same number of tiles from every stratum. '
                          'For datasets whose classes live in one stratum, where a scene-disjoint '
                          'draw would leave a class with no labelled pixel')
+    ap.add_argument('--exclude-re', default=None,
+                    help='drop tiles whose name matches (UAVid train: the augmented copies, '
+                         '"_(flipped|shifted)") from calibration, evaluation and the PL pool')
     ap.add_argument('--px', type=int, default=10000, help='calibration pixels per tile for fitting')
     ap.add_argument('--iters', type=int, default=2000)
     ap.add_argument('--batch', type=int, default=8)
@@ -285,6 +294,9 @@ def main():
     ap.add_argument('--accum', type=int, default=1,
                     help='gradient accumulation steps (effective batch = batch x accum)')
     ap.add_argument('--no-pretrained', action='store_true')
+    ap.add_argument('--adaptive', action='store_true',
+                    help='with --analysis: also fit and score the pre-registered adaptive rule AG, '
+                         'the confidence-weighted baseline CW and FS+ (prereg/predict_adaptive_fusion.md)')
     ap.add_argument('--analysis', action='store_true',
                     help='also measure the recovery precision of every rule and the adaptive-fusion '
                          'ceiling (student_analysis.py) on the evaluation tiles')
@@ -328,6 +340,16 @@ def main():
     real = [c for c in range(nc) if c != bg]
     ev_files = {p.stem: p for p in sorted(ev_dir.glob('*.npz'))}
     cal_files = {p.stem: p for p in sorted(cal_dir.glob('*.npz'))}
+    if a.exclude_re:
+        import re
+        ex = re.compile(a.exclude_re)
+        n0 = len(ev_files) + (len(cal_files) if cal_dir != ev_dir else 0)
+        ev_files = {k: v for k, v in ev_files.items() if not ex.search(k)}
+        cal_files = {k: v for k, v in cal_files.items() if not ex.search(k)}
+        n1 = len(ev_files) + (len(cal_files) if cal_dir != ev_dir else 0)
+        print(f'  --exclude-re {a.exclude_re!r}: {n0 - n1} tiles dropped, {n1} kept')
+        if not ev_files or not cal_files:
+            raise SystemExit('--exclude-re removed every tile of a cache; fatal')
     if cal_dir != ev_dir and set(ev_files) & set(cal_files):
         raise SystemExit(f'{len(set(ev_files) & set(cal_files))} tile names occur in both caches; '
                          f'images would be ambiguous — fatal')
@@ -423,7 +445,7 @@ def main():
 
     # ---- calibration pixels (fixed subsample) and the teacher's levers
     rp = np.random.default_rng(a.split_seed + 1)
-    Sc, Gc, sel = [], [], {}
+    Sc, Gc, sel, shapes = [], [], {}, {}
     for s in cal:
         z = np.load(cal_files[s])
         if 'logits' not in z.files:
@@ -434,6 +456,7 @@ def main():
             continue
         idx = rp.choice(idx, min(a.px, len(idx)), replace=False)
         sel[s] = idx
+        shapes[s] = gt.shape
         Sc.append(L.reshape(nc, -1)[:, idx].T); Gc.append(gt.ravel()[idx])
     Sc, Gc = np.concatenate(Sc), np.concatenate(Gc).astype(np.int32)
     wT, tT, objT = fit_rule(Sc, None, Gc, 0.0, bg, nc)
@@ -490,9 +513,9 @@ def main():
         Lp = {k: [] for k in kinds}
         for s in sel:
             if 'PL' in Lp:
-                Lp['PL'].append(predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
+                Lp['PL'].append(predict_logp(models['PL'], imgs[s], torch, shapes[s]).reshape(nc, -1)[:, sel[s]].T)
             other = models['SUPb'] if s in halves[0] else models['SUPa']
-            Lp['SUP'].append(predict_logp(other, imgs[s], torch).reshape(nc, -1)[:, sel[s]].T)
+            Lp['SUP'].append(predict_logp(other, imgs[s], torch, shapes[s]).reshape(nc, -1)[:, sel[s]].T)
         Lp = {k: np.concatenate(v).astype(np.float32) for k, v in Lp.items()}
         fus, fits = {}, {}
         for k in kinds:
@@ -505,6 +528,40 @@ def main():
                     best = (al, w, t, ob)
             fus[k] = best
             log(f'  seed {seed} {k}: chose α={best[0]}')
+        adapt = None
+        if a.adaptive and 'SUP' in Lp:
+            from student_analysis import conf_gain, agreement, fit_agreement_table, decide
+            gC = conf_gain(Sc, Lp['SUP'])
+            cw = None
+            for al in ALPHAS:
+                w, t, ob = (wT, tT, objT) if al == 0 else fit_rule(Sc, gC * Lp['SUP'], Gc, al, bg, nc)
+                if cw is None or ob > cw[3] + 1e-9:
+                    cw = (al, w, t, ob)
+            log(f'  seed {seed} CW (confidence-weighted): chose α={cw[0]}, calibration objective {cw[3]:.2f}')
+            # FS+: the deployed α OR the student alone, whichever scores better on calibration
+            gsel = Gc.astype(np.int64) - 1
+            Css = np.bincount(gsel * nc + Lp['SUP'].argmax(1), minlength=nc * nc).reshape(nc, nc)
+            ob_ss = scores(Css, bg)[1]
+            fsplus = 'SS' if ob_ss > fus['SUP'][3] + 1e-9 else f'a={fus["SUP"][0]:g}'
+            log(f'  seed {seed} FS+: student alone {ob_ss:.2f} vs FS {fus["SUP"][3]:.2f} on calibration -> {fsplus}')
+            # AG: per-tile option from tile agreement, fitted on calibration tiles
+            tid = np.concatenate([np.full(len(sel[s_]), i) for i, s_ in enumerate(sel)])
+            T = len(sel)
+            names_ = [f'a={al:g}' for al in ALPHAS] + ['SS']
+            corr = np.zeros((T, len(names_)), np.int64)
+            realc = gsel != bg
+            for j, al in enumerate(ALPHAS):
+                w, t = fits[('SUP', al)]
+                lab = decide(Sc, Lp['SUP'], w, al, t, bg, NBINS)
+                corr[:, j] = np.bincount(tid[(lab == gsel) & realc], minlength=T)
+            corr[:, -1] = np.bincount(tid[(Lp['SUP'].argmax(1) == gsel) & realc], minlength=T)
+            off = np.concatenate([[0], np.cumsum([len(sel[s_]) for s_ in sel])])
+            r_t = np.array([agreement(Sc[off[i]:off[i + 1]], Lp['SUP'][off[i]:off[i + 1]], wT)
+                            for i in range(T)])
+            table = fit_agreement_table(r_t, corr, names_, f'a={fus["SUP"][0]:g}')
+            log(f'  seed {seed} AG: agreement quartile edges {np.round(table["edges"], 3).tolist()} '
+                f'-> options {table["pick"]}')
+            adapt = dict(cw=cw, fsplus=fsplus, table=table)
 
         # ---- evaluation pass, exact over every labelled pixel
         Hs = {k: np.zeros((nc, nc, NBINS), np.int64) for k in ('A', 'C', 'FP', 'FS')
@@ -525,7 +582,12 @@ def main():
                 opts[nm] = (*fits[('SUP', al)], al, 'SUP' if al else None)
                 grid.append(nm)
             dep = f'a={fus["SUP"][0]:g}'
-            an = Analysis(nc, bg, NBINS, opts, grid + ['SS'], dep)
+            ad = None
+            if adapt is not None:
+                opts['CW'] = (adapt['cw'][1], adapt['cw'][2], adapt['cw'][0], 'CW' if adapt['cw'][0] else None)
+                opts['FS+'] = opts[adapt['fsplus']]
+                ad = dict(table=adapt['table'], w=wT)
+            an = Analysis(nc, bg, NBINS, opts, grid + ['SS'], dep, adaptive=ad)
         for i, s in enumerate(ev):
             z = np.load(ev_files[s])
             gt = z['gt'].astype(np.int64); m = gt > 0
@@ -534,9 +596,9 @@ def main():
             S = z['logits'].astype(np.float32).reshape(nc, -1)[:, m.ravel()].T
             G = gt[m].astype(np.int32)
             lp = None if a.skip_pl else \
-                predict_logp(models['PL'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T
-            pa = np.exp(predict_logp(models['SUPa'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T)
-            pb = np.exp(predict_logp(models['SUPb'], imgs[s], torch).reshape(nc, -1)[:, m.ravel()].T)
+                predict_logp(models['PL'], imgs[s], torch, gt.shape).reshape(nc, -1)[:, m.ravel()].T
+            pa = np.exp(predict_logp(models['SUPa'], imgs[s], torch, gt.shape).reshape(nc, -1)[:, m.ravel()].T)
+            pb = np.exp(predict_logp(models['SUPb'], imgs[s], torch, gt.shape).reshape(nc, -1)[:, m.ravel()].T)
             ls = np.log(np.maximum((pa + pb) / 2, 1e-12)).astype(np.float32)
             Hs['A'] += hist_split(S, None, G, ones, 0, nc, NBINS)
             Hs['C'] += hist_split(S, None, G, wT, 0, nc, NBINS)
@@ -580,6 +642,17 @@ def main():
                    'pixel_oracle': scores(an.C['pixel_oracle'], bg)[1],
                    'choice': {k: v for k, v in an.choice.items() if v},
                    'recovery': {x: an.recovery(x) for x in an.rec}}
+            if adapt is not None:
+                ana['adaptive'] = dict(
+                    FS=r['FS']['real'], SS=r['SS']['real'], CW=scores(an.C['CW'], bg)[1],
+                    FSplus=scores(an.C['FS+'], bg)[1], AG=scores(an.C['AG'], bg)[1],
+                    AG_full=scores(an.C['AG'], bg)[0], cw_alpha=adapt['cw'][0], fsplus=adapt['fsplus'],
+                    table=adapt['table'], ag_choice=an.ag_choice,
+                    AG_pc=[float(x) for x in scores(an.C['AG'], bg)[2]])
+                ad_ = ana['adaptive']
+                log(f'  seed {seed} ADAPTIVE | FS {ad_["FS"]:.2f} | FS+ {ad_["FSplus"]:.2f} | CW {ad_["CW"]:.2f} '
+                    f'| AG {ad_["AG"]:.2f} | SS {ad_["SS"]:.2f} | tile oracle {ana["tile_oracle"]:.2f} '
+                    f'| AG tiles {an.ag_choice}')
             r['analysis'] = ana
             rc = ana['recovery']
             log(f'  seed {seed} ANALYSIS gate ✅ | FS {r["FS"]["real"]:.2f} SS {r["SS"]["real"]:.2f} | '
@@ -672,6 +745,13 @@ def main():
     if 'analysis' in res[0]:
         A_ = [r['analysis'] for r in res]
         mn = lambda f: float(np.mean([f(x) for x in A_]))          # noqa: E731
+        if 'adaptive' in A_[0]:
+            summ['adaptive'] = {k: mn(lambda q: q['adaptive'][k]) for k in ('FS', 'SS', 'CW', 'FSplus', 'AG', 'AG_full')}
+            summ['adaptive']['tile_oracle'] = mn(lambda q: q['tile_oracle'])
+            summ['adaptive']['best_fixed'] = mn(lambda q: max(q['fixed'].values()))
+            sa_ = summ['adaptive']
+            log(f'ADAPTIVE | FS {sa_["FS"]:.2f} | FS+ {sa_["FSplus"]:.2f} | CW {sa_["CW"]:.2f} | AG {sa_["AG"]:.2f} '
+                f'| SS {sa_["SS"]:.2f} | best fixed {sa_["best_fixed"]:.2f} | tile oracle {sa_["tile_oracle"]:.2f}')
         summ['analysis'] = dict(
             best_fixed=mn(lambda q: max(q['fixed'].values())), tile_oracle=mn(lambda q: q['tile_oracle']),
             pixel_oracle=mn(lambda q: q['pixel_oracle']),
