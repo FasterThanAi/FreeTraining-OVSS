@@ -963,7 +963,7 @@ would eventually find one that wins by luck. This is written in the pre-registra
 \q{Status.} Running on the workstation now: the saved SegFormer-B2 students only (no retraining),
 3 draws $\times$ 2 seeds on Potsdam, Vaihingen, LoveDA and DLRSD.
 
-\section{The student on UAVid (running now)}
+\section{The student on UAVid (finished)}
 
 \q{Why UAVid?}
 UAVid has the cleanest split in the project: calibrate on 200 frames from 20 training flights and
@@ -977,6 +977,31 @@ SegFormer-B2 student with 200 frames that also gets the adaptive rule. Two seeds
 U0: the published rule must reproduce its recorded score (otherwise stop). U1: the student alone
 beats both levers at 200 frames. U2: fusion beats both. U3: break-even by 100 frames. U4: the fused
 rule is never more than 0.3 below the levers at any budget.
+
+\q{What we found.} (Land-cover mean, gain over the calibrated teacher C; two seeds.)
+\begin{center}\small
+\begin{tabular}{llrrrr}\toprule
+labelled frames & student & student alone & fused & fused minus student & weight $\alpha$\\\midrule
+50 & ResNet-18 & $-5.44$ & \textbf{+1.20} & +6.64 & 0.5\\
+100 & ResNet-18 & $-4.46$ & \textbf{+2.44} & +6.90 & 1\\
+200 & ResNet-18 & $-3.89$ & \textbf{+2.33} & +6.23 & 1\\
+200 & SegFormer-B2 & +1.69 & \textbf{+4.20} & +2.51 & 2\\\bottomrule
+\end{tabular}\end{center}
+\begin{itemize}
+\item U0 holds: the published rule reproduces 60.40 exactly. U2 and U4 hold: the fused rule beats
+  the calibrated teacher at every budget read, in both seeds.
+\item U1 fails for ResNet-18 and holds for SegFormer-B2; U3 fails. On UAVid a ResNet-18 trained on
+  200 frames is \emph{worse} than calibrated SAM~3, the first dataset where that happens. The likely
+  reason: 200 frames are 20 flights of 10 nearly identical frames, so the student really sees about
+  20 scenes (the same ``count scenes, not tiles'' lesson as LoveDA).
+\item The teacher's added value is the largest in the project here (+6.2 to +6.9), exactly where
+  labelled scenes are fewest. The real pixels thrown to background fall from 7.74\% to 2.97\%.
+\item One class gets worse: \emph{human} ($-7.20$ with ResNet-18, $-3.03$ with SegFormer-B2). People
+  are 0.19\% of the pixels and too small for the student at the reduced resolution.
+\item The adaptive rule has no room on UAVid: the tile oracle (68.38) is below the single fused rule
+  (69.09), and the adaptive rule costs 0.35. The pre-registered pass marks D1 to D5 are scored on
+  the other four datasets, still running. The 25-frame row is still to be recorded.
+\end{itemize}
 
 \begin{careful}{An engineering problem we fixed}
 UAVid frames are 3840 by 2160 pixels. Training read and shrank 8 such images at every step, about
@@ -1001,8 +1026,8 @@ two seeds must be read separately, not only their average.
 \item \textbf{Read and score the adaptive rule} (D1 to D5). If it passes, check it with the official
   evaluation program and add it to the paper as an adaptive version of the method. If it fails,
   report that the room exists and one simple rule did not reach it, and keep the single $\alpha$.
-\item \textbf{Read and score the UAVid student} (U0 to U4) and add UAVid as the fifth student
-  dataset.
+\item \textbf{UAVid student: done} (Section~16). Record the 25-frame row and add UAVid to the
+  student tables as the fifth dataset.
 \item \textbf{Swap the teacher.} So far the teacher is always SAM~3. A reviewer will ask whether the
   combination works with a different, weaker teacher. The supervised students never see the
   teacher during training and are already saved, and we already have full score caches for two
