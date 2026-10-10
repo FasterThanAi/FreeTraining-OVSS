@@ -211,3 +211,20 @@ Reading:
 4. ⛔ **No per-tile room on UAVid**: the tile oracle (68.38) is below FS (69.09), and AG costs
    0.35. Same picture as LoveDA and Vaihingen. (The pre-registered D1–D5 are scored on the four
    other datasets, still running.)
+
+## ⛔ Adaptive fusion is closed (`prereg/predict_adaptive_fusion.md` part 1, 10 Oct)
+
+One pre-registered rule (AG, agreement-gated, 7 numbers per dataset) against FS, FS+ and
+confidence-weighted fusion (CW), 3 draws × 2 seeds, land cover:
+
+| dataset | FS | CW | AG | SS | per-tile ceiling | AG − best rule |
+|---|---|---|---|---|---|---|
+| Potsdam | 81.02 | 81.05 | 80.88 | 79.20 | +2.36 | −0.18 |
+| Vaihingen | 81.44 | 81.47 | 80.89 | 79.62 | +1.07 | −0.58 |
+| LoveDA | 61.68 | 61.73 | 59.90 | 60.84 | −0.77 | −1.84 |
+| DLRSD | 68.01 | 68.23 | 67.28 | 68.53 | +5.76 | −0.96 |
+
+D1 ⛔, D2 ⛔, D3 ⛔, D4 ✅ (4/4), D5 ⛔ (1/6). The ceiling exists and the rule reaches none of it;
+per-pixel confidence weighting adds only +0.03 to +0.22. **FS with one α per dataset stays the
+method.** ⛔ On DLRSD the student alone beats FS (68.53 vs 68.01) and the calibration tiles could not
+see it (FS+ chose fusion 6/6).

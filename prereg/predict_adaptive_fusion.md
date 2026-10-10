@@ -80,3 +80,40 @@ U0 ✅ (60.40) · U1 ⛔ for ResNet-18 (SS −3.89, 0/2), ✅ for SegFormer-B2 (
 (FS +2.33 / +4.20, both seeds) · U3 ⛔ (SS −4.46 at 100) · U4 ✅ at every N (+0.71, +1.20,
 +2.44, +2.33 at 25/50/100/200). Table and reading in `STUDENT_RESULTS.md` (UAVid section).
 Adaptive rule on UAVid (not part of D1–D5): AG 68.74 vs FS 69.09, tile oracle 68.38, no room.
+
+## Outcome, part 1 — the adaptive rule (10 Oct 2026) — ⛔ D1 fails, adaptive fusion is CLOSED
+
+Saved SegFormer-B2 students, 3 draws × 2 seeds per dataset, land cover, 6-run means:
+
+| dataset | FS | FS+ | CW | **AG** | SS | ceiling | AG − max(FS, FS+, CW) | AG > FS |
+|---|---|---|---|---|---|---|---|---|
+| Potsdam | 81.02 | 81.02 | 81.05 | **80.88** | 79.20 | +2.36 | **−0.18** | 0/6 |
+| Vaihingen | 81.44 | 81.44 | 81.47 | **80.89** | 79.62 | +1.07 | −0.58 | 0/6 |
+| LoveDA | 61.68 | 61.68 | 61.73 | **59.90** | 60.84 | −0.77 | −1.84 | 0/6 |
+| DLRSD | 68.01 | 68.01 | 68.23 | **67.28** | 68.53 | +5.76 | **−0.96** | 1/6 |
+
+| | bar | result | |
+|---|---|---|---|
+| **D1** ⭐ | AG − max(FS, FS+, CW) ≥ 0.25 × ceiling on Potsdam AND DLRSD | −0.18 and −0.96 | ⛔ **FAIL** |
+| **D2** | AG ≥ FS − 0.30 on LoveDA and Vaihingen | −1.78 and −0.55 | ⛔ FAIL |
+| **D3** | FS+ − FS ≥ +1.0 on DLRSD | +0.00 (FS+ chose fusion in 6/6) | ⛔ FAIL |
+| **D4** | CW ≤ FS + 0.30 on ≥ 3 of 4 | +0.03 / +0.03 / +0.05 / +0.22 | ✅ 4/4 |
+| **D5** | AG − FS > 0 in ≥ 5 of 6 on DLRSD | 1 of 6 | ⛔ FAIL |
+
+**Branch reached: D1 fails → adaptive fusion is closed for this project.** The per-tile ceiling is
+real (+2.36 Potsdam, +5.76 DLRSD) and the one pre-registered rule reaches none of it: AG is below FS
+on every dataset. ⛔ No second rule.
+
+- ⛔ **D3:** on DLRSD the student alone beats FS on average (68.53 against 68.01), yet the calibration
+  tiles chose fusion in all 6 runs. The 200 calibration tiles cannot tell when to drop SAM 3.
+- ✅ **D4:** standard per-pixel confidence weighting is worth +0.03 to +0.22, so the single fitted α
+  is already as good as the usual adaptive baseline. FS stays the method.
+
+Land cover by rung, 6-run means (A = published τ, C = both levers):
+
+| dataset | A | C | SS (SegFormer-B2 alone) | FS |
+|---|---|---|---|---|
+| Potsdam | 65.98 | 72.17 | 79.20 | 81.02 |
+| Vaihingen | 71.63 | 74.06 | 79.62 | 81.44 |
+| LoveDA | 47.68 | 49.90 | 60.84 | 61.68 |
+| DLRSD | 37.90 | 43.81 | 68.53 | 68.01 |
