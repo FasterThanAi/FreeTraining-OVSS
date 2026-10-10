@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,xcolor,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{walk_figs/}{guide_figs/}{../docs/}}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+\newtcolorbox{idea}[1]{colback=cblue!4,colframe=cblue!75!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{why}[1]{colback=cpale,colframe=cink,fonttitle=\bfseries,title={#1},boxrule=0.6pt,
+  arc=2pt,breakable}
+\newtcolorbox{careful}[1]{colback=corange!5,colframe=corange!80!black,fonttitle=\bfseries,
+  title={#1},boxrule=0.6pt,arc=2pt,breakable}
+\newcommand{\q}[1]{\paragraph{#1}}
+
+\title{\textbf{How the Two Levers Are Computed}\\[6pt]
+\large A step-by-step picture walk, from one tile to the fitted numbers}
+\author{FreeTraining-OVSS \quad$\cdot$\quad IIITDM Kurnool}
+\date{10 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{idea}{What this document shows, and where its numbers come from}
+Lever~1 (one threshold per class) and lever~2 (one scale per class) are each a short computer
+program. This document follows both programs step by step, with a picture at every step: one tile,
+then 200 tiles, then the table of counts, then the 200 score ranges, then the threshold search, and
+for lever~2 the scale search with all thresholds refitted inside every single trial.
+
+To make every step visible on a page, the pictures use a \textbf{small worked example}: 5 classes
+(background, building, water, grass, tree), 200 calibration tiles and 300 held-out tiles of
+48 by 48 pixels. It was built on purpose so that the three kinds of mistake in the real data appear
+clearly: water is under-confident (wants a \emph{lower} threshold), building fires on background
+(wants a \emph{higher} threshold), and grass beats tree on many tree pixels (only lever~2 can fix
+that). Because it exaggerates these on purpose, its gains are larger than the real ones.
+
+\textbf{The arithmetic is not simulated.} The example is pushed through the project's own fitting
+code, unchanged (\texttt{argmax\_reorder.hist\_at}, \texttt{tau\_oracle.confusion\_at},
+\texttt{tau\_cv.fit}, \texttt{argmax\_reorder.fit\_scale}), and the generator checks that its
+step-by-step record gives exactly the same answer as those functions. The same generator runs on
+a real cache on the workstation (Section~\ref{sec:real}). The real measured results are in the
+companion document \texttt{guide\_meeting.pdf}.
+\end{idea}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\section{Lever 1: one threshold per class}
+
+\subsection{The whole flow on one page}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w01_overview_lever1}
+\caption{Lever~1 from start to finish. Only the top row touches images or SAM~3. Everything below the
+dashed line is counting.}\label{fig:ov1}
+\end{figure}
+
+The rule being fitted is the pipeline's last step: \emph{give the pixel the class with the highest
+score; if that score is below the threshold of that class, send the pixel to background instead.}
+The baseline uses one threshold for all classes (0.3 in this example, 0.5 on LoveDA). Lever~1 gives
+every class its own.
+
+\subsection{Step 1: one tile, three numbers per pixel}
+
+\q{What happens.}
+SAM~3 is run once on a labelled tile. For every pixel we keep three numbers and throw the rest
+away:
+\begin{enumerate}
+\item the \textbf{true class}, from the hand-drawn label map;
+\item the \textbf{picked class}, the class with the highest score (the argmax);
+\item the \textbf{winning score}, the value of that highest score, between 0 and 1.
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w02_one_tile}
+\caption{Worked example, one calibration tile. The three maps are the three saved numbers. The
+table reads five pixels off the maps; red means SAM~3 picked the wrong class.}\label{fig:tile}
+\end{figure}
+
+\q{Reading Figure~\ref{fig:tile}.}
+Pixel~1 is truly background, but SAM~3 picked building with a score of 0.455. In this example (as in
+real LoveDA) the background class is almost never detected, so another class wins on background
+pixels. Whether pixel~1 ends up right or wrong depends only on building's threshold: if it is above
+0.455, the pixel goes to background (correct); if it is below, the pixel stays ``building'' (wrong).
+Pixel~5 is truly tree but grass won with 0.651. No threshold can make it tree: the best a threshold
+can do is send it to background. That is the job of lever~2.
+
+\q{The last column, ``range''.}
+Each score is turned into a \textbf{range number} from 0 to 199 by multiplying by 200 and rounding
+down: a score of 0.437 falls in range 87, which covers the scores 0.435 up to 0.440. The real
+project does exactly this. Figure~\ref{fig:real} shows the same three saved things on a real
+Potsdam tile.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{real_tile_row}
+\caption{Real data, one held-out Potsdam tile: the photograph, the true classes, the class SAM~3
+picked, and the published single threshold (red = clutter, where low-scoring pixels were sent).}
+\label{fig:real}
+\end{figure}
+
+\subsection{Step 2: 200 tiles become one table of counts}
+
+\q{What happens.}
+Step~1 is repeated for all 200 calibration tiles: 460,800 pixels in the worked example, about 210
+million on real LoveDA. Then the pixels are \emph{counted}: for every combination of
+\[
+(\text{true class},\ \text{picked class},\ \text{score range}),
+\]
+how many pixels fall there. With 5 classes and 200 ranges that is
+$5 \times 5 \times 200 = 5{,}000$ boxes (LoveDA: $7 \times 7 \times 200 = 9{,}800$). Every pixel
+lands in exactly one box.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w03_count_table}
+\caption{Worked example: two slices of the count table. Each row is a true class, each column one of
+the 200 score ranges; darker = more pixels. Left: where SAM~3 picked water, almost every pixel is
+truly water. Right: where SAM~3 picked building, most pixels are truly \emph{background}, at middle
+scores.}\label{fig:table}
+\end{figure}
+
+\begin{why}{Why throw the images away and keep only counts?}
+Every question lever~1 asks (``what if water's threshold were 0.25?'') only needs to know how many
+pixels of each true class sit above or below that value, for each picked class. The count table
+answers that exactly. So after this step the program never opens an image and never runs SAM~3
+again: a question that would cost a 24-minute run on the graphics card costs a fraction of a
+millisecond. The table is also small no matter how many pixels went into it.
+\end{why}
+
+\begin{why}{Why 200 ranges, each 0.005 wide?}
+Scores run from 0 to 1. Steps of 0.005 are finer than any difference that matters (around the best
+threshold the result is usually flat for many steps), and much finer would only measure the
+rounding of the stored scores, which are kept with 16-bit precision. 200 ranges give 201 possible
+cut points: 0.000, 0.005, \ldots, 1.000.
+\end{why}
+
+\subsection{Step 3: the histogram of each picked class}
+
+A \textbf{histogram} is a bar chart of counts. Take one slice of the table (one picked class), add
+up the rows into ``right'' (true class equals picked class) and ``wrong'' (any other true class), and
+draw the 200 ranges as 200 thin bars (Figure~\ref{fig:hist}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w04_histograms}
+\caption{Worked example: the 200-range histogram for two picked classes. Green = right, red = wrong.
+Dashed line: the single published threshold. Blue line: the threshold lever~1 finds.}
+\label{fig:hist}
+\end{figure}
+
+\q{What the two histograms say.}
+\begin{itemize}
+\item \textbf{Water} is almost all green, but its scores are low (around 0.45). Nearly everything it
+  says is right, so the threshold should be \emph{low}: cutting at the published 0.3 throws away
+  right pixels and saves almost no wrong ones. Lever~1 moves it down to 0.195.
+\item \textbf{Building} has a large red hump at middle scores (background pixels it wrongly claims)
+  and its right pixels at high scores. The threshold should be \emph{high}, between the two humps.
+  Lever~1 moves it up to 0.635.
+\end{itemize}
+One threshold cannot do both. This picture is the whole argument for lever~1.
+
+\subsection{Step 4: what one threshold does to the counts}
+
+\q{How a threshold turns the histogram into a score.}
+Pick a class $c$ and a threshold $t$. Then, from the table alone:
+\begin{itemize}
+\item \textbf{kept and right} (true positives, TP): green bars at or above $t$;
+\item \textbf{kept and wrong} (false positives, FP): red bars at or above $t$;
+\item \textbf{missed} (false negatives, FN): green bars below $t$ (sent to background), plus the
+  pixels of class $c$ that SAM~3 gave to a \emph{different} class (these sit in other slices of the
+  table and no threshold of $c$ can recover them).
+\end{itemize}
+The Intersection over Union of the class is then $\text{TP} / (\text{TP} + \text{FP} + \text{FN})$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w05_tp_fp_fn}
+\caption{Worked example, water, at three thresholds. Grey bars are below the threshold and go to
+background.}\label{fig:tpfpfn}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+water threshold & kept and right & kept and wrong & missed & Intersection over Union\\\midrule
+0.195 (fitted) & 24,260 & 155 & 3,258 & 87.7\\
+0.300 (published) & 23,221 & 64 & 4,297 & 84.2\\
+0.500 & 5,127 & 0 & 22,391 & 18.6\\\bottomrule
+\end{tabular}\end{center}
+Even at the fitted threshold, 3,258 water pixels are missed: they are the water pixels SAM~3 gave to
+another class. A threshold cannot touch them.
+
+\subsection{Step 5: try every threshold, one class at a time}
+
+\q{The start point.}
+First, the program tries the same threshold for \emph{all} classes, at all 201 values, and keeps the
+best (Figure~\ref{fig:sweeps}, left). In the example that is 0.195, with a land-cover mean of 60.74.
+Starting here guarantees the result can never be worse than the best single threshold.
+
+\q{The sweep.}
+Then, for one class at a time, it tries all 201 values for that class only, keeping the others
+fixed, and scores each with the land-cover mean (the average Intersection over Union of the real
+classes, leaving out the catch-all background). Figure~\ref{fig:sweeps}, right, shows the four
+curves of the first pass; the dot on each curve is the value kept.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w06_sweeps}
+\caption{Worked example. Left: one threshold for all classes. Right: each class swept over its own
+201 values in pass~1.}\label{fig:sweeps}
+\end{figure}
+
+\subsection{Step 6: passes until nothing changes (coordinate ascent)}
+
+Sweeping one class while holding the others is called \textbf{coordinate ascent}. One pass sweeps
+every real class once. The program repeats passes until a whole pass changes nothing.
+Figure~\ref{fig:ascent} is the complete record for the example.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w07_ascent_table}
+\caption{Worked example: every step of lever~1. Blue = the value that just changed.}
+\label{fig:ascent}
+\end{figure}
+
+\q{Reading the record.}
+Pass~1 raises building from 0.195 to 0.635 (the mean jumps from 60.74 to 75.09), leaves water where
+it was, then nudges grass and tree. Pass~2 changes nothing, so the program stops: 2 passes, 9 steps,
+about 1,800 look-ups in the table in total.
+
+\begin{why}{Why one pass is already the answer}
+With the winners fixed, changing water's threshold only moves water pixels between ``water'' and
+``background''; it never changes another real class's counts. So each class's best threshold does
+not depend on the others, and the second pass can only confirm the first. This is why pass~2 in
+Figure~\ref{fig:ascent} is a row of unchanged numbers. On real data we checked it on 19 class
+searches over three datasets: the change was exactly 0.000000. (The catch-all is the one class that
+collects everyone's discards, which is why it is left out of the score.)
+\end{why}
+
+\subsection{Step 7: the result, and what it does on new tiles}
+
+The fitted thresholds are water 0.195, tree 0.380, grass 0.410 and building 0.635, against 0.3 for
+all. On the 300 held-out tiles, which the fit never saw, the land-cover mean goes from
+\textbf{60.21} to \textbf{75.60} (Figure~\ref{fig:result}, left and right). Figure~\ref{fig:realcurves}
+shows the same Step~5 curves computed on real LoveDA data: the shapes are the same kind, the gains
+are smaller.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig10_tau_curves}
+\caption{Real data, LoveDA: each class's Intersection over Union against its own threshold, on the
+200 calibration tiles (dashed) and 1469 held-out tiles (solid). Dotted line: the published 0.5.}
+\label{fig:realcurves}
+\end{figure}
+
+%==================================================================================================
+\section{Lever 2: one scale per class, with lever 1 refitted inside every trial}
+
+\subsection{Why lever 1 is not enough: one pixel}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{w09_one_pixel}
+\caption{Worked example, one pixel that is truly tree. Left: grass wins (0.71 against 0.61).
+Right: after multiplying by the fitted scales, tree wins.}\label{fig:pixel}
+\end{figure}
+
+For the pixel in Figure~\ref{fig:pixel} grass beats tree. Lever~1 can only keep grass or send the
+pixel to background; neither is ``tree''. If each class's score is first multiplied by its own
+\textbf{scale}, a scale above 1 for tree and below 1 for grass makes tree win. This needs \emph{all
+five} scores of the pixel, not only the winner's, so lever~2 uses the larger \textbf{full cache}.
+
+\begin{why}{The threshold still reads the original score}
+After the scales pick the new winner, the threshold is compared with that winner's \emph{original}
+score, not the multiplied one. Otherwise a scale would just act like a different threshold. So the
+two levers keep separate jobs: the scale decides \emph{who wins}, the threshold decides
+\emph{whether the winner is kept}.
+\end{why}
+
+\subsection{The whole flow, with the inner refit}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w08_overview_lever2}
+\caption{Lever~2. The dashed box is one trial; lever~1 runs again inside every trial.}
+\label{fig:ov2}
+\end{figure}
+
+\subsection{One trial, step by step}
+\begin{enumerate}
+\item Change \textbf{one} class's scale to one candidate value (for example grass from 1.00 to
+  0.577). All other scales stay as they are.
+\item At every pixel, compute the new winner: the class with the highest \emph{scale times score}.
+  Some pixels change winner (tree pixels that grass used to win).
+\item Build a \textbf{new count table}. The picked class of some pixels changed, so the
+  histograms of Section~1 changed too: grass's slice loses those pixels, tree's slice gains them.
+\item \textbf{Refit all the thresholds}: run the whole of lever~1 again (best single threshold,
+  then every class over 201 values, up to 3 passes) on the new table.
+\item Score: the land-cover mean with these scales and these new thresholds.
+\item If that score beats the best so far, keep this scale; otherwise put the old one back.
+\end{enumerate}
+
+\begin{why}{Why refit the thresholds inside every trial?}
+A threshold is only right for the histogram it was fitted on. When grass loses its tree pixels,
+grass's histogram has fewer wrong pixels, so grass can afford a different threshold; tree's
+histogram gains right pixels at new scores, so tree may want a different one too. If we judged a
+scale with the \emph{old} thresholds, a good scale could look bad only because the thresholds no
+longer fit. Refitting means every candidate scale is judged at its best. Figure~\ref{fig:refit} shows
+the thresholds really do change from trial to trial.
+\end{why}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w13_refit_table}
+\caption{Worked example, pass~1, the ten trials for grass. Every row is one trial; the four
+threshold columns were refitted from scratch in that trial. ``Kept? yes'' means the trial beat the
+best so far at that moment, so the last ``yes'' (0.577) is the one that stays.}\label{fig:refit}
+\end{figure}
+
+\subsection{The search curves}
+
+Plotting the score of the ten trials of one class against the candidate scale gives a curve
+(Figure~\ref{fig:curves}). Each point already contains a full threshold refit.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w11_trial_curves}
+\caption{Worked example, pass~1: each point is one complete trial. The scale axis is a
+multiplication (log) axis, because only ratios between classes matter.}\label{fig:curves}
+\end{figure}
+
+\q{Reading the curves.}
+For grass the best scale is 0.577: making grass weaker hands contested pixels to tree. Making grass
+stronger (above 1) is very bad, because grass then also takes pixels from the other classes. For
+tree, in pass~1 no candidate beats leaving it at 1 (the circle sits at 1), because grass was already
+pushed down; tree moves in a later pass.
+
+\subsection{The candidate values, and renormalising after each pass}
+
+The 11 candidates are 0.40, 0.48, 0.577, 0.693, 0.833, 1.00, 1.201, 1.443, 1.733, 2.081 and 2.50.
+Each is about 1.2 times the one before, so they are evenly spaced on a multiplication scale, and
+0.40 is exactly $1/2.5$, so the search can push a class down as far as it can push one up. The
+value 1.00 (``no change'') is always among them.
+
+After every pass the scales are divided by their \textbf{geometric mean} (the number whose $n$-th
+power equals the product of the $n$ scales), so the geometric mean becomes 1, and the thresholds
+are refitted once more. This changes no winner, because multiplying every class by the same
+number never changes which class is largest. It only removes the one freedom that would otherwise
+let all the numbers drift together.
+
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+ & background & building & water & grass & tree\\\midrule
+end of pass 1, before & 1.000 & 0.833 & 1.443 & 0.577 & 1.000\\
+end of pass 1, after dividing & 1.076 & 0.896 & 1.553 & 0.621 & 1.076\\
+end of pass 3 (final) & 0.488 & 1.127 & 1.466 & 0.846 & 1.466\\\bottomrule
+\end{tabular}\end{center}
+After dividing, the values are no longer on the list of 11 (1.076 is not a candidate). So in the
+next pass the current value is never one of the candidates and all 11 are tried, which is why the
+example makes 50 trials in pass~1 (5 classes $\times$ 10) and 55 in each later pass:
+\textbf{160 trials} in all.
+
+\subsection{The whole search in one picture}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w12_trace}
+\caption{Worked example: all 160 trials in order. Grey dot = one trial (with its own threshold
+refit). Orange line = best so far. Dotted lines = end of a pass and renormalisation.}
+\label{fig:trace}
+\end{figure}
+
+\q{Reading Figure~\ref{fig:trace}.}
+The search starts at 75.82, the lever-1 result on the calibration tiles. The big jump, near trial
+30, is grass going down to 0.577 (tree pixels return to tree). Most grey dots are \emph{below} the
+line: most trials are worse and are undone. Passes~2 and~3 add only small improvements (88.27, then
+88.65, then 88.71), and the search stops after the third pass, the maximum.
+
+\begin{why}{How long does this take?}
+One trial is one new count table plus one full lever-1 fit (about 2,600 table look-ups at most).
+160 trials is therefore a few hundred thousand look-ups: about 20 seconds for the example, and a few
+minutes on real data, on an ordinary processor with no graphics card. On real data the search uses
+a random sample of 40,000 pixels per tile to build each new table quickly; the final reported score
+always uses every pixel.
+\end{why}
+
+\subsection{The result}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w10_maps_A_B_C}
+\caption{Worked example, the same tile under the three rules. A: building wins most background
+pixels. B: building's higher threshold returns them to background. C: the scales give contested
+pixels back to tree.}\label{fig:maps}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w14_result}
+\caption{Worked example. Left: lever-1 thresholds. Middle: lever-2 scales (dashed = 1). Right:
+land-cover mean on the 300 held-out tiles. The gains are exaggerated by design; the real ones are
+in \texttt{guide\_meeting.pdf}.}\label{fig:result}
+\end{figure}
+
+On the held-out tiles: \textbf{A 60.21} (one threshold) $\to$ \textbf{B 75.60} (lever~1) $\to$
+\textbf{C 88.69} (lever~2). The final rule is 9 numbers for 5 classes: 4 thresholds (background's
+has no effect) and 5 scales. Notice the lever-2 thresholds (water 0.190, grass 0.375, tree 0.375,
+building 0.635) are not the lever-1 ones (water 0.195, grass 0.410, tree 0.380): they were refitted
+for the new winners, exactly as the trials did.
+
+%==================================================================================================
+\section{The two levers side by side}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm}>{\raggedright}X>{\raggedright\arraybackslash}X}\toprule
+ & lever 1: threshold per class & lever 2: scale per class\\\midrule
+what it changes & whether the winning class is kept & which class wins\\
+data it needs & the count table (true, picked, score range) & every class's score at every pixel (full cache)\\
+candidate values & 201: 0.000 to 1.000 in steps of 0.005 & 11: 0.40 to 2.50, each about 1.2 times the last\\
+search & best single threshold, then each class over 201 values, until a pass changes nothing & each class over its candidates, and inside every trial the whole of lever~1 again\\
+is the search exact? & yes: classes do not affect each other once winners are fixed & no: changing one scale moves pixels between classes, so it is a good search, not a proof\\
+passes & usually 2 (the second confirms) & up to 3, with renormalisation after each\\
+cost & about 1,800 table look-ups (example) & 160 trials, each a full lever-1 fit\\\bottomrule
+\end{tabularx}\end{center}
+
+\section{Running the same walkthrough on real data}\label{sec:real}
+
+The generator is \texttt{explainer/make\_fit\_walkthrough.py}. On the workstation it accepts a real
+full cache instead of the worked example, and draws every figure above from real tiles:
+\begin{verbatim}
+cd ~/FreeTraining-OVSS && conda activate segov3
+python explainer/make_fit_walkthrough.py \
+    --cache ~/outputs/<a --cache-full LoveDA or Potsdam cache> \
+    --tau 0.5 --calib 200 --eval 300 --out explainer/walk_figs_real
+\end{verbatim}
+Use \texttt{-{}-tau 0.5} for LoveDA and \texttt{-{}-tau 0.1} for Potsdam (their published thresholds).
+For Potsdam, point \texttt{-{}-cache} at its full cache instead. It reads 500 tiles, one at a time, and takes a few minutes. The text of this document would then need its numbers
+updated to the real ones, which the script writes to \texttt{summary.json}.
+
+\end{document}
