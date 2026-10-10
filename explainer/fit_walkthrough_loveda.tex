@@ -1,0 +1,288 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,xcolor,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{walk_figs_real/}{walk_figs/}{../docs/}}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+\newtcolorbox{idea}[1]{colback=cblue!4,colframe=cblue!75!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{why}[1]{colback=cpale,colframe=cink,fonttitle=\bfseries,title={#1},boxrule=0.6pt,
+  arc=2pt,breakable}
+\newtcolorbox{careful}[1]{colback=corange!5,colframe=corange!80!black,fonttitle=\bfseries,
+  title={#1},boxrule=0.6pt,arc=2pt,breakable}
+\newcommand{\q}[1]{\paragraph{#1}}
+
+\title{\textbf{How the Two Levers Are Computed, on Real LoveDA Data}\\[6pt]
+\large The same step-by-step picture walk, drawn from the real SAM~3 cache}
+\author{FreeTraining-OVSS \quad$\cdot$\quad IIITDM Kurnool}
+\date{10 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{idea}{What this is}
+This is the real-data companion of \texttt{fit\_walkthrough.pdf}. That document explains every step
+on a small made-up example; this one shows \textbf{the same steps on real data}: 200 calibration
+tiles and 300 held-out tiles drawn at random from the LoveDA validation cache, with SAM~3's real
+scores, the published threshold 0.5 and the project's own fitting code, unchanged. It was produced on
+the workstation with
+\begin{verbatim}
+python explainer/make_fit_walkthrough.py --cache ~/outputs/loveda_full_all/cache \
+    --tau 0.5 --out explainer/walk_figs_real
+\end{verbatim}
+Read the worked-example document first if a step is unclear; the explanations are not repeated in
+full here. The score that is maximised is the \textbf{land-cover mean}: the average Intersection
+over Union of the six real classes, leaving out the catch-all ``background''.
+\end{idea}
+
+\begin{idea}{The headline check}
+The thresholds this walkthrough finds, step by step, are \textbf{exactly} the thresholds of the
+project's verified LoveDA deployment (building 0.190, road 0.675, water 0.175, barren 0.375, forest
+0.410, agricultural 0.565), the run whose predictions the official evaluation program reproduced.
+So the walkthrough is not an illustration of the method; it \emph{is} the method, recorded step by
+step.
+\end{idea}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\section{Lever 1 on LoveDA}
+
+\subsection{Step 1: one real tile, three numbers per pixel}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w02_one_tile}
+\caption{Real LoveDA calibration tile. Left to right: the true class, the class SAM~3 picked, the
+winning score. The table reads five pixels off the maps (red = wrong pick). Colours follow the
+legend; in this run water is drawn light green and barren dark green.}\label{fig:tile}
+\end{figure}
+
+\q{Reading the five pixels.}
+\begin{itemize}
+\item Pixel~1 is truly \emph{background} but SAM~3 picked \emph{building} with a high score of
+  0.713. Background is almost never detected by SAM~3, so whatever real class is strongest wins
+  there; only a threshold above 0.713 for building would send this pixel back to background.
+\item Pixel~2 is truly building but SAM~3 picked agricultural (0.462), and pixel~3 is truly road
+  but SAM~3 picked barren (0.749). These are wrong-class mistakes: no threshold can turn them into
+  the right class, only send them to background.
+\item Pixels~4 (water, 0.935) and~5 (barren, 0.677) are right.
+\end{itemize}
+
+\subsection{Step 2: 200 tiles, one table of 9,800 counts}
+
+The 200 calibration tiles hold \textbf{204,863,312 labelled pixels}. Each one is dropped into one of
+$7 \times 7 \times 200 = 9{,}800$ boxes: (true class, picked class, score range). After this the
+program never looks at an image again.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w03_count_table}
+\caption{Real data: two of the seven slices of the count table (darker = more pixels, log scale).
+Left: where SAM~3 picked water, true water dominates at high scores, but true background and
+agricultural pixels are present at every score. Right: where SAM~3 picked road, a large mass of
+true background sits at very low scores.}\label{fig:table}
+\end{figure}
+
+\subsection{Step 3: the 200-range histograms}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w04_histograms}
+\caption{Real data: pixels SAM~3 called water (left) and road (right), green = right, red = wrong.
+Dashed: published 0.5. Blue: lever 1.}\label{fig:hist}
+\end{figure}
+
+\q{What the two real histograms say.}
+\begin{itemize}
+\item \textbf{Water}: between 0.175 and 0.5 there are many more green bars than red. Cutting at
+  the published 0.5 throws away more right water than wrong, so the threshold should come
+  \emph{down}. Lever~1 puts it at \textbf{0.175}.
+\item \textbf{Road}: a large red hump below 0.2 (mostly background pixels that road wrongly claims)
+  and the right pixels mostly above 0.8. The threshold should go \emph{up}, past the red mass that
+  stretches to about 0.6. Lever~1 puts it at \textbf{0.675}.
+\end{itemize}
+These two real histograms are the clearest picture of why one threshold is the wrong shape.
+
+\subsection{Step 4: what a threshold does to water's counts}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w05_tp_fp_fn}
+\caption{Real data, water. Grey bars are below the threshold and go to background. (In this run the
+second and third panels show the same threshold, 0.5, because 0.5 was both the published value and
+the script's third choice; the script has since been fixed to pick three different values.)}
+\label{fig:tp}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+water threshold & kept and right & kept and wrong & missed & Intersection over Union\\\midrule
+0.175 (fitted) & 15,804,585 & 2,541,717 & 6,587,790 & 63.4\\
+0.500 (published) & 13,416,542 & 1,745,474 & 8,975,833 & 55.6\\\bottomrule
+\end{tabular}\end{center}
+
+Lowering water's bar from 0.5 to 0.175 lets in 2.39 million more right pixels and 0.80 million more
+wrong ones: about \textbf{3 right for every 1 wrong}, so the Intersection over Union rises by 7.8.
+Note the missed column: even at the fitted threshold, \textbf{6,302,366} of the 6,587,790 missed
+water pixels (96\%) are water pixels that SAM~3 gave to a \emph{different} class. No threshold can
+touch those. That is the job of lever~2.
+
+\subsection{Steps 5 and 6: the search and the passes}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w06_sweeps}
+\caption{Real data. Left: the same threshold for every class; the best single value is 0.265.
+Right: pass~1, each class swept over its 201 values (dot = value kept).}\label{fig:sweeps}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w07_ascent_table}
+\caption{Real data: every step of lever~1 on LoveDA. Blue = the value that just changed.}
+\label{fig:ascent}
+\end{figure}
+
+\q{Reading the record.}
+\begin{itemize}
+\item The best \emph{single} threshold for all classes is 0.265, with a land-cover mean of 50.14.
+  That is the start point.
+\item Pass~1 moves every class: building down to 0.190, road up to 0.675, water down to 0.175,
+  barren to 0.375, forest to 0.410, agricultural to 0.565. The mean climbs to \textbf{51.55}.
+  Agricultural gives the largest single step (+0.72).
+\item Pass~2 changes nothing, so the program stops: 2 passes, 13 steps. This is the ``one pass is
+  already exact'' property, now seen on real data.
+\end{itemize}
+
+\q{On the 300 held-out tiles.}
+The land-cover mean goes from \textbf{45.42} with the published 0.5 to \textbf{47.60} with the
+fitted thresholds (Figure~\ref{fig:result}): \textbf{+2.18}, on tiles the fit never saw. (This is a
+single random draw of 300 tiles and the land-cover mean, so it is not directly comparable to the
+five-fold full-mean figure of +1.18 quoted elsewhere.)
+
+%==================================================================================================
+\section{Lever 2 on LoveDA}
+
+\subsection{The flow, unchanged}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w08_overview_lever2}
+\caption{Lever~2: inside every trial the whole of lever~1 is run again.}\label{fig:ov2}
+\end{figure}
+
+On real data the scale search works on a random sample of \textbf{10,000 pixels per calibration
+tile} (2,000,000 pixels in total), so that each trial's new count table is quick to build. The
+held-out scores below use every pixel.
+
+\subsection{One trial at a time: the thresholds really are refitted}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w13_refit_table}
+\caption{Real data, pass~1, the ten trials for \emph{forest}. Every row is one complete trial. The
+threshold columns were refitted from scratch in that trial.}\label{fig:refit}
+\end{figure}
+
+\q{Reading the refit table.}
+When forest's scale is low (0.40), forest wins fewer pixels, and the refit gives forest a much
+\emph{lower} threshold (0.245) and barren a higher one (0.460). As forest's scale rises, forest's
+threshold climbs back (0.410 at 0.693, 0.430 at 0.833) and then falls again (0.360 at 1.443) as
+forest takes contested pixels whose scores are lower. Agricultural's threshold also moves (0.570
+$\to$ 0.545). Two trials beat the best so far (1.201, then 1.443); the last one, \textbf{1.443}, is
+kept. Judging each scale with the old thresholds would have misjudged every one of these trials.
+
+\subsection{The search curves}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w11_trial_curves}
+\caption{Real data, pass~1: each point is one full trial with all thresholds refitted.}
+\label{fig:curves}
+\end{figure}
+
+\q{Reading the curves.}
+\begin{itemize}
+\item \textbf{Water} keeps improving all the way to the top candidate, \textbf{2.50}: it wanted to
+  go further than the range allows. This matches the project's recorded LoveDA scale for water
+  (2.55) and the reason the search range was later tested wider.
+\item \textbf{Agricultural} is best left at \textbf{1}. It is 44.7\% of all LoveDA pixels, so
+  pushing it up steals from every class and pushing it down destroys its own recall. The fit
+  instead raises water and forest, which take back the pixels agricultural was stealing from them.
+\end{itemize}
+
+\subsection{The whole search}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w12_trace}
+\caption{Real data: all 224 trials. Grey dot = one trial; orange line = best so far; dotted lines =
+end of a pass and renormalisation.}\label{fig:trace}
+\end{figure}
+
+There are 7 classes (the catch-all's scale also counts, because it changes who wins). Pass~1 tries
+$7 \times 10 = 70$ scales; after renormalising, the current values are off the candidate list, so
+passes~2 and~3 try all 11: $7 \times 11 = 77$ each, \textbf{224 trials} in total. The land-cover
+mean on the calibration sample goes \textbf{51.88} (lever~1 alone) $\to$ \textbf{53.78} (end of
+pass~1) $\to$ 53.83 $\to$ \textbf{53.84}. Almost all the gain comes in pass~1; passes~2 and~3 only
+polish.
+
+\q{The scales before and after renormalising.}
+\begin{center}\small
+\begin{tabular}{lccccccc}\toprule
+ & background & building & road & water & barren & forest & agricultural\\\midrule
+end of pass 1, before & 0.400 & 0.833 & 1.000 & 2.500 & 1.000 & 1.443 & 1.000\\
+end of pass 1, after & 0.390 & 0.811 & 0.974 & 2.435 & 0.974 & 1.406 & 0.974\\
+final (after pass 3) & 0.386 & 0.804 & 0.966 & 2.479 & 0.966 & 1.394 & 0.999\\
+recorded five-fold mean & 0.41 & 0.59 & 0.98 & 2.55 & 1.07 & 1.54 & 1.02\\\bottomrule
+\end{tabular}\end{center}
+The last row is the project's recorded five-fold average (\texttt{ARGMAX\_SCALING\_RESULTS.md}). The
+pattern is the same: background pushed down hard (about 0.4), water pushed up hard (about 2.5),
+forest up, agricultural left alone. These are both real fits of the same rule on different tile
+draws, so they agree in pattern, not to the third decimal.
+
+\subsection{The result}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w10_maps_A_B_C}
+\caption{Real data, one LoveDA tile under the three rules: A one threshold 0.5, B lever~1,
+C lever~2. On this tile lever~1 \emph{loses} the diagonal road strip that A had: road's fitted
+threshold of 0.675 sends those pixels to background. The fitted rule is right on average, not on
+every tile; road is also the class lever~1 costs in the verified LoveDA run ($-0.53$).}\label{fig:maps}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{w14_result}
+\caption{Real data. Left: lever-1 thresholds. Middle: lever-2 scales. Right: land-cover mean on the
+300 held-out tiles.}\label{fig:result}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{lr}\toprule
+held-out tiles (300), land-cover mean & \\\midrule
+A, one threshold 0.5 & 45.42\\
+B, + lever 1 (thresholds per class) & 47.60 (+2.18)\\
+C, + lever 2 (scales per class) & \textbf{48.91} (+1.30 more, +3.49 in total)\\\bottomrule
+\end{tabular}\end{center}
+
+The lever-2 thresholds are refitted for the new winners: barren 0.370, forest 0.360 and
+agricultural 0.545, against 0.375, 0.410 and 0.565 under lever~1; building, road and water stay the
+same. The final rule is 13 numbers: 6 thresholds (background's has no effect) and 7 scales.
+
+\begin{careful}{What the real run does not show}
+The real one-pixel figure (\texttt{w09\_one\_pixel}) from this run is left out: the script picked a
+pixel whose scores were all below 0.05, which is a poor example because the pixel is thrown to
+background either way. The script now picks a pixel that lever~2 actually fixes and keeps; the
+worked-example document shows the idea. A re-run of the same command on the workstation will
+refresh that figure, the water-threshold figure, and use name-based class colours (water blue,
+forest dark green, barren brown).
+\end{careful}
+
+\end{document}
