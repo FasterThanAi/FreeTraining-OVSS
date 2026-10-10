@@ -168,17 +168,17 @@ are right) is not yet measured.
 ## UAVid — a fifth dataset, and the first where a ResNet-18 student does NOT break even (`prereg/predict_adaptive_fusion.md` part 2, 10 Oct)
 
 Calibrate on 200 real train frames (20 flights), evaluate on all 70 val frames (7 other flights).
-Corrected vocabulary (`low vegetation`). Land cover, Δ vs C, 2 seeds. The N = 25 row was not
-pasted back and is still to be recorded.
+Corrected vocabulary (`low vegetation`). Land cover, Δ vs C, 2 seeds.
 
 | N frames | student | C | SS (student alone) | FS (fused) | FS − SS | α | discard A → C → FS |
 |---|---|---|---|---|---|---|---|
+| 25 | ResNet-18 | 65.01 | −7.49 (0/2) | **+0.71** (2/2) | +8.20 | 0.25, 0.5 | 7.74 → 6.64 → 5.22% |
 | 50 | ResNet-18 | 65.04 | −5.44 (0/2) | **+1.20** (2/2) | +6.64 | 0.5, 0.5 | 7.74 → 6.61 → 5.57% |
 | 100 | ResNet-18 | 64.76 | −4.46 (0/2) | **+2.44** (2/2) | +6.90 | 1, 1 | 7.74 → 6.19 → 3.56% |
 | 200 | ResNet-18 | 64.89 | −3.89 (0/2) | **+2.33** (2/2) | +6.23 | 1, 1 | 7.74 → 6.02 → 3.10% |
 | 200 | SegFormer-B2 | 64.89 | **+1.69** (2/2) | **+4.20** (2/2) | +2.51 | 2, 2 | 7.74 → 6.02 → 2.97% |
 
-ResNet-18 at 200 also: FP +0.75, SP −7.39. Full mIoU of FS: +1.02 / +2.43 / +2.40 / +4.48.
+ResNet-18 at 200 also: FP +0.75, SP −7.39. Full mIoU of FS: +0.65 / +1.02 / +2.43 / +2.40 / +4.48 (N = 25, 50, 100, 200, SegFormer).
 
 Per class FS − C (200 frames): ResNet-18 `road` +6.12, `car` +6.20, `low vegetation` +4.90, `tree`
 +2.90, `background` +2.80, `building` +1.08, ⛔ **`human` −7.20**; SegFormer-B2 `car` +9.69, `road`
@@ -193,7 +193,7 @@ Adaptive rule (SegFormer-B2, land cover): FS 69.09, FS+ 69.09 (chose fusion), CW
 | U1 | student alone beats both levers at 200 frames, both seeds | ResNet-18 −3.89 (0/2); SegFormer-B2 +1.69 (2/2) | ⛔ ResNet / ✅ SegFormer |
 | U2 | FS > C and FS > SS at 200, both seeds | +2.33 / +4.20, FS − SS +6.23 / +2.51 | ✅ |
 | U3 | break-even by 100 frames | SS −4.46 | ⛔ |
-| U4 | FS ≥ C − 0.3 at every N | +1.20, +2.44, +2.33 (N = 25 not yet read) | ✅ so far |
+| U4 | FS ≥ C − 0.3 at every N | +0.71, +1.20, +2.44, +2.33 | ✅ |
 
 Reading:
 
@@ -202,8 +202,8 @@ Reading:
    +20.01). The likely reason, consistent with LoveDA's "count scenes, not tiles": 200 frames are 20
    flights of 10 consecutive, nearly identical frames, so the student effectively sees 20 scenes.
    The stronger SegFormer-B2 does break even (+1.69).
-2. ⭐ **The fused rule still beats both levers at every budget read (+1.20 to +4.20), and SAM 3's
-   share is the largest in the project**: FS − SS +6.2 to +6.9 with ResNet-18, against +1.7 to +2.8
+2. ⭐ **The fused rule beats both levers at every budget, both seeds (+0.71 at 25 frames to +4.20),
+   and SAM 3's share is the largest in the project**: FS − SS +6.2 to +8.2 with ResNet-18, against +1.7 to +2.8
    on the other datasets at 200. The teacher matters most where labelled scenes are fewest.
 3. ⛔ **`human` gets worse under fusion (−7.20, −3.03).** It is 0.19% of pixels; at the 960×540
    cache grid the student cannot see people, and fusion overrides SAM 3's detections of them. A

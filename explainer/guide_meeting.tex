@@ -982,6 +982,7 @@ rule is never more than 0.3 below the levers at any budget.
 \begin{center}\small
 \begin{tabular}{llrrrr}\toprule
 labelled frames & student & student alone & fused & fused minus student & weight $\alpha$\\\midrule
+25 & ResNet-18 & $-7.49$ & \textbf{+0.71} & +8.20 & 0.25, 0.5\\
 50 & ResNet-18 & $-5.44$ & \textbf{+1.20} & +6.64 & 0.5\\
 100 & ResNet-18 & $-4.46$ & \textbf{+2.44} & +6.90 & 1\\
 200 & ResNet-18 & $-3.89$ & \textbf{+2.33} & +6.23 & 1\\
@@ -994,13 +995,13 @@ labelled frames & student & student alone & fused & fused minus student & weight
   200 frames is \emph{worse} than calibrated SAM~3, the first dataset where that happens. The likely
   reason: 200 frames are 20 flights of 10 nearly identical frames, so the student really sees about
   20 scenes (the same ``count scenes, not tiles'' lesson as LoveDA).
-\item The teacher's added value is the largest in the project here (+6.2 to +6.9), exactly where
+\item The teacher's added value is the largest in the project here (+6.2 to +8.2), exactly where
   labelled scenes are fewest. The real pixels thrown to background fall from 7.74\% to 2.97\%.
 \item One class gets worse: \emph{human} ($-7.20$ with ResNet-18, $-3.03$ with SegFormer-B2). People
   are 0.19\% of the pixels and too small for the student at the reduced resolution.
 \item The adaptive rule has no room on UAVid: the tile oracle (68.38) is below the single fused rule
   (69.09), and the adaptive rule costs 0.35. The pre-registered pass marks D1 to D5 are scored on
-  the other four datasets, still running. The 25-frame row is still to be recorded.
+  the other four datasets, still running.
 \end{itemize}
 
 \begin{careful}{An engineering problem we fixed}
@@ -1026,8 +1027,8 @@ two seeds must be read separately, not only their average.
 \item \textbf{Read and score the adaptive rule} (D1 to D5). If it passes, check it with the official
   evaluation program and add it to the paper as an adaptive version of the method. If it fails,
   report that the room exists and one simple rule did not reach it, and keep the single $\alpha$.
-\item \textbf{UAVid student: done} (Section~16). Record the 25-frame row and add UAVid to the
-  student tables as the fifth dataset.
+\item \textbf{UAVid student: done} (Section~16). Add UAVid to the student tables as the fifth
+  dataset.
 \item \textbf{Swap the teacher.} So far the teacher is always SAM~3. A reviewer will ask whether the
   combination works with a different, weaker teacher. The supervised students never see the
   teacher during training and are already saved, and we already have full score caches for two
