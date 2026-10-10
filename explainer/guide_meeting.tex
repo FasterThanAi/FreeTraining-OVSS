@@ -1,0 +1,1146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,xcolor,tabularx,longtable}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{guide_figs/}{../docs/}{real_frames/}}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{cgreen}{HTML}{1b7f3b}
+\definecolor{cred}{HTML}{b3261e}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+
+\newtcolorbox{idea}[1]{colback=cblue!4,colframe=cblue!75!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{why}[1]{colback=cpale,colframe=cink,fonttitle=\bfseries,title={#1},boxrule=0.6pt,
+  arc=2pt,breakable}
+\newtcolorbox{careful}[1]{colback=corange!5,colframe=corange!80!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newcommand{\up}[1]{\textcolor{cgreen}{\textbf{#1}}}
+\newcommand{\down}[1]{\textcolor{cred}{\textbf{#1}}}
+\newcommand{\q}[1]{\paragraph{#1}}
+
+\title{\textbf{From One Threshold to a Trained Student}\\[6pt]
+\large The whole project explained from the beginning, with the measured results,\\
+for the progress meeting with the guide}
+\author{FreeTraining-OVSS \quad$\cdot$\quad IIITDM Kurnool}
+\date{10 October 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{idea}{How to read this document}
+Every part answers the same questions in the same order: \textbf{what} is it, \textbf{why} did we
+need it, \textbf{how} does it work, \textbf{what did we find}, and \textbf{what does it mean}. No
+earlier knowledge of deep learning is assumed. Every special word is explained the first time it
+appears and again in the glossary at the end (Appendix~B).
+
+Every number and every chart comes from a measurement we made and recorded in the project
+repository. Appendix~C says which results file each number comes from. Where a result is
+still running, the document says so and shows only what was decided \emph{before} it was run.
+\end{idea}
+
+\begin{idea}{The whole project on one page}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The task.} Give a computer an aerial photograph and a list of class names
+  (\emph{building, road, water, forest}\ldots), and ask it to colour every pixel with the right
+  class. The best published method that needs no training, \textbf{SegEarth-OV3}, uses the large
+  model \textbf{SAM~3}. We reproduced its published scores to within 0.04 points on LoveDA, Potsdam and Vaihingen.
+\item \textbf{The problem we found.} SegEarth-OV3 throws a pixel into a ``background'' bin when its
+  confidence is below \emph{one} fixed number, the threshold. On the LoveDA dataset this throws
+  away \textbf{29.68\%} of all real land-cover pixels. Simply lowering the threshold rescues pixels
+  but gets \textbf{1.73 wrong for every 1 right}.
+\item \textbf{Lever 1: one threshold per class.} Different classes need the bar in opposite
+  directions. Fitting one threshold per class on about 200 labelled tiles gives
+  \up{+1.18} on LoveDA and up to \up{+2.51} elsewhere, positive on every pipeline tested.
+\item \textbf{Lever 2: one scale per class.} Some pixels are not thrown away, they are given to the
+  wrong class. Multiplying each class's score by its own factor before choosing fixes that:
+  \up{+4.86} Potsdam, \up{+5.89} UAVid, \up{+5.84} DLRSD. Both levers together are verified by the
+  official evaluation program on held-out tiles.
+\item \textbf{The label cost cannot be removed.} We tried 26 ways of setting the decision without
+  dense labels. All failed, each for a reason we measured.
+\item \textbf{The student.} Since the 200 labelled tiles are needed anyway, we also used them to
+  \emph{train} a small network (the ``student'') and combined its opinion with SAM~3's
+  (the ``teacher''). Verified result with a SegFormer-B2 student: Potsdam 57.88 $\to$
+  \up{69.61}, Vaihingen 60.76 $\to$ \up{72.49}, LoveDA 47.58 $\to$ \up{60.60}. Better than the
+  calibrated teacher in \textbf{24 of 24} repeated runs.
+\item \textbf{The adaptive rule (running now).} One combination weight per dataset is not always
+  best: on DLRSD the student alone is sometimes better than the combination. We pre-registered one
+  simple rule that chooses the weight tile by tile. Its pass mark was fixed before the run.
+\item \textbf{Next.} Read the adaptive rule and the UAVid student results, test the combination
+  with a weaker teacher, and write the paper for IEEE Transactions on Geoscience and Remote Sensing.
+\end{enumerate}
+\end{idea}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\part*{Part A: The background}
+\addcontentsline{toc}{part}{Part A: The background}
+
+\section{The task in plain words}
+
+\q{What is semantic segmentation?}
+A photograph is a grid of pixels. \textbf{Semantic segmentation} means giving \emph{every} pixel a
+class label: this pixel is road, that pixel is water. The output is a coloured map of the same size
+as the photograph.
+
+\q{What is ``open vocabulary'' and ``training-free''?}
+Normally a segmentation network is trained for a fixed list of classes using thousands of
+hand-labelled images. \textbf{Open vocabulary} means the class list is typed in as words at the
+moment you use the model, so you can ask for ``solar panel'' even if nobody trained for it.
+\textbf{Training-free} means no network weights are changed for the new dataset. The model is used
+as it was released. (We never call this ``unsupervised'': the class names are given, which is a
+form of supervision.)
+
+\q{What is SAM~3?}
+\textbf{SAM~3} (Segment Anything Model, version 3, released by Meta) is a very large model that
+takes an image and a short text such as ``building'' and returns, for every pixel, a number between
+0 and 1 saying how strongly that pixel looks like the text. It also returns a \emph{presence
+score}: one number per class per image saying ``is this class in the picture at all?''
+
+\q{What is SegEarth-OV3, and why is it our baseline?}
+\textbf{SegEarth-OV3} (published December 2025) is the recipe that turns SAM~3 into an aerial-image
+segmenter. It is the best training-free method for this task and its code is public. Our project
+measures everything as a change against it. Its rule, applied to every pixel, is drawn in
+Figure~\ref{fig:pipeline}:
+\begin{enumerate}
+\item For each class, ask SAM~3 for a score map (0 to 1 per pixel).
+\item Multiply each class's scores by that class's presence score.
+\item Give the pixel the class with the highest score. Choosing the largest value is called the
+  \textbf{argmax}.
+\item If that highest score is below the \textbf{threshold} (written $\tau$, the Greek letter tau;
+  0.5 on LoveDA, 0.1 on Potsdam), throw the pixel into the ``background'' class instead.
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g01_pipeline}
+\caption{The baseline pipeline and the places where our three changes act.}\label{fig:pipeline}
+\end{figure}
+
+\q{What is a tile?}
+Aerial photographs are huge, so datasets cut them into square pieces called \textbf{tiles} (for
+example 1024 by 1024 pixels on LoveDA). Every count of ``200 labelled tiles'' in this document
+means 200 such pieces with a correct, hand-drawn label map (the \textbf{ground truth}).
+
+\section{How we measure success}
+
+\q{Intersection over Union for one class.}
+Take all pixels that truly are water and all pixels the model \emph{called} water. The
+\textbf{Intersection over Union} is the size of the overlap divided by the size of the two areas
+together (Figure~\ref{fig:iou}). It is 1 (or 100\%) for a perfect answer and 0 when the two areas
+do not touch. It punishes both mistakes: missing true water makes the overlap smaller, and calling
+dry land water makes the union bigger.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\linewidth]{g02_iou}
+\caption{Intersection over Union with small numbers.}\label{fig:iou}
+\end{figure}
+
+\q{Mean Intersection over Union: the headline number.}
+Compute the Intersection over Union for every class and take the plain average. This is the
+number every paper in the field reports (written mIoU in papers). A change of ``+1.18'' in this
+document means the average went up by 1.18 percentage points. We call one percentage point
+``one point''.
+
+\q{Precision and recall.}
+\textbf{Precision} answers: when the model says ``water'', how often is it right?
+\textbf{Recall} answers: of all the true water, how much did the model find? A model can have high
+precision and low recall (it is careful and silent) or the reverse (it shouts ``water''
+everywhere).
+
+\q{Pixel accuracy.}
+The share of \emph{all} pixels that are labelled correctly. Big classes count more. We report it
+because a reader can fairly ask whether the mean went up only because a few tiny classes improved;
+pixel accuracy cannot be moved by tiny classes.
+
+\q{The ``catch-all'' class and the land-cover mean.}
+Some datasets have a class that means ``everything else'' (``background'' on LoveDA, ``clutter''
+on Potsdam). We call it the \textbf{catch-all}. It counts as one full class in the average even
+when it is meaningless, so it can push the headline up or down without the real map changing. We
+therefore always report two numbers: the normal mean, and the \textbf{land-cover mean}, the
+average over the real classes only. Every fit in this project optimises the land-cover mean, so
+the method cannot ``win'' by repairing the catch-all.
+
+\section{The datasets, and why we reproduced the baseline first}
+
+\begin{table}[h]\centering\small
+\caption{The six datasets. ``Published'' is SegEarth-OV3's own number; ``ours'' is our run of their
+code. A dataset is only used for claims after the two agree (or the gap is reported).}
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.2cm}>{\raggedright}Xrrrr}\toprule
+dataset & what it is & tiles & classes & published & ours\\\midrule
+LoveDA & satellite, cities and villages in China, 0.3 metre pixels & 1669 & 7 & 47.4 & 47.38\\
+Potsdam (ISPRS) & aircraft photos of a German city, 5 centimetre pixels & 2016 & 6 & 57.8 & 57.83\\
+Vaihingen (ISPRS) & aircraft photos with an infrared camera, 9 centimetre pixels & 398 & 6 & 60.8 & 60.76\\
+UAVid & drone video frames of streets, 3840 by 2160 pixels & 70 (+200) & 7 & 54.7 & 56.86\\
+DLRSD & 21 kinds of scene (beach, harbour, freeway\ldots), 256 by 256 pixels & 2100 & 17 & none & 37.89\\
+OpenEarthMap & global land cover & 384 of 500 & 9 & 42.9 & 44.19\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{why}{Why reproduce the published number before anything else?}
+If our copy of their pipeline gave a different score, any ``improvement'' could just be a bug in
+our copy. Matching to within 0.04 points on LoveDA, Potsdam and Vaihingen proves we are measuring
+the same thing they measured. UAVid comes out 2.16 points \emph{higher} than published for a
+reason we could not find from their released files; we report both numbers and only claim
+changes measured on our own run. DLRSD has no published SegEarth-OV3 number, so for it we
+committed the class names and settings in writing before running anything.
+(``ISPRS'' is the International Society for Photogrammetry and Remote Sensing, which publishes
+Potsdam and Vaihingen. ``DLRSD'' is the Dense Labeling Remote Sensing Dataset. ``UAVid'' is the
+Unmanned Aerial Vehicle video dataset.)
+\end{why}
+
+\section{The problem we found}
+
+\q{What happens to the pixels below the threshold?}
+We instrumented the pipeline to count, for every tile, how many pixels that truly belong to a real
+class end up in ``background''. On LoveDA validation: \textbf{323,184,908 pixels, 29.68\% of all
+real land-cover pixels}. Before running this we had agreed that anything under 5\% would mean the
+project idea was weak. It cleared that bar six times over.
+
+\q{Why not just lower the threshold?}
+That is the first question anyone asks, so we measured it (Figure~\ref{fig:global}). Lowering the
+single threshold from 0.5 to 0.1 rescues two thirds of the thrown-away pixels, and the score
+\emph{falls} by 5.54 points. Following one class through shows why: going from 0.5 to 0.1 rescues
+85 million agricultural pixels and creates 148 million new wrong agricultural pixels,
+\textbf{1.73 wrong for every 1 right}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g03_global_threshold}
+\caption{One global threshold, three settings, LoveDA. Rescuing pixels with one number costs more
+than it gains.}\label{fig:global}
+\end{figure}
+
+\q{Why does one number fail?}
+Figure~\ref{fig:pr} shows precision and recall for each LoveDA class at the published setting.
+\textbf{Water is right 89.5\% of the time it fires but finds only 54.7\% of the water}: it is
+too careful and should get a \emph{lower} bar. Background shows the reverse pattern. Building and
+road are balanced. One threshold cannot be too low for one class and too high for another at the
+same time. That observation is the whole starting point of the method.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g04_precision_recall}
+\caption{LoveDA baseline precision and recall per class.}\label{fig:pr}
+\end{figure}
+
+\q{Two ways a pixel ends up wrong.}
+A real pixel can reach ``background'' in two ways: (A) its winning score was below the threshold
+(94.0\% of cases on LoveDA), or (B) the background class itself won the argmax (6.0\%, all of them
+water, in 24 tiles). A threshold can only touch case (A). Separately, 9.9\% of real pixels are
+given to a \emph{different real class}, which no threshold can touch either. Across the whole
+dataset, being silent (thrown to background) outnumbers being wrong (another real class) by about
+\textbf{3 to 1}. Lever~1 targets the silence; lever~2 targets the wrong-class cases.
+
+\begin{careful}{What failed before the levers (August)}
+The original project plan was to rescue the thrown-away pixels using which classes usually border
+which (a ``co-occurrence prior''). We built it and tested it honestly. A \emph{perfect} version of
+that prior added only 0.3 points over simply copying the largest neighbouring region, and nine
+different signals could not tell which background pixels were worth rescuing on LoveDA. We closed
+that idea and kept the measurement. This is why the method changed direction.
+\end{careful}
+
+%==================================================================================================
+\part*{Part B: The two levers}
+\addcontentsline{toc}{part}{Part B: The two levers}
+
+\section{Lever 1: one threshold per class}\label{sec:lever1}
+
+\q{What is it?}
+Instead of one threshold for all classes, give each class its own threshold $\tau_c$ (the small
+$c$ means ``for class $c$''). A pixel whose winning class is water is compared with water's
+threshold; a road pixel with road's. Nothing else in the pipeline changes. No network weights are
+trained.
+
+\q{Why should it work?}
+Because the classes need the bar in opposite directions (Figure~\ref{fig:pr}). The baseline
+already uses labelled tiles to choose its \emph{one} threshold per dataset (0.5 on LoveDA, 0.1 on
+Potsdam). We spend the same kind of labelled data on one threshold per class instead.
+
+\q{How is it computed? Step by step.}
+\begin{enumerate}
+\item \textbf{Run SAM~3 once} over the labelled calibration tiles and save, for every pixel, three
+  things: the true class, the class SAM~3 picked, and the winning score. Running SAM~3 is the slow
+  part (about 24 minutes for LoveDA on our graphics card); everything after this is arithmetic.
+\item \textbf{Make a table of counts} (a histogram): for every combination of true class, picked
+  class and score range, how many pixels fall there. The scores from 0 to 1 are cut into
+  \textbf{200 ranges} of width 0.005.
+\item \textbf{Try every threshold.} The candidate values are 0.000, 0.005, 0.010, \ldots, 1.000:
+  \textbf{201 values}. For one class at a time, try all 201 values with the other classes held
+  fixed, compute the land-cover mean from the count table, and keep the best value. Then move to
+  the next class. Repeat until nothing changes. This search pattern is called
+  \textbf{coordinate ascent}.
+\item \textbf{Start from the best single threshold}, so the result can never be worse than the
+  best possible one-threshold rule on the calibration tiles.
+\end{enumerate}
+
+\begin{why}{Why 201 values, a step of 0.005?}
+The scores live between 0 and 1. A step of 0.005 is much finer than any difference that matters:
+around the best threshold, the score curve is usually flat for many steps (for water on LoveDA,
+29 steps in a row give the same peak). A finer step would not help, because the saved scores are
+stored with limited precision (16-bit numbers) and a finer step would start measuring that
+rounding noise (we measured the rounding at 0.031\% of pixels). A coarser step could miss the peak.
+\end{why}
+
+\begin{why}{Why is one pass over the classes enough, and why is it fast?}
+When the argmax is fixed, changing water's threshold can only move a water pixel between ``water''
+and ``background''. It can never turn a water pixel into road. So the true positives, false
+positives and false negatives of each real class depend only on that class's own threshold, and
+the problem splits into one small problem per class. We checked this: the answer changes by
+exactly 0.000000 when the search is repeated, on 19 class searches over three datasets. So the
+search costs 201 times the number of classes instead of 201 to the power of the number of classes.
+\end{why}
+
+\begin{why}{Why optimise the land-cover mean and not the normal mean?}
+On OpenEarthMap, optimising the normal mean ``bought'' +5.80 points by repairing the meaningless
+catch-all class, while the real land-cover classes got \emph{worse} by 1.77. Excluding the
+catch-all from the objective removes that cheat. We still report both numbers afterwards.
+\end{why}
+
+\q{What did the fitted thresholds look like?}
+Figure~\ref{fig:taus} shows the LoveDA fit used in the verified run. Four classes get a lower bar
+than 0.5 and two get a higher one. Water drops to 0.175, exactly what its high precision and low
+recall suggested. Figure~\ref{fig:taucurves} shows, for each class, how its own Intersection over
+Union changes as its threshold slides from 0 to 1, on the calibration tiles (dashed) and on the
+1469 unseen tiles (solid). The two curves have their peaks in nearly the same place, which is why
+a threshold fitted on 200 tiles works on other tiles.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.82\linewidth]{g05_fitted_thresholds}
+\caption{Fitted thresholds on LoveDA (fitted on 200 tiles).}\label{fig:taus}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig10_tau_curves}
+\caption{Real data, LoveDA: each class's Intersection over Union against its own threshold
+($\tau_c$), all other thresholds held at the fitted values. Dotted line: the published 0.5.
+Coloured vertical line: the fitted value. The last two panels show that the catch-all is the only
+place where the classes affect each other.}\label{fig:taucurves}
+\end{figure}
+
+\q{Is there a formula for the best threshold?}
+Yes, once it is stated in the right units. Look only at the pixels sitting exactly at the
+threshold (the ``marginal'' pixels, the ones the threshold is deciding about). Call the fraction
+of them that are correct the \textbf{local precision}, $q$. At the best threshold,
+\[
+q \;=\; \frac{\text{IoU}}{1+\text{IoU}} .
+\]
+In plain words: \emph{keep lowering a class's threshold until fewer than about one third of the
+pixels you are letting in are correct, then stop.} The target is always below one half, because
+Intersection over Union counts a missed pixel as heavily as a wrong one. Figure~\ref{fig:law}
+shows it on real LoveDA data: the dotted line through the peak passes through the crossing of the
+other two curves. This is the Intersection-over-Union version of a published result by Lipton,
+Elkan and Naryanaswamy (2014) for a different quality measure (the F1 score); we cite it and claim no priority. What is new
+is that it holds on uncalibrated SAM~3 scores (6 of 7 datasets checked, two different models).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig13_threshold_law}
+\caption{Real data: the best threshold is where local precision (red) meets the target
+IoU/(1+IoU) (green).}\label{fig:law}
+\end{figure}
+
+\q{Why can't we use that formula without labels?}
+Because local precision must be estimated to within $\pm0.05$, and the best of four label-free
+estimators we built only reaches $\pm0.111$. It also explains why eleven earlier label-free rules
+failed: they all used the precision of the \emph{whole} class (for example 0.910 for DLRSD ship),
+not the precision at the threshold (0.244 for the same class). They were measuring the wrong
+precision, by a factor of 5 to 30.
+
+\section{How we test fairly: calibration, folds, seeds}\label{sec:fair}
+
+This section answers ``how do we know the gains are real and not luck?''. It applies to every
+result in this document.
+
+\q{Calibration tiles and held-out tiles.}
+The thresholds are \emph{fitted} on labelled \textbf{calibration tiles} and \emph{scored} on
+different tiles the fit never saw (\textbf{held-out tiles}). Scoring on the same tiles used for
+fitting would flatter the method.
+
+\q{What is five-fold cross-validation?}
+Split all tiles into five equal groups (``folds''). Fit on four groups, score on the fifth. Repeat
+five times so every tile is scored once (Figure~\ref{fig:folds}). We report the \textbf{mean} of
+the five gains and their \textbf{standard deviation} (how much they spread).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.8\linewidth]{g25_folds}
+\caption{Five-fold cross-validation.}\label{fig:folds}
+\end{figure}
+
+\q{The pass rule we use (the ``gate'').}
+A result counts as established only if \textbf{all five folds are positive} and \textbf{the mean
+minus two standard deviations is still above zero}. Roughly, the second condition says that even a
+pessimistic fold would still be a gain. It is strict on purpose: several of our ideas failed it.
+
+\q{Why folds must keep whole scenes together.}
+UAVid's validation set is 7 flights of 10 \emph{consecutive} video frames. Neighbouring frames are
+nearly identical. When frames of the same flight were put in both the fitting and the scoring side,
+the method looked better than it was: \textbf{+1.05} instead of the true \textbf{+0.51}, so the leak
+was worth +0.54 points. Since then, folds on UAVid and Potsdam keep each scene (flight, source
+image) entirely on one side (``group-disjoint''). On Vaihingen, whole areas are held out. On LoveDA,
+blocks of 100 consecutive tile numbers act as scenes.
+
+\q{Why DLRSD does the opposite.}
+On DLRSD some classes exist in only one kind of scene (airplanes appear only in the airport
+category). Holding out whole scene types would leave those classes with no calibration pixels at
+all. So on DLRSD every fold gets the same number of tiles from each of the 21 scene types
+(``stratified''). Which precaution to use is a property of the data, not a habit.
+
+\q{Why about 200 labelled tiles?}
+We measured the gain against the number of calibration tiles, with repeated random draws
+(Figure~\ref{fig:lc}). Below 50 tiles the fit \emph{hurts}. From \textbf{200 tiles every draw is
+positive}. With both levers, 200 tiles give +1.60, more than lever~1 alone with 800 tiles
+(+1.26). On UAVid and on the CLIP-based pipeline about 25 tiles are enough.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g07_learning_curve}
+\caption{Real data, LoveDA: gain against the number of labelled calibration tiles.}\label{fig:lc}
+\end{figure}
+
+\q{What is a seed, and where are seeds used?}
+Computers make ``random'' choices with a number generator that starts from a number called the
+\textbf{seed}. The same seed always gives the same choices, so a run can be repeated exactly.
+Different seeds give different but equally fair choices, so running two seeds shows whether a
+result depends on luck. Seeds appear in these places:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{4.6cm}>{\raggedright}p{3.2cm}X}\toprule
+what is random & seed used & why it matters\\\midrule
+which tiles go in which fold (five-fold tests) & seed 0 & fixes the split; a bug once made this depend on another setting, and it was fixed so the folds depend on the seed alone\\
+which 200 tiles are the calibration set (verified runs and the student) & split seed 0; ``draws'' 0, 1, 2 & three different draws test whether we were lucky in the choice of labelled tiles\\
+which pixels are sampled for the lever~2 search (40,000 per tile) and the student combination fit (10,000 per tile) & the run's seed & the search uses a sample to stay fast; the final score is always computed on all pixels\\
+the student network: starting weights of the new layers, the order of training tiles, crops, rotations and flips & seeds 0 and 1 & two seeds show the student's result is not one lucky training run\\
+which half of the labelled tiles each of the two half-students learns (Section~\ref{sec:student}) & 1000 + seed & a fixed, repeatable split\\\bottomrule
+\end{tabularx}\end{center}
+
+So ``24 of 24 runs'' in Part~C means 4 datasets $\times$ 3 calibration draws $\times$ 2 training
+seeds, and every one of them was positive.
+
+\begin{why}{Why commit predictions in writing before running (``pre-registration'')?}
+If you try many ideas and report only the one that worked, some will work by luck. So before each
+major run we wrote down, in a file saved to the repository with a timestamp, what we expected and
+what result would count as success or failure. Afterwards we score every prediction, including
+the failures. Several of our own predictions failed and are reported as failures.
+\end{why}
+
+\section{Lever 2: one scale per class}\label{sec:lever2}
+
+\q{What is it?}
+Before choosing the winning class, multiply each class's score by its own factor $w_c$ (the
+\textbf{scale}). A scale above 1 helps that class win; below 1 makes it win less. Then apply the
+per-class threshold of lever~1 to the \emph{original} (unmultiplied) score.
+
+\q{Why was it needed?}
+Lever~1 can only decide whether the winning class is \emph{kept}. It cannot change \emph{which}
+class won. On Potsdam, the class ``tree'' is right 93\% of the time it fires but finds only 39\% of
+the trees. We measured where its missing pixels go: only 2.9\% are below the threshold, and 58.4\%
+were won by another class (mostly grass). No threshold can return a pixel that grass already won.
+Figure~\ref{fig:l2concept} shows the idea on one pixel.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{g08_lever2_concept}
+\caption{Lever 2 on one illustrative pixel. The scales are of the size the fit chose on Potsdam.}
+\label{fig:l2concept}
+\end{figure}
+
+\q{How is it computed?}
+\begin{enumerate}
+\item This needs every class's score at every pixel, not only the winner's, so a larger cache is
+  saved (``full cache'').
+\item Start with every scale equal to 1, which reproduces the published pipeline exactly.
+\item For one class at a time, try each of \textbf{11 candidate scales}: 0.40, 0.48, 0.577, 0.693,
+  0.833, 1.00, 1.201, 1.443, 1.733, 2.081, 2.50. For \emph{every} trial, refit all the thresholds of
+  lever~1 from scratch (because a new winner changes what the best thresholds are), then score.
+  Keep the best scale.
+\item After each pass, rescale the whole set so their geometric mean is 1.
+\item Repeat up to 3 passes.
+\end{enumerate}
+
+\begin{why}{Why these 11 values, and why spaced like that?}
+What matters for an argmax is the \emph{ratio} between two classes: halving one class is the same
+kind of move as doubling another. So the candidates are spaced evenly on a multiplication scale
+(``log-spaced''): each value is about 1.2 times the previous one. The range is symmetric in that
+sense: $0.40 = 1/2.5$, so the search can push a class down by the same factor it can push one up.
+The value 1.00 is in the list, so ``change nothing'' is always available. Eleven values keep the
+search affordable: each candidate needs a full threshold refit, so the cost is
+11 $\times$ number of classes $\times$ (one threshold fit), a few minutes on an ordinary processor, with no graphics card.
+\end{why}
+
+\begin{why}{Why rescale to a geometric mean of 1?}
+Multiplying \emph{every} class by the same number changes nothing (the same class still wins). So
+the scales are only defined up to one common factor. Fixing the geometric mean at 1 removes that
+freedom so the numbers can be compared. This is also why a fitted value can end slightly outside
+the search range (LoveDA water at 2.55).
+\end{why}
+
+\begin{why}{Why does the threshold read the original score, not the multiplied one?}
+If the threshold read the multiplied score, a scale would simply act like a different threshold
+and lever~2 would add nothing new. Keeping them separate gives each lever one job: the scale
+decides \emph{who wins}, the threshold decides \emph{whether the winner is kept}.
+\end{why}
+
+\subsection{Why the range 0.40 to 2.50, and not wider or narrower}
+
+\q{The question.}
+(The range is 0.40 to 2.50; it is sometimes misremembered as ``0.4 to 2.4''.) The range was chosen at the start, before we knew how far classes would want to move. On DLRSD,
+the class ``mobile home'' finished at the top of the range (2.488) and still scored nearly zero.
+On Potsdam, tree wanted more than 2.50. A finished value at the edge means the range may be
+limiting the method, so we tested a much wider range, 0.10 to 10 (27 values, same step), on four
+datasets, with the same folds (Figures~\ref{fig:grid} and~\ref{fig:range}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g09_scale_grid}
+\caption{The two search ranges on a multiplication (log) axis, and real fitted values.}
+\label{fig:grid}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g10_range_ablation}
+\caption{Real data: lever~2 gain with the method's range and the wide range.}\label{fig:range}
+\end{figure}
+
+\q{What we found.}
+\begin{itemize}
+\item Wider \textbf{wins on two datasets}: DLRSD +5.84 $\to$ +6.88 and Potsdam +4.86 $\to$ +5.52.
+  These are exactly the datasets where a class was squeezed hard against the edge.
+\item Wider \textbf{loses on two}: LoveDA +1.16 $\to$ +0.97 with four times the spread (it fails
+  the gate) and UAVid +5.89 $\to$ +5.65.
+\item On DLRSD the extra gain is bought with pixels: the mean goes up 1.10 but pixel accuracy goes
+  \emph{down} 2.13, because four rare classes (7.3\% of pixels) gain at the expense of buildings,
+  water and pavement (39.4\% of pixels).
+\end{itemize}
+
+\q{Why not narrower?}
+Potsdam tree already wanted 6.17 and the default range cut it at 2.50; a narrower range would cut
+it more and lose part of the +4.86. The range must at least allow a factor of about 2.5 each way.
+
+\q{The decision, and why.}
+The method keeps \textbf{0.40 to 2.50}. It is the only setting that passes the gate on all four
+datasets, every verified number uses it, and choosing a range per dataset would itself be another
+setting to fit from labels. The wide range is reported as a measured sensitivity: a hidden choice
+that nobody else reports, worth $-0.19$ to $+1.04$ points depending on the dataset.
+
+\subsection{Results of lever 2}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g06_lever_results}
+\caption{Real data: five-fold gains of both levers on seven dataset and pipeline combinations.
+``CLIP pipeline'' is ConInfer, a different published method built on a different model (CLIP).}
+\label{fig:levers}
+\end{figure}
+
+\q{What we found (Figure~\ref{fig:levers}).}
+\begin{itemize}
+\item Lever~1 is positive in \textbf{all seven} combinations and sits in a narrow band (+0.59 to
+  +2.51). It is the \textbf{reliable} lever.
+\item Lever~2 ranges from $-0.10$ to $+5.89$. It is the \textbf{high-payoff, variable} lever: very
+  large on Potsdam, UAVid and DLRSD, small on LoveDA, and not distinguishable from zero on Vaihingen
+  and on the CLIP pipeline for LoveDA.
+\item Both levers work on a second model family (CLIP, through ConInfer), so the finding is about
+  thresholded class scores in general, not a quirk of SAM~3.
+\end{itemize}
+
+Figure~\ref{fig:uavidvec} shows a whole fitted rule (UAVid): 14 numbers. The two green classes,
+``tree'' and ``vegetation'', are pushed apart by a factor of 6.6. They compete for the same
+pixels, and the fit had to decide between them.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g11_uavid_vectors}
+\caption{Real data: UAVid fitted thresholds and scales (fitted on train, applied to validation).}
+\label{fig:uavidvec}
+\end{figure}
+
+\q{Why does lever 2 work on Potsdam but not on Vaihingen?}
+Potsdam and Vaihingen use \emph{the same six class words}. Only the camera differs. Yet the levers
+swap roles (Figure~\ref{fig:vp}): lever~1 wins on Vaihingen, lever~2 on Potsdam. The reason is
+where the weakest class loses its pixels. Potsdam's tree loses almost everything at the argmax
+(only lever~2 reaches it). Vaihingen's low vegetation loses over a third to the threshold
+(lever~1 reaches it), and the classes holding the rest are usually right, so taking pixels from
+them costs as much as it gains.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g12_vaihingen_potsdam}
+\caption{Real data: same class words, opposite lever wins, and the reason.}\label{fig:vp}
+\end{figure}
+
+\begin{careful}{A correction we found ourselves: the vocabulary}
+On UAVid, much of lever~2's gain was repairing a careless class word. The class is called ``low
+vegetation'' but the shipped prompt was just ``vegetation'', which also describes trees. Changing
+that one word gave +3.53 on its own, and lever~2's gain fell from +5.64 to +2.03. Both routes end
+at the same score (63.55 against 63.62). So we report UAVid's method gain as +3.22, not +6.69. The
+same rule (``use the dataset's own class name'') made Potsdam \emph{worse} by 2.71
+(Figure~\ref{fig:vocab}): there is no simple rule for choosing words.
+\end{careful}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.82\linewidth]{g23_vocabulary}
+\caption{Real data: the effect of changing class words, compared with our whole method on LoveDA.}
+\label{fig:vocab}
+\end{figure}
+
+\section{Both levers together: verified results}
+
+\q{What does ``verified end to end'' mean?}
+All the fitting uses the saved cache, which is fast. To be sure the cache arithmetic matches the
+real pipeline, we wrote the fitted numbers into a configuration file and ran the unchanged
+official evaluation program on the held-out tiles. On every dataset the real score landed within
+0.05 points of the cache prediction (Figure~\ref{fig:e2e}). This also caught a real bug once: a
+template file was silently changing a different SAM~3 setting.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g15_e2e_chains}
+\caption{Real data: official-program scores on held-out tiles, published rule (A), + lever~1 (B),
++ lever~2 (C). UAVid shown with the original class word.}\label{fig:e2e}
+\end{figure}
+
+\q{Are the rescued pixels actually right?}
+This is the bridge between the problem and the method. Lowering the global threshold rescues
+pixels of which only 36.6\% are correct. The two levers rescue pixels of which \textbf{79.2\%} are
+correct (five-fold, LoveDA): about 6.6 times more accurate per rescued pixel
+(Figure~\ref{fig:recovery}, left). The method is not a ``rescue everything'' method. It lowers the
+bar where a class is precise (water, building, forest, barren) and raises it where a class is not
+(road, agricultural).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g13_recovery}
+\caption{Real data, LoveDA. Left: share of rescued pixels that are correct. Right: real pixels
+still thrown to background after each rule (the student fusion is Part~C).}\label{fig:recovery}
+\end{figure}
+
+\q{Does the whole picture improve, not only the average?}
+Pixel accuracy (Figure~\ref{fig:pixacc}) rises on DLRSD, Potsdam, UAVid and Vaihingen. On LoveDA it
+falls slightly ($-0.37$) because the catch-all ``background'' covers 36\% of every image and pulling
+pixels out of it costs more pixels than it gains, even though every real class except one improves.
+Counting only real-class pixels, LoveDA rises +5.16. We report both numbers.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\linewidth]{g14_pixel_accuracy}
+\caption{Real data: pixel accuracy before and after both levers.}\label{fig:pixacc}
+\end{figure}
+
+\section{What we tried that did not work, and why that matters}
+
+A reader will ask ``why not also try X?''. For most X we have a measured answer. The full list
+has 26 attempts to set the decision without dense labels and 13 further changes. A shortened
+version:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{5.2cm}X}\toprule
+idea & what happened\\\midrule
+Set the thresholds from the model's own scores (3 rules, 8 precision estimates, 4 curve estimators) & all below the labelled method; the needed accuracy ($\pm0.05$) is 2 to 10 times finer than the best estimate\\
+Copy thresholds from another labelled region, corrected for class mix & better than plain copying on 0 of 8 pairs; regions differ in \emph{appearance}, not class mix\\
+Use agreement between three different models instead of labels & 0 of 6 targets reached; the models make the \emph{same} mistakes\\
+Thresholds from a few clicked points per class & at least 80\% of the dense result on only 2 of 6 datasets\\
+Choose the class words automatically & 36.20 against the published 47.37\\
+Lever 3: re-weight SAM~3's two internal outputs per class & +0.04 / +0.22, not established\\
+Lever 4: per-class strength of the presence gate & +0.16, not established\\
+Lever 5: add a per-class offset as well as the scale & $-0.07$\\
+Average over flipped copies of the image & +0.29, but only +0.06 once lever~2 is applied\\
+Cut each tile into smaller windows & $-3.85$\\
+One set of numbers per scene type & +1.77 DLRSD, $-2.03$ Potsdam\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{idea}{What all these failures add up to}
+About 200 labelled tiles (about 25 on some pipelines) cannot be avoided for setting the decision.
+Every route around them is closed with a measured reason. That conclusion is what led to Part~C:
+if the labelled tiles are unavoidable, what is the best use of them?
+\end{idea}
+
+\q{The audit of newer methods.}
+We also checked two 2026 methods that claim to beat older ones (ProC-SAM3 and ConInfer). We gave
+the old and the new method \emph{the same} 200-tile calibration and compared again
+(Figure~\ref{fig:audit}). In all four pairs the newer method's land-cover lead disappeared. A single
+published setting is an unreliable place to compare two pipelines, because each pipeline's
+threshold is wrong by a different amount.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{g22_audit}
+\caption{Real data: newer minus older method, before and after equal calibration.}\label{fig:audit}
+\end{figure}
+
+%==================================================================================================
+\part*{Part C: The student and the teacher}
+\addcontentsline{toc}{part}{Part C: The student and the teacher}
+
+\section{Why we moved to a student}\label{sec:student}
+
+\q{The question that changed the project (7 October).}
+Both levers need about 200 labelled tiles, and Part~B showed that this cannot be avoided. So the
+fair question is: \emph{given these 200 tiles, is calibrating SAM~3 the best thing to do with
+them?} The obvious alternative is to use the same tiles to \textbf{train} a small segmentation
+network directly.
+
+\q{What are the teacher and the student?}
+\begin{itemize}
+\item \textbf{Teacher}: SAM~3 inside SegEarth-OV3, with both levers fitted (we call this rung
+  \textbf{C}). Huge, knows the world, never trained on our data.
+\item \textbf{Student}: a small network trained on our labelled tiles, starting from general
+  image-recognition weights (see below). Knows only our data.
+\end{itemize}
+Two kinds of student were trained:
+\begin{itemize}
+\item \textbf{SUP} (supervised): trained on the 200 labelled calibration tiles.
+\item \textbf{PL} (pseudo-label): trained on the \emph{teacher's} answers over all tiles, no new
+  labels at all. Pixels the teacher threw to background are not taught (they are ignored), because
+  a discard means ``not sure'', not ``background''.
+\end{itemize}
+
+\q{The names of the arms (used in every chart).}
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+name & meaning\\\midrule
+A & published pipeline, one threshold\\
+C & both levers (the calibrated teacher); every gain in Part~C is measured against C\\
+SS & the SUP student alone\\
+SP & the PL student alone\\
+FS & SUP student \textbf{f}used with the teacher (the main method of Part~C)\\
+FP & PL student fused with the teacher\\\bottomrule
+\end{tabular}\end{center}
+
+\section{How the student is trained}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm}>{\raggedright}p{3.6cm}X}\toprule
+setting & value & why\\\midrule
+network (first round) & ResNet-18 encoder with a light decoder (about 11 million parameters in the encoder) & small and fast enough to train many copies on one 16 GB, 70 watt graphics card; a standard, well-understood choice\\
+network (second round) & SegFormer-B2 (about 27 million parameters) & a stronger modern network, to test whether the conclusions survive a better student\\
+starting weights & pretrained on ImageNet (general photographs) & 200 tiles are too few to learn edges and textures from nothing\\
+training length & 2000 steps, 8 crops per step & the same budget for every arm and every dataset, so comparisons are fair; not tuned per dataset\\
+crop size & 512 by 512 pixels & fits in graphics memory with 8 crops\\
+data augmentation & random 90-degree rotations and left-right flips & aerial images have no ``up'', so a rotated tile is an equally valid example; it multiplies the training data for free\\
+optimiser & AdamW; learning rate 0.0003 (ResNet-18); 0.00006 encoder and 0.0006 decoder with a 150-step warm-up (SegFormer, its standard recipe) & standard settings for each network; the learning rate decays smoothly to zero\\
+loss & cross-entropy, ignoring pixels with no label & the usual loss for per-pixel classification\\
+at test time & average the prediction with that of the flipped image & a cheap way to make the student's answer steadier\\
+softening & the student's raw outputs are divided by 2 before turning into probabilities & keeps an over-confident student from overwhelming the teacher; fixed once and not tuned, and the combination weight below absorbs most of its effect\\\bottomrule
+\end{tabularx}\end{center}
+
+\q{Cross-fitting: why two half-students?}
+The combination weight between student and teacher is fitted on the 200 calibration tiles. But a
+student that was trained on those very tiles has memorised them and would look perfect there, so
+the fit would trust it far too much. The fix (Figure~\ref{fig:xfit}): split the 200 tiles into two
+halves, train one student on each half, and on every calibration tile use the student that
+\emph{did not} see it. On unseen tiles the two students' probabilities are averaged.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g24_crossfit}
+\caption{Cross-fitting with two half-students.}\label{fig:xfit}
+\end{figure}
+
+\section{How the teacher and student are combined}\label{sec:fusion}
+
+\q{The rule in words.}
+For every pixel and every class, add up three things:
+\begin{itemize}
+\item the logarithm of the teacher's score (as before),
+\item the logarithm of that class's lever-2 scale (as before),
+\item $\alpha$ times the logarithm of the student's probability for that class (new).
+\end{itemize}
+The class with the largest total wins. Then the pixel is kept only if the teacher's
+\emph{original} score clears that class's threshold. In symbols:
+\[
+\text{label} \;=\; \arg\max_c \bigl[\log s_c + \log w_c + \alpha \log p_c\bigr],
+\qquad\text{keep if } s_{\text{label}} \geq \tau_{\text{label}}.
+\]
+Logarithms turn multiplication into addition, so this is the same as multiplying the teacher's
+score by the student's probability raised to the power $\alpha$.
+
+\q{What is $\alpha$, and why the values 0, 0.25, 0.5, 1, 2, 4?}
+$\alpha$ is how much the student's opinion counts. For each candidate value, the scales and
+thresholds are refitted, and the value that scores best on the calibration tiles is kept.
+\begin{itemize}
+\item $\alpha = 0$ means ``ignore the student'': it reproduces the calibrated teacher exactly. Having
+  it in the list guarantees the fused rule is never worse than C on the calibration tiles.
+\item The other values double each time (log-spaced again, for the same reason as the scales):
+  0.25 is ``a small nudge'', 1 means ``equal say'', 4 means ``the student mostly decides''.
+\item Larger than 4 is close to ``student alone'', which is measured separately as arm SS.
+\end{itemize}
+
+\q{Why is the threshold still read from the teacher's original score?}
+For the same reason as lever~2: it keeps the jobs separate. It has one side effect we measured: a
+pixel can still be thrown to background when the teacher is unsure even if the student is sure.
+This is part of why the adaptive rule below includes a ``student alone'' option.
+
+\section{Results of the student}
+
+\q{First result, ResNet-18, with whole scenes held out.}
+The first run used random tiles, and on Potsdam and LoveDA calibration tiles could come from the
+same scene as test tiles, which a trained student can exploit. We re-ran with whole scenes held out
+(Figure~\ref{fig:resnet}). The leak was real but small, and only for the student alone (Potsdam
++8.71 $\to$ +6.09); the fused result did not move.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g16_student_resnet}
+\caption{Real data: gain over the calibrated teacher C (land-cover mean), scenes held out.}
+\label{fig:resnet}
+\end{figure}
+
+\begin{idea}{What this result says}
+\begin{enumerate}
+\item The 200 labelled tiles are worth \textbf{more as training data than as calibration}: the
+  student alone beats the calibrated teacher by +4.26 to +9.17.
+\item Combining is best everywhere: the teacher still adds +1.7 to +2.8 on top of the student.
+\item The pseudo-label student, using no extra labels, also beats C (+1.45 to +5.02). On LoveDA it
+  never learns ``background'' and hurts that class; we always read the full mean beside it.
+\end{enumerate}
+\end{idea}
+
+\q{How many labelled tiles does the student need? (the break-even budget)}
+We repeated everything with 25, 50, 100 and 200 labelled tiles (Figure~\ref{fig:breakeven}).
+\begin{itemize}
+\item The student alone needs about \textbf{50 to 100} tiles to beat the calibrated teacher on
+  Potsdam and Vaihingen, \textbf{100 to 200} on LoveDA, and only \textbf{25 to 50} on DLRSD.
+\item The fused rule is \textbf{never below the calibrated teacher at any budget}. At 25 tiles it
+  chose $\alpha = 0$ on LoveDA and fell back exactly to the teacher.
+\item The teacher's added value is largest where labels are fewest (fused minus student at 25
+  tiles: +5.66 Potsdam, +5.24 Vaihingen, +21.28 LoveDA; at 200 tiles: +2.75, +2.74, +1.72).
+\item On LoveDA what matters is the number of \emph{scenes}, not tiles: 100 tiles from one region
+  lose; 200 tiles from two regions win.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g17_breakeven}
+\caption{Real data: gain over the calibrated teacher at the same number of labelled tiles.}
+\label{fig:breakeven}
+\end{figure}
+
+\q{A stronger student: SegFormer-B2.}
+SegFormer is a modern segmentation network built from ``transformer'' blocks, which look at
+relations between distant parts of the image. We implemented it in plain PyTorch (matching the
+reference implementation to 0.000002) because the official library could not be installed in our
+fixed software environment. Same tiles, seeds and budget; only the student changed
+(Figure~\ref{fig:segformer}). The stronger student is stronger, fusion is still best, and the
+teacher's share shrinks as the student improves, exactly as predicted in advance.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g18_segformer}
+\caption{Real data: ResNet-18 against SegFormer-B2, gain over C.}\label{fig:segformer}
+\end{figure}
+
+\q{Verified by the official evaluation program.}
+With a SegFormer-B2 student we wrote the full rule into the pipeline itself and ran the official
+program on held-out tiles (Figure~\ref{fig:stde2e}). Every rung matched its cache prediction
+within 0.03 points.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g19_student_e2e}
+\caption{Real data: official-program scores, published rule, both levers, fused student. On
+Vaihingen, part of the gain is the catch-all clutter class (+20.72); the land-cover mean goes
+71.64 $\to$ 73.73 $\to$ 81.74.}\label{fig:stde2e}
+\end{figure}
+
+\q{One real tile through every stage.}
+Figure~\ref{fig:tile} shows a held-out Potsdam tile. The published rule throws large patches into
+clutter (red). The levers remove most of that but still call trees grass. The student sees the
+trees, and the fused rule keeps the student's trees and the teacher's details.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{2_13_4608_1536_5120_2048_sheet}
+\caption{Real data, one held-out Potsdam tile, every stage of the deployed rule. Black outlines
+are the true class boundaries.}\label{fig:tile}
+\end{figure}
+
+\q{Are the rescued pixels right?}
+On LoveDA the fused rule rescues 18.72\% of all real-class pixels from background, and
+\textbf{90.3\%} of them are correct (0.11 wrong for every right one), against 71.9\% for both levers
+on the same tiles. The share still thrown away falls from 29.23\% to 13.52\%
+(Figure~\ref{fig:recovery}, right). One prediction failed: the fused rule also newly throws away
+3.00\% of pixels, above the 2\% we had predicted.
+
+\q{Is it luck? (three draws, two seeds)}
+We repeated the whole thing with three different random choices of the 200 labelled tiles and two
+training seeds, six runs per dataset (Figure~\ref{fig:multidraw}). The fused rule beat the
+calibrated teacher in \textbf{24 of 24} runs, and so did the student alone. The spread is small
+(for example Potsdam +8.85 with a standard deviation of 0.35).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{g20_multidraw}
+\caption{Real data: six runs per dataset; bar = mean, line = one standard deviation.}
+\label{fig:multidraw}
+\end{figure}
+
+\begin{careful}{The failure that led to the adaptive rule}
+On DLRSD the fused rule is on average \emph{below} the student alone ($-0.52$, below in 3 of 6
+runs; $-2.84$ at 100 tiles with ResNet-18). One combination weight per dataset cannot say ``trust
+the student more on this tile''. That is the problem Part~D addresses.
+\end{careful}
+
+%==================================================================================================
+\part*{Part D: The adaptive rule}
+\addcontentsline{toc}{part}{Part D: The adaptive rule}
+
+\section{Is there room for a per-tile choice?}
+
+\q{What is an oracle, and why measure one first?}
+An \textbf{oracle} is a rule that cheats by looking at the answers. It is not a method; it tells us
+the most any honest rule could possibly gain. Since an early idea in this project died in two
+minutes once its oracle showed only +0.146 of possible gain, we always compute the oracle before
+building anything.
+
+\q{The two oracles.}
+\begin{itemize}
+\item \textbf{Tile oracle}: for every test tile, pick whichever option (any $\alpha$ of the list, or
+  the student alone) gets the most pixels right on that tile.
+\item \textbf{Pixel oracle}: count a pixel as right if the teacher, the student or the fused rule
+  gets it right. An upper bound for any rule that chooses pixel by pixel.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g21_adaptive_ceiling}
+\caption{Real data: the room a perfect per-tile choice would have (``room per tile'' = tile oracle
+minus the best single rule).}\label{fig:ceiling}
+\end{figure}
+
+\q{What we found (Figure~\ref{fig:ceiling}).}
+A perfect per-tile choice would add \textbf{+5.93} on DLRSD and \textbf{+2.37} on Potsdam, but
+only +1.03 on Vaihingen and nothing on LoveDA ($-0.85$; the tile oracle chooses by pixel count, so
+it can be slightly worse than the best single rule). Our pre-registered bar (at least +2.0 on at
+least two datasets) was cleared, narrowly. So we were allowed to try exactly one adaptive rule.
+
+\section{The rule we pre-registered: agreement-gated fusion}
+
+\q{What is it?}
+For each tile, measure how often the calibrated teacher and the student pick the same class. We
+call this the tile's \textbf{agreement}. It needs no labels, so it can be computed on any new tile.
+\begin{enumerate}
+\item On the 200 calibration tiles, compute every tile's agreement (using the cross-fitted
+  students, so the agreement is honest).
+\item Sort the calibration tiles into \textbf{four equal groups} by agreement (lowest quarter to
+  highest quarter).
+\item In each group, find which option labels the most calibration pixels correctly. The options
+  are the six $\alpha$ values, each with its own fitted scales and thresholds, and ``student
+  alone''. Ties go to the normally chosen $\alpha$.
+\item On a new tile: compute its agreement, find its group, use that group's option.
+\end{enumerate}
+That is seven numbers per dataset (three group boundaries and four choices). Nothing is trained.
+
+\begin{why}{Why agreement, and why four groups?}
+Where the two models agree, it hardly matters how they are combined. Where they disagree a lot,
+one of them is badly wrong on that tile, and the calibration tiles in that group show which one
+tends to be right in that situation. Four groups keep about 50 calibration tiles per decision,
+enough to choose reliably among seven options. More groups would mean fewer tiles per decision
+and more noise.
+\end{why}
+
+\q{What it must beat.}
+\begin{itemize}
+\item \textbf{FS}: the normal rule, one $\alpha$ per dataset.
+\item \textbf{FS+}: FS or ``student alone'', whichever is better on the calibration tiles. This
+  tests whether simply allowing the student alone already captures the gain.
+\item \textbf{Confidence-weighted fusion}: the standard per-pixel approach from the literature. At
+  each pixel the student's weight is multiplied by $2c_s/(c_s+c_t)$, where $c_s$ and $c_t$ measure
+  how sure the student and the teacher are at that pixel. It equals 1 when both are equally sure.
+\end{itemize}
+
+\q{The predictions, written down before the run.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}\toprule
+& prediction (pass mark)\\\midrule
+D1 (success) & the adaptive rule beats the best of FS, FS+ and confidence weighting by at least a quarter of the measured room, on Potsdam \emph{and} on DLRSD\\
+D2 & where there is no room (LoveDA, Vaihingen) it costs at most 0.30\\
+D3 & allowing ``student alone'' alone fixes most of DLRSD (FS+ beats FS by at least 1.0)\\
+D4 & confidence weighting does not beat one fitted $\alpha$ by more than 0.30 on at least 3 of 4 datasets\\
+D5 & on DLRSD the adaptive rule beats FS in at least 5 of 6 runs\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{careful}{Why only one rule, and no second try}
+If D1 fails, adaptive fusion is closed for this project: the room exists, and one simple rule
+written down in advance did not reach it. Trying a second and third rule after seeing the result
+would eventually find one that wins by luck. This is written in the pre-registration file.
+\end{careful}
+
+\q{Status.} Running on the workstation now: the saved SegFormer-B2 students only (no retraining),
+3 draws $\times$ 2 seeds on Potsdam, Vaihingen, LoveDA and DLRSD.
+
+\section{The student on UAVid (running now)}
+
+\q{Why UAVid?}
+UAVid has the cleanest split in the project: calibrate on 200 frames from 20 training flights and
+test on 70 frames from 7 different validation flights. It becomes the fifth dataset for the
+student.
+
+\q{What is being run?} ResNet-18 students with 25, 50, 100 and 200 labelled frames, and a
+SegFormer-B2 student with 200 frames that also gets the adaptive rule. Two seeds each.
+
+\q{Predictions written in advance.}
+U0: the published rule must reproduce its recorded score (otherwise stop). U1: the student alone
+beats both levers at 200 frames. U2: fusion beats both. U3: break-even by 100 frames. U4: the fused
+rule is never more than 0.3 below the levers at any budget.
+
+\begin{careful}{An engineering problem we fixed}
+UAVid frames are 3840 by 2160 pixels. Training read and shrank 8 such images at every step, about
+0.4 seconds each, so one student took about two hours and the run looked frozen. Shrunken frames
+are now kept in memory (about 1.5 MB each). The results are bit-for-bit identical; only the speed
+changed. Also, only 70 test frames from 7 flights is the weakest test set in the project, so the
+two seeds must be read separately, not only their average.
+\end{careful}
+
+%==================================================================================================
+\part*{Part E: What comes next}
+\addcontentsline{toc}{part}{Part E: What comes next}
+
+\section{The plan after the adaptive rule}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{g26_next}
+\caption{What happens with each outcome of the adaptive rule.}\label{fig:next}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Read and score the adaptive rule} (D1 to D5). If it passes, check it with the official
+  evaluation program and add it to the paper as an adaptive version of the method. If it fails,
+  report that the room exists and one simple rule did not reach it, and keep the single $\alpha$.
+\item \textbf{Read and score the UAVid student} (U0 to U4) and add UAVid as the fifth student
+  dataset.
+\item \textbf{Swap the teacher.} So far the teacher is always SAM~3. A reviewer will ask whether the
+  combination works with a different, weaker teacher. The supervised students never see the
+  teacher during training and are already saved, and we already have full score caches for two
+  CLIP-based pipelines (ConInfer and SegEarth-OV) on the same Potsdam and LoveDA tiles. So this is
+  mostly re-scoring, not retraining. The interesting question: does a weaker teacher still add
+  something over the student, or does the combination fall back to the student, as it did on
+  DLRSD? Either answer is publishable. It will be pre-registered first.
+\item \textbf{A reproducible table of the 26 label-free attempts} for the supplementary material,
+  each with its setting, baseline, result and measured reason for failing.
+\item \textbf{Write the paper} for IEEE Transactions on Geoscience and Remote Sensing. The framing
+  must change: the student result shows that 200 labelled tiles are worth more as training data
+  than as calibration, so the paper can no longer be purely ``training-free''. The honest story
+  is: calibration is the right use of labels below about 50 tiles; above that, train a student and
+  keep the foundation model as a teacher.
+\item \textbf{Content freeze on 1 January 2027}: after that date only writing, no new experiments.
+\end{enumerate}
+
+\section{Limitations we state openly}
+\begin{itemize}
+\item The method needs about 200 labelled tiles (about 25 on some pipelines); we could not remove
+  this, and we show why.
+\item The calibration must come from the same kind of images it is used on. Thresholds fitted on
+  LoveDA rural areas made urban areas worse ($-1.11$), worse than no calibration.
+\item Lever~2 varies from about zero to +5.89 between datasets.
+\item On DLRSD, 22 of 2100 tiles were thrown away completely by the levers, and the class ``water''
+  gets worse under both levers.
+\item On LoveDA, pixel accuracy falls slightly ($-0.37$) because of the catch-all class.
+\item The student result uses the labelled tiles for training, so the full method is not
+  training-free.
+\item UAVid's test set is small (7 flights), and our UAVid baseline is 2.16 above the published
+  number for a reason we could not find.
+\end{itemize}
+
+%==================================================================================================
+\appendix
+\part*{Appendices}
+\addcontentsline{toc}{part}{Appendices}
+
+\section{Questions the guide may ask, with answers}
+
+\q{Is fitting 200 tiles not just training?}
+For the levers, no network weights change. The result is 2 numbers per class (14 numbers on
+UAVid). The baseline already uses labelled tiles to choose its one threshold; we use the same
+kind of data for one threshold per class. The student part \emph{is} training, and we say so.
+
+\q{Why not tune the threshold by eye, or use the dataset's own default?}
+The fitted thresholds span 0.175 to 0.675 on LoveDA and 0.000 to 0.915 on DLRSD. No single value
+serves classes that need opposite moves. The best possible \emph{single} threshold is worth only
++0.04 on both LoveDA and DLRSD; per-class is worth +1.46 and +2.99.
+
+\q{Could the gain be from the meaningless catch-all class?}
+No. Every fit optimises the land-cover mean, which excludes it, and we report both means. DLRSD has
+no catch-all at all and gives the largest lever-1 gain (+2.37).
+
+\q{How do you know it is not overfitting the 200 tiles?}
+Five-fold cross-validation with scenes held out, a strict gate, repeated draws and seeds, and
+official-program runs on tiles the fit never saw, all agreeing within 0.05 points.
+
+\q{Why does lever 2 sometimes do nothing?}
+It can only help a class whose pixels are being won by a competitor that is usually wrong.
+Vaihingen's weakest class loses its pixels to classes that are right 81 to 95\% of the time, so
+taking pixels from them costs as much as it gains.
+
+\q{Why is the scale range 0.40 to 2.50?}
+Section~\ref{sec:lever2}: symmetric on a multiplication scale, contains 1, affordable, and the only
+range that passed the gate on all four datasets tested; a wider range wins on two and loses on two.
+
+\q{Is the student result just ``use more data''?}
+No extra labels are used: the student is trained on the same 200 tiles that calibration needs
+anyway. The comparison is at an equal label budget, which is the new part. Fusing a foundation model
+with a few-shot network has been done before (for example FoMA, 2024); we cite it and do not claim
+the fusion itself as new.
+
+\q{Why is SegEarth-OV3 still needed if the student is better?}
+Below about 50 to 100 labelled tiles the student alone is worse than the calibrated teacher, and
+the fused rule is never worse than the teacher at any budget. The teacher is the safety net when
+labels are few.
+
+\q{What is the contribution in one sentence?}
+At an equal budget of labelled tiles, we measure when those labels are best spent calibrating a
+training-free foundation model and when they are best spent training a small student, and we give
+a combination rule that is never worse than either.
+
+\section{Glossary}
+\begin{description}[leftmargin=0pt,style=nextline]
+\item[argmax] choosing the class with the largest score.
+\item[calibration tiles] labelled tiles used to fit the thresholds, scales or combination weight.
+\item[catch-all class] a class meaning ``everything else'' (LoveDA background, Potsdam clutter).
+\item[CLIP] Contrastive Language--Image Pretraining, an older family of image-and-text models used
+  by ConInfer and SegEarth-OV.
+\item[coordinate ascent] improving one setting at a time while holding the others fixed.
+\item[cross-fitting] using a model only on data it was not trained on.
+\item[cross-validation (five-fold)] fit on four fifths, score on the remaining fifth, five times.
+\item[full cache] the saved scores of every class at every pixel (needed for lever 2 and the
+  student).
+\item[gate] our pass rule: all five folds positive and the mean minus two standard deviations
+  above zero.
+\item[ground truth] the correct, hand-drawn label map.
+\item[held-out tiles] tiles never used for fitting, only for scoring.
+\item[Intersection over Union] overlap divided by union, per class; its average is the headline
+  number.
+\item[land-cover mean] the average Intersection over Union over real classes only.
+\item[lever 1] one threshold per class.
+\item[lever 2] one scale per class, applied before the argmax.
+\item[local precision] the share of correct pixels exactly at the threshold.
+\item[log-spaced] values with a constant ratio between neighbours.
+\item[oracle] a rule that looks at the answers; an upper bound, never a method.
+\item[presence score] SAM~3's single number per class per image for ``is this class here?''.
+\item[pre-registration] writing predictions and pass marks into the repository before a run.
+\item[pseudo-label] a label produced by the teacher instead of a human.
+\item[recall / precision] how much of a class was found / how often a claim of a class is right.
+\item[SAM~3] Segment Anything Model 3, the large model behind the baseline.
+\item[seed] the starting number of a random-number generator; makes runs repeatable.
+\item[standard deviation] how much repeated results spread around their mean.
+\item[student / teacher] the small trained network / the calibrated SAM~3 pipeline.
+\item[threshold ($\tau$)] the minimum score a winning class needs to be kept.
+\item[tile] a square piece of a large aerial image.
+\end{description}
+
+\section{Where every number comes from}
+All files are in the project repository.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{6cm}X}\toprule
+topic & results file\\\midrule
+baseline reproduction, discard 29.68\%, threshold sweep, precision and recall & \texttt{WEEK1\_RESULTS.md} \S5, \S7, \S8\\
+lever 1 on LoveDA, learning curve, catch-all metric & \texttt{WEEK3\_RESULTS.md} \S9b--\S9h\\
+lever 2, the scale range, CLIP pipeline & \texttt{ARGMAX\_SCALING\_RESULTS.md}\\
+UAVid levers and vocabulary & \texttt{UAVID\_RESULTS.md}, \texttt{VOCABULARY\_RESULTS.md}\\
+DLRSD & \texttt{DLRSD\_RESULTS.md}\\
+Vaihingen and the lever role swap & \texttt{VAIHINGEN\_RESULTS.md} \S6, \S11\\
+rescued pixels are 79.2\% right & \texttt{DISCARD\_AFTER\_RESULTS.md}\\
+pixel accuracy & \texttt{PIXEL\_ACCURACY\_RESULTS.md}\\
+threshold formula & \texttt{THRESHOLD\_LAW\_RESULTS.md}, \texttt{HOW\_THE\_FIT\_WORKS.md}\\
+audit of newer methods & \texttt{AUDIT\_PROCSAM3\_RESULTS.md}, \texttt{AUDIT\_CONINFER\_RESULTS.md}\\
+student, break-even, SegFormer, verified runs, discard after fusion & \texttt{STUDENT\_RESULTS.md}\\
+90.3\% correct, 24 of 24 runs, oracle room & \texttt{prereg/predict\_student\_analysis.md} (outcome)\\
+adaptive rule and UAVid student predictions & \texttt{prereg/predict\_adaptive\_fusion.md}\\
+the charts in this document & \texttt{explainer/make\_guide\_figures.py} (every number is copied there with its source)\\\bottomrule
+\end{tabularx}\end{center}
+
+\end{document}
