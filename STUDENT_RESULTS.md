@@ -151,3 +151,16 @@ while land cover rises +11.59. ⚠️ A lower discard is not by itself better: F
 the catch-all losing 25 IoU, because its student never learns `background` and pulls true
 background pixels into real classes. The recovery precision of FS (how many of the recovered pixels
 are right) is not yet measured.
+
+## ✅ Three questions answered (`prereg/predict_student_analysis.md`, 10 Oct, 8 of 9 hold)
+
+- **The student's recoveries are mostly right.** On LoveDA the fused student gives back 18.72% of
+  all real-class pixels from the discard, **90.3% correctly (0.11 wrong per right)**, against both
+  levers' 8.50% at 71.9%. It newly discards 3.00% (⛔ the pre-registered bar was 2%). Net:
+  29.23% → 13.52%. The PL student's lower 7.48% recovers at only 76.2% correct.
+- **The result is not one lucky draw.** Three calibration draws × two seeds: FS − C is positive in
+  24 of 24 runs; Potsdam **+8.85 ± 0.35**, Vaihingen **+7.38 ± 0.40**, LoveDA **+11.77 ± 0.83**,
+  DLRSD **+24.20 ± 1.68**. The student alone beats C in 24 of 24 too.
+- **Adaptive fusion has room on two datasets.** A per-tile oracle adds +2.37 on Potsdam and +5.93
+  on DLRSD over the best single rule, but nothing on LoveDA (−0.85) and +1.03 on Vaihingen. On DLRSD
+  the fused rule is on average below the student alone (−0.52, below in 3 of 6 runs).
