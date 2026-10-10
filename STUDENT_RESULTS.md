@@ -164,3 +164,50 @@ are right) is not yet measured.
 - **Adaptive fusion has room on two datasets.** A per-tile oracle adds +2.37 on Potsdam and +5.93
   on DLRSD over the best single rule, but nothing on LoveDA (−0.85) and +1.03 on Vaihingen. On DLRSD
   the fused rule is on average below the student alone (−0.52, below in 3 of 6 runs).
+
+## UAVid — a fifth dataset, and the first where a ResNet-18 student does NOT break even (`prereg/predict_adaptive_fusion.md` part 2, 10 Oct)
+
+Calibrate on 200 real train frames (20 flights), evaluate on all 70 val frames (7 other flights).
+Corrected vocabulary (`low vegetation`). Land cover, Δ vs C, 2 seeds. The N = 25 row was not
+pasted back and is still to be recorded.
+
+| N frames | student | C | SS (student alone) | FS (fused) | FS − SS | α | discard A → C → FS |
+|---|---|---|---|---|---|---|---|
+| 50 | ResNet-18 | 65.04 | −5.44 (0/2) | **+1.20** (2/2) | +6.64 | 0.5, 0.5 | 7.74 → 6.61 → 5.57% |
+| 100 | ResNet-18 | 64.76 | −4.46 (0/2) | **+2.44** (2/2) | +6.90 | 1, 1 | 7.74 → 6.19 → 3.56% |
+| 200 | ResNet-18 | 64.89 | −3.89 (0/2) | **+2.33** (2/2) | +6.23 | 1, 1 | 7.74 → 6.02 → 3.10% |
+| 200 | SegFormer-B2 | 64.89 | **+1.69** (2/2) | **+4.20** (2/2) | +2.51 | 2, 2 | 7.74 → 6.02 → 2.97% |
+
+ResNet-18 at 200 also: FP +0.75, SP −7.39. Full mIoU of FS: +1.02 / +2.43 / +2.40 / +4.48.
+
+Per class FS − C (200 frames): ResNet-18 `road` +6.12, `car` +6.20, `low vegetation` +4.90, `tree`
++2.90, `background` +2.80, `building` +1.08, ⛔ **`human` −7.20**; SegFormer-B2 `car` +9.69, `road`
++8.98, `background` +6.12, `low vegetation` +4.85, `tree` +3.56, `building` +1.16, ⛔ **`human` −3.03**.
+
+Adaptive rule (SegFormer-B2, land cover): FS 69.09, FS+ 69.09 (chose fusion), CW 69.07,
+⛔ **AG 68.74 (−0.35)**, SS 66.58, tile oracle 68.38.
+
+| | prediction | measured | |
+|---|---|---|---|
+| U0 | rung A reproduces 60.40 (corrected vocabulary) | 60.40 | ✅ |
+| U1 | student alone beats both levers at 200 frames, both seeds | ResNet-18 −3.89 (0/2); SegFormer-B2 +1.69 (2/2) | ⛔ ResNet / ✅ SegFormer |
+| U2 | FS > C and FS > SS at 200, both seeds | +2.33 / +4.20, FS − SS +6.23 / +2.51 | ✅ |
+| U3 | break-even by 100 frames | SS −4.46 | ⛔ |
+| U4 | FS ≥ C − 0.3 at every N | +1.20, +2.44, +2.33 (N = 25 not yet read) | ✅ so far |
+
+Reading:
+
+1. ⛔ **On UAVid 200 labelled frames are not enough for a ResNet-18 to beat calibrated SAM 3**
+   (−3.89), unlike every other dataset (Potsdam +6.09, Vaihingen +4.26, LoveDA +9.17, DLRSD
+   +20.01). The likely reason, consistent with LoveDA's "count scenes, not tiles": 200 frames are 20
+   flights of 10 consecutive, nearly identical frames, so the student effectively sees 20 scenes.
+   The stronger SegFormer-B2 does break even (+1.69).
+2. ⭐ **The fused rule still beats both levers at every budget read (+1.20 to +4.20), and SAM 3's
+   share is the largest in the project**: FS − SS +6.2 to +6.9 with ResNet-18, against +1.7 to +2.8
+   on the other datasets at 200. The teacher matters most where labelled scenes are fewest.
+3. ⛔ **`human` gets worse under fusion (−7.20, −3.03).** It is 0.19% of pixels; at the 960×540
+   cache grid the student cannot see people, and fusion overrides SAM 3's detections of them. A
+   per-class failure to report beside the mean.
+4. ⛔ **No per-tile room on UAVid**: the tile oracle (68.38) is below FS (69.09), and AG costs
+   0.35. Same picture as LoveDA and Vaihingen. (The pre-registered D1–D5 are scored on the four
+   other datasets, still running.)
