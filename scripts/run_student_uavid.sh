@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The student on UAVid (prereg/predict_adaptive_fusion.md, part 2): calibrate on the 200 real
-# train frames, evaluate on the 70 val frames. TRAINS students, ~3-4 h. Resumable.
+# train frames, evaluate on the 70 val frames. TRAINS 22 students (6 at n200, 4 per other arm),
+# minutes each once the resized frames are in memory. Resumable: finished students are reloaded.
 #
 #   cd ~/FreeTraining-OVSS && git pull --no-rebase origin main && conda activate segov3
 #   nohup bash scripts/run_student_uavid.sh > ~/logs/student_uavid.log 2>&1 &
@@ -33,7 +34,7 @@ IMG=$(python scripts/find_img_dirs.py --cache "$TRN" "$VAL" --exclude-re "$EXCL"
 echo "UAVid images: $IMG"
 U=(--cache "$VAL" --cal-cache "$TRN" --img-dirs $IMG --tau 0.3 --exclude-re "$EXCL")
 
-run() { local tag=$1; shift; echo; echo "######## $tag  $(date)"
+run() { local tag=$1; shift; echo; echo "######## $tag  $(date)"; echo "   progress: tail -f $OUT/$tag.log"
         python scripts/student_distill.py --name "$tag" --out "$OUT/$tag" --md "$OUT/$tag.md" \
           --json "$OUT/$tag.json" "${U[@]}" "$@" > "$OUT/$tag.log" 2>&1
         local rc=$?

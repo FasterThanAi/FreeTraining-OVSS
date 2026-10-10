@@ -141,15 +141,30 @@ MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
 
+_RESIZED = {}
+
+
 def load_img(path, shape=None):
     """Normalised RGB. With `shape` (H, W) the image is resized to it when it differs: a cache
     written with --cache-stride k (UAVid, stride 4) holds labels and scores at 1/k of the frame,
-    and the student must see the image on that same grid."""
+    and the student must see the image on that same grid.
+
+    Resized frames are kept in memory as uint8 (UAVid: ~1.5 MB each at 960x540). Decoding a
+    3840x2160 PNG costs ~0.4 s, and training draws 8 per iteration, so without this a UAVid
+    student spent hours in PNG decoding. The cached array is the same uint8 the uncached path
+    builds, so results are bit-identical. Tiles already on the cache grid (every other dataset)
+    take the original path and are not cached."""
     from PIL import Image
-    im = Image.open(path).convert('RGB')
-    if shape is not None and im.size != (shape[1], shape[0]):
-        im = im.resize((shape[1], shape[0]), Image.BILINEAR)
-    return (np.asarray(im, np.float32) / 255.0 - MEAN) / STD
+    key = (str(path), None if shape is None else tuple(shape))
+    a = _RESIZED.get(key)
+    if a is None:
+        im = Image.open(path).convert('RGB')
+        if shape is not None and im.size != (shape[1], shape[0]):
+            im = im.resize((shape[1], shape[0]), Image.BILINEAR)
+            a = _RESIZED[key] = np.asarray(im)
+        else:
+            a = np.asarray(im)
+    return (a.astype(np.float32) / 255.0 - MEAN) / STD
 
 
 def train_student(items, nc, args, seed, torch, log):
