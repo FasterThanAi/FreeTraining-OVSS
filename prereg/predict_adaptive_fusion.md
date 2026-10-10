@@ -77,6 +77,6 @@ own val 5-fold was underpowered there. Read the two seeds, not a mean alone.
 ## Outcome, part 2 — UAVid (10 Oct 2026)
 
 U0 ✅ (60.40) · U1 ⛔ for ResNet-18 (SS −3.89, 0/2), ✅ for SegFormer-B2 (+1.69, 2/2) · U2 ✅
-(FS +2.33 / +4.20, both seeds) · U3 ⛔ (SS −4.46 at 100) · U4 ✅ at 50/100/200 (+1.20, +2.44,
-+2.33); N = 25 still to be read. Table and reading in `STUDENT_RESULTS.md` (UAVid section).
+(FS +2.33 / +4.20, both seeds) · U3 ⛔ (SS −4.46 at 100) · U4 ✅ at every N (+0.71, +1.20,
++2.44, +2.33 at 25/50/100/200). Table and reading in `STUDENT_RESULTS.md` (UAVid section).
 Adaptive rule on UAVid (not part of D1–D5): AG 68.74 vs FS 69.09, tile oracle 68.38, no room.

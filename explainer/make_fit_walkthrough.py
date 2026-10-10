@@ -42,6 +42,16 @@ BLUE, ORANGE, AQUA, VIOLET, RED = '#2a78d6', '#eb6834', '#1baf7a', '#6250d6', '#
 GREY, INK, INK2, GRID = '#9a9893', '#0b0b0b', '#52514e', '#e4e3df'
 CLASS_COLS = ['#d9d7d0', '#2a78d6', '#1fb6c9', '#9bd16b', '#1b7f3b', '#eda100', '#e87ba4',
               '#6250d6', '#e34948', '#008300']
+NAMED = {'background': '#d9d7d0', 'clutter': '#d9d7d0', 'building': '#e34948', 'road': '#8a8984',
+         'water': '#2a78d6', 'barren': '#c8a165', 'forest': '#1b7f3b', 'tree': '#1b7f3b',
+         'agricultural': '#eda100', 'grass': '#9bd16b', 'low vegetation': '#9bd16b', 'car': '#6250d6',
+         'human': '#e87ba4'}
+
+
+def colors(names):
+    return [NAMED.get(n, CLASS_COLS[i % len(CLASS_COLS)]) for i, n in enumerate(names)]
+
+
 plt.rcParams.update({
     'font.size': 10, 'axes.edgecolor': GREY, 'axes.labelcolor': INK, 'xtick.color': INK2,
     'ytick.color': INK2, 'axes.grid': True, 'grid.color': GRID, 'grid.linewidth': 0.7,
@@ -215,7 +225,7 @@ def arrow(ax, x0, y0, x1, y1, col=INK2, lw=1.4, text=None, ty=0.0):
 
 
 def classmap(ax, lab, names, title, bgval=None):
-    cmap = ListedColormap(CLASS_COLS[:len(names) + 1])
+    cmap = ListedColormap(colors(names) + ['#ffffff'])
     ax.imshow(lab, cmap=cmap, vmin=0, vmax=len(names), interpolation='nearest')
     ax.set_title(title, fontsize=9.5); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
 
@@ -279,7 +289,7 @@ def f_one_tile(out, tile, names, bg, real_sheet=None):
             a.add_patch(Rectangle((c - 1.5, r - 1.5), 3, 3, fill=False, ec='white', lw=1.5))
             a.text(c + 2.5, r + 1, str(i + 1), color='white', fontsize=7, weight='bold')
     ax.text(0.02, -0.05, 'range no. = score × 200, rounded down\n(score 0.437 → range 87)', fontsize=7.8, color=INK2)
-    handles = [Rectangle((0, 0), 1, 1, fc=CLASS_COLS[k]) for k in range(len(names))]
+    handles = [Rectangle((0, 0), 1, 1, fc=c) for c in colors(names)]
     fig.legend(handles, names, loc='lower center', ncol=len(names), bbox_to_anchor=(0.42, -0.07), fontsize=8.5)
     save(fig, out, 'w02_one_tile')
 
@@ -377,9 +387,9 @@ def f_ascent(out, log, names, bg):
     fig, ax = plt.subplots(figsize=(11, 0.45 * (len(log) + 2)))
     ax.axis('off')
     cols = ['step', 'class just swept'] + [n for i, n in enumerate(names) if i != bg] + ['land-cover mean']
-    xs = np.linspace(0.0, 1.0, len(cols) + 1)[:-1]
+    xs = np.r_[0.0, 0.2, np.linspace(0.36, 1.0, len(cols) - 1)[:-1]]
     for j, cname in enumerate(cols):
-        ax.text(xs[j], 1.0, cname, weight='bold', fontsize=8.5, transform=ax.transAxes)
+        ax.text(xs[j], 1.0, cname, weight='bold', fontsize=8.0, transform=ax.transAxes)
     prev = None
     for i, e in enumerate(log):
         y = 1.0 - (i + 1) / (len(log) + 1)
@@ -426,19 +436,29 @@ def f_overview2(out):
     save(fig, out, 'w08_overview_lever2')
 
 
-def f_one_pixel(out, tile, names, w):
+def f_one_pixel(out, tile, names, w, taus2, tiles=()):
+    best = None
+    for t in [tile] + list(tiles):                      # look for a pixel lever 2 really fixes
+        L = t['logits']; gt = t['gt'] - 1
+        pred1 = np.argmax(L, 0); predw = np.argmax(L * w[:, None, None], 0)
+        conf = np.take_along_axis(L, predw[None], 0)[0]
+        ok = (gt >= 0) & (pred1 != gt) & (predw == gt) & (conf >= np.asarray(taus2)[predw])
+        if ok.any():
+            rc = np.argwhere(ok)
+            k = int(np.argmax(conf[ok]))
+            best = (t, tuple(rc[k]))
+            break
+    if best is None:
+        L = tile['logits']; gt = tile['gt'] - 1
+        d = np.argwhere(np.argmax(L, 0) != np.argmax(L * w[:, None, None], 0))
+        best = (tile, tuple(d[0]) if len(d) else (0, 0))
+    tile, (r, c) = best
     L = tile['logits']; gt = tile['gt'] - 1
-    pred1 = np.argmax(L, 0)
-    predw = np.argmax(L * w[:, None, None], 0)
-    flip = np.argwhere((pred1 != gt) & (predw == gt))
-    if len(flip) == 0:
-        flip = np.argwhere(pred1 != predw)
-    r, c = flip[len(flip) // 2] if len(flip) else (0, 0)
     s = L[:, r, c]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.0), sharey=True)
     for ax, (vals, ttl) in zip(axes, ((s, 'raw scores (all scales 1)'),
                                        (s * w, 'scores × fitted scales'))):
-        bars = ax.bar(names, vals, color=[CLASS_COLS[k] for k in range(len(names))], edgecolor=GREY)
+        bars = ax.bar(names, vals, color=colors(names), edgecolor=GREY)
         win = int(np.argmax(vals))
         for k, (b, v) in enumerate(zip(bars, vals)):
             ax.text(b.get_x() + b.get_width() / 2, v + 0.01, f'{v:.2f}' + (' wins' if k == win else ''),
@@ -463,7 +483,7 @@ def f_maps_before_after(out, tile, names, w, taus1, taus2, bg):
     classmap(axes[1], apply(ones, np.full(len(names), PUB)), names, f'A: one threshold {PUB:g}')
     classmap(axes[2], apply(ones, taus1), names, 'B: + lever 1')
     classmap(axes[3], apply(w, taus2), names, 'C: + lever 2')
-    handles = [Rectangle((0, 0), 1, 1, fc=CLASS_COLS[k]) for k in range(len(names))]
+    handles = [Rectangle((0, 0), 1, 1, fc=c) for c in colors(names)]
     fig.legend(handles, names, loc='lower center', ncol=len(names), bbox_to_anchor=(0.5, -0.06), fontsize=8.5)
     save(fig, out, 'w10_maps_A_B_C')
 
@@ -551,6 +571,16 @@ def f_result(out, names, bg, pub, taus1, w, taus2, evalC):
 PUB = 0.3
 
 
+def _three(fit, pub):
+    out = [fit]
+    for v in (pub, 0.5, 0.8, 0.3, 0.1):
+        if all(abs(v - u) > 0.04 for u in out):
+            out.append(v)
+        if len(out) == 3:
+            break
+    return sorted(out)
+
+
 def main():
     global PUB
     ap = argparse.ArgumentParser()
@@ -608,11 +638,11 @@ def main():
     f_one_tile(out, tile, names, bg)
     f_count_table(out, H, names, bg, show=hist_cls)
     f_histograms(out, H, names, bg, taus1, PUB, hist_cls)
-    tp_rows, lost = f_tp_fp_fn(out, H, names, bg, shown[0], taus1, [float(taus1[shown[0]]), PUB, 0.5])
+    tp_rows, lost = f_tp_fp_fn(out, H, names, bg, shown[0], taus1, _three(float(taus1[shown[0]]), PUB))
     f_sweeps(out, sweeps, glob_curve, names, bg, taus1, log)
     f_ascent(out, log, names, bg)
     f_overview2(out)
-    pix = f_one_pixel(out, tile, names, w)
+    pix = f_one_pixel(out, tile, names, w, taus2, (load(t) for t in cal[:40]))
     f_maps_before_after(out, tile, names, w, taus1, taus2, bg)
     def p1(c):
         return [t for t in trials if t['kind'] == 'trial' and t['r'] == 0 and t['cls'] == c]
