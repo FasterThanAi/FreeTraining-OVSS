@@ -42,7 +42,8 @@ tiles and 300 held-out tiles drawn at random from the LoveDA validation cache, w
 scores, the published threshold 0.5 and the project's own fitting code, unchanged. It was produced on
 the workstation with
 \begin{verbatim}
-python explainer/make_fit_walkthrough.py --cache ~/outputs/loveda_full_all/cache \
+python explainer/make_fit_walkthrough.py \
+    --cache ~/outputs/loveda_full_all/cache \
     --tau 0.5 --out explainer/walk_figs_real
 \end{verbatim}
 Read the worked-example document first if a step is unclear; the explanations are not repeated in
@@ -59,7 +60,6 @@ step.
 \end{idea}
 
 \tableofcontents
-\newpage
 
 %==================================================================================================
 \section{Lever 1 on LoveDA}
@@ -69,8 +69,7 @@ step.
 \begin{figure}[h]\centering
 \includegraphics[width=\linewidth]{w02_one_tile}
 \caption{Real LoveDA calibration tile. Left to right: the true class, the class SAM~3 picked, the
-winning score. The table reads five pixels off the maps (red = wrong pick). Colours follow the
-legend; in this run water is drawn light green and barren dark green.}\label{fig:tile}
+winning score. The table reads five pixels off the maps (red = wrong pick).}\label{fig:tile}
 \end{figure}
 
 \q{Reading the five pixels.}
@@ -121,9 +120,9 @@ These two real histograms are the clearest picture of why one threshold is the w
 
 \begin{figure}[h]\centering
 \includegraphics[width=\linewidth]{w05_tp_fp_fn}
-\caption{Real data, water. Grey bars are below the threshold and go to background. (In this run the
-second and third panels show the same threshold, 0.5, because 0.5 was both the published value and
-the script's third choice; the script has since been fixed to pick three different values.)}
+\caption{Real data, water, at three thresholds: the fitted 0.175, the published 0.5 and a strict
+0.8. Grey bars are below the threshold and go to background; green are kept and right; red are kept
+and wrong.}
 \label{fig:tp}
 \end{figure}
 
@@ -131,11 +130,15 @@ the script's third choice; the script has since been fixed to pick three differe
 \begin{tabular}{rrrrr}\toprule
 water threshold & kept and right & kept and wrong & missed & Intersection over Union\\\midrule
 0.175 (fitted) & 15,804,585 & 2,541,717 & 6,587,790 & 63.4\\
-0.500 (published) & 13,416,542 & 1,745,474 & 8,975,833 & 55.6\\\bottomrule
+0.500 (published) & 13,416,542 & 1,745,474 & 8,975,833 & 55.6\\
+0.800 (strict) & 8,527,319 & 660,700 & 13,865,056 & 37.0\\\bottomrule
 \end{tabular}\end{center}
 
 Lowering water's bar from 0.5 to 0.175 lets in 2.39 million more right pixels and 0.80 million more
-wrong ones: about \textbf{3 right for every 1 wrong}, so the Intersection over Union rises by 7.8.
+wrong ones: about \textbf{3 right for every 1 wrong}, so the Intersection over Union rises by 7.8. Going the
+other way, from 0.5 up to 0.8, removes 1.08 million wrong pixels but also 4.89 million right ones,
+and the Intersection over Union falls to 37.0. For water the published bar is already too strict,
+and a stricter one is far worse.
 Note the missed column: even at the fitted threshold, \textbf{6,302,366} of the 6,587,790 missed
 water pixels (96\%) are water pixels that SAM~3 gave to a \emph{different} class. No threshold can
 touch those. That is the job of lever~2.
@@ -184,6 +187,33 @@ five-fold full-mean figure of +1.18 quoted elsewhere.)
 On real data the scale search works on a random sample of \textbf{10,000 pixels per calibration
 tile} (2,000,000 pixels in total), so that each trial's new count table is quick to build. The
 held-out scores below use every pixel.
+
+\subsection{One real pixel that lever 2 fixes}
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{w09_one_pixel}
+\caption{Real data: one LoveDA pixel whose true class is forest. Left: SAM~3's seven raw scores.
+Right: the same scores multiplied by the fitted scales (forest 1.394, agricultural 0.999).}
+\label{fig:pixel}
+\end{figure}
+
+\q{Reading the pixel.}
+\begin{itemize}
+\item \textbf{Raw scores.} Forest scores 0.447 and agricultural 0.454. Agricultural is ahead by
+  0.007, so SAM~3 picks agricultural. This is the forest-into-agricultural confusion, the largest
+  wrong-class mistake in LoveDA (23.8 million pixels over the whole validation split at the
+  published threshold).
+\item \textbf{Lever 1 alone cannot fix it.} The winner is agricultural, so only agricultural's
+  threshold is read. Its fitted threshold is 0.565, and 0.454 is below it, so the pixel goes to
+  background. That is still wrong. Lowering agricultural's threshold would make it agricultural,
+  which is also wrong. Forest's threshold is never read, because forest did not win.
+\item \textbf{With lever 2.} Forest's score is multiplied by 1.394 and becomes 0.623; agricultural's
+  is multiplied by 0.999 and stays 0.453. Forest now wins. The threshold check reads forest's
+  \emph{raw} score, 0.447, against forest's refitted threshold 0.360: it passes, so the pixel is
+  kept as forest, which is right.
+\end{itemize}
+This one pixel is the whole reason lever~2 exists: the right answer was the close second, and only
+something that acts \emph{at} the choice of winner can reach it.
 
 \subsection{One trial at a time: the thresholds really are refitted}
 
@@ -275,14 +305,5 @@ C, + lever 2 (scales per class) & \textbf{48.91} (+1.30 more, +3.49 in total)\\\
 The lever-2 thresholds are refitted for the new winners: barren 0.370, forest 0.360 and
 agricultural 0.545, against 0.375, 0.410 and 0.565 under lever~1; building, road and water stay the
 same. The final rule is 13 numbers: 6 thresholds (background's has no effect) and 7 scales.
-
-\begin{careful}{What the real run does not show}
-The real one-pixel figure (\texttt{w09\_one\_pixel}) from this run is left out: the script picked a
-pixel whose scores were all below 0.05, which is a poor example because the pixel is thrown to
-background either way. The script now picks a pixel that lever~2 actually fixes and keeps; the
-worked-example document shows the idea. A re-run of the same command on the workstation will
-refresh that figure, the water-threshold figure, and use name-based class colours (water blue,
-forest dark green, barren brown).
-\end{careful}
 
 \end{document}

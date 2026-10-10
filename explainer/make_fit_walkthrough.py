@@ -461,11 +461,15 @@ def f_one_pixel(out, tile, names, w, taus2, tiles=()):
         bars = ax.bar(names, vals, color=colors(names), edgecolor=GREY)
         win = int(np.argmax(vals))
         for k, (b, v) in enumerate(zip(bars, vals)):
-            ax.text(b.get_x() + b.get_width() / 2, v + 0.01, f'{v:.2f}' + (' wins' if k == win else ''),
-                    ha='center', fontsize=8.5, weight='bold' if k == win else 'normal')
+            ax.text(b.get_x() + b.get_width() / 2, v + 0.01, f'{v:.3f}' + ('\nwins' if k == win else ''),
+                    ha='center', fontsize=8, weight='bold' if k == win else 'normal')
         ax.set_title(ttl); ax.tick_params(axis='x', labelsize=8.5)
+        if len(names) > 5:
+            ax.tick_params(axis='x', labelrotation=30)
+        ax.set_ylim(0, max(s.max(), (s * w).max()) * 1.22)
     axes[0].set_ylabel(f'one pixel of this tile\n(true class: {names[gt[r, c]]})')
-    fig.suptitle('The full cache keeps ALL five numbers per pixel, so a scale can change the winner. '
+    nword = {5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine'}.get(len(names), str(len(names)))
+    fig.suptitle(f'The full cache keeps ALL {nword} scores per pixel, so a scale can change the winner. '
                  'The threshold is still read from the RAW score of the new winner.', fontsize=9.5, y=1.05)
     save(fig, out, 'w09_one_pixel')
     return names[gt[r, c]], s, s * w
