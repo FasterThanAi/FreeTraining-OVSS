@@ -184,6 +184,26 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⭐⭐ NEW DIRECTION (12 Oct): A REALISTIC EVALUATION of training-free OVRSS — `prereg/predict_realistic_eval.md`
+
+The paper is being reframed (agreed with the guide) from "our method" to **"does the published ranking of
+training-free methods survive equal supervision?"** (precedent: Oliver et al., NeurIPS 2018). Proposal:
+`explainer/proposal_realistic_eval.pdf`.
+- **Methods:** six CLIP baselines as **SegEarth-OV's own reimplementations** (`model.model_type` =
+  vanilla/MaskCLIP/SCLIP/GEM/ClearCLIP/NACLIP, `feature_up=False`, `cls_token_lambda=0`; only the attention
+  differs) + SegEarth-OV, ConInfer, SegEarth-OV3, ProC-SAM3. Original SCLIP/ClearCLIP/NACLIP/ProxyCLIP repos are
+  the same mmseg-1.x lineage but ship no remote-sensing configs (checked 12 Oct).
+- **Protocol:** A published setting / B + per-class τ / C + per-class scale, fitted on **200** tiles, split seeds
+  0–2 with the split code copied from `student_distill.py` (same tiles as the recorded SegFormer students).
+  ⚠️ The earlier audit used `argmax_reorder.py` 5-fold = calibration on 4/5 of the tiles, not 200.
+- **Code:** `scripts/fair_eval.py` (one method), `scripts/fair_compare.py` (pairs methods; refuses unless draws
+  and ground truth are identical; Kendall τ and spread per family), `scripts/run_fair_eval.sh` (run in the
+  **coninfer** env; phase 1 = LoveDA + Potsdam), `scripts/test_fair_eval.py` (18/18). `coninfer_cache.py` gained
+  `--cfg-options`, `--cache-stride`, `--extra-module`. `--grid-stride` puts caches of different strides on
+  identical pixels.
+- ⏳ **Before the first run:** copy the published numbers into `configs/fair/published.json` (gate G0), separate commit.
+- ⭐ **Decision point after phase 1:** R1 (Kendall τ ≤ 0.5 within the CLIP family) or R2 (spread halves).
+
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 
 Plan `RESEARCH_DIRECTION_AUDIT.md`. Absorption test: give baseline and challenger the SAME ~200-tile

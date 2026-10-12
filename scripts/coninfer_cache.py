@@ -152,6 +152,10 @@ def dump(ds):
         raise RuntimeError(f'duplicate tile stem {stem!r} -- would overwrite a cache entry')
     st['seen'].add(stem)
 
+    k_ = st.get('stride', 1)
+    if k_ > 1:                      # cache-only subsample; everything above stayed full-res
+        conf, vals, idxs, gt_ours, lg = (conf[::k_, ::k_], vals[:, ::k_, ::k_], idxs[:, ::k_, ::k_],
+                                         gt_ours[::k_, ::k_], lg[:, ::k_, ::k_])
     np.savez_compressed(
         st['out'] / f'{stem}.npz',
         conf=conf.cpu().numpy().astype(np.float16),
@@ -179,14 +183,41 @@ def main():
     ap.add_argument('--cache-full', action='store_true',
                     help='also store the per-class score stack, needed by '
                          'argmax_reorder.py. Roughly 10x the cache size.')
+    ap.add_argument('--cfg-options', nargs='+', default=None, metavar='KEY=VALUE',
+                    help='override config keys, e.g. model.model_type=SCLIP model.feature_up=False '
+                         '(mmengine DictAction syntax). Recorded in _meta.json.')
+    ap.add_argument('--extra-module', action='append', default=[],
+                    help='a .py file to import before building the runner (registers a dataset '
+                         'class the repo lacks, e.g. configs/segearth/dlrsd_dataset.py)')
+    ap.add_argument('--cache-stride', type=int, default=1,
+                    help='write every k-th pixel in each axis to the CACHE only (arr[..., ::k, ::k]). '
+                         'The reported mIoU and the rule check stay at full resolution. A uniform '
+                         'subsample of the (score, label) joint distribution: no interpolation. '
+                         'Verified on UAVid at k=4: published-tau row 55.49 vs 55.48.')
     args = ap.parse_args()
+    if args.cache_stride < 1:
+        raise SystemExit('--cache-stride must be >= 1')
     STATE['full'] = args.cache_full
+    STATE['stride'] = args.cache_stride
 
     out = Path(args.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     STATE['out'] = out
 
+    import importlib.util
+    for mp in args.extra_module:
+        mp = Path(mp).expanduser().resolve()
+        spec = importlib.util.spec_from_file_location(mp.stem, mp)
+        spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        print(f'  imported {mp}')
     cfg = Config.fromfile(args.config)
+    if args.cfg_options:
+        from mmengine.config import DictAction
+        _p = argparse.ArgumentParser()
+        _p.add_argument('--o', nargs='+', action=DictAction)
+        opts = _p.parse_args(['--o', *args.cfg_options]).o
+        cfg.merge_from_dict(opts)
+        print(f'  config overrides: {opts}')
     cfg.work_dir = args.work_dir
     cfg.launcher = 'none'
 
@@ -210,7 +241,7 @@ def main():
             w0, h0 = Image.open(runner.test_dataloader.dataset.get_data_info(0)['img_path']).size
         except Exception:                                       # noqa: BLE001
             w0 = h0 = 1024
-        gb = w0 * h0 * 2 / 1e9 * len(classes) * n_est           # float16, uncompressed
+        gb = w0 * h0 * 2 / 1e9 * len(classes) * n_est / args.cache_stride ** 2   # float16, uncompressed
         print(f'  --cache-full: storing the full ({len(classes)}, H, W) score '
               f'stack.\n    ~{gb:.1f} GB uncompressed for {n_est} tiles at {w0}x{h0}; '
               f'{free:.1f} GB free.')
@@ -260,7 +291,8 @@ def main():
               + ('  ✅' if r < 1e-4 else '  ⛔ the cache does NOT describe their decision'))
     import json
     (out / '_meta.json').write_text(json.dumps(dict(
-        bg_idx=st['bg'], prob_thd=st['thd'], classes=st['classes'], stride=1,
+        bg_idx=st['bg'], prob_thd=st['thd'], classes=st['classes'], stride=st.get('stride', 1),
+        cfg_options=args.cfg_options,
         config=args.config, tiles=st['n'], source=cls.__name__,
         adaptive_conv=ADAPTIVE_CONV), indent=1))
     print('\n  ⚠️ GATE: the mIoU above must match the un-instrumented run exactly')

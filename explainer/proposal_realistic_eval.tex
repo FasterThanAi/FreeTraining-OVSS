@@ -1,0 +1,97 @@
+\documentclass[10pt,a4paper]{extarticle}
+\usepackage[a4paper,margin=1.3cm,top=1.0cm,bottom=1.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=1.2em,topsep=1pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\definecolor{head}{HTML}{1F3A5F}
+\definecolor{shade}{HTML}{EEF2F7}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{head}\bfseries\large #1}\par\vspace{1pt}}
+
+\begin{document}
+\small
+{\color{head}\Large\bfseries Proposal: a realistic evaluation of training-free open-vocabulary\\[1pt]
+segmentation for remote sensing}\\[2pt]
+{\footnotesize Final-year project, IIITDM Kurnool \quad$\cdot$\quad 12 October 2026 \quad$\cdot$\quad
+target: IEEE TGRS \quad$\cdot$\quad pre-registration \texttt{prereg/predict\_realistic\_eval.md}}
+
+\sect{1. The problem}
+Training-free open-vocabulary segmentation of remote sensing images is a busy field: every few months a new method
+(MaskCLIP, SCLIP, ClearCLIP, NACLIP, SegEarth-OV, ConInfer, SegEarth-OV3, ProC-SAM3, \dots) claims +1 to +3 mIoU over
+the last one. Our measurements over the past two months show that these comparisons rest on choices the papers do not
+report, and that each choice moves the numbers \emph{more} than the methods do.
+
+\sect{2. What we have already measured (five datasets, verified with the official evaluation script)}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+hidden factor & measured effect\\
+\midrule
+``Training-free'' methods tune a threshold with labels & a fair per-class calibration on the same $\sim$200 tiles adds +2 to +6 mIoU (5 datasets)\\
+Published gains vanish under equal calibration & no 2026 challenger keeps a land-cover lead in 4 of 4 tested pairs (e.g.\ +0.95 $\to$ $-$3.41)\\
+A plain supervised network on the same labels & SegFormer on the same 200 tiles beats every training-free pipeline (+5 to +30)\\
+The vocabulary is hand-written and unreported & one word changes a result by +3.53 or $-$2.71 (3 datasets)\\
+The catch-all class distorts mIoU & by up to 10.9 points (5 datasets)\\
+Tiling throws away context & giving the model the surrounding image adds +2.8 to +4.3, with no labels (2 datasets)\\
+\bottomrule
+\end{tabularx}}
+
+\sect{3. The contribution}
+\textbf{One protocol, one label budget, identical tiles, for the whole family of published methods.} The question:
+\emph{does the published ranking of training-free methods survive when every method gets the same 200 labelled tiles
+that its own threshold was tuned with?} This follows a well-known precedent: Oliver et al., \emph{Realistic Evaluation
+of Deep Semi-Supervised Learning Algorithms} (NeurIPS 2018). That paper showed that published gains shrink under
+fair tuning, and that a supervised baseline on the same labels is competitive. It changed how that field evaluates.
+
+\textbf{Deliverables:} (1) the fair protocol and an open-source toolkit; (2) a re-ranking of about 10 published methods
+on 5 datasets; (3) the label budget below which training-free methods are the right choice, and above which a small
+trained network is; (4) a simple, strong recommended baseline (SAM 3 + a small network); (5) the reporting checklist
+the field is missing (supervision used, vocabulary, catch-all-excluded mIoU, tiling).
+
+\sect{4. Plan}
+\begin{itemize}
+\item \textbf{Methods.} Six CLIP methods reimplemented in SegEarth-OV's own code (same backbone; only the attention
+  differs, so the comparison is controlled), SegEarth-OV, ConInfer, SegEarth-OV3 and ProC-SAM3.
+\item \textbf{Protocol.} For each method: (A) its published setting; (B) + per-class threshold; (C) + per-class
+  multiplier, both fitted on the \emph{same} 200 labelled tiles, 3 random draws, scene-disjoint test tiles. Reported:
+  land-cover mIoU, full mIoU, pixels recovered and how many are correct. The supervised SegFormer is evaluated on the
+  very same draws.
+\item \textbf{Safeguards.} Predictions written and committed before running; every method's score checked against
+  its paper and against the official evaluator; the scripts refuse to compare methods on different tiles.
+  Code ready and tested (18 automatic checks).
+\end{itemize}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+when & what\\
+\midrule
+13--19 Oct & copy published numbers from the papers; phase 1 run (LoveDA, Potsdam), one GPU night\\
+\rowcolor{shade}
+20 Oct & \textbf{decision point:} does the ranking change (Kendall $\tau\le0.5$) or the spread halve? If neither, the
+  progress in this family is real; we report that and focus on the other hidden factors\\
+20 Oct -- 15 Nov & phase 2: Vaihingen, DLRSD, UAVid; vocabulary and tiling arms; toolkit release\\
+15 Nov -- 31 Dec & writing, figures, internal review \quad$\cdot$\quad \textbf{1 Jan 2027: content freeze} \quad$\cdot$\quad January: submit to IEEE TGRS\\
+\bottomrule
+\end{tabularx}}
+
+\sect{5. Why this has a high chance of acceptance}
+\begin{itemize}
+\item It answers a question every reader of this field has, with five datasets and ten methods, rather than adding one
+  more method that the next paper will beat.
+\item About 70\% of the evidence already exists and is verified end to end; the remaining work is breadth, and it is
+  cheap: the CLIP methods run in minutes per dataset.
+\item It plays to our strength, careful measurement on limited hardware, instead of competing on compute.
+\item It is useful whichever way it comes out: a reordered ranking changes how the field evaluates; a stable ranking
+  certifies the field's progress. Both come with the protocol, the toolkit and the supervised comparison.
+\end{itemize}
+
+\end{document}
