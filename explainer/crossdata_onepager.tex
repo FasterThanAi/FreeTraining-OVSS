@@ -1,0 +1,164 @@
+\documentclass[9pt,a4paper]{extarticle}
+\usepackage[a4paper,margin=0.95cm,top=0.8cm,bottom=0.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array,multirow,makecell}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{amssymb,amsmath}
+\usepackage{microtype}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlist{nosep,leftmargin=1.1em}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.05}
+\definecolor{bad}{HTML}{B3261E}
+\definecolor{good}{HTML}{1E6B35}
+\definecolor{head}{HTML}{1F3A5F}
+\definecolor{shade}{HTML}{EEF2F7}
+\newcommand{\sect}[1]{\par\vspace{3pt}{\color{head}\bfseries\normalsize #1}\par\vspace{1pt}}
+\newcommand{\no}{\textcolor{bad}{absent}}
+\newcommand{\up}[1]{\textcolor{good}{#1}}
+\newcommand{\dn}[1]{\textcolor{bad}{#1}}
+
+\begin{document}
+\small
+
+{\color{head}\large\bfseries Learning LoveDA's classes from four other datasets, with zero LoveDA labels}\\[1pt]
+{\footnotesize Final-year project, IIITDM Kurnool \quad$\cdot$\quad run of 12 October 2026 \quad$\cdot$\quad
+predictions written and committed before training (\texttt{prereg/predict\_crossdata\_student.md})}
+
+\sect{1. The question}
+LoveDA is kept completely aside. Its seven classes (background plus six land-cover classes) are looked for in the
+four other labelled datasets of the project: \textbf{Potsdam, Vaihingen, DLRSD and UAVid}. One SegFormer-B2 network
+(the ``student'') is trained on those four datasets only, and then tested on all 1{,}669 LoveDA validation tiles.
+\textbf{No LoveDA label is used for training or for choosing any setting.} The comparison is SAM~3 as published
+(SegEarth-OV3, frozen, training-free), the student alone, and the two combined.
+
+\sect{2. What was done}
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Label mapping.} Every class name of every source was mapped to one LoveDA class
+  (e.g.\ DLRSD \emph{field}~$\to$ agricultural, \emph{sea}~$\to$ water, \emph{bare soil, sand}~$\to$ barren; ISPRS
+  \emph{tree}~$\to$ forest). Classes with no clear LoveDA meaning (grass, low vegetation, cars, people, courts, docks,
+  ships, tanks, chaparral) were \emph{ignored}: those pixels are never used for training (16--24\% of each dataset).
+\item \textbf{Presence and frequency count} of every LoveDA class in every source (Table~1), before any training.
+\item \textbf{Training.} 5{,}127 tiles (Potsdam 2{,}015, Vaihingen 742, DLRSD 2{,}100, UAVid 270 real frames),
+  ImageNet starting weights, 4{,}000 steps, batch 8, 512-pixel crops, every dataset drawn equally often, 2 random seeds.
+  Two versions: every source \emph{resized to LoveDA's 0.3\,m per pixel} (main version, fixed in advance), and every
+  source at its \emph{original} pixel size.
+\item \textbf{Combining with SAM~3.} For each pixel the class with the highest
+  $\log(\text{SAM 3 score}) + \alpha\cdot\log(\text{student probability})$ is chosen; the weight $\alpha = 1$ was fixed
+  before the run. As an upper bound only, the best $\alpha$ was also picked using LoveDA's labels.
+\end{enumerate}
+
+\sect{Table 1. Where LoveDA's classes are found (pixel share of the dataset \,/\, \% of tiles containing the class)}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l*{4}{>{\centering\arraybackslash}X}cc@{}}
+\toprule
+LoveDA class & Potsdam (5\,cm) & Vaihingen (9\,cm) & DLRSD (30\,cm) & UAVid (5\,cm, drone) &
+\makecell{share of all\\training pixels} & \makecell{share of LoveDA\\(test set)}\\
+\midrule
+background   & 4.29\% / 72.9\% (clutter) & 0.81\% / 9.8\% (clutter) & 0.33\% / 4.8\% (airplane) & 17.31\% / 100\% & 6.41\% & 36.10\%\\
+building     & 24.91\% / 75.2\% & 26.61\% / 97.2\% & 11.98\% / 38.8\% & 29.84\% / 99.6\% & 30.70\% & 7.21\%\\
+road         & 31.38\% / 95.1\% & 27.77\% / 97.8\% & 24.87\% / 63.4\% (pavement) & 11.94\% / 99.6\% & 34.17\% & 4.67\%\\
+forest       & 17.20\% / 85.0\% (tree) & 22.82\% / 99.1\% (tree) & 12.78\% / 48.6\% (trees) & 24.93\% / 100\% (tree) & 23.92\% & 7.37\%\\
+\rowcolor{shade}
+water        & \no & \no & 7.14\% / 14.7\% (sea, water) & \no & 1.32\% & 11.71\%\\
+\rowcolor{shade}
+barren       & \no & \no & 14.14\% / 47.3\% (bare soil, sand) & \no & 2.61\% & 4.36\%\\
+\rowcolor{shade}
+agricultural & \no & \no & 4.65\% / 4.9\% (field) & \no & \dn{\textbf{0.86\%}} & \dn{\textbf{28.58\%}}\\
+\bottomrule
+\end{tabularx}}\\[1pt]
+{\footnotesize Every LoveDA class has some training pixels, but \textbf{water, barren and agricultural come from DLRSD alone}
+(one sensor, one country). Agricultural is 28.58\% of LoveDA and only 0.86\% of what the student sees.}
+
+\vspace{3pt}
+\begin{minipage}[t]{0.47\linewidth}
+\sect{Table 2. Results on all 1{,}669 LoveDA tiles}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}X cc@{}}
+\toprule
+& \multicolumn{2}{c}{land-cover score\textsuperscript{*} (6 real classes)}\\
+method (LoveDA labels used) & resized to 0.3\,m & original size\\
+\midrule
+SAM 3 alone (none)               & \textbf{47.68} (47.37) & \textbf{47.68} (47.37)\\
+student alone (none)             & 28.26 (24.24) & 19.62 (18.63)\\
+SAM 3 + student, $\alpha{=}1$ (none) & 44.96 (45.05) \dn{$-$2.72} & 43.42 (43.63) \dn{$-$4.26}\\
+SAM 3 + student, best $\alpha$ (yes, upper bound) & 47.68: best $\alpha = 0$ & 47.68: best $\alpha = 0$\\
+\bottomrule
+\end{tabularx}}\\[1pt]
+{\scriptsize \textsuperscript{*}Mean overlap score (IoU) of the six real classes; in brackets the mean over all seven
+including background. Mean of 2 seeds (they differ by at most 0.6 in the resized version, 2.8 in the original-size one). For reference, on a different tile split, a student trained on 200
+\emph{LoveDA} labels scores 60.84 alone and 61.68 combined with SAM 3.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\linewidth}
+\sect{Table 3. Per class, resized version}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}l c *{3}{>{\centering\arraybackslash}X} c@{}}
+\toprule
+class & found in & SAM 3 & student & combined & change\\
+\midrule
+background   & 4 of 4 & 45.51 & 0.12  & 45.61 & +0.10\\
+building     & 4 of 4 & 63.80 & 49.35 & 63.61 & $-$0.19\\
+road         & 4 of 4 & 53.88 & 26.91 & 53.64 & $-$0.24\\
+forest       & 4 of 4 & 33.75 & 21.57 & 36.44 & \up{+2.69}\\
+water        & 1 of 4 & 51.41 & 36.35 & 53.55 & \up{+2.14}\\
+barren       & 1 of 4 & 35.76 & 16.86 & 34.93 & $-$0.83\\
+agricultural & 1 of 4 & 47.48 & 18.50 & 27.59 & \dn{\textbf{$-$19.89}}\\
+\bottomrule
+\end{tabularx}}
+\end{minipage}
+
+\sect{3. What the results show}
+\begin{itemize}
+\item \textbf{The student alone is far behind SAM 3} (28.26 against 47.68): what is learnt on German, US and drone
+  imagery does not carry over well to LoveDA's Chinese cities and countryside.
+\item \textbf{Combining does not help.} With the weight fixed in advance the score drops by 2.72; even when the best weight is
+  chosen \emph{using LoveDA's own labels}, the best choice is 0, i.e.\ do not use the student at all.
+\item \textbf{The loss is almost entirely one class:} agricultural falls 47.48\,$\to$\,27.59, exactly the class the
+  presence table flagged (28.58\% of LoveDA, 0.86\% of training). Where the student saw a class in several datasets it does
+  no harm and sometimes helps (forest +2.69): the real classes found in all four sources change by +0.75 on average, those found in one
+  by $-$6.19.
+\item \textbf{Matching the ground size matters}: resizing to 0.3\,m lifts the student from 19.62 to 28.26
+  (building 23.02\,$\to$\,49.35). LoveDA's \emph{background} (a catch-all, 36\% of pixels) is never learnt (0.12), because the
+  sources' background is ``clutter'', a different thing.
+\end{itemize}
+
+\sect{4. Challenges faced and how they were handled}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+challenge & how it was handled\\
+\midrule
+Different class names, and classes LoveDA does not have (grass, cars, people, ships) &
+  One mapping file for all datasets; ambiguous classes ignored, never forced into a LoveDA class; approximate matches
+  (ISPRS ``road'' also covers car parks) written down; an unknown class name stops the run instead of being dropped silently.\\
+Pixel sizes from 5\,cm to 30\,cm: a Potsdam building is 6$\times$ larger in pixels than a LoveDA one &
+  Every source resized to LoveDA's 0.3\,m per pixel; the original-size version was also trained, to measure the effect (+8.6).\\
+After resizing, tiles become very small (Potsdam $\approx$85\,px, DLRSD 256\,px) &
+  Several small tiles packed into one 512-pixel training crop (a mosaic).\\
+Datasets of very different size, and UAVid's training folder holding 400 flipped/shifted copies of its 200 real frames &
+  Each dataset drawn equally often during training; the copies excluded by file name.\\
+Keeping the test honest with zero LoveDA labels &
+  Predictions and the weight $\alpha = 1$ written and committed before training; the LoveDA-chosen weight reported only as
+  an upper bound.\\
+Making sure the code itself was right &
+  A synthetic self-test (28 checks) runs first; SAM 3 alone had to reproduce the published 47.37 before any training; a
+  settings stamp prevents reusing a model trained with other settings; automatic fallback to batch 4$\times$2 if the
+  16\,GB GPU runs out of memory.\\
+\rowcolor{shade}
+Three LoveDA classes exist in one source only (agricultural: 0.86\% of training) &
+  \textbf{Not solvable with these four datasets.} It was predicted from Table 1 and is reported as the main reason the
+  combination fails.\\
+\bottomrule
+\end{tabularx}}
+
+\sect{5. Conclusion}
+With \textbf{no LoveDA labels}, four other labelled datasets add nothing to SAM 3 on LoveDA: \textbf{frozen, training-free
+SAM 3 remains the best zero-label choice}, which supports the paper's training-free claim. With \textbf{about 200 LoveDA labels},
+a student trained on LoveDA itself is clearly better (61.68). The gap is set by class coverage, not by the network: a source
+dataset rich in farmland (for example OpenEarthMap's \emph{cropland}) would be the natural next test, under a new pre-registration.
+
+\end{document}
