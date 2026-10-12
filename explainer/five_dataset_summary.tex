@@ -1,0 +1,163 @@
+\documentclass[10pt,a4paper]{extarticle}
+\usepackage[a4paper,margin=1.4cm,top=1.2cm,bottom=1.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array,makecell,multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=1.2em,topsep=1pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\definecolor{bad}{HTML}{B3261E}
+\definecolor{good}{HTML}{1E6B35}
+\definecolor{head}{HTML}{1F3A5F}
+\definecolor{shade}{HTML}{EEF2F7}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\color{head}\bfseries\large #1}\par\vspace{1pt}}
+\newcommand{\up}[1]{\textcolor{good}{#1}}
+\newcommand{\dn}[1]{\textcolor{bad}{#1}}
+\newcommand{\nm}{\textcolor{gray}{not measured}}
+
+\begin{document}
+
+{\color{head}\LARGE\bfseries Five datasets: from the published SegEarth-OV3 to SAM 3 + SegFormer}\\[2pt]
+{\small Final-year project, IIITDM Kurnool \quad$\cdot$\quad summary of 12 October 2026 \quad$\cdot$\quad
+LoveDA, Potsdam, Vaihingen, DLRSD, UAVid}
+
+\sect{1. The five stages being compared}
+Every stage below uses the \textbf{same budget of about 200 labelled tiles} per dataset; only how those labels are used changes.
+\begin{enumerate}[label=\textbf{\Alph*.}]
+\item \textbf{SegEarth-OV3 as published} (reproduced by us): SAM 3, frozen, one confidence threshold for all classes.
+  The published table tunes that one threshold per dataset with labels.
+\item[\textbf{C.}] \textbf{+ both levers}: the same frozen SAM 3, with one threshold per class (lever 1) and one score
+  multiplier per class (lever 2), fitted on the 200 labelled tiles. No network weights change.
+\item[\textbf{S.}] \textbf{SegFormer alone}: a SegFormer-B2 network trained on the same 200 labelled tiles.
+\item[\textbf{F.}] \textbf{SAM 3 + SegFormer}: for each pixel the class with the highest
+  $\log(\text{SAM 3 score}) + \log(\text{multiplier}) + \alpha\cdot\log(\text{SegFormer probability})$ is chosen.
+  $\alpha$, the multipliers and thresholds are fitted on the same 200 tiles, and $\alpha = 0$ (SAM 3 alone) is always allowed.
+\end{enumerate}
+Calibration and test tiles never share a scene (whole images, areas, flights or id blocks are held out). Numbers are means
+of 3 calibration draws $\times$ 2 SegFormer seeds, except UAVid (1 draw $\times$ 2 seeds).
+
+\sect{2. Segmentation score}
+\textbf{Table 1. Land-cover mIoU} (mean overlap score of the real classes, catch-all class excluded), held-out test tiles.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+& LoveDA & Potsdam & Vaihingen & DLRSD\textsuperscript{a} & UAVid\textsuperscript{b}\\
+\midrule
+\textcolor{gray}{Published SegEarth-OV3 (full mIoU, all tiles)} & \textcolor{gray}{47.4} & \textcolor{gray}{57.8} & \textcolor{gray}{60.8} & \textcolor{gray}{none published} & \textcolor{gray}{54.7}\\
+A. our reproduction, published setting & 47.68 & 65.98 & 71.63 & 37.90 & 61.43\\
+C. + both levers (SAM 3 frozen) & 49.90 & 72.17 & 74.06 & 43.81 & 64.89\\
+S. SegFormer alone & 60.84 & 79.20 & 79.62 & \textbf{68.53} & 66.58\\
+\rowcolor{shade}
+F. SAM 3 + SegFormer & \textbf{61.68} & \textbf{81.02} & \textbf{81.44} & 68.01 & \textbf{69.09}\\
+\midrule
+gain of F over A & \up{+14.00} & \up{+15.04} & \up{+9.81} & \up{+30.11} & \up{+7.66}\\
+gain of F over S (what SAM 3 still adds) & \up{+0.84} & \up{+1.82} & \up{+1.82} & \dn{$-$0.52} & \up{+2.51}\\
+\bottomrule
+\end{tabularx}}\\[2pt]
+{\footnotesize \textsuperscript{a}DLRSD has 17 classes and no catch-all, so land-cover mIoU equals full mIoU; SegEarth-OV3
+does not report it. \textsuperscript{b}UAVid rows use the corrected prompt \emph{low vegetation} (worth +3.53 on its
+own); with the shipped prompt our reproduction is 56.86 full mIoU against the published 54.7.
+The published row is full mIoU over all tiles and is shown for orientation only; Table 2 compares like with like.}
+
+\vspace{4pt}
+\textbf{Table 2. Full mIoU checked end to end by the official evaluation script} (one run, seed 0; same tiles in each row).
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l*{4}{>{\centering\arraybackslash}X}@{}}
+\toprule
+dataset (test tiles) & published & A. reproduction & C. + both levers & F. SAM 3 + SegFormer\\
+\midrule
+LoveDA (1{,}469) & 47.4 & 47.58 & 48.73 & \textbf{60.60} \up{(+13.02)}\\
+Potsdam (1{,}728) & 57.8 & 57.88 & 62.30 & \textbf{69.61} \up{(+11.73)}\\
+Vaihingen (all 398 val) & 60.8 & 60.76 & 62.36 & \textbf{72.49} \up{(+11.73)}\\
+\bottomrule
+\end{tabularx}}\\[2pt]
+{\footnotesize Every stage was predicted from saved SAM 3 outputs and then re-run through the official script; all agree
+within 0.03 mIoU. Vaihingen's full gain includes its catch-all \emph{clutter} (+20.72 IoU); its land-cover gain is +10.10.}
+
+\newpage
+\sect{3. Pixels recovered from the discard}
+SAM 3 as published sends many real land-cover pixels to the catch-all class (``background'' / ``clutter'') because their
+score is below the threshold. For each later stage: how many of those pixels it gives back, how many of the returned
+pixels are \emph{correct}, and how many pixels it newly discards that stage A had kept.
+
+\textbf{Table 3. Real-class pixels, relative to stage A} (first calibration draw, mean of 2 seeds).
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l c c *{4}{>{\centering\arraybackslash}X}@{}}
+\toprule
+dataset & stage & \makecell{discarded\\(of real px)} & recovered & \makecell{of the recovered,\\correct} & \makecell{wrong per\\right} & \makecell{newly\\discarded}\\
+\midrule
+\multirow{3}{*}{LoveDA}    & A & 29.23\% & -- & -- & -- & --\\
+                           & C & 21.12\% & 8.50\% & 71.9\% & 0.39 & 0.39\%\\
+                           & \cellcolor{shade}F & \cellcolor{shade}\textbf{13.52\%} & \cellcolor{shade}\textbf{18.72\%} & \cellcolor{shade}\textbf{90.3\%} & \cellcolor{shade}0.11 & \cellcolor{shade}3.00\%\\
+\midrule
+\multirow{3}{*}{Potsdam}   & A & 4.78\% & -- & -- & -- & --\\
+                           & C & \dn{6.34\%} & 2.05\% & 64.5\% & 0.55 & 3.60\%\\
+                           & \cellcolor{shade}F & \cellcolor{shade}\textbf{1.01\%} & \cellcolor{shade}\textbf{4.34\%} & \cellcolor{shade}\textbf{78.7\%} & \cellcolor{shade}0.27 & \cellcolor{shade}0.57\%\\
+\midrule
+\multirow{3}{*}{Vaihingen} & A & 7.71\% & -- & -- & -- & --\\
+                           & C & 3.21\% & 6.12\% & 63.0\% & 0.59 & 1.63\%\\
+                           & \cellcolor{shade}F & \cellcolor{shade}\textbf{0.81\%} & \cellcolor{shade}\textbf{7.26\%} & \cellcolor{shade}\textbf{80.0\%} & \cellcolor{shade}0.25 & \cellcolor{shade}0.36\%\\
+\midrule
+\multirow{3}{*}{DLRSD}     & A & 6.29\% & -- & -- & -- & --\\
+                           & C & \dn{13.49\%} & 3.11\% & 67.1\% & 0.49 & 10.31\%\\
+                           & \cellcolor{shade}F & \cellcolor{shade}\textbf{2.46\%} & \cellcolor{shade}\textbf{5.52\%} & \cellcolor{shade}\textbf{84.3\%} & \cellcolor{shade}0.19 & \cellcolor{shade}1.69\%\\
+\midrule
+\multirow{3}{*}{UAVid}     & A & 7.74\% & -- & -- & -- & --\\
+                           & C & 6.02\% & \multicolumn{4}{c}{\nm}\\
+                           & \cellcolor{shade}F & \cellcolor{shade}\textbf{2.97\%} & \multicolumn{4}{c}{\cellcolor{shade}\nm}\\
+\bottomrule
+\end{tabularx}}\\[2pt]
+{\footnotesize The columns close exactly: discarded after = discarded by A $-$ recovered $+$ newly discarded.
+For comparison, simply lowering LoveDA's single threshold from 0.5 to 0.1 recovers pixels at only \textbf{36.6\%} correct
+(1.73 wrong per right). SegFormer alone has no threshold and labels every pixel, so ``recovered'' is not defined for it.}
+
+\sect{4. What the tables show}
+\begin{itemize}
+\item \textbf{SAM 3 + SegFormer is the best stage on 4 of 5 datasets}, from +7.66 (UAVid) to +15.04 (Potsdam) land-cover
+  mIoU over the published setting; checked end to end on three datasets (+11.73 to +13.02 full mIoU).
+\item \textbf{SegFormer alone is already strong with 200 labelled tiles}: it beats SAM 3 with both levers on all five
+  datasets, and on DLRSD it is slightly better than the combination ($-$0.52). SAM 3 adds +0.84 to +2.51 on the other four.
+\item \textbf{Recovery quality improves at every dataset}: the combination gives back the most discarded pixels and
+  78.7--90.3\% of them are correct, against 63.0--71.9\% for the levers alone.
+\item \textbf{The levers alone can increase the discard} (Potsdam 4.78\,$\to$\,6.34\%, DLRSD 6.29\,$\to$\,13.49\%): a
+  per-class threshold sometimes raises the bar to buy precision. The combination lowers the discard on every dataset.
+\end{itemize}
+
+\sect{5. What is new here, and what is not}
+\begin{itemize}
+\item \textbf{Not new: combining a foundation model with a small trained network.} This is published for few-shot
+  remote-sensing segmentation (e.g.\ FoMA, CVPR Workshops 2024) and must be cited.
+\item \textbf{New, as far as we found: the equal-budget comparison.} Training-free papers tune their pipeline on labelled
+  tiles but never ask whether those same labels would do more as training data. Measured on five datasets with the same
+  200 tiles: per-class calibration of SAM 3 gives +2 to +6; training a SegFormer on them gives +5 to +31.
+\item \textbf{New: the break-even budget.} With 25--50 labelled tiles the trained network alone is \emph{worse} than
+  calibrated SAM 3 (LoveDA at 25 tiles: $-$21.28), and a ResNet-18 never breaks even on UAVid's 200 frames (20 flights).
+  Below that budget the training-free route is the right one. Labels must be counted in \emph{scenes}, not tiles.
+\item \textbf{New: the measurements on SAM 3 itself} that do not depend on any student: the per-class threshold and
+  multiplier (verified on five datasets), the closed-form condition for the best threshold, and the zero-label
+  cross-dataset test (four other datasets add nothing to SAM 3 on LoveDA).
+\end{itemize}
+
+\sect{6. Why the combined model is reported}
+\begin{itemize}
+\item \textbf{It is never worse than calibrated SAM 3, at any label budget}: 11 of 12 budget/dataset cells win and the
+  12th falls back exactly to SAM 3 ($\alpha=0$), chosen on the calibration tiles. SegFormer alone loses badly at small
+  budgets, so the combination is the safe choice when one does not know in advance whether the labels are enough.
+\item \textbf{It measures what the foundation model is still worth} once labels exist: with the smaller ResNet-18 student, F $-$ S is +5 to +21 at 25 tiles
+  and shrinks to +1 to +3 at 200. The value of SAM 3 is largest exactly where labels are scarce.
+\item \textbf{It recovers discarded pixels most accurately} (Table 3), and it is the best score on 4 of 5 datasets.
+\item \textbf{The honest limit:} with about 200 labelled tiles from many scenes, SegFormer alone is within 0.8--2.5 of
+  the combination and far cheaper to run. The paper should say this plainly.
+\end{itemize}
+
+\end{document}
