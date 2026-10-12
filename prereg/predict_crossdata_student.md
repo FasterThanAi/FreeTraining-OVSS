@@ -65,3 +65,53 @@ correct SAM 3 pixels away as easily as it fixes wrong ones.
   about LoveDA. SAM 3 stays the zero-label choice, which is the paper's training-free claim, and
   the in-domain 200-tile student remains the few-label choice. Reported as such.
 - ⛔ The mapping file, iterations, α and the primary arm are not changed after seeing a result.
+
+## Outcome (12 Oct 2026) — ⛔ X2 fails, oracle α = 0: the third branch fires
+
+All 1669 LoveDA tiles, zero LoveDA labels, 2 seeds per arm. Land cover = mean of the six real classes.
+
+| arm | gsd *(primary)* | native |
+|---|---|---|
+| A — SAM 3 as published | 47.68 *(full 47.37 ✅ gate)* | 47.68 |
+| SS — student alone | 28.26 (28.13, 28.39) | 19.62 (18.22, 21.02) |
+| FZ — fused, α = 1 fixed | 44.96 (44.65, 45.27) **−2.72** | 43.42 **−4.26** |
+| FO — α picked on LoveDA (ceiling) | 47.68, **α = 0 in both seeds** | 47.68, α = 0 |
+
+Per class, gsd arm, IoU (A → SS → FZ):
+
+| class | in how many sources | A | SS | FZ | FZ − A |
+|---|---|---|---|---|---|
+| background | 4 | 45.51 | 0.12 | 45.61 | +0.10 |
+| building | 4 | 63.80 | 49.35 | 63.61 | −0.19 |
+| road | 4 | 53.88 | 26.91 | 53.64 | −0.24 |
+| water | 1 | 51.41 | 36.35 | 53.55 | **+2.14** |
+| barren | 1 | 35.76 | 16.86 | 34.93 | −0.83 |
+| forest | 4 | 33.75 | 21.57 | 36.44 | **+2.69** |
+| agricultural | 1 | 47.48 | 18.50 | 27.59 | ⛔ **−19.89** |
+
+| | bar | result | |
+|---|---|---|---|
+| **X0** | A = 47.37 ± 0.05 | 47.37 | ✅ |
+| **X1** | SS < A − 5, both seeds | 28.13, 28.39 against 42.68 | ✅ |
+| **X2** ⭐ | FZ − A > 0, both seeds | −3.03, −2.41 | ⛔ **FAIL** |
+| **X3** | SS(gsd) > SS(native) | 28.26 > 19.62 | ✅ |
+| **X4** | mean ΔIoU of the 4-source classes > the 1-source classes | +0.75 > −6.19 | ✅ |
+| **X5** | FO − FZ < 1.0 | 2.72 | ⛔ FAIL |
+
+**Branch reached: X2 fails and FO − A = 0.00 < +0.5.** Labels from four other datasets teach the
+student nothing that improves SAM 3 on LoveDA at any fusion weight on the grid: the best weight,
+chosen with LoveDA's own labels, is 0 (SAM 3 alone) in all four runs. SAM 3 stays the zero-label
+choice; the in-domain 200-tile student stays the few-label choice.
+
+- ⛔ **The damage is one class.** `agricultural` falls 47.48 → 27.59 under fusion. It is LoveDA's
+  second-largest class (28.58% of pixels) and only 0.86% of the training pixels, all of it DLRSD's
+  US crop fields. The student scores it 18.50 alone.
+- ⭐ **Where the student has data from several sensors it does not hurt, and twice it helps:**
+  `forest` +2.69 (four sources), and `water` +2.14 despite one source. Building and road are flat.
+- ⭐ **Matching the ground size matters for the student** (28.26 vs 19.62 alone; `building` 49.35
+  vs 23.02), but the fused result is negative under both scales.
+- ⛔ **The student never learns LoveDA's `background`** (0.12 IoU alone): its training background is
+  ISPRS clutter and UAVid clutter, not LoveDA's catch-all of everything else.
+- ⚠️ Not tested, and only as a NEW pre-registration if at all: a rule fixed in advance that lets the
+  student vote only on classes present in ≥ 3 sources. ⛔ No α and no class list are chosen from
+  this table after the fact.

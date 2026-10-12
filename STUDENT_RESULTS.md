@@ -229,10 +229,23 @@ per-pixel confidence weighting adds only +0.03 to +0.22. **FS with one α per da
 method.** ⛔ On DLRSD the student alone beats FS (68.53 vs 68.01) and the calibration tiles could not
 see it (FS+ chose fusion 6/6).
 
-## ⏳ Cross-dataset student — zero LoveDA labels (`prereg/predict_crossdata_student.md`, planned 12 Oct)
+## ⛔ Cross-dataset student — zero LoveDA labels does NOT beat SAM 3 (`prereg/predict_crossdata_student.md`, 12 Oct)
 
-The guide's proposal: one SegFormer-B2 trained on DLRSD, UAVid, Potsdam and Vaihingen, labels
-mapped to LoveDA's classes (`configs/crossdata_loveda.json`; ambiguous classes ignored), tested on
-all 1669 LoveDA tiles with no LoveDA label, alone and fused with frozen SAM 3 at a pre-registered
-α = 1. `scripts/run_crossdata.sh`; `scripts/class_presence.py` writes the presence and frequency
-table to `results/crossdata/presence.md`. Not yet run.
+One SegFormer-B2 trained on DLRSD + UAVid + Potsdam + Vaihingen (5127 tiles, labels mapped to
+LoveDA's classes), tested on all 1669 LoveDA tiles with no LoveDA label. Land cover, 2 seeds.
+
+| | gsd (resized to 0.3 m) | native |
+|---|---|---|
+| A — SAM 3 as published | 47.68 | 47.68 |
+| SS — student alone | 28.26 | 19.62 |
+| FZ — fused, α = 1 fixed in advance | 44.96 (**−2.72**) | 43.42 (−4.26) |
+| FO — α picked on LoveDA (ceiling) | 47.68, **α = 0** | 47.68, α = 0 |
+
+- ⛔ **X2 fails, and even the oracle weight is 0 in all four runs**: other datasets' labels add
+  nothing to SAM 3 on LoveDA. SAM 3 remains the zero-label choice.
+- ⛔ The loss is `agricultural` (47.48 → 27.59): 28.58% of LoveDA, 0.86% of the training pixels,
+  all from DLRSD's US crop fields.
+- ⭐ `forest` +2.69 and `water` +2.14 under fusion; building and road flat.
+- Presence table (`results/crossdata/presence.md`): building, road, forest and background occur in
+  all 4 sources; **water, barren and agricultural only in DLRSD**.
+- Predictions: X0 ✅ X1 ✅ X2 ⛔ X3 ✅ X4 ✅ X5 ⛔.
