@@ -170,6 +170,22 @@ done
 echo; echo "==== SUMMARY  (land cover = catch-all excluded mIoU; A = published setting, C = equal 200-tile calibration)"
 for ds in ${DATASETS//,/ }; do [ -f "$RES/${ds}.md" ] && { echo; cat "$RES/${ds}.md"; }; done
 grep -h "^FAIR\|gate:" "$OUT"/fair_*.log 2>/dev/null
+echo; echo "---- G0: our rung A (all tiles) against the published number (±1.0; prereg/predict_realistic_eval.md)"
+python - "$RES" <<'PY2'
+import glob, json, sys
+pub = json.load(open('configs/fair/published.json'))
+for f in sorted(glob.glob(sys.argv[1] + '/*_*.json')):
+    r = json.load(open(f))
+    p = pub.get(r['dataset'], {}).get(r['name'])
+    ours = r['full_A_all_tiles']
+    if p is None:
+        print(f"G0 | {r['dataset']} | {r['name']} | ours {ours:.2f} | no published number -> 'reimplementation'")
+    else:
+        note = ' (different tiles: report only)' if r['dataset'] == 'uavid' else ''
+        ok = abs(ours - p) <= 1.0
+        print(f"G0 | {r['dataset']} | {r['name']} | ours {ours:.2f} vs published {p:.2f} | "
+              f"{ours - p:+.2f} | {'ok' if ok else 'FAIL'}{note}")
+PY2
 grep -h "^COMPARE\|^FAMILY" "$OUT"/compare_*.log 2>/dev/null
 echo
 echo "To save:  git add -f results/fair && git commit -m 'Realistic evaluation results' && git push"
