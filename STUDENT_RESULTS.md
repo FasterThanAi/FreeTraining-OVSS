@@ -228,3 +228,11 @@ D1 ⛔, D2 ⛔, D3 ⛔, D4 ✅ (4/4), D5 ⛔ (1/6). The ceiling exists and the r
 per-pixel confidence weighting adds only +0.03 to +0.22. **FS with one α per dataset stays the
 method.** ⛔ On DLRSD the student alone beats FS (68.53 vs 68.01) and the calibration tiles could not
 see it (FS+ chose fusion 6/6).
+
+## ⏳ Cross-dataset student — zero LoveDA labels (`prereg/predict_crossdata_student.md`, planned 12 Oct)
+
+The guide's proposal: one SegFormer-B2 trained on DLRSD, UAVid, Potsdam and Vaihingen, labels
+mapped to LoveDA's classes (`configs/crossdata_loveda.json`; ambiguous classes ignored), tested on
+all 1669 LoveDA tiles with no LoveDA label, alone and fused with frozen SAM 3 at a pre-registered
+α = 1. `scripts/run_crossdata.sh`; `scripts/class_presence.py` writes the presence and frequency
+table to `results/crossdata/presence.md`. Not yet run.

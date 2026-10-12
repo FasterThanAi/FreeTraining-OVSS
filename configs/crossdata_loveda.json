@@ -1,0 +1,64 @@
+{
+  "_what": "Cross-dataset student: map every source class to one LoveDA class, to 'background', or to 'ignore'. Read by scripts/class_presence.py and scripts/crossdata_student.py. Every class name a source cache carries MUST appear in `map` (first comma token, lower case); an unknown name is a fatal error, so nothing is ever dropped silently.",
+  "_rules": [
+    "Map only where the source class means the LoveDA class.",
+    "'background' = a thing LoveDA would label as its catch-all (clutter, airplanes on an apron).",
+    "'ignore' = ambiguous: the pixel is not used for training at all (grass, cars, people: LoveDA has no class for them and they are too small or too ambiguous at 0.3 m to call background).",
+    "Approximate mappings are marked in `approximate` and printed in the presence report."
+  ],
+  "target_classes": ["background", "building", "road", "water", "barren", "forest", "agricultural"],
+  "target_gsd_m": 0.3,
+  "map": {
+    "background": "background",
+    "clutter": "background",
+    "building": "building",
+    "buildings": "building",
+    "mobile home": "building",
+    "road": "road",
+    "pavement": "road",
+    "water": "water",
+    "sea": "water",
+    "bare soil": "barren",
+    "sand": "barren",
+    "tree": "forest",
+    "trees": "forest",
+    "field": "agricultural",
+    "barren": "barren",
+    "forest": "forest",
+    "agricultural": "agricultural",
+    "airplane": "background",
+    "grass": "ignore",
+    "vegetation": "ignore",
+    "low vegetation": "ignore",
+    "chaparral": "ignore",
+    "car": "ignore",
+    "cars": "ignore",
+    "human": "ignore",
+    "court": "ignore",
+    "dock": "ignore",
+    "ship": "ignore",
+    "tanks": "ignore"
+  },
+  "approximate": {
+    "road": "Potsdam/Vaihingen 'road' is ISPRS 'impervious surfaces': roads AND car parks, pavements",
+    "pavement": "DLRSD 'pavement' includes car parks and paved yards, not only roads",
+    "sand": "beach sand; LoveDA 'barren' is bare soil and unpaved ground",
+    "mobile home": "trailer parks; small buildings",
+    "tree": "single trees and tree rows at 5-9 cm, where LoveDA 'forest' is wooded areas at 0.3 m",
+    "airplane": "aircraft on airport aprons; LoveDA has no airport class"
+  },
+  "gsd_m": {
+    "_note": "ground size of one pixel of the ORIGINAL image, in metres. The grid GSD of a cache tile is this x (image width / cache label width), so UAVid's stride-4 cache is handled automatically.",
+    "potsdam": 0.05,
+    "vaihingen": 0.09,
+    "dlrsd": 0.3048,
+    "uavid": 0.05,
+    "loveda": 0.3
+  },
+  "gsd_approximate": {
+    "uavid": "oblique drone video; the ground size varies across the frame. 0.05 m is a rough figure, not a published one."
+  },
+  "exclude_re": {
+    "uavid": "_(flipped|shifted)"
+  }
+}
