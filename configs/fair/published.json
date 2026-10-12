@@ -1,14 +1,59 @@
 {
  "_what": "Published mIoU (full, all tiles) of each method, copied from the papers BEFORE any fair-eval cache is read (gate G0, prereg/predict_realistic_eval.md). null = not yet copied or not published. Fill in a SEPARATE commit; never after seeing a result.",
  "_source": {
-  "CLIP family": "SegEarth-OV, CVPR 2025, Table 1 (semantic segmentation). Record which row each value comes from.",
+  "CLIP family": "SegEarth-OV, CVPR 2025, Table 1 (open-vocabulary semantic segmentation, mIoU). Row 'CLIP [51]' = vanilla. NACLIP is not in that table (null). Copied 12 Oct 2026 from the user's screenshot of the paper, before any fair-eval cache was read.",
   "SegEarth-OV3": "BASELINE_NUMBERS.md (arXiv 2512.08730 Table 2)",
   "ProC-SAM3": "AUDIT_PROCSAM3_RESULTS.md",
   "ConInfer": "CONINFER_RESULTS.md"
  },
- "loveda":    {"vanilla": null, "MaskCLIP": null, "SCLIP": null, "GEM": null, "ClearCLIP": null, "NACLIP": null, "SegEarth-OV": null, "ConInfer": 39.33, "SegEarth-OV3": 47.4, "ProC-SAM3": 46.1},
- "potsdam":   {"vanilla": null, "MaskCLIP": null, "SCLIP": null, "GEM": null, "ClearCLIP": null, "NACLIP": null, "SegEarth-OV": null, "ConInfer": null, "SegEarth-OV3": 57.8, "ProC-SAM3": 58.8},
- "vaihingen": {"vanilla": null, "MaskCLIP": null, "SCLIP": null, "GEM": null, "ClearCLIP": null, "NACLIP": null, "SegEarth-OV": null, "SegEarth-OV3": 60.8},
- "uavid":     {"vanilla": null, "MaskCLIP": null, "SCLIP": null, "GEM": null, "ClearCLIP": null, "NACLIP": null, "SegEarth-OV": null, "SegEarth-OV3": 54.7},
- "dlrsd":     {"SegEarth-OV": 23.76, "SegEarth-OV3": null, "_note": "SegEarth-OV 23.76 is OVRSISBench's number on its own DLRSD taxonomy, NOT a reproduction gate. SegEarth-OV3 publishes no DLRSD row."}
+ "loveda": {
+  "vanilla": 12.4,
+  "MaskCLIP": 27.8,
+  "SCLIP": 30.4,
+  "GEM": 31.6,
+  "ClearCLIP": 32.4,
+  "NACLIP": null,
+  "SegEarth-OV": 36.9,
+  "ConInfer": 39.33,
+  "SegEarth-OV3": 47.4,
+  "ProC-SAM3": 46.1
+ },
+ "potsdam": {
+  "vanilla": 14.5,
+  "MaskCLIP": 31.7,
+  "SCLIP": 36.6,
+  "GEM": 36.5,
+  "ClearCLIP": 40.9,
+  "NACLIP": null,
+  "SegEarth-OV": 47.1,
+  "ConInfer": null,
+  "SegEarth-OV3": 57.8,
+  "ProC-SAM3": 58.8
+ },
+ "vaihingen": {
+  "vanilla": 10.3,
+  "MaskCLIP": 24.7,
+  "SCLIP": 28.4,
+  "GEM": 24.7,
+  "ClearCLIP": 27.3,
+  "NACLIP": null,
+  "SegEarth-OV": 29.1,
+  "SegEarth-OV3": 60.8
+ },
+ "uavid": {
+  "vanilla": 10.9,
+  "MaskCLIP": 28.6,
+  "SCLIP": 31.4,
+  "GEM": 33.4,
+  "ClearCLIP": 36.2,
+  "NACLIP": null,
+  "SegEarth-OV": 42.5,
+  "SegEarth-OV3": 54.7,
+  "_note": "SegEarth-OV's UAVid^img split (their config reads img_dir/test). Our UAVid evaluation uses the 70 labelled val frames, so G0 on UAVid compares different tiles: report, do not gate."
+ },
+ "dlrsd": {
+  "SegEarth-OV": 23.76,
+  "SegEarth-OV3": null,
+  "_note": "SegEarth-OV 23.76 is OVRSISBench's number on its own DLRSD taxonomy, NOT a reproduction gate. SegEarth-OV3 publishes no DLRSD row."
+ }
 }
