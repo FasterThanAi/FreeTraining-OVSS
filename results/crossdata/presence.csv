@@ -1,0 +1,36 @@
+dataset,loveda_class,present,pixels,pixel_share_pct,tile_freq_pct,tile_freq_big_pct,from
+potsdam,background,1,21036275,4.2874,72.87,16.12,clutter
+potsdam,building,1,122225020,24.9105,75.25,64.43,building
+potsdam,road,1,153976142,31.3817,95.14,86.16,road
+potsdam,water,0,0,0.0000,0.00,0.00,
+potsdam,barren,0,0,0.0000,0.00,0.00,
+potsdam,forest,1,84406481,17.2028,84.97,65.62,tree
+potsdam,agricultural,0,0,0.0000,0.00,0.00,
+vaihingen,background,1,1422079,0.8055,9.84,3.37,clutter
+vaihingen,building,1,46973167,26.6072,97.17,91.78,building
+vaihingen,road,1,49020907,27.7671,97.84,92.45,road
+vaihingen,water,0,0,0.0000,0.00,0.00,
+vaihingen,barren,0,0,0.0000,0.00,0.00,
+vaihingen,forest,1,40293813,22.8238,99.06,86.52,tree
+vaihingen,agricultural,0,0,0.0000,0.00,0.00,
+dlrsd,background,1,448066,0.3256,4.76,2.10,airplane
+dlrsd,building,1,16486649,11.9793,38.81,33.52,buildings|mobile home
+dlrsd,road,1,34230567,24.8722,63.38,58.05,pavement
+dlrsd,water,1,9826455,7.1400,14.67,14.57,sea|water
+dlrsd,barren,1,19463783,14.1426,47.29,43.24,bare soil|sand
+dlrsd,forest,1,17590688,12.7816,48.62,40.33,trees
+dlrsd,agricultural,1,6406008,4.6547,4.90,4.90,field
+uavid,background,1,24825442,17.3091,100.00,91.85,background
+uavid,building,1,42796667,29.8393,99.63,95.56,building
+uavid,road,1,17129620,11.9433,99.63,77.04,road
+uavid,water,0,0,0.0000,0.00,0.00,
+uavid,barren,0,0,0.0000,0.00,0.00,
+uavid,forest,1,35760219,24.9332,100.00,99.63,tree
+uavid,agricultural,0,0,0.0000,0.00,0.00,
+loveda(test),background,1,615250682,36.1000,98.74,88.62,
+loveda(test),building,1,122805791,7.2057,65.25,36.37,
+loveda(test),road,1,79590500,4.6700,75.43,32.00,
+loveda(test),water,1,199567816,11.7097,84.78,48.53,
+loveda(test),barren,1,74383133,4.3644,43.20,24.99,
+loveda(test),forest,1,125615647,7.3705,71.54,41.28,
+loveda(test),agricultural,1,487082702,28.5797,76.75,67.41,

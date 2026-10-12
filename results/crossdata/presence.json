@@ -1,0 +1,828 @@
+{
+ "map": "configs/crossdata_loveda.json",
+ "target_classes": [
+  "background",
+  "building",
+  "road",
+  "water",
+  "barren",
+  "forest",
+  "agricultural"
+ ],
+ "sources": {
+  "potsdam": {
+   "name": "potsdam",
+   "tiles": 2016,
+   "excluded": 0,
+   "labelled_px": 490655997,
+   "nodata_px": 37826307,
+   "ignored_px": 109012079,
+   "ignored_share": 22.217618793315186,
+   "native": [
+    {
+     "name": "road",
+     "to": "road",
+     "px": 153976142,
+     "share": 31.381689603602258,
+     "tiles": 95.13888888888889
+    },
+    {
+     "name": "building",
+     "to": "building",
+     "px": 122225020,
+     "share": 24.910532174744823,
+     "tiles": 75.24801587301587
+    },
+    {
+     "name": "grass",
+     "to": "ignore",
+     "px": 101226664,
+     "share": 20.63088286272388,
+     "tiles": 90.32738095238095
+    },
+    {
+     "name": "tree",
+     "to": "forest",
+     "px": 84406481,
+     "share": 17.202781891199425,
+     "tiles": 84.97023809523809
+    },
+    {
+     "name": "car",
+     "to": "ignore",
+     "px": 7785415,
+     "share": 1.5867359305913058,
+     "tiles": 57.341269841269835
+    },
+    {
+     "name": "clutter",
+     "to": "background",
+     "px": 21036275,
+     "share": 4.287377537138306,
+     "tiles": 72.8670634920635
+    }
+   ],
+   "target": [
+    {
+     "cls": "background",
+     "present": true,
+     "px": 21036275,
+     "share": 4.287377537138306,
+     "tiles": 72.8670634920635,
+     "tiles_big": 16.121031746031747,
+     "frm": [
+      "clutter"
+     ]
+    },
+    {
+     "cls": "building",
+     "present": true,
+     "px": 122225020,
+     "share": 24.910532174744823,
+     "tiles": 75.24801587301587,
+     "tiles_big": 64.43452380952381,
+     "frm": [
+      "building"
+     ]
+    },
+    {
+     "cls": "road",
+     "present": true,
+     "px": 153976142,
+     "share": 31.381689603602258,
+     "tiles": 95.13888888888889,
+     "tiles_big": 86.16071428571429,
+     "frm": [
+      "road"
+     ]
+    },
+    {
+     "cls": "water",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    },
+    {
+     "cls": "barren",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    },
+    {
+     "cls": "forest",
+     "present": true,
+     "px": 84406481,
+     "share": 17.202781891199425,
+     "tiles": 84.97023809523809,
+     "tiles_big": 65.625,
+     "frm": [
+      "tree"
+     ]
+    },
+    {
+     "cls": "agricultural",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    }
+   ],
+   "grid_gsd_m": 0.05,
+   "native_gsd_m": 0.05
+  },
+  "vaihingen": {
+   "name": "vaihingen",
+   "tiles": 742,
+   "excluded": 0,
+   "labelled_px": 176543274,
+   "nodata_px": 17967574,
+   "ignored_px": 38833308,
+   "ignored_share": 21.99648115736202,
+   "native": [
+    {
+     "name": "road",
+     "to": "road",
+     "px": 49020907,
+     "share": 27.76707709634976,
+     "tiles": 97.84366576819407
+    },
+    {
+     "name": "building",
+     "to": "building",
+     "px": 46973167,
+     "share": 26.607168846319233,
+     "tiles": 97.16981132075472
+    },
+    {
+     "name": "grass",
+     "to": "ignore",
+     "px": 37190554,
+     "share": 21.065970488346103,
+     "tiles": 98.24797843665768
+    },
+    {
+     "name": "tree",
+     "to": "forest",
+     "px": 40293813,
+     "share": 22.823759912824546,
+     "tiles": 99.05660377358491
+    },
+    {
+     "name": "car",
+     "to": "ignore",
+     "px": 1642754,
+     "share": 0.9305106690159151,
+     "tiles": 73.04582210242587
+    },
+    {
+     "name": "clutter",
+     "to": "background",
+     "px": 1422079,
+     "share": 0.8055129871444436,
+     "tiles": 9.838274932614555
+    }
+   ],
+   "target": [
+    {
+     "cls": "background",
+     "present": true,
+     "px": 1422079,
+     "share": 0.8055129871444436,
+     "tiles": 9.838274932614555,
+     "tiles_big": 3.3692722371967654,
+     "frm": [
+      "clutter"
+     ]
+    },
+    {
+     "cls": "building",
+     "present": true,
+     "px": 46973167,
+     "share": 26.607168846319233,
+     "tiles": 97.16981132075472,
+     "tiles_big": 91.77897574123989,
+     "frm": [
+      "building"
+     ]
+    },
+    {
+     "cls": "road",
+     "present": true,
+     "px": 49020907,
+     "share": 27.76707709634976,
+     "tiles": 97.84366576819407,
+     "tiles_big": 92.45283018867924,
+     "frm": [
+      "road"
+     ]
+    },
+    {
+     "cls": "water",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    },
+    {
+     "cls": "barren",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    },
+    {
+     "cls": "forest",
+     "present": true,
+     "px": 40293813,
+     "share": 22.823759912824546,
+     "tiles": 99.05660377358491,
+     "tiles_big": 86.52291105121293,
+     "frm": [
+      "tree"
+     ]
+    },
+    {
+     "cls": "agricultural",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    }
+   ],
+   "grid_gsd_m": 0.09,
+   "native_gsd_m": 0.09
+  },
+  "dlrsd": {
+   "name": "dlrsd",
+   "tiles": 2100,
+   "excluded": 0,
+   "labelled_px": 137625600,
+   "nodata_px": 0,
+   "ignored_px": 33173384,
+   "ignored_share": 24.10407947358631,
+   "native": [
+    {
+     "name": "airplane",
+     "to": "background",
+     "px": 448066,
+     "share": 0.32556878952752977,
+     "tiles": 4.761904761904762
+    },
+    {
+     "name": "bare soil",
+     "to": "barren",
+     "px": 14957125,
+     "share": 10.867981683640252,
+     "tiles": 35.904761904761905
+    },
+    {
+     "name": "buildings",
+     "to": "building",
+     "px": 13979440,
+     "share": 10.157586960565476,
+     "tiles": 33.95238095238095
+    },
+    {
+     "name": "cars",
+     "to": "ignore",
+     "px": 3650472,
+     "share": 2.6524658203125,
+     "tiles": 42.714285714285715
+    },
+    {
+     "name": "chaparral",
+     "to": "ignore",
+     "px": 3026039,
+     "share": 2.1987471807570684,
+     "tiles": 5.523809523809524
+    },
+    {
+     "name": "court",
+     "to": "ignore",
+     "px": 1789456,
+     "share": 1.3002348400297619,
+     "tiles": 5.0
+    },
+    {
+     "name": "dock",
+     "to": "ignore",
+     "px": 908702,
+     "share": 0.6602710542224702,
+     "tiles": 4.761904761904762
+    },
+    {
+     "name": "field",
+     "to": "agricultural",
+     "px": 6406008,
+     "share": 4.6546630859375,
+     "tiles": 4.904761904761905
+    },
+    {
+     "name": "grass",
+     "to": "ignore",
+     "px": 20581511,
+     "share": 14.954711187453498,
+     "tiles": 46.523809523809526
+    },
+    {
+     "name": "mobile home",
+     "to": "building",
+     "px": 2507209,
+     "share": 1.8217606317429316,
+     "tiles": 4.857142857142857
+    },
+    {
+     "name": "pavement",
+     "to": "road",
+     "px": 34230567,
+     "share": 24.872238159179688,
+     "tiles": 63.38095238095238
+    },
+    {
+     "name": "sand",
+     "to": "barren",
+     "px": 4506658,
+     "share": 3.2745782761346724,
+     "tiles": 13.857142857142858
+    },
+    {
+     "name": "sea",
+     "to": "water",
+     "px": 4225935,
+     "share": 3.0706024169921875,
+     "tiles": 4.809523809523809
+    },
+    {
+     "name": "ship",
+     "to": "ignore",
+     "px": 2015667,
+     "share": 1.464601789202009,
+     "tiles": 4.904761904761905
+    },
+    {
+     "name": "tanks",
+     "to": "ignore",
+     "px": 1201537,
+     "share": 0.873047601609003,
+     "tiles": 4.761904761904762
+    },
+    {
+     "name": "trees",
+     "to": "forest",
+     "px": 17590688,
+     "share": 12.781552269345237,
+     "tiles": 48.61904761904762
+    },
+    {
+     "name": "water",
+     "to": "water",
+     "px": 5600520,
+     "share": 4.069388253348214,
+     "tiles": 9.904761904761905
+    }
+   ],
+   "target": [
+    {
+     "cls": "background",
+     "present": true,
+     "px": 448066,
+     "share": 0.32556878952752977,
+     "tiles": 4.761904761904762,
+     "tiles_big": 2.0952380952380953,
+     "frm": [
+      "airplane"
+     ]
+    },
+    {
+     "cls": "building",
+     "present": true,
+     "px": 16486649,
+     "share": 11.979347592308407,
+     "tiles": 38.80952380952381,
+     "tiles_big": 33.523809523809526,
+     "frm": [
+      "buildings",
+      "mobile home"
+     ]
+    },
+    {
+     "cls": "road",
+     "present": true,
+     "px": 34230567,
+     "share": 24.872238159179688,
+     "tiles": 63.38095238095238,
+     "tiles_big": 58.04761904761905,
+     "frm": [
+      "pavement"
+     ]
+    },
+    {
+     "cls": "water",
+     "present": true,
+     "px": 9826455,
+     "share": 7.139990670340402,
+     "tiles": 14.666666666666666,
+     "tiles_big": 14.571428571428571,
+     "frm": [
+      "sea",
+      "water"
+     ]
+    },
+    {
+     "cls": "barren",
+     "present": true,
+     "px": 19463783,
+     "share": 14.142559959774925,
+     "tiles": 47.285714285714285,
+     "tiles_big": 43.238095238095234,
+     "frm": [
+      "bare soil",
+      "sand"
+     ]
+    },
+    {
+     "cls": "forest",
+     "present": true,
+     "px": 17590688,
+     "share": 12.781552269345237,
+     "tiles": 48.61904761904762,
+     "tiles_big": 40.33333333333333,
+     "frm": [
+      "trees"
+     ]
+    },
+    {
+     "cls": "agricultural",
+     "present": true,
+     "px": 6406008,
+     "share": 4.6546630859375,
+     "tiles": 4.904761904761905,
+     "tiles_big": 4.904761904761905,
+     "frm": [
+      "field"
+     ]
+    }
+   ],
+   "grid_gsd_m": 0.3048,
+   "native_gsd_m": 0.3048
+  },
+  "uavid": {
+   "name": "uavid",
+   "tiles": 270,
+   "excluded": 0,
+   "labelled_px": 143424000,
+   "nodata_px": 0,
+   "ignored_px": 22912052,
+   "ignored_share": 15.975047411869701,
+   "native": [
+    {
+     "name": "background",
+     "to": "background",
+     "px": 24825442,
+     "share": 17.30912678491745,
+     "tiles": 100.0
+    },
+    {
+     "name": "building",
+     "to": "building",
+     "px": 42796667,
+     "share": 29.839264697679607,
+     "tiles": 99.62962962962963
+    },
+    {
+     "name": "road",
+     "to": "road",
+     "px": 17129620,
+     "share": 11.943342815707274,
+     "tiles": 99.62962962962963
+    },
+    {
+     "name": "car",
+     "to": "ignore",
+     "px": 2892347,
+     "share": 2.0166408690316824,
+     "tiles": 97.03703703703704
+    },
+    {
+     "name": "tree",
+     "to": "forest",
+     "px": 35760219,
+     "share": 24.93321828982597,
+     "tiles": 100.0
+    },
+    {
+     "name": "low vegetation",
+     "to": "ignore",
+     "px": 19834155,
+     "share": 13.829034889558233,
+     "tiles": 100.0
+    },
+    {
+     "name": "human",
+     "to": "ignore",
+     "px": 185550,
+     "share": 0.1293716532797858,
+     "tiles": 86.66666666666667
+    }
+   ],
+   "target": [
+    {
+     "cls": "background",
+     "present": true,
+     "px": 24825442,
+     "share": 17.30912678491745,
+     "tiles": 100.0,
+     "tiles_big": 91.85185185185185,
+     "frm": [
+      "background"
+     ]
+    },
+    {
+     "cls": "building",
+     "present": true,
+     "px": 42796667,
+     "share": 29.839264697679607,
+     "tiles": 99.62962962962963,
+     "tiles_big": 95.55555555555556,
+     "frm": [
+      "building"
+     ]
+    },
+    {
+     "cls": "road",
+     "present": true,
+     "px": 17129620,
+     "share": 11.943342815707274,
+     "tiles": 99.62962962962963,
+     "tiles_big": 77.03703703703704,
+     "frm": [
+      "road"
+     ]
+    },
+    {
+     "cls": "water",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    },
+    {
+     "cls": "barren",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    },
+    {
+     "cls": "forest",
+     "present": true,
+     "px": 35760219,
+     "share": 24.93321828982597,
+     "tiles": 100.0,
+     "tiles_big": 99.62962962962963,
+     "frm": [
+      "tree"
+     ]
+    },
+    {
+     "cls": "agricultural",
+     "present": false,
+     "px": 0,
+     "share": 0.0,
+     "tiles": 0.0,
+     "tiles_big": 0.0,
+     "frm": []
+    }
+   ],
+   "grid_gsd_m": 0.2,
+   "native_gsd_m": 0.05
+  }
+ },
+ "summary": {
+  "background": {
+   "px": 47731862,
+   "share_of_training": 6.4128314674428,
+   "n_sources": 4,
+   "sources": [
+    "potsdam",
+    "vaihingen",
+    "dlrsd",
+    "uavid"
+   ]
+  },
+  "building": {
+   "px": 228481503,
+   "share_of_training": 30.696757066946738,
+   "n_sources": 4,
+   "sources": [
+    "potsdam",
+    "vaihingen",
+    "dlrsd",
+    "uavid"
+   ]
+  },
+  "road": {
+   "px": 254357236,
+   "share_of_training": 34.17319204921389,
+   "n_sources": 4,
+   "sources": [
+    "potsdam",
+    "vaihingen",
+    "dlrsd",
+    "uavid"
+   ]
+  },
+  "water": {
+   "px": 9826455,
+   "share_of_training": 1.3201957182690807,
+   "n_sources": 1,
+   "sources": [
+    "dlrsd"
+   ]
+  },
+  "barren": {
+   "px": 19463783,
+   "share_of_training": 2.6149820029622606,
+   "n_sources": 1,
+   "sources": [
+    "dlrsd"
+   ]
+  },
+  "forest": {
+   "px": 178051201,
+   "share_of_training": 23.921387030507688,
+   "n_sources": 4,
+   "sources": [
+    "potsdam",
+    "vaihingen",
+    "dlrsd",
+    "uavid"
+   ]
+  },
+  "agricultural": {
+   "px": 6406008,
+   "share_of_training": 0.860654664657547,
+   "n_sources": 1,
+   "sources": [
+    "dlrsd"
+   ]
+  }
+ },
+ "target": {
+  "name": "loveda",
+  "tiles": 1669,
+  "excluded": 0,
+  "labelled_px": 1704296271,
+  "nodata_px": 45777073,
+  "ignored_px": 0,
+  "ignored_share": 0.0,
+  "native": [
+   {
+    "name": "background",
+    "to": "background",
+    "px": 615250682,
+    "share": 36.099984050249674,
+    "tiles": 98.7417615338526
+   },
+   {
+    "name": "building",
+    "to": "building",
+    "px": 122805791,
+    "share": 7.205659784020028,
+    "tiles": 65.2486518873577
+   },
+   {
+    "name": "road",
+    "to": "road",
+    "px": 79590500,
+    "share": 4.669992028633618,
+    "tiles": 75.43439185140804
+   },
+   {
+    "name": "water",
+    "to": "water",
+    "px": 199567816,
+    "share": 11.709690351132616,
+    "tiles": 84.7813061713601
+   },
+   {
+    "name": "barren",
+    "to": "barren",
+    "px": 74383133,
+    "share": 4.364448497933726,
+    "tiles": 43.19952067106051
+   },
+   {
+    "name": "forest",
+    "to": "forest",
+    "px": 125615647,
+    "share": 7.370528771168097,
+    "tiles": 71.53984421809467
+   },
+   {
+    "name": "agricultural",
+    "to": "agricultural",
+    "px": 487082702,
+    "share": 28.57969651686224,
+    "tiles": 76.752546434991
+   }
+  ],
+  "target": [
+   {
+    "cls": "background",
+    "present": true,
+    "px": 615250682,
+    "share": 36.099984050249674,
+    "tiles": 98.7417615338526,
+    "tiles_big": 88.61593768723786,
+    "frm": [
+     "background"
+    ]
+   },
+   {
+    "cls": "building",
+    "present": true,
+    "px": 122805791,
+    "share": 7.205659784020028,
+    "tiles": 65.2486518873577,
+    "tiles_big": 36.369083283403235,
+    "frm": [
+     "building"
+    ]
+   },
+   {
+    "cls": "road",
+    "present": true,
+    "px": 79590500,
+    "share": 4.669992028633618,
+    "tiles": 75.43439185140804,
+    "tiles_big": 31.99520671060515,
+    "frm": [
+     "road"
+    ]
+   },
+   {
+    "cls": "water",
+    "present": true,
+    "px": 199567816,
+    "share": 11.709690351132616,
+    "tiles": 84.7813061713601,
+    "tiles_big": 48.53205512282804,
+    "frm": [
+     "water"
+    ]
+   },
+   {
+    "cls": "barren",
+    "present": true,
+    "px": 74383133,
+    "share": 4.364448497933726,
+    "tiles": 43.19952067106051,
+    "tiles_big": 24.985020970641102,
+    "frm": [
+     "barren"
+    ]
+   },
+   {
+    "cls": "forest",
+    "present": true,
+    "px": 125615647,
+    "share": 7.370528771168097,
+    "tiles": 71.53984421809467,
+    "tiles_big": 41.28220491312163,
+    "frm": [
+     "forest"
+    ]
+   },
+   {
+    "cls": "agricultural",
+    "present": true,
+    "px": 487082702,
+    "share": 28.57969651686224,
+    "tiles": 76.752546434991,
+    "tiles_big": 67.40563211503896,
+    "frm": [
+     "agricultural"
+    ]
+   }
+  ]
+ }
+}
