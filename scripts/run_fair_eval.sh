@@ -57,6 +57,9 @@ miou_of() { grep -aoE "mIoU: [0-9.]+" "$1" | tail -n 1 | awk '{print $2}'; }
 # ---- per dataset: tau of the SegEarth-OV configs, the SegEarth-OV config file, the split rule,
 # the evaluation grid, and the paired supervised reference rows (same split seeds 0,1,2 and
 # the same split code as the recorded students: STUDENT_RESULTS.md, prereg/predict_adaptive_fusion.md)
+# ProC-SAM3 caches with full score stacks (the audit's LoveDA cache has none; re-cache to the _full path)
+PROC_LOVEDA=${PROC_LOVEDA:-$( [ -d ~/outputs/procsam3_loveda_full/cache ] && echo ~/outputs/procsam3_loveda_full/cache || echo ~/outputs/procsam3_loveda/cache )}
+PROC_POTSDAM=${PROC_POTSDAM:-$HOME/outputs/procsam3_potsdam/cache}
 declare -A CLIP_TAU=([loveda]=0.3 [potsdam]=0.1 [vaihingen]=0.1 [uavid]=0.3 [dlrsd]=0.1)
 declare -A CLIP_CFG=([loveda]=cfg_loveda.py [potsdam]=cfg_potsdam.py [vaihingen]=cfg_vaihingen.py [uavid]=cfg_uavid.py [dlrsd]=cfg_dlrsd_segearthov.py)
 declare -A SPLIT=([loveda]="--group-block 100" [potsdam]="--group-re ^(\d+_\d+)_" [vaihingen]="" [uavid]="--exclude-re _(flipped|shifted)" [dlrsd]="--stratify-re ^([a-z]+)")
@@ -124,10 +127,10 @@ for ds in ${DATASETS//,/ }; do
   # ---- SAM 3 family and ConInfer: existing caches (never deleted by this script)
   case $ds in
     loveda)    fair loveda SegEarth-OV3 ~/outputs/loveda_full_all/cache - 0.5 47.37
-               [ "$(has_full ~/outputs/procsam3_loveda/cache)" = yes ] && fair loveda ProC-SAM3 ~/outputs/procsam3_loveda/cache - - 46.06
+               [ "$(has_full "$PROC_LOVEDA")" = yes ] && fair loveda ProC-SAM3 "$PROC_LOVEDA" - - 46.06
                [ "$(has_full ~/outputs/coninfer_loveda_full/cache)" = yes ] && fair loveda ConInfer ~/outputs/coninfer_loveda_full/cache - 0.8 36.99 ;;
     potsdam)   fair potsdam SegEarth-OV3 ~/outputs/potsdam_full/cache - 0.1 57.87
-               [ "$(has_full ~/outputs/procsam3_potsdam/cache)" = yes ] && fair potsdam ProC-SAM3 ~/outputs/procsam3_potsdam/cache - - 58.83
+               [ "$(has_full "$PROC_POTSDAM")" = yes ] && fair potsdam ProC-SAM3 "$PROC_POTSDAM" - - 58.83
                [ "$(has_full ~/outputs/coninfer_potsdam_full/cache)" = yes ] && fair potsdam ConInfer ~/outputs/coninfer_potsdam_full/cache - 0.1 47.32 ;;
     vaihingen) VV=$(ls -d ~/outputs/vaihingen_full/cache 2>/dev/null); VT=$(ls -d ~/outputs/vaihingen_train_full/cache 2>/dev/null)
                [ -n "$VV" ] && [ -n "$VT" ] && fair vaihingen SegEarth-OV3 "$VV" "$VT" 0.1 60.76 || echo "!! Vaihingen SAM 3 caches not found" ;;
