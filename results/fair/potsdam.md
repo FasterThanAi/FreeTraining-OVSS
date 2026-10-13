@@ -1,6 +1,6 @@
 # Realistic evaluation — potsdam
 
-13 methods, 3 calibration draws (seeds [0, 1, 2]) of 200 labelled tiles; group-disjoint, calibration from 2 of 14 groups; evaluation on 1728 held-out tiles (draw 0). Draws, evaluation tiles and ground truth verified identical across methods. Metric: **land cover (catch-all excluded) mIoU**, mean over draws.
+14 methods, 3 calibration draws (seeds [0, 1, 2]) of 200 labelled tiles; group-disjoint, calibration from 2 of 14 groups; evaluation on 1728 held-out tiles (draw 0). Draws, evaluation tiles and ground truth verified identical across methods. Metric: **land cover (catch-all excluded) mIoU**, mean over draws.
 
 | method | τ | A published | B + per-class τ | C + both levers | C − A | rank at A | rank at C | gate |
 |---|---|---|---|---|---|---|---|---|
@@ -12,15 +12,16 @@
 | GEM | 0.1 | 47.47 | 50.41 | **55.77** | +8.31 | 7 | 6 | ✅ |
 | NACLIP | 0.1 | 46.60 | 49.81 | **55.61** | +9.01 | 8 | 7 | ✅ |
 | ClearCLIP | 0.1 | 47.52 | 50.46 | **55.53** | +8.01 | 6 | 8 | ✅ |
-| SCLIP-pub | 0.1 | 43.06 | 44.78 | **53.23** | +10.17 | 9 | 9 | ✅ |
-| MaskCLIP | 0.1 | 40.20 | 44.56 | **49.85** | +9.65 | 10 | 10 | ✅ |
-| MaskCLIP-pub | 0.1 | 36.65 | 41.65 | **47.83** | +11.18 | 12 | 11 | ✅ |
-| vanilla | 0.1 | 38.31 | 39.93 | **45.75** | +7.43 | 11 | 12 | ✅ |
-| vanilla-pub | 0.1 | 16.54 | 16.60 | **23.81** | +7.27 | 13 | 13 | ✅ |
+| GEM-pub | 0.1 | 42.46 | 47.57 | **53.54** | +11.08 | 10 | 9 | ✅ |
+| SCLIP-pub | 0.1 | 43.06 | 44.78 | **53.23** | +10.17 | 9 | 10 | ✅ |
+| MaskCLIP | 0.1 | 40.20 | 44.56 | **49.85** | +9.65 | 11 | 11 | ✅ |
+| MaskCLIP-pub | 0.1 | 36.65 | 41.65 | **47.83** | +11.18 | 13 | 12 | ✅ |
+| vanilla | 0.1 | 38.31 | 39.93 | **45.75** | +7.43 | 12 | 13 | ✅ |
+| vanilla-pub | 0.1 | 16.54 | 16.60 | **23.81** | +7.27 | 14 | 14 | ✅ |
 | *SegFormer-B2 alone, same 200 labels (3 draw(s))* | | | | *79.20* | | | | |
 | *SAM 3 + SegFormer-B2, same 200 labels (3 draw(s))* | | | | *81.02* | | | | |
 
-**Kendall τ between the ranking at A and at C: +0.91** (per draw +0.97, +0.90, +0.87). +1 = same order, 0 = unrelated, −1 = reversed.
+**Kendall τ between the ranking at A and at C: +0.91** (per draw +0.96, +0.89, +0.89). +1 = same order, 0 = unrelated, −1 = reversed.
 
 ## Family CLIP (7 methods)
 
@@ -29,11 +30,11 @@
 - **Kendall τ (A vs C): +0.87** (per draw +1.00, +0.90, +0.71)
 - **spread best − worst** (excluding vanilla,vanilla-pub): A **13.18** → C **9.27** (ratio 0.70)
 
-## Family CLIP-published (5 methods)
+## Family CLIP-published (6 methods)
 
-- order at A: SegEarth-OV > ClearCLIP > SCLIP-pub > MaskCLIP-pub > vanilla-pub
-- order at C: SegEarth-OV > ClearCLIP > SCLIP-pub > MaskCLIP-pub > vanilla-pub
-- **Kendall τ (A vs C): +1.00** (per draw +1.00, +1.00, +1.00)
+- order at A: SegEarth-OV > ClearCLIP > SCLIP-pub > GEM-pub > MaskCLIP-pub > vanilla-pub
+- order at C: SegEarth-OV > ClearCLIP > GEM-pub > SCLIP-pub > MaskCLIP-pub > vanilla-pub
+- **Kendall τ (A vs C): +0.91** (per draw +0.87, +0.87, +1.00)
 - **spread best − worst** (excluding vanilla,vanilla-pub): A **16.74** → C **11.29** (ratio 0.67)
 
 Family SAM 3: only 2 member(s) present; not reported.
@@ -44,6 +45,7 @@ Family SAM 3: only 2 member(s) present; not reported.
 |---|---|---|---|---|
 | ClearCLIP | -5.86 | -3.59 | 0/3 | — |
 | ConInfer | -0.05 | -1.79 | 0/3 | — |
+| GEM-pub | -10.92 | -5.58 | 0/3 | — |
 | GEM | -5.91 | -3.34 | 0/3 | — |
 | MaskCLIP-pub | -16.74 | -11.29 | 0/3 | — |
 | MaskCLIP | -13.18 | -9.27 | 0/3 | — |
@@ -75,6 +77,8 @@ Family SAM 3: only 2 member(s) present; not reported.
 | NACLIP | C | 1.68% | 4.06% | 0.85% | 64.4% | 3.24% |
 | ClearCLIP | B | 0.48% | 13.22% | 0.00% | 0.0% | 12.75% |
 | ClearCLIP | C | 0.48% | 3.58% | 0.18% | 53.1% | 3.28% |
+| GEM-pub | B | 0.68% | 16.76% | 0.00% | 0.0% | 16.09% |
+| GEM-pub | C | 0.68% | 4.23% | 0.26% | 40.1% | 3.81% |
 | SCLIP-pub | B | 1.10% | 11.69% | 0.00% | 0.0% | 10.59% |
 | SCLIP-pub | C | 1.10% | 4.27% | 0.56% | 68.4% | 3.73% |
 | MaskCLIP | B | 15.87% | 23.80% | 0.00% | 0.0% | 7.93% |
