@@ -1,0 +1,336 @@
+{
+ "name": "ClearCLIP",
+ "dataset": "potsdam",
+ "tau": 0.1,
+ "classes": [
+  "impervious_surface",
+  "building",
+  "low_vegetation",
+  "tree",
+  "car",
+  "clutter"
+ ],
+ "bg": 5,
+ "real": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "calib": 200,
+ "objective": "real",
+ "w_range": [
+  0.4,
+  2.5,
+  11
+ ],
+ "split": {
+  "group_re": "^(\\d+_\\d+)_",
+  "group_block": 0,
+  "stratify_re": null,
+  "exclude_re": null,
+  "separate_cal": false
+ },
+ "cache": "/home/priyanshu/outputs/fair/potsdam_val_ClearCLIP/cache",
+ "cal_cache": null,
+ "cache_meta": {
+  "bg_idx": 5,
+  "prob_thd": 0.1,
+  "classes": [
+   "impervious_surface",
+   "building",
+   "low_vegetation",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "stride": 2,
+  "cfg_options": [
+   "test_dataloader.dataset.data_root=",
+   "test_dataloader.dataset.data_prefix.img_path=/home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val",
+   "test_dataloader.dataset.data_prefix.seg_map_path=/home/priyanshu/SegEarth-OV-3/data/Potsdam/ann_dir/val",
+   "model.model_type=ClearCLIP",
+   "model.feature_up=False",
+   "model.cls_token_lambda=0"
+  ],
+  "config": "configs/cfg_potsdam.py",
+  "tiles": 2016,
+  "source": "SegEarthSegmentation",
+  "adaptive_conv": "torch-fallback"
+ },
+ "grid_stride": 2,
+ "full_A_all_tiles": 40.87971107262093,
+ "expect": 40.88,
+ "gate_ok": true,
+ "seeds": [
+  {
+   "seed": 0,
+   "how": "group-disjoint, calibration from 2 of 14 groups",
+   "n_cal": 200,
+   "n_ev": 1728,
+   "cal_digest": "1623f7bff3504e50",
+   "ev_digest": "f42123ca1d5cfa40",
+   "gt_digest": "d8f4999eb1cd24a6",
+   "A": [
+    55.75171449206316,
+    47.943880753909916,
+    48.258759064514074,
+    34.01611570734704,
+    52.30353522922527,
+    6.766803514130785
+   ],
+   "B": [
+    60.80397986866652,
+    47.943848182490925,
+    48.26562151184222,
+    34.016123267807785,
+    61.03523243938781,
+    10.108672884234908
+   ],
+   "C": [
+    62.00513672907491,
+    62.111673775552596,
+    48.25648625018917,
+    44.97271398921751,
+    61.03526163524901,
+    12.042285409082078
+   ],
+   "tau_b": [
+    0.425,
+    0.17,
+    0.23,
+    0.155,
+    0.74,
+    0.29
+   ],
+   "tau_c": [
+    0.275,
+    0.08,
+    0.22,
+    0.155,
+    0.74,
+    0.1
+   ],
+   "w": [
+    0.5004194896673995,
+    2.03943043274012,
+    0.8157721730960481,
+    2.603911569806262,
+    0.39193755586711715,
+    1.1769144373673914
+   ],
+   "w_edge": {
+    "max": [
+     "tree"
+    ],
+    "min": [
+     "car"
+    ]
+   },
+   "recovery": {
+    "B": {
+     "real": 100445011,
+     "disc_A": 482468,
+     "disc": 12965705,
+     "recovered": 0,
+     "recovered_correct": 0,
+     "newly": 12483237
+    },
+    "C": {
+     "real": 100445011,
+     "disc_A": 482468,
+     "disc": 3678652,
+     "recovered": 127870,
+     "recovered_correct": 74592,
+     "newly": 3324054
+    }
+   },
+   "A_full": 40.84013479353171,
+   "A_land": 47.65480104941189,
+   "B_full": 43.695579692405026,
+   "B_land": 50.41296105403905,
+   "C_full": 48.403926298060874,
+   "C_land": 55.67625447585664
+  },
+  {
+   "seed": 1,
+   "how": "group-disjoint, calibration from 2 of 14 groups",
+   "n_cal": 200,
+   "n_ev": 1728,
+   "cal_digest": "72ae43057a2a7ff2",
+   "ev_digest": "79fb4bb86e555aeb",
+   "gt_digest": "917fe189d3ad98b6",
+   "A": [
+    54.64725604494091,
+    49.47169201114506,
+    45.87120884559724,
+    34.34006554254368,
+    51.293190540359504,
+    6.671738053234816
+   ],
+   "B": [
+    59.63936847639281,
+    49.47170862893821,
+    45.87290270047648,
+    34.33999850908974,
+    61.52530779753762,
+    10.246917778438272
+   ],
+   "C": [
+    60.94265700906775,
+    63.078370917884044,
+    44.6043644167386,
+    45.82774616006337,
+    61.52969173432856,
+    9.93213441497889
+   ],
+   "tau_b": [
+    0.435,
+    0.155,
+    0.235,
+    0.17,
+    0.69,
+    0.22
+   ],
+   "tau_c": [
+    0.24,
+    0.08,
+    0.21,
+    0.155,
+    0.69,
+    0.11
+   ],
+   "w": [
+    0.501694805702695,
+    1.9730534014793593,
+    0.947953060026813,
+    3.5250681038790104,
+    0.4176876196246383,
+    0.7237950489814159
+   ],
+   "w_edge": {
+    "max": [
+     "tree"
+    ],
+    "min": [
+     "car"
+    ]
+   },
+   "recovery": {
+    "B": {
+     "real": 99808713,
+     "disc_A": 486024,
+     "disc": 14185775,
+     "recovered": 0,
+     "recovered_correct": 0,
+     "newly": 13699751
+    },
+    "C": {
+     "real": 99808713,
+     "disc_A": 486024,
+     "disc": 4515412,
+     "recovered": 174586,
+     "recovered_correct": 88826,
+     "newly": 4203974
+    }
+   },
+   "A_full": 40.3825251729702,
+   "A_land": 47.124682596917275,
+   "B_full": 43.51603398181219,
+   "B_land": 50.169857222486975,
+   "C_full": 47.65249410884354,
+   "C_land": 55.196566047616464
+  },
+  {
+   "seed": 2,
+   "how": "group-disjoint, calibration from 2 of 14 groups",
+   "n_cal": 200,
+   "n_ev": 1728,
+   "cal_digest": "254d29c6ed34ecdf",
+   "ev_digest": "01703e4afd32bd99",
+   "gt_digest": "11b03c192907ed8a",
+   "A": [
+    55.25019254989406,
+    49.052895787531185,
+    49.34499551858706,
+    34.47897616303907,
+    50.783882436058875,
+    6.057977073141958
+   ],
+   "B": [
+    60.32352063892451,
+    49.05293742574348,
+    49.353818323052614,
+    34.47489691513666,
+    60.83545589941071,
+    9.393350832436
+   ],
+   "C": [
+    61.79933682978882,
+    62.64521456166541,
+    50.610275979473386,
+    42.72151735093059,
+    60.83597106597474,
+    8.11665295536623
+   ],
+   "tau_b": [
+    0.425,
+    0.16,
+    0.215,
+    0.215,
+    0.695,
+    0.265
+   ],
+   "tau_c": [
+    0.265,
+    0.11,
+    0.23,
+    0.13,
+    0.695,
+    0.11
+   ],
+   "w": [
+    0.5829852279227385,
+    2.5255825273142114,
+    1.2134155534374698,
+    2.6846699286367666,
+    0.40409320437027385,
+    0.5159396237537289
+   ],
+   "w_edge": {
+    "max": [
+     "building",
+     "tree"
+    ],
+    "min": [
+     "car"
+    ]
+   },
+   "recovery": {
+    "B": {
+     "real": 100698188,
+     "disc_A": 469627,
+     "disc": 12645492,
+     "recovered": 0,
+     "recovered_correct": 0,
+     "newly": 12175865
+    },
+    "C": {
+     "real": 100698188,
+     "disc_A": 469627,
+     "disc": 2589261,
+     "recovered": 234073,
+     "recovered_correct": 121641,
+     "newly": 2353707
+    }
+   },
+   "A_full": 40.8281532547087,
+   "A_land": 47.782188491022055,
+   "B_full": 43.90566333911733,
+   "B_land": 50.8081258404536,
+   "C_full": 47.78816145719986,
+   "C_land": 55.72246315756659
+  }
+ ]
+}
