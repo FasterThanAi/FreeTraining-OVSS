@@ -201,8 +201,17 @@ training-free methods survive equal supervision?"** (precedent: Oliver et al., N
   **coninfer** env; phase 1 = LoveDA + Potsdam), `scripts/test_fair_eval.py` (18/18). `coninfer_cache.py` gained
   `--cfg-options`, `--cache-stride`, `--extra-module`. `--grid-stride` puts caches of different strides on
   identical pixels.
-- ⏳ **Before the first run:** copy the published numbers into `configs/fair/published.json` (gate G0), separate commit.
-- ⭐ **Decision point after phase 1:** R1 (Kendall τ ≤ 0.5 within the CLIP family) or R2 (spread halves).
+- ⛔⛔ **PHASE 1 (13 Oct): R1 AND R2 BOTH FAIL — the ranking SURVIVES equal calibration.** CLIP-family Kendall
+  τ(A, C) **+0.87** on LoveDA and Potsdam; spread 9.62 → 9.21 and 13.18 → 9.27. R3–R6 ✅ (every method gains,
+  SegFormer on the same 200 labels beats all, SAM 3 − best CLIP ≥ +5.4, ConInfer/ProC-SAM3 keep no lead).
+  Branch: progress in the CLIP lineage is real; the headline narrows to the other hidden factors.
+- ⭐ Observations (not predicted): calibration (+6.3 to +9.7 per CLIP method) is worth more than most single
+  published steps (calibrated SCLIP > uncalibrated SegEarth-OV and ConInfer, both datasets), but it is
+  uniform, so it does not reorder. ⭐ **Potsdam's published τ = 0.1 cannot fire for CLIP pipelines** (softmax
+  over 6 classes ≥ 1/6): lever 1 recovers exactly 0.00% there.
+- ⛔ **G0 fails for SCLIP, GEM, MaskCLIP, vanilla** — all ABOVE published (Potsdam +5.48/+4.38/+3.19/+18.28);
+  ClearCLIP and SegEarth-OV match. Hypothesis: SegEarth-OV's `ignore_residual=True` (ClearCLIP's idea) is given
+  to every baseline. ⏳ `prereg/predict_residual_check.md`, `scripts/run_residual_check.sh` (~1 GPU h).
 
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 

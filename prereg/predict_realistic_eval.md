@@ -135,3 +135,59 @@ cd ~/FreeTraining-OVSS && git pull --no-rebase origin main && conda activate con
 nohup bash scripts/run_fair_eval.sh > ~/logs/fair_eval.log 2>&1 &
 sed -n '/==== SUMMARY/,$p' ~/logs/fair_eval.log
 ```
+
+---
+
+## Outcome — phase 1, 13 Oct 2026 — ⛔ R1 and R2 both FAIL: the ranking survives equal calibration
+
+LoveDA (1469 held-out tiles, 9 methods; ProC-SAM3's LoveDA cache has no `logits` and was skipped) and
+Potsdam (1728 held-out tiles, 10 methods). 3 draws of 200 tiles. Land cover, mean over draws.
+
+**Gates.** G1 ✅ on all 19 caches (largest gap 0.01). G2/G3/G4 ✅. ⛔ **G0 fails for 4 CLIP baselines**
+(below), so per the rule above they are reported as *SegEarth-OV's reimplementation of X*, not as X.
+
+| LoveDA | A | C | C − A | | Potsdam | A | C | C − A |
+|---|---|---|---|---|---|---|---|---|
+| SegEarth-OV3 | 47.68 | **49.89** | +2.20 | | SegEarth-OV3 | 65.98 | **72.29** | +6.31 |
+| SegEarth-OV | 38.17 | 44.47 | +6.30 | | ProC-SAM3 | 66.60 | 72.08 | +5.48 |
+| SCLIP† | 34.71 | 41.87 | +7.16 | | SegEarth-OV | 53.38 | 59.12 | +5.74 |
+| ClearCLIP | 34.20 | 41.64 | +7.44 | | ConInfer | 53.33 | 57.33 | +4.00 |
+| GEM† | 34.97 | 41.63 | +6.66 | | SCLIP† | 48.81 | 55.91 | +7.09 |
+| ConInfer | 39.11 | 41.09 | +1.98 | | GEM† | 47.47 | 55.77 | +8.31 |
+| NACLIP‡ | 33.77 | 40.95 | +7.18 | | NACLIP‡ | 46.60 | 55.61 | +9.01 |
+| MaskCLIP† | 28.55 | 35.25 | +6.70 | | ClearCLIP | 47.52 | 55.53 | +8.01 |
+| vanilla† | 27.71 | 34.15 | +6.44 | | MaskCLIP† | 40.20 | 49.85 | +9.65 |
+| *SegFormer-B2, same 200 labels* | | *60.84* | | | vanilla† | 38.31 | 45.75 | +7.43 |
+| *SAM 3 + SegFormer-B2* | | *61.68* | | | *SegFormer-B2 / + SAM 3* | | *79.20 / 81.02* | |
+
+† failed G0 (reimplementation); ‡ no published number (reimplementation).
+
+| | bar | LoveDA | Potsdam | |
+|---|---|---|---|---|
+| **R1** ⭐ | CLIP-family Kendall τ(A, C) ≤ 0.5 on ≥ 1 dataset | +0.87 | +0.87 | ⛔ **FAIL** |
+| **R2** ⭐ | CLIP spread (excl. vanilla) at C ≤ ½ of A, both | 9.62 → 9.21 (0.96) | 13.18 → 9.27 (0.70) | ⛔ **FAIL** |
+| R3 | C − A ≥ +1.0 for every method, both | min +1.98 | min +4.00 | ✅ |
+| R4 | SegFormer on the same 200 labels beats every method at C | 60.84 > 49.89 | 79.20 > 72.29 | ✅ |
+| R5 | best SAM 3 − best CLIP at C ≥ +5 | +5.42 | +13.17 | ✅ |
+| R6 | the audited challengers keep no lead at C (Δ ≤ +0.5) | ConInfer −3.38 (ProC-SAM3 not cached) | ConInfer −1.79, ProC-SAM3 −0.21 | ✅ where measured |
+
+**Branch reached: R1 and R2 both fail.** Within the CLIP lineage, the order and most of the spread
+survive an equal 200-tile calibration: the progress in that family is real (on these reimplementations).
+The headline narrows to the other hidden factors, as fixed above.
+
+Observations, not predictions (stated as such):
+- **Calibration is worth more than most single steps of published progress.** Every CLIP method gains
+  +6.3 to +9.7; a calibrated older method beats an uncalibrated newer one (LoveDA SCLIP† C 41.87 > SegEarth-OV A
+  38.17 and ConInfer A 39.11; Potsdam SCLIP† C 55.91 > SegEarth-OV A 53.38; MaskCLIP† C > SCLIP† A on both).
+  The calibration is uniform, so it does not reorder them.
+- **The two 2026 challengers are the ones that move:** ConInfer gains least (+1.98, +4.00) and falls from
+  2nd to 6th on LoveDA; ProC-SAM3 goes from 1st to 2nd on Potsdam (+0.62 → −0.21 vs SegEarth-OV3).
+- ⭐ **On Potsdam the published τ = 0.1 of the CLIP pipelines cannot fire.** A softmax over 6 classes never
+  has its maximum below 1/6 ≈ 0.167, so lever 1 can only raise thresholds: it recovers **exactly 0.00%** of
+  the discard for all 8 CLIP-based methods (ConInfer included). The same kind of no-op as ConInfer's OEM
+  threshold (`CONINFER_RESULTS.md`).
+- ⚠️ **G0's failures point one way:** the reimplementations score ABOVE their published numbers (Potsdam
+  SCLIP +5.48, GEM +4.38, MaskCLIP +3.19, vanilla +18.28), while ClearCLIP and SegEarth-OV match (−0.02,
+  +0.03). ClearCLIP's own idea is removing the last block's residual and FFN, and SegEarth-OV's base config
+  applies that (`ignore_residual=True`) to every model type. Hypothesis, untested: the published baselines
+  were run with the residual kept. Pre-registered as `prereg/predict_residual_check.md`.
