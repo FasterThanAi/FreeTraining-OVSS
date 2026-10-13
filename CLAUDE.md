@@ -222,6 +222,8 @@ training-free methods survive equal supervision?"** (precedent: Oliver et al., N
   spread ratio 0.93 / 0.67 — R1, R2 fail again. Calibration absorbs ~half of residual removal's Potsdam value
   (SCLIP +5.75 → +2.68 land cover). ⏳ Potsdam `GEM-pub` OOM'd (rerun). ⚠️ **Vaihingen G0 breaks the pattern**:
   residual-REMOVED MaskCLIP/SCLIP already match published there (24.76/27.63 vs 24.7/28.4); wait for Vaihingen `-pub`.
+  ✅ **Resolved: Vaihingen `-pub` 4/4 within 0.06 → 12/12 cells over 3 datasets.** The removed-residual "matches" were
+  coincidences (removal moves MaskCLIP +0.06, SCLIP −0.73 there).
 
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 
