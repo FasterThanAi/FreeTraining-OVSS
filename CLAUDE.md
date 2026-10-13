@@ -224,6 +224,10 @@ training-free methods survive equal supervision?"** (precedent: Oliver et al., N
   residual-REMOVED MaskCLIP/SCLIP already match published there (24.76/27.63 vs 24.7/28.4); wait for Vaihingen `-pub`.
   ✅ **Resolved: Vaihingen `-pub` 4/4 within 0.06 → 12/12 cells over 3 datasets.** The removed-residual "matches" were
   coincidences (removal moves MaskCLIP +0.06, SCLIP −0.73 there).
+- ⛔⛔ **PHASE 2 (13 Oct): R1, R2 FAIL on Vaihingen and DLRSD too — 4 of 4 datasets.** CLIP Kendall **+1.00 / +1.00**;
+  spread GROWS 3.74 → 7.88 (Vaihingen, SegEarth-OV +12.68) and 9.31 → 10.62 (DLRSD). R3–R5 ✅. LoveDA ProC-SAM3
+  −0.65 → −0.11 vs SegEarth-OV3. Only the 2026 challengers move in rank. ⚠️ My interim "Vaihingen may reorder" was
+  read off 5 of 6 methods and is withdrawn. Outcome table in `prereg/predict_realistic_eval.md`.
 
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 
