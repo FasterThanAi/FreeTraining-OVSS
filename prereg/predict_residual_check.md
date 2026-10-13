@@ -103,3 +103,17 @@ Potsdam (and all of it for GEM on LoveDA). ⚠️ **Vaihingen does not fit the r
 residual-REMOVED MaskCLIP (24.76) and SCLIP (27.63) already match the published 24.7 / 28.4, while GEM (+3.36) and
 vanilla (+11.71) do not. Q1 was scored on LoveDA and Potsdam only; the Vaihingen `-pub` rows (phase 2) decide
 whether the published table used one setting for all datasets. Not to be claimed as general until they land.
+
+✅ **Resolved the same day — the Vaihingen `-pub` rows landed and the setting holds on a THIRD dataset.**
+
+| residual kept, Vaihingen | ours | published | Δ |
+|---|---|---|---|
+| vanilla-pub | 10.26 | 10.3 | −0.04 |
+| MaskCLIP-pub | 24.70 | 24.7 | +0.00 |
+| SCLIP-pub | 28.36 | 28.4 | −0.04 |
+| GEM-pub | 24.64 | 24.7 | −0.06 |
+
+**12 of 12 cells within 0.06 across three datasets.** The earlier "matches" of the residual-removed MaskCLIP
+(24.76) and SCLIP (27.63) were coincidences: on Vaihingen removing the residual moves MaskCLIP by only +0.06 and
+SCLIP by −0.73 at rung A (GEM +3.42, vanilla +11.75), so both settings land near the published value for those two.
+The published table used one setting, residual kept, on every dataset tested.
