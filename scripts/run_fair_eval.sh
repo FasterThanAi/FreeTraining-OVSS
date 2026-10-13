@@ -110,6 +110,9 @@ fair() {   # ds name cache cal_cache tau expect  (cal_cache '-' = none, tau '-' 
 
 for ds in ${DATASETS//,/ }; do
   echo; echo "######## dataset $ds  $(date)"
+  # one run per dataset at a time: two runs would write, read and DELETE the same caches
+  exec 9>"$OUT/.lock_$ds"
+  flock -n 9 || { echo "!! another run_fair_eval is already on $ds (lock $OUT/.lock_$ds); $ds skipped"; continue; }
   # ---- tiles: the SegEarth-OV-3 configs' (evaluation) and, where a train split calibrates, train
   case $ds in
     loveda)    read EV_IMG EV_ANN < <(paths cfg_loveda.py);    TR_IMG=-; TR_ANN=- ;;
