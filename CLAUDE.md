@@ -218,6 +218,10 @@ training-free methods survive equal supervision?"** (precedent: Oliver et al., N
   NACLIP sit within ~1.6 of each other, ClearCLIP's attention adds nothing over SCLIP (−0.18/−1.20), and about half of
   SegEarth-OV's Potsdam lead over SCLIP (+10.5) is residual removal. Post hoc. ⏳ Pre-registered branch: faithful
   re-run, `CLIP_METHODS=vanilla-pub,MaskCLIP-pub,SCLIP-pub,GEM-pub`, family `CLIP-published`, same R1/R2 bars.
+- ✅ **FAITHFUL RE-RUN (13 Oct): verdict unchanged.** `CLIP-published` Kendall **+0.96** LoveDA / **+1.00** Potsdam,
+  spread ratio 0.93 / 0.67 — R1, R2 fail again. Calibration absorbs ~half of residual removal's Potsdam value
+  (SCLIP +5.75 → +2.68 land cover). ⏳ Potsdam `GEM-pub` OOM'd (rerun). ⚠️ **Vaihingen G0 breaks the pattern**:
+  residual-REMOVED MaskCLIP/SCLIP already match published there (24.76/27.63 vs 24.7/28.4); wait for Vaihingen `-pub`.
 
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 

@@ -73,3 +73,33 @@ What it means, stated carefully (the reading below is post hoc, not a prediction
   attention change adds nothing over SCLIP's once both have the residual removed** (LoveDA −0.18,
   Potsdam −1.20). SegEarth-OV's published Potsdam lead over SCLIP (+10.5) is about half residual
   removal (+5.05 remains when SCLIP gets it too).
+
+## Faithful re-run (the branch above) — 13 Oct 2026 — the phase-1 verdict holds
+
+`CLIP_METHODS=vanilla-pub,MaskCLIP-pub,SCLIP-pub,GEM-pub`, same draws, same bars. G1 ✅ on all 7 new caches
+(largest gap 0.01); G0 now passes for every faithful row (largest gap 0.06). ⚠️ Potsdam `GEM-pub` hit CUDA OOM
+(another job held 13 GB) and is not yet scored, so the Potsdam faithful family has 5 members, not 6.
+
+| family `CLIP-published` | Kendall τ(A, C) | spread A → C (excl. vanilla) | R1 (τ ≤ 0.5) | R2 (ratio ≤ 0.5) |
+|---|---|---|---|---|
+| LoveDA (6 methods) | **+0.96** | 11.41 → 10.65 (0.93) | ⛔ | ⛔ |
+| Potsdam (5 methods) | **+1.00** | 16.74 → 11.29 (0.67) | ⛔ | ⛔ |
+
+**Same verdict as phase 1, on the faithful baselines:** the published CLIP ordering survives an equal 200-tile
+calibration; the spread shrinks by a third on Potsdam and barely on LoveDA. Reported beside phase 1, not instead.
+
+Observation, not a prediction — **does residual removal survive calibration?** Land cover, each method against its
+own faithful version, at A and at C:
+
+| | LoveDA A | LoveDA C | Potsdam A | Potsdam C |
+|---|---|---|---|---|
+| SCLIP − SCLIP-pub | +3.01 | +2.55 | +5.75 | +2.68 |
+| GEM − GEM-pub | +1.06 | **+0.07** | ⏳ | ⏳ |
+| MaskCLIP − MaskCLIP-pub | +1.79 | +1.44 | +3.55 | +2.02 |
+| vanilla − vanilla-pub | +17.76 | +18.26 | +21.77 | +21.94 |
+
+Residual removal keeps most of its value on vanilla CLIP and SCLIP, and calibration absorbs about half of it on
+Potsdam (and all of it for GEM on LoveDA). ⚠️ **Vaihingen does not fit the residual story cleanly**: there the
+residual-REMOVED MaskCLIP (24.76) and SCLIP (27.63) already match the published 24.7 / 28.4, while GEM (+3.36) and
+vanilla (+11.71) do not. Q1 was scored on LoveDA and Potsdam only; the Vaihingen `-pub` rows (phase 2) decide
+whether the published table used one setting for all datasets. Not to be claimed as general until they land.
