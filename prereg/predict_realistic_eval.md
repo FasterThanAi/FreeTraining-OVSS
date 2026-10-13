@@ -191,3 +191,56 @@ Observations, not predictions (stated as such):
   +0.03). ClearCLIP's own idea is removing the last block's residual and FFN, and SegEarth-OV's base config
   applies that (`ignore_residual=True`) to every model type. Hypothesis, untested: the published baselines
   were run with the residual kept. Pre-registered as `prereg/predict_residual_check.md`.
+
+## Outcome — phase 2, 13 Oct 2026 — ⛔ R1 and R2 fail again on Vaihingen and DLRSD; the verdict holds on 4 of 4
+
+Recorded from the run log (`~/logs/fair_eval_p2b.log`, `~/logs/fair_eval_dlrsd.log`). Same code, bars and
+3 draws of 200 tiles as phase 1. Vaihingen: 398 held-out val tiles, calibration from the train split.
+DLRSD: 1900 held-out tiles, stratified over the 21 scene categories. Every G1 gate ✅ (largest gap 0.01).
+LoveDA now also has ProC-SAM3 (cache with `logits`, G0 46.07 vs 46.1 ✅).
+
+| land cover, A → C | Vaihingen | | DLRSD | |
+|---|---|---|---|---|
+| SegEarth-OV3 | 71.62 → **74.15** | +2.52 | 37.90 → **43.74** | +5.85 |
+| SegEarth-OV | 32.51 → 45.19 | **+12.68** | 30.75 → 35.58 | +4.82 |
+| NACLIP‡ | 31.71 → 40.11 | +8.40 | 27.71 → 32.08 | +4.37 |
+| GEM† | 30.70 → 40.02 | +9.32 | 28.83 → 33.39 | +4.56 |
+| SCLIP | 30.12 → 39.67 | +9.55 | 28.20 → 33.03 | +4.84 |
+| ClearCLIP | 29.76 → 39.26 | +9.51 | 27.92 → 32.90 | +4.99 |
+| SCLIP-pub | 32.03 → 38.33 | +6.29 | — | |
+| GEM-pub | 26.98 → 38.15 | +11.17 | — | |
+| MaskCLIP | 28.78 → 37.31 | +8.53 | 21.44 → 24.95 | +3.51 |
+| MaskCLIP-pub | 28.42 → 37.17 | +8.75 | — | |
+| vanilla† | 23.25 → 29.43 | +6.17 | 23.54 → 28.72 | +5.18 |
+| vanilla-pub | 12.24 → 13.99 | +1.75 | — | |
+| *SegFormer-B2 / + SAM 3, same 200 labels* | *79.62 / 81.44* | | *68.53 / 68.01* | |
+
+† failed G0; ‡ no published number. On DLRSD no method has a published number in this protocol (SegEarth-OV's
+23.76 is OVRSISBench's, on its own taxonomy, and our CLIP rows sit +7 to +13 above that table, so it is a
+different setup, not a reproduction gate). DLRSD has no `-pub` rows: with no published DLRSD numbers the
+residual question cannot be asked there.
+
+| | bar | LoveDA | Potsdam | Vaihingen | DLRSD | |
+|---|---|---|---|---|---|---|
+| **R1** ⭐ | CLIP Kendall τ(A, C) ≤ 0.5 | +0.87 / pub +0.96 | +0.87 / pub +0.91 | **+1.00** / pub +0.73 | **+1.00** | ⛔ **FAIL on 4 of 4** |
+| **R2** ⭐ | CLIP spread at C ≤ ½ of A | 0.96 / 0.93 | 0.70 / 0.67 | **2.11** / 1.45 | **1.14** | ⛔ **FAIL on 4 of 4** |
+| R3 | C − A ≥ +1.0, every method | min +1.98 | min +4.00 | min +1.75 | min +3.51 | ✅ |
+| R4 | SegFormer, same 200 labels, beats all at C | ✅ | ✅ | 79.62 > 74.15 ✅ | 68.53 > 43.74 ✅ | ✅ |
+| R5 | best SAM 3 − best CLIP at C ≥ +5 | +5.42 | +13.17 | +28.96 | +8.16 | ✅ |
+| R6 | challengers keep no lead at C | ConInfer −3.38, **ProC-SAM3 −0.11** | −1.79, −0.21 | not run | not run | ✅ where measured |
+
+**Verdict, four datasets:** equal calibration does not reorder the training-free CLIP lineage and does not
+collapse its spread. On Vaihingen and DLRSD the spread **grows** (3.74 → 7.88; 9.31 → 10.62): the near-tie
+of Vaihingen's published table (CLIP methods within 3.74) is not a tie, SegEarth-OV gains +12.68 and pulls away.
+The only ordering change anywhere in the published-baseline family is Vaihingen ClearCLIP passing SCLIP-pub.
+
+⚠️ Correction to an interim reading: from 5 of 6 Vaihingen methods (SegEarth-OV missing) I said Vaihingen
+"could be the first dataset where the ranking does not survive" (spread 5.05 → 2.09). With the reference
+method present it is the opposite. Interim family statistics with a missing member are not to be quoted.
+
+Observations, not predictions:
+- What reorders is the **2026 challengers**, not the CLIP lineage: ConInfer falls 3rd → 8th on LoveDA;
+  ProC-SAM3 1st → 2nd on Potsdam; on LoveDA ProC-SAM3's −0.65 gap to SegEarth-OV3 shrinks to −0.11.
+- DLRSD: SAM 3 + SegFormer (68.01) is below SegFormer alone (68.53), as recorded in `STUDENT_RESULTS`.
+- Vaihingen rung B: every CLIP method's published τ = 0.1 cannot fire (6-class softmax ≥ 1/6), so lever 1
+  only raises thresholds (recovered 0.00%), the same no-op as Potsdam.
