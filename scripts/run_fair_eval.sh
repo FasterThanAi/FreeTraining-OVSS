@@ -69,6 +69,8 @@ clip_overrides() {   # SegEarth-OV's own reimplementation of each method: only t
   case "$1" in
     SegEarth-OV) echo "" ;;                                           # the repo's defaults, unchanged
     vanilla|MaskCLIP|SCLIP|GEM|ClearCLIP|NACLIP) echo "model.model_type=$1 model.feature_up=False model.cls_token_lambda=0" ;;
+    # faithful to SegEarth-OV's Table 1: the residual kept (prereg/predict_residual_check.md, Q1 8/8)
+    vanilla-pub|MaskCLIP-pub|SCLIP-pub|GEM-pub) echo "model.model_type=${1%-pub} model.feature_up=False model.cls_token_lambda=0 model.ignore_residual=False" ;;
     *) return 1 ;;
   esac
 }
@@ -159,7 +161,9 @@ for ds in ${DATASETS//,/ }; do
   # ---- pair everything on this dataset
   read SS FS NR <<< "${SUP[$ds]}"
   python scripts/fair_compare.py --json "$RES/${ds}_*.json" --ref SegEarth-OV \
-    --family "CLIP=vanilla,MaskCLIP,SCLIP,GEM,ClearCLIP,NACLIP,SegEarth-OV" --spread-exclude vanilla \
+    --family "CLIP=vanilla,MaskCLIP,SCLIP,GEM,ClearCLIP,NACLIP,SegEarth-OV" \
+    --family "CLIP-published=vanilla-pub,MaskCLIP-pub,SCLIP-pub,GEM-pub,ClearCLIP,SegEarth-OV" \
+    --spread-exclude vanilla,vanilla-pub \
     --family "SAM 3=SegEarth-OV3,ProC-SAM3" \
     --extra "SegFormer-B2 alone, same 200 labels ($NR draw(s))=$SS" \
     --extra "SAM 3 + SegFormer-B2, same 200 labels ($NR draw(s))=$FS" \
@@ -176,7 +180,7 @@ import glob, json, sys
 pub = json.load(open('configs/fair/published.json'))
 for f in sorted(glob.glob(sys.argv[1] + '/*_*.json')):
     r = json.load(open(f))
-    p = pub.get(r['dataset'], {}).get(r['name'])
+    p = pub.get(r['dataset'], {}).get(r['name'].removesuffix('-pub'))
     ours = r['full_A_all_tiles']
     if p is None:
         print(f"G0 | {r['dataset']} | {r['name']} | ours {ours:.2f} | no published number -> 'reimplementation'")

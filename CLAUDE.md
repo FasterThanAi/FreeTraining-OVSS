@@ -212,6 +212,12 @@ training-free methods survive equal supervision?"** (precedent: Oliver et al., N
 - ⛔ **G0 fails for SCLIP, GEM, MaskCLIP, vanilla** — all ABOVE published (Potsdam +5.48/+4.38/+3.19/+18.28);
   ClearCLIP and SegEarth-OV match. Hypothesis: SegEarth-OV's `ignore_residual=True` (ClearCLIP's idea) is given
   to every baseline. ⏳ `prereg/predict_residual_check.md`, `scripts/run_residual_check.sh` (~1 GPU h).
+- ✅ **RESIDUAL CHECK (13 Oct): Q1 Q2 Q3 all hold.** With `ignore_residual=False` the four baselines reproduce
+  SegEarth-OV's Table 1 in **8/8 cells, largest gap 0.06**; ClearCLIP falls −5.63/−12.11 (control). The published
+  table is NOT wrong (residual removal is ClearCLIP's idea); it is a decomposition: given to all, SCLIP/GEM/ClearCLIP/
+  NACLIP sit within ~1.6 of each other, ClearCLIP's attention adds nothing over SCLIP (−0.18/−1.20), and about half of
+  SegEarth-OV's Potsdam lead over SCLIP (+10.5) is residual removal. Post hoc. ⏳ Pre-registered branch: faithful
+  re-run, `CLIP_METHODS=vanilla-pub,MaskCLIP-pub,SCLIP-pub,GEM-pub`, family `CLIP-published`, same R1/R2 bars.
 
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 
