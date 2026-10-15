@@ -563,6 +563,8 @@ def main():
             'classes': list(CLASSES),
             'tau': tau_used,
             'sink': bool(_lab.sink),
+            # fair_eval.py needs this to put caches of different strides on one grid
+            'stride': int(args.cache_stride),
         }, indent=2))
 
     # ---- derived numbers -------------------------------------------------

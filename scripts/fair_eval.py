@@ -120,7 +120,13 @@ def digest(names):
 
 def cache_stride(d):
     m = Path(d).expanduser() / '_meta.json'
-    return int(json.loads(m.read_text()).get('stride', 1) or 1) if m.is_file() else 1
+    meta = json.loads(m.read_text()) if m.is_file() else {}
+    if 'stride' not in meta:
+        # caches written by measure_discard_rate.py before 15 Oct carry no stride; a stride-4 cache
+        # read as stride 1 lands on a 16x coarser grid (caught on UAVid by fair_compare's gt_digest)
+        print(f'  ⚠️ {d}: no stride recorded in _meta.json, assuming 1 '
+              f'(scripts/set_cache_stride.py records the true one)')
+    return int(meta.get('stride', 1) or 1)
 
 
 def load_tile(f, k=1):
