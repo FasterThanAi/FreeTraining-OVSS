@@ -228,6 +228,10 @@ training-free methods survive equal supervision?"** (precedent: Oliver et al., N
   spread GROWS 3.74 → 7.88 (Vaihingen, SegEarth-OV +12.68) and 9.31 → 10.62 (DLRSD). R3–R5 ✅. LoveDA ProC-SAM3
   −0.65 → −0.11 vs SegEarth-OV3. Only the 2026 challengers move in rank. ⚠️ My interim "Vaihingen may reorder" was
   read off 5 of 6 methods and is withdrawn. Outcome table in `prereg/predict_realistic_eval.md`.
+- ⭐ **UAVID (15 Oct), 5th dataset:** Kendall +0.81 / +1.00 (R1 fails) but **spread HALVES, 8.32 → 3.95 (0.47) and
+  14.70 → 6.12 (0.42) — R2's bar met for the first time** (SegEarth-OV gains +3.05, older methods +4.4 to +11.6).
+  Verdict across 5: order survives 5/5, spread collapses 1/5, grows 2/5. ⚠️ 70 frames / 7 flights. A gt_digest
+  refusal caught SAM 3's stride-4 UAVid caches read as stride 1 (no `_meta.json`); `set_cache_stride.py` fixed it.
 
 ### ⭐ NEW LINE: AUDIT OF 2026 SAM 3 METHODS — evidence or calibration? @AUDIT_PROCSAM3_RESULTS.md, 3–4 Oct.
 
