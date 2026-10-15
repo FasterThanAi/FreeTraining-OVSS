@@ -244,3 +244,54 @@ Observations, not predictions:
 - DLRSD: SAM 3 + SegFormer (68.01) is below SegFormer alone (68.53), as recorded in `STUDENT_RESULTS`.
 - Vaihingen rung B: every CLIP method's published τ = 0.1 cannot fire (6-class softmax ≥ 1/6), so lever 1
   only raises thresholds (recovered 0.00%), the same no-op as Potsdam.
+
+## Outcome — UAVid, 15 Oct 2026 — R1 fails, ⭐ R2's bar is MET on this dataset (the first of five)
+
+Recorded from `~/logs/fair_eval_uavid.log`. 70 val frames (7 flights) evaluated; calibration from the 200
+REAL train frames (20 flights; the 400 flipped/shifted copies never cached, `scripts/run_uavid_fair.sh`).
+Every G1 gate ✅. G0 is report-only on UAVid (published numbers use SegEarth-OV's `img_dir/test` frames).
+⚠️ A first comparison was refused by `fair_compare`'s gt_digest: the SAM 3 UAVid caches (stride 4) carried no
+`_meta.json`, so `fair_eval` read them as stride 1 and scored SegEarth-OV3 on a 16× coarser grid
+([4, 4] vs the CLIP methods' [1, 1]). `scripts/set_cache_stride.py` verified gt == label[::4, ::4] + 1 and
+recorded stride 4; SegEarth-OV3 moved 57.14 → 57.15 (A), 64.79 → 64.82 (C). The check did its job.
+
+| land cover | A | C | C − A |
+|---|---|---|---|
+| SegEarth-OV3 | 57.15 | **64.82** | +7.67 |
+| SegEarth-OV | 38.39 | 41.44 | **+3.05** |
+| NACLIP‡ | 33.79 | 39.42 | +5.63 |
+| SCLIP | 34.72 | 39.20 | +4.49 |
+| GEM | 34.38 | 38.77 | +4.39 |
+| ClearCLIP | 33.13 | 38.32 | +5.19 |
+| MaskCLIP | 30.06 | 37.49 | +7.42 |
+| GEM-pub | 29.92 | 36.64 | +6.72 |
+| SCLIP-pub | 27.67 | 35.69 | +8.02 |
+| MaskCLIP-pub | 23.69 | 35.31 | +11.62 |
+| vanilla | 19.44 | 26.66 | +7.22 |
+| vanilla-pub | 2.82 | 8.07 | +5.25 |
+| *SegFormer-B2 / + SAM 3, same 200 labels (1 draw)* | | *66.58 / 69.09* | |
+
+| | bar | CLIP | CLIP-published | |
+|---|---|---|---|---|
+| **R1** | Kendall τ(A, C) ≤ 0.5 | +0.81 | +1.00 | ⛔ fail |
+| **R2** | spread at C ≤ ½ of A | 8.32 → 3.95 (**0.47**) | 14.70 → 6.12 (**0.42**) | ⭐ **bar met** |
+| R3 | C − A ≥ +1.0, every method | min +3.05 | | ✅ |
+| R4 | SegFormer beats all at C | 66.58 > 64.82 | | ✅ (1 draw) |
+| R5 | best SAM 3 − best CLIP ≥ +5 | +23.38 | | ✅ |
+
+**Reading.** On UAVid the order survives (one swap: NACLIP passes SCLIP and GEM) but the published progress
+in the CLIP lineage **halves** under equal calibration: SegEarth-OV gains least (+3.05) while every older
+method gains +4.4 to +11.6, so its lead over SCLIP falls 3.67 → 2.23 and over MaskCLIP 8.32 → 3.95.
+
+**Across the five datasets (R2 as pre-registered for phase 1 needed it on both of LoveDA and Potsdam):**
+
+| | LoveDA | Potsdam | Vaihingen | DLRSD | UAVid |
+|---|---|---|---|---|---|
+| CLIP spread ratio C/A | 0.96 | 0.70 | 2.11 | 1.14 | **0.47** |
+| CLIP Kendall | +0.87 | +0.87 | +1.00 | +1.00 | +0.81 |
+
+The verdict stands: **the ranking survives on 5 of 5; the spread collapses on 1 of 5 (UAVid) and grows on 2.**
+How much of the published gap is "real" is dataset-dependent, and that is reported as such, not as R2 holding.
+⚠️ UAVid's evaluation is 70 frames from 7 flights (UAVID_RESULTS §9: fold baselines span 18 mIoU there), and the
+three draws share one evaluation set, so the per-draw agreement says nothing about evaluation noise. Post hoc,
+not pre-registered: SegEarth-OV's smallest gain may relate to its own τ 0.3 being nearer UAVid's optimum.
