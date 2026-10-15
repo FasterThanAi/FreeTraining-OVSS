@@ -26,8 +26,6 @@ def main():
     a = ap.parse_args()
     cache, ann = Path(a.cache).expanduser(), Path(a.ann).expanduser()
     meta_f = cache / '_meta.json'
-    if not meta_f.is_file():
-        raise SystemExit(f'{meta_f} missing; write it first (scripts/write_cache_meta.py)')
     files = sorted(cache.glob('*.npz'))
     ks = set()
     n = 0
@@ -53,7 +51,9 @@ def main():
     if len(ks) != 1:
         raise SystemExit(f'inconsistent strides {ks}; fatal')
     k = ks.pop()
-    meta = json.loads(meta_f.read_text())
+    # a cache older than the sidecar gets a minimal one: only the stride, which was just verified.
+    # bg_idx / prob_thd stay absent, so every reader keeps its existing fallback (catch-all by name).
+    meta = json.loads(meta_f.read_text()) if meta_f.is_file() else {}
     print(f'  {n} tiles verified: gt == label[::{k}, ::{k}] + 1 exactly -> stride {k}'
           f' (recorded: {meta.get("stride", "none")})')
     if not a.dry_run:
