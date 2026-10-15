@@ -1,15 +1,15 @@
 \begin{table*}[t]\centering\small\setlength{\tabcolsep}{2.7pt}
-\caption{\textbf{Land-cover mIoU (catch-all excluded) at the published setting (A) and after the same 200-tile calibration (C)}, mean of three calibration draws. Rank within the dataset in parentheses. $\dagger$: SegEarth-OV\,\cite{segearthov}\textquotesingle s reimplementation with the last-block residual removed; \emph{-pub}: the same with the residual kept, which reproduces the published table (Sec.~\ref{sec:residual}). --: not run.}
+\caption{\textbf{Land-cover mIoU (catch-all excluded) at the published setting (A) and after the same 200-tile calibration (C)}, mean of three calibration draws. Rank within the dataset in parentheses. $\dagger$: SegEarth-OV\,\cite{segearthov}\textquotesingle s reimplementation with the last-block residual removed; \emph{-pub}: the same with the residual kept, which reproduces the published table (Sec.~\ref{sec:residual}). \textbf{Bold}: best in the column; \underline{underlined}: best CLIP-family method. Standard deviation over draws: median 0.10, at most 0.71. --: not run.}
 \label{tab:main}
 \begin{tabular}{lrrrrrrrrrr}\toprule
  & \multicolumn{2}{c}{LoveDA} & \multicolumn{2}{c}{Potsdam} & \multicolumn{2}{c}{Vaihingen} & \multicolumn{2}{c}{DLRSD} & \multicolumn{2}{c}{UAVid}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
 Method & A & C & A & C & A & C & A & C & A & C\\\midrule
-SegEarth-OV3 (SAM\,3) & 47.7\,{\scriptsize(1)} & 49.9\,{\scriptsize(1)} & 66.0\,{\scriptsize(2)} & 72.3\,{\scriptsize(1)} & 71.6\,{\scriptsize(1)} & 74.1\,{\scriptsize(1)} & 37.9\,{\scriptsize(1)} & 43.7\,{\scriptsize(1)} & 57.1\,{\scriptsize(1)} & 64.8\,{\scriptsize(1)}\\
-ProC-SAM3 (SAM\,3) & 47.0\,{\scriptsize(2)} & 49.8\,{\scriptsize(2)} & 66.6\,{\scriptsize(1)} & 72.1\,{\scriptsize(2)} & -- & -- & -- & -- & -- & --\\
+SegEarth-OV3 (SAM\,3) & \textbf{47.7}\,{\scriptsize(1)} & \textbf{49.9}\,{\scriptsize(1)} & 66.0\,{\scriptsize(2)} & \textbf{72.3}\,{\scriptsize(1)} & \textbf{71.6}\,{\scriptsize(1)} & \textbf{74.1}\,{\scriptsize(1)} & \textbf{37.9}\,{\scriptsize(1)} & \textbf{43.7}\,{\scriptsize(1)} & \textbf{57.1}\,{\scriptsize(1)} & \textbf{64.8}\,{\scriptsize(1)}\\
+ProC-SAM3 (SAM\,3) & 47.0\,{\scriptsize(2)} & 49.8\,{\scriptsize(2)} & \textbf{66.6}\,{\scriptsize(1)} & 72.1\,{\scriptsize(2)} & -- & -- & -- & -- & -- & --\\
 ConInfer (+DINOv3) & 39.1\,{\scriptsize(3)} & 41.1\,{\scriptsize(8)} & 53.3\,{\scriptsize(4)} & 57.3\,{\scriptsize(4)} & -- & -- & -- & -- & -- & --\\
 \midrule
-SegEarth-OV & 38.2\,{\scriptsize(4)} & 44.5\,{\scriptsize(3)} & 53.4\,{\scriptsize(3)} & 59.1\,{\scriptsize(3)} & 32.5\,{\scriptsize(2)} & 45.2\,{\scriptsize(2)} & 30.8\,{\scriptsize(2)} & 35.6\,{\scriptsize(2)} & 38.4\,{\scriptsize(2)} & 41.4\,{\scriptsize(2)}\\
+SegEarth-OV & \underline{38.2}\,{\scriptsize(4)} & \underline{44.5}\,{\scriptsize(3)} & \underline{53.4}\,{\scriptsize(3)} & \underline{59.1}\,{\scriptsize(3)} & \underline{32.5}\,{\scriptsize(2)} & \underline{45.2}\,{\scriptsize(2)} & \underline{30.8}\,{\scriptsize(2)} & \underline{35.6}\,{\scriptsize(2)} & \underline{38.4}\,{\scriptsize(2)} & \underline{41.4}\,{\scriptsize(2)}\\
 NACLIP$^\dagger$ & 33.8\,{\scriptsize(9)} & 40.9\,{\scriptsize(9)} & 46.6\,{\scriptsize(8)} & 55.6\,{\scriptsize(7)} & 31.7\,{\scriptsize(4)} & 40.1\,{\scriptsize(3)} & 27.7\,{\scriptsize(6)} & 32.1\,{\scriptsize(6)} & 33.8\,{\scriptsize(5)} & 39.4\,{\scriptsize(3)}\\
 ClearCLIP & 34.2\,{\scriptsize(7)} & 41.6\,{\scriptsize(5)} & 47.5\,{\scriptsize(6)} & 55.5\,{\scriptsize(8)} & 29.8\,{\scriptsize(7)} & 39.3\,{\scriptsize(6)} & 27.9\,{\scriptsize(5)} & 32.9\,{\scriptsize(5)} & 33.1\,{\scriptsize(6)} & 38.3\,{\scriptsize(6)}\\
 GEM$^\dagger$ & 35.0\,{\scriptsize(5)} & 41.6\,{\scriptsize(6)} & 47.5\,{\scriptsize(7)} & 55.8\,{\scriptsize(6)} & 30.7\,{\scriptsize(5)} & 40.0\,{\scriptsize(4)} & 28.8\,{\scriptsize(3)} & 33.4\,{\scriptsize(3)} & 34.4\,{\scriptsize(4)} & 38.8\,{\scriptsize(5)}\\
@@ -21,6 +21,4 @@ GEM-pub & 33.9\,{\scriptsize(8)} & 41.6\,{\scriptsize(7)} & 42.5\,{\scriptsize(1
 SCLIP-pub & 31.7\,{\scriptsize(10)} & 39.3\,{\scriptsize(10)} & 43.1\,{\scriptsize(9)} & 53.2\,{\scriptsize(10)} & 32.0\,{\scriptsize(3)} & 38.3\,{\scriptsize(7)} & -- & -- & 27.7\,{\scriptsize(9)} & 35.7\,{\scriptsize(9)}\\
 MaskCLIP-pub & 26.8\,{\scriptsize(13)} & 33.8\,{\scriptsize(13)} & 36.6\,{\scriptsize(13)} & 47.8\,{\scriptsize(12)} & 28.4\,{\scriptsize(9)} & 37.2\,{\scriptsize(10)} & -- & -- & 23.7\,{\scriptsize(10)} & 35.3\,{\scriptsize(10)}\\
 vanilla-pub & 10.0\,{\scriptsize(14)} & 15.9\,{\scriptsize(14)} & 16.5\,{\scriptsize(14)} & 23.8\,{\scriptsize(14)} & 12.2\,{\scriptsize(12)} & 14.0\,{\scriptsize(12)} & -- & -- & 2.8\,{\scriptsize(12)} & 8.1\,{\scriptsize(12)}\\
-\midrule
-\emph{SegFormer-B2 on the same 200 tiles} & \multicolumn{2}{c}{\emph{60.8}} & \multicolumn{2}{c}{\emph{79.2}} & \multicolumn{2}{c}{\emph{79.6}} & \multicolumn{2}{c}{\emph{68.5}} & \multicolumn{2}{c}{\emph{66.6}}\\
 \bottomrule\end{tabular}\end{table*}

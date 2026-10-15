@@ -1,0 +1,37 @@
+% Protocol overview (Fig. 1). TikZ, absolute coordinates, drawn at text width (17.4 cm).
+\begin{figure*}[t]\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  box/.style={draw=#1!65!black, fill=#1!7, rounded corners=2pt, line width=0.7pt, align=center,
+              inner sep=3pt},
+  box/.default=gray,
+  rung/.style={box=#1, text width=8.7cm, minimum height=0.56cm, anchor=west, align=left},
+  arr/.style={->, line width=0.7pt, draw=gray!70!black}]
+% stage 1: input -> model -> scores (vertical)
+\node[box, text width=3.3cm] (img) at (1.75, 1.65) {aerial tile + class names};
+\node[box, text width=3.3cm] (mod) at (1.75, 0.55) {frozen model\\[-1pt]{\scriptsize CLIP, CLIP+DINOv3, or SAM\,3}};
+\node[box, text width=3.3cm] (sc) at (1.75, -0.55) {per-class scores $s_c(x)$};
+\draw[arr] (img) -- (mod); \draw[arr] (mod) -- (sc);
+% stage 2: four rungs
+\node[rung=blue]   (A) at (4.0, 1.65) {\textbf{A}\quad published: $\arg\max_c s_c$, discard if $s<\tau$ \;(the authors' single $\tau$)};
+\node[rung=orange] (B) at (4.0, 0.90) {\textbf{B}\quad + one threshold per class: discard if $s_{\hat c}<\tau_{\hat c}$};
+\node[rung=teal]   (C) at (4.0, 0.15) {\textbf{C}\quad + one scale per class: $\hat c=\arg\max_c\, w_c s_c$};
+\node[rung=violet] (S) at (4.0,-0.60) {\textbf{SALT}\quad + student $p_c$: $\hat c=\arg\max_c[\log s_c+\log w_c+\alpha\log p_c]$};
+\draw[line width=0.7pt, gray!70!black] (sc.east) -- (3.75,-0.55);
+\draw[line width=0.7pt, gray!70!black] (3.75,1.65) -- (3.75,-0.60);
+\foreach \n in {A,B,C,S} \draw[arr] (3.75,0 |- \n.west) -- (\n.west);
+% calibration budget, feeding B, C, SALT from below
+\node[box=red, text width=8.7cm, anchor=west] (cal) at (4.0,-1.75)
+  {\textbf{the same 200 labelled tiles for every method}\\[-1pt]{\footnotesize 3 draws $\cdot$ disjoint from evaluation $\cdot$ frozen model}};
+\draw[->, line width=0.9pt, red!60!black] (cal.north -| 6.0,0) -- (S.south -| 6.0,0)
+  node[pos=0.5, right=2pt, font=\footnotesize, text=red!60!black] {fits $\tau_c$ (B), $w_c$ (C), $\alpha$ and trains $p_c$ (SALT)};
+% stage 3: evaluation
+\node[box, text width=3.0cm, minimum height=2.1cm] (ev) at (15.55, 0.52)
+  {identical held-out\\pixels for all methods\\[3pt]{\footnotesize land-cover mIoU}\\{\footnotesize Kendall $\tau$(A, C), spread}\\{\footnotesize registered bars R1--R6}};
+\foreach \n in {A,B,C,S} \draw[arr] (\n.east) -- (ev.west |- \n.east);
+\end{tikzpicture}
+\caption{\textbf{Protocol.} Every method keeps its frozen model and its published decision rule (\textbf{A}). Rungs
+\textbf{B} and \textbf{C} spend the same 200 labelled tiles on a per-class threshold and a per-class score scale;
+\textbf{SALT} spends them on a small student network fused with the calibrated scores. Every rung is scored on
+identical held-out pixels, with the questions and pass/fail bars registered before the runs.}
+\label{fig:protocol}
+\end{figure*}

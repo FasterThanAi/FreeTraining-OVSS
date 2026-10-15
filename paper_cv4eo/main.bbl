@@ -1,4 +1,4 @@
-\begin{thebibliography}{25}
+\begin{thebibliography}{26}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -24,6 +24,14 @@ Wenyang Chen, Zhanxuan Hu, Yaping Zhang, Hailong Ning, and Yonghang Tai.
 \newblock {ConInfer}: Context-aware inference for training-free open-vocabulary
   remote sensing segmentation.
 \newblock \emph{arXiv preprint arXiv:2603.29271}, 2026.
+
+\bibitem[Gao et~al.(2024)Gao, Ao, Wang, Zhao, Ma, Xie, Fu, Ren, and
+  Gao]{foma2024}
+T. Gao, W. Ao, X.-A. Wang, Y. Zhao, P. Ma, M. Xie, H. Fu, J. Ren, and Z. Gao.
+\newblock Enrich, distill and fuse: Generalized few-shot semantic segmentation
+  in remote sensing leveraging foundation model's assistance.
+\newblock In \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition
+  Workshops (CVPRW)}, 2024.
 
 \bibitem[Gulrajani and Lopez-Paz(2021)]{gulrajani2021}
 Ishaan Gulrajani and David Lopez-Paz.
