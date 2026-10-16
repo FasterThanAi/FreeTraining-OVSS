@@ -84,8 +84,8 @@ another class already won (on Potsdam, \emph{tree} 37.9 $\to$ 59.1 IoU).
 orthophotos; scoring each tile inside its real neighbourhood gives SAM\,3 context it otherwise never sees.
 \end{itemize}
 
-\noindent Both levers are verified end to end on five datasets (\cref{fig:chain}) and on a second pipeline
-(ConInfer, CLIP). Context is verified on the two datasets that ship orthophotos, with controls that separate
+\noindent Both levers are verified end to end on five datasets (\cref{fig:chain}) and measured on a second
+pipeline (ConInfer, CLIP). Context is verified on the two datasets that ship orthophotos, with controls that separate
 the neighbourhood from input scale, and it adds to the levers. No model weights are trained anywhere.
 
 %-------------------------------------------------------------------------
@@ -235,7 +235,7 @@ directions (\cref{fig:method_res}a): four classes want a lower bar, two a higher
 
 \paragraph{Lever 1 works on every dataset and both pipelines} (\cref{tab:cv}). The gain is land cover, not the
 catch-all: on LoveDA five of the six real classes gain while \emph{background} moves $-$0.01 IoU, and \emph{water} alone gains
-+6.78 at a fitted $\tau$ of 0.195 (\cref{fig:method_res}b). It also transfers to the CLIP pipeline, where it is larger
++6.78 as its threshold falls from 0.5 to 0.175--0.195 (\cref{fig:method_res}a,b). It also transfers to the CLIP pipeline, where it is larger
 (+2.51 on LoveDA, every class improving). It needs about 200 labelled tiles on LoveDA before every draw is positive,
 and only about 25 on ConInfer and UAVid (\cref{fig:method_res}c); below 50 tiles it can hurt.
 
@@ -261,7 +261,8 @@ score is water. The size of lever 2 is dataset-dependent: from +0.60 (Vaihingen,
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{2.6pt}
 \caption{\textbf{End-to-end verification} with the unmodified evaluation script: full \miou{} at each rung and
 overall pixel accuracy (aAcc) at \rA{} and \rC. $^\dagger$: fitted on the training split, applied to all validation
-tiles. $^*$: cached value.}
+tiles. $^*$: cached value. LoveDA and Potsdam aAcc are computed from the cached scores of the same tiles,
+whose \miou{} matches the script within 0.06.}
 \label{tab:e2e}
 \begin{tabular}{lrrrrr}\toprule
 dataset (tiles) & \rA & \rB & \rC & aAcc \rA & aAcc \rC\\\midrule
@@ -286,7 +287,7 @@ correct, while \emph{road} and \emph{agricultural}, whose threshold moved up, re
 trades recall for precision instead.
 
 \begin{figure*}[t]\centering
-\includegraphics[width=0.6\linewidth]{fig8_qualitative.pdf}
+\includegraphics[width=0.6\linewidth]{fig8_qualitative.png}
 \caption{\textbf{Potsdam, published pipeline against both levers.} Rows: a typical tile, the mechanism at full strength
 (\emph{tree} recovered from \emph{grass}), a tile with nothing to fix, and a tile where the method loses 7.7 \miou{} by
 over-predicting \emph{tree}. The 5-fold gain is an average, and the failure row is kept on purpose.}

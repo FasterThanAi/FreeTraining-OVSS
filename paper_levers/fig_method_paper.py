@@ -17,6 +17,8 @@ has drifted from its source table is visible rather than silent.
     python scripts/fig_method.py --outdir docs
 """
 import argparse
+import matplotlib as _m
+_m.rcParams['pdf.fonttype'] = 42  # TrueType, not Type 3 (IEEE)
 from pathlib import Path
 
 import matplotlib

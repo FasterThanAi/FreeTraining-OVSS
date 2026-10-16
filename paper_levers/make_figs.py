@@ -1,4 +1,5 @@
 """Figures for the levers + context paper. Every number is transcribed from a results file in the repo
+import matplotlib as _m; _m.rcParams['pdf.fonttype'] = 42  # TrueType, not Type 3 (IEEE)
 (source noted per block) and verified end to end by eval.py unless marked 'cache'.
 
     python make_figs.py
