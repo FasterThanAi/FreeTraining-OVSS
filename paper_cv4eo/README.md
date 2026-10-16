@@ -14,7 +14,7 @@ figures in Sec. 6 (from `prereg/predict_residual_check.md`, `CLAUDE.md`, `VOCABU
 `make_tables.py` asserts that every run passed its gate and that each dataset has one ground truth.
 
 ## Before upload
-1. Swap `\usepackage[review]{cvpr}` for the official WACV 2027 kit (`\usepackage[review]{wacv}`);
+1. DONE: uses the official WACV 2027 kit (`wacv.sty`, applications track; kit in `wacv_kit/`);
    the CVPR kit is a stand-in with the same layout. Re-check the page count (body ends on page 6; 7 pages with references).
 2. Confirm on the workshop CFP: page limit, double-blind, archival (proceedings) vs non-archival,
    and the OpenReview submission link. Fill `\paperID`.
