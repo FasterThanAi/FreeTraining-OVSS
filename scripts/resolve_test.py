@@ -244,6 +244,10 @@ def load_method(rec, nc_expect=None):
     from argmax_reorder import hist_at
     from tau_oracle import confusion_at
     cache = rec['cache']
+    meta_p = Path(cache).expanduser() / '_meta.json'
+    meta = json.loads(meta_p.read_text()) if meta_p.is_file() else {}
+    if meta.get('hist_only'):
+        return load_hist(rec, meta)
     LB = labels.from_cache(cache)
     nc, bg = LB.n, LB.bg - 1
     ncol = max(nc, bg + 1)
@@ -265,6 +269,43 @@ def load_method(rec, nc_expect=None):
             C[i] = confusion_at(H, taus, bg, NBINS)
         if (i + 1) % 500 == 0 or i + 1 == len(stems):
             print(f'    {rec["name"]}: {i + 1}/{len(stems)}', flush=True)
+    return dict(stems=stems, C=C, gt=gh, nc=nc, bg=bg, real=[c for c in range(nc) if c != bg])
+
+
+def tile_hist(L, gt):
+    """(gt, pred, bin) histogram and gt digest for one tile, from scores L (C, H, W) and labels gt
+    (H, W; 0 = ignore, i+1 = class i), already on the evaluation grid. Scores are rounded to float16
+    first, as a --cache-full cache stores them, so a hist-only cache equals what load_method derives
+    from a full one. Shared by coninfer_cache.py --hist-only; asserted equal in test_resolve.py."""
+    from argmax_reorder import hist_at
+    L16 = np.asarray(L).astype(np.float16).astype(np.float32)
+    g = np.asarray(gt).astype(np.int32)
+    nc = L16.shape[0]
+    m = g > 0
+    H = hist_at(L16[:, m].T, g[m], np.ones(nc), nc, NBINS) if m.any() else np.zeros((nc, nc, NBINS), np.int64)
+    return H, hashlib.sha1(g.tobytes()).hexdigest()[:12]
+
+
+def load_hist(rec, meta):
+    """A --hist-only cache (phase 2): per-tile histograms already on the fair-eval grid."""
+    import labels
+    from fair_eval import stems_of
+    from tau_oracle import confusion_at
+    cache = rec['cache']
+    if int(meta.get('stride', 1)) != int(rec['grid_stride']):
+        raise SystemExit(f'⛔ {rec["name"]}: hist cache stride {meta.get("stride")} != fair-eval grid '
+                         f'{rec["grid_stride"]}; the pixels would differ')
+    LB = labels.from_cache(cache)
+    nc, bg = LB.n, LB.bg - 1
+    files = stems_of(cache, rec['split'].get('exclude_re'))
+    stems = sorted(files)
+    C = np.zeros((len(stems), nc, max(nc, bg + 1)), np.int64)
+    gh, taus = [], np.full(nc, rec['tau'])
+    for i, s in enumerate(stems):
+        z = np.load(files[s])
+        C[i] = confusion_at(z['hist'].astype(np.int64), taus, bg, NBINS)
+        gh.append(str(z['gt_digest']))
+    print(f'    {rec["name"]}: {len(stems)} tiles from a hist-only cache')
     return dict(stems=stems, C=C, gt=gh, nc=nc, bg=bg, real=[c for c in range(nc) if c != bg])
 
 
@@ -309,6 +350,9 @@ def main():
     g.add_argument('--scene-block', type=int, default=0)
     g.add_argument('--scene-per-tile', action='store_true')
     ap.add_argument('--expect-scenes', type=int, default=None)
+    ap.add_argument('--alt-root', default=None,
+                    help='phase 2: where a method\'s recorded cache is gone, use <alt-root>/<dataset>_<method>/cache '
+                         '(a --hist-only re-cache). Gated against the same recorded all-tile mIoU.')
     ap.add_argument('--boot', type=int, default=2000)
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--json', required=True)
@@ -320,6 +364,11 @@ def main():
         raise SystemExit(f'no fair_eval records for {a.dataset}')
     absent, got = [], []
     for r in recs:
+        if not Path(r['cache']).expanduser().is_dir() and a.alt_root:
+            alt = Path(a.alt_root).expanduser() / f'{a.dataset}_{r["name"]}' / 'cache'
+            if alt.is_dir():
+                print(f'  {r["name"]}: recorded cache gone, using the re-cache {alt}')
+                r = dict(r, cache=str(alt), recached=True)
         if not Path(r['cache']).expanduser().is_dir():
             absent.append(r['name'])
             print(f'  absent (cache deleted?): {r["name"]} {r["cache"]}')
@@ -338,8 +387,15 @@ def main():
         gates[r['name']] = f'{full:.2f} vs {r["full_A_all_tiles"]:.2f} {"✅" if ok else "⛔"}'
         print(f'  G2 {r["name"]}: full mIoU {full:.2f} vs fair_eval {r["full_A_all_tiles"]:.2f} '
               f'-> {"ok" if ok else "FAIL"}  ({time.time() - t0:.0f}s)')
+        if not ok and r.get('recached'):
+            # phase 2, G4: a re-cache that does not reproduce its recorded number is DROPPED and
+            # reported; it cannot void the methods whose recorded caches survived
+            print(f'  ⛔ G4: re-cached {r["name"]} does not reproduce its record; dropped')
+            absent.append(r['name'] + ' (G4 failed)')
+            continue
         if not ok:
             raise SystemExit(f'⛔ G2 failed for {r["name"]}: the per-tile path does not reproduce fair_eval')
+        gates[r['name']] += ' (re-cached)' if r.get('recached') else ''
         loaded.append((r['name'], d))
     # ---- G3: identical tiles, identical ground truth, identical class space
     ref = loaded[0][1]

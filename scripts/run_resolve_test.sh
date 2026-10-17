@@ -7,7 +7,9 @@
 # A method whose cache is no longer on disk is listed as absent, not an error.
 set -u
 cd "$(dirname "$0")/.."
-OUT=results/resolve
+PHASE=${PHASE:-1}
+OUT=results/resolve; [ "$PHASE" = 2 ] && OUT=results/resolve_phase2
+ALT=(); [ -n "${ALT_ROOT:-}" ] && ALT=(--alt-root "$ALT_ROOT")
 mkdir -p "$OUT" ~/logs
 START=$(mktemp)
 python scripts/test_resolve.py || { echo "!! G1 (synthetic) failed; nothing run"; exit 1; }
@@ -29,7 +31,7 @@ one() {
   set -f; read -ra RULE <<< "$rule"; set +f
   ex=(); [ "$sc" != "-" ] && ex=(--expect-scenes "$sc")
   echo "######## $name  $(date)"
-  python scripts/resolve_test.py --dataset "$ds" --fair-json "results/fair/${ds}_*.json" "${RULE[@]}" "${ex[@]}" \
+  python scripts/resolve_test.py --dataset "$ds" --fair-json "results/fair/${ds}_*.json" "${RULE[@]}" "${ex[@]}" "${ALT[@]}" \
     --json "$OUT/$name.json" --md "$OUT/$name.md" || echo "!! $name stopped at a gate (see above)"
 }
 for r in "${RUNS[@]}"; do
@@ -44,5 +46,5 @@ done
 wait
 for r in "${RUNS[@]}"; do IFS=';' read -r name _ <<< "$r"; [ ~/logs/resolve_"$name".log -nt "$START" ] && grep -hE "^RESOLVE|absent|G2|!!|⛔" ~/logs/resolve_"$name".log; done
 echo "######## scorecard  $(date)"
-python scripts/resolve_score.py "$OUT"/{loveda,potsdam,vaihingen,uavid,dlrsd}.json --md "$OUT/SCORECARD.md"
+python scripts/resolve_score.py "$OUT"/{loveda,potsdam,vaihingen,uavid,dlrsd}.json --phase "$PHASE" --md "$OUT/SCORECARD.md"
 echo ALL_DONE

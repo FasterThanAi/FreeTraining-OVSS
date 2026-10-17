@@ -16,6 +16,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('jsons', nargs='+')
     ap.add_argument('--md', required=True)
+    ap.add_argument('--phase', type=int, default=1, help='2 adds P8 (prereg/predict_resolvability_phase2.md)')
     a = ap.parse_args()
     R = {}
     for p in a.jsons:
@@ -52,6 +53,30 @@ def main():
     unstable = [ds for ds in big if any(x['p_keep'] < 0.80 for x in R[ds]['result']['ranking']['adjacent'])]
     preds.append(('P6', 'every dataset with ≥ 5 methods has an adjacent rank pair kept in < 80% of scene-bootstrap draws',
                   f'{len(unstable)} of {len(big)}', bool(big) and len(unstable) == len(big), bool(big)))
+    if a.phase == 2:
+        # P2b: the headline on NEW evidence only -- the step cells phase 1 could not measure
+        seen = {('loveda', 'SegEarth-OV3', 'ProC-SAM3'), ('potsdam', 'SegEarth-OV3', 'ProC-SAM3'),
+                ('potsdam', 'SegEarth-OV', 'ConInfer')}
+        new = [c for c in steps if (c['ds'], c['older'], c['newer']) not in seen]
+        un = [c for c in new if not c['resolved_scene']]
+        preds.append(('P2b', '≥ 1/3 of the step cells phase 1 did not measure are unresolved at the scene unit (needs ≥ 6)',
+                      f'{len(un)} of {len(new)} unresolved', len(new) >= 6 and len(un) * 3 >= len(new), len(new) >= 6))
+        # P8: steps inside the CLIP lineage change only the attention of one shared ViT-B/16, so
+        # pairing should cancel most scene variance. Scored on the datasets with TRUE scene units.
+        lineage = {('MaskCLIP', 'SCLIP'), ('SCLIP', 'GEM'), ('GEM', 'ClearCLIP'), ('ClearCLIP', 'NACLIP')}
+        hits, have = [], []
+        for ds in ('potsdam', 'vaihingen', 'uavid'):
+            if ds not in R:
+                continue
+            v = sorted((c['se_scene'] / c['se_tile']) ** 2 for c in R[ds]['cells']
+                       if c['kind'] == 'step' and (c['older'].removesuffix('-pub'), c['newer'].removesuffix('-pub')) in lineage
+                       and c['se_tile'] > 0)
+            if len(v) >= 3:
+                med = v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2])
+                have.append(f'{ds} {med:.2f}')
+                hits.append(med <= 3.0)
+        preds.append(('P8', 'median paired DEFF of CLIP-lineage attention steps ≤ 3 on ≥ 2 of Potsdam/Vaihingen/UAVid',
+                      f'{sum(hits)} of {len(hits)} ({", ".join(have)})', sum(hits) >= 2, len(hits) >= 2))
     kill = (len(deff) >= 2 and all(v < 1.5 for v in deff.values())
             and bool(steps) and all(c['resolved_scene'] for c in steps))
     preds.append(('K', 'KILL: DEFF < 1.5 on every grouped dataset AND every measured step resolved',

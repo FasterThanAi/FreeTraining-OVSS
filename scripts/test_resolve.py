@@ -83,8 +83,35 @@ def coverage(S, T, sig_scene, sig_method, reps, seed):
     return cov_t / reps, cov_s / reps, float(np.median(deffs)), tr
 
 
+def hist_equivalence():
+    """A hist-only cache must give load_method's confusions and gt digests EXACTLY."""
+    import json
+    import tempfile
+    rng = np.random.default_rng(3)
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        full, hist = td / 'full', td / 'hist'
+        full.mkdir(); hist.mkdir()
+        classes = np.array(['road', 'building', 'clutter'])
+        for d, meta in ((full, dict(bg_idx=2, stride=1)), (hist, dict(bg_idx=2, stride=2, hist_only=True))):
+            (d / '_meta.json').write_text(json.dumps(meta))
+        for t in range(5):
+            gt = rng.integers(0, 4, (32, 32)).astype(np.uint8)
+            L = rng.random((3, 32, 32)).astype(np.float32)
+            np.savez(full / f'1_{t}_x.npz', logits=L.astype(np.float16), gt=gt, classes=classes)
+            H, dg = rt.tile_hist(L[:, ::2, ::2], gt[::2, ::2])      # what --hist-only writes at stride 2
+            np.savez(hist / f'1_{t}_x.npz', hist=H.astype(np.int32), gt_digest=dg, classes=classes)
+        base = dict(name='m', tau=0.4, grid_stride=2, split=dict(exclude_re=None))
+        a = rt.load_method(dict(base, cache=str(full)))
+        b = rt.load_method(dict(base, cache=str(hist)))
+        assert a['stems'] == b['stems'] and a['gt'] == b['gt'], 'digests differ'
+        assert np.array_equal(a['C'], b['C']), 'confusions differ'
+    print('  hist-only cache == full cache: exact')
+
+
 def main():
     unit_checks()
+    hist_equivalence()
     ct, cs, deff, tr = coverage(14, 10, 0.0, 0.0, 60, 1)
     print(f'  no scene effect, S=14: coverage tile {ct:.2f} scene {cs:.2f} | median DEFF {deff:.2f} | true Δ {tr:.2f}')
     assert 0.6 <= deff <= 1.7, 'DEFF should be ~1 without a scene effect'
