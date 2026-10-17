@@ -5,7 +5,7 @@
 # GPU. Run in the `coninfer` env (never segov3):
 #
 #   cd ~/FreeTraining-OVSS && git pull && conda activate coninfer
-#   UAVID_VAL_IMG=... UAVID_VAL_ANN=... nohup bash scripts/run_resolve_phase2.sh > ~/logs/resolve2.log 2>&1 &
+#   nohup bash scripts/run_resolve_phase2.sh > ~/logs/resolve2.log 2>&1 &
 #
 # Resumable: a re-cache whose log says ALL_DONE is reused. Nothing recorded is touched or deleted.
 set -u
@@ -49,8 +49,18 @@ for ds in ${DATASETS//,/ }; do
     potsdam)   read IMG ANN < <(paths cfg_potsdam.py) ;;
     vaihingen) read IMG ANN < <(paths cfg_vaihingen.py) ;;
     dlrsd)     read IMG ANN < <(paths cfg_dlrsd.py) ;;
-    uavid)     IMG=${UAVID_VAL_IMG:-}; ANN=${UAVID_VAL_ANN:-}
-               [ -n "$IMG" ] && [ -n "$ANN" ] || { echo "!! uavid needs UAVID_VAL_IMG/ANN (the val dirs fair_eval used); skipped"; continue; } ;;
+    uavid)     # default: the exact val dirs fair_eval recorded in its own cache metadata
+               read IMG0 ANN0 < <(python - <<'PY'
+import glob, json
+for j in sorted(glob.glob('results/fair/uavid_*.json')):
+    o = dict(s.split('=', 1) for s in json.load(open(j)).get('cache_meta', {}).get('cfg_options', []) if '=' in s)
+    i, a = o.get('test_dataloader.dataset.data_prefix.img_path'), o.get('test_dataloader.dataset.data_prefix.seg_map_path')
+    if i and a: print(i, a); break
+PY
+)
+               IMG=${UAVID_VAL_IMG:-${IMG0:-}}; ANN=${UAVID_VAL_ANN:-${ANN0:-}}
+               [ -n "$IMG" ] && [ -n "$ANN" ] || { echo "!! uavid: no val dirs recorded and UAVID_VAL_IMG/ANN unset; skipped"; continue; }
+               echo "   uavid val: $IMG | $ANN" ;;
   esac
   for p in "$IMG" "$ANN"; do [ -d "$p" ] || { echo "!! $p missing; $ds skipped"; continue 2; }; done
   for j in results/fair/${ds}_*.json; do
