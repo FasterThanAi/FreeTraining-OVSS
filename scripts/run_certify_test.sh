@@ -3,6 +3,11 @@
 # is written to any cache. Needs only numpy: any env works, nothing is installed.
 #
 #   cd ~/FreeTraining-OVSS && nohup bash scripts/run_certify_test.sh > ~/logs/certify.log 2>&1 &
+#   JOBS=4 nohup bash scripts/run_certify_test.sh > ~/logs/certify.log 2>&1 &   # 4 caches at once
+#
+# JOBS only changes wall time: every cache has its own fixed seed and its own output files, so a
+# parallel run writes byte-identical JSONs to a serial one. Peak RAM is ~1-2 GB per job (DLRSD
+# largest). Each job logs to ~/logs/certify_<name>.log.
 #
 # Seven caches, each gated (G0 scene count, G2 published-tau mIoU) before it is scored. A cache
 # that fails a gate is skipped and named in the log; the scorer scales its bars to the caches
@@ -26,20 +31,33 @@ RUNS=(
   "loveda_coninfer|$CL|0.8|--scene-block 100|36.99|-"
   "potsdam_coninfer|$HOME/outputs/coninfer_potsdam_full/cache|0.1|--scene-re ^(\d+_\d+)_|47.31|14"
 )
-for r in "${RUNS[@]}"; do
-  IFS='|' read -r name cache tau rule exp scenes <<< "$r"
+JOBS=${JOBS:-1}
+one() {   # name cache tau rule exp scenes
+  local name=$1 cache=$2 tau=$3 rule=$4 exp=$5 scenes=$6 RULE ex fs a
   set -f; read -ra RULE <<< "$rule"; set +f
   ex=(); [ "$scenes" != "-" ] && ex=(--expect-scenes "$scenes")
-  if [ ! -d "$cache" ]; then echo "!! $name: $cache missing; skipped"; continue; fi
+  if [ ! -d "$cache" ]; then echo "!! $name: $cache missing; skipped"; return; fi
   for a in 0.10 0.20; do
     fs=0; [ "$a" = 0.10 ] && fs=20                  # lever-1 cost rows at the primary alpha only
     echo; echo "######## $name  alpha=$a  $(date)"
     python scripts/certify_test.py --cache "$cache" --name "$name" --tau "$tau" "${RULE[@]}" \
       --expect-miou "$exp" "${ex[@]}" --alpha "$a" --fit-splits "$fs" \
       --json "$OUT/${name}_a$a.json" --md "$OUT/${name}_a$a.md" \
-      || { echo "!! $name alpha=$a stopped at a gate (see above)"; break; }
+      || { echo "!! $name alpha=$a stopped at a gate (see above)"; return; }
   done
+}
+for r in "${RUNS[@]}"; do
+  IFS='|' read -r name cache tau rule exp scenes <<< "$r"
+  if [ "$JOBS" -le 1 ]; then
+    one "$name" "$cache" "$tau" "$rule" "$exp" "$scenes"
+  else
+    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 5; done
+    one "$name" "$cache" "$tau" "$rule" "$exp" "$scenes" > ~/logs/certify_"$name".log 2>&1 &
+    echo "   started $name (log ~/logs/certify_$name.log)"
+  fi
 done
+wait
+for r in "${RUNS[@]}"; do IFS='|' read -r name _ <<< "$r"; [ -f ~/logs/certify_"$name".log ] && grep -E "^CERTIFY|!!|⛔" ~/logs/certify_"$name".log; done
 echo; echo "######## scorecard  $(date)"
 python scripts/certify_score.py "$OUT"/*_a0.10.json --md "$OUT/SCORECARD.md"
 echo ALL_DONE
