@@ -161,5 +161,8 @@ P2's 34% must not be quoted as the headline: it passes only because of the three
 don't rank on UAVid val), not a TGRS-level headline on its own. Per the branch table it is written up as
 such; no setting, bar or step list is changed after seeing these numbers.
 
-⏳ Open: P6 per dataset (which adjacent pairs are unstable) and the LoveDA block-size sensitivity rows need
-the pushed `results/resolve_phase2/*.json`; they are descriptive and change no verdict.
+✅ **P6 per dataset** (results pushed, `fb2f4af`): the one unstable adjacent pair (kept < 80% of scene-bootstrap
+draws) is LoveDA GEM-pub/NACLIP (gap 0.11, 0.685), Potsdam SegEarth-OV/ConInfer (0.11, 0.524) and ClearCLIP/GEM
+(0.08, 0.766), Vaihingen SegEarth-OV/SCLIP-pub (0.48, 0.746), UAVid MaskCLIP/GEM-pub (0.15, 0.583). ⛔ **DLRSD has
+none** (image = scene), which is why P6 is 4 of 5. LoveDA block sensitivity reproduces phase 1 exactly (DEFF 4.45 /
+16.38 at blocks 50 / 200). Neither changes a verdict.
