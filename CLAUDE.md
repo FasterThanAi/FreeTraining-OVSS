@@ -184,13 +184,13 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
-### ⏳ DIRECTION G (17 Oct): geographic disparity — does SAM 3 OVSS fail in some REGIONS? `prereg/predict_geo_disparity.md`
+### ⛔ DIRECTION G (geographic disparity) IS CLOSED — 17 Oct. @GEO_RESULTS.md
 
-No training-free OV RS paper reports results per region (searched 17 Oct). Pilot on the existing OEM
-val cache (384 tiles, 73 cities): per-region behaviour **directly standardised to the global class mix**
-(a raw per-region IoU flags class mix alone 100% of the time on synthetic data; standardised: 0%),
-permutation null over tile→region assignment. P0 (p < 0.05) gates phase 1 (country/income/sensor,
-full OEM split, 12 methods, local calibration). `scripts/geo_pilot.py`, `scripts/test_geo_pilot.py`.
+Prereg `prereg/predict_geo_disparity.md` (+ A1: 75 regions, not 73). OEM val, SAM 3, 384 tiles / 75 regions,
+per-region behaviour directly standardised to the global class mix (raw per-region IoU is confounded by class
+mix: 100% false flags on synthetic data). ⛔ **P0 fails: spread 6.37 vs permutation null median 6.06 / p95
+6.81, p 0.269.** Tile sampling alone gives ~6 IoU points of per-region spread; at most ~2 points sd of true
+region effect is consistent. **Any per-region OEM val number is mostly noise.** Not reopened on the train split.
 
 ⚠️ **Results files NOT summarised in this file — read before proposing anything:**
 @HEIGHT_PRIOR_RESULTS.md (label-free name→height prior REFUTED, −2.38; labelled height +0.83 over both

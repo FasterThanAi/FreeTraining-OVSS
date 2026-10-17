@@ -1,5 +1,11 @@
 # Logbook
 
+## 2026-10-17 (night) — direction G pilot: closed
+
+G0 44.16 exact; G1 stopped at 75 vs my expected 73 (my counting error, fixed by amendment A1 on file names
+only). P0 ⛔: S 6.37 vs null p95 6.81, p 0.269. Null median spread 6.06 → per-region OEM scores are mostly
+tile noise; ≤ ~2 points of true region sd. Closed per the prereg. GEO_RESULTS.md.
+
 ## 2026-10-17 (late) — new direction G: geographic disparity
 
 Proposed label-free height/NDVI priors first, then found HEIGHT_PRIOR_RESULTS.md (3 Oct): already
