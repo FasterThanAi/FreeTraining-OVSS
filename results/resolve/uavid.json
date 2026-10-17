@@ -1,0 +1,61 @@
+{
+ "dataset": "uavid",
+ "boot": 2000,
+ "result": {
+  "methods": [
+   "SegEarth-OV3"
+  ],
+  "tiles": 70,
+  "scenes": 7,
+  "land": [
+   57.1485565932961
+  ],
+  "full": [
+   56.87190320858705
+  ],
+  "per_method": {
+   "SegEarth-OV3": {
+    "l": {
+     "se_tile": 1.0113632662450138,
+     "se_scene": 2.6760363597625467,
+     "deff": 7.001154615116433
+    },
+    "f": {
+     "se_tile": 0.889214459851768,
+     "se_scene": 2.192862873749974,
+     "deff": 6.081488880053356
+    }
+   }
+  },
+  "pairs": {},
+  "ranking": {
+   "order": [
+    "SegEarth-OV3"
+   ],
+   "adjacent": []
+  },
+  "t": {
+   "tile_975": 1.9949454151072321,
+   "scene_975": 2.446911851144968,
+   "scene_80": 0.9057032851805322
+  }
+ },
+ "cells": [],
+ "absent": [
+  "ClearCLIP",
+  "GEM-pub",
+  "GEM",
+  "MaskCLIP-pub",
+  "MaskCLIP",
+  "NACLIP",
+  "SCLIP-pub",
+  "SCLIP",
+  "SegEarth-OV",
+  "vanilla-pub",
+  "vanilla"
+ ],
+ "gates": {
+  "SegEarth-OV3": "56.87 vs 56.87 \u2705"
+ },
+ "scene_rule": "([a-z]+[0-9]+)(?=[-_][0-9]+$)"
+}

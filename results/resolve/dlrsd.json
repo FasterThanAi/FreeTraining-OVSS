@@ -1,0 +1,57 @@
+{
+ "dataset": "dlrsd",
+ "boot": 2000,
+ "result": {
+  "methods": [
+   "SegEarth-OV3"
+  ],
+  "tiles": 2100,
+  "scenes": 2100,
+  "land": [
+   37.90029066501037
+  ],
+  "full": [
+   37.90029066501037
+  ],
+  "per_method": {
+   "SegEarth-OV3": {
+    "l": {
+     "se_tile": 0.6618642609767396,
+     "se_scene": 0.6618642609767396,
+     "deff": 1.0
+    },
+    "f": {
+     "se_tile": 0.6618642609767408,
+     "se_scene": 0.6618642609767408,
+     "deff": 1.0
+    }
+   }
+  },
+  "pairs": {},
+  "ranking": {
+   "order": [
+    "SegEarth-OV3"
+   ],
+   "adjacent": []
+  },
+  "t": {
+   "tile_975": 1.9610948166016802,
+   "scene_975": 1.9610948166016802,
+   "scene_80": 0.841792510976813
+  }
+ },
+ "cells": [],
+ "absent": [
+  "ClearCLIP",
+  "GEM",
+  "MaskCLIP",
+  "NACLIP",
+  "SCLIP",
+  "SegEarth-OV",
+  "vanilla"
+ ],
+ "gates": {
+  "SegEarth-OV3": "37.90 vs 37.90 \u2705"
+ },
+ "scene_rule": "per tile"
+}
