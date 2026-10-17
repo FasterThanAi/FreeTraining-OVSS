@@ -1,5 +1,36 @@
 # Logbook
 
+## 2026-09-23 → 10-17 — catch-up entry (the logbook fell behind; details live in the results files)
+
+Dated summary of what ran since the last entry. Every number here is quoted from the file named
+beside it; read that file before quoting anything.
+
+- **23–25 Sep — threshold law, review prep.** Local-precision condition `q = IoU/(1+IoU)` holds on 6/7
+  caches; label-free curve closed (needs ±0.05, best 0.111). @THRESHOLD_LAW_RESULTS.md,
+  @HOW_THE_FIT_WORKS.md. ConInfer-Potsdam lever 2 +1.77 ± 0.12 (CLIP is not a null).
+- **25 Sep — Vaihingen** reproduced 60.76 / 60.8; lever 1 +2.02 ± 0.89, lever 2 not readable; train→val
+  verified 63.02. @VAIHINGEN_RESULTS.md.
+- **26 Sep — vocabulary calibration = scale; error ceilings.** @VOCAB_CALIBRATION_RESULTS.md,
+  @ERROR_CEILINGS_RESULTS.md.
+- **30 Sep — tile context** +4.20 Potsdam / +2.79 Vaihingen, no labels; controls say it is the true
+  neighbourhood; adds to the levers (Potsdam 65.79, Vaihingen 64.90, eval.py). Prototype head not
+  verified end to end. @CONTEXT_PADDING_RESULTS.md, @PROTO_HEAD_RESULTS.md.
+- **3 Oct — click calibration, label-free vocabulary, pairwise prompt check: all closed.**
+  ProC-SAM3 reproduced; its land-cover edge absorbed by equal calibration. @AUDIT_PROCSAM3_RESULTS.md.
+- **4 Oct — ConInfer vs SegEarth-OV audit**: no challenger keeps a land-cover lead. @AUDIT_CONINFER_RESULTS.md.
+- **6 Oct — label-shift transfer and cross-model agreement: closed.** @LABEL_SHIFT_RESULTS.md, @AGREEMENT_RESULTS.md.
+- **7–10 Oct — 200-tile student beats calibrated SAM 3; fusion beats both; break-even budgets; adaptive
+  fusion closed; UAVid student.** E2E verified (Potsdam 69.61, Vaihingen 72.49, LoveDA 60.60). @STUDENT_RESULTS.md.
+- **12 Oct — cross-dataset student fails; reframing to a realistic evaluation.** @prereg/predict_crossdata_student.md,
+  @prereg/predict_realistic_eval.md.
+- **13 Oct — realistic eval phases 1–2 + residual check**: ranking survives equal calibration on 4/4;
+  published CLIP table reproduced 12/12 cells with the residual kept. @prereg/predict_residual_check.md.
+- **15 Oct — UAVid realistic eval**: Kendall +0.81 / +1.00, spread halves (R2 met once). Stride bug in
+  SAM 3 UAVid caches caught by the gt-digest check, fixed with `scripts/set_cache_stride.py`.
+- **15–17 Oct — papers.** `paper_cv4eo/` (realistic evaluation + SALT, WACV kit) and `paper_levers/`
+  (levers 1–2 on five datasets + CLIP, tile context on Potsdam/Vaihingen; WACV kit, 7 pp). Every
+  number in `paper_levers/` checked against its results file; figures use TrueType fonts.
+
 ## 2026-09-22 (Tue, evening) — LoveDA costs us pixel accuracy, and it goes in the paper
 
 **Ran:** `pixel_accuracy.py --preset loveda` — the last gap in a table I had just published,
