@@ -45,7 +45,7 @@ after the argmax, fitted exactly because the objective separates by class, and a
 acts at the argmax and reaches pixels no threshold can. Verified end to end with the unmodified evaluation code on
 five datasets, the two levers raise mIoU by +1.37 (LoveDA), +5.67 (Potsdam), +2.26 (Vaihingen), +6.69 (UAVid)
 and +7.15 (DLRSD), and recover discarded pixels at 79\% precision where lowering the global threshold reaches
-37\%. Lever 1 transfers to a CLIP pipeline on both datasets tested, lever 2 on one. Separately, we show that the 512-pixel tiling of the ISPRS
+37\%. The per-class threshold transfers to a CLIP pipeline on both datasets tested, the scale on one. Separately, we show that the 512-pixel tiling of the ISPRS
 benchmarks hides context SAM\,3 can use: scoring each tile inside its real neighbourhood raises mIoU by +4.25 on
 Potsdam and +2.82 on Vaihingen with no labels at all; controls attribute the gain to the true neighbourhood
 rather than input scale, and it adds to the levers (Potsdam 57.6 $\to$ 65.8).
@@ -58,8 +58,8 @@ rather than input scale, and it adds to the levers (Potsdam 57.6 $\to$ 65.8).
 Open-vocabulary semantic segmentation (OVSS) assigns every pixel one of a list of class names given at inference.
 For remote sensing it promises land-cover maps for any taxonomy without dense labels, and \emph{training-free}
 pipelines built on frozen vision-language models now report strong numbers: CLIP-based
-methods~\cite{maskclip,sclip,clearclip,segearthov}, context-aware CLIP~\cite{coninfer}, and SAM\,3-based
-pipelines~\cite{sam3,segearthov3}. They share a final step: the class with the highest score wins, and if that
+methods~\cite{maskclip,sclip,gem,clearclip,naclip,segearthov}, context-aware CLIP~\cite{coninfer}, and SAM\,3-based
+pipelines~\cite{sam3,segearthov3,procsam3,cocosam3}. They share a final step: the class with the highest score wins, and if that
 score is below a threshold $\tau$ the pixel is assigned to a catch-all class (\emph{background},
 \emph{clutter}). The threshold is a single number tuned per dataset by the authors, \eg SegEarth-OV3 uses
 $\tau{=}0.5$ on LoveDA and $0.1$ on Potsdam~\cite{segearthov3}.
@@ -86,22 +86,27 @@ orthophotos; scoring each tile inside its real neighbourhood gives SAM\,3 contex
 
 \noindent Both levers are verified end to end on five datasets (\cref{fig:chain}) and measured on a second
 pipeline (ConInfer, CLIP). Context is verified on the two datasets that ship orthophotos, with controls that separate
-the neighbourhood from input scale, and it adds to the levers. No model weights are trained anywhere.
+the neighbourhood from input scale, and it adds to the levers. No model weights are trained anywhere; the levers are
+training-free but not label-free, and context needs no labels.
 
 %-------------------------------------------------------------------------
 \section{Related work}
 \label{sec:related}
 
-\paragraph{Training-free OVSS.} MaskCLIP~\cite{maskclip}, SCLIP~\cite{sclip} and ClearCLIP~\cite{clearclip}
-extract dense predictions from CLIP~\cite{clip}; ProxyCLIP~\cite{proxyclip} adds attention from a vision
-foundation model. In remote sensing, SegEarth-OV~\cite{segearthov} adds feature upsampling and global-bias
+\paragraph{Training-free OVSS.} MaskCLIP~\cite{maskclip} extracts dense predictions from CLIP~\cite{clip};
+SCLIP~\cite{sclip}, GEM~\cite{gem}, ClearCLIP~\cite{clearclip} and NACLIP~\cite{naclip} modify its last
+attention block, and ProxyCLIP~\cite{proxyclip} borrows attention from a vision foundation model. In remote sensing, SegEarth-OV~\cite{segearthov} adds feature upsampling and global-bias
 removal, ConInfer~\cite{coninfer} fuses CLIP scores with per-scene DINOv3 context, and
 SegEarth-OV3~\cite{segearthov3} uses SAM\,3's~\cite{sam3} semantic and instance heads with a presence gate.
-All end in a single global threshold.
+Two 2026 SAM\,3 follow-ups improve the scores themselves: ProC-SAM3~\cite{procsam3} expands each class name into a
+calibrated prompt pool, and CoCo-SAM3~\cite{cocosam3} puts per-class evidence on a comparable scale using
+intermediate encoder features and merges synonym prompts, without labels. OVRSISBench~\cite{ovrsisbench} unifies
+remote-sensing benchmarks and taxonomies. All of these pipelines still end in a single global threshold; our levers
+change only that decision rule, with labels, and are orthogonal to changes of the evidence.
 
 \paragraph{Calibration and thresholds.} Post-hoc calibration of classifier scores~\cite{guo2017,zadrozny2002,kull2019}
-and F-measure-optimal thresholds~\cite{lipton2014} are classical; per-class logit scaling appears in long-tail
-recognition. We do not claim these families as new. Our point is where they act in a thresholded open-vocabulary
+and F-measure-optimal thresholds~\cite{lipton2014} are classical, and per-class logit adjustment is standard in
+long-tail recognition~\cite{logitadjust}. We do not claim these families as new. Our point is where they act in a thresholded open-vocabulary
 pipeline, that the threshold family is fitted exactly, and what they recover there.
 
 \paragraph{Context at inference.} Predicting on a larger window and keeping the centre is the overlap-tile
@@ -206,17 +211,17 @@ cached prediction to within 0.07 mIoU.
 
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{3.0pt}
 \caption{\textbf{5-fold gains} in full \miou{} (mean\pmsd{sd}, folds with a positive gain). Lever 1 is
-\rB$-$\rA, lever 2 is \rC$-$\rB{} on top of it.}
+\rB$-$\rA, lever 2 is \rC$-$\rB{} on top of it. \textbf{Bold}: the gain clears mean$-$2\,sd${>}0$.}
 \label{tab:cv}
 \begin{tabular}{llrrrr}\toprule
 pipeline & dataset & \multicolumn{2}{c}{lever 1} & \multicolumn{2}{c}{lever 2}\\\midrule
-\multirow{5}{*}{SAM\,3} & LoveDA & +1.18\pmsd{0.45} & 5/5 & +1.16\pmsd{0.19} & 5/5\\
- & Potsdam & +0.59\pmsd{0.50} & 4/5 & +4.86\pmsd{0.35} & 5/5\\
- & Vaihingen & +2.02\pmsd{0.89} & 5/5 & +0.60\pmsd{0.42} & 4/5\\
- & UAVid (train) & +1.34\pmsd{0.39} & 5/5 & +5.89\pmsd{1.51} & 5/5\\
- & DLRSD & +2.37\pmsd{0.63} & 5/5 & +5.84\pmsd{1.03} & 5/5\\\midrule
-\multirow{2}{*}{CLIP} & LoveDA & +2.51\pmsd{0.34} & 5/5 & $-$0.10\pmsd{0.14} & 1/5\\
- & Potsdam & +1.99\pmsd{0.17} & 5/5 & +1.77\pmsd{0.12} & 5/5\\
+\multirow{5}{*}{SAM\,3} & LoveDA & \textbf{+1.18}\pmsd{0.45} & 5/5 & \textbf{+1.16}\pmsd{0.19} & 5/5\\
+ & Potsdam & +0.59\pmsd{0.50} & 4/5 & \textbf{+4.86}\pmsd{0.35} & 5/5\\
+ & Vaihingen & \textbf{+2.02}\pmsd{0.89} & 5/5 & +0.60\pmsd{0.42} & 4/5\\
+ & UAVid (train) & \textbf{+1.34}\pmsd{0.39} & 5/5 & \textbf{+5.89}\pmsd{1.51} & 5/5\\
+ & DLRSD & \textbf{+2.37}\pmsd{0.63} & 5/5 & \textbf{+5.84}\pmsd{1.03} & 5/5\\\midrule
+\multirow{2}{*}{CLIP} & LoveDA & \textbf{+2.51}\pmsd{0.34} & 5/5 & $-$0.10\pmsd{0.14} & 1/5\\
+ & Potsdam & \textbf{+1.99}\pmsd{0.17} & 5/5 & \textbf{+1.77}\pmsd{0.12} & 5/5\\
 \bottomrule\end{tabular}\end{table}
 
 \begin{figure}[t]\centering
@@ -233,7 +238,8 @@ by +1.46 and +2.99. On LoveDA the fitted thresholds span 0.175 to 0.675 against 
 directions (\cref{fig:method_res}a): four classes want a lower bar, two a higher one. A fit on 200 tiles captures
 81\% of the per-class bound on LoveDA and 79\% on DLRSD.
 
-\paragraph{Lever 1 works on every dataset and both pipelines} (\cref{tab:cv}). The gain is land cover, not the
+\paragraph{Lever 1 is positive on every dataset and both pipelines} (\cref{tab:cv}), and clears the
+mean$-$2\,sd bar everywhere except SAM\,3 on Potsdam (4/5 folds). The gain is land cover, not the
 catch-all: on LoveDA five of the six real classes gain while \emph{background} moves $-$0.01 IoU, and \emph{water} alone gains
 +6.78 as its threshold falls from 0.5 to 0.175--0.195 (\cref{fig:method_res}a,b). It also transfers to the CLIP pipeline, where it is larger
 (+2.51 on LoveDA, every class improving). It needs about 200 labelled tiles on LoveDA before every draw is positive,
@@ -262,15 +268,15 @@ score is water. The size of lever 2 is dataset-dependent: from +0.60 (Vaihingen,
 \caption{\textbf{End-to-end verification} with the unmodified evaluation script: full \miou{} at each rung and
 overall pixel accuracy (aAcc) at \rA{} and \rC. $^\dagger$: fitted on the training split, applied to all validation
 tiles. $^*$: cached value. LoveDA and Potsdam aAcc are computed from the cached scores of the same tiles,
-whose \miou{} matches the script within 0.06.}
+whose \miou{} matches the script within 0.06. \textbf{Bold}: best in the row for each metric.}
 \label{tab:e2e}
 \begin{tabular}{lrrrrr}\toprule
 dataset (tiles) & \rA & \rB & \rC & aAcc \rA & aAcc \rC\\\midrule
-LoveDA (1469) & 47.65 & 47.68 & 49.02 & 64.07 & 63.70\\
-Potsdam (1816) & 57.60 & 58.35 & 63.27 & 76.99 & 80.76\\
-Vaihingen (398)$^\dagger$ & 60.76 & 62.74$^*$ & 63.02 & 81.26 & 84.08\\
-UAVid (70)$^\dagger$ & 56.86 & 57.92 & 63.55 & 79.24 & 84.81\\
-DLRSD (1701) & 37.27 & 39.04 & 44.42 & 58.94 & 65.78\\
+LoveDA (1469) & 47.65 & 47.68 & \textbf{49.02} & \textbf{64.07} & 63.70\\
+Potsdam (1816) & 57.60 & 58.35 & \textbf{63.27} & 76.99 & \textbf{80.76}\\
+Vaihingen (398)$^\dagger$ & 60.76 & 62.74$^*$ & \textbf{63.02} & 81.26 & \textbf{84.08}\\
+UAVid (70)$^\dagger$ & 56.86 & 57.92 & \textbf{63.55} & 79.24 & \textbf{84.81}\\
+DLRSD (1701) & 37.27 & 39.04 & \textbf{44.42} & 58.94 & \textbf{65.78}\\
 \bottomrule\end{tabular}\end{table}
 
 \paragraph{The picture improves, not only the class average.} Pixel accuracy, which a rare class cannot move, rises
@@ -309,7 +315,7 @@ arm & Potsdam & Vaihingen\\\midrule
 \textbf{f} flat colour around tile & 57.64 & 60.15\\
 \textbf{e} wrong neighbourhood & 59.35 & 60.67\\
 \textbf{c} true neighbourhood & \textbf{62.07} & \textbf{63.54}\\\midrule
-\textbf{c}$-$\textbf{a} & +4.20\,{\scriptsize[3.49, 4.95]} & +2.79\,{\scriptsize[1.16, 4.20]}\\
+\textbf{c}$-$\textbf{a} & \textbf{+4.20}\,{\scriptsize[3.49, 4.95]} & \textbf{+2.79}\,{\scriptsize[1.16, 4.20]}\\
 \textbf{c}$-$\textbf{e} (neighbourhood) & +2.73\,{\scriptsize[0.94, 4.38]} & +2.87\,{\scriptsize[1.80, 3.97]}\\
 \textbf{f}$-$\textbf{a} (scale alone) & $-$0.23\,{\scriptsize[$-$0.92, 0.38]} & $-$0.60\,{\scriptsize[$-$1.38, 0.05]}\\
 images improved & 14/14 & 15/17\\
@@ -411,7 +417,8 @@ per class, exactly and in seconds, and one score scale per class on about 200 la
 cover at 79\% precision and raises mIoU on all five datasets we test, verified with the unmodified evaluation code.
 Independently, giving SAM\,3 the neighbourhood that tiling removes is worth +4.25 and +2.82 mIoU with no labels, and it
 adds to the levers. Both are cheap to apply to any thresholded pipeline, and we recommend that benchmarks report a
-per-class-calibrated result and, where the source imagery exists, a context result beside the published setting.
+per-class-calibrated result and, where the source imagery exists, a context result beside the published setting. Code, fitted vectors
+and configurations will be released.
 
 {
 \small

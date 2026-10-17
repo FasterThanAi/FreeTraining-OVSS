@@ -1,9 +1,16 @@
-\begin{thebibliography}{19}
+\begin{thebibliography}{25}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bousselham et~al.(2024)Bousselham, Petersen, Ferrari, and Kuehne]{gem}
+Walid Bousselham, Felix Petersen, Vittorio Ferrari, and Hilde Kuehne.
+\newblock Grounding everything: Emerging localization properties in
+  vision-language transformers.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2024.
 
 \bibitem[Carion et~al.(2025)Carion, Gustafson, Hu, Debnath, Hu, Suris,
   et~al.]{sam3}
@@ -12,17 +19,31 @@ Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu,
 \newblock {SAM}~3: Segment anything with concepts.
 \newblock \emph{arXiv preprint arXiv:2511.16719}, 2025.
 
-\bibitem[Chen et~al.(2026)Chen, Hu, Zhang, Ning, and Tai]{coninfer}
+\bibitem[Chen et~al.(2026{\natexlab{a}})Chen, Hu, Zhang, Ning, and
+  Tai]{coninfer}
 Wenyang Chen, Zhanxuan Hu, Yaping Zhang, Hailong Ning, and Yonghang Tai.
 \newblock {ConInfer}: Context-aware inference for training-free open-vocabulary
   remote sensing segmentation.
-\newblock \emph{arXiv preprint arXiv:2603.29271}, 2026.
+\newblock \emph{arXiv preprint arXiv:2603.29271}, 2026{\natexlab{a}}.
+
+\bibitem[Chen et~al.(2026{\natexlab{b}})Chen, Yang, Liu, and Wang]{cocosam3}
+Yanhui Chen, Baoyao Yang, Siqi Liu, and Jingchao Wang.
+\newblock {CoCo-SAM3}: Harnessing concept conflict in open-vocabulary semantic
+  segmentation.
+\newblock \emph{arXiv preprint arXiv:2604.19648}, 2026{\natexlab{b}}.
 
 \bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017}
 Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian~Q. Weinberger.
 \newblock On calibration of modern neural networks.
 \newblock In \emph{International Conference on Machine Learning (ICML)}, pages
   1321--1330, 2017.
+
+\bibitem[Hajimiri et~al.(2025)Hajimiri, Ben~Ayed, and Dolz]{naclip}
+Sina Hajimiri, Ismail Ben~Ayed, and Jose Dolz.
+\newblock Pay attention to your neighbours: Training-free open-vocabulary
+  semantic segmentation.
+\newblock In \emph{IEEE/CVF Winter Conference on Applications of Computer
+  Vision (WACV)}, 2025.
 
 \bibitem[Kull et~al.(2019)Kull, Perell{\'o}-Nieto, K{\"a}ngsepp, Silva~Filho,
   Song, and Flach]{kull2019}
@@ -50,6 +71,13 @@ Mengcheng Lan, Chaofeng Chen, Yiping Ke, Xinjiang Wang, Litong Feng, and Wayne
   segmentation.
 \newblock In \emph{Proc. European Conf. Computer Vision (ECCV)},
   2024{\natexlab{b}}.
+
+\bibitem[Li et~al.(2026)Li, Huo, Dong, Zhang, Zhao, Gao, and Li]{ovrsisbench}
+Bingyu Li, Tao Huo, Haocheng Dong, Da Zhang, Zhiyuan Zhao, Junyu Gao, and
+  Xuelong Li.
+\newblock Towards realistic open-vocabulary remote sensing segmentation:
+  Benchmark and baseline.
+\newblock \emph{arXiv preprint arXiv:2604.15652}, 2026.
 
 \bibitem[Li et~al.(2025{\natexlab{a}})Li, Liu, Cao, Bai, Zhou, Meng, and
   Wang]{segearthov}
@@ -80,6 +108,14 @@ Ye Lyu, George Vosselman, Gui-Song Xia, Alper Yilmaz, and Michael~Ying Yang.
 \newblock {UAVid}: A semantic segmentation dataset for {UAV} imagery.
 \newblock In \emph{ISPRS Journal of Photogrammetry and Remote Sensing}, pages
   108--119, 2020.
+
+\bibitem[Menon et~al.(2021)Menon, Jayasumana, Rawat, Jain, Veit, and
+  Kumar]{logitadjust}
+Aditya~Krishna Menon, Sadeep Jayasumana, Ankit~Singh Rawat, Himanshu Jain,
+  Andreas Veit, and Sanjiv Kumar.
+\newblock Long-tail learning via logit adjustment.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
 
 \bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
   Sastry, Askell, Mishkin, Clark, Krueger, and Sutskever]{clip}
@@ -121,6 +157,12 @@ Zhenfeng Shao, Ke Yang, and Weixun Zhou.
   remote sensing image retrieval and semantic segmentation.
 \newblock \emph{Remote Sensing}, 10\penalty0 (6):\penalty0 964, 2018.
 \newblock Dense pixel labels over the UC Merced land-use images.
+
+\bibitem[Song et~al.(2026)Song, Liu, Yin, Gao, Yang, and Ming]{procsam3}
+Yanghui Song, Nanqing Liu, Haonan Yin, Yingjie Gao, Chengfu Yang, and Qi Ming.
+\newblock Prompt-calibrated {SAM 3} for open-vocabulary remote sensing semantic
+  segmentation.
+\newblock \emph{arXiv preprint arXiv:2606.21863}, 2026.
 
 \bibitem[Wang et~al.(2024)Wang, Mei, and Yuille]{sclip}
 Feng Wang, Jieru Mei, and Alan Yuille.
