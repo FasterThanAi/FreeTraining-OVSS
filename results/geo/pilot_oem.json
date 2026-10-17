@@ -1,0 +1,694 @@
+{
+ "cache": "/home/priyanshu/outputs/oem_tau0.1/cache",
+ "tau": 0.1,
+ "tiles": 384,
+ "regions": [
+  "aachen",
+  "abancay",
+  "accra",
+  "al_qurnah",
+  "austin",
+  "baybay",
+  "bielefeld",
+  "bogota",
+  "buenos_aires",
+  "chiangmai",
+  "chicago",
+  "chiclayo",
+  "chincha",
+  "chisinau",
+  "christchurch",
+  "coxsbazar",
+  "daressalaam",
+  "dhaka",
+  "dolnoslaskie",
+  "dortmund",
+  "dowa",
+  "duesseldorf",
+  "ica",
+  "kagera",
+  "kampala",
+  "khartoum",
+  "kinshasa",
+  "kitsap",
+  "koeln",
+  "kujawsko-pomorskie",
+  "kyoto",
+  "lambayeque",
+  "lima",
+  "lodzkie",
+  "lohur",
+  "lubuskie",
+  "mahe",
+  "malopolskie",
+  "maputo",
+  "mazowieckie",
+  "melbourne",
+  "monrovia",
+  "muenster",
+  "ngaoundere",
+  "niamey",
+  "paris",
+  "pisco",
+  "piura",
+  "podkarpackie",
+  "podlaskie",
+  "pointenoire",
+  "pomorskie",
+  "rio",
+  "rosario",
+  "rotterdam",
+  "san_tome",
+  "santiago",
+  "sechura",
+  "shanghai",
+  "slaskie",
+  "soriano",
+  "svaneti",
+  "swietokrzyskie",
+  "tokyo",
+  "tonga",
+  "tyrolw",
+  "ulaanbaatar",
+  "vegas",
+  "vienna",
+  "viru",
+  "warminsko-mazurskie",
+  "western",
+  "wielkopolskie",
+  "zachodniopomorskie",
+  "zanzibar"
+ ],
+ "all_tile_miou": 44.163127387706105,
+ "S": 6.373790565153703,
+ "p": 0.2688655672163918,
+ "null_p50": 6.063412644387322,
+ "null_p95": 6.8120216264376605,
+ "scored": 75,
+ "worst_quartile_effect": -9.502003603183491,
+ "rho_effect_bgshare": -0.2686486486486486,
+ "rho_effect_discard": 0.06679943100995732,
+ "verdict": "\u26d4 no region effect detectable at pilot scale (p >= 0.05) -> direction G closes per the prereg",
+ "per_region": [
+  {
+   "region": "aachen",
+   "tiles": 7,
+   "effect": 1.5043578173956078,
+   "classes": 6,
+   "bg_share": 3.2142857142857144e-05,
+   "discard": 0.038165655324635436
+  },
+  {
+   "region": "abancay",
+   "tiles": 5,
+   "effect": -5.552573925794938,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.11767063140869141
+  },
+  {
+   "region": "accra",
+   "tiles": 7,
+   "effect": 3.2458257194350892,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.08771038055419922
+  },
+  {
+   "region": "al_qurnah",
+   "tiles": 7,
+   "effect": -14.112888988729367,
+   "classes": 7,
+   "bg_share": 0.0027731486729213168,
+   "discard": 0.05938909599426313
+  },
+  {
+   "region": "austin",
+   "tiles": 5,
+   "effect": 5.46533758968846,
+   "classes": 6,
+   "bg_share": 0.0001386,
+   "discard": 0.029343066949079143
+  },
+  {
+   "region": "baybay",
+   "tiles": 7,
+   "effect": 2.021177181049808,
+   "classes": 8,
+   "bg_share": 0.00035422188895089287,
+   "discard": 0.005749695533805288
+  },
+  {
+   "region": "bielefeld",
+   "tiles": 7,
+   "effect": -0.23920762070778778,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.05209557142857143
+  },
+  {
+   "region": "bogota",
+   "tiles": 1,
+   "effect": 6.083969404758655,
+   "classes": 5,
+   "bg_share": 0.2995748519897461,
+   "discard": 0.013736828561275187
+  },
+  {
+   "region": "buenos_aires",
+   "tiles": 7,
+   "effect": 2.3453868040420502,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.060683795383998325
+  },
+  {
+   "region": "chiangmai",
+   "tiles": 2,
+   "effect": 0.7364880283633966,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.009244441986083984
+  },
+  {
+   "region": "chicago",
+   "tiles": 5,
+   "effect": 6.01758817376917,
+   "classes": 5,
+   "bg_share": 1.5e-05,
+   "discard": 0.03346990204853073
+  },
+  {
+   "region": "chiclayo",
+   "tiles": 5,
+   "effect": -2.9028407820532607,
+   "classes": 8,
+   "bg_share": 0.019074630737304688,
+   "discard": 0.018395939702197644
+  },
+  {
+   "region": "chincha",
+   "tiles": 5,
+   "effect": -5.1740888995201075,
+   "classes": 7,
+   "bg_share": 0.0019342422485351563,
+   "discard": 0.03008558233078317
+  },
+  {
+   "region": "chisinau",
+   "tiles": 7,
+   "effect": 4.954530934453125,
+   "classes": 6,
+   "bg_share": 0.0003288813999720982,
+   "discard": 0.032965330165729535
+  },
+  {
+   "region": "christchurch",
+   "tiles": 7,
+   "effect": 4.4708640733413105,
+   "classes": 7,
+   "bg_share": 5.313328334263393e-06,
+   "discard": 0.033977144119892215
+  },
+  {
+   "region": "coxsbazar",
+   "tiles": 8,
+   "effect": -10.824571285370268,
+   "classes": 8,
+   "bg_share": 0.0573582649230957,
+   "discard": 0.003999644891932319
+  },
+  {
+   "region": "daressalaam",
+   "tiles": 13,
+   "effect": -9.189119751111534,
+   "classes": 8,
+   "bg_share": 0.007638417757474459,
+   "discard": 0.04365499119747268
+  },
+  {
+   "region": "dhaka",
+   "tiles": 7,
+   "effect": -6.52060941290064,
+   "classes": 7,
+   "bg_share": 0.030298505510602678,
+   "discard": 0.026024637379805666
+  },
+  {
+   "region": "dolnoslaskie",
+   "tiles": 4,
+   "effect": 5.4794341557296065,
+   "classes": 7,
+   "bg_share": 2.86102294921875e-06,
+   "discard": 0.003417024851870113
+  },
+  {
+   "region": "dortmund",
+   "tiles": 7,
+   "effect": 1.2015713343801764,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.056211142857142855
+  },
+  {
+   "region": "dowa",
+   "tiles": 2,
+   "effect": -14.695353137722662,
+   "classes": 6,
+   "bg_share": 0.013667583465576172,
+   "discard": 0.0356714490625766
+  },
+  {
+   "region": "duesseldorf",
+   "tiles": 7,
+   "effect": 2.245689533657469,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.029956857142857143
+  },
+  {
+   "region": "ica",
+   "tiles": 5,
+   "effect": -4.652334305038515,
+   "classes": 7,
+   "bg_share": 0.005357551574707031,
+   "discard": 0.06034757672934543
+  },
+  {
+   "region": "kagera",
+   "tiles": 7,
+   "effect": -6.768740306564865,
+   "classes": 7,
+   "bg_share": 4.059927804129464e-05,
+   "discard": 0.0007900831283531529
+  },
+  {
+   "region": "kampala",
+   "tiles": 1,
+   "effect": 9.787583477197437,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.06450176239013672
+  },
+  {
+   "region": "khartoum",
+   "tiles": 7,
+   "effect": 3.4424330788006756,
+   "classes": 6,
+   "bg_share": 1.893491124260355e-05,
+   "discard": 0.01664004457903514
+  },
+  {
+   "region": "kinshasa",
+   "tiles": 1,
+   "effect": 7.425094353120528,
+   "classes": 5,
+   "bg_share": 0.009566307067871094,
+   "discard": 0.08121458386492642
+  },
+  {
+   "region": "kitsap",
+   "tiles": 5,
+   "effect": -4.9180771202216675,
+   "classes": 5,
+   "bg_share": 6.1e-05,
+   "discard": 0.0012178742903317101
+  },
+  {
+   "region": "koeln",
+   "tiles": 7,
+   "effect": 7.129012424311348,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.031030714285714286
+  },
+  {
+   "region": "kujawsko-pomorskie",
+   "tiles": 2,
+   "effect": 7.291712248080486,
+   "classes": 6,
+   "bg_share": 7.2479248046875e-05,
+   "discard": 0.03043156890796376
+  },
+  {
+   "region": "kyoto",
+   "tiles": 7,
+   "effect": -5.281633393483887,
+   "classes": 7,
+   "bg_share": 0.00016198839460100447,
+   "discard": 0.03063371160821944
+  },
+  {
+   "region": "lambayeque",
+   "tiles": 5,
+   "effect": -5.432207925681787,
+   "classes": 8,
+   "bg_share": 0.00045757293701171876,
+   "discard": 0.018303854169111577
+  },
+  {
+   "region": "lima",
+   "tiles": 5,
+   "effect": -7.156116541683488,
+   "classes": 8,
+   "bg_share": 0.0,
+   "discard": 0.026671791076660158
+  },
+  {
+   "region": "lodzkie",
+   "tiles": 2,
+   "effect": 4.646511693820699,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.00013446807861328125
+  },
+  {
+   "region": "lohur",
+   "tiles": 4,
+   "effect": 0.9188869084485702,
+   "classes": 7,
+   "bg_share": 1.2159347534179688e-05,
+   "discard": 0.026122887675111634
+  },
+  {
+   "region": "lubuskie",
+   "tiles": 2,
+   "effect": -1.1643676584501037,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.02726268768310547
+  },
+  {
+   "region": "mahe",
+   "tiles": 7,
+   "effect": 3.8973472248065093,
+   "classes": 7,
+   "bg_share": 0.0014707020350864955,
+   "discard": 0.024882671961624383
+  },
+  {
+   "region": "malopolskie",
+   "tiles": 4,
+   "effect": 1.623527324515159,
+   "classes": 6,
+   "bg_share": 9.298324584960938e-06,
+   "discard": 0.0029084952905932267
+  },
+  {
+   "region": "maputo",
+   "tiles": 2,
+   "effect": 8.621517109196013,
+   "classes": 6,
+   "bg_share": 0.05925464630126953,
+   "discard": 0.08004973424718914
+  },
+  {
+   "region": "mazowieckie",
+   "tiles": 4,
+   "effect": 4.349129038126705,
+   "classes": 7,
+   "bg_share": 2.47955322265625e-05,
+   "discard": 0.0030887892804348865
+  },
+  {
+   "region": "melbourne",
+   "tiles": 7,
+   "effect": 9.332853022475092,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.03793225969587054
+  },
+  {
+   "region": "monrovia",
+   "tiles": 8,
+   "effect": -10.582540974670266,
+   "classes": 7,
+   "bg_share": 0.007941961288452148,
+   "discard": 0.05026204081573797
+  },
+  {
+   "region": "muenster",
+   "tiles": 7,
+   "effect": 5.9388861883603425,
+   "classes": 6,
+   "bg_share": 1.6714285714285716e-05,
+   "discard": 0.04035353162331427
+  },
+  {
+   "region": "ngaoundere",
+   "tiles": 7,
+   "effect": -14.8339994346058,
+   "classes": 8,
+   "bg_share": 0.00564643314906529,
+   "discard": 0.005281570254625998
+  },
+  {
+   "region": "niamey",
+   "tiles": 1,
+   "effect": 7.5480586004220385,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.12554168701171875
+  },
+  {
+   "region": "paris",
+   "tiles": 7,
+   "effect": 1.766796762437771,
+   "classes": 6,
+   "bg_share": 0.00020760777683854608,
+   "discard": 0.04682426038744815
+  },
+  {
+   "region": "pisco",
+   "tiles": 5,
+   "effect": 0.0453218490042957,
+   "classes": 8,
+   "bg_share": 0.01580047607421875,
+   "discard": 0.03146390338059395
+  },
+  {
+   "region": "piura",
+   "tiles": 5,
+   "effect": -3.738832572185487,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.033673858642578124
+  },
+  {
+   "region": "podkarpackie",
+   "tiles": 2,
+   "effect": -0.7151051830406203,
+   "classes": 6,
+   "bg_share": 0.0,
+   "discard": 0.000270843505859375
+  },
+  {
+   "region": "podlaskie",
+   "tiles": 1,
+   "effect": -10.867101261472136,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.0007619857788085938
+  },
+  {
+   "region": "pointenoire",
+   "tiles": 1,
+   "effect": -2.3812705688876363,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.09119224548339844
+  },
+  {
+   "region": "pomorskie",
+   "tiles": 4,
+   "effect": 6.580282493674076,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.008536577224731445
+  },
+  {
+   "region": "rio",
+   "tiles": 7,
+   "effect": -0.699523851176103,
+   "classes": 5,
+   "bg_share": 0.024809396018369845,
+   "discard": 0.05281632512071375
+  },
+  {
+   "region": "rosario",
+   "tiles": 1,
+   "effect": -4.070626941431307,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.15412044525146484
+  },
+  {
+   "region": "rotterdam",
+   "tiles": 5,
+   "effect": -4.271511742503748,
+   "classes": 6,
+   "bg_share": 0.18931679012345679,
+   "discard": 0.05228054861209886
+  },
+  {
+   "region": "san_tome",
+   "tiles": 5,
+   "effect": 2.9374648835789188,
+   "classes": 8,
+   "bg_share": 0.01746654510498047,
+   "discard": 0.05269693796038091
+  },
+  {
+   "region": "santiago",
+   "tiles": 7,
+   "effect": -0.013919084965372974,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.0700089590890067
+  },
+  {
+   "region": "sechura",
+   "tiles": 5,
+   "effect": 0.9330737019833322,
+   "classes": 6,
+   "bg_share": 0.00462646484375,
+   "discard": 0.029582319017426816
+  },
+  {
+   "region": "shanghai",
+   "tiles": 7,
+   "effect": 0.33827924085005634,
+   "classes": 7,
+   "bg_share": 0.00035604395604395603,
+   "discard": 0.06097285018131561
+  },
+  {
+   "region": "slaskie",
+   "tiles": 4,
+   "effect": -0.8646595327885791,
+   "classes": 7,
+   "bg_share": 8.821487426757812e-06,
+   "discard": 0.10563109120139466
+  },
+  {
+   "region": "soriano",
+   "tiles": 2,
+   "effect": 8.257663729858542,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.09972095489501953
+  },
+  {
+   "region": "svaneti",
+   "tiles": 7,
+   "effect": -6.32042083688485,
+   "classes": 8,
+   "bg_share": 0.054674693516322544,
+   "discard": 0.0056059346985999434
+  },
+  {
+   "region": "swietokrzyskie",
+   "tiles": 4,
+   "effect": 7.3509169110190555,
+   "classes": 6,
+   "bg_share": 2.384185791015625e-07,
+   "discard": 0.0015275482004995823
+  },
+  {
+   "region": "tokyo",
+   "tiles": 7,
+   "effect": -6.884639479752337,
+   "classes": 7,
+   "bg_share": 9.945460728236607e-06,
+   "discard": 0.03158069411559383
+  },
+  {
+   "region": "tonga",
+   "tiles": 7,
+   "effect": -8.157361883042853,
+   "classes": 7,
+   "bg_share": 0.0,
+   "discard": 0.0532573972429548
+  },
+  {
+   "region": "tyrolw",
+   "tiles": 7,
+   "effect": 7.471206882693551,
+   "classes": 8,
+   "bg_share": 1.9857142857142856e-05,
+   "discard": 0.008838318360893166
+  },
+  {
+   "region": "ulaanbaatar",
+   "tiles": 5,
+   "effect": -4.608637564345472,
+   "classes": 7,
+   "bg_share": 0.0028133392333984375,
+   "discard": 0.13044798044425063
+  },
+  {
+   "region": "vegas",
+   "tiles": 5,
+   "effect": 3.785595574485221,
+   "classes": 5,
+   "bg_share": 0.0,
+   "discard": 0.037289467455621304
+  },
+  {
+   "region": "vienna",
+   "tiles": 7,
+   "effect": 3.1952402566587423,
+   "classes": 5,
+   "bg_share": 2.2714285714285713e-05,
+   "discard": 0.023749968034988224
+  },
+  {
+   "region": "viru",
+   "tiles": 5,
+   "effect": -12.280560232986936,
+   "classes": 7,
+   "bg_share": 0.013817214965820312,
+   "discard": 0.04675677379750033
+  },
+  {
+   "region": "warminsko-mazurskie",
+   "tiles": 1,
+   "effect": -9.421332565694094,
+   "classes": 4,
+   "bg_share": 0.0,
+   "discard": 0.0025730133056640625
+  },
+  {
+   "region": "western",
+   "tiles": 3,
+   "effect": -8.634043573016207,
+   "classes": 7,
+   "bg_share": 0.03290748596191406,
+   "discard": 0.16641717698646707
+  },
+  {
+   "region": "wielkopolskie",
+   "tiles": 4,
+   "effect": 0.8586784392243558,
+   "classes": 6,
+   "bg_share": 2.4080276489257812e-05,
+   "discard": 0.10564653165333199
+  },
+  {
+   "region": "zachodniopomorskie",
+   "tiles": 1,
+   "effect": -2.9161345016834517,
+   "classes": 4,
+   "bg_share": 0.0,
+   "discard": 1.049041748046875e-05
+  },
+  {
+   "region": "zanzibar",
+   "tiles": 14,
+   "effect": -8.234091265299604,
+   "classes": 8,
+   "bg_share": 3.256116594587054e-05,
+   "discard": 0.005576179055730863
+  }
+ ]
+}
