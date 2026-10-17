@@ -27,7 +27,7 @@ separated from class mix.
 
 ## 1. The pilot (phase 0) — CPU, existing SAM 3 OpenEarthMap cache
 
-`geo_pilot.py --cache ~/outputs/oem_tau0.1/cache --tau 0.1 --expect-regions 73 --expect-miou 44.16`
+`geo_pilot.py --cache ~/outputs/oem_tau0.1/cache --tau 0.1 --expect-regions 75 --expect-miou 44.16` *(75 per amendment A1)*
 
 Region = city prefix of the tile name (`^(.*)_\d+$`). For each region, its per-class behaviour
 P(pred | gt = c, region) is applied to the **global** class counts (direct standardisation), so a
@@ -39,7 +39,7 @@ random with sizes kept, 2000 draws.
 **G1 (synthetic, passed before commit):** false-positive rate 0.03 with no region effect, **0.00
 with class mix alone** (a raw per-region IoU fails this at 1.00, which is why standardisation is
 used), power 1.00 against an injected region effect.
-**G0:** all-tile mIoU reproduces the recorded **44.16 ± 0.05**. **G1-real:** 73 regions.
+**G0:** all-tile mIoU reproduces the recorded **44.16 ± 0.05**. **G1-real:** ~~73~~ **75** regions (A1).
 
 | | prediction | bar | confidence |
 |---|---|---|---|
@@ -65,6 +65,25 @@ pre-registered.
 cd ~/FreeTraining-OVSS && git pull
 python scripts/test_geo_pilot.py && \
 python scripts/geo_pilot.py --cache ~/outputs/oem_tau0.1/cache --tau 0.1 \
-  --expect-regions 73 --expect-miou 44.16 --md results/geo/pilot_oem.md --json results/geo/pilot_oem.json
+  --expect-regions 75 --expect-miou 44.16 --md results/geo/pilot_oem.md --json results/geo/pilot_oem.json
 git add results/geo && git commit -m "geo pilot results" && git push
 ```
+
+## Amendment A1 — 17 Oct 2026, committed BEFORE any per-region outcome was computed
+
+The first real run passed G0 (**44.16** vs 44.16) and stopped at G1: **75 regions, expected 73**. No
+effect, spread or p was computed (the script exits at G1, before the analysis).
+
+- **Cause: my expected count was wrong, not the rule.** "73 cities" was copied from an earlier note
+  (`CONINFER_RESULTS.md`) without checking how it grouped names.
+- **Checked on file names only** (`geo_pilot.py --list-regions`, which computes no outcome): 75 distinct
+  regions, 1–14 tiles each; a first-word rule merges **none** of them (multi-word names such as
+  `buenos_aires`, `al_qurnah`, `san_tome` are single regions; the Polish voivodeships are separate
+  regions, as OpenEarthMap names them). No augmented or duplicated tiles.
+- **Changed:** the expected count, 73 → **75**. **Unchanged:** the region rule, min-px, min-classes, the
+  standardisation, the statistic, the null, the seed, the bars and the branches.
+- ⚠️ Noted from the names, not the data: **10 regions hold a single tile** and 12 hold two. They stay in;
+  the pre-registered rule (≥ 2 classes with ≥ 5000 px) decides which regions are scored, and the
+  permutation null keeps every region's size, so small regions widen the null rather than bias the test.
+- For phase 1: the labelled OEM **train split (3000 tiles)** is on disk (`~/data/openearthmap/`), so phase 1
+  can run at ~40 tiles per region. OEM's readme lists classes but **not** each region's country or sensor.
