@@ -1,5 +1,14 @@
 # Logbook
 
+## 2026-10-17 — direction A kill test (certified maps)
+
+Prereg `d147962` → code `046eeda` → run on the workstation (JOBS=4, CPU). UAVid first stopped on a
+runner bug (config split on `|`, which its exclude regex contains); fixed to `;`, rerun alone.
+Result: partial branch; P2 P3 P4 P7 hold, P1 P5 P6 fail. Pixel pooling invalid, tile-level
+certificates valid and tight everywhere → no RS-specific novelty, direction A closed.
+@CERTIFIED_MAPS_RESULTS.md. Lesson: "certified" must mean "keeps something" — vacuous
+certificates counted as valid in my rated rule.
+
 ## 2026-09-23 → 10-17 — catch-up entry (the logbook fell behind; details live in the results files)
 
 Dated summary of what ran since the last entry. Every number here is quoted from the file named

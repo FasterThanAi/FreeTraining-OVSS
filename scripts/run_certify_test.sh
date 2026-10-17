@@ -16,6 +16,7 @@ set -u
 cd "$(dirname "$0")/.."
 OUT=results/certify
 mkdir -p "$OUT" ~/logs
+START=$(mktemp)          # per-cache logs older than this run are not summarised
 python scripts/test_certify.py || { echo "!! G1 (synthetic) failed; nothing run"; exit 1; }
 
 pick() { for d in "$@"; do [ -d "$d" ] && { echo "$d"; return; }; done; echo "$1"; }
@@ -61,7 +62,7 @@ for r in "${RUNS[@]}"; do
   fi
 done
 wait
-for r in "${RUNS[@]}"; do IFS=';' read -r name _ <<< "$r"; [ -f ~/logs/certify_"$name".log ] && grep -E "^CERTIFY|!!|⛔" ~/logs/certify_"$name".log; done
+for r in "${RUNS[@]}"; do IFS=';' read -r name _ <<< "$r"; [ ~/logs/certify_"$name".log -nt "$START" ] && grep -E "^CERTIFY|!!|⛔" ~/logs/certify_"$name".log; done
 echo; echo "######## scorecard  $(date)"
 python scripts/certify_score.py "$OUT"/*_a0.10.json --md "$OUT/SCORECARD.md"
 echo ALL_DONE

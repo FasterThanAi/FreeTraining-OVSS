@@ -184,6 +184,16 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⛔ DIRECTION A (certified per-class precision) IS CLOSED — 17 Oct. @CERTIFIED_MAPS_RESULTS.md
+
+Prereg `d147962`, 7 caches. Pixel-pooled precision certificates miss at 0.17–0.50 vs a nominal 0.10
+on every non-vacuous class; **tile-level certificates hold on all 7, across held-out scenes, tight
+(0.13–0.18 vs δ 0.20), keeping 30–62% of held-out pixels**; scene-level ones are valid and nearly
+empty at 90% precision with ≤ 20 scenes. ⛔ P6 (scene dependence breaks tile certificates) 0 of 6:
+images-as-units, standard conformal practice, already suffices — **no RS-specific novelty**.
+⚠️ My "rated" rule let vacuous certificates (keep nothing) count as valid; the CLIP rows' low PIX
+rates are that artefact. Next: direction B (benchmark resolvability), its own prereg.
+
 ### ⭐⭐ NEW DIRECTION (12 Oct): A REALISTIC EVALUATION of training-free OVRSS — `prereg/predict_realistic_eval.md`
 
 The paper is being reframed (agreed with the guide) from "our method" to **"does the published ranking of

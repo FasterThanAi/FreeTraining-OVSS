@@ -1,4 +1,4 @@
-# Certified per-class precision — the kill test, scored
+# Certified per-class precision — the kill test, scored (⛔ direction A closed)
 
 **17 Oct 2026.** `prereg/predict_certified_maps.md` (`d147962`), code `046eeda`, run on the
 workstation with `scripts/run_certify_test.sh`. 6 of 7 caches scored; ⏳ `uavid_sam3` did not
@@ -10,14 +10,16 @@ rescored on all seven; until then the table below is the six-cache version. G1 (
 every scored cache passed G2 within 0.01 (LoveDA 47.37, Potsdam 57.87, Vaihingen 60.75, DLRSD
 37.89, ConInfer LoveDA 37.00, ConInfer Potsdam 47.32).
 
-## 1. The scorecard (α = 0.10, δ = 0.20, ε = 0.10)
+## 1. The scorecard, all seven caches (α = 0.10, δ = 0.20, ε = 0.10)
 
-Miss rates against each certificate's own claim. Nominal: PIX ε = 0.10; TILE and SCENE δ+ε = 0.30.
+UAVid rerun after the separator fix (`ONLY=uavid_sam3`); its G2 passed. Miss rates against each
+certificate's own claim. Nominal: PIX ε = 0.10; TILE and SCENE δ+ε = 0.30.
 
 | cache | PIX pooled, scene split | PIX pooled, random split | PIX per-scene | TILE per-tile | SCENE per-scene | median recall PIX | median recall SCENE | SCENE classes rated |
 |---|---|---|---|---|---|---|---|---|
 | potsdam_sam3 | **0.445** | 0.416 | 0.405 | 0.179 | 0.104 | 0.626 | 0.022 | 5 |
 | vaihingen_sam3 | **0.411** | 0.393 | 0.373 | 0.175 | 0.066 | 0.800 | 0.002 | 4 |
+| uavid_sam3 | **0.346** | 0.266 | 0.343 | 0.159 | 0.119 | 0.570 | 0.015 | 6 |
 | loveda_sam3 | **0.342** | 0.214 | 0.268 | 0.178 | 0.099 | 0.006 | 0.000 | 5 |
 | dlrsd_sam3 *(control)* | 0.247 | 0.244 | 0.020 | 0.112 | 0.112 | 0.005 | 0.468 | 17 |
 | potsdam_coninfer | 0.133 | 0.120 | 0.186 | 0.143 | 0.019 | 0.395 | 0.000 | 5 |
@@ -25,19 +27,20 @@ Miss rates against each certificate's own claim. Nominal: PIX ε = 0.10; TILE an
 
 | | prediction | measured | |
 |---|---|---|---|
-| **P1** | PIX pooled miss ≥ 0.30 on ≥ 5 of 7 (scaled: 5 of 6) | 3 of 6 | ⛔ |
-| **K** | KILL if PIX pooled miss ≤ 0.15 on ≥ 4 of 7 (scaled: 4 of 6) | 2 of 6 | not fired |
-| **P2** | PIX misses more on scene than random-tile splits, ≥ 5 of 6 grouped | 5 of 5 | ✅ |
-| **P3** | SCENE per-scene miss ≤ 0.30 wherever it rates | 6 of 6 | ✅ |
-| **P4** | SCENE median recall ≤ 0.8 × PIX's, ≥ 5 of 7 | 4 of 6 | ⛔ |
-| **P5** | PIX per-scene miss ≥ 0.40, ≥ 4 of 7 | 1 of 6 | ⛔ |
-| **P6** | TILE per-tile miss > 0.30, ≥ 3 of 6 grouped | 0 of 5 | ⛔ |
-| **P7** | DLRSD PIX miss below the grouped median | 0.247 vs 0.342 | ✅ |
+| **P1** | PIX pooled miss ≥ 0.30 on ≥ 5 of 7 | 4 of 7 | ⛔ |
+| **K** | KILL if PIX pooled miss ≤ 0.15 on ≥ 4 of 7 | 2 of 7 | not fired |
+| **P2** | PIX misses more on scene than random-tile splits, ≥ 5 of 6 grouped | 6 of 6 | ✅ |
+| **P3** | SCENE per-scene miss ≤ 0.30 wherever it rates | 7 of 7 | ✅ |
+| **P4** | SCENE median recall ≤ 0.8 × PIX's, ≥ 5 of 7 | 5 of 7 | ✅ |
+| **P5** | PIX per-scene miss ≥ 0.40, ≥ 4 of 7 | 1 of 7 | ⛔ |
+| **P6** | TILE per-tile miss > 0.30, ≥ 3 of 6 grouped | 0 of 6 | ⛔ |
+| **P7** | DLRSD PIX miss below the grouped median | 0.247 vs 0.344 | ✅ |
 
-**Pre-registered branch: neither P1 nor K — partial. Report per cache; no method paper without a
-second pre-registration.** That is what this file does.
+**Pre-registered branch: neither P1 nor K — partial.** Four predictions hold, three fail, and the
+one that would have made this new for remote sensing (P6, scene dependence breaking tile-level
+certificates) fails on all six grouped caches, UAVid's near-duplicate flight frames included.
 
-## 2. What the six caches say
+## 2. What the caches say (written on six; UAVid changes none of it)
 
 1. **A pixel-pooled precision certificate is invalid on every SAM 3 cache**: it misses at
    **0.25–0.45** against a nominal 0.10 (2.5–4.5×), even with the charitable two-standard-error
@@ -108,6 +111,6 @@ avoids. **Direction A has no remote-sensing-specific novelty on this evidence.**
 
 ## 4. Open before any second pre-registration
 
-- ⏳ `uavid_sam3`: rerun after the separator fix, then rescore on seven caches.
+- ✅ `uavid_sam3` rerun and scored, §1.
 - ✅ per-class rows read, §3a.
 - ✅ α = 0.20 (descriptive): TILE median recall rises to 0.42–0.85 on SAM 3 caches; nothing changes the reading.
