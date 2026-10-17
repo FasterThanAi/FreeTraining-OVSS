@@ -184,6 +184,21 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⏳ DIRECTION G (17 Oct): geographic disparity — does SAM 3 OVSS fail in some REGIONS? `prereg/predict_geo_disparity.md`
+
+No training-free OV RS paper reports results per region (searched 17 Oct). Pilot on the existing OEM
+val cache (384 tiles, 73 cities): per-region behaviour **directly standardised to the global class mix**
+(a raw per-region IoU flags class mix alone 100% of the time on synthetic data; standardised: 0%),
+permutation null over tile→region assignment. P0 (p < 0.05) gates phase 1 (country/income/sensor,
+full OEM split, 12 methods, local calibration). `scripts/geo_pilot.py`, `scripts/test_geo_pilot.py`.
+
+⚠️ **Results files NOT summarised in this file — read before proposing anything:**
+@HEIGHT_PRIOR_RESULTS.md (label-free name→height prior REFUTED, −2.38; labelled height +0.83 over both
+levers, Potsdam only) · @CONTEXT_PADDING_RESULTS.md (real orthophoto context **+4.25 Potsdam / +2.82
+Vaihingen, label-free, eval.py-verified**; the right neighbourhood, not scale) · @FEATURE_SCREEN_RESULTS.md ·
+@JOINT_GROUNDING_RESULTS.md (closed) · @SELF_EXEMPLAR_RESULTS.md (absorbed) · @OPPORTUNITY_RULE_RESULTS.md
+(closed) · @PROMPT_ENSEMBLE_RESULTS.md · @ERROR_CEILINGS_RESULTS.md · @POTSDAM_RESULTS.md.
+
 ### ⚠️ DIRECTION B (benchmark resolvability) — PHASE 2 SCORED, 17 Oct: narrows to a reporting recommendation. @RESOLVABILITY_RESULTS.md
 
 Phase 1 prereg `0b8be61`, phase 2 `prereg/predict_resolvability_phase2.md`. 50 CLIP method×dataset cells re-cached hist-only;

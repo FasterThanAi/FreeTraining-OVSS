@@ -1,5 +1,14 @@
 # Logbook
 
+## 2026-10-17 (late) — new direction G: geographic disparity
+
+Proposed label-free height/NDVI priors first, then found HEIGHT_PRIOR_RESULTS.md (3 Oct): already
+tried, label-free version refuted. CLAUDE.md did not list it or six other results files; index added.
+Searched prior art: no per-region evaluation of training-free OV RS segmentation exists; PPI for RS area
+estimation does (arXiv 2407.13659), so that alternative was dropped. Wrote geo_pilot.py. **The synthetic
+gate caught a confound before real data**: raw per-region IoU flags class mix alone 100% of the time;
+direct standardisation fixes it (FP 0.03, class-mix 0.00, power 1.00). Pre-registered P0/P1/P2.
+
 ## 2026-10-17 (evening) — direction B phase 2: P2b fails, B narrows
 
 Re-cached 50 CLIP-family method×dataset cells hist-only (~5.5 h). Every one reproduced its fair-eval mIoU to 0.01.
