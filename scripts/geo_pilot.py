@@ -114,13 +114,30 @@ def main():
     ap.add_argument('--draws', type=int, default=2000)
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--md', required=True)
-    ap.add_argument('--json', required=True)
+    ap.add_argument('--json', default=None)
+    ap.add_argument('--list-regions', action='store_true',
+                    help='print each region and its tile count under the region rule (and, for comparison, '
+                         'a first-word rule), then stop. Reads FILE NAMES ONLY: no outcome is computed.')
     a = ap.parse_args()
+
+    files = sorted(Path(a.cache).expanduser().glob('*.npz'))
+    stems = [f.stem for f in files]
+    if a.list_regions:
+        rid, uniq = region_ids(stems, a.region_re)
+        first = sorted({s.split('_')[0] for s in stems})
+        print(f'{len(stems)} tiles | rule {a.region_re!r}: {len(uniq)} regions | first-word rule: {len(first)}')
+        for i, u in enumerate(uniq):
+            print(f'  {u:<28} {int((rid == i).sum())}')
+        merged = {}
+        for u in uniq:
+            merged.setdefault(u.split('_')[0], []).append(u)
+        print('  regions a first-word rule would merge:', {k: v for k, v in merged.items() if len(v) > 1} or 'none')
+        return
+    if not a.json:
+        raise SystemExit('--json is required unless --list-regions')
 
     LB = labels.from_cache(a.cache)
     nc, bg = LB.n, LB.bg - 1
-    files = sorted(Path(a.cache).expanduser().glob('*.npz'))
-    stems = [f.stem for f in files]
     H = per_tile_hists(files, nc, NBINS)
     taus = np.full(nc, a.tau)
     Ct = np.stack([confusion_at(h.astype(np.int64), taus, bg, NBINS) for h in H])
