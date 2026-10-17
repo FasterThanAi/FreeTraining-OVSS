@@ -21,17 +21,20 @@ python scripts/test_certify.py || { echo "!! G1 (synthetic) failed; nothing run"
 pick() { for d in "$@"; do [ -d "$d" ] && { echo "$d"; return; }; done; echo "$1"; }
 CL=$(pick ~/outputs/coninfer_loveda_full/cache ~/outputs/coninfer_loveda/cache)
 
-# name | cache | published tau | scene rule | expected mIoU | expected scenes ('-' = not fixed)
+# name ; cache ; published tau ; scene rule ; expected mIoU ; expected scenes ('-' = not fixed)
+# ⛔ ';' not '|': UAVid's exclude regex _(flipped|shifted) contains '|', and splitting on it
+# shifted every later field by one (the first run stopped UAVid on bad arguments).
 RUNS=(
-  "loveda_sam3|$HOME/outputs/loveda_full_all/cache|0.5|--scene-block 100|47.37|-"
-  "potsdam_sam3|$HOME/outputs/potsdam_full/cache|0.1|--scene-re ^(\d+_\d+)_|57.87|14"
-  "vaihingen_sam3|$HOME/outputs/vaihingen_full/cache|0.1|--scene-re (area\d+)(?=_)|60.75|17"
-  "uavid_sam3|$HOME/outputs/uavid_train_full/cache|0.3|--scene-re ([a-z]+[0-9]*)(?=[-_][0-9]+$) --exclude-re _(flipped|shifted)|56.48|20"
-  "dlrsd_sam3|$HOME/outputs/dlrsd_full/cache|0.1|--scene-per-tile|37.89|-"
-  "loveda_coninfer|$CL|0.8|--scene-block 100|36.99|-"
-  "potsdam_coninfer|$HOME/outputs/coninfer_potsdam_full/cache|0.1|--scene-re ^(\d+_\d+)_|47.31|14"
+  "loveda_sam3;$HOME/outputs/loveda_full_all/cache;0.5;--scene-block 100;47.37;-"
+  "potsdam_sam3;$HOME/outputs/potsdam_full/cache;0.1;--scene-re ^(\d+_\d+)_;57.87;14"
+  "vaihingen_sam3;$HOME/outputs/vaihingen_full/cache;0.1;--scene-re (area\d+)(?=_);60.75;17"
+  "uavid_sam3;$HOME/outputs/uavid_train_full/cache;0.3;--scene-re ([a-z]+[0-9]*)(?=[-_][0-9]+$) --exclude-re _(flipped|shifted);56.48;20"
+  "dlrsd_sam3;$HOME/outputs/dlrsd_full/cache;0.1;--scene-per-tile;37.89;-"
+  "loveda_coninfer;$CL;0.8;--scene-block 100;36.99;-"
+  "potsdam_coninfer;$HOME/outputs/coninfer_potsdam_full/cache;0.1;--scene-re ^(\d+_\d+)_;47.31;14"
 )
 JOBS=${JOBS:-1}
+ONLY=${ONLY:-}          # e.g. ONLY=uavid_sam3 reruns one cache; the scorecard is rebuilt from all JSONs
 one() {   # name cache tau rule exp scenes
   local name=$1 cache=$2 tau=$3 rule=$4 exp=$5 scenes=$6 RULE ex fs a
   set -f; read -ra RULE <<< "$rule"; set +f
@@ -47,7 +50,8 @@ one() {   # name cache tau rule exp scenes
   done
 }
 for r in "${RUNS[@]}"; do
-  IFS='|' read -r name cache tau rule exp scenes <<< "$r"
+  IFS=';' read -r name cache tau rule exp scenes <<< "$r"
+  [ -n "$ONLY" ] && [ "$name" != "$ONLY" ] && continue
   if [ "$JOBS" -le 1 ]; then
     one "$name" "$cache" "$tau" "$rule" "$exp" "$scenes"
   else
@@ -57,7 +61,7 @@ for r in "${RUNS[@]}"; do
   fi
 done
 wait
-for r in "${RUNS[@]}"; do IFS='|' read -r name _ <<< "$r"; [ -f ~/logs/certify_"$name".log ] && grep -E "^CERTIFY|!!|⛔" ~/logs/certify_"$name".log; done
+for r in "${RUNS[@]}"; do IFS=';' read -r name _ <<< "$r"; [ -f ~/logs/certify_"$name".log ] && grep -E "^CERTIFY|!!|⛔" ~/logs/certify_"$name".log; done
 echo; echo "######## scorecard  $(date)"
 python scripts/certify_score.py "$OUT"/*_a0.10.json --md "$OUT/SCORECARD.md"
 echo ALL_DONE

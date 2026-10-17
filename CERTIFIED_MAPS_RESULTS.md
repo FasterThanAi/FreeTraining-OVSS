@@ -2,7 +2,11 @@
 
 **17 Oct 2026.** `prereg/predict_certified_maps.md` (`d147962`), code `046eeda`, run on the
 workstation with `scripts/run_certify_test.sh`. 6 of 7 caches scored; ⏳ `uavid_sam3` did not
-appear in the scorecard (reason not yet read from its log). G1 (synthetic) passed before the run;
+run. ⛔ **Cause: a runner bug, not a gate** — the runner split its config lines on `|`, and UAVid's
+exclude regex `_(flipped|shifted)` contains one, so every later field shifted and the script
+stopped on bad arguments. Fixed by changing the separator to `;`; no setting, bar or cache
+changed. UAVid is a pre-registered cache, so it is rerun (`ONLY=uavid_sam3`) and the scorecard
+rescored on all seven; until then the table below is the six-cache version. G1 (synthetic) passed before the run;
 every scored cache passed G2 within 0.01 (LoveDA 47.37, Potsdam 57.87, Vaihingen 60.75, DLRSD
 37.89, ConInfer LoveDA 37.00, ConInfer Potsdam 47.32).
 
@@ -68,7 +72,7 @@ TGRS contribution on its own.
 
 ## 4. Open before any second pre-registration
 
-- ⏳ `uavid_sam3`: why it was skipped (cache path or gate).
+- ⏳ `uavid_sam3`: rerun after the separator fix, then rescore on seven caches.
 - ⏳ per-class rows (`results/certify/*_a0.10.md`): TILE recall, rated-class counts on the CLIP
   caches, and the lever-1 comparison rows.
 - ⏳ the α = 0.20 runs (descriptive; no bars).
