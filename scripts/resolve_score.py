@@ -104,7 +104,30 @@ def main():
     L += ['', '## Branch (fixed in advance)', '']
     p1 = preds[0][3] and preds[0][4]
     p2 = preds[1][3] and preds[1][4]
-    if kill:
+    pk = {k: (ok, sc) for k, _, _, ok, sc in preds}
+    if a.phase == 2 and not kill:
+        # prereg/predict_resolvability_phase2.md §4: P2b is the headline; P2 is reported, not quoted
+        ok2b, sc2b = pk['P2b']
+        if not sc2b:
+            L.append('⚠️ **P2b unscorable** (< 6 new step cells after G4). Report what exists; no headline.')
+        elif ok2b:
+            L.append('⭐ **P2b holds.** A third or more of the CLIP lineage\'s published steps are not resolved for '
+                     'new scenes. Write direction B up: per-benchmark MDE, scenes needed, a reporting protocol.')
+        elif p1:
+            L.append('⚠️ **P2b fails, P1 holds.** The lineage\'s steps are mostly large enough to resolve despite '
+                     'DEFF 3–8. Direction B narrows to a reporting recommendation (single-method intervals, '
+                     'UAVid\'s width).')
+        else:
+            L.append('⚠️ Neither P2b nor P1: partial. Report per dataset.')
+        ok8, sc8 = pk['P8']
+        if sc8:
+            L.append('')
+            L.append(f'P8 {"✅" if ok8 else "⛔"}: pairing ' + ('does' if ok8 else 'does NOT') + ' cancel most scene '
+                     'variance between methods that share one CLIP ViT-B/16 and differ only in attention.')
+        L.append('')
+        L.append('*P2 (phase-1 headline) is printed above but, per the phase-2 pre-registration, is not quoted as '
+                 'the headline: three of its cells were already known.*')
+    elif kill:
         L.append('⛔ **KILL fired.** Tiles behave as independent and every published step is resolved: the '
                  'benchmarks are adequate for the comparisons made on them. Direction B closes as a negative.')
     elif not preds[1][4]:

@@ -87,3 +87,79 @@ writes only each tile's (gt, pred, bin) histogram on the fair-eval grid, ~40 KB 
 against ~4 MB, so the 11 CLIP methods × 4 datasets fit in a few GB. Gate: every re-scored method
 reproduces its recorded fair-eval `full_A_all_tiles` within 0.05. Then P2, P4, P6 are scored on the
 full step list. GPU, not CPU: an estimated 8–15 hours on the workstation.
+
+---
+
+# Phase 2 — the CLIP lineage, scored (17 Oct 2026)
+
+`prereg/predict_resolvability_phase2.md`, run with `scripts/run_resolve_phase2.sh` (code `ded5442`,
+runner fixes `b6f02f8`, `6f657d3`). 46 CLIP-family methods re-cached as histogram-only caches on the
+fair-eval grid (~6 h on the workstation, most of it LoveDA/DLRSD SegEarth-OV's SimFeatUp).
+
+**Gates.** G1 ✅ (synthetic + hist-only equivalence exact). ⭐ **G4: every re-cached method reproduced its
+recorded fair-eval all-tile mIoU to the hundredth** (largest gap 0.01, 0 dropped). G2 ✅ for every method on
+every dataset, G3 ✅ (identical tiles and ground truth across SAM 3, ConInfer and the re-caches).
+On disk now: LoveDA 14, Potsdam 14, Vaihingen 12, UAVid 12, DLRSD 8 methods; 0 absent.
+
+## The scorecard
+
+| | prediction | measured | |
+|---|---|---|---|
+| P1 | DEFF of SegEarth-OV3 ≥ 2 on ≥ 2 of 4 grouped | 4 of 4 (unchanged) | ✅ |
+| P2 | ≥ 1/3 of all steps unresolved at the scene unit | 10 of 29 = 34% | ✅ *narrowly; not the headline* |
+| P3 | ≥ 1 cell resolved at the tile unit, not the scene unit | **7** | ✅ |
+| P4 | every UAVid cell MDE > 2.0 | 5 of 6, min 1.77 (ClearCLIP → NACLIP) | ⛔ *narrowly* |
+| P5 | every backbone-generation gap resolved | 7 of 7 | ✅ |
+| P6 | every dataset with ≥ 5 methods has an adjacent rank pair kept < 80% | 4 of 5 | ⛔ |
+| ⭐ **P2b** | **≥ 1/3 of the 26 NEW step cells unresolved** | **7 of 26 = 27%** | ⛔ |
+| P8 | median paired DEFF of CLIP attention steps ≤ 3 on ≥ 2 of Potsdam/Vaihingen/UAVid | 0 of 3 (5.74, 3.12, 6.59) | ⛔ |
+| K | kill | not fired | — |
+
+⛔ **Pre-registered branch: P2b fails, P1 holds → direction B narrows to a reporting recommendation.**
+The headline it was built for — *"a third or more of the published steps in this lineage are not resolved
+for new scenes"* — is **not supported**. The run log's printed branch said "P1 and P2 hold → proceed";
+that used the phase-1 rule, and the scorer is fixed so the committed SCORECARD carries the phase-2 branch.
+P2's 34% must not be quoted as the headline: it passes only because of the three phase-1 cells.
+
+## The 29 steps, read by outcome
+
+| outcome | count | cells |
+|---|---|---|
+| resolved at both units, newer method better | 14 | the large steps: MaskCLIP → SCLIP (+3.6 to +6.8), NACLIP → SegEarth-OV (+3.1 to +6.9), … |
+| ⭐ **resolved at both units, newer method WORSE** | **5** | Vaihingen SCLIP-pub → GEM-pub −5.05; Potsdam ClearCLIP → NACLIP −1.01; LoveDA ClearCLIP → NACLIP −0.40; DLRSD GEM → ClearCLIP −0.91, ClearCLIP → NACLIP −0.22 |
+| ⭐ **significant with tiles as the unit, not with scenes** | **7** | UAVid MaskCLIP-pub → SCLIP-pub, SCLIP-pub → GEM-pub, ClearCLIP → NACLIP; Potsdam SCLIP-pub → GEM-pub, SegEarth-OV3 → ProC-SAM3; Vaihingen NACLIP → SegEarth-OV; LoveDA SegEarth-OV → ConInfer |
+| unresolved at both units | 3 | LoveDA GEM-pub → ClearCLIP, SegEarth-OV3 → ProC-SAM3; Potsdam SegEarth-OV → ConInfer |
+
+1. **Of the 26 steps significant with tiles as the unit, 7 (27%) are not significant with scenes as the
+   unit.** That is the phenomenon B is about, measured on enough cells to quote, and it is the number to
+   use instead of P2b. ⚠️ Not pre-registered as a statistic; it is P3's count over P3's denominator.
+2. ⭐ **UAVid cannot resolve most of the lineage**: 3 of its 5 steps flip with the unit, scene-unit MDE
+   **1.77–6.11**, and resolving a 1-point step would need **22–261 flights** against the 7 in val. A
+   2–4 point published step on UAVid val is within one method's scene-level uncertainty.
+3. **Five steps run backwards and are resolved.** ⚠️ Not new: four are among the methods whose `-pub`
+   variants reproduce SegEarth-OV's Table 1 (residual check, 12/12 cells), so the reversals are already in
+   that published table; and the CLIP methods' own papers made no remote-sensing claim. "Published order"
+   here means chronological order of the methods, not a claim any paper made on these datasets.
+4. ⛔ **P8 fails: pairing does NOT cancel scene variance within one CLIP backbone** (paired DEFF 5.74 /
+   3.12 / 6.59). Phase 1's contrast (two SAM 3 variants 0.8–2.4) does not generalise: changing only the
+   attention moves scene-specific errors as much as changing the context module does. A shared backbone
+   is not enough for a benchmark to resolve small steps.
+5. Backbone-generation gaps (7 of 7, +7 to +39) are resolved everywhere; the problem is confined to the
+   small within-family steps, which is where published RS-OVSS progress actually sits.
+
+## What direction B now supports
+
+| | |
+|---|---|
+| ✅ | single-method benchmark scores carry scene-unit SEs 3–8× their tile-unit variance (P1, unchanged) |
+| ✅ | ~1 in 4 tile-significant steps is not significant at the scene unit (7 of 26) |
+| ✅ | UAVid val (7 flights) cannot resolve 2–4 point steps; ±6.5 for one method |
+| ✅ | pairing does not rescue it, even within one backbone (P8 ⛔) |
+| ⛔ | "a third of published steps don't hold" — **27% on new cells against a pre-registered 33%** |
+
+**Reading.** This is a reporting recommendation (report scene-unit intervals, report MDE per benchmark,
+don't rank on UAVid val), not a TGRS-level headline on its own. Per the branch table it is written up as
+such; no setting, bar or step list is changed after seeing these numbers.
+
+⏳ Open: P6 per dataset (which adjacent pairs are unstable) and the LoveDA block-size sensitivity rows need
+the pushed `results/resolve_phase2/*.json`; they are descriptive and change no verdict.

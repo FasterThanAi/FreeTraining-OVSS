@@ -36,6 +36,10 @@ fi
 
 echo "✅ phase 2 finished. Problems reported during the run (empty = none):"
 grep -E '^!! |  !! |G4|absent' "$LOG" | sed 's/^/   /'
+# re-score with the current scorer (the run's own branch line used the phase-1 rule; fixed in 1 pass)
+python scripts/resolve_score.py "$OUT"/{loveda,potsdam,vaihingen,uavid,dlrsd}.json --phase 2 --md "$OUT/SCORECARD.md" \
+  >/dev/null || { echo "⛔ re-scoring failed"; exit 1; }
+sed -n '/## Branch/,$p' "$OUT/SCORECARD.md"
 cp "$LOG" "$OUT/run.log"
 git add "$OUT"
 git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }

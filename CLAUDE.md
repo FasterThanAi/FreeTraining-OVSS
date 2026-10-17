@@ -184,18 +184,20 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
-### ⭐ DIRECTION B (benchmark resolvability), PHASE 1 — 17 Oct. @RESOLVABILITY_RESULTS.md
+### ⚠️ DIRECTION B (benchmark resolvability) — PHASE 2 SCORED, 17 Oct: narrows to a reporting recommendation. @RESOLVABILITY_RESULTS.md
 
-Prereg `0b8be61`. Scene-unit vs tile-unit jackknife, each method at its published setting. ✅ **DEFF of
-SegEarth-OV3 land cover: Potsdam 7.19, LoveDA 8.24, UAVid 7.00, Vaihingen 3.23** (DLRSD control 1.00);
-⭐ **UAVid val = 7 flights, single-method 95% interval ±6.5.** P1 P2 P3 P5 ✅, K not fired. ⚠️ **Thin:** the
-CLIP caches were deleted (KEEP=0), so P2's 3/3 rests on the 2026 audit cells, two of them borderline
-(scene bootstrap keeps order 98%) and two unresolved at the tile unit too; only Potsdam ProC-SAM3 flips
-with the unit. ⭐ Pairing: same-backbone steps paired DEFF 0.8–2.4 (MDE ≈ 0.9), SegEarth-OV→ConInfer 6.1
-(MDE 2.6). ⚠️ LoveDA scenes are an id-block proxy: DEFF 4.45/8.24/16.38 at blocks 50/100/200.
-⏳ **Phase 2** (`prereg/predict_resolvability_phase2.md`): `coninfer_cache.py --hist-only` re-cache of the
-CLIP lineage (~40 KB/tile, equivalence to the full-cache path asserted exact), gate G4 = recorded
-all-tile mIoU within 0.05; headline **P2b** on new cells only. `scripts/run_resolve_phase2.sh`, GPU.
+Phase 1 prereg `0b8be61`, phase 2 `prereg/predict_resolvability_phase2.md`. 46 CLIP methods re-cached hist-only;
+⭐ **G4: all reproduced their fair-eval mIoU to 0.01**, 0 dropped; 60 method×dataset cells on disk.
+✅ **DEFF of SegEarth-OV3: Potsdam 7.19, LoveDA 8.24, UAVid 7.00, Vaihingen 3.23** (DLRSD control 1.00).
+⛔ **P2b (headline, new cells only) FAILS: 7 of 26 = 27% unresolved vs a 33% bar.** Branch: P1 ✅, P2b ⛔ →
+**reporting recommendation, not a headline.** P2 (all cells) 10/29 = 34% passes only via phase-1 cells — do
+not quote it. ⭐ What survives: **7 of 26 tile-significant steps (27%) lose significance at the scene unit**;
+**UAVid val (7 flights) cannot resolve the lineage** (3/5 steps flip, MDE 1.77–6.11, 22–261 flights for 1 pt;
+±6.5 for one method). ⛔ **P8 fails: pairing does not cancel scene variance even within one CLIP backbone**
+(paired DEFF 5.74/3.12/6.59) — phase 1's SAM 3 pair (0.8–2.4) did not generalise. 5 steps run backwards and
+are resolved, but 4 are already in SegEarth-OV's Table 1. ⚠️ LoveDA scenes are an id-block proxy (DEFF
+4.45/8.24/16.38 at blocks 50/100/200). The run log's "P1 and P2 hold → proceed" used the phase-1 rule
+(seventh "tables right, prose wrong"); scorer fixed. `scripts/resolve_phase2_status.sh` re-scores and pushes.
 
 ### ⛔ DIRECTION A (certified per-class precision) IS CLOSED — 17 Oct. @CERTIFIED_MAPS_RESULTS.md
 
