@@ -1,5 +1,12 @@
 # Logbook
 
+## 2026-10-17 — direction B phase 1 (benchmark resolvability)
+
+Prereg `0b8be61` → code `f516828` → workstation run → results `adab6c5`. All gates passed. DEFF 3–8 on
+every grouped benchmark; branch "P1 and P2 hold", but P2's 3 cells are the audit pairs because the CLIP
+caches were deleted by `run_fair_eval.sh` (KEEP=0). @RESOLVABILITY_RESULTS.md. Phase 2 pre-registered:
+hist-only re-cache of the CLIP lineage, headline P2b on new cells only. Lesson: KEEP=0 cost a phase.
+
 ## 2026-10-17 — direction A kill test (certified maps)
 
 Prereg `d147962` → code `046eeda` → run on the workstation (JOBS=4, CPU). UAVid first stopped on a
