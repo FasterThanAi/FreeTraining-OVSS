@@ -70,9 +70,44 @@ will call a strawman because careful conformal segmentation already uses images 
 (b) honest per-scene guarantees at 90% precision are nearly empty with ≤ 17 scenes. Neither is a
 TGRS contribution on its own.
 
+## 3a. ⚠️ The per-class rows correct two readings above
+
+**(1) The CLIP caches are not "near-valid" — they are mostly vacuous.** A certificate whose
+threshold keeps less than the 0.1% area floor counts as satisfied, so a class "certified" at a
+threshold that keeps nothing contributes a miss rate of 0.000 to the cache mean. On
+`loveda_coninfer`, 5 of 6 PIX certificates keep nothing (recall 0.000); the one that keeps
+something (`water`, recall 0.517) misses **0.500**. The pre-registered "rated" rule (certified in
+≥ 10% of splits) did not require the certificate to keep anything. That is a flaw in my
+pre-registration, recorded here; the scorecard above stays as scored.
+
+**Exploratory, not pre-registered** — only classes whose certificate keeps something (median
+held-out recall ≥ 0.05):
+
+| cache | PIX classes | PIX miss (scene split) | PIX miss (random split) | TILE classes | TILE miss | TILE median recall |
+|---|---|---|---|---|---|---|
+| potsdam_sam3 | 5 | **0.445** | 0.416 | 5 | 0.179 | 0.620 |
+| vaihingen_sam3 | 4 | **0.463** | 0.453 | 5 | 0.175 | 0.605 |
+| dlrsd_sam3 | 7 | **0.326** | 0.320 | 15 | 0.126 | 0.465 |
+| loveda_sam3 | 1 | 0.235 | 0.305 | 5 | 0.177 | 0.295 |
+| potsdam_coninfer | 4 | 0.166 | 0.150 | 4 | 0.178 | 0.486 |
+| loveda_coninfer | 1 | 0.500 | 0.455 | 2 | 0.160 | 0.309 |
+
+Read this way, **every non-vacuous pixel certificate misses above its nominal 0.10 on every cache
+(0.17–0.50)**, and the scene split adds almost nothing over a random-tile split. **Tile
+certificates hold everywhere and are tight**: realised 0.13–0.18 against δ = 0.20, while keeping
+30–62% of each class's held-out pixels.
+
+**(2) The usual lever-1 thresholds are not precision certificates and were never meant to be**:
+fitted for IoU, they meet precision ≥ 0.90 on held-out data in 0–34% of splits (pooled miss
+0.66–1.00), as the threshold law predicts — the IoU-optimal marginal precision is IoU/(1+IoU) < 0.5.
+
+**Net:** the standard practice (images as the exchangeable unit) is valid and tight on these
+datasets, across held-out scenes, on both backbones. Pixel pooling is invalid. Neither is new:
+the first is what conformal segmentation already does, the second is the strawman it already
+avoids. **Direction A has no remote-sensing-specific novelty on this evidence.**
+
 ## 4. Open before any second pre-registration
 
 - ⏳ `uavid_sam3`: rerun after the separator fix, then rescore on seven caches.
-- ⏳ per-class rows (`results/certify/*_a0.10.md`): TILE recall, rated-class counts on the CLIP
-  caches, and the lever-1 comparison rows.
-- ⏳ the α = 0.20 runs (descriptive; no bars).
+- ✅ per-class rows read, §3a.
+- ✅ α = 0.20 (descriptive): TILE median recall rises to 0.42–0.85 on SAM 3 caches; nothing changes the reading.
