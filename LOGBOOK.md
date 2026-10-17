@@ -2,7 +2,7 @@
 
 ## 2026-10-17 (evening) — direction B phase 2: P2b fails, B narrows
 
-Re-cached 46 CLIP-family methods hist-only (~6 h). Every one reproduced its fair-eval mIoU to 0.01.
+Re-cached 50 CLIP-family method×dataset cells hist-only (~5.5 h). Every one reproduced its fair-eval mIoU to 0.01.
 P2b 7/26 = 27% < 33% ⛔; P8 ⛔ (paired DEFF 3.1–6.6 within one backbone); P4 ⛔ narrowly (1.77); P6 4/5 ⛔.
 Survives: 7 of 26 tile-significant steps lose significance at the scene unit; UAVid val cannot resolve the
 lineage. Branch → reporting recommendation. **Broke:** three launch failures before it ran (my `<...>`

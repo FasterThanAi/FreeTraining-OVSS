@@ -186,7 +186,7 @@ Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 20
 
 ### ⚠️ DIRECTION B (benchmark resolvability) — PHASE 2 SCORED, 17 Oct: narrows to a reporting recommendation. @RESOLVABILITY_RESULTS.md
 
-Phase 1 prereg `0b8be61`, phase 2 `prereg/predict_resolvability_phase2.md`. 46 CLIP methods re-cached hist-only;
+Phase 1 prereg `0b8be61`, phase 2 `prereg/predict_resolvability_phase2.md`. 50 CLIP method×dataset cells re-cached hist-only;
 ⭐ **G4: all reproduced their fair-eval mIoU to 0.01**, 0 dropped; 60 method×dataset cells on disk.
 ✅ **DEFF of SegEarth-OV3: Potsdam 7.19, LoveDA 8.24, UAVid 7.00, Vaihingen 3.23** (DLRSD control 1.00).
 ⛔ **P2b (headline, new cells only) FAILS: 7 of 26 = 27% unresolved vs a 33% bar.** Branch: P1 ✅, P2b ⛔ →

@@ -93,8 +93,8 @@ full step list. GPU, not CPU: an estimated 8–15 hours on the workstation.
 # Phase 2 — the CLIP lineage, scored (17 Oct 2026)
 
 `prereg/predict_resolvability_phase2.md`, run with `scripts/run_resolve_phase2.sh` (code `ded5442`,
-runner fixes `b6f02f8`, `6f657d3`). 46 CLIP-family methods re-cached as histogram-only caches on the
-fair-eval grid (~6 h on the workstation, most of it LoveDA/DLRSD SegEarth-OV's SimFeatUp).
+runner fixes `b6f02f8`, `6f657d3`). 50 CLIP-family method×dataset cells re-cached as histogram-only caches on the
+fair-eval grid (17:23–22:57, ~5.5 h on the workstation, most of it LoveDA/DLRSD SegEarth-OV's SimFeatUp).
 
 **Gates.** G1 ✅ (synthetic + hist-only equivalence exact). ⭐ **G4: every re-cached method reproduced its
 recorded fair-eval all-tile mIoU to the hundredth** (largest gap 0.01, 0 dropped). G2 ✅ for every method on
