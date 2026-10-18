@@ -18,22 +18,30 @@ set +u; source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not f
 [ -f "$SEGOV/segearth_segmentor.py" ] || die "SegEarth-OV clone not found at $SEGOV (set SEGOV=...)"
 [ -f "$SEGOV/configs/cfg_potsdam.py" ] || die "$SEGOV/configs/cfg_potsdam.py missing"
 
-echo "######## 1 SAM 3: tile-alone and real-window arms (segov3)  $(date)"
+echo "######## 0 checks before any long step  $(date)"
 act segov3 || die "no segov3 env"
 cd "$SEG3" || die "no $SEG3"
 python "$REPO/scripts/test_context_spill.py" | tail -n 1 | grep -q 'G-SYNTH PASS' || die "synthetic gate failed"
 read IMG ANN RZL < <(python "$REPO/scripts/context_spill.py" dirs --config configs/cfg_potsdam.py | tail -n 1)
 [ -d "$IMG" ] && [ -d "$ANN" ] || die "could not read the Potsdam dirs ($IMG / $ANN)"
 echo "  tiles $IMG  labels $ANN  reduce_zero_label $RZL"
+# the REAL SegEarth-OV model through the real path on one tile and one 1024 window (~1 min)
+act coninfer || die "no coninfer env"
+cd "$SEGOV" || die "no $SEGOV"
+CLIP_ARGS=(--backend mmseg --config configs/cfg_potsdam.py --img-dir "$IMG" --ann-dir "$ANN" --rzl "$RZL"
+           --arms spill,a,c --thin 2 --out "$O/spill_potsdam_clip")
+python "$REPO/scripts/context_spill.py" run "${CLIP_ARGS[@]}" --smoke || die "SegEarth-OV smoke test failed"
+
+echo "######## 1 SAM 3: tile-alone and real-window arms (segov3)  $(date)"
+act segov3 || die "no segov3 env"
+cd "$SEG3" || die "no $SEG3"
 python "$REPO/scripts/context_spill.py" run --config configs/cfg_potsdam.py --arms a,c --thin 2 \
   --out "$O/spill_potsdam_ac" || die "SAM 3 a,c run failed"
 
 echo "######## 2 SegEarth-OV (CLIP): every arm, same tiles and surrounds (coninfer)  $(date)"
 act coninfer || die "no coninfer env"
 cd "$SEGOV" || die "no $SEGOV"
-python "$REPO/scripts/context_spill.py" run --backend mmseg --config configs/cfg_potsdam.py \
-  --img-dir "$IMG" --ann-dir "$ANN" --rzl "$RZL" --arms spill,a,c --thin 2 \
-  --out "$O/spill_potsdam_clip" || die "SegEarth-OV run failed"
+python "$REPO/scripts/context_spill.py" run "${CLIP_ARGS[@]}" || die "SegEarth-OV run failed"
 
 echo "######## 3 compare  $(date)"
 cd "$REPO" || die "no $REPO"

@@ -437,7 +437,20 @@ def cmd_run(args):
     stems = sorted(stems)
     names = cp.class_names(args.config)
     nc = len(names)
-    model = init_model(args.config, device='cuda')
+    if args.backend == 'sam3':
+        model = init_model(args.config, device='cuda')
+    else:
+        # mmseg's init_model injects model.pretrained / model.train_cfg, which SegEarth-OV's
+        # SegEarthSegmentation does not accept (18 Oct). Build it as mmengine's Runner does
+        # (the audit's coninfer_cache path), with nothing added to the config's model dict.
+        from mmengine.config import Config
+        from mmengine.registry import init_default_scope
+        from mmseg.registry import MODELS
+        cfg = Config.fromfile(args.config)
+        init_default_scope(cfg.get('default_scope', 'mmseg'))
+        model = MODELS.build(cfg.model)
+        model.cfg = cfg
+        model.to('cuda').eval()
     if 'test_pipeline' not in model.cfg:       # inference_model reads cfg.test_pipeline
         model.cfg.test_pipeline = model.cfg.test_dataloader.dataset.pipeline
     bg = int(model.bg_idx)
@@ -509,6 +522,25 @@ def cmd_run(args):
                              f'fused {fused.shape}, pred {pred.shape}')
         return pred, fused, pres[0]
 
+    if args.smoke:                             # the real model through the real path, one tile + one window
+        s0 = tiles[0]
+        a0, (bx0, by0, _, _) = boxes[s0]
+        oy, ox = (args.window - th) // 2, (args.window - tw) // 2       # interior: tile sits centred
+        win = img_canvas(a0)[by0 - oy:by0 - oy + args.window, bx0 - ox:bx0 - ox + args.window]
+        for nm, fr in (('tile', load_img(s0)), ('window', win)):
+            t0 = time.time()
+            pred, fused, pres = infer(fr)
+            mine = decide(fused, pres, qidx, nc, tau, bg)
+            g = float((mine != pred).mean()) if mine.shape == pred.shape else 1.0
+            print(f'  smoke {nm} {fr.shape[:2]}: pred {pred.shape}, scores {fused.shape} '
+                  f'[{fused.min():.3f}, {fused.max():.3f}], presence {pres.shape}, '
+                  f'gate {g:.1e}, classes predicted {sorted(set(np.unique(pred).tolist()))}, {time.time() - t0:.1f} s')
+            if not g <= GATE_DISAGREE:
+                raise SystemExit(f'⛔ smoke: own decision rule disagrees on {g:.1e} of pixels')
+        tmp.unlink(missing_ok=True)
+        tmpd.rmdir()
+        print('SMOKE PASS')
+        return
     process(tiles, boxes, img_canvas, gt_canvas, lambda s: load_img(s),
             lambda s: cp.gt_from_raw(load_raw(s), rzl, nc), infer, real, nc, tau, bg, qidx,
             args.window, args.stride, args.top, args.low, args.inner, args.seed, out, print,
@@ -715,6 +747,7 @@ def main():
     r.add_argument('--img-dir', default=None, help='tiles to use instead of the config\'s (see `dirs`)')
     r.add_argument('--ann-dir', default=None)
     r.add_argument('--rzl', type=int, default=None, help='reduce_zero_label of those labels (1/0)')
+    r.add_argument('--smoke', action='store_true', help='build the model, run one tile and one window, check the gate, stop')
     p = sub.add_parser('report')
     p.add_argument('--out', required=True)
     p.add_argument('--md', required=True)
