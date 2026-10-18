@@ -2070,3 +2070,16 @@ discards most of them. Tiles must be square — SAM 3 resizes to 1008×1008.
 ## 2026-08-11 (Tue) — project start
 
 Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
+
+## 18 Oct 2026 — new direction: context spillover in SAM 3 (pre-registered, not run)
+
+- Why: the context gain (+4.25 Potsdam) and the presence transplant (`car` −26.7) suggest that
+  S_pres is a frame-level switch. If so, a surround rich in class k should put k on pixels that are
+  not k. Prior art checked (Rosenfeld 2018, Shetty 2019, CAFE 2605.09591, 2607.09583, 2608.05983):
+  none measures dense, class-specific spillover from natural surrounds with an exact
+  gate-vs-evidence split, or ties it to RS tiling.
+- Built `scripts/context_spill.py` (11 frames per tile: flat, rich-in-k, poor-in-k from other
+  source images; P_fused and S_pres read off the segmentor; recombination gate),
+  `scripts/test_context_spill.py` (G-SYNTH PASS: null S=0 and kill fires; presence fake → P5 ✅;
+  dense fake → P5 ⛔), `scripts/spill_status.sh`, `prereg/predict_context_spillover.md`.
+- Next: one ~55 min GPU run on Potsdam val, 308 interior tiles.

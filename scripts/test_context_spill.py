@@ -1,0 +1,109 @@
+"""Gate for context_spill.py on synthetic scenes whose answer is known.
+
+Six source images of 2048², 256-px blocks; each image is dominated by one class, so rich and poor
+surrounds exist for every class. A fake segmentor decodes the class from the red channel and:
+
+  null      scores depend on each pixel alone                  -> no spillover, KILL fires
+  presence  S_pres(c) = clip(2 * frame share of c)             -> spillover, presence-mediated (P5)
+  dense     every pixel's score for c gets + frame share of c  -> spillover, NOT presence-mediated
+"""
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import context_spill as cs  # noqa: E402
+
+NC, BG, REAL, W, T = 6, 5, [0, 1, 2, 3, 4], 1024, 512
+NAMES = ['road', 'building', 'grass', 'tree', 'car', 'clutter']
+
+
+def scene(rng, n_areas=6, size=2048, blk=256):
+    img, gt = {}, {}
+    for a in range(n_areas):
+        nb = size // blk
+        dom = a % NC
+        cls = np.where(rng.random((nb, nb)) < 0.6, dom, rng.integers(0, NC, (nb, nb)))
+        g = np.kron(cls, np.ones((blk, blk), int))
+        im = np.zeros((size, size, 3), np.uint8)
+        im[..., 0] = 40 * g
+        im[..., 1] = rng.integers(0, 30, (size, size))
+        im[..., 2] = 200
+        img[f'area{a}'], gt[f'area{a}'] = im, g
+    return img, gt
+
+
+def fake(mode):
+    yy, xx = np.mgrid[0:W, 0:W]
+    noise = 0.01 * (((yy * 7919 + xx * 104729) % 1000) / 1000.0)
+
+    def infer(fr):
+        m = np.clip(np.rint(fr[..., 0] / 40.0), 0, NC - 1).astype(int)
+        frac = np.bincount(m.ravel(), minlength=NC) / m.size
+        if mode == 'dense':
+            fused = np.stack([np.where(m == c, 0.6, 0.35) + frac[c] for c in range(NC)]) + noise
+            pres = np.ones(NC, np.float32)
+        else:
+            fused = np.stack([np.where(m == c, 0.8, 0.3) for c in range(NC)]) + noise
+            pres = (np.clip(2 * frac, 0.05, 1.0) if mode == 'presence' else np.ones(NC)).astype(np.float32)
+        fused = fused.astype(np.float32)
+        pred = cs.decide(fused, pres, np.arange(NC), NC, np.float32(0.1), BG)
+        return pred, fused, pres
+    return infer
+
+
+def run(mode, img, gt):
+    boxes, hw = {}, {}
+    for a in img:
+        hw[a] = img[a].shape[:2]
+        for y0 in range(0, 2048, T):
+            for x0 in range(0, 2048, T):
+                boxes[f'{a}_{x0}_{y0}_{x0 + T}_{y0 + T}'] = (a, (x0, y0, x0 + T, y0 + T))
+    inner = cs.interior(boxes, hw, W, T, T)
+    assert len(inner) == 6 * 4, len(inner)                      # x0, y0 in {512, 1024}
+    tiles = cs.sample_tiles(inner, boxes, 4, 0)
+    crop = lambda s, arr: arr[boxes[s][0]][boxes[s][1][1]:boxes[s][1][3], boxes[s][1][0]:boxes[s][1][2]]  # noqa: E731
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d)
+        cs.process(tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt),
+                   fake(mode), REAL, NC, np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out,
+                   lambda *_: None)
+        recs = cs.load_records(out / 'tiles')
+    assert len(recs) == len(tiles)
+    an = cs.analyse(recs, REAL, NAMES)
+    P, branch = cs.score(an)
+    return an, {k: ok for k, _, _, ok in P}, branch
+
+
+def main():
+    # decide() against a brute-force loop, with two queries collapsed into one class
+    rng = np.random.default_rng(0)
+    fused = rng.random((4, 5, 6)).astype(np.float32)
+    pres = rng.random(4).astype(np.float32)
+    q = np.array([0, 1, 1, 2])
+    tau = np.array([0.2, 0.3, 0.25], np.float32)
+    got = cs.decide(fused, pres, q, 3, tau, 2)
+    for i in range(5):
+        for j in range(6):
+            s = [max(fused[n, i, j] * pres[n] for n in range(4) if q[n] == c) for c in range(3)]
+            c = int(np.argmax(s))
+            assert got[i, j] == (2 if s[c] < tau[c] else c)
+    print('  decide(): matches the brute-force rule')
+
+    img, gt = scene(np.random.default_rng(1))
+    for mode, want in (('null', dict(K=False, P1=False)),
+                       ('presence', dict(G=True, P1=True, P5=True, K=True)),
+                       ('dense', dict(G=True, P1=True, P5=False, K=True))):
+        an, ok, branch = run(mode, img, gt)
+        sp = {n: round(c['spill'][0], 2) for n, c in an['classes'].items()}
+        sh = {n: round(c['pres_share'], 2) for n, c in an['classes'].items() if np.isfinite(c['pres_share'])}
+        print(f'  {mode:8s} gate {an["gate_frac"]:.1e}  S_k {sp}  presence share {sh}')
+        for k, v in want.items():
+            assert ok[k] == v, f'{mode}: {k} expected {v}, got {ok[k]} ({branch})'
+    print('G-SYNTH PASS')
+
+
+if __name__ == '__main__':
+    main()
