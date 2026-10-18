@@ -200,7 +200,9 @@ def jackknife(recs, stat):
 
 T975 = {2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
         11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101,
-        19: 2.093, 20: 2.086}
+        19: 2.093, 20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052,
+        28: 2.048, 29: 2.045, 30: 2.042, 31: 2.040, 32: 2.037, 33: 2.035, 34: 2.032, 35: 2.030, 36: 2.028,
+        37: 2.026, 38: 2.024, 39: 2.023, 40: 2.021}
 
 
 def analyse(recs, real, names):
@@ -283,6 +285,42 @@ def score(an):
     return P, branch
 
 
+def score_vaihingen(an):
+    """prereg/predict_spillover_vaihingen.md: the Potsdam per-class pattern, as fixed bars."""
+    C = an['classes']
+    sig = lambda c: c['spill'][2] > 0 and c['spill'][0] >= 0.25  # noqa: E731
+    g, b, t, c = C['grass'], C['building'], C['tree'], C['car']
+    P = [('G', f'recombination with own presence reproduces the segmentor (≤ {GATE_DISAGREE:g} of px differ)',
+          f'{an["gate_frac"]:.2e}', an['gate_frac'] <= GATE_DISAGREE, True),
+         ('V1', 'grass AND building: S_k ≥ +0.25 pp with jackknife CI > 0',
+          f'grass {g["spill"][0]:+.2f} [{g["spill"][2]:+.2f}, {g["spill"][3]:+.2f}], building {b["spill"][0]:+.2f} '
+          f'[{b["spill"][2]:+.2f}, {b["spill"][3]:+.2f}]', sig(g) and sig(b), True),
+         ('V2', 'tree AND car immune: point S_k < +0.25 pp',
+          f'tree {t["spill"][0]:+.2f}, car {c["spill"][0]:+.2f}', t['spill'][0] < 0.25 and c['spill'][0] < 0.25, True),
+         ('V3', 'building goes through the gate: presence part > dense part and presence part > 0',
+          f'presence {b["pres_effect"]:+.2f} / dense {b["dense_effect"]:+.2f}',
+          b['pres_effect'] > b['dense_effect'] and b['pres_effect'] > 0, True),
+         ('V4', 'grass is non-local: inner-256² CI > 0',
+          f'{g["spill_inner"][0]:+.2f} [{g["spill_inner"][2]:+.2f}, {g["spill_inner"][3]:+.2f}]',
+          g['spill_inner'][2] > 0, True),
+         ('V5', 'grass hallucination: on tiles with no grass, ≥ +1 pp grass-labelled (needs ≥ 5 such tiles)',
+          f'{g["halluc_pp"]:+.2f} pp on {g["absent_tiles"]} tiles',
+          np.isfinite(g['halluc_pp']) and g['halluc_pp'] >= 1.0, g['absent_tiles'] >= 5)]
+    ok = {k: (o, sc) for k, _, _, o, sc in P}
+    if not ok['G'][0]:
+        branch = '⛔ Gate failed: nothing is read.'
+    elif ok['V1'][0] and ok['V2'][0]:
+        branch = ('⭐ V1 and V2 hold: the class pattern replicates across sensors (RGB 5 cm → IRRG 9 cm). Write it '
+                  'up; the mechanism test (does the gate only amplify existing off-class evidence?) and the CLIP '
+                  'contrast each get their own pre-registration.')
+    elif ok['V1'][0]:
+        branch = '⚠️ V1 holds, V2 does not: spillover is broader on Vaihingen. Report per class; the immunity claim is Potsdam-only.'
+    else:
+        branch = ('⛔ V1 fails: the Potsdam spillover does not replicate on both classes. It stays a one-dataset '
+                  'observation in SPILLOVER_RESULTS.md; no phase 2.')
+    return [(k, t, m, o if sc else None) for k, t, m, o, sc in P], branch
+
+
 # ------------------------------------------------------------------ the run loop (injectable)
 def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real, nc, tau, bg, qidx,
             W, stride, top, low, inner, seed, out, log):
@@ -340,7 +378,22 @@ def cmd_run(args):
     from PIL import Image
     from mmseg.apis import init_model, inference_model
 
-    stems, img_dir, ann_dir, ext, aext, rzl = cp.dataset(args.config)
+    stems0, img_dir0, ann_dir0, ext, aext, rzl = cp.dataset(args.config)
+    where, stems = {}, []
+    for sp in args.splits.split(','):
+        # another split of the same dataset: the config's layout with '/val' replaced
+        idir = img_dir0 if sp == 'val' else Path(str(img_dir0).replace('/val', f'/{sp}'))
+        adir = ann_dir0 if sp == 'val' else Path(str(ann_dir0).replace('/val', f'/{sp}'))
+        if not idir.is_dir() or not adir.is_dir():
+            raise SystemExit(f'⛔ no {sp} split at {idir} / {adir}')
+        st = sorted(q.stem for q in idir.glob(f'*{ext}'))
+        clash = set(st) & set(where)
+        if clash:
+            raise SystemExit(f'⛔ tile names repeat across splits: {sorted(clash)[:3]}')
+        where.update({x: (idir, adir) for x in st})
+        stems += st
+        print(f'  split {sp}: {len(st)} tiles from {idir}')
+    stems = sorted(stems)
     names = cp.class_names(args.config)
     nc = len(names)
     model = init_model(args.config, device='cuda')
@@ -356,8 +409,8 @@ def cmd_run(args):
     real = [c for c in range(nc) if c != bg]
     print(f'{len(stems)} tiles, classes {names}, bg_idx {bg} ({names[bg]}), tau {tau}, queries {len(qidx)}')
 
-    load_img = lambda s: np.array(Image.open(img_dir / f'{s}{ext}').convert('RGB'))  # noqa: E731
-    load_raw = lambda s: np.array(Image.open(ann_dir / f'{s}{aext}'))  # noqa: E731
+    load_img = lambda s: np.array(Image.open(where[s][0] / f'{s}{ext}').convert('RGB'))  # noqa: E731
+    load_raw = lambda s: np.array(Image.open(where[s][1] / f'{s}{aext}'))  # noqa: E731
     order = cp.choose_order(stems, load_img, print)
     boxes = cp.boxes_for(stems, order)
     areas = {}
@@ -389,7 +442,7 @@ def cmd_run(args):
     (out / 'meta.json').write_text(json.dumps(dict(
         config=args.config, classes=names, bg=bg, real=real, tau=np.asarray(tau).tolist(), window=args.window,
         stride=args.stride, top=args.top, low=args.low, inner=args.inner, seed=args.seed,
-        per_area=args.per_area, order=order, n_tiles=len(tiles)), indent=1))
+        per_area=args.per_area, order=order, n_tiles=len(tiles), splits=args.splits), indent=1))
     tmpd = Path(tempfile.mkdtemp(prefix='spill_'))
     tmp = tmpd / 'frame.png'
 
@@ -419,9 +472,9 @@ def cmd_report(args):
     if len(recs) < meta['n_tiles']:
         raise SystemExit(f'⛔ only {len(recs)} of {meta["n_tiles"]} tiles done: the run is incomplete')
     an = analyse(recs, meta['real'], meta['classes'])
-    P, branch = score(an)
+    P, branch = (score_vaihingen if args.scorecard == 'vaihingen' else score)(an)
     f = lambda x: f'{x:+.2f}' if np.isfinite(x) else '—'  # noqa: E731
-    L = ['# Context spillover — Potsdam pilot', '',
+    L = [f'# Context spillover — {args.title}', '',
          f'`{out}` · {an["n_tiles"]} interior tiles from {an["n_areas"]} source images · window {meta["window"]} · '
          f'τ {meta["tau"]} · surrounds from OTHER source images', '',
          f'Arm f (flat surround) real-class mIoU on these tiles: {an["f_miou_real"]:.2f}', '',
@@ -437,13 +490,13 @@ def cmd_report(args):
                  f'{f(c["halluc_pp"])} (n={c["absent_tiles"]}) | {f(c["dmiou_real"])} |')
     L += ['', '| | prediction | measured | |', '|---|---|---|---|']
     for k, txt, m, ok in P:
-        L.append(f'| **{k}** | {txt} | {m} | {"✅" if ok else "⛔"} |')
+        L.append(f'| **{k}** | {txt} | {m} | {"— unscorable" if ok is None else ("✅" if ok else "⛔")} |')
     L += ['', '## Branch (fixed in advance)', '', branch]
     Path(args.md).parent.mkdir(parents=True, exist_ok=True)
     Path(args.md).write_text('\n'.join(L) + '\n')
     if args.json:
         Path(args.json).write_text(json.dumps(dict(meta=meta, analysis=an,
-                                                   predictions=[dict(k=k, text=t, measured=m, ok=bool(o)) for k, t, m, o in P],
+                                                   predictions=[dict(k=k, text=t, measured=m, ok=None if o is None else bool(o)) for k, t, m, o in P],
                                                    branch=branch), indent=1, default=float))
     print('\n'.join(L))
 
@@ -461,10 +514,13 @@ def main():
     r.add_argument('--inner', type=int, default=128, help='margin of the inner region (P2)')
     r.add_argument('--per-area', type=int, default=22)
     r.add_argument('--seed', type=int, default=0)
+    r.add_argument('--splits', default='val', help="comma list; 'train' swaps '/val' in the config's paths")
     p = sub.add_parser('report')
     p.add_argument('--out', required=True)
     p.add_argument('--md', required=True)
     p.add_argument('--json', default=None)
+    p.add_argument('--scorecard', choices=('pilot', 'vaihingen'), default='pilot')
+    p.add_argument('--title', default='Potsdam pilot')
     a = ap.parse_args()
     {'run': cmd_run, 'report': cmd_report}[a.cmd](a)
 

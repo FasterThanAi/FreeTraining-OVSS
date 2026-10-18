@@ -2083,3 +2083,13 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   `scripts/test_context_spill.py` (G-SYNTH PASS: null S=0 and kill fires; presence fake → P5 ✅;
   dense fake → P5 ⛔), `scripts/spill_status.sh`, `prereg/predict_context_spillover.md`.
 - Next: one ~55 min GPU run on Potsdam val, 308 interior tiles.
+
+## 18 Oct 2026 — spillover pilot scored (Potsdam): partial, two large effects
+
+- Gate 0 px. P1 ⛔ 2 of 5 (building +3.89, grass +8.43 pp; road +1.05 n.s.; tree, car null). P2–P6 ✅.
+  Branch: partial → per-class report, no phase 1 without a new prereg. `SPILLOVER_RESULTS.md`.
+- Grass-rich surround paints +10.2 pp grass on grass-free tiles; building's effect is all presence gate,
+  grass's mostly dense evidence.
+- Pre-registered the Vaihingen replication (val+train, same settings, per-class bars V1–V5). Added
+  `--splits` and the Vaihingen scorecard to `context_spill.py`; `spill_status.sh` takes the dataset.
+- The run log was not committed (`*.log` is gitignored); the status script now copies it as `*_run_log.txt`.

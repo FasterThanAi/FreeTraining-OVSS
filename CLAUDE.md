@@ -184,6 +184,19 @@ shrink. ConInfer's reproduction gate **failed** — report LoveDA with both numb
 39.33, ours 36.99), drop their OEM row. Potsdam pre-registered at 4.29% catch-all.
 Target EarthVision 2027 (~March 2027, **unverified**); **content freeze 1 Jan 2027.**
 
+### ⚠️⭐ CONTEXT SPILLOVER — Potsdam pilot scored 18 Oct: PARTIAL, but two large effects. @SPILLOVER_RESULTS.md
+
+Prereg `prereg/predict_context_spillover.md` (`e8c94cc`), `scripts/context_spill.py`, results `b44802f`. 308 interior Potsdam
+tiles × 11 frames (flat; surround rich / poor in class k, from OTHER source images); only the tile is scored; P_fused and
+S_pres read off the segmentor, recombination gate **0 px**. ⛔ **P1 fails: 2 of 5 classes (bar 3)** → branch "partial".
+⭐ **grass +8.43 pp FP [+6.45, +10.42]**, and on tiles with NO grass a grass-rich surround paints **+10.2 pp** grass;
+**building +3.89 [+2.26, +5.52], +3.7 pp on building-free tiles, entirely through the presence gate** (+4.05 gate / −0.16
+dense); grass is mostly DENSE (+5.30 dense / +3.13 gate). Same size deep inside the tile (inner 256²). Concept-specific
+(off-diagonals negative). ⭐ Same lever as the context gain: grass recall **+11.9**. ⛔ tree and car immune (+0.21, +0.06)
+though tree's S_pres rises most (+0.42). ⚠️ P5's "4 classes" includes non-significant ones with share > 1; only building
+is a clean gate case. ⏳ **Vaihingen replication pre-registered** (`prereg/predict_spillover_vaihingen.md`, val+train,
+V1 grass AND building spill, V2 tree AND car immune). `bash scripts/spill_status.sh vaihingen` reports and commits.
+
 ### ⛔ DIRECTION G (geographic disparity) IS CLOSED — 17 Oct. @GEO_RESULTS.md
 
 Prereg `prereg/predict_geo_disparity.md` (+ A1: 75 regions, not 73). OEM val, SAM 3, 384 tiles / 75 regions,

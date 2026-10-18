@@ -1,0 +1,81 @@
+# Context spillover in SAM 3 — Potsdam pilot, scored
+
+**18 Oct 2026.** `prereg/predict_context_spillover.md` (`e8c94cc`), code `scripts/context_spill.py`,
+results `b44802f` (`results/spill/potsdam.{md,json}`). 308 interior Potsdam val tiles from 14 source
+images, 11 frames each, published config (τ 0.1). Every surround is cut from a DIFFERENT source image.
+Only the tile's own 512² pixels are scored.
+
+## 1. Scorecard
+
+| | prediction | measured | |
+|---|---|---|---|
+| G | own-presence recombination reproduces the segmentor | **0 px differ** | ✅ |
+| ⭐ **P1** | S_k ≥ +0.25 pp, CI > 0, for ≥ 3 of 5 classes | **2 of 5** (building, grass) | ⛔ |
+| P2 | non-local: inner 256² CI > 0 for ≥ 2 classes | building, grass | ✅ |
+| P3 | concept-specific, ≥ 4 of 5 | 5 of 5 | ✅ |
+| P4 | ΔS_pres(k) > 0 for all 5 | 5 of 5 | ✅ |
+| P5 | presence share ≥ 0.5 for ≥ 3 classes | 4 | ✅ *(see §3: only building is clean)* |
+| P6 | absent-class hallucination ≥ 1 pp, ≥ 2 classes | road, building, grass | ✅ |
+| K | kill | not fired | — |
+
+**Pre-registered branch: partial.** Spillover is detected on fewer than 3 classes, so the result is
+reported per class and phase 1 needs a new pre-registration. P1 is the headline and it failed, so
+nothing below is quoted as "SAM 3 spills over in general".
+
+## 2. Per class
+
+FP = the share of the tile's non-k pixels predicted k. H = surround rich in k, L = surround with ≤ 1% k.
+
+| class | ring share H | FP H / L (%) | **S_k** [95% CI] | inner 256² | Δ recall of k | ΔS_pres | presence / dense part of S_k | tiles with no k: Δ k-predicted |
+|---|---|---|---|---|---|---|---|---|
+| ⭐ **grass** | 0.87 | 16.95 / 8.52 | ⭐ **+8.43** [+6.45, +10.42] | **+7.81** [+5.38, +10.25] | **+11.90** | +0.23 | +3.13 / **+5.30** | ⭐ **+10.21 pp** (35 tiles) |
+| ⭐ **building** | 0.72 | 6.98 / 3.09 | ⭐ **+3.89** [+2.26, +5.52] | **+3.85** [+1.64, +6.06] | +2.77 | +0.33 | **+4.05** / −0.16 | **+3.67 pp** (66 tiles) |
+| road | 0.88 | 7.48 / 6.44 | +1.05 [−0.72, +2.81] | +0.80 [−1.60, +3.19] | +7.03 | +0.17 | +2.69 / −1.65 | +5.36 pp (15 tiles) |
+| tree | 0.70 | 0.66 / 0.45 | +0.21 [−0.06, +0.47] | −0.02 | −0.56 | ⭐ **+0.42** | +0.34 / −0.13 | +0.04 pp |
+| car | 0.08 | 0.44 / 0.38 | +0.06 [−0.01, +0.12] | −0.02 | −0.12 | +0.16 | +0.33 / −0.27 | +0.04 pp |
+
+Off-diagonal: the same rich/poor pair moves OTHER classes' FP by −0.16 to −1.20 pp on average, so
+each rich surround promotes its own class and not the others.
+
+## 3. What it says
+
+1. ⭐ **A surround can make SAM 3 paint a class onto a tile that does not contain it.**
+   - On the 35 tiles with no grass, a grass-rich surround from another image raises the grass-labelled
+     share of the tile by **10.2 points**. On the 66 tiles with no building, a building-rich surround
+     raises it by **3.7 points**.
+   - The effect is the same deep inside the tile (inner 256², ≥ 128 px from any surround pixel), so it
+     is not a seam or receptive-field-edge effect.
+2. ⭐ **It is the same lever as the context gain.** The grass surround raises grass recall by
+   **+11.9** as well as its FP rate by **+8.4**; the road surround raises road recall by +7.0. What
+   the real neighbourhood buys (`CONTEXT_PADDING_RESULTS.md`), a misleading neighbourhood costs.
+   Net real-class mIoU: grass surround **−3.03**, building −0.75, road +1.89.
+3. **Two routes, measured exactly.**
+   - `building`'s spillover is **entirely the presence gate**: +4.05 through S_pres, −0.16 through the
+     dense evidence.
+   - `grass` goes mostly through the **dense evidence**: +5.30 dense, +3.13 gate (37% presence).
+   - ⚠️ P5's count of 4 includes road, tree and car, whose "shares" exceed 1 because the dense part is
+     negative and S_k is not significant. **Only building is a clean presence-mediated case.**
+4. ⭐ **Tree and car are immune, though the gate moves most for tree.** A tree-rich surround raises
+   S_pres(tree) by **+0.42**, the largest rise of any class, and tree's FP moves +0.21 pp (n.s.).
+   ⚠️ An explanation, not measured: the gate multiplies the dense evidence, so it can only create a
+   false positive where P_fused(k) already holds some off-class mass. Tree and car have FP rates near
+   0.5% at baseline, so there is little for the gate to amplify. Grass, building and road are the
+   confusable surfaces at 5 cm (grass↔tree, building↔impervious).
+5. ⚠️ **Why P1 failed:** road's effect (+1.05) is twice its threshold with an interval that spans 0.
+   Road-rich surrounds also hold most of the other classes' confusable pixels. Tree and car are real
+   nulls.
+
+## 4. What this does and does not establish
+
+| | |
+|---|---|
+| ✅ | on Potsdam, a natural surround can add 4–10 points of a class that is absent from the tile, for 2 of 5 classes, non-locally and class-specifically |
+| ✅ | the gate-vs-evidence split is exact (gate G 0 px), and the two significant classes take opposite routes |
+| ⛔ | "SAM 3 spills over in general": P1 failed (2 of 5) |
+| ⚠️ | one dataset, one sensor; the class pattern (grass, building yes; tree, car no) was read off this run |
+
+## 5. Next (pre-registered separately)
+
+The per-class pattern is now a sharp prediction. `prereg/predict_spillover_vaihingen.md` tests it on
+Vaihingen: same prompts, a different sensor (IRRG) and a different city, with the bars written before
+the run.

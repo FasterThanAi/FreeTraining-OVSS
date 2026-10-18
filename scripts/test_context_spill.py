@@ -71,10 +71,23 @@ def run(mode, img, gt):
                    fake(mode), REAL, NC, np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out,
                    lambda *_: None)
         recs = cs.load_records(out / 'tiles')
+        import json
+        from argparse import Namespace
+        (out / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, window=W, tau=0.1,
+                                                       n_tiles=len(tiles))))
+        import contextlib
+        import io
+        for sc in ('pilot', 'vaihingen'):                # the report path itself, both scorecards
+            with contextlib.redirect_stdout(io.StringIO()):
+                cs.cmd_report(Namespace(out=str(out), md=str(out / f'{sc}.md'), json=str(out / f'{sc}.json'),
+                                        scorecard=sc, title='synthetic'))
+        vj = json.loads((out / 'vaihingen.json').read_text())
     assert len(recs) == len(tiles)
     an = cs.analyse(recs, REAL, NAMES)
     P, branch = cs.score(an)
-    return an, {k: ok for k, _, _, ok in P}, branch
+    ok = {k: ok for k, _, _, ok in P}
+    ok.update({'v_' + d['k']: d['ok'] for d in vj['predictions']})
+    return an, ok, branch
 
 
 def main():
@@ -93,9 +106,9 @@ def main():
     print('  decide(): matches the brute-force rule')
 
     img, gt = scene(np.random.default_rng(1))
-    for mode, want in (('null', dict(K=False, P1=False)),
-                       ('presence', dict(G=True, P1=True, P5=True, K=True)),
-                       ('dense', dict(G=True, P1=True, P5=False, K=True))):
+    for mode, want in (('null', dict(K=False, P1=False, v_V1=False)),
+                       ('presence', dict(G=True, P1=True, P5=True, K=True, v_V2=False, v_V3=True, v_V5=True)),
+                       ('dense', dict(G=True, P1=True, P5=False, K=True, v_V2=False, v_V3=False))):
         an, ok, branch = run(mode, img, gt)
         sp = {n: round(c['spill'][0], 2) for n, c in an['classes'].items()}
         sh = {n: round(c['pres_share'], 2) for n, c in an['classes'].items() if np.isfinite(c['pres_share'])}
