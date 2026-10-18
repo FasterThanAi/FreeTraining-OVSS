@@ -36,10 +36,9 @@ def scene(rng, n_areas=6, size=2048, blk=256):
 
 
 def fake(mode):
-    yy, xx = np.mgrid[0:W, 0:W]
-    noise = 0.01 * (((yy * 7919 + xx * 104729) % 1000) / 1000.0)
-
     def infer(fr):
+        yy, xx = np.mgrid[0:fr.shape[0], 0:fr.shape[1]]           # frames are 1024², the tile-alone arm 512²
+        noise = 0.01 * (((yy * 7919 + xx * 104729) % 1000) / 1000.0)
         m = np.clip(np.rint(fr[..., 0] / 40.0), 0, NC - 1).astype(int)
         frac = np.bincount(m.ravel(), minlength=NC) / m.size
         if mode == 'dense':
@@ -90,6 +89,51 @@ def run(mode, img, gt):
     return an, ok, branch
 
 
+def compare_check(img, gt):
+    """thin keeps the unthinned surrounds; the a/c arms and `compare` run; a pixel-local CLIP fake
+    shows zero spillover against a presence-mediated SAM 3 fake on identical tiles."""
+    import json
+    import contextlib
+    import io
+    from argparse import Namespace
+    boxes, hw = {}, {}
+    for a in img:
+        hw[a] = img[a].shape[:2]
+        for y0 in range(0, 2048, T):
+            for x0 in range(0, 2048, T):
+                boxes[f'{a}_{x0}_{y0}_{x0 + T}_{y0 + T}'] = (a, (x0, y0, x0 + T, y0 + T))
+    tiles = cs.sample_tiles(cs.interior(boxes, hw, W, T, T), boxes, 4, 0)
+    crop = lambda s, arr: arr[boxes[s][0]][boxes[s][1][1]:boxes[s][1][3], boxes[s][1][0]:boxes[s][1][2]]  # noqa: E731
+    go = lambda mode, out, arms, thin: cs.process(  # noqa: E731
+        tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt), fake(mode), REAL, NC,
+        np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out, lambda *_: None, arms=arms, thin=thin)
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        go('presence', d / 's_full', ('spill',), 1)
+        go('presence', d / 's_thin', ('spill',), 2)
+        full = {r['stem']: r for r in cs.load_records(d / 's_full' / 'tiles')}
+        thin = cs.load_records(d / 's_thin' / 'tiles')
+        assert len(thin) == len(range(0, len(tiles), 2))
+        for r in thin:                                  # same surrounds -> identical confusions
+            for a, c in r['conf'].items():
+                assert (c == full[r['stem']]['conf'][a]).all(), (r['stem'], a)
+        go('presence', d / 's_ac', ('a', 'c'), 2)
+        go('null', d / 'clip', ('spill', 'a', 'c'), 2)
+        (d / 'clip' / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, n_tiles=len(thin))))
+        with contextlib.redirect_stdout(io.StringIO()):
+            cs.cmd_compare(Namespace(sam3=[str(d / 's_full'), str(d / 's_ac')], clip=str(d / 'clip'),
+                                     md=str(d / 'cmp.md'), json=str(d / 'cmp.json')))
+        cj = json.loads((d / 'cmp.json').read_text())
+    an = cj['analysis']
+    ok = {x['k']: x['ok'] for x in cj['predictions']}
+    assert ok['G'] and ok['G3'], ok
+    for n, c in an['classes'].items():
+        assert c['spill_C'][0] == 0 and abs(c['diff'][0] - c['spill_S'][0]) < 1e-9, (n, c)
+    print(f'  thin + compare: surrounds identical; CLIP-null S_k 0 vs SAM 3 '
+          f'{ {n: round(c["spill_S"][0], 1) for n, c in an["classes"].items()} }; '
+          f'context c−f SAM 3 {an["ctx_S"][0]:+.2f}, null {an["ctx_C"][0]:+.2f}')
+
+
 def main():
     # decide() against a brute-force loop, with two queries collapsed into one class
     rng = np.random.default_rng(0)
@@ -125,6 +169,7 @@ def main():
         print(f'  {mode:8s} gate {an["gate_frac"]:.1e}  S_k {sp}  presence share {sh}')
         for k, v in want.items():
             assert ok[k] == v, f'{mode}: {k} expected {v}, got {ok[k]} ({branch})'
+    compare_check(img, gt)
     print('G-SYNTH PASS')
 
 

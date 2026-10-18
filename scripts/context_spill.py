@@ -148,6 +148,8 @@ def tile_record(gt, frames, qidx, ncls, tau, bg, real, inner):
         rec['conf_in'][a] = cp.confusion(np.where(inmask, gt, ncls), pred.astype(np.int64), ncls)
         rec['pres'][a] = per_class_pres(pres, qidx, ncls)
     for k in real:
+        if f'H{k}' not in frames or f'L{k}' not in frames:
+            continue
         (_, fH, pH), (_, fL, pL) = frames[f'H{k}'], frames[f'L{k}']
         rec['conf'][f'DH{k}PL'] = cp.confusion(gt, decide(fH, pL, qidx, ncls, tau, bg), ncls)
         rec['conf'][f'DL{k}PH'] = cp.confusion(gt, decide(fL, pH, qidx, ncls, tau, bg), ncls)
@@ -329,8 +331,11 @@ def score_vaihingen(an):
 
 # ------------------------------------------------------------------ the run loop (injectable)
 def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real, nc, tau, bg, qidx,
-            W, stride, top, low, inner, seed, out, log):
-    """infer(frame) -> (pred (W,W), fused (nq,W,W), pres (nq,)) as numpy."""
+            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1):
+    """infer(frame) -> (pred (W,W), fused (nq,W,W), pres (nq,)) as numpy.
+    arms: 'spill' = f + H<k>/L<k>; 'a' = the tile alone; 'c' = its REAL 1024 window.
+    thin: score every thin-th tile of the sample. Surrounds are always drawn with the tile's index in
+    the FULL sample, so a thinned run uses exactly the surrounds of the unthinned one."""
     any_tile = load_tile(tiles[0])
     th, tw = any_tile.shape[:2]
     ox, oy = (W - tw) // 2, (W - th) // 2
@@ -348,7 +353,9 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
         shH = np.mean([p[f'H{k}'][3][k] for p in picks])
         log(f'  class {k}: ring share H {shH:.3f} / L {shL:.3f}; poorest-{top} fallback on {nf} of {len(picks)} tiles')
     t0 = time.time()
-    for i, s in enumerate(tiles):
+    keep = list(range(0, len(tiles), thin))
+    for n_done, i in enumerate(keep):
+        s = tiles[i]
         dst = out / 'tiles' / f'{s}.npz'
         if dst.exists():
             continue
@@ -357,18 +364,29 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
         tile, gt = load_tile(s), load_gt(s)
         mean = img_canvas(area).reshape(-1, tile.shape[-1]).mean(0)
         frames, shares = {}, {}
-        jobs = [('f', flat(tile, mean, W, ox, oy), np.full(nc, np.nan))]
-        for a, (da, x0, y0, sh) in sur.items():
-            jobs.append((a, compose(tile, img_canvas(da), x0, y0, W, ox, oy), sh))
+        jobs = []
+        if 'spill' in arms:
+            jobs.append(('f', flat(tile, mean, W, ox, oy), np.full(nc, np.nan)))
+            for a, (da, x0, y0, sh) in sur.items():
+                jobs.append((a, compose(tile, img_canvas(da), x0, y0, W, ox, oy), sh))
+        if 'a' in arms:
+            jobs.append(('a', tile, np.full(nc, np.nan)))
+        if 'c' in arms:
+            bx0, by0 = boxes[s][1][0] - ox, boxes[s][1][1] - oy      # interior: the window is unshifted
+            jobs.append(('c', img_canvas(area)[by0:by0 + W, bx0:bx0 + W].copy(), np.full(nc, np.nan)))
         for a, fr, sh in jobs:
             pred, fused, pres = infer(fr)
-            frames[a] = (pred[oy:oy + th, ox:ox + tw], fused[:, oy:oy + th, ox:ox + tw], pres)
+            if a != 'a':
+                pred, fused = pred[oy:oy + th, ox:ox + tw], fused[:, oy:oy + th, ox:ox + tw]
+            if pred.shape != gt.shape:
+                raise SystemExit(f'⛔ {s} arm {a}: prediction {pred.shape} vs label {gt.shape}')
+            frames[a] = (pred, fused, pres)
             shares[a] = sh
         rec = tile_record(gt, frames, qidx, nc, tau, bg, real, inner)
         save_record(dst, rec, shares, area)
-        if (i + 1) % 10 == 0 or i + 1 == len(tiles):
+        if (n_done + 1) % 10 == 0 or n_done + 1 == len(keep):
             g = rec['gate_diff'] / max(rec['gate_px'], 1)
-            log(f'  [{i + 1}/{len(tiles)}] {(time.time() - t0) / 60:.1f} min, gate on this tile {g:.1e}')
+            log(f'  [{n_done + 1}/{len(keep)}] {(time.time() - t0) / 60:.1f} min, gate on this tile {g:.1e}')
 
 
 def sample_tiles(inner_tiles, boxes, per_area, seed):
@@ -386,13 +404,22 @@ def sample_tiles(inner_tiles, boxes, per_area, seed):
 # ------------------------------------------------------------------ subcommands
 def cmd_run(args):
     sys.path.insert(0, os.getcwd())
-    import segearthov3_segmentor  # noqa: F401
-    import custom_datasets        # noqa: F401
-    import custom_transforms      # noqa: F401
+    if args.backend == 'sam3':                 # cwd ~/SegEarth-OV-3, env segov3
+        import segearthov3_segmentor  # noqa: F401
+        import custom_datasets        # noqa: F401
+        import custom_transforms      # noqa: F401
+    else:                                      # cwd ~/SegEarth-OV, env coninfer: the CLIP pipelines
+        import coninfer_cache         # noqa: F401  registers SegEarthSegmentation + SimFeatUp fallback
     from PIL import Image
     from mmseg.apis import init_model, inference_model
 
-    stems0, img_dir0, ann_dir0, ext, aext, rzl = cp.dataset(args.config)
+    if bool(args.img_dir) != bool(args.ann_dir) or (args.img_dir and args.rzl is None):
+        raise SystemExit('⛔ --img-dir, --ann-dir and --rzl go together (print them with `dirs`)')
+    stems0, img_dir0, ann_dir0, ext, aext, rzl = cp.dataset(args.config) if not args.img_dir else \
+        (None, Path(args.img_dir), Path(args.ann_dir), None, None, bool(args.rzl))
+    if args.img_dir:                           # the SAME tiles as another pipeline's run (`dirs`)
+        ext = next(e for e in cp.EXTS if any(img_dir0.glob(f'*{e}')))
+        aext = next((e for e in cp.EXTS if any(ann_dir0.glob(f'*{e}'))), ext)
     where, stems = {}, []
     for sp in args.splits.split(','):
         # another split of the same dataset: the config's layout with '/val' replaced
@@ -411,15 +438,20 @@ def cmd_run(args):
     names = cp.class_names(args.config)
     nc = len(names)
     model = init_model(args.config, device='cuda')
-    if not hasattr(model, 'last_fused') or not hasattr(model, 'last_presence'):
-        raise SystemExit('⛔ this segearthov3_segmentor.py is not the instrumented one. Run:\n'
-                         '   cp ~/FreeTraining-OVSS/reference/segearthov3_segmentor.py ~/SegEarth-OV-3/')
+    if 'test_pipeline' not in model.cfg:       # inference_model reads cfg.test_pipeline
+        model.cfg.test_pipeline = model.cfg.test_dataloader.dataset.pipeline
     bg = int(model.bg_idx)
-    if model.prob_thd_vec is not None:
-        tau = model.prob_thd_vec.cpu().numpy()
+    if args.backend == 'sam3':
+        if not hasattr(model, 'last_fused') or not hasattr(model, 'last_presence'):
+            raise SystemExit('⛔ this segearthov3_segmentor.py is not the instrumented one. Run:\n'
+                             '   cp ~/FreeTraining-OVSS/reference/segearthov3_segmentor.py ~/SegEarth-OV-3/')
+        tau = model.prob_thd_vec.cpu().numpy() if model.prob_thd_vec is not None else np.float32(model.prob_thd)
+        qidx = model.query_idx.cpu().numpy()
     else:
-        tau = np.float32(model.prob_thd)
-    qidx = model.query_idx.cpu().numpy()
+        tau, qidx = np.float32(model.prob_thd), np.arange(nc)
+        print(f'  {type(model).__name__}: no presence gate; S_pres is recorded as 1')
+        print(f'  slide_crop {getattr(model, "slide_crop", "?")}, slide_stride {getattr(model, "slide_stride", "?")}, '
+              f'test_pipeline {model.cfg.get("test_pipeline")}')
     real = [c for c in range(nc) if c != bg]
     print(f'{len(stems)} tiles, classes {names}, bg_idx {bg} ({names[bg]}), tau {tau}, queries {len(qidx)}')
 
@@ -456,7 +488,8 @@ def cmd_run(args):
     (out / 'meta.json').write_text(json.dumps(dict(
         config=args.config, classes=names, bg=bg, real=real, tau=np.asarray(tau).tolist(), window=args.window,
         stride=args.stride, top=args.top, low=args.low, inner=args.inner, seed=args.seed,
-        per_area=args.per_area, order=order, n_tiles=len(tiles), splits=args.splits), indent=1))
+        per_area=args.per_area, order=order, n_tiles=len(range(0, len(tiles), args.thin)), splits=args.splits,
+        backend=args.backend, arms=args.arms, thin=args.thin), indent=1))
     tmpd = Path(tempfile.mkdtemp(prefix='spill_'))
     tmp = tmpd / 'frame.png'
 
@@ -464,6 +497,11 @@ def cmd_run(args):
         Image.fromarray(fr).save(tmp)
         r = inference_model(model, str(tmp))
         pred = r.pred_sem_seg.data[0].cpu().numpy()
+        if args.backend != 'sam3':
+            lg = r.seg_logits.data.float().cpu().numpy()
+            if lg.shape != (nc,) + pred.shape:
+                raise SystemExit(f'⛔ seg_logits {lg.shape} vs ({nc},) + {pred.shape}')
+            return pred, lg, np.ones(nc, np.float32)
         fused = model.last_fused.float().cpu().numpy()
         pres = np.asarray(model.last_presence, np.float32)
         if pres.shape[0] != 1 or fused.shape[1:] != pred.shape:
@@ -473,7 +511,8 @@ def cmd_run(args):
 
     process(tiles, boxes, img_canvas, gt_canvas, lambda s: load_img(s),
             lambda s: cp.gt_from_raw(load_raw(s), rzl, nc), infer, real, nc, tau, bg, qidx,
-            args.window, args.stride, args.top, args.low, args.inner, args.seed, out, print)
+            args.window, args.stride, args.top, args.low, args.inner, args.seed, out, print,
+            arms=args.arms.split(','), thin=args.thin)
     tmp.unlink(missing_ok=True)
     tmpd.rmdir()
     print('done. Next: context_spill.py report --out', out)
@@ -515,6 +554,145 @@ def cmd_report(args):
     print('\n'.join(L))
 
 
+def cmd_dirs(args):
+    """Print the absolute image dir, label dir and reduce_zero_label of a config's test split, so a
+    second pipeline can be run on exactly the same tiles and labels."""
+    _, img_dir, ann_dir, _, _, rzl = cp.dataset(args.config)
+    print(Path(img_dir).resolve(), Path(ann_dir).resolve(), int(bool(rzl)))
+
+
+def merge_dirs(dirs, tag):
+    """Records of several run dirs of ONE pipeline, merged per tile; arm names get a `tag:` prefix."""
+    out = {}
+    for d in dirs:
+        for r in load_records(Path(d).expanduser() / 'tiles'):
+            m = out.setdefault(r['stem'], dict(stem=r['stem'], area=r['area'], conf={}, conf_in={},
+                                               gate={tag: np.zeros(2, np.int64)}))
+            for a, c in r['conf'].items():
+                m['conf'][f'{tag}:{a}'] = c
+            for a, c in r['conf_in'].items():
+                m['conf_in'][f'{tag}:{a}'] = c
+            m['gate'][tag] = m['gate'][tag] + r['gate']
+    return out
+
+
+def analyse_compare(recs, real, names):
+    """SAM 3 (tag S) against a second pipeline (tag C) on identical tiles and surrounds."""
+    out = dict(n_tiles=len(recs), n_areas=len({r['area'] for r in recs}), classes={})
+    for t in ('S', 'C'):
+        g = sum(r['gate'][t] for r in recs)
+        out[f'gate_{t}'] = float(g[1] / max(g[0], 1))
+    # G3: both pipelines scored the same labels (row sums of every arm agree, tile by tile)
+    out['gt_mismatch'] = int(sum(int((r['conf']['S:f'].sum(1) != r['conf']['C:f'].sum(1)).any()) for r in recs))
+
+    def S(rs, t, k, field='conf'):
+        P = lambda a: sum(r[field][f'{t}:{a}'] for r in rs)  # noqa: E731
+        return fp_rate(P(f'H{k}'), k) - fp_rate(P(f'L{k}'), k)
+
+    for k in real:
+        c = dict(k=k)
+        for t in ('S', 'C'):
+            c[f'spill_{t}'] = jackknife(recs, lambda rs, t=t: S(rs, t, k))
+            c[f'inner_{t}'] = jackknife(recs, lambda rs, t=t: S(rs, t, k, 'conf_in'))
+        c['diff'] = jackknife(recs, lambda rs: S(rs, 'S', k) - S(rs, 'C', k))
+        out['classes'][names[k]] = c
+
+    def M(rs, t, a):
+        return cp.miou(sum(r['conf'][f'{t}:{a}'] for r in rs), real)
+
+    for t in ('S', 'C'):
+        out[f'miou_{t}'] = {a: M(recs, t, a) for a in ('a', 'f', 'c')}
+        out[f'ctx_{t}'] = jackknife(recs, lambda rs, t=t: M(rs, t, 'c') - M(rs, t, 'f'))
+        out[f'scale_{t}'] = jackknife(recs, lambda rs, t=t: M(rs, t, 'f') - M(rs, t, 'a'))
+    out['ctx_diff'] = jackknife(recs, lambda rs: (M(rs, 'S', 'c') - M(rs, 'S', 'f')) - (M(rs, 'C', 'c') - M(rs, 'C', 'f')))
+    out['mean_spill_C'] = float(np.mean([c['spill_C'][0] for c in out['classes'].values()]))
+    return out
+
+
+def score_compare(an, names):
+    """prereg/predict_spillover_clip.md."""
+    C = an['classes']
+    g, b = C[names[2]], C[names[1]]
+    weaker = lambda c: c['spill_C'][0] < 0.5 * c['spill_S'][0] and c['diff'][2] > 0  # noqa: E731
+    cs, cc, cd = an['ctx_S'][0], an['ctx_C'][0], an['ctx_diff']
+    P = [('G', f'both pipelines: own-rule recombination reproduces the prediction (≤ {GATE_DISAGREE:g})',
+          f'SAM 3 {an["gate_S"]:.1e}, CLIP {an["gate_C"]:.1e}',
+          an['gate_S'] <= GATE_DISAGREE and an['gate_C'] <= GATE_DISAGREE),
+         ('G3', 'identical labels on every tile for both pipelines', f'{an["gt_mismatch"]} tiles differ',
+          an['gt_mismatch'] == 0),
+         ('C1', f'{names[2]} AND {names[1]}: CLIP S_k < half of SAM 3\'s, and paired CI of (SAM 3 − CLIP) > 0',
+          f'{names[2]} {g["spill_S"][0]:+.2f} vs {g["spill_C"][0]:+.2f} [diff CI {g["diff"][2]:+.2f}, {g["diff"][3]:+.2f}]; '
+          f'{names[1]} {b["spill_S"][0]:+.2f} vs {b["spill_C"][0]:+.2f} [{b["diff"][2]:+.2f}, {b["diff"][3]:+.2f}]',
+          weaker(g) and weaker(b)),
+         ('C2', 'context content gain (c − f): CLIP < half of SAM 3\'s, SAM 3 ≥ +2.0, paired CI > 0',
+          f'SAM 3 {cs:+.2f}, CLIP {cc:+.2f} [diff CI {cd[2]:+.2f}, {cd[3]:+.2f}]',
+          cc < 0.5 * cs and cs >= 2.0 and cd[2] > 0),
+         ('C3', 'CLIP spills the other way on average (mean S_k over the 5 classes ≤ 0)',
+          f'{an["mean_spill_C"]:+.2f}', an['mean_spill_C'] <= 0)]
+    ok = {k: o for k, _, _, o in P}
+    if not (ok['G'] and ok['G3']):
+        branch = '⛔ A gate failed: nothing is read.'
+    elif ok['C1'] and ok['C2']:
+        branch = ('⭐ C1 and C2 hold: both the context gain and the spillover are specific to SAM 3 among the two '
+                  'pipelines. The context paper states them as properties of frame-level (presence-gated, '
+                  'global-attention) concept segmenters, with SegEarth-OV as the contrast.')
+    elif ok['C1']:
+        branch = ('⚠️ C1 holds, C2 does not: CLIP also gains from real context but does not spill. The gain is '
+                  'generic; the hazard is SAM 3\'s.')
+    elif ok['C2']:
+        branch = ('⚠️ C2 holds, C1 does not: CLIP spills too but gains less from context. The hazard is generic; '
+                  'the gain is SAM 3\'s.')
+    else:
+        branch = ('⚠️ Neither: both effects appear in CLIP as well. The paper\'s claim becomes a protocol claim '
+                  'about every pipeline: what surrounds a tile changes its labels, and tile-isolated benchmarks '
+                  'hide it.')
+    return P, branch
+
+
+def cmd_compare(args):
+    S, C = merge_dirs(args.sam3, 'S'), merge_dirs([args.clip], 'C')
+    stems = sorted(set(S) & set(C))
+    meta = json.loads((Path(args.clip).expanduser() / 'meta.json').read_text())
+    real, names = meta['real'], meta['classes']
+    need = ['f', 'a', 'c'] + [f'{h}{k}' for h in 'HL' for k in real]
+    recs = []
+    for st in stems:
+        r = S[st]
+        r['conf'].update(C[st]['conf'])
+        r['conf_in'].update(C[st]['conf_in'])
+        r['gate'].update(C[st]['gate'])
+        if all(f'{t}:{a}' in r['conf'] for t in 'SC' for a in need):
+            recs.append(r)
+    if len(recs) < meta['n_tiles']:
+        raise SystemExit(f'⛔ only {len(recs)} of {meta["n_tiles"]} CLIP tiles have every SAM 3 and CLIP arm')
+    an = analyse_compare(recs, real, names)
+    P, branch = score_compare(an, names)
+    f = lambda x: f'{x:+.2f}' if np.isfinite(x) else '—'  # noqa: E731
+    ci = lambda t: f'{f(t[0])} [{f(t[2])}, {f(t[3])}]'  # noqa: E731
+    L = ['# Context spillover — SAM 3 against a CLIP pipeline (SegEarth-OV), same tiles and surrounds', '',
+         f'{an["n_tiles"]} tiles from {an["n_areas"]} source images. Each pipeline uses its published config and '
+         'vocabulary; class indices match the ground truth.', '',
+         '| class | SAM 3 S_k | CLIP S_k | SAM 3 − CLIP | SAM 3 inner | CLIP inner |', '|---|---|---|---|---|---|']
+    for n, c in an['classes'].items():
+        L.append(f'| {n} | {ci(c["spill_S"])} | {ci(c["spill_C"])} | {ci(c["diff"])} | {ci(c["inner_S"])} | {ci(c["inner_C"])} |')
+    L += ['', '| real-class mIoU | tile alone (a) | flat surround (f) | real window (c) | c − f | f − a |',
+          '|---|---|---|---|---|---|']
+    for t, lab in (('S', 'SAM 3'), ('C', 'CLIP')):
+        m = an[f'miou_{t}']
+        L.append(f'| {lab} | {m["a"]:.2f} | {m["f"]:.2f} | {m["c"]:.2f} | {ci(an[f"ctx_{t}"])} | {ci(an[f"scale_{t}"])} |')
+    L += [f'| SAM 3 − CLIP | | | | {ci(an["ctx_diff"])} | |', '', '| | prediction | measured | |', '|---|---|---|---|']
+    for k, txt, m, ok in P:
+        L.append(f'| **{k}** | {txt} | {m} | {"✅" if ok else "⛔"} |')
+    L += ['', '## Branch (fixed in advance)', '', branch]
+    Path(args.md).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.md).write_text('\n'.join(L) + '\n')
+    if args.json:
+        Path(args.json).write_text(json.dumps(dict(analysis=an, predictions=[dict(k=k, text=t, measured=m, ok=bool(o))
+                                                                         for k, t, m, o in P], branch=branch),
+                                              indent=1, default=float))
+    print('\n'.join(L))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -529,14 +707,29 @@ def main():
     r.add_argument('--per-area', type=int, default=22)
     r.add_argument('--seed', type=int, default=0)
     r.add_argument('--splits', default='val', help="comma list; 'train' swaps '/val' in the config's paths")
+    r.add_argument('--backend', choices=('sam3', 'mmseg'), default='sam3',
+                   help='sam3: SegEarth-OV3 (instrumented, presence read off); mmseg: any mmseg segmentor '
+                        'returning per-class seg_logits, e.g. SegEarth-OV run from its own clone')
+    r.add_argument('--arms', default='spill', help="comma list of: spill (f + H/L), a (tile alone), c (real window)")
+    r.add_argument('--thin', type=int, default=1, help='score every k-th sampled tile (same surrounds)')
+    r.add_argument('--img-dir', default=None, help='tiles to use instead of the config\'s (see `dirs`)')
+    r.add_argument('--ann-dir', default=None)
+    r.add_argument('--rzl', type=int, default=None, help='reduce_zero_label of those labels (1/0)')
     p = sub.add_parser('report')
     p.add_argument('--out', required=True)
     p.add_argument('--md', required=True)
     p.add_argument('--json', default=None)
     p.add_argument('--scorecard', choices=('pilot', 'vaihingen'), default='pilot')
     p.add_argument('--title', default='Potsdam pilot')
+    d = sub.add_parser('dirs')
+    d.add_argument('--config', required=True)
+    c = sub.add_parser('compare')
+    c.add_argument('--sam3', nargs='+', required=True, help='SAM 3 run dirs (spill arms + a,c), merged per tile')
+    c.add_argument('--clip', required=True)
+    c.add_argument('--md', required=True)
+    c.add_argument('--json', default=None)
     a = ap.parse_args()
-    {'run': cmd_run, 'report': cmd_report}[a.cmd](a)
+    {'run': cmd_run, 'report': cmd_report, 'dirs': cmd_dirs, 'compare': cmd_compare}[a.cmd](a)
 
 
 if __name__ == '__main__':

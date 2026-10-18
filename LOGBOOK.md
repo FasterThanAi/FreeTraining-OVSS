@@ -2103,3 +2103,12 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   Vaihingen), V4 ✅, V5 unscorable. Branch: the class pattern replicates across sensors.
 - Effects are 3–8× smaller than Potsdam, partly from dose (small images; A1 fallback for road/building), and
   the gate/dense route flips for both classes. Grass recall +11.9 on both datasets.
+
+## 18 Oct 2026 — CLIP contrast for spillover and context pre-registered (`prereg/predict_spillover_clip.md`)
+
+- SegEarth-OV (published Potsdam config) on every 2nd pilot tile (154, all 14 images), identical surrounds,
+  plus tile-alone and real-window arms for both pipelines. C1: CLIP spills < ½ SAM 3 (grass, building);
+  C2: CLIP's context gain c − f < ½ SAM 3's; C3 (low confidence): CLIP contrast via [CLS] bias subtraction.
+- `context_spill.py` gained `--backend mmseg`, `--arms`, `--thin`, `--img-dir/--ann-dir/--rzl`, `dirs`,
+  `compare`; synthetic gate extended (thinned runs reproduce unthinned surrounds exactly; compare runs).
+  Runner `scripts/run_spill_clip.sh`; `spill_status.sh clip`.
