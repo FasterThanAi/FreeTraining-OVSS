@@ -10,13 +10,16 @@ SEG3=~/SegEarth-OV-3
 SEGOV=${SEGOV:-~/SegEarth-OV}
 O=~/outputs
 die() { echo "!! $*"; exit 1; }
-source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not found"
+# conda's activate/deactivate hooks (e.g. cuda-nvcc's) read unset variables, which `set -u` turns
+# into a fatal error (18 Oct: "CUDAARCHS_BACKUP: unbound variable"). Relax -u around every conda call.
+act() { set +u; conda activate "$1"; local r=$?; set -u; return $r; }
+set +u; source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not found"; set -u
 [ -d "$O/spill_potsdam/tiles" ] || die "the SAM 3 pilot run ($O/spill_potsdam) is missing"
 [ -f "$SEGOV/segearth_segmentor.py" ] || die "SegEarth-OV clone not found at $SEGOV (set SEGOV=...)"
 [ -f "$SEGOV/configs/cfg_potsdam.py" ] || die "$SEGOV/configs/cfg_potsdam.py missing"
 
 echo "######## 1 SAM 3: tile-alone and real-window arms (segov3)  $(date)"
-conda activate segov3 || die "no segov3 env"
+act segov3 || die "no segov3 env"
 cd "$SEG3" || die "no $SEG3"
 python "$REPO/scripts/test_context_spill.py" | tail -n 1 | grep -q 'G-SYNTH PASS' || die "synthetic gate failed"
 read IMG ANN RZL < <(python "$REPO/scripts/context_spill.py" dirs --config configs/cfg_potsdam.py | tail -n 1)
@@ -26,7 +29,7 @@ python "$REPO/scripts/context_spill.py" run --config configs/cfg_potsdam.py --ar
   --out "$O/spill_potsdam_ac" || die "SAM 3 a,c run failed"
 
 echo "######## 2 SegEarth-OV (CLIP): every arm, same tiles and surrounds (coninfer)  $(date)"
-conda activate coninfer || die "no coninfer env"
+act coninfer || die "no coninfer env"
 cd "$SEGOV" || die "no $SEGOV"
 python "$REPO/scripts/context_spill.py" run --backend mmseg --config configs/cfg_potsdam.py \
   --img-dir "$IMG" --ann-dir "$ANN" --rzl "$RZL" --arms spill,a,c --thin 2 \
