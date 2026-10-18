@@ -80,17 +80,23 @@ def candidates(gt_canvas, W, stride, ring, nc):
 
 def pick_surrounds(cands, centre_area, real, rng, top=10, low=0.01):
     """{arm: (area, x0, y0, share)}: H<k> random among the `top` richest-in-k windows of other
-    source images, L<k> random among windows of other images with ring share of k <= low."""
+    source images, L<k> random among windows of other images with ring share of k <= low.
+    If NO window meets `low` (Vaihingen road: impervious surface is in every 1024 ring), L<k> is
+    random among the `top` POOREST windows instead (prereg amendment A1). The fallback draws the
+    same single integer, so every case that meets `low` is unchanged."""
     other = [c for c in cands if c[0] != centre_area]
-    out = {}
+    out, fell = {}, []
     for k in real:
         rich = sorted(other, key=lambda c: -c[3][k])[:top]
         poor = [c for c in other if c[3][k] <= low]
+        if not poor:
+            poor = sorted(other, key=lambda c: c[3][k])[:top]
+            fell.append(k)
         if not rich or not poor:
-            raise SystemExit(f'⛔ class {k}: no rich or no poor surround available '
-                             f'(rich {len(rich)}, poor {len(poor)}) for centre {centre_area}')
+            raise SystemExit(f'⛔ class {k}: no surround from another source image for centre {centre_area}')
         out[f'H{k}'] = rich[rng.integers(len(rich))]
         out[f'L{k}'] = poor[rng.integers(len(poor))]
+    out['_fallback'] = fell
     return out
 
 
@@ -332,14 +338,22 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
     cands = candidates(gt_canvas, W, stride, ring, nc)
     log(f'  {len(cands)} candidate surrounds from {len(gt_canvas)} source images')
     (out / 'tiles').mkdir(parents=True, exist_ok=True)
+    # every surround is chosen BEFORE any inference (each tile has its own rng), so a design gap
+    # stops the run at once and the fallback use is logged up front
+    picks = [pick_surrounds(cands, boxes[s][0], real, np.random.default_rng([seed, i]), top, low)
+             for i, s in enumerate(tiles)]
+    for k in real:
+        nf = sum(k in p['_fallback'] for p in picks)
+        shL = np.mean([p[f'L{k}'][3][k] for p in picks])
+        shH = np.mean([p[f'H{k}'][3][k] for p in picks])
+        log(f'  class {k}: ring share H {shH:.3f} / L {shL:.3f}; poorest-{top} fallback on {nf} of {len(picks)} tiles')
     t0 = time.time()
     for i, s in enumerate(tiles):
         dst = out / 'tiles' / f'{s}.npz'
         if dst.exists():
             continue
         area = boxes[s][0]
-        rng = np.random.default_rng([seed, i])
-        sur = pick_surrounds(cands, area, real, rng, top, low)
+        sur = {a: v for a, v in picks[i].items() if a != '_fallback'}
         tile, gt = load_tile(s), load_gt(s)
         mean = img_canvas(area).reshape(-1, tile.shape[-1]).mean(0)
         frames, shares = {}, {}

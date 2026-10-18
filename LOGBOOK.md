@@ -2093,3 +2093,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Pre-registered the Vaihingen replication (val+train, same settings, per-class bars V1–V5). Added
   `--splits` and the Vaihingen scorecard to `context_spill.py`; `spill_status.sh` takes the dataset.
 - The run log was not committed (`*.log` is gitignored); the status script now copies it as `*_run_log.txt`.
+- Vaihingen launch 1 stopped before inference: no ≤1%-road surround exists (road is in every ring).
+  Amendment A1 (before any outcome): poorest-10 fallback only where no window meets the bar; Potsdam
+  draws unchanged; surrounds now chosen up front with per-class fallback counts in the log.

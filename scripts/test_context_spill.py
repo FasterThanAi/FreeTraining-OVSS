@@ -105,6 +105,16 @@ def main():
             assert got[i, j] == (2 if s[c] < tau[c] else c)
     print('  decide(): matches the brute-force rule')
 
+    # pick_surrounds: unchanged where a <= low window exists; poorest-`top` fallback where none does
+    sh = lambda *v: np.array(v, float)  # noqa: E731
+    cands = [('A', 0, 0, sh(0.9, 0.1)), ('B', 0, 0, sh(0.5, 0.5)), ('B', 1, 0, sh(0.005, 0.995)),
+             ('C', 0, 0, sh(0.3, 0.7)), ('C', 1, 0, sh(0.2, 0.8))]
+    p = cs.pick_surrounds(cands, 'A', [0], np.random.default_rng(0), top=2, low=0.01)
+    assert p['L0'][3][0] == 0.005 and p['_fallback'] == []
+    p = cs.pick_surrounds([c for c in cands if c[3][0] > 0.01], 'A', [0], np.random.default_rng(0), top=2, low=0.01)
+    assert p['_fallback'] == [0] and p['L0'][3][0] in (0.2, 0.3), p
+    print('  pick_surrounds(): exact below the bar, poorest-top fallback above it')
+
     img, gt = scene(np.random.default_rng(1))
     for mode, want in (('null', dict(K=False, P1=False, v_V1=False)),
                        ('presence', dict(G=True, P1=True, P5=True, K=True, v_V2=False, v_V3=True, v_V5=True)),

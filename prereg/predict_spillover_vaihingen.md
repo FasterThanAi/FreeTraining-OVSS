@@ -60,3 +60,20 @@ available:
 
 GPU, `segov3`, in `~/SegEarth-OV-3`; ~35 min. Status, report and commit:
 `bash scripts/spill_status.sh vaihingen`.
+
+## Amendment A1 — 18 Oct 2026, committed BEFORE any Vaihingen frame was scored
+
+The first launch stopped while choosing surrounds, before any inference:
+`class 0: no rich or no poor surround available (rich 10, poor 0) for centre area1`.
+
+- **Cause: a design gap, not an outcome.** Impervious surface (`road`) is in every 1024 ring of every
+  other Vaihingen source image, so no window meets the ≤ 1% rule for it (242 candidates from 33 images,
+  against ~1400 on Potsdam). No frame was run and no metric was computed.
+- **Changed:** when NO window meets `--low`, `L<k>` is drawn at random from the `--top` (10)
+  **poorest** windows instead. Where a ≤ 1% window exists the rule and the random draw are unchanged,
+  so the Potsdam pilot is reproduced exactly (checked in `test_context_spill.py`).
+- Every surround is now chosen before inference, and the run log prints, per class, the mean ring
+  share under H and L and how many tiles used the fallback.
+- **Unchanged:** everything else in §1–§3, including the bars. `road` is not scored in V1–V5. If the
+  fallback fires for grass, building, tree or car, that class's H/L contrast is weaker than on
+  Potsdam; the log line says so, and the bars still apply.
