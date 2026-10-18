@@ -1,0 +1,37 @@
+nohup: ignoring input
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 398 tiles from data/Vaihingen/img_dir/val
+  split train: 344 tiles from data/Vaihingen/img_dir/train
+742 tiles, classes ['road', 'building', 'grass', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+  [10/207] 1.8 min, gate on this tile 0.0e+00
+  [20/207] 3.6 min, gate on this tile 0.0e+00
+  [30/207] 5.3 min, gate on this tile 0.0e+00
+  [40/207] 7.0 min, gate on this tile 0.0e+00
+  [50/207] 8.8 min, gate on this tile 0.0e+00
+  [60/207] 10.5 min, gate on this tile 0.0e+00
+  [70/207] 12.3 min, gate on this tile 0.0e+00
+  [80/207] 14.0 min, gate on this tile 0.0e+00
+  [90/207] 15.8 min, gate on this tile 0.0e+00
+  [100/207] 17.5 min, gate on this tile 0.0e+00
+  [110/207] 19.2 min, gate on this tile 0.0e+00
+  [120/207] 21.0 min, gate on this tile 0.0e+00
+  [130/207] 22.8 min, gate on this tile 0.0e+00
+  [140/207] 24.5 min, gate on this tile 0.0e+00
+  [150/207] 26.2 min, gate on this tile 0.0e+00
+  [160/207] 28.0 min, gate on this tile 0.0e+00
+  [170/207] 29.8 min, gate on this tile 0.0e+00
+  [180/207] 31.5 min, gate on this tile 0.0e+00
+  [190/207] 33.3 min, gate on this tile 0.0e+00
+  [200/207] 35.0 min, gate on this tile 0.0e+00
+  [207/207] 36.3 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen
