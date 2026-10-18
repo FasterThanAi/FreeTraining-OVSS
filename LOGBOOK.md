@@ -2096,3 +2096,10 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Vaihingen launch 1 stopped before inference: no ≤1%-road surround exists (road is in every ring).
   Amendment A1 (before any outcome): poorest-10 fallback only where no window meets the bar; Potsdam
   draws unchanged; surrounds now chosen up front with per-class fallback counts in the log.
+
+## 18 Oct 2026 — spillover Vaihingen scored: pattern replicates, size and route do not
+
+- V1 ✅ (grass +1.03, building +1.49 pp), V2 ✅ (tree −0.06, car +0.05), V3 ⛔ (building route is dense on
+  Vaihingen), V4 ✅, V5 unscorable. Branch: the class pattern replicates across sensors.
+- Effects are 3–8× smaller than Potsdam, partly from dose (small images; A1 fallback for road/building), and
+  the gate/dense route flips for both classes. Grass recall +11.9 on both datasets.

@@ -74,8 +74,67 @@ each rich surround promotes its own class and not the others.
 | ⛔ | "SAM 3 spills over in general": P1 failed (2 of 5) |
 | ⚠️ | one dataset, one sensor; the class pattern (grass, building yes; tree, car no) was read off this run |
 
-## 5. Next (pre-registered separately)
+## 5. Vaihingen replication — scored 18 Oct (`prereg/predict_spillover_vaihingen.md` + A1)
 
-The per-class pattern is now a sharp prediction. `prereg/predict_spillover_vaihingen.md` tests it on
-Vaihingen: same prompts, a different sensor (IRRG) and a different city, with the bars written before
-the run.
+Results `4b12b64` (`results/spill/vaihingen.{md,json}`). 207 interior tiles from 33 source images
+(val + train), same settings. Gate **0 px**. ⚠️ Amendment A1's fallback fired for `road` and `building`
+on **all 207 tiles**, so their "poor" surrounds still hold 8.5% and 10.5% of the class. Grass, tree and
+car met the 1% bar (tree fell back on 6 tiles).
+
+| | prediction | measured | |
+|---|---|---|---|
+| G | own-presence recombination | 0 px | ✅ |
+| ⭐ **V1** | grass AND building spill | grass **+1.03** [+0.74, +1.32], building **+1.49** [+0.95, +2.02] | ✅ |
+| ⭐ **V2** | tree AND car immune | tree −0.06, car +0.05 | ✅ |
+| V3 | building goes through the gate | gate **+0.20** / dense **+1.29** | ⛔ |
+| V4 | grass non-local | inner +0.75 [+0.32, +1.18] | ✅ |
+| V5 | grass painted on grass-free tiles | only 3 such tiles | unscorable |
+
+**Branch fired: V1 and V2 hold. The class pattern replicates across sensors** (RGB 5 cm → IRRG 9 cm,
+another city): the same two classes spill, the same two are immune.
+
+### Read honestly: the pattern replicates, the size and the route do not
+
+| | Potsdam | Vaihingen |
+|---|---|---|
+| grass S_k (pp) | **+8.43** | +1.03 |
+| grass relative to its poor-surround FP | +99% | +68% |
+| grass ring share, rich surround | 0.87 | 0.45 |
+| grass route, gate / dense | +3.13 / **+5.30** | **+0.76** / +0.27 |
+| grass Δ recall | **+11.90** | **+11.97** |
+| building S_k (pp) | +3.89 | +1.49 |
+| building route, gate / dense | **+4.05** / −0.16 | +0.20 / **+1.29** |
+| building ΔS_pres | +0.33 | **+0.007** |
+
+1. **Effects are 3–8× smaller on Vaihingen.** Part of this is dose: Vaihingen's images are small, so
+   the richest grass ring is 45% grass, not 87%; and building's "poor" surround is 10.5% building (A1).
+   Part is baseline: grass's FP rate under a poor surround is 1.51% there against 8.52% on Potsdam.
+2. ⛔ **V3 fails, and the route flips for BOTH classes.** On Potsdam building went through the gate and
+   grass through the dense evidence; on Vaihingen it is the reverse. Building's presence barely moves
+   on Vaihingen (+0.007), so the gate has nothing to transmit. **"Building spillover is a presence-gate
+   effect" is Potsdam-only; do not quote it as a property of SAM 3.**
+3. ⭐ **The helpful side replicates exactly**: a grass-rich surround raises grass recall by **+11.9 on
+   both datasets**. On Vaihingen it also raises net real-class mIoU (+2.95), where on Potsdam it cost
+   −3.03.
+4. ⚠️ **A reading that fits all ten cells, post hoc and not tested:** the gate part of S_k is large
+   only where the surround moves S_pres(k) (ΔS_pres ≳ 0.2) **and** the class already has off-class
+   dense mass to amplify (poor-surround FP ≳ 1.5%). Each failing cell lacks one of the two:
+   - Potsdam tree: ΔS_pres +0.42, but FP 0.45%.
+   - Vaihingen tree: FP 8.12%, but ΔS_pres −0.03 (presence saturated).
+   - Vaihingen building: FP 4.05%, but ΔS_pres +0.007.
+   This is a hypothesis for a mechanism pre-registration, not a finding.
+
+## 6. Where this stands
+
+| | |
+|---|---|
+| ✅ replicated | class-specific, non-local spillover: grass and building spill, tree and car do not, on two sensors |
+| ✅ replicated | the same lever helps: grass recall +11.9 on both |
+| ⛔ not replicated | the route (gate vs dense) and the size (3–8× smaller on Vaihingen) |
+| ⚠️ | two datasets with identical prompts; road and building contrasts on Vaihingen are weakened by A1 |
+
+**Honest weight:** on its own this is a moderate analysis result, a mechanism section rather than a
+paper. Its natural home is beside `CONTEXT_PADDING_RESULTS.md`: the real neighbourhood buys +4.25 /
++2.82 mIoU with no labels, and a misleading one paints classes that are not there. Both come from the
+same frame-level evidence. Remaining phase-2 steps (the two-factor mechanism, a CLIP contrast with no
+global gate) each need their own pre-registration.

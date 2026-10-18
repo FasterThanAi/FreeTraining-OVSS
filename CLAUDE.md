@@ -196,6 +196,13 @@ dense); grass is mostly DENSE (+5.30 dense / +3.13 gate). Same size deep inside 
 though tree's S_pres rises most (+0.42). ⚠️ P5's "4 classes" includes non-significant ones with share > 1; only building
 is a clean gate case. ⏳ **Vaihingen replication pre-registered** (`prereg/predict_spillover_vaihingen.md`, val+train,
 V1 grass AND building spill, V2 tree AND car immune). `bash scripts/spill_status.sh vaihingen` reports and commits.
+✅ **VAIHINGEN SCORED 18 Oct (`4b12b64`): V1 ✅ V2 ✅ → the class pattern replicates across sensors** (grass +1.03
+[+0.74, +1.32], building +1.49 [+0.95, +2.02]; tree −0.06, car +0.05; grass recall +11.97, same as Potsdam's +11.9).
+⛔ **But effects are 3–8× smaller and V3 FAILS: the route flips for both classes** (Vaihingen building gate +0.20 / dense
++1.29, ΔS_pres +0.007), so **"building spillover is a gate effect" is Potsdam-only.** ⚠️ A1's fallback fired for road and
+building on all 207 tiles (poor surrounds 8.5% / 10.5%). V5 unscorable (3 grass-free tiles). Post-hoc two-factor reading
+(gate part needs ΔS_pres ≳ 0.2 AND off-class FP ≳ 1.5%) fits all 10 cells, untested. Honest weight: a mechanism section
+beside CONTEXT_PADDING, not a standalone paper.
 
 ### ⛔ DIRECTION G (geographic disparity) IS CLOSED — 17 Oct. @GEO_RESULTS.md
 
