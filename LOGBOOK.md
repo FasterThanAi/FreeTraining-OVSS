@@ -2133,3 +2133,10 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - `context_spill.py`: `--backend procsam3` (shipped prompt pool frozen), `--ref-cache` same-model smoke check,
   `family` scorer. Tested with stand-in mmseg modules and in the synthetic gate (G0 exact on a matching cache,
   catches a corrupted one). Runner `scripts/run_spill_family.sh`; `spill_status.sh family`.
+- Family run stopped at its same-model check: ConInfer alone agreed with its cache on 76.33%. Diagnostic
+  (`coninfer_determinism.py`): deterministic (repeats 100%), but alone vs cache 78.74% and in its recorded batch
+  of 8 vs cache 99.05% — ConInfer's GMM is fitted over the batch, so its output depends on batch-mates. ProC-SAM3
+  smoke passed (100 / 99.93 / 100%). Amendment A1 before any frame was scored: all arms stay one frame per pass;
+  new arm `ab` (tile in its recorded batch) for ConInfer, G0 read on it; batch effect ab − a reported, not scored.
+  Side effect: every ConInfer number in the project is at batch 8 (theirs 50) — untested candidate for the
+  reproduction gap.

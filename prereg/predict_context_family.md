@@ -78,3 +78,41 @@ ConInfer 154 tiles × 13 frames (DINOv3 ViT-L + CLIP); ProC-SAM3 154 × 13 at ~6
 cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs && nohup bash scripts/run_spill_family.sh > ~/logs/spill_family.log 2>&1 &
 bash scripts/spill_status.sh family
 ```
+
+## Amendment A1 — 19 Oct 2026, before any experiment frame of ConInfer or ProC-SAM3 was scored
+
+**What was found.** The runner's same-model stop (§1) fired on ConInfer: run alone, tile
+`2_13_1024_1536_1536_2048` agreed with the recorded cache on 76.33% of pixels. `scripts/coninfer_determinism.py`
+(`7521b84`) separated the explanations on 3 tiles:
+
+| | 2_13_1024_1536 | 4_13_4608_0 | 5_15_2560_0 | mean |
+|---|---|---|---|---|
+| unseeded repeat | 100.00% | 100.00% | 100.00% | 100.00% |
+| seeded repeat | 100.00% | 100.00% | 100.00% | 100.00% |
+| tile alone vs cache | 76.33% | 78.96% | 80.91% | 78.74% |
+| ⭐ tile in its recorded batch of 8 vs cache | **99.99%** | **97.18%** | **99.98%** | **99.05%** |
+
+ConInfer is deterministic, and **its prediction for a tile depends on which other tiles share its batch**
+(its GMM, `gmm_fitting` at `ConInfer_segmentor.py:263`, is fitted over the batch). The cache was made by
+the runner's test loop in batches of 8 in sorted file order. So G0 as written (arm `a` vs that cache) fails for
+the correct model and config, and cannot test what it was written to test. ProC-SAM3 is not affected: alone it
+agrees with its cache on 100.00 / 99.93 / 100.00%.
+
+**What changes.**
+1. Every arm of every pipeline stays one frame per forward pass, as already for SAM 3 and SegEarth-OV. For
+   ConInfer, arm `a` is therefore the tile genuinely alone, which is the tile-isolated protocol F1 is about.
+2. **New arm `ab`, ConInfer only:** the tile inside the batch its cache was made with (8 tiles, sorted order).
+   **ConInfer's G0 is read on `ab` vs the cache**, same bar (|Δ real-class mIoU| ≤ 0.5). The runner's smoke stop
+   also uses `ab` for ConInfer and only reports the alone agreement. ProC-SAM3's G0 is unchanged.
+3. **Descriptive, not scored:** ConInfer's batch effect `ab − a`, real-class mIoU, jackknife interval. It is not
+   read as context: batch-mates in sorted order are mostly tiles of the same source image, but they are not the
+   window, and the batch size is a dataloader setting, not a design choice of the method.
+
+**What does not change:** tiles, surrounds, arms `f`/`H`/`L`/`a`/`c`, every statistic and bar, F1–F4 and the
+branch table. No outcome had been seen.
+
+⚠️ **A reproducibility consequence for work outside this experiment, recorded here first.** Every ConInfer
+number in this project was made at batch 8 (`CONINFER_RESULTS.md`: "8 instead of 50, for one 16 GB card"), so
+those comparisons are internally consistent but describe ConInfer at batch 8 in sorted order. Their published
+numbers would then be at batch 50, which is an **untested** candidate for the −2.34 LoveDA / −12.05 OEM
+reproduction gap.

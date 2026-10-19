@@ -150,18 +150,24 @@ def family_check(img, gt):
                 boxes[f'{a}_{x0}_{y0}_{x0 + T}_{y0 + T}'] = (a, (x0, y0, x0 + T, y0 + T))
     tiles = cs.sample_tiles(cs.interior(boxes, hw, W, T, T), boxes, 4, 0)
     crop = lambda s, arr: arr[boxes[s][0]][boxes[s][1][1]:boxes[s][1][3], boxes[s][1][0]:boxes[s][1][2]]  # noqa: E731
-    go = lambda mode, out, arms, thin: cs.process(  # noqa: E731
+    go = lambda mode, out, arms, thin, ab=None: cs.process(  # noqa: E731
         tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt), fake(mode), REAL, NC,
-        np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out, lambda *_: None, arms=arms, thin=thin)
+        np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out, lambda *_: None, arms=arms, thin=thin,
+        infer_ab=None if ab is None else (lambda s: fake(ab)(bump(crop(s, img)))))
+
+    def bump(tile):                    # 'what the batch-mates change': a stripe decoded as another class
+        t2 = tile.copy()
+        t2[:, :96, 0] = (t2[:, :96, 0].astype(int) + 40) % 240
+        return t2
     n_thin = len(range(0, len(tiles), 2))
 
     def meta(d, n):
         (d / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, bg=BG, tau=0.1, n_tiles=n)))
 
-    def cache(d, mode, corrupt=False):
+    def cache(d, mode, corrupt=False, pre=lambda x: x):
         d.mkdir(parents=True)
         for st in tiles:
-            pred, fused, pres = fake(mode)(crop(st, img))
+            pred, fused, pres = fake(mode)(pre(crop(st, img)))
             sc = fused * pres[:, None, None]
             p, c = sc.argmax(0), sc.max(0)
             if corrupt:
@@ -175,11 +181,15 @@ def family_check(img, gt):
         go('presence', d / 's_full', ('spill',), 1)
         go('presence', d / 's_ac', ('a', 'c'), 2)
         meta(d / 's_full', len(tiles))
-        for n, mode in (('segov', 'null'), ('cin', 'null'), ('proc', 'presence')):
+        for n, mode in (('segov', 'null'), ('proc', 'presence')):
             go(mode, d / n, ('spill', 'a', 'c'), 2)
             meta(d / n, n_thin)
+        # ConInfer as measured (A1): alone it is pixel-local, inside its recorded batch it is the same
+        # model on a perturbed tile, and its cache was made in batches. G0 must be read on 'ab', not on 'a'.
+        go('null', d / 'cin', ('spill', 'a', 'c', 'ab'), 2, ab='null')
+        meta(d / 'cin', n_thin)
         cache(d / 'ref_s3', 'presence')
-        cache(d / 'ref_cin', 'null')
+        cache(d / 'ref_cin', 'null', pre=bump)
         cache(d / 'ref_proc', 'presence')
         cache(d / 'ref_bad', 'presence', corrupt=True)
         res = {}
@@ -191,11 +201,16 @@ def family_check(img, gt):
                     ref=[f'SAM 3={d / "ref_s3"}', f'ConInfer={d / "ref_cin"}', f'ProC-SAM3={d / proc_ref}'],
                     new_re='coninfer|proc', md=str(d / f'{lab}.md'), json=str(d / f'{lab}.json')))
             res[lab] = json.loads((d / f'{lab}.json').read_text())
+            res[f'{lab}_md'] = (d / f'{lab}.md').read_text()
     ok = {x['k']: x['ok'] for x in res['good']['predictions']}
     pipes = res['good']['analysis']['pipes']
     for t in ('SAM 3', 'ConInfer', 'ProC-SAM3'):
         assert pipes[t]['g0'] is not None and abs(pipes[t]['g0']['delta']) < 1e-9, (t, pipes[t]['g0'])
     assert pipes['SegEarth-OV']['g0'] is None
+    cin = pipes['ConInfer']
+    assert cin['g0']['arm'] == 'ab' and 'batch_effect' in cin, cin['g0']
+    assert abs(cin['miou']['a'] - cin['g0']['ref']) > 1e-3, cin['miou']   # G0 on 'a' would have failed
+    assert 'Batch dependence' in (d_md := res['good_md'])
     assert ok['G'] and ok['G3'] and ok['G0'], ok
     pos = lambda c: c[0] >= 0.25 and c[2] > 0  # noqa: E731
     sp = pipes['ProC-SAM3']['spill']
@@ -207,7 +222,8 @@ def family_check(img, gt):
     assert not bad['G0'] and not bad['F3'], bad                # a wrong model is caught and not read
     print(f'  family: G0 exact on matching caches, caught a corrupted one '
           f'(Δ {res["bad"]["analysis"]["pipes"]["ProC-SAM3"]["g0"]["delta"]:+.1f}); '
-          f'F3 presence spills, F4 pixel-local does not')
+          f'F3 presence spills, F4 pixel-local does not; batch-made cache read on arm ab '
+          f'(a {cin["miou"]["a"]:.2f}, ab {cin["miou"]["ab"]:.2f}, cache {cin["g0"]["ref"]:.2f})')
 
 
 def main():

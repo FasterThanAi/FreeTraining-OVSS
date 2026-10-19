@@ -363,11 +363,15 @@ def score_vaihingen(an):
 
 # ------------------------------------------------------------------ the run loop (injectable)
 def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real, nc, tau, bg, qidx,
-            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1):
+            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1, infer_ab=None):
     """infer(frame) -> (pred (W,W), fused (nq,W,W), pres (nq,)) as numpy.
-    arms: 'spill' = f + H<k>/L<k>; 'a' = the tile alone; 'c' = its REAL 1024 window.
+    arms: 'spill' = f + H<k>/L<k>; 'a' = the tile alone; 'c' = its REAL 1024 window;
+    'ab' = the tile inside the batch its recorded cache was made with (infer_ab(stem), same return;
+    amendment A1 of prereg/predict_context_family.md, for a pipeline whose output depends on batch-mates).
     thin: score every thin-th tile of the sample. Surrounds are always drawn with the tile's index in
     the FULL sample, so a thinned run uses exactly the surrounds of the unthinned one."""
+    if 'ab' in arms and infer_ab is None:
+        raise SystemExit("⛔ arm 'ab' needs a batch inference function (--batch-ref)")
     any_tile = load_tile(tiles[0])
     th, tw = any_tile.shape[:2]
     ox, oy = (W - tw) // 2, (W - th) // 2
@@ -414,6 +418,11 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
                 raise SystemExit(f'⛔ {s} arm {a}: prediction {pred.shape} vs label {gt.shape}')
             frames[a] = (pred, fused, pres)
             shares[a] = sh
+        if 'ab' in arms:
+            pred, fused, pres = infer_ab(s)
+            if pred.shape != gt.shape:
+                raise SystemExit(f'⛔ {s} arm ab: prediction {pred.shape} vs label {gt.shape}')
+            frames['ab'], shares['ab'] = (pred, fused, pres), np.full(nc, np.nan)
         rec = tile_record(gt, frames, qidx, nc, tau, bg, real, inner)
         save_record(dst, rec, shares, area)
         if (n_done + 1) % 10 == 0 or n_done + 1 == len(keep):
@@ -564,9 +573,7 @@ def cmd_run(args):
     tmpd = Path(tempfile.mkdtemp(prefix='spill_'))
     tmp = tmpd / 'frame.png'
 
-    def infer(fr):
-        Image.fromarray(fr).save(tmp)
-        r = inference_model(model, str(tmp))
+    def unpack(r):
         pred = r.pred_sem_seg.data[0].cpu().numpy()
         if args.backend != 'sam3':
             lg = r.seg_logits.data.float().cpu().numpy()
@@ -579,6 +586,28 @@ def cmd_run(args):
             raise SystemExit(f'⛔ expected one view at frame size: presence {pres.shape}, '
                              f'fused {fused.shape}, pred {pred.shape}')
         return pred, fused, pres[0]
+
+    def infer(fr):
+        Image.fromarray(fr).save(tmp)
+        return unpack(inference_model(model, str(tmp)))
+
+    arms = args.arms.split(',')
+    infer_ab = None
+    if 'ab' in arms:                           # amendment A1: the tile inside its recorded batch
+        if args.backend == 'sam3':
+            raise SystemExit("⛔ arm 'ab' is for an mmseg pipeline whose output depends on batch-mates")
+        bs = args.batch_ref or int(model.cfg.test_dataloader.get('batch_size', 1))
+        by_dir = {}
+        for x in stems:                        # mmseg lists a dataset's files in sorted path order
+            by_dir.setdefault(where[x][0], []).append(x)
+        print(f"  arm ab: each tile inside its batch of {bs} in sorted file order (the recorded cache's batches)")
+
+        def infer_ab(s):
+            lst = by_dir[where[s][0]]
+            i = lst.index(s)
+            batch = lst[i // bs * bs:i // bs * bs + bs]
+            rs = inference_model(model, [str(where[x][0] / f'{x}{ext}') for x in batch])
+            return unpack(rs[batch.index(s)])
 
     if args.smoke:                             # the real model through the real path, one tile + one window
         s0 = tiles[0]
@@ -607,6 +636,13 @@ def cmd_run(args):
                         continue
                     pr, st = rp
                     mine = infer(load_img(s))[0][::st, ::st]
+                    if infer_ab is not None:   # the cache is batch-made: alone is reported, in-batch decides
+                        g = cp.gt_from_raw(load_raw(s), rzl, nc)[::st, ::st]
+                        ok = g < nc
+                        if pr.shape == mine.shape:
+                            print(f'  {s}: tile alone agrees with the cache on {100 * float((mine[ok] == pr[ok]).mean()):.2f}% '
+                                  '(batch-dependent pipeline: reported, not gated)')
+                        mine = infer_ab(s)[0][::st, ::st]
                     g = cp.gt_from_raw(load_raw(s), rzl, nc)[::st, ::st]
                     if pr.shape != mine.shape:
                         raise SystemExit(f'⛔ {s}: cache prediction {pr.shape} vs ours {mine.shape} at stride {st}: '
@@ -625,7 +661,7 @@ def cmd_run(args):
     process(tiles, boxes, img_canvas, gt_canvas, lambda s: load_img(s),
             lambda s: cp.gt_from_raw(load_raw(s), rzl, nc), infer, real, nc, tau, bg, qidx,
             args.window, args.stride, args.top, args.low, args.inner, args.seed, out, print,
-            arms=args.arms.split(','), thin=args.thin)
+            arms=arms, thin=args.thin, infer_ab=infer_ab)
     tmp.unlink(missing_ok=True)
     tmpd.rmdir()
     print('done. Next: context_spill.py report --out', out)
@@ -857,11 +893,16 @@ def analyse_family(recs, real, names, tags, refs, taus, bg, nc):
                                         - fp_rate(sum(r['conf'][f'{t}:L{k}'] for r in rs), k))
             P['spill'][names[k]] = jackknife(recs, Sk)
         P['g0'] = None
+        has_ab = all(f'{t}:ab' in r['conf'] for r in recs)
+        if has_ab:                             # amendment A1: batch-dependent pipeline
+            P['miou']['ab'] = M(recs, 'ab')
+            P['batch_effect'] = jackknife(recs, lambda rs, M=M: M(rs, 'ab') - M(rs, 'a'))
         if refs.get(t):
             C = ref_confusion(refs[t], stems, taus[t], bg, nc)
             if C is not None:
                 ref = cp.miou(C, real)
-                P['g0'] = dict(ref=ref, ours=P['miou']['a'], delta=P['miou']['a'] - ref)
+                arm = 'ab' if has_ab else 'a'
+                P['g0'] = dict(ref=ref, ours=P['miou'][arm], delta=P['miou'][arm] - ref, arm=arm)
     return out
 
 
@@ -879,7 +920,8 @@ def score_family(an, names, new):
     proc = next((t for t in new if 'proc' in t.lower()), None)
     cin = next((t for t in new if 'coninfer' in t.lower()), None)
     fmt = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
-    g0txt = '; '.join(f'{t} ' + (f'{p["g0"]["ours"]:.2f} vs cache {p["g0"]["ref"]:.2f} (Δ {p["g0"]["delta"]:+.2f})'
+    g0txt = '; '.join(f'{t} ' + (f'{p["g0"]["ours"]:.2f}{" (in its batch, A1)" if p["g0"].get("arm") == "ab" else ""} '
+                                 f'vs cache {p["g0"]["ref"]:.2f} (Δ {p["g0"]["delta"]:+.2f})'
                                  if p['g0'] else 'no cache') for t, p in Pp.items())
     P = [('G', f'own decision rule reproduces each prediction (≤ {GATE_DISAGREE:g})',
           ', '.join(f'{t} {p["gate"]:.1e}' for t, p in Pp.items()),
@@ -966,6 +1008,12 @@ def cmd_family(args):
     L += ['', '| S_k (pp) | ' + ' | '.join(an['pipes']) + ' |', '|---|' + '---|' * len(an['pipes'])]
     for k in real:
         L.append(f'| {names[k]} | ' + ' | '.join(f(p['spill'][names[k]]) for p in an['pipes'].values()) + ' |')
+    be = {t: p for t, p in an['pipes'].items() if 'batch_effect' in p}
+    if be:
+        L += ['', '## Batch dependence — descriptive, NOT scored (amendment A1)', '',
+              '| pipeline | a (tile alone) | ab (tile in its recorded batch) | ab − a |', '|---|---|---|---|']
+        for t, p in be.items():
+            L.append(f'| {t} | {p["miou"]["a"]:.2f} | {p["miou"]["ab"]:.2f} | {f(p["batch_effect"])} |')
     L += ['', '| | prediction | measured | |', '|---|---|---|---|']
     for k, txt, m, o in P:
         L.append(f'| **{k}** | {txt} | {m} | {"✅" if o else "⛔"} |')
@@ -995,7 +1043,11 @@ def main():
     r.add_argument('--backend', choices=('sam3', 'mmseg', 'procsam3'), default='sam3',
                    help='sam3: SegEarth-OV3 (instrumented, presence read off); mmseg: any mmseg segmentor '
                         'returning per-class seg_logits, e.g. SegEarth-OV run from its own clone')
-    r.add_argument('--arms', default='spill', help="comma list of: spill (f + H/L), a (tile alone), c (real window)")
+    r.add_argument('--arms', default='spill',
+                   help="comma list of: spill (f + H/L), a (tile alone), c (real window), "
+                        "ab (tile inside its recorded batch; amendment A1)")
+    r.add_argument('--batch-ref', type=int, default=0,
+                   help="batch size the reference cache was made with, for arm ab (0: the config's)")
     r.add_argument('--thin', type=int, default=1, help='score every k-th sampled tile (same surrounds)')
     r.add_argument('--img-dir', default=None, help='tiles to use instead of the config\'s (see `dirs`)')
     r.add_argument('--ann-dir', default=None)

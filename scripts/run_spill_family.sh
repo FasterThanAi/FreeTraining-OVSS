@@ -47,10 +47,14 @@ read IMG ANN RZL < <(python "$REPO/scripts/context_spill.py" dirs --config confi
 [ -d "$IMG" ] && [ -d "$ANN" ] || die "could not read the Potsdam dirs ($IMG / $ANN)"
 echo "  tiles $IMG  labels $ANN  reduce_zero_label $RZL"
 COMMON=(--img-dir "$IMG" --ann-dir "$ANN" --rzl "$RZL" --arms spill,a,c --thin 2)
+# amendment A1: ConInfer's prediction depends on its batch-mates (its GMM is fitted over the batch) and its
+# cache was made in batches of CIN_BATCH; arm ab = the tile inside that batch, and G0 is read on ab
+CIN_BATCH=${CIN_BATCH:-8}
+CIN=(--img-dir "$IMG" --ann-dir "$ANN" --rzl "$RZL" --arms spill,a,c,ab --batch-ref "$CIN_BATCH" --thin 2)
 # the REAL models on one tile + one window, and against their recorded caches (~2 min each)
 act coninfer || die "no coninfer env"
 cd "$CONINFER" || die "no $CONINFER"
-python "$REPO/scripts/context_spill.py" run --backend mmseg --config "$CIN_CFG" "${COMMON[@]}" \
+python "$REPO/scripts/context_spill.py" run --backend mmseg --config "$CIN_CFG" "${CIN[@]}" \
   --out "$O/spill_potsdam_coninfer" --smoke --ref-cache "$CIN_REF" || die "ConInfer smoke test failed"
 act procsam3 || die "no procsam3 env"
 cd "$PROC" || die "no $PROC"
@@ -61,7 +65,7 @@ python "$REPO/scripts/context_spill.py" run --backend procsam3 --config "$PROC_C
 echo "######## 1 ConInfer: every arm (coninfer)  $(date)"
 act coninfer || die "no coninfer env"
 cd "$CONINFER" || die "no $CONINFER"
-python "$REPO/scripts/context_spill.py" run --backend mmseg --config "$CIN_CFG" "${COMMON[@]}" \
+python "$REPO/scripts/context_spill.py" run --backend mmseg --config "$CIN_CFG" "${CIN[@]}" \
   --out "$O/spill_potsdam_coninfer" || die "ConInfer run failed"
 
 echo "######## 2 ProC-SAM3: every arm (procsam3)  $(date)"
