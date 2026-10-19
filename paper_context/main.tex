@@ -109,9 +109,13 @@ This paper asks three questions, each answered by a pre-registered experiment:
 \end{itemize}
 
 The technique itself is not new. Predicting on a larger window and keeping the centre is the
-overlap-tile strategy of U-Net~\cite{unet}, standard in supervised inference. What is new, to
-our knowledge, is measuring what its absence costs training-free open-vocabulary pipelines on
-the benchmarks they are ranked on, and showing that the same channel carries a hazard.
+overlap-tile strategy of U-Net~\cite{unet}, standard in supervised inference, and supervised
+remote-sensing segmenters already look beyond the window~\cite{ding2022wide,liu2023beyond,zhu2024global}.
+Nor is the observation that isolated tiles lose context new for training-free pipelines: Lim et
+al.~\cite{lim2026dual} add context from the other sliding windows of a benchmark image and from
+the whole image. What is new, to our knowledge, is that the benchmark image is itself a crop:
+we measure what the orthophoto \emph{outside} it is worth to four training-free pipelines on the
+benchmarks they are ranked on, and show that the same channel carries a hazard.
 
 % =====================================================================
 \section{Related work}
@@ -127,10 +131,17 @@ class by its presence score. OVRSISBench~\cite{ovrsisbench} standardises evaluat
 eight datasets. All of these are evaluated on isolated tiles.
 
 \textbf{Context at inference.} ConInfer~\cite{coninfer} fits a per-scene Gaussian mixture over
-DINOv3 features and fuses it with a CLIP prior, which is context \emph{within} a tile. Classical
-context models (EncNet~\cite{encnet}, fully connected CRFs~\cite{densecrf}) likewise operate
-inside the input. We study context from \emph{outside} the tile, which the tiling protocol
-removes, and which no method in this list uses.
+DINOv3 features and fuses it with a CLIP prior, which is context \emph{within} a tile. Lim et
+al.~\cite{lim2026dual} are the closest work: they name tile isolation as a failure of
+training-free remote-sensing segmentation and fuse, inside CLIP's last attention layer, features
+from neighbouring sliding windows and from the downsampled whole image. Their tiles are the
+\(224^2\) windows inside each benchmark image, and their whole image is the benchmark image; the
+context they add stops at its border. Classical context models (EncNet~\cite{encnet}, fully
+connected CRFs~\cite{densecrf}) likewise operate inside the input. Supervised segmenters look
+beyond the window~\cite{ding2022wide,liu2023beyond,zhu2024global}, and the cost of tiling and
+stitching is known for supervised models~\cite{huang2018tiling}. We study context from outside the
+\emph{benchmark image}, which the benchmark's preparation removes; it is complementary to all of
+these, and a method such as Lim et al.'s could take our window as its whole image.
 
 \textbf{Context as a confound.} Context can help and mislead recognition. Shetty et
 al.~\cite{shetty2019} quantified context dependence in segmentation by removing objects;

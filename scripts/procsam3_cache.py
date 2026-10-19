@@ -101,7 +101,13 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--cache-full', action='store_true')
     ap.add_argument('--stride', type=int, default=1)
+    ap.add_argument('--img-dir', default=None,
+                    help='absolute tile dir to evaluate instead of the config\'s (with --ann-dir); '
+                         'only the dataset paths change, never the model')
+    ap.add_argument('--ann-dir', default=None)
     args, rest = ap.parse_known_args()
+    if bool(args.img_dir) != bool(args.ann_dir):
+        raise SystemExit('--img-dir and --ann-dir go together')
     ST['full'], ST['stride'] = args.cache_full, args.stride
     out = Path(args.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
@@ -115,6 +121,12 @@ def main():
     pool = {}
 
     def frozen(cfg, a):
+        if args.img_dir:                       # dataset paths only; the model dict is untouched
+            ds = cfg.test_dataloader.dataset
+            ds.data_root = '/'
+            ds.data_prefix = dict(img_path=str(Path(args.img_dir).resolve()),
+                                  seg_map_path=str(Path(args.ann_dir).resolve()))
+            print(f'  dataset paths set to {ds.data_prefix}')
         m = cfg.get('model', {})
         if m.get('enable_expanded_prompt', False):
             if hasattr(E, 'normalize_optimize_method'):

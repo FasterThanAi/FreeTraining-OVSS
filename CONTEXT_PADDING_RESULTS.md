@@ -438,3 +438,30 @@ exactly P1, and it loses 5.25.
 Arm e already measured that with random same-city imagery: **+1.48**, almost all vegetation, with
 `building` and `road` worse. The true neighbourhood is worth +2.73 more (§7). **So Step 2's ceiling
 is about arm e's, and it is not a strong direction.** Recorded before anyone builds it.
+
+## 12. ⚠️ Closest prior art, read 19 Oct: Lim et al., "Dual Context-Conditioned OVSS in Remote Sensing"
+
+IEEE Access vol. 14, pp. 43664–43678, published 17 Mar 2026, doi 10.1109/ACCESS.2026.3674757 (Seoul National University).
+Training-free, CLIP ViT-B/16 + DINO, built on SegEarth-OV's code, 17 benchmarks including Potsdam and Vaihingen.
+
+| | Lim et al. 2026 | this work |
+|---|---|---|
+| problem named | "processing each tile independently without considering surrounding contexts" | the same words, a different tile |
+| what a "tile" is | a **224² sliding window inside the benchmark image** (each image resized to 448 long side) | the **benchmark image itself** (Potsdam / Vaihingen 512² crops of the orthophoto) |
+| where context comes from | the other windows of the **same benchmark image** (inter-region) and the whole benchmark image downsampled (global) | the **orthophoto outside the benchmark image**, which the benchmark's preparation removed |
+| data | the official SegEarth-OV tiles (Potsdam 2016, Vaihingen 398) | the same tiles, re-assembled into their source orthophotos |
+| contribution | a method: VFM-guided attention in CLIP's last layer, k-means prototypes, DoG frequency gate | a measurement: the protocol's cost across four pipelines, controls, the composition with calibration, and a hazard |
+| pipelines | one (their CLIP method); SAM 3 not used | SAM 3, ProC-SAM3, SegEarth-OV, ConInfer |
+| misleading context | not studied | spillover (assimilation in SAM 3, contrast in ConInfer) |
+
+⭐ **What this changes.** "Tile isolation loses context in training-free OVRSS" is **not** ours: Lim et al. state it and
+build a method on it, within the benchmark image. ⛔ Never write "first to observe" or "no method uses context".
+⭐ **What survives:** (1) the benchmark *image* is itself a crop, and its outside is available at deployment; (2) the
+measured cost of that crop, +2.75 to +5.31 real-class mIoU across four pipelines and two backbone families, with
+controls showing it is the right neighbourhood; (3) the hazard. Their method and ours are complementary: their
+"whole image" could be our window. Also cite the supervised wide-context line their paper cites: Ding et al. 2022
+(TGRS, "Looking outside the window"), Liu et al. 2023 (ICCV, "Seeing beyond the patch"), Zhu et al. 2024 (TGRS), and
+Huang et al. 2018 on tiling and stitching.
+
+✅ **A free anchor:** their Table 2 quotes SegEarth-OV at **47.1** on Potsdam and **29.1** on Vaihingen; our SegEarth-OV
+on our Potsdam tiles is **47.13**.

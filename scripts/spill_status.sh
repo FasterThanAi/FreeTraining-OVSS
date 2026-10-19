@@ -5,7 +5,7 @@
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh             # Potsdam pilot
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh vaihingen   # Vaihingen replication
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh clip        # SAM 3 vs SegEarth-OV (CLIP)
-#   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh family      # + ConInfer and ProC-SAM3
+#   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh family [vaihingen]   # + ConInfer and ProC-SAM3
 #
 # Safe at any time: while the job runs it only reports progress and commits nothing.
 # push; if the remote moved on (Claude pushed code meanwhile), merge it first — the results files are ours
@@ -28,15 +28,20 @@ case "$DS" in
   family)    ;;
   *) echo "unknown run $DS (potsdam | vaihingen | clip | family)"; exit 1 ;;
 esac
-if [ "$DS" = family ]; then       # scripts/run_spill_family.sh
-  LOG=~/logs/spill_family.log
-  [ -f "$LOG" ] || { echo "no $LOG: run_spill_family.sh was never launched on this machine"; exit 1; }
-  if pgrep -f "run_spill_family\.sh" >/dev/null; then
+if [ "$DS" = family ]; then       # scripts/run_spill_family.sh [vaihingen]
+  FD=${2:-potsdam}
+  case "$FD" in
+    potsdam)   LOG=~/logs/spill_family.log; RUNRE='run_spill_family\.sh( potsdam)?$'; THIN=2; NT=154 ;;
+    vaihingen) LOG=~/logs/spill_family_vaihingen.log; RUNRE='run_spill_family\.sh vaihingen'; THIN=1; NT=207 ;;
+    *) echo "unknown family dataset $FD (potsdam | vaihingen)"; exit 1 ;;
+  esac
+  [ -f "$LOG" ] || { echo "no $LOG: run_spill_family.sh $FD was never launched on this machine"; exit 1; }
+  if pgrep -f "$RUNRE" >/dev/null; then
     echo "⏳ STILL RUNNING — nothing to commit yet."
     echo "   stage: $(grep -E '^######## ' "$LOG" | tail -n 1 | sed 's/^######## //')"
-    grep -E 'same-model check|SMOKE PASS' "$LOG" | sed 's/^/   /'
-    for d in spill_potsdam_coninfer spill_potsdam_procsam3; do
-      [ -d ~/outputs/$d/tiles ] && echo "   $d: $(ls ~/outputs/$d/tiles | wc -l) of 154 tiles done"
+    grep -E 'same-model check|alone agrees|SMOKE PASS|cached [0-9]+ tiles' "$LOG" | sed 's/^/   /'
+    for d in spill_${FD}_ac spill_${FD}_clip spill_${FD}_coninfer spill_${FD}_procsam3; do
+      [ -d ~/outputs/$d/tiles ] && echo "   $d: $(ls ~/outputs/$d/tiles | wc -l) of $NT tiles done"
     done
     echo "   last line: $(tail -n 1 "$LOG")"
     grep -E 'Traceback|Error|⛔|^!! ' "$LOG" | tail -n 5 | sed 's/^/   problem so far: /'
@@ -45,23 +50,29 @@ if [ "$DS" = family ]; then       # scripts/run_spill_family.sh
   if ! tail -n 3 "$LOG" | grep -q ALL_DONE; then
     echo "⛔ the job is NOT running and did not finish. Last 30 log lines:"; tail -n 30 "$LOG"; exit 1
   fi
-  echo "✅ four-pipeline comparison finished."
+  echo "✅ four-pipeline comparison ($FD) finished."
   # re-score from the stored per-tile records (CPU, no GPU) so the report carries the latest descriptive tables
   GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit || echo "⚠️ git pull failed; re-scoring with the code on disk"
   O=~/outputs
-  python scripts/context_spill.py family --sam3 "$O/spill_potsdam" "$O/spill_potsdam_ac" \
-    --pipe "SegEarth-OV=$O/spill_potsdam_clip" --pipe "ConInfer=$O/spill_potsdam_coninfer" \
-    --pipe "ProC-SAM3=$O/spill_potsdam_procsam3" \
-    --ref "SAM 3=${S3_REF:-$O/potsdam_full/cache}" --ref "ConInfer=${CIN_REF:-$O/coninfer_potsdam_full/cache}" \
-    --ref "ProC-SAM3=${PROC_REF:-$O/procsam3_potsdam/cache}" \
-    --md results/spill/potsdam_family.md --json results/spill/potsdam_family.json > /dev/null \
+  if [ "$FD" = potsdam ]; then
+    SREF=${S3_REF:-$O/potsdam_full/cache}; CREF=${CIN_REF:-$O/coninfer_potsdam_full/cache}
+    PREF=${PROC_REF:-$O/procsam3_potsdam/cache}; RES=results/spill/potsdam_family; RL=family_run_log.txt
+  else
+    SREF=${S3_REF:-$O/vaihingen_full/cache}; CREF=${CIN_REF:-$O/coninfer_vaihingen_ref/cache}
+    PREF=${PROC_REF:-$O/procsam3_vaihingen_ref/cache}; RES=results/spill/vaihingen_family; RL=family_vaihingen_run_log.txt
+  fi
+  python scripts/context_spill.py family --sam3 "$O/spill_$FD" "$O/spill_${FD}_ac" \
+    --pipe "SegEarth-OV=$O/spill_${FD}_clip" --pipe "ConInfer=$O/spill_${FD}_coninfer" \
+    --pipe "ProC-SAM3=$O/spill_${FD}_procsam3" \
+    --ref "SAM 3=$SREF" --ref "ConInfer=$CREF" --ref "ProC-SAM3=$PREF" \
+    --md "$RES.md" --json "$RES.json" > /dev/null \
     || { echo "⛔ re-scoring failed"; exit 1; }
-  sed -n '/| | prediction/,$p' results/spill/potsdam_family.md
-  sed -n '/## What a surround does/,/## Batch dependence/p' results/spill/potsdam_family.md
-  cp "$LOG" results/spill/family_run_log.txt
-  git add results/spill/potsdam_family.md results/spill/potsdam_family.json results/spill/family_run_log.txt
+  sed -n '/| | prediction/,$p' "$RES.md"
+  sed -n '/## What a surround does/,/## Batch dependence/p' "$RES.md"
+  cp "$LOG" "results/spill/$RL"
+  git add "$RES.md" "$RES.json" "results/spill/$RL"
   git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
-  git commit -q -m "context gain and spillover: four pipelines (ConInfer, ProC-SAM3 added)" && echo "committed."
+  git commit -q -m "context gain and spillover: four pipelines on $FD" && echo "committed."
   push_results
   exit 0
 fi

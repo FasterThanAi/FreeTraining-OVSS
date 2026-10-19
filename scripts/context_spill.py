@@ -42,6 +42,7 @@ import context_pad as cp  # noqa: E402
 GATE_DISAGREE = 1e-4
 SMOKE_AGREE = 0.80          # operational stop only: below this the config is wrong, not noisy
 G0_MIOU = 0.5               # prereg/predict_context_family.md: arm a vs the recorded cache
+G0_MIN_TILES = 20           # a reference holding fewer of the run's tiles cannot gate it
 
 
 def ref_pred(ref_dir, stem, tau, bg):
@@ -62,16 +63,19 @@ def ref_pred(ref_dir, stem, tau, bg):
 
 
 def ref_confusion(ref_dir, stems, tau, bg, nc):
-    """Pooled confusion of a recorded cache's thresholded prediction over `stems` (cache gt: 0 =
-    ignore, c+1 = class c). None if any tile is unavailable."""
+    """Pooled confusion of a recorded cache's thresholded prediction over the `stems` it holds
+    (cache gt: 0 = ignore, c+1 = class c), and the stems used. A reference made from one split
+    (Vaihingen: val) covers only that split's tiles; the caller compares on those alone."""
     C = np.zeros((nc, nc), np.int64)
+    used = []
     for s in stems:
         rp = ref_pred(ref_dir, s, tau, bg)
         if rp is None:
-            return None
+            continue
         g = np.load(Path(ref_dir) / f'{s}.npz')['gt'].astype(np.int64) - 1
         C += cp.confusion(np.where(g < 0, nc, g), rp[0], nc)
-    return C
+        used.append(s)
+    return C, used
 
 
 # ------------------------------------------------------------------ geometry and selection
@@ -629,10 +633,14 @@ def cmd_run(args):
             if not ref.is_dir():
                 print(f'  ⚠️ reference cache {ref} not found: same-model check skipped')
             else:
-                for s in (tiles[0], tiles[len(tiles) // 2], tiles[-1]):
+                inref = [t for t in tiles if (ref / f'{t}.npz').is_file()] or tiles
+                if len(inref) < len(tiles):
+                    print(f'  reference holds {len(inref)} of the {len(tiles)} sampled tiles; checking those')
+                for s in dict.fromkeys((inref[0], inref[len(inref) // 2], inref[-1])):
                     rp = ref_pred(ref, s, tau, bg)
                     if rp is None:
-                        print(f'  ⚠️ {s}: no prediction in the reference cache (histogram-only?)')
+                        print(f'  ⚠️ {s}: not in the reference cache, or it holds no prediction '
+                              '(a reference made from one split, or a histogram-only cache)')
                         continue
                     pr, st = rp
                     mine = infer(load_img(s))[0][::st, ::st]
@@ -913,11 +921,13 @@ def analyse_family(recs, real, names, tags, refs, taus, bg, nc):
             P['miou']['ab'] = M(recs, 'ab')
             P['batch_effect'] = jackknife(recs, lambda rs, M=M: M(rs, 'ab') - M(rs, 'a'))
         if refs.get(t):
-            C = ref_confusion(refs[t], stems, taus[t], bg, nc)
-            if C is not None:
+            C, used = ref_confusion(refs[t], stems, taus[t], bg, nc)
+            if len(used) >= min(G0_MIN_TILES, len(stems)):
                 ref = cp.miou(C, real)
                 arm = 'ab' if has_ab else 'a'
-                P['g0'] = dict(ref=ref, ours=P['miou'][arm], delta=P['miou'][arm] - ref, arm=arm)
+                sub = [r for r in recs if r['stem'] in set(used)]
+                ours = M(sub, arm)
+                P['g0'] = dict(ref=ref, ours=ours, delta=ours - ref, arm=arm, n=len(used))
     return out
 
 
@@ -936,7 +946,7 @@ def score_family(an, names, new):
     cin = next((t for t in new if 'coninfer' in t.lower()), None)
     fmt = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
     g0txt = '; '.join(f'{t} ' + (f'{p["g0"]["ours"]:.2f}{" (in its batch, A1)" if p["g0"].get("arm") == "ab" else ""} '
-                                 f'vs cache {p["g0"]["ref"]:.2f} (Δ {p["g0"]["delta"]:+.2f})'
+                                 f'vs cache {p["g0"]["ref"]:.2f} (Δ {p["g0"]["delta"]:+.2f}, {p["g0"].get("n", "?")} tiles)'
                                  if p['g0'] else 'no cache') for t, p in Pp.items())
     P = [('G', f'own decision rule reproduces each prediction (≤ {GATE_DISAGREE:g})',
           ', '.join(f'{t} {p["gate"]:.1e}' for t, p in Pp.items()),

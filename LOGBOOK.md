@@ -2145,3 +2145,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   negative for every class (contrast, not "no spill"; the F4 branch text does not fit — recorded post hoc).
   ConInfer batch effect +6.18 (in batch 52.85 vs alone 46.67). Added a descriptive recall / inner / absent-class
   table to `family`; re-score from records, no GPU.
+- Descriptive family table read: ConInfer's surround contrast costs the tile its own class (grass recall −41,
+  tree −38). Read Lim et al. (IEEE Access 2026, Dual Context-Conditioned OVSS): closest prior art, context from
+  other windows inside the benchmark image; ours is outside it. Paper's novelty claim and related work rewritten,
+  5 refs added; CONTEXT_PADDING_RESULTS §12. Vaihingen family pre-registered (VF1–VF6) with G0 reference caches
+  made by each pipeline's own eval code; runner `run_spill_family.sh vaihingen`; ref_confusion now reads the
+  tiles a reference holds (≥ 20); procsam3_cache.py takes --img-dir/--ann-dir. Synthetic gate passes.

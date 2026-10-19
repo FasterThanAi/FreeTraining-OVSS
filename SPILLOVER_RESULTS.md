@@ -279,5 +279,28 @@ families; F3 ✅ → the hazard replicates in a second SAM 3 pipeline.**
 5. ⚠️ ConInfer loses the most to a flat surround (f − a −3.07), and ProC-SAM3 gains the least from the real
    window, with its lower interval close to 0 (+0.30).
 
-⏳ The family report also carries a descriptive table (Δ recall, inner-256² spill, absent-class painting per
-pipeline), added after the run; it is re-scored from the stored records, no GPU.
+### ⭐ Descriptive, NOT pre-registered: what the surround does to the tile's OWN class (`fd88f4d`)
+
+Rich minus poor surround in class k, the tile's own k pixels (Δ recall) and the inner 256²:
+
+| class | SAM 3 Δ recall | ProC-SAM3 Δ recall | SegEarth-OV Δ recall | ConInfer Δ recall | ConInfer S_k inner |
+|---|---|---|---|---|---|
+| road | +10.55 | +9.04 | +0.68 | −3.49 [−11.97, +4.99] | −7.81 |
+| building | +4.11 | +3.51 | −0.86 | ⛔ **−16.22** [−22.50, −9.93] | −7.21 |
+| grass | +10.21 | +14.55 | −0.21 | ⛔ **−41.08** [−53.71, −28.45] | −6.90 |
+| tree | −1.11 | −2.87 | −1.32 | ⛔ **−38.27** [−45.45, −31.08] | −12.05 |
+| car | +0.32 | +0.36 | −0.75 | +0.43 | −2.52 |
+
+1. ⭐⭐ **ConInfer's contrast is a hazard too, and a larger one: a surround rich in grass makes ConInfer lose 41% of
+   the tile's own grass, and a tree-rich surround 38% of its trees.** The effect is as large deep inside the tile
+   (inner 256²). Real-class mIoU of the tile falls −8.59 (grass surround) and −6.76 (tree).
+2. ⭐ **So both pipelines with a frame-level component let the surround change the tile's labels, in opposite
+   directions**: SAM 3 and ProC-SAM3 *assimilate* (paint the surround's class onto the tile, recall and FP up),
+   ConInfer *contrasts* (erases it, recall and FP down). SegEarth-OV, with only local windows, moves no recall by
+   more than 1.3 points. ⚠️ Post hoc; four pipelines; the mechanism for ConInfer (a frame-level GMM whose
+   components the surround dominates) is a hypothesis.
+3. f − a (flat surround vs tile alone): SAM 3 −1.48, SegEarth-OV −0.51, ConInfer −3.07, ProC-SAM3 −1.80; only SAM 3's
+   interval excludes 0.
+
+⏳ **Vaihingen replication pre-registered**: `prereg/predict_context_family_vaihingen.md` (VF1–VF6, including ConInfer's
+contrast VF4 and its batch effect VF6 as predictions for the first time).
