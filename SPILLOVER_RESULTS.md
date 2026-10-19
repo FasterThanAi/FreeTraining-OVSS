@@ -138,3 +138,54 @@ paper. Its natural home is beside `CONTEXT_PADDING_RESULTS.md`: the real neighbo
 +2.82 mIoU with no labels, and a misleading one paints classes that are not there. Both come from the
 same frame-level evidence. Remaining phase-2 steps (the two-factor mechanism, a CLIP contrast with no
 global gate) each need their own pre-registration.
+
+## 7. CLIP contrast — scored 19 Oct (`prereg/predict_spillover_clip.md`)
+
+SegEarth-OV (CLIP ViT-B/16 + SimFeatUp, published Potsdam config and vocabulary) against SAM 3 on every
+2nd pilot tile: **154 tiles, all 14 source images, identical surrounds** (the thinned draw reproduces the
+pilot's surrounds exactly; synthetic gate). Both pipelines are scored on the same labels (G3: 0 tiles
+differ) and both pass their own decision-rule gate (G: 0 px).
+
+| | prediction | measured | |
+|---|---|---|---|
+| G | own-rule recombination, both pipelines | SAM 3 0, CLIP 0 px | ✅ |
+| G3 | identical labels | 0 tiles differ | ✅ |
+| ⭐ **C1** | CLIP spills < ½ SAM 3 for grass AND building, paired CI > 0 | grass **+7.51 vs +0.12** [diff +5.53, +9.27]; building **+3.54 vs −0.19** [+1.86, +5.61] | ✅ |
+| ⭐ **C2** | CLIP's context gain (c − f) < ½ SAM 3's | SAM 3 **+5.97**, CLIP **+5.04**, diff +0.93 [−1.50, +3.35] | ⛔ |
+| C3 | CLIP spills the other way on average | mean CLIP S_k **+0.01** | ⛔ |
+
+**Pre-registered branch: C1 ✅ C2 ⛔ — the context gain is generic; the spillover hazard is SAM 3's.**
+
+### Spillover: SAM 3 has it, the CLIP pipeline does not
+
+| class | SAM 3 S_k (pp) | CLIP S_k (pp) | SAM 3 − CLIP |
+|---|---|---|---|
+| road | +2.15 [−0.54, +4.83] | +0.56 [−0.49, +1.61] | +1.59 [−1.04, +4.21] |
+| ⭐ building | **+3.54** [+1.70, +5.39] | −0.19 [−0.69, +0.32] | **+3.73** [+1.86, +5.61] |
+| ⭐ grass | **+7.51** [+5.63, +9.40] | +0.12 [−0.25, +0.48] | **+7.40** [+5.53, +9.27] |
+| tree | +0.17 [−0.00, +0.34] | −0.27 [−0.75, +0.21] | +0.44 [+0.07, +0.81] |
+| car | +0.04 [−0.04, +0.13] | −0.18 [−0.51, +0.14] | +0.23 [−0.12, +0.57] |
+
+- On the half-sample, SAM 3 reproduces the pilot (grass +7.51 vs +8.43 on 308 tiles; building +3.54 vs +3.89).
+- **No CLIP class moves by more than 0.6 pp, and none is significant.** The inner-256² values are also ~0.
+- ⛔ C3 failed: no contrast effect either. Global [CLS]-bias subtraction does not push the surround's class down.
+
+### Context gain: both pipelines gain about the same
+
+| real-class mIoU | a: tile alone | f: flat surround | c: real window | c − f | f − a | c − a |
+|---|---|---|---|---|---|---|
+| SAM 3 | 68.31 | 66.83 | 72.80 | **+5.97** [+3.53, +8.41] | −1.48 [−2.69, −0.28] | **+4.49** |
+| CLIP | 53.31 | 52.79 | 57.84 | **+5.04** [+2.79, +7.29] | −0.51 [−2.59, +1.57] | **+4.53** |
+
+⭐ **From the published tile-alone protocol to the real window, the two pipelines gain the same: +4.49 and
++4.53 real-class mIoU.** They differ in backbone, resolution, windowing, presence gating and 3 of 6 prompt
+lines. The paired difference in content gain is +0.93 with a CI spanning 0.
+
+### What this does to the context paper's claim
+
+| | |
+|---|---|
+| ✅ generic | **tile-isolated evaluation undercounts both pipelines by ~4.5 real-class mIoU on Potsdam.** This is a protocol finding about the benchmark, not a SAM 3 trick. |
+| ✅ SAM 3-specific | **a misleading surround paints classes onto SAM 3's tiles and not onto CLIP's.** The hazard comes with frame-level concept segmentation (a presence gate and global attention); the gain does not. |
+| ⚠️ | one dataset and one CLIP pipeline; "frame-level" is a reading of the architecture difference, not an ablation of it |
+| ⚠️ | how CLIP gains without spilling is **not measured by the prereg**. The descriptive inner/border split (`compare`, not pre-registered) is the first look: if CLIP's gain sits in the 128-px border band, its benefit is local completion of what the tile edge cut. |

@@ -638,6 +638,22 @@ def analyse_compare(recs, real, names):
         out[f'scale_{t}'] = jackknife(recs, lambda rs, t=t: M(rs, t, 'f') - M(rs, t, 'a'))
     out['ctx_diff'] = jackknife(recs, lambda rs: (M(rs, 'S', 'c') - M(rs, 'S', 'f')) - (M(rs, 'C', 'c') - M(rs, 'C', 'f')))
     out['mean_spill_C'] = float(np.mean([c['spill_C'][0] for c in out['classes'].values()]))
+    # descriptive, NOT pre-registered: where in the tile the context gain lands, and on which class
+    reg = dict(inner=lambda r, t, a: r['conf_in'][f'{t}:{a}'],
+               border=lambda r, t, a: r['conf'][f'{t}:{a}'] - r['conf_in'][f'{t}:{a}'])
+    out['where'] = {}
+    for t in ('S', 'C'):
+        for rg, get in reg.items():
+            Mr = lambda rs, a, t=t, get=get: cp.miou(sum(get(r, t, a) for r in rs), real)  # noqa: E731
+            out['where'][f'{t}:{rg}'] = dict(
+                miou={a: Mr(recs, a) for a in ('a', 'f', 'c')},
+                ctx=jackknife(recs, lambda rs, Mr=Mr: Mr(rs, 'c') - Mr(rs, 'f')),
+                total=jackknife(recs, lambda rs, Mr=Mr: Mr(rs, 'c') - Mr(rs, 'a')))
+    out['per_class_ctx'] = {}
+    for t in ('S', 'C'):
+        ia = cp.ious(sum(r['conf'][f'{t}:a'] for r in recs))
+        ic = cp.ious(sum(r['conf'][f'{t}:c'] for r in recs))
+        out['per_class_ctx'][t] = {names[k]: (float(ia[k]), float(ic[k])) for k in real}
     return out
 
 
@@ -716,6 +732,19 @@ def cmd_compare(args):
     for k, txt, m, ok in P:
         L.append(f'| **{k}** | {txt} | {m} | {"✅" if ok else "⛔"} |')
     L += ['', '## Branch (fixed in advance)', '', branch]
+    L += ['', '## Descriptive, NOT pre-registered: where the context gain lands', '',
+          f'Inner = the tile\'s central region, ≥ {meta.get("inner", 128)} px from its edge; border = the rest of the '
+          'tile. Real-class mIoU.', '',
+          '| pipeline, region | a | f | c | c − f | c − a |', '|---|---|---|---|---|---|']
+    for t, lab in (('S', 'SAM 3'), ('C', 'CLIP')):
+        for rg in ('inner', 'border'):
+            w = an['where'][f'{t}:{rg}']
+            L.append(f'| {lab}, {rg} | {w["miou"]["a"]:.2f} | {w["miou"]["f"]:.2f} | {w["miou"]["c"]:.2f} | '
+                     f'{ci(w["ctx"])} | {ci(w["total"])} |')
+    L += ['', '| class | SAM 3 IoU a → c | Δ | CLIP IoU a → c | Δ |', '|---|---|---|---|---|']
+    for n in an['per_class_ctx']['S']:
+        (sa, sc), (ca, cc_) = an['per_class_ctx']['S'][n], an['per_class_ctx']['C'][n]
+        L.append(f'| {n} | {sa:.2f} → {sc:.2f} | {sc - sa:+.2f} | {ca:.2f} → {cc_:.2f} | {cc_ - ca:+.2f} |')
     Path(args.md).parent.mkdir(parents=True, exist_ok=True)
     Path(args.md).write_text('\n'.join(L) + '\n')
     if args.json:

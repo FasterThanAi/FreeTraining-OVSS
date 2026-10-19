@@ -2112,3 +2112,11 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - `context_spill.py` gained `--backend mmseg`, `--arms`, `--thin`, `--img-dir/--ann-dir/--rzl`, `dirs`,
   `compare`; synthetic gate extended (thinned runs reproduce unthinned surrounds exactly; compare runs).
   Runner `scripts/run_spill_clip.sh`; `spill_status.sh clip`.
+
+## 19 Oct 2026 — CLIP contrast scored: the gain is generic, the hazard is SAM 3's
+
+- Launch failures before any frame: conda hook under `set -u`, SegEarth-OV's `name_path` key, and mmseg's
+  `init_model` injecting `pretrained`. All three fixed; the runner now smoke-tests the real model first.
+- C1 ✅ (CLIP does not spill: grass +0.12, building −0.19 vs SAM 3 +7.51, +3.54), C2 ⛔ (CLIP's context gain
+  +5.04 vs SAM 3 +5.97; a → c +4.53 vs +4.49), C3 ⛔. Branch: context gain generic, spillover SAM 3's.
+- Added a descriptive (not pre-registered) inner/border and per-class context table to `compare`.

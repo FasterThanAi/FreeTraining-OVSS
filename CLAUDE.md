@@ -202,9 +202,7 @@ V1 grass AND building spill, V2 tree AND car immune). `bash scripts/spill_status
 +1.29, ΔS_pres +0.007), so **"building spillover is a gate effect" is Potsdam-only.** ⚠️ A1's fallback fired for road and
 building on all 207 tiles (poor surrounds 8.5% / 10.5%). V5 unscorable (3 grass-free tiles). Post-hoc two-factor reading
 (gate part needs ΔS_pres ≳ 0.2 AND off-class FP ≳ 1.5%) fits all 10 cells, untested. Honest weight: a mechanism section
-beside CONTEXT_PADDING, not a standalone paper. ⏳ **CLIP contrast pre-registered** (`prereg/predict_spillover_clip.md`):
-SegEarth-OV on the same 154 tiles and surrounds, C1 spill < ½ SAM 3's, C2 context gain < ½ SAM 3's;
-`nohup bash scripts/run_spill_clip.sh`, `bash scripts/spill_status.sh clip`. Next after it: write the context paper.
+beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oct: C1 ✅ C2 ⛔ → the context GAIN is generic, the spillover HAZARD is SAM 3's.** SegEarth-OV on the same 154 tiles and surrounds: CLIP S_k grass +0.12 / building −0.19 (SAM 3 +7.51 / +3.54, paired CI > 0); no CLIP class moves > 0.6 pp. Context a → c: **SAM 3 +4.49, CLIP +4.53** real-class mIoU (c − f +5.97 vs +5.04, diff CI spans 0). ⛔ C3 (CLIP contrast effect) fails, mean +0.01. ⭐ **Tile-isolated evaluation undercounts BOTH pipelines by ~4.5 on Potsdam: a protocol finding, not a SAM 3 trick.** @SPILLOVER_RESULTS.md §7. ⏳ **Next: write the context paper.**
 
 ### ⛔ DIRECTION G (geographic disparity) IS CLOSED — 17 Oct. @GEO_RESULTS.md
 
