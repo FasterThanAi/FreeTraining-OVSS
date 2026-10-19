@@ -2151,3 +2151,11 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   5 refs added; CONTEXT_PADDING_RESULTS §12. Vaihingen family pre-registered (VF1–VF6) with G0 reference caches
   made by each pipeline's own eval code; runner `run_spill_family.sh vaihingen`; ref_confusion now reads the
   tiles a reference holds (≥ 20); procsam3_cache.py takes --img-dir/--ann-dir. Synthetic gate passes.
+
+## 19 Oct (late) — Vaihingen family: ProC-SAM3 reference stopped on its prompt pool
+- ConInfer Vaihingen G0 reference cached (val, batch 8, mIoU 28.43, rule check 0 px).
+- ProC-SAM3 reference refused to start: `cfg_vaihingen.py` names `…_pgrf_max_expanded_prompt_pool_hybrid_strict.pkl`,
+  which the repo does not ship; it ships `cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl` (same mismatch for
+  every dataset). Not a pipeline fault of ours; the frozen check did its job.
+- Fix: `scripts/make_procsam3_local_cfg.sh` writes `cfg_<DS>_local.py` changing only the pool path, called by the
+  runner when no local config exists. Prereg amendment A1 committed before any experiment frame.

@@ -80,3 +80,15 @@ Every step is resumable.
 cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs && nohup bash scripts/run_spill_family.sh vaihingen > ~/logs/spill_family_vaihingen.log 2>&1 &
 bash scripts/spill_status.sh family vaihingen
 ```
+
+## Amendment A1 — 19 Oct 2026, before any experiment frame (only the ConInfer G0 reference had been cached)
+
+ProC-SAM3's released `configs/cfg_vaihingen.py` sets
+`expanded_prompt_pool_path='./prompt_pools/cfg_vaihingen_pgrf_max_expanded_prompt_pool_hybrid_strict.pkl'`, a file the
+repository does not ship. Its `prompt_pools/` holds `cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl` (no
+`pgrf_max`); the same mismatch exists for every dataset, Potsdam included. Their `eval.py` would regenerate the pool
+with Qwen3-VL, which is not the published method, so the frozen check stopped the reference run. **Fix:**
+`scripts/make_procsam3_local_cfg.sh vaihingen` writes `cfg_vaihingen_local.py`, identical to the released config
+except that one path, pointing at the shipped Vaihingen pool (its sha256 is printed and recorded in the cache's
+`_meta.json`). This is what §1 already specifies ("its shipped prompt pool frozen"); no prediction, bar, tile, arm
+or other setting changes. The ConInfer reference (val, batch 8: mIoU 28.43, rule check 0 px) is kept.

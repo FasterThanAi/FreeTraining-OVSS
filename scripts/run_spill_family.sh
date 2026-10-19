@@ -55,6 +55,11 @@ pick() {
 [ -f "$PROC/eval.py" ] || die "ProC-SAM3 clone not found at $PROC (set PROC=...)"
 [ -f "$SEGOV/segearth_segmentor.py" ] || die "SegEarth-OV clone not found at $SEGOV (set SEGOV=...)"
 CIN_CFG=${CIN_CFG:-$(pick "$CONINFER/configs_ConInfer" "cfg_$DS" 1gpu)} || exit 1
+# ProC-SAM3's released configs name a prompt pool it does not ship (…_pgrf_max_…); the local config points at
+# the shipped file and changes nothing else (19 Oct; Vaihingen prereg amendment A1)
+if [ -z "${PROC_CFG:-}" ] && [ ! -f "$PROC/configs/cfg_${DS}_local.py" ]; then
+  bash "$REPO/scripts/make_procsam3_local_cfg.sh" "$DS" "$PROC" || die "could not write ProC-SAM3's local config"
+fi
 PROC_CFG=${PROC_CFG:-$(pick "$PROC/configs" "cfg_$DS" local)} || exit 1
 CLIP_CFG=${CLIP_CFG:-configs/cfg_$DS.py}
 [ -f "$SEGOV/$CLIP_CFG" ] || die "$SEGOV/$CLIP_CFG missing"
