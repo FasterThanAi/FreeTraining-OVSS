@@ -116,3 +116,17 @@ number in this project was made at batch 8 (`CONINFER_RESULTS.md`: "8 instead of
 those comparisons are internally consistent but describe ConInfer at batch 8 in sorted order. Their published
 numbers would then be at batch 50, which is an **untested** candidate for the −2.34 LoveDA / −12.05 OEM
 reproduction gap.
+
+## Outcome — scored 19 Oct 2026 (results `results/spill/potsdam_family.{md,json}`)
+
+| | | |
+|---|---|---|
+| G / G3 / G0 | 0 px all four · 0 tiles · ProC-SAM3 Δ −0.04, ConInfer (on `ab`) Δ +0.04 | ✅ |
+| F1 | +4.49 / +4.53 / +5.31 / +2.75, every CI > 0 | ✅ |
+| F2 | spread 2.56 | ✅ |
+| F3 | ProC-SAM3 grass +8.45, building +4.21 | ✅ |
+| F4 | ConInfer grass −7.01 [−9.85, −4.16] | ⛔ |
+
+⚠️ **The F4 ⛔ branch ("consistent with local evidence not spilling") does not fit what happened**: ConInfer's
+S_k is significantly **negative** for all five classes (a contrast effect). The table above is scored as written;
+the reading is recorded as unanticipated and post hoc in `SPILLOVER_RESULTS.md` §8.

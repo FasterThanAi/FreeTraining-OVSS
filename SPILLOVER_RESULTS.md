@@ -221,3 +221,63 @@ Inner = the tile's central 256², ≥ 128 px from its edge; border = the rest. R
 - Tree gains ~8.5 under both pipelines; building gains most under CLIP.
 - ⛔ CLIP **loses car** (−5.92). Plausible cause, **not measured** (no per-class f − a was computed): cars are
   the smallest objects and the window halves CLIP's resolution.
+
+## 8. Four pipelines — scored 19 Oct (`prereg/predict_context_family.md` + A1)
+
+ConInfer (CLIP + a DINOv3 GMM fitted per input) and ProC-SAM3 (SAM 3 with an expanded prompt pool) added on the
+**same 154 tiles and surrounds**. Every frame is one forward pass. Gates: G 0 px for all four; G3 0 tiles differ;
+⭐ **G0: arm a reproduces each recorded cache** — ProC-SAM3 68.82 vs 68.86; ConInfer, read on the tile inside its
+recorded batch (A1), 52.85 vs 52.81.
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **F1** | context gain c − a > 0, CI > 0, in all four | SAM 3 +4.49 · SegEarth-OV +4.53 · ConInfer **+5.31** [+2.53, +8.10] · ProC-SAM3 **+2.75** [+0.30, +5.21] | ✅ |
+| F2 | max − min ≤ 3.0 | 2.56 | ✅ |
+| ⭐ **F3** | ProC-SAM3 spills grass AND building | grass **+8.45** [+6.37, +10.53], building **+4.21** [+2.29, +6.13] | ✅ |
+| F4 | ConInfer spills grass (S_k ≥ +0.25) | **−7.01** [−9.85, −4.16] | ⛔ |
+
+**Pre-registered branches: F1 ✅ → tile-isolated evaluation understates all four pipelines, two backbone
+families; F3 ✅ → the hazard replicates in a second SAM 3 pipeline.**
+
+| real-class mIoU | a: tile alone | f: flat | c: real window | c − a | c − f |
+|---|---|---|---|---|---|
+| SAM 3 | 68.31 | 66.83 | 72.80 | +4.49 [+2.10, +6.88] | +5.97 [+3.53, +8.41] |
+| SegEarth-OV | 53.31 | 52.79 | 57.84 | +4.53 [+2.67, +6.38] | +5.04 [+2.79, +7.29] |
+| ConInfer | 46.67 | 43.60 | 51.98 | +5.31 [+2.53, +8.10] | +8.38 [+4.99, +11.77] |
+| ProC-SAM3 | 68.82 | 67.02 | 71.57 | +2.75 [+0.30, +5.21] | +4.55 [+2.49, +6.61] |
+
+| S_k (pp) | SAM 3 | SegEarth-OV | ConInfer | ProC-SAM3 |
+|---|---|---|---|---|
+| road | +2.15 [−0.54, +4.83] | +0.56 [−0.49, +1.61] | **−6.43** [−8.71, −4.16] | +0.61 [−0.64, +1.87] |
+| building | **+3.54** [+1.70, +5.39] | −0.19 [−0.69, +0.32] | **−4.83** [−7.19, −2.47] | **+4.21** [+2.29, +6.13] |
+| grass | **+7.51** [+5.63, +9.40] | +0.12 [−0.25, +0.48] | **−7.01** [−9.85, −4.16] | **+8.45** [+6.37, +10.53] |
+| tree | +0.17 [−0.00, +0.34] | −0.27 [−0.75, +0.21] | **−10.83** [−14.47, −7.19] | +0.13 [−0.03, +0.28] |
+| car | +0.04 [−0.04, +0.13] | −0.18 [−0.51, +0.14] | **−1.34** [−2.36, −0.33] | +0.05 [+0.01, +0.08] |
+
+### What it says
+
+1. ⭐ **The protocol finding holds across four pipelines and two backbone families.** Giving each pipeline the
+   tile's real neighbourhood raises real-class mIoU by +2.75 to +5.31, every interval above 0.
+2. ⭐ **The spillover hazard is a property of SAM 3, not of SegEarth-OV3's code.** ProC-SAM3, a separate
+   pipeline with its own prompt pool, spills the same two classes by nearly the same amounts (grass +8.45 vs
+   +7.51; building +4.21 vs +3.54) and leaves the same two immune (tree, car).
+3. ⛔⭐ **F4 failed in a way its branch did not anticipate.** The branch text reads "consistent with local
+   evidence not spilling", but ConInfer is not unaffected: **a surround rich in class k makes it predict k
+   LESS on the tile, for every class** (−1.3 to −10.8 pp, every interval below 0). That is a contrast effect,
+   the opposite sign to SAM 3's assimilation, and far larger than anything SegEarth-OV shows (|S_k| ≤ 0.6).
+   ⚠️ Post hoc and not pre-registered as a prediction; the mechanism (a GMM fitted on the whole frame, whose
+   components the surround dominates) is a hypothesis.
+   ⭐ **Reading across four pipelines, labelled post hoc:** the two pipelines with a frame-level component
+   (SAM 3's presence gate and global attention; ConInfer's frame-level GMM) make the tile's labels depend on
+   the surround, in opposite directions; the one with only local windows (SegEarth-OV) does not.
+4. ⚠️ **ConInfer's published protocol is not tile-isolated (A1).** In its recorded batch of 8 sorted tiles it
+   scores **52.85**; alone **46.67**: a batch effect of **+6.18** [+3.05, +9.31], larger than its context gain
+   (+5.31), and the real window (51.98) does **not** beat the batch (−0.87). So for ConInfer, "tile-isolated
+   evaluation understates it" is true against the tile alone, which is how F1 is defined; against what its own
+   evaluation code actually computes, the batch already supplies that much. Its published numbers (batch 50)
+   depend on dataloader settings; this belongs in the paper as a protocol finding of its own.
+5. ⚠️ ConInfer loses the most to a flat surround (f − a −3.07), and ProC-SAM3 gains the least from the real
+   window, with its lower interval close to 0 (+0.30).
+
+⏳ The family report also carries a descriptive table (Δ recall, inner-256² spill, absent-class painting per
+pipeline), added after the run; it is re-scored from the stored records, no GPU.

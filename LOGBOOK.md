@@ -2140,3 +2140,8 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   new arm `ab` (tile in its recorded batch) for ConInfer, G0 read on it; batch effect ab − a reported, not scored.
   Side effect: every ConInfer number in the project is at batch 8 (theirs 50) — untested candidate for the
   reproduction gap.
+- ✅ Family run scored (ConInfer 18.6 min, ProC-SAM3 84.6 min). G/G3/G0 ✅. F1 ✅ (+4.49 / +4.53 / +5.31 / +2.75,
+  all CI > 0), F2 ✅ (2.56), F3 ✅ (ProC-SAM3 grass +8.45, building +4.21), F4 ⛔: ConInfer's S_k is significantly
+  negative for every class (contrast, not "no spill"; the F4 branch text does not fit — recorded post hoc).
+  ConInfer batch effect +6.18 (in batch 52.85 vs alone 46.67). Added a descriptive recall / inner / absent-class
+  table to `family`; re-score from records, no GPU.
