@@ -1,0 +1,224 @@
+nohup: ignoring input
+  ConInfer config  configs_ConInfer/cfg_potsdam_1gpu.py   reference cache /home/priyanshu/outputs/coninfer_potsdam_full/cache
+  ProC-SAM3 config configs/cfg_potsdam_local.py   reference cache /home/priyanshu/outputs/procsam3_potsdam/cache
+######## 0 checks before any long step  Mon Oct 19 12:26:47 PM IST 2026
+  tiles /home/priyanshu/data/potsdam/img_dir/val  labels /home/priyanshu/data/potsdam/ann_dir/val  reduce_zero_label 1
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale': (448, 448), 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+  arm ab: each tile inside its batch of 8 in sorted file order (the recorded cache's batches)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.006, 0.955], presence (6,), gate 0.0e+00, classes predicted [0, 2, 3, 4, 5], 0.3 s
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.006, 0.955], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 0.5 s
+  2_13_1024_1536_1536_2048: tile alone agrees with the cache on 76.33% (batch-dependent pipeline: reported, not gated)
+  same-model check 2_13_1024_1536_1536_2048: 99.99% of pixels agree with cache (stride 1)
+  5_13_1024_1024_1536_1536: tile alone agrees with the cache on 81.61% (batch-dependent pipeline: reported, not gated)
+  same-model check 5_13_1024_1024_1536_1536: 99.97% of pixels agree with cache (stride 1)
+  7_13_512_512_1024_1024: tile alone agrees with the cache on 94.32% (batch-dependent pipeline: reported, not gated)
+  same-model check 7_13_512_512_1024_1024: 100.00% of pixels agree with cache (stride 1)
+SMOKE PASS
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  [frozen] shipped prompt pool ./prompt_pools/cfg_potsdam_expanded_prompt_pool_hybrid_strict.pkl, sha256 efe7b83ee9c39ac789b3c742fd0f4d80fd683e7138dedc6189ed49392d811bf4
+Initial query words from ./configs/cls_potsdam.txt: 6
+  1. road (index 0)
+  2. building (index 1)
+  3. grass (index 2)
+  4. tree (index 3)
+  5. car (index 4)
+  6. clutter (index 5)
+Looking for expanded prompt pool at: ./prompt_pools/cfg_potsdam_expanded_prompt_pool_hybrid_strict.pkl
+Loading expanded prompt pool from ./prompt_pools/cfg_potsdam_expanded_prompt_pool_hybrid_strict.pkl
+Loaded expanded prompt pool with 6 classes:
+  road: ['road', 'path', 'sidewalk']
+  building: ['building']
+  grass: ['grass', 'grey grassland', 'lawn']
+  tree: ['tree']
+  car: ['car']
+  clutter: ['clutter', 'mixed', 'scattered']
+Using expanded prompt pool with 12 query words:
+   1. road (class 0)
+   2. path (class 0)
+   3. sidewalk (class 0)
+   4. building (class 1)
+   5. grass (class 2)
+   6. grey grassland (class 2)
+   7. lawn (class 2)
+   8. tree (class 3)
+   9. car (class 4)
+  10. clutter (class 5)
+  11. mixed (class 5)
+  12. scattered (class 5)
+Computing text embeddings for 12 query words...
+Computed text embeddings: language_features torch.Size([32, 12, 256]), language_mask torch.Size([12, 32])
+Cached text embeddings for ./configs/cls_potsdam.txt_43aa660f768f609053ecaea419bd4ce8_cuda
+GroundingExecutionEngine configured with image_batch_size=4, prompt_batch_size=12, slot_batch_size=auto, auto_tune_slot_batch=False, execution_mode=per_image, shared_image_encoder_batch=True, inference_dtype=fp32, image_encoder_dtype=bf16, group_images_by_size=True
+  CachedSAM3OpenSegmentor: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'grass', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+Resolved effective prompt batch size 12 for 1 images at (512, 512)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.000, 0.895], presence (6,), gate 0.0e+00, classes predicted [0, 2, 4, 5], 2.0 s
+Resolved effective prompt batch size 12 for 1 images at (1024, 1024)
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.000, 0.983], presence (6,), gate 0.0e+00, classes predicted [0, 2, 3, 4, 5], 2.4 s
+  same-model check 2_13_1024_1536_1536_2048: 100.00% of pixels agree with cache (stride 1)
+  same-model check 5_13_1024_1024_1536_1536: 99.93% of pixels agree with cache (stride 1)
+  same-model check 7_13_512_512_1024_1024: 100.00% of pixels agree with cache (stride 1)
+SMOKE PASS
+######## 1 ConInfer: every arm (coninfer)  Mon Oct 19 12:30:36 PM IST 2026
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale': (448, 448), 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+  arm ab: each tile inside its batch of 8 in sorted file order (the recorded cache's batches)
+  1400 candidate surrounds from 14 source images
+  class 0: ring share H 0.879 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 1: ring share H 0.723 / L 0.001; poorest-10 fallback on 0 of 308 tiles
+  class 2: ring share H 0.874 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 3: ring share H 0.703 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  class 4: ring share H 0.080 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  [10/154] 1.4 min, gate on this tile 0.0e+00
+  [20/154] 2.5 min, gate on this tile 0.0e+00
+  [30/154] 3.7 min, gate on this tile 0.0e+00
+  [40/154] 4.9 min, gate on this tile 0.0e+00
+  [50/154] 6.1 min, gate on this tile 0.0e+00
+  [60/154] 7.3 min, gate on this tile 0.0e+00
+  [70/154] 8.5 min, gate on this tile 0.0e+00
+  [80/154] 9.7 min, gate on this tile 0.0e+00
+  [90/154] 10.9 min, gate on this tile 0.0e+00
+  [100/154] 12.1 min, gate on this tile 0.0e+00
+  [110/154] 13.3 min, gate on this tile 0.0e+00
+  [120/154] 14.5 min, gate on this tile 0.0e+00
+  [130/154] 15.7 min, gate on this tile 0.0e+00
+  [140/154] 16.9 min, gate on this tile 0.0e+00
+  [150/154] 18.2 min, gate on this tile 0.0e+00
+  [154/154] 18.6 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_potsdam_coninfer
+######## 2 ProC-SAM3: every arm (procsam3)  Mon Oct 19 12:49:37 PM IST 2026
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  [frozen] shipped prompt pool ./prompt_pools/cfg_potsdam_expanded_prompt_pool_hybrid_strict.pkl, sha256 efe7b83ee9c39ac789b3c742fd0f4d80fd683e7138dedc6189ed49392d811bf4
+Initial query words from ./configs/cls_potsdam.txt: 6
+  1. road (index 0)
+  2. building (index 1)
+  3. grass (index 2)
+  4. tree (index 3)
+  5. car (index 4)
+  6. clutter (index 5)
+Looking for expanded prompt pool at: ./prompt_pools/cfg_potsdam_expanded_prompt_pool_hybrid_strict.pkl
+Loading expanded prompt pool from ./prompt_pools/cfg_potsdam_expanded_prompt_pool_hybrid_strict.pkl
+Loaded expanded prompt pool with 6 classes:
+  road: ['road', 'path', 'sidewalk']
+  building: ['building']
+  grass: ['grass', 'grey grassland', 'lawn']
+  tree: ['tree']
+  car: ['car']
+  clutter: ['clutter', 'mixed', 'scattered']
+Using expanded prompt pool with 12 query words:
+   1. road (class 0)
+   2. path (class 0)
+   3. sidewalk (class 0)
+   4. building (class 1)
+   5. grass (class 2)
+   6. grey grassland (class 2)
+   7. lawn (class 2)
+   8. tree (class 3)
+   9. car (class 4)
+  10. clutter (class 5)
+  11. mixed (class 5)
+  12. scattered (class 5)
+Computing text embeddings for 12 query words...
+Computed text embeddings: language_features torch.Size([32, 12, 256]), language_mask torch.Size([12, 32])
+Cached text embeddings for ./configs/cls_potsdam.txt_43aa660f768f609053ecaea419bd4ce8_cuda
+GroundingExecutionEngine configured with image_batch_size=4, prompt_batch_size=12, slot_batch_size=auto, auto_tune_slot_batch=False, execution_mode=per_image, shared_image_encoder_batch=True, inference_dtype=fp32, image_encoder_dtype=bf16, group_images_by_size=True
+  CachedSAM3OpenSegmentor: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'grass', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+  1400 candidate surrounds from 14 source images
+  class 0: ring share H 0.879 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 1: ring share H 0.723 / L 0.001; poorest-10 fallback on 0 of 308 tiles
+  class 2: ring share H 0.874 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 3: ring share H 0.703 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  class 4: ring share H 0.080 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+Resolved effective prompt batch size 12 for 1 images at (1024, 1024)
+Resolved effective prompt batch size 12 for 1 images at (512, 512)
+  [10/154] 5.7 min, gate on this tile 0.0e+00
+  [20/154] 11.0 min, gate on this tile 0.0e+00
+  [30/154] 16.5 min, gate on this tile 0.0e+00
+  [40/154] 22.0 min, gate on this tile 0.0e+00
+  [50/154] 27.5 min, gate on this tile 0.0e+00
+  [60/154] 33.0 min, gate on this tile 0.0e+00
+  [70/154] 38.6 min, gate on this tile 0.0e+00
+  [80/154] 44.0 min, gate on this tile 0.0e+00
+  [90/154] 49.5 min, gate on this tile 0.0e+00
+  [100/154] 55.0 min, gate on this tile 0.0e+00
+  [110/154] 60.6 min, gate on this tile 0.0e+00
+  [120/154] 66.1 min, gate on this tile 0.0e+00
+  [130/154] 71.5 min, gate on this tile 0.0e+00
+  [140/154] 77.0 min, gate on this tile 0.0e+00
+  [150/154] 82.5 min, gate on this tile 0.0e+00
+  [154/154] 84.6 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_potsdam_procsam3
+######## 3 score (prereg/predict_context_family.md)  Mon Oct 19 02:14:36 PM IST 2026
+# Context gain and spillover across four pipelines, same tiles and surrounds
+
+154 Potsdam tiles from 14 source images. Real-class mIoU; spillover in pp; jackknife 95% intervals over source images.
+
+| pipeline | a | f | c | c − a | c − f |
+|---|---|---|---|---|---|
+| SAM 3 | 68.31 | 66.83 | 72.80 | **+4.49 [+2.10, +6.88]** | +5.97 [+3.53, +8.41] |
+| SegEarth-OV | 53.31 | 52.79 | 57.84 | **+4.53 [+2.67, +6.38]** | +5.04 [+2.79, +7.29] |
+| ConInfer | 46.67 | 43.60 | 51.98 | **+5.31 [+2.53, +8.10]** | +8.38 [+4.99, +11.77] |
+| ProC-SAM3 | 68.82 | 67.02 | 71.57 | **+2.75 [+0.30, +5.21]** | +4.55 [+2.49, +6.61] |
+
+| S_k (pp) | SAM 3 | SegEarth-OV | ConInfer | ProC-SAM3 |
+|---|---|---|---|---|
+| road | +2.15 [-0.54, +4.83] | +0.56 [-0.49, +1.61] | -6.43 [-8.71, -4.16] | +0.61 [-0.64, +1.87] |
+| building | +3.54 [+1.70, +5.39] | -0.19 [-0.69, +0.32] | -4.83 [-7.19, -2.47] | +4.21 [+2.29, +6.13] |
+| grass | +7.51 [+5.63, +9.40] | +0.12 [-0.25, +0.48] | -7.01 [-9.85, -4.16] | +8.45 [+6.37, +10.53] |
+| tree | +0.17 [-0.00, +0.34] | -0.27 [-0.75, +0.21] | -10.83 [-14.47, -7.19] | +0.13 [-0.03, +0.28] |
+| car | +0.04 [-0.04, +0.13] | -0.18 [-0.51, +0.14] | -1.34 [-2.36, -0.33] | +0.05 [+0.01, +0.08] |
+
+## Batch dependence — descriptive, NOT scored (amendment A1)
+
+| pipeline | a (tile alone) | ab (tile in its recorded batch) | ab − a |
+|---|---|---|---|
+| ConInfer | 46.67 | 52.85 | +6.18 [+3.05, +9.31] |
+
+| | prediction | measured | |
+|---|---|---|---|
+| **G** | own decision rule reproduces each prediction (≤ 0.0001) | SAM 3 0.0e+00, SegEarth-OV 0.0e+00, ConInfer 0.0e+00, ProC-SAM3 0.0e+00 | ✅ |
+| **G3** | identical labels across pipelines | SAM 3 0, SegEarth-OV 0, ConInfer 0, ProC-SAM3 0 | ✅ |
+| **G0** | arm a reproduces each new pipeline's recorded cache (|Δ| ≤ 0.5) | SAM 3 68.31 vs cache 68.31 (Δ +0.00); SegEarth-OV no cache; ConInfer 52.85 (in its batch, A1) vs cache 52.81 (Δ +0.04); ProC-SAM3 68.82 vs cache 68.86 (Δ -0.04) | ✅ |
+| **F1** | context gain c − a > 0 with CI > 0 in all four pipelines | SAM 3 +4.49 [+2.10, +6.88]; SegEarth-OV +4.53 [+2.67, +6.38]; ConInfer +5.31 [+2.53, +8.10]; ProC-SAM3 +2.75 [+0.30, +5.21] | ✅ |
+| **F2** | max − min of the four c − a ≤ 3.0 | 2.56 | ✅ |
+| **F3** | ProC-SAM3: grass AND building spill (S_k ≥ +0.25 pp, CI > 0) | grass +8.45 [+6.37, +10.53]; building +4.21 [+2.29, +6.13] | ✅ |
+| **F4** | ConInfer: grass spills (S_k ≥ +0.25 pp, CI > 0) | -7.01 [-9.85, -4.16] | ⛔ |
+
+## Branch (fixed in advance)
+
+⭐ F1 holds: tile-isolated evaluation understates all four pipelines (two backbone families). ⭐ F3 holds: the hazard replicates in a second SAM 3 pipeline. F4 fails: consistent with local evidence not spilling; not evidence on its own.
+ALL_DONE
