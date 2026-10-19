@@ -1,0 +1,123 @@
+% =====================================================================
+%  Every number in paper_context/main.tex. Each macro names its source.
+%  CP = CONTEXT_PADDING_RESULTS.md, SP = SPILLOVER_RESULTS.md,
+%  BN = BASELINE_NUMBERS.md, VR = VAIHINGEN_RESULTS.md.
+% =====================================================================
+
+% ---- reproduction (BN)
+\newcommand{\potPub}{57.8}            % SegEarth-OV3 Table 2
+\newcommand{\potRep}{57.83}           % our eval.py, 2016 val tiles
+\newcommand{\vaiPub}{60.8}
+\newcommand{\vaiRep}{60.76}           % 398 val tiles
+\newcommand{\potTiles}{2016}
+\newcommand{\potImgs}{14}
+\newcommand{\vaiTiles}{398}
+\newcommand{\vaiImgs}{17}
+
+% ---- context padding, cache arms, full mIoU (CP §2)
+\newcommand{\potA}{57.87}  \newcommand{\potB}{54.12}  \newcommand{\potC}{62.07}
+\newcommand{\vaiA}{60.75}  \newcommand{\vaiB}{57.40}  \newcommand{\vaiC}{63.54}
+\newcommand{\potAx}{66.05} \newcommand{\potBx}{62.29} \newcommand{\potCx}{71.11}   % catch-all excluded
+\newcommand{\vaiAx}{71.62} \newcommand{\vaiBx}{67.92} \newcommand{\vaiCx}{75.13}
+\newcommand{\potCA}{+4.20}  \newcommand{\potCAlo}{+3.49} \newcommand{\potCAhi}{+4.95}
+\newcommand{\vaiCA}{+2.79}  \newcommand{\vaiCAlo}{+1.16} \newcommand{\vaiCAhi}{+4.20}
+\newcommand{\potCAx}{+5.05} \newcommand{\vaiCAx}{+3.51}
+\newcommand{\potCAwin}{14/14} \newcommand{\vaiCAwin}{15/17}
+\newcommand{\potBA}{$-$3.75} \newcommand{\vaiBA}{$-$3.35}
+% per class c - a (CP §2)
+\newcommand{\potTreeCA}{+10.33} \newcommand{\potGrassCA}{+6.64} \newcommand{\potCarCA}{+4.12}
+\newcommand{\potBldCA}{+4.07}  \newcommand{\potRoadCA}{+0.11}  \newcommand{\potClutCA}{$-$0.05}
+\newcommand{\vaiGrassCA}{+7.23} \newcommand{\vaiBldCA}{+3.12} \newcommand{\vaiTreeCA}{+2.89}
+\newcommand{\vaiCarCA}{+2.49}  \newcommand{\vaiRoadCA}{+1.80} \newcommand{\vaiClutCA}{$-$0.79}
+
+% ---- eval.py verification of arm c (CP §5, §5b)
+\newcommand{\potCeval}{62.08} \newcommand{\potCevalGain}{+4.25}
+\newcommand{\vaiCeval}{63.58} \newcommand{\vaiCevalGain}{+2.82}
+\newcommand{\potCevalMax}{0.03} \newcommand{\vaiCevalMax}{0.14}
+\newcommand{\vaiAacc}{81.26} \newcommand{\vaiCaacc}{83.55}
+
+% ---- controls (CP §7)
+\newcommand{\potF}{57.64} \newcommand{\potE}{59.35}
+\newcommand{\vaiF}{60.15} \newcommand{\vaiE}{60.67}
+\newcommand{\potFA}{$-$0.23} \newcommand{\potFAlo}{$-$0.92} \newcommand{\potFAhi}{+0.38}
+\newcommand{\vaiFA}{$-$0.60} \newcommand{\vaiFAlo}{$-$1.38} \newcommand{\vaiFAhi}{+0.05}
+\newcommand{\potEF}{+1.71} \newcommand{\potEFlo}{$-$0.11} \newcommand{\potEFhi}{+3.83}
+\newcommand{\vaiEF}{+0.52} \newcommand{\vaiEFlo}{$-$1.24} \newcommand{\vaiEFhi}{+2.36}
+\newcommand{\potCE}{+2.73} \newcommand{\potCElo}{+0.94} \newcommand{\potCEhi}{+4.38} \newcommand{\potCEwin}{12/14}
+\newcommand{\vaiCE}{+2.87} \newcommand{\vaiCElo}{+1.80} \newcommand{\vaiCEhi}{+3.97} \newcommand{\vaiCEwin}{15/17}
+% per class, e - f and c - e, Potsdam (Vaihingen)
+\newcommand{\treeEF}{+9.42}  \newcommand{\treeEFv}{+1.08}  \newcommand{\treeCE}{+0.68}  \newcommand{\treeCEv}{+1.14}
+\newcommand{\grassEF}{+6.32} \newcommand{\grassEFv}{+5.10} \newcommand{\grassCE}{+1.07} \newcommand{\grassCEv}{+2.13}
+\newcommand{\bldEF}{$-$2.67} \newcommand{\bldEFv}{$-$2.13} \newcommand{\bldCE}{+6.63}  \newcommand{\bldCEv}{+3.53}
+\newcommand{\roadEF}{$-$1.25} \newcommand{\roadEFv}{$-$1.77} \newcommand{\roadCE}{+3.15} \newcommand{\roadCEv}{+8.24}
+\newcommand{\carEF}{+1.57}  \newcommand{\carEFv}{+1.66}  \newcommand{\carCE}{+2.77}  \newcommand{\carCEv}{+1.87}
+
+% ---- context + calibration (CP §8, §9, §9b)
+\newcommand{\potLevTile}{63.27}  % tiles + both levers, eval.py, 1816 held-out
+\newcommand{\potHeldA}{57.60} \newcommand{\potHeldCtx}{61.98} \newcommand{\potHeldCtxB}{62.07}
+\newcommand{\potHeldCtxC}{65.79} \newcommand{\potHeldPred}{65.75} \newcommand{\potHeldTotal}{+8.19}
+\newcommand{\potHeldOverLev}{+2.52} \newcommand{\potHeldMaxCls}{0.18}
+\newcommand{\potFoldTile}{63.30} \newcommand{\potFoldCtx}{66.04}
+\newcommand{\potFoldDiff}{+2.73} \newcommand{\potFoldSd}{0.96}
+\newcommand{\potLevTwoCtx}{+4.14} \newcommand{\potLevTwoTile}{+4.86}
+\newcommand{\potLevOneCtx}{$-$0.14}
+\newcommand{\potTreeLevCtx}{+17.55} \newcommand{\potTreeLevTile}{+21.56}
+\newcommand{\potHeldAacc}{76.99} \newcommand{\potCtxAacc}{79.92} \newcommand{\potCtxLevAacc}{82.48} \newcommand{\potLevAacc}{80.76}
+\newcommand{\vaiLevTile}{63.02}
+\newcommand{\vaiCtxLev}{64.90} \newcommand{\vaiCtxLevGain}{+4.14} \newcommand{\vaiCtxLevOne}{65.12}
+\newcommand{\vaiCtxLevAacc}{85.89} \newcommand{\vaiLevAacc}{84.08}
+\newcommand{\vaiLevOneOnCtx}{+1.58} \newcommand{\vaiLevTwoOnCtx}{$-$0.22} \newcommand{\vaiPermMatch}{29.0}
+\newcommand{\vaiCtxOverLev}{+1.88}
+
+% ---- presence swap (CP §11)
+\newcommand{\swapA}{57.87} \newcommand{\swapPone}{52.62} \newcommand{\swapPtwo}{59.48} \newcommand{\swapC}{62.07}
+\newcommand{\shapPres}{$-$1.33} \newcommand{\shapDense}{+5.53} \newcommand{\shapInt}{+7.84}
+\newcommand{\swapCarPone}{50.12} \newcommand{\swapCarA}{76.83}
+
+% ---- spillover, Potsdam pilot (SP §2), pp
+\newcommand{\spTiles}{308}
+\newcommand{\spGrass}{+8.43} \newcommand{\spGrassLo}{+6.45} \newcommand{\spGrassHi}{+10.42}
+\newcommand{\spBld}{+3.89}   \newcommand{\spBldLo}{+2.26}   \newcommand{\spBldHi}{+5.52}
+\newcommand{\spRoad}{+1.05}  \newcommand{\spRoadLo}{$-$0.72} \newcommand{\spRoadHi}{+2.81}
+\newcommand{\spTree}{+0.21}  \newcommand{\spTreeLo}{$-$0.06} \newcommand{\spTreeHi}{+0.47}
+\newcommand{\spCar}{+0.06}   \newcommand{\spCarLo}{$-$0.01} \newcommand{\spCarHi}{+0.12}
+\newcommand{\spGrassIn}{+7.81} \newcommand{\spBldIn}{+3.85}
+\newcommand{\spGrassRec}{+11.90} \newcommand{\spRoadRec}{+7.03}
+\newcommand{\spGrassHal}{+10.21} \newcommand{\spGrassHalN}{35}
+\newcommand{\spBldHal}{+3.67}  \newcommand{\spBldHalN}{66}
+\newcommand{\spBldGate}{+4.05} \newcommand{\spBldDense}{$-$0.16}
+\newcommand{\spGrassGate}{+3.13} \newcommand{\spGrassDense}{+5.30}
+\newcommand{\spTreePres}{+0.42}
+\newcommand{\spGrassMiou}{$-$3.03}
+% Vaihingen replication (SP §5)
+\newcommand{\svTiles}{207} \newcommand{\svImgs}{33}
+\newcommand{\svGrass}{+1.03} \newcommand{\svGrassLo}{+0.74} \newcommand{\svGrassHi}{+1.32}
+\newcommand{\svBld}{+1.49}   \newcommand{\svBldLo}{+0.95}   \newcommand{\svBldHi}{+2.02}
+\newcommand{\svTree}{$-$0.06} \newcommand{\svCar}{+0.05}
+\newcommand{\svBldGate}{+0.20} \newcommand{\svBldDense}{+1.29} \newcommand{\svBldPres}{+0.007}
+\newcommand{\svGrassGate}{+0.76} \newcommand{\svGrassDense}{+0.27}
+\newcommand{\svGrassRec}{+11.97} \newcommand{\svGrassMiou}{+2.95}
+
+% ---- CLIP contrast (SP §7), 154 tiles
+\newcommand{\ccTiles}{154}
+\newcommand{\ccSgrass}{+7.51} \newcommand{\ccCgrass}{+0.12} \newcommand{\ccDgrassLo}{+5.53} \newcommand{\ccDgrassHi}{+9.27}
+\newcommand{\ccSbld}{+3.54}   \newcommand{\ccCbld}{$-$0.19} \newcommand{\ccDbldLo}{+1.86}   \newcommand{\ccDbldHi}{+5.61}
+\newcommand{\ccSroad}{+2.15} \newcommand{\ccCroad}{+0.56}
+\newcommand{\ccStree}{+0.17} \newcommand{\ccCtree}{$-$0.27}
+\newcommand{\ccScar}{+0.04}  \newcommand{\ccCcar}{$-$0.18}
+\newcommand{\ccCmean}{+0.01}
+\newcommand{\ccSa}{68.31} \newcommand{\ccSf}{66.83} \newcommand{\ccSc}{72.80}
+\newcommand{\ccCa}{53.31} \newcommand{\ccCf}{52.79} \newcommand{\ccCc}{57.84}
+\newcommand{\ccSctx}{+5.97} \newcommand{\ccSctxLo}{+3.53} \newcommand{\ccSctxHi}{+8.41}
+\newcommand{\ccCctx}{+5.04} \newcommand{\ccCctxLo}{+2.79} \newcommand{\ccCctxHi}{+7.29}
+\newcommand{\ccDctx}{+0.93} \newcommand{\ccDctxLo}{$-$1.50} \newcommand{\ccDctxHi}{+3.35}
+\newcommand{\ccSac}{+4.49} \newcommand{\ccCac}{+4.53}
+\newcommand{\ccSfa}{$-$1.48} \newcommand{\ccCfa}{$-$0.51}
+
+% ---- inline figures moved here (CP §3, CP §8, SP §5, SP §7)
+\newcommand{\kOneLow}{2.8}        % CP §3 K1: point estimate +1.5 vs measured +4.20
+\newcommand{\potBAabs}{3.75}      % CP §2, b - a on Potsdam
+\newcommand{\gOneVal}{0.197} \newcommand{\gOneBar}{0.15}   % CP §8 gate G1
+\newcommand{\ccCmax}{0.6}         % SP §7: largest |CLIP S_k| is 0.56 (road)
+\newcommand{\svSmaller}{3--8}     % SP §5
+\newcommand{\svPoorShare}{8.5--10.5} % SP §5, A1 fallback: road 8.5%, building 10.5%
