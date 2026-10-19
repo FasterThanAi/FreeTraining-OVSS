@@ -2124,3 +2124,12 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   SegEarth-OV resizes to 448 px, so its 224 windows span half the tile in the real-window arm: CLIP sees the
   neighbourhood everywhere, gains, and still does not spill. CLIP loses car (−5.92), likely resolution
   (unmeasured). Paper's CLIP section filled; only the author-block `\todo` remains.
+
+## 19 Oct 2026 — four-pipeline context family pre-registered (`prereg/predict_context_family.md`)
+
+- Adds ConInfer (CLIP + per-scene DINOv3 GMM) and ProC-SAM3 (SAM 3) to SAM 3 and SegEarth-OV on the same 154
+  tiles and surrounds. F1: context gain c − a > 0 in all four; F2: spread ≤ 3.0; F3: ProC-SAM3 spills grass
+  and building; F4 (low): ConInfer spills grass. New gate G0: arm a reproduces each recorded Potsdam cache.
+- `context_spill.py`: `--backend procsam3` (shipped prompt pool frozen), `--ref-cache` same-model smoke check,
+  `family` scorer. Tested with stand-in mmseg modules and in the synthetic gate (G0 exact on a matching cache,
+  catches a corrupted one). Runner `scripts/run_spill_family.sh`; `spill_status.sh family`.

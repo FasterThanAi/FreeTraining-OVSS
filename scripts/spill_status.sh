@@ -5,6 +5,7 @@
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh             # Potsdam pilot
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh vaihingen   # Vaihingen replication
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh clip        # SAM 3 vs SegEarth-OV (CLIP)
+#   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh family      # + ConInfer and ProC-SAM3
 #
 # Safe at any time: while the job runs it only reports progress and commits nothing.
 set -u
@@ -14,8 +15,36 @@ case "$DS" in
   potsdam)   SCORE=pilot;     TITLE="Potsdam pilot" ;;
   vaihingen) SCORE=vaihingen; TITLE="Vaihingen replication" ;;
   clip)      ;;
-  *) echo "unknown run $DS (potsdam | vaihingen | clip)"; exit 1 ;;
+  family)    ;;
+  *) echo "unknown run $DS (potsdam | vaihingen | clip | family)"; exit 1 ;;
 esac
+if [ "$DS" = family ]; then       # scripts/run_spill_family.sh
+  LOG=~/logs/spill_family.log
+  [ -f "$LOG" ] || { echo "no $LOG: run_spill_family.sh was never launched on this machine"; exit 1; }
+  if pgrep -f "run_spill_family\.sh" >/dev/null; then
+    echo "⏳ STILL RUNNING — nothing to commit yet."
+    echo "   stage: $(grep -E '^######## ' "$LOG" | tail -n 1 | sed 's/^######## //')"
+    grep -E 'same-model check|SMOKE PASS' "$LOG" | sed 's/^/   /'
+    for d in spill_potsdam_coninfer spill_potsdam_procsam3; do
+      [ -d ~/outputs/$d/tiles ] && echo "   $d: $(ls ~/outputs/$d/tiles | wc -l) of 154 tiles done"
+    done
+    echo "   last line: $(tail -n 1 "$LOG")"
+    grep -E 'Traceback|Error|⛔|^!! ' "$LOG" | tail -n 5 | sed 's/^/   problem so far: /'
+    exit 0
+  fi
+  if ! tail -n 3 "$LOG" | grep -q ALL_DONE; then
+    echo "⛔ the job is NOT running and did not finish. Last 30 log lines:"; tail -n 30 "$LOG"; exit 1
+  fi
+  echo "✅ four-pipeline comparison finished."
+  sed -n '/| | prediction/,$p' results/spill/potsdam_family.md
+  cp "$LOG" results/spill/family_run_log.txt
+  git add results/spill/potsdam_family.md results/spill/potsdam_family.json results/spill/family_run_log.txt
+  git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
+  git commit -q -m "context gain and spillover: four pipelines (ConInfer, ProC-SAM3 added)" && echo "committed."
+  GIT_TERMINAL_PROMPT=0 git push && echo "✅ pushed — tell Claude it is pushed." \
+    || echo "⛔ push failed (credentials?). Run:  git push   and enter your GitHub token."
+  exit 0
+fi
 if [ "$DS" = clip ]; then         # three stages in one runner (scripts/run_spill_clip.sh)
   LOG=~/logs/spill_clip.log
   [ -f "$LOG" ] || { echo "no $LOG: run_spill_clip.sh was never launched on this machine"; exit 1; }

@@ -134,6 +134,82 @@ def compare_check(img, gt):
           f'context c−f SAM 3 {an["ctx_S"][0]:+.2f}, null {an["ctx_C"][0]:+.2f}')
 
 
+def family_check(img, gt):
+    """`family`: three extra pipelines on the same tiles; G0 against synthetic recorded caches.
+    A presence-mediated pipeline must spill (F3), a pixel-local one must not (F4), a correct cache
+    must pass G0 exactly and a corrupted one must fail it."""
+    import json
+    import contextlib
+    import io
+    from argparse import Namespace
+    boxes, hw = {}, {}
+    for a in img:
+        hw[a] = img[a].shape[:2]
+        for y0 in range(0, 2048, T):
+            for x0 in range(0, 2048, T):
+                boxes[f'{a}_{x0}_{y0}_{x0 + T}_{y0 + T}'] = (a, (x0, y0, x0 + T, y0 + T))
+    tiles = cs.sample_tiles(cs.interior(boxes, hw, W, T, T), boxes, 4, 0)
+    crop = lambda s, arr: arr[boxes[s][0]][boxes[s][1][1]:boxes[s][1][3], boxes[s][1][0]:boxes[s][1][2]]  # noqa: E731
+    go = lambda mode, out, arms, thin: cs.process(  # noqa: E731
+        tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt), fake(mode), REAL, NC,
+        np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out, lambda *_: None, arms=arms, thin=thin)
+    n_thin = len(range(0, len(tiles), 2))
+
+    def meta(d, n):
+        (d / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, bg=BG, tau=0.1, n_tiles=n)))
+
+    def cache(d, mode, corrupt=False):
+        d.mkdir(parents=True)
+        for st in tiles:
+            pred, fused, pres = fake(mode)(crop(st, img))
+            sc = fused * pres[:, None, None]
+            p, c = sc.argmax(0), sc.max(0)
+            if corrupt:
+                p = (p + 1) % NC
+            np.savez_compressed(d / f'{st}.npz', conf=c.astype(np.float16), pred=p.astype(np.uint8),
+                                gt=(crop(st, gt) + 1).astype(np.uint8))
+        (d / '_meta.json').write_text(json.dumps(dict(bg_idx=BG, stride=1)))
+
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        go('presence', d / 's_full', ('spill',), 1)
+        go('presence', d / 's_ac', ('a', 'c'), 2)
+        meta(d / 's_full', len(tiles))
+        for n, mode in (('segov', 'null'), ('cin', 'null'), ('proc', 'presence')):
+            go(mode, d / n, ('spill', 'a', 'c'), 2)
+            meta(d / n, n_thin)
+        cache(d / 'ref_s3', 'presence')
+        cache(d / 'ref_cin', 'null')
+        cache(d / 'ref_proc', 'presence')
+        cache(d / 'ref_bad', 'presence', corrupt=True)
+        res = {}
+        for lab, proc_ref in (('good', 'ref_proc'), ('bad', 'ref_bad')):
+            with contextlib.redirect_stdout(io.StringIO()):
+                cs.cmd_family(Namespace(
+                    sam3=[str(d / 's_full'), str(d / 's_ac')],
+                    pipe=[f'SegEarth-OV={d / "segov"}', f'ConInfer={d / "cin"}', f'ProC-SAM3={d / "proc"}'],
+                    ref=[f'SAM 3={d / "ref_s3"}', f'ConInfer={d / "ref_cin"}', f'ProC-SAM3={d / proc_ref}'],
+                    new_re='coninfer|proc', md=str(d / f'{lab}.md'), json=str(d / f'{lab}.json')))
+            res[lab] = json.loads((d / f'{lab}.json').read_text())
+    ok = {x['k']: x['ok'] for x in res['good']['predictions']}
+    pipes = res['good']['analysis']['pipes']
+    for t in ('SAM 3', 'ConInfer', 'ProC-SAM3'):
+        assert pipes[t]['g0'] is not None and abs(pipes[t]['g0']['delta']) < 1e-9, (t, pipes[t]['g0'])
+    assert pipes['SegEarth-OV']['g0'] is None
+    assert ok['G'] and ok['G3'] and ok['G0'], ok
+    pos = lambda c: c[0] >= 0.25 and c[2] > 0  # noqa: E731
+    sp = pipes['ProC-SAM3']['spill']
+    assert ok['F3'] == (pos(sp['grass']) and pos(sp['building'])), (ok, sp)   # F3 follows its own rule
+    assert all(c[0] > 0 for c in sp.values())                  # presence-mediated: every class spills
+    assert all(c[0] == 0 for c in pipes['ConInfer']['spill'].values()) and not ok['F4']  # pixel-local: none
+    assert abs(pipes['ConInfer']['ctx_ca'][0]) < 1e-9          # pixel-local: no context effect at all
+    bad = {x['k']: x['ok'] for x in res['bad']['predictions']}
+    assert not bad['G0'] and not bad['F3'], bad                # a wrong model is caught and not read
+    print(f'  family: G0 exact on matching caches, caught a corrupted one '
+          f'(Δ {res["bad"]["analysis"]["pipes"]["ProC-SAM3"]["g0"]["delta"]:+.1f}); '
+          f'F3 presence spills, F4 pixel-local does not')
+
+
 def main():
     # decide() against a brute-force loop, with two queries collapsed into one class
     rng = np.random.default_rng(0)
@@ -170,6 +246,7 @@ def main():
         for k, v in want.items():
             assert ok[k] == v, f'{mode}: {k} expected {v}, got {ok[k]} ({branch})'
     compare_check(img, gt)
+    family_check(img, gt)
     print('G-SYNTH PASS')
 
 

@@ -40,6 +40,38 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import context_pad as cp  # noqa: E402
 
 GATE_DISAGREE = 1e-4
+SMOKE_AGREE = 0.80          # operational stop only: below this the config is wrong, not noisy
+G0_MIOU = 0.5               # prereg/predict_context_family.md: arm a vs the recorded cache
+
+
+def ref_pred(ref_dir, stem, tau, bg):
+    """Thresholded prediction of a recorded cache tile, at the cache's stride, or None if the
+    tile or its `pred` is missing (histogram-only caches store no prediction)."""
+    f = Path(ref_dir) / f'{stem}.npz'
+    if not f.is_file():
+        return None
+    z = np.load(f)
+    if 'pred' not in z or 'conf' not in z:
+        return None
+    meta = Path(ref_dir) / '_meta.json'
+    st = int(json.loads(meta.read_text()).get('stride', 1)) if meta.is_file() else 1
+    pred = z['pred'].astype(np.int64)
+    t = np.asarray(tau, np.float32)
+    thr = t[pred] if t.ndim else t
+    return np.where(z['conf'].astype(np.float32) < thr, bg, pred), st
+
+
+def ref_confusion(ref_dir, stems, tau, bg, nc):
+    """Pooled confusion of a recorded cache's thresholded prediction over `stems` (cache gt: 0 =
+    ignore, c+1 = class c). None if any tile is unavailable."""
+    C = np.zeros((nc, nc), np.int64)
+    for s in stems:
+        rp = ref_pred(ref_dir, s, tau, bg)
+        if rp is None:
+            return None
+        g = np.load(Path(ref_dir) / f'{s}.npz')['gt'].astype(np.int64) - 1
+        C += cp.confusion(np.where(g < 0, nc, g), rp[0], nc)
+    return C
 
 
 # ------------------------------------------------------------------ geometry and selection
@@ -408,8 +440,17 @@ def cmd_run(args):
         import segearthov3_segmentor  # noqa: F401
         import custom_datasets        # noqa: F401
         import custom_transforms      # noqa: F401
-    else:                                      # cwd ~/SegEarth-OV, env coninfer: the CLIP pipelines
+    elif args.backend == 'mmseg':              # cwd ~/SegEarth-OV or ~/ConInfer, env coninfer
         import coninfer_cache         # noqa: F401  registers SegEarthSegmentation + SimFeatUp fallback
+    else:                                      # procsam3: cwd ~/ProC-SAM3, env procsam3
+        import importlib
+        for q in (os.path.join(os.getcwd(), 'configs'), os.getcwd()):
+            if q in sys.path:
+                sys.path.remove(q)
+            sys.path.insert(0, q)
+        if not os.path.isfile('eval.py'):
+            raise SystemExit('⛔ --backend procsam3 runs from inside ~/ProC-SAM3 (eval.py not found)')
+        proc_eval = importlib.import_module('eval')   # their eval.py imports (registers) their modules
     from PIL import Image
     from mmseg.apis import init_model, inference_model
 
@@ -447,6 +488,18 @@ def cmd_run(args):
         from mmengine.registry import init_default_scope
         from mmseg.registry import MODELS
         cfg = Config.fromfile(args.config)
+        if args.backend == 'procsam3':         # the SHIPPED prompt pool, never a regenerated one
+            m = cfg.get('model', {})
+            if m.get('enable_expanded_prompt', False):
+                if hasattr(proc_eval, 'normalize_optimize_method'):
+                    m['optimize_method'] = proc_eval.normalize_optimize_method(m.get('optimize_method', 'guided'))
+                pool = m.get('expanded_prompt_pool_path')
+                if not pool or not os.path.isfile(pool):
+                    raise SystemExit(f'⛔ prompt pool {pool!r} not found -- refusing to regenerate')
+                import hashlib
+                print(f'  [frozen] shipped prompt pool {pool}, sha256 '
+                      f'{hashlib.sha256(Path(pool).read_bytes()).hexdigest()}')
+            cfg.model = m
         init_default_scope(cfg.get('default_scope', 'mmseg'))
         model = MODELS.build(cfg.model)
         model.cfg = cfg
@@ -461,7 +514,11 @@ def cmd_run(args):
         tau = model.prob_thd_vec.cpu().numpy() if model.prob_thd_vec is not None else np.float32(model.prob_thd)
         qidx = model.query_idx.cpu().numpy()
     else:
-        tau, qidx = np.float32(model.prob_thd), np.arange(nc)
+        t = model.prob_thd
+        t = t.detach().cpu().numpy() if hasattr(t, 'detach') else t
+        tau = np.asarray(t, np.float32)
+        tau = tau if tau.ndim else np.float32(tau)
+        qidx = np.arange(nc)
         print(f'  {type(model).__name__}: no presence gate; S_pres is recorded as 1')
         print(f'  slide_crop {getattr(model, "slide_crop", "?")}, slide_stride {getattr(model, "slide_stride", "?")}, '
               f'test_pipeline {model.cfg.get("test_pipeline")}')
@@ -537,6 +594,29 @@ def cmd_run(args):
                   f'gate {g:.1e}, classes predicted {sorted(set(np.unique(pred).tolist()))}, {time.time() - t0:.1f} s')
             if not g <= GATE_DISAGREE:
                 raise SystemExit(f'⛔ smoke: own decision rule disagrees on {g:.1e} of pixels')
+        if args.ref_cache:                     # is this the model behind the recorded cache?
+            ref = Path(args.ref_cache).expanduser()
+            if not ref.is_dir():
+                print(f'  ⚠️ reference cache {ref} not found: same-model check skipped')
+            else:
+                for s in (tiles[0], tiles[len(tiles) // 2], tiles[-1]):
+                    rp = ref_pred(ref, s, tau, bg)
+                    if rp is None:
+                        print(f'  ⚠️ {s}: no prediction in the reference cache (histogram-only?)')
+                        continue
+                    pr, st = rp
+                    mine = infer(load_img(s))[0][::st, ::st]
+                    g = cp.gt_from_raw(load_raw(s), rzl, nc)[::st, ::st]
+                    if pr.shape != mine.shape:
+                        raise SystemExit(f'⛔ {s}: cache prediction {pr.shape} vs ours {mine.shape} at stride {st}: '
+                                         'the cache is not on this tile grid')
+                    ok = g < nc
+                    agree = float((mine[ok] == pr[ok]).mean())
+                    print(f'  same-model check {s}: {100 * agree:.2f}% of pixels agree with {ref.name} '
+                          f'(stride {st})')
+                    if agree < SMOKE_AGREE:
+                        raise SystemExit(f'⛔ only {100 * agree:.1f}% agreement with the recorded cache: '
+                                         'this is not the same model/config (wrong config?)')
         tmp.unlink(missing_ok=True)
         tmpd.rmdir()
         print('SMOKE PASS')
@@ -754,6 +834,149 @@ def cmd_compare(args):
     print('\n'.join(L))
 
 
+
+def analyse_family(recs, real, names, tags, refs, taus, bg, nc):
+    """prereg/predict_context_family.md: every pipeline on identical tiles and surrounds."""
+    out = dict(n_tiles=len(recs), n_areas=len({r['area'] for r in recs}), pipes={})
+    S0 = tags[0]
+    stems = [r['stem'] for r in recs]
+    for t in tags:
+        P = out['pipes'][t] = {}
+        g = sum(r['gate'][t] for r in recs)
+        P['gate'] = float(g[1] / max(g[0], 1))
+        P['gt_mismatch'] = int(sum(int((r['conf'][f'{S0}:f'].sum(1) != r['conf'][f'{t}:f'].sum(1)).any())
+                                   for r in recs))
+        M = lambda rs, a, t=t: cp.miou(sum(r['conf'][f'{t}:{a}'] for r in rs), real)  # noqa: E731
+        P['miou'] = {a: M(recs, a) for a in ('a', 'f', 'c')}
+        P['ctx_ca'] = jackknife(recs, lambda rs, M=M: M(rs, 'c') - M(rs, 'a'))
+        P['ctx_cf'] = jackknife(recs, lambda rs, M=M: M(rs, 'c') - M(rs, 'f'))
+        P['spill'] = {}
+        for k in real:
+            Sk = lambda rs, k=k, t=t: (fp_rate(sum(r['conf'][f'{t}:H{k}'] for r in rs), k)  # noqa: E731
+                                        - fp_rate(sum(r['conf'][f'{t}:L{k}'] for r in rs), k))
+            P['spill'][names[k]] = jackknife(recs, Sk)
+        P['g0'] = None
+        if refs.get(t):
+            C = ref_confusion(refs[t], stems, taus[t], bg, nc)
+            if C is not None:
+                ref = cp.miou(C, real)
+                P['g0'] = dict(ref=ref, ours=P['miou']['a'], delta=P['miou']['a'] - ref)
+    return out
+
+
+def score_family(an, names, new):
+    """new: the pipelines this pre-registration adds (G0 required); the rest were scored before."""
+    Pp = an['pipes']
+    g, b = names[2], names[1]
+    pos = lambda c: c[0] >= 0.25 and c[2] > 0  # noqa: E731
+    gates = {t: (p['gate'] <= GATE_DISAGREE and p['gt_mismatch'] == 0 and
+                 (t not in new or (p['g0'] is not None and abs(p['g0']['delta']) <= G0_MIOU)))
+             for t, p in Pp.items()}
+    ok_t = [t for t in Pp if gates[t]]
+    f1 = {t: Pp[t]['ctx_ca'][2] > 0 for t in ok_t}
+    vals = [Pp[t]['ctx_ca'][0] for t in ok_t]
+    proc = next((t for t in new if 'proc' in t.lower()), None)
+    cin = next((t for t in new if 'coninfer' in t.lower()), None)
+    fmt = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
+    g0txt = '; '.join(f'{t} ' + (f'{p["g0"]["ours"]:.2f} vs cache {p["g0"]["ref"]:.2f} (Δ {p["g0"]["delta"]:+.2f})'
+                                 if p['g0'] else 'no cache') for t, p in Pp.items())
+    P = [('G', f'own decision rule reproduces each prediction (≤ {GATE_DISAGREE:g})',
+          ', '.join(f'{t} {p["gate"]:.1e}' for t, p in Pp.items()),
+          all(p['gate'] <= GATE_DISAGREE for p in Pp.values())),
+         ('G3', 'identical labels across pipelines', ', '.join(f'{t} {p["gt_mismatch"]}' for t, p in Pp.items()),
+          all(p['gt_mismatch'] == 0 for p in Pp.values())),
+         ('G0', f'arm a reproduces each new pipeline\'s recorded cache (|Δ| ≤ {G0_MIOU})', g0txt,
+          all(gates[t] for t in new)),
+         ('F1', 'context gain c − a > 0 with CI > 0 in all four pipelines',
+          '; '.join(f'{t} {fmt(Pp[t]["ctx_ca"])}' for t in Pp),
+          len(ok_t) == len(Pp) and all(f1.values())),
+         ('F2', 'max − min of the four c − a ≤ 3.0',
+          f'{max(vals) - min(vals):.2f}' if vals else 'n/a', len(ok_t) == len(Pp) and max(vals) - min(vals) <= 3.0),
+         ('F3', f'{proc}: {g} AND {b} spill (S_k ≥ +0.25 pp, CI > 0)',
+          f'{g} {fmt(Pp[proc]["spill"][g])}; {b} {fmt(Pp[proc]["spill"][b])}' if proc else 'n/a',
+          bool(proc and gates[proc] and pos(Pp[proc]['spill'][g]) and pos(Pp[proc]['spill'][b]))),
+         ('F4', f'{cin}: {g} spills (S_k ≥ +0.25 pp, CI > 0)',
+          fmt(Pp[cin]['spill'][g]) if cin else 'n/a',
+          bool(cin and gates[cin] and pos(Pp[cin]['spill'][g])))]
+    ok = {k: o for k, _, _, o in P}
+    lines = []
+    bad = [t for t in Pp if not gates[t]]
+    if bad:
+        lines.append(f'⛔ gate failed for {", ".join(bad)}: not read.')
+    if ok['F1']:
+        lines.append('⭐ F1 holds: tile-isolated evaluation understates all four pipelines (two backbone families).'
+                     + ('' if ok['F2'] else ' ⚠️ F2 fails: by pipeline-dependent amounts; report the spread.'))
+    else:
+        holds = [t for t in ok_t if f1[t]]
+        lines.append(f'⚠️ F1 fails: the claim narrows to {", ".join(holds) or "no pipeline"}.')
+    lines.append('⭐ F3 holds: the hazard replicates in a second SAM 3 pipeline.' if ok['F3']
+                 else '⛔ F3 fails: the hazard is SegEarth-OV3-specific.')
+    lines.append('⭐ F4 holds: a per-scene GMM also spills; the hazard tracks frame-level evidence.' if ok['F4']
+                 else 'F4 fails: consistent with local evidence not spilling; not evidence on its own.')
+    return P, ' '.join(lines)
+
+
+def cmd_family(args):
+    import re
+    tags, dirs = ['SAM 3'], {}
+    for x in args.pipe:
+        n, d = x.split('=', 1)
+        tags.append(n)
+        dirs[n] = d
+    refs = dict(x.split('=', 1) for x in (args.ref or []))
+    merged = {'SAM 3': merge_dirs(args.sam3, 'SAM 3')}
+    for n, d in dirs.items():
+        merged[n] = merge_dirs([d], n)
+    meta = json.loads((Path(args.sam3[0]).expanduser() / 'meta.json').read_text())
+    real, names, bg = meta['real'], meta['classes'], meta['bg']
+    nc = len(names)
+    taus = {'SAM 3': meta['tau']}
+    for n, d in dirs.items():
+        m = json.loads((Path(d).expanduser() / 'meta.json').read_text())
+        if m['real'] != real or m['bg'] != bg or len(m['classes']) != nc:
+            raise SystemExit(f'⛔ {n}: class layout differs from SAM 3 ({m["classes"]}, bg {m["bg"]})')
+        taus[n] = m['tau']
+    need = ['f', 'a', 'c'] + [f'{h}{k}' for h in 'HL' for k in real]
+    common = sorted(set.intersection(*[set(m) for m in merged.values()]))
+    recs = []
+    for st in common:
+        r = dict(stem=st, area=merged['SAM 3'][st]['area'], conf={}, conf_in={}, gate={})
+        for t in tags:
+            m = merged[t][st]
+            r['conf'].update(m['conf'])
+            r['conf_in'].update(m['conf_in'])
+            r['gate'].update(m['gate'])
+        if all(f'{t}:{a}' in r['conf'] for t in tags for a in need):
+            recs.append(r)
+    want = min(json.loads((Path(d).expanduser() / 'meta.json').read_text())['n_tiles'] for d in dirs.values())
+    if len(recs) < want:
+        raise SystemExit(f'⛔ only {len(recs)} of {want} tiles have every arm in every pipeline')
+    an = analyse_family(recs, real, names, tags, refs, taus, bg, nc)
+    new = [t for t in tags if re.search(args.new_re, t, re.I)]
+    P, branch = score_family(an, names, new)
+    f = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
+    L = ['# Context gain and spillover across four pipelines, same tiles and surrounds', '',
+         f'{an["n_tiles"]} Potsdam tiles from {an["n_areas"]} source images. Real-class mIoU; spillover in pp; '
+         'jackknife 95% intervals over source images.', '',
+         '| pipeline | a | f | c | c − a | c − f |', '|---|---|---|---|---|---|']
+    for t, p in an['pipes'].items():
+        m = p['miou']
+        L.append(f'| {t} | {m["a"]:.2f} | {m["f"]:.2f} | {m["c"]:.2f} | **{f(p["ctx_ca"])}** | {f(p["ctx_cf"])} |')
+    L += ['', '| S_k (pp) | ' + ' | '.join(an['pipes']) + ' |', '|---|' + '---|' * len(an['pipes'])]
+    for k in real:
+        L.append(f'| {names[k]} | ' + ' | '.join(f(p['spill'][names[k]]) for p in an['pipes'].values()) + ' |')
+    L += ['', '| | prediction | measured | |', '|---|---|---|---|']
+    for k, txt, m, o in P:
+        L.append(f'| **{k}** | {txt} | {m} | {"✅" if o else "⛔"} |')
+    L += ['', '## Branch (fixed in advance)', '', branch]
+    Path(args.md).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.md).write_text('\n'.join(L) + '\n')
+    if args.json:
+        Path(args.json).write_text(json.dumps(dict(analysis=an, predictions=[dict(k=k, text=t, measured=m, ok=bool(o))
+                                                                         for k, t, m, o in P], branch=branch),
+                                              indent=1, default=float))
+    print('\n'.join(L))
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -768,7 +991,7 @@ def main():
     r.add_argument('--per-area', type=int, default=22)
     r.add_argument('--seed', type=int, default=0)
     r.add_argument('--splits', default='val', help="comma list; 'train' swaps '/val' in the config's paths")
-    r.add_argument('--backend', choices=('sam3', 'mmseg'), default='sam3',
+    r.add_argument('--backend', choices=('sam3', 'mmseg', 'procsam3'), default='sam3',
                    help='sam3: SegEarth-OV3 (instrumented, presence read off); mmseg: any mmseg segmentor '
                         'returning per-class seg_logits, e.g. SegEarth-OV run from its own clone')
     r.add_argument('--arms', default='spill', help="comma list of: spill (f + H/L), a (tile alone), c (real window)")
@@ -777,6 +1000,7 @@ def main():
     r.add_argument('--ann-dir', default=None)
     r.add_argument('--rzl', type=int, default=None, help='reduce_zero_label of those labels (1/0)')
     r.add_argument('--smoke', action='store_true', help='build the model, run one tile and one window, check the gate, stop')
+    r.add_argument('--ref-cache', default=None, help='with --smoke: recorded cache of the same pipeline to agree with')
     p = sub.add_parser('report')
     p.add_argument('--out', required=True)
     p.add_argument('--md', required=True)
@@ -790,8 +1014,16 @@ def main():
     c.add_argument('--clip', required=True)
     c.add_argument('--md', required=True)
     c.add_argument('--json', default=None)
+    fm = sub.add_parser('family', help='prereg/predict_context_family.md: SAM 3 against several pipelines')
+    fm.add_argument('--sam3', nargs='+', required=True, help='SAM 3 run dirs (spill arms + a,c), merged per tile')
+    fm.add_argument('--pipe', action='append', required=True, help='NAME=DIR of another pipeline\'s run')
+    fm.add_argument('--ref', action='append', default=None, help='NAME=CACHE: recorded cache for gate G0')
+    fm.add_argument('--new-re', default='coninfer|proc', help='pipelines this prereg adds (G0 required)')
+    fm.add_argument('--md', required=True)
+    fm.add_argument('--json', default=None)
     a = ap.parse_args()
-    {'run': cmd_run, 'report': cmd_report, 'dirs': cmd_dirs, 'compare': cmd_compare}[a.cmd](a)
+    {'run': cmd_run, 'report': cmd_report, 'dirs': cmd_dirs, 'compare': cmd_compare,
+     'family': cmd_family}[a.cmd](a)
 
 
 if __name__ == '__main__':
