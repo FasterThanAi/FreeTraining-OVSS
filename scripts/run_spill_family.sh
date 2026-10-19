@@ -57,7 +57,7 @@ pick() {
 CIN_CFG=${CIN_CFG:-$(pick "$CONINFER/configs_ConInfer" "cfg_$DS" 1gpu)} || exit 1
 # ProC-SAM3's released configs name a prompt pool it does not ship (…_pgrf_max_…); the local config points at
 # the shipped file and changes nothing else (19 Oct; Vaihingen prereg amendment A1)
-if [ -z "${PROC_CFG:-}" ] && [ ! -f "$PROC/configs/cfg_${DS}_local.py" ]; then
+if [ -z "${PROC_CFG:-}" ]; then      # idempotent; a hand-written local config is left as is
   bash "$REPO/scripts/make_procsam3_local_cfg.sh" "$DS" "$PROC" || die "could not write ProC-SAM3's local config"
 fi
 PROC_CFG=${PROC_CFG:-$(pick "$PROC/configs" "cfg_$DS" local)} || exit 1
