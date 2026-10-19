@@ -519,7 +519,8 @@ def cmd_run(args):
         tau = np.asarray(t, np.float32)
         tau = tau if tau.ndim else np.float32(tau)
         qidx = np.arange(nc)
-        print(f'  {type(model).__name__}: no presence gate; S_pres is recorded as 1')
+        print(f'  {type(model).__name__}: its final seg_logits are the scores; any presence gate stays '
+              f'inside them (not separated), S_pres is recorded as 1')
         print(f'  slide_crop {getattr(model, "slide_crop", "?")}, slide_stride {getattr(model, "slide_stride", "?")}, '
               f'test_pipeline {model.cfg.get("test_pipeline")}')
     real = [c for c in range(nc) if c != bg]
