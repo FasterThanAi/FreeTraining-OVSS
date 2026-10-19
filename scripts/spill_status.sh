@@ -8,6 +8,16 @@
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh family      # + ConInfer and ProC-SAM3
 #
 # Safe at any time: while the job runs it only reports progress and commits nothing.
+# push; if the remote moved on (Claude pushed code meanwhile), merge it first — the results files are ours
+# alone, so the merge is clean — then push again. Never rebase or force.
+push_results() {
+  GIT_TERMINAL_PROMPT=0 git push -q 2>/dev/null && { echo "✅ pushed — tell Claude it is pushed."; return 0; }
+  echo "  remote has newer commits: merging them, then pushing again"
+  GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit \
+    || { echo "⛔ merge failed: run  git status  and paste it to Claude"; return 1; }
+  GIT_TERMINAL_PROMPT=0 git push -q && echo "✅ pushed — tell Claude it is pushed." \
+    || echo "⛔ push failed (credentials?). Run:  git push   and enter your GitHub token."
+}
 set -u
 cd "$(dirname "$0")/.."
 DS=${1:-potsdam}
@@ -37,7 +47,7 @@ if [ "$DS" = family ]; then       # scripts/run_spill_family.sh
   fi
   echo "✅ four-pipeline comparison finished."
   # re-score from the stored per-tile records (CPU, no GPU) so the report carries the latest descriptive tables
-  git pull -q --ff-only || echo "⚠️ git pull failed; re-scoring with the code on disk"
+  GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit || echo "⚠️ git pull failed; re-scoring with the code on disk"
   O=~/outputs
   python scripts/context_spill.py family --sam3 "$O/spill_potsdam" "$O/spill_potsdam_ac" \
     --pipe "SegEarth-OV=$O/spill_potsdam_clip" --pipe "ConInfer=$O/spill_potsdam_coninfer" \
@@ -52,8 +62,7 @@ if [ "$DS" = family ]; then       # scripts/run_spill_family.sh
   git add results/spill/potsdam_family.md results/spill/potsdam_family.json results/spill/family_run_log.txt
   git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
   git commit -q -m "context gain and spillover: four pipelines (ConInfer, ProC-SAM3 added)" && echo "committed."
-  GIT_TERMINAL_PROMPT=0 git push && echo "✅ pushed — tell Claude it is pushed." \
-    || echo "⛔ push failed (credentials?). Run:  git push   and enter your GitHub token."
+  push_results
   exit 0
 fi
 if [ "$DS" = clip ]; then         # three stages in one runner (scripts/run_spill_clip.sh)
@@ -78,8 +87,7 @@ if [ "$DS" = clip ]; then         # three stages in one runner (scripts/run_spil
   git add results/spill/potsdam_clip.md results/spill/potsdam_clip.json results/spill/clip_run_log.txt
   git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
   git commit -q -m "context spillover: SAM 3 vs SegEarth-OV (CLIP) results" && echo "committed."
-  GIT_TERMINAL_PROMPT=0 git push && echo "✅ pushed — tell Claude it is pushed." \
-    || echo "⛔ push failed (credentials?). Run:  git push   and enter your GitHub token."
+  push_results
   exit 0
 fi
 LOG=~/logs/spill_$DS.log
@@ -111,5 +119,4 @@ cp "$LOG" "$OUT/${DS}_run_log.txt"          # *.log is gitignored
 git add "$OUT"
 git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
 git commit -q -m "context spillover results ($DS)" && echo "committed."
-GIT_TERMINAL_PROMPT=0 git push && echo "✅ pushed — tell Claude it is pushed." \
-  || echo "⛔ push failed (credentials?). Run:  git push   and enter your GitHub token."
+push_results
