@@ -888,10 +888,25 @@ def analyse_family(recs, real, names, tags, refs, taus, bg, nc):
         P['ctx_ca'] = jackknife(recs, lambda rs, M=M: M(rs, 'c') - M(rs, 'a'))
         P['ctx_cf'] = jackknife(recs, lambda rs, M=M: M(rs, 'c') - M(rs, 'f'))
         P['spill'] = {}
+        P['desc'] = {}                         # descriptive, NOT scored: what a surround does besides FP
+        P['ctx_fa'] = jackknife(recs, lambda rs, M=M: M(rs, 'f') - M(rs, 'a'))
         for k in real:
             Sk = lambda rs, k=k, t=t: (fp_rate(sum(r['conf'][f'{t}:H{k}'] for r in rs), k)  # noqa: E731
                                         - fp_rate(sum(r['conf'][f'{t}:L{k}'] for r in rs), k))
             P['spill'][names[k]] = jackknife(recs, Sk)
+            Sin = lambda rs, k=k, t=t: (fp_rate(sum(r['conf_in'][f'{t}:H{k}'] for r in rs), k)  # noqa: E731
+                                         - fp_rate(sum(r['conf_in'][f'{t}:L{k}'] for r in rs), k))
+            Rk = lambda rs, k=k, t=t: (recall(sum(r['conf'][f'{t}:H{k}'] for r in rs), k)  # noqa: E731
+                                        - recall(sum(r['conf'][f'{t}:L{k}'] for r in rs), k))
+            Dm = lambda rs, k=k, M=M: M(rs, f'H{k}') - M(rs, f'L{k}')  # noqa: E731
+            absent = [r for r in recs if r['conf'][f'{t}:H{k}'][k].sum() == 0]
+            hall = float('nan')
+            if absent:
+                CH = sum(r['conf'][f'{t}:H{k}'] for r in absent)
+                CL = sum(r['conf'][f'{t}:L{k}'] for r in absent)
+                hall = 100.0 * (CH[:, k].sum() / CH.sum() - CL[:, k].sum() / CL.sum())
+            P['desc'][names[k]] = dict(spill_inner=jackknife(recs, Sin), recall=jackknife(recs, Rk),
+                                       dmiou=jackknife(recs, Dm), absent_tiles=len(absent), halluc_pp=hall)
         P['g0'] = None
         has_ab = all(f'{t}:ab' in r['conf'] for r in recs)
         if has_ab:                             # amendment A1: batch-dependent pipeline
@@ -1008,6 +1023,17 @@ def cmd_family(args):
     L += ['', '| S_k (pp) | ' + ' | '.join(an['pipes']) + ' |', '|---|' + '---|' * len(an['pipes'])]
     for k in real:
         L.append(f'| {names[k]} | ' + ' | '.join(f(p['spill'][names[k]]) for p in an['pipes'].values()) + ' |')
+    L += ['', '## What a surround does besides false positives — descriptive, NOT scored', '',
+          'Rich (H) minus poor (L) surround in class k. S_k inner: the spill in the tile\'s central 256². '
+          'Δ recall: of the tile\'s own k pixels. Δ mIoU: real-class mIoU of the whole tile. '
+          'Absent: tiles with no k, change in the share of the tile labelled k (pp).', '',
+          'f − a (flat surround vs tile alone): ' + '; '.join(f'{t} {f(p["ctx_fa"])}' for t, p in an['pipes'].items()), '',
+          '| pipeline | class | S_k inner | Δ recall of k | Δ real mIoU | absent tiles: Δ k-share |',
+          '|---|---|---|---|---|---|']
+    for t, p in an['pipes'].items():
+        for n, d in p['desc'].items():
+            L.append(f'| {t} | {n} | {f(d["spill_inner"])} | {f(d["recall"])} | {f(d["dmiou"])} | '
+                     f'{d["halluc_pp"]:+.2f} ({d["absent_tiles"]} tiles) |')
     be = {t: p for t, p in an['pipes'].items() if 'batch_effect' in p}
     if be:
         L += ['', '## Batch dependence — descriptive, NOT scored (amendment A1)', '',

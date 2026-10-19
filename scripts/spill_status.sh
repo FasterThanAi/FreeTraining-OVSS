@@ -36,7 +36,18 @@ if [ "$DS" = family ]; then       # scripts/run_spill_family.sh
     echo "⛔ the job is NOT running and did not finish. Last 30 log lines:"; tail -n 30 "$LOG"; exit 1
   fi
   echo "✅ four-pipeline comparison finished."
+  # re-score from the stored per-tile records (CPU, no GPU) so the report carries the latest descriptive tables
+  git pull -q --ff-only || echo "⚠️ git pull failed; re-scoring with the code on disk"
+  O=~/outputs
+  python scripts/context_spill.py family --sam3 "$O/spill_potsdam" "$O/spill_potsdam_ac" \
+    --pipe "SegEarth-OV=$O/spill_potsdam_clip" --pipe "ConInfer=$O/spill_potsdam_coninfer" \
+    --pipe "ProC-SAM3=$O/spill_potsdam_procsam3" \
+    --ref "SAM 3=${S3_REF:-$O/potsdam_full/cache}" --ref "ConInfer=${CIN_REF:-$O/coninfer_potsdam_full/cache}" \
+    --ref "ProC-SAM3=${PROC_REF:-$O/procsam3_potsdam/cache}" \
+    --md results/spill/potsdam_family.md --json results/spill/potsdam_family.json > /dev/null \
+    || { echo "⛔ re-scoring failed"; exit 1; }
   sed -n '/| | prediction/,$p' results/spill/potsdam_family.md
+  sed -n '/## What a surround does/,/## Batch dependence/p' results/spill/potsdam_family.md
   cp "$LOG" results/spill/family_run_log.txt
   git add results/spill/potsdam_family.md results/spill/potsdam_family.json results/spill/family_run_log.txt
   git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
