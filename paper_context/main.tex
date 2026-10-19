@@ -381,7 +381,7 @@ grass-rich ring raises grass recall by \svGrassRec{} on Vaihingen.
 
 Both the gain and the hazard could be properties of SAM~3's frame-level design. We
 pre-registered a contrast with SegEarth-OV, which classifies sliding \(224^2\) windows with
-CLIP and has no presence gate, and ran both pipelines on the same \ccTiles{} Potsdam tiles
+CLIP on an input resized to \ccClipRes{}\,px and has no presence gate, and ran both pipelines on the same \ccTiles{} Potsdam tiles
 (every second spillover tile, all \potImgs{} images) with identical surrounds, scored on
 identical labels. Both pipelines pass their own decision-rule gate (0 pixels differ).
 
@@ -423,9 +423,22 @@ half as much; that prediction failed.
 The pre-registered reading of this outcome is that the gain is generic and the hazard is
 SAM~3's. Two pipelines that share neither backbone, resolution, windowing nor presence gating
 lose about the same to tile isolation, so the loss belongs to the protocol. Only the
-frame-level concept segmenter is misled by a wrong neighbourhood. \todo{Insert the descriptive
-inner/border split of the context gain for both pipelines (\texttt{compare}, not
-pre-registered), which tests whether CLIP's gain sits at the tile border.}
+frame-level concept segmenter is misled by a wrong neighbourhood.
+
+\textbf{Where the gain lands} (descriptive, not pre-registered). SAM~3 gains as much in the
+inner \(256^2\) as in the border band (\arm{c}$-$\arm{a}: \ccSin{} against \ccSbo{}), so its gain
+is not a seam effect. For CLIP the same split cannot isolate the surround. Its configuration
+resizes every input to \ccClipRes{}\,px before the \(224^2\) windows, so the tile alone is seen at
+\ccClipScaleA{} of native resolution and the real window at \ccClipScaleC{}, where each window
+covers half the tile's width and inner pixels see the neighbourhood too (\ccCin{} inner,
+\ccCbo{} border). CLIP therefore receives as much surround per decision as SAM~3, at half its own
+tile-alone resolution, and the spillover rings fall inside the same windows without moving its
+false-positive rates. The difference between the pipelines is not how much surround each one
+sees, but whether evidence from the surround becomes a label inside the tile. Per class, tree
+gains about equally (\ccStreeC{} and \ccCtreeC{}), building gains most under CLIP (\ccCbldC{}
+against \ccSbldC{}), and CLIP loses car (\ccCcarC{} against \ccScarC{}), plausibly because the
+window halves its resolution and cars are the smallest objects; we did not measure the per-class
+effect of scale.
 
 % =====================================================================
 \section{Discussion and limitations}

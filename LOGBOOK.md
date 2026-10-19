@@ -2120,3 +2120,7 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - C1 ✅ (CLIP does not spill: grass +0.12, building −0.19 vs SAM 3 +7.51, +3.54), C2 ⛔ (CLIP's context gain
   +5.04 vs SAM 3 +5.97; a → c +4.53 vs +4.49), C3 ⛔. Branch: context gain generic, spillover SAM 3's.
 - Added a descriptive (not pre-registered) inner/border and per-class context table to `compare`.
+- Descriptive inner/border table read (`39b8233`): SAM 3 c − a inner +4.92 / border +4.36, CLIP +4.19 / +4.65.
+  SegEarth-OV resizes to 448 px, so its 224 windows span half the tile in the real-window arm: CLIP sees the
+  neighbourhood everywhere, gains, and still does not spill. CLIP loses car (−5.92), likely resolution
+  (unmeasured). Paper's CLIP section filled; only the author-block `\todo` remains.

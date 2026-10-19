@@ -189,3 +189,35 @@ lines. The paired difference in content gain is +0.93 with a CI spanning 0.
 | ✅ SAM 3-specific | **a misleading surround paints classes onto SAM 3's tiles and not onto CLIP's.** The hazard comes with frame-level concept segmentation (a presence gate and global attention); the gain does not. |
 | ⚠️ | one dataset and one CLIP pipeline; "frame-level" is a reading of the architecture difference, not an ablation of it |
 | ⚠️ | how CLIP gains without spilling is **not measured by the prereg**. The descriptive inner/border split (`compare`, not pre-registered) is the first look: if CLIP's gain sits in the 128-px border band, its benefit is local completion of what the tile edge cut. |
+
+### Where the context gain lands — descriptive, NOT pre-registered (`results/spill/potsdam_clip.md`, `39b8233`)
+
+Inner = the tile's central 256², ≥ 128 px from its edge; border = the rest. Real-class mIoU, c − a.
+
+| | inner | border |
+|---|---|---|
+| SAM 3 | **+4.92** [+2.31, +7.52] | +4.36 [+1.77, +6.94] |
+| CLIP | **+4.19** [+1.89, +6.48] | +4.65 [+2.81, +6.49] |
+
+1. **SAM 3's gain is not a seam effect**: it is at least as large deep inside the tile as at its edge.
+2. ⚠️ **For CLIP the split cannot isolate the surround, and the reason is in the run log.** SegEarth-OV's
+   Potsdam config resizes every input to 448 px (keep ratio) before its 224-px sliding windows. A tile alone
+   is shown at 0.875 of native; the 1024 window at **0.4375**, where each 224 window covers **512 original
+   pixels, half the tile's width**. Inner pixels' windows therefore contain real neighbourhood too.
+   - So CLIP gets as much neighbourhood per decision as SAM 3, at **half** the resolution of its own tile-alone
+     run, and still gains +4.53. The protocol finding is conservative for CLIP.
+   - And the same windows contain the rich ring in the spillover frames, yet CLIP's false-positive rates do
+     not move. **The difference is not how much surround each pipeline sees, but whether evidence from the
+     surround becomes a label inside the tile.**
+
+| class, IoU a → c | SAM 3 | Δ | CLIP | Δ |
+|---|---|---|---|---|
+| road | 74.44 → 75.74 | +1.30 | 57.88 → 63.60 | +5.72 |
+| building | 83.25 → 88.49 | +5.24 | 55.10 → 68.39 | **+13.29** |
+| grass | 64.16 → 68.42 | +4.26 | 58.19 → 59.02 | +0.83 |
+| tree | 39.58 → 48.07 | **+8.49** | 43.73 → 52.45 | **+8.72** |
+| car | 80.10 → 83.25 | +3.15 | 51.63 → 45.71 | ⛔ **−5.92** |
+
+- Tree gains ~8.5 under both pipelines; building gains most under CLIP.
+- ⛔ CLIP **loses car** (−5.92). Plausible cause, **not measured** (no per-class f − a was computed): cars are
+  the smallest objects and the window halves CLIP's resolution.
