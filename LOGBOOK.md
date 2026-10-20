@@ -2159,3 +2159,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   every dataset). Not a pipeline fault of ours; the frozen check did its job.
 - Fix: `scripts/make_procsam3_local_cfg.sh` writes `cfg_<DS>_local.py` changing only the pool path, called by the
   runner when no local config exists. Prereg amendment A1 committed before any experiment frame.
+
+## 20 Oct — Vaihingen four-pipeline family scored
+- Ran clean after the ProC-SAM3 pool fix (A1). Gates all ✅ (G0 on 113 val tiles, Δ ≤ 0.02).
+- VF1 ⛔ (SegEarth-OV c − a −3.57), VF3 ⛔, VF5 ⛔; VF4 ✅ (ConInfer contrast, 4/5), VF6 ✅ (batch +1.93).
+- Scorer bug: `family` always printed the Potsdam F-lines and "Potsdam tiles". Added `--scorecard vaihingen` (VF1–VF6 +
+  this prereg's branch table) and `--dataset`; runner and spill_status pass both. Verified against the run's numbers.

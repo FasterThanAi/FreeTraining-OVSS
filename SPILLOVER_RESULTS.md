@@ -304,3 +304,68 @@ Rich minus poor surround in class k, the tile's own k pixels (Δ recall) and the
 
 ⏳ **Vaihingen replication pre-registered**: `prereg/predict_context_family_vaihingen.md` (VF1–VF6, including ConInfer's
 contrast VF4 and its batch effect VF6 as predictions for the first time).
+
+## 9. Four pipelines on Vaihingen — scored 20 Oct (`prereg/predict_context_family_vaihingen.md` + A1)
+
+207 interior tiles from 33 source images (val + train), the surrounds of §5, every arm one forward pass (ConInfer's
+`ab` in its batch of 8). Gates: G 0 px for all four, G3 0 tiles differ, G0 on the 113 val tiles: SAM 3 70.77 vs
+70.77, ConInfer (ab) 32.89 vs 32.89, ProC-SAM3 75.13 vs 75.15. Results `results/spill/vaihingen_family.{md,json}`.
+
+⚠️ The run's own printout scored the **Potsdam** F-lines and printed "207 Potsdam tiles"; both are a scorer bug (the
+eighth "tables right, prose wrong"). The scorer now takes `--scorecard vaihingen` and prints VF1–VF6 with this
+pre-registration's branch table; the numbers are unchanged. Scorecard below is VF1–VF6.
+
+| | prediction | measured | |
+|---|---|---|---|
+| **VF1** | c − a > 0 with CI > 0 in all four | SAM 3 +3.03 [+1.75, +4.31] · SegEarth-OV **−3.57** [−4.33, −2.81] · ConInfer +3.52 [+1.78, +5.26] · ProC-SAM3 +1.56 [+0.58, +2.54] | ⛔ |
+| VF2 | spread ≤ 3.0 | 7.09 | ⛔ |
+| **VF3** | ProC-SAM3 grass AND building spill | grass +0.42 [−0.17, +1.00], building **+1.00** [+0.71, +1.30] | ⛔ |
+| ⭐ **VF4** | ConInfer S_k < 0, CI < 0, ≥ 3 of 5 | **4 of 5**: building −2.29, grass −1.78, tree **−13.86**, car −1.16 | ✅ |
+| VF5 | SegEarth-OV: no class spills | grass **+0.47** [+0.22, +0.71] | ⛔ |
+| VF6 | ConInfer batch effect ab − a > 0 | **+1.93** [+0.23, +3.63] | ✅ |
+
+**Pre-registered branches:** VF1 ⛔ → the four-pipeline protocol claim is **Potsdam-only**; Vaihingen is reported
+pipeline by pipeline. VF3 ⛔ → ProC-SAM3's hazard (as specified, grass AND building) is Potsdam-only. ⭐ VF4 ✅ →
+**ConInfer's contrast is a property of the pipeline, not of Potsdam.** VF5 ⛔ → "SegEarth-OV does not spill" is
+Potsdam-only. VF6 ✅ → the batch dependence is general.
+
+| real-class mIoU | a | f | c | c − a | c − f | f − a |
+|---|---|---|---|---|---|---|
+| SAM 3 | 70.90 | 70.63 | 73.93 | +3.03 | +3.30 [+1.99, +4.62] | −0.27 |
+| SegEarth-OV | 33.03 | 28.06 | 29.46 | ⛔ **−3.57** | +1.39 [+0.76, +2.03] | ⛔ **−4.96** |
+| ConInfer | 32.24 | 24.28 | 35.76 | +3.52 | +11.48 [+9.50, +13.47] | −7.96 |
+| ProC-SAM3 | 75.19 | 72.69 | 76.75 | +1.56 | +4.07 [+2.59, +5.55] | −2.51 |
+
+### Reading — what replicated and what did not
+
+1. ⛔ **The deployed window protocol does not help every pipeline.** SegEarth-OV **loses 3.57** on Vaihingen. Its
+   flat-surround arm already costs **−4.96** (Potsdam −0.51), and the real neighbourhood buys back only +1.39 of it.
+   ⚠️ Likely cause, from §7's note and **not measured here**: SegEarth-OV resizes every input to 448 px, so a 1024
+   window is seen at half the scale of the tile alone; on Vaihingen that resolution cost exceeds the neighbourhood's
+   value. SAM 3 resizes to 1008 internally, so its window is near native, and its f − a is −0.27.
+2. ⭐ **Descriptive, post hoc, NOT a pre-registered prediction:** the content gain **c − f is positive with CI > 0 in
+   all 8 pipeline × dataset cells** (Potsdam +4.55 to +8.38; Vaihingen +1.39 to +11.48). Against a matched-scale
+   neutral surround, the tile's real neighbourhood helps every pipeline on both datasets; whether the *deployed*
+   window helps depends on what the pipeline's input size does to the tile. c − f was a listed statistic, not a
+   prediction, so this is a reading, not a replacement for VF1.
+3. ⭐ **ConInfer's contrast is now a two-dataset result** (VF4, predicted in advance): a tree-rich surround removes
+   tree predictions (S_k −13.86, inner 256² −15.00) and a building-rich surround cuts the tile's own building recall
+   by **32.7 points**. Its batch effect also replicates (+1.93, smaller than Potsdam's +6.18).
+4. **The SAM 3 hazard replicates in SAM 3 itself** (building +1.49, grass +1.03; §5). In ProC-SAM3 it is present but
+   on different classes (building +1.00, road +0.46, CI > 0; grass n.s.), so VF3 as specified fails.
+5. ⛔ **SegEarth-OV spills grass slightly** (+0.47) and contrasts building (−1.37): the clean "local evidence does not
+   change the tile's labels" reading of §7 does not survive a second dataset. Its effects stay small (all |S_k| ≤ 1.4).
+
+### What this does to the context paper's claims
+
+| | Potsdam | Vaihingen | status |
+|---|---|---|---|
+| deployed window beats tile alone (c − a) | 4 of 4 | **3 of 4** (SegEarth-OV −3.57) | ⛔ not general; state per pipeline |
+| real neighbourhood beats neutral surround (c − f) | 4 of 4 | 4 of 4 | ⭐ holds, but post hoc as a claim |
+| SAM 3 assimilates (spills its surround's class) | ✅ | ✅ | replicated (§5) |
+| ProC-SAM3 assimilates | grass + building | building + road | present, class set differs |
+| ConInfer contrasts (erases) | 5 of 5 | 4 of 5 | ⭐ replicated, pre-registered |
+| ConInfer batch dependence | +6.18 | +1.93 | ⭐ replicated, pre-registered |
+
+⚠️ An obvious follow-up, **not run and not pre-registered**: SegEarth-OV with the window resized so the tile keeps its
+tile-alone scale (Resize 896 for a 1024 window) would separate resolution from context for the CLIP pipeline.

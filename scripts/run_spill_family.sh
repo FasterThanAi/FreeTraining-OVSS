@@ -153,5 +153,5 @@ cd "$REPO" || die "no $REPO"
 python scripts/context_spill.py family --sam3 "${S3_DIRS[@]}" \
   --pipe "SegEarth-OV=$CLIP_OUT" --pipe "ConInfer=$CIN_OUT" --pipe "ProC-SAM3=$PROC_OUT" \
   --ref "SAM 3=$S3_REF" --ref "ConInfer=$CIN_REF" --ref "ProC-SAM3=$PROC_REF" \
-  --md "$RES.md" --json "$RES.json" || die "scoring failed"
+  --scorecard "$DS" --dataset "${DS^}" --md "$RES.md" --json "$RES.json" || die "scoring failed"
 echo ALL_DONE

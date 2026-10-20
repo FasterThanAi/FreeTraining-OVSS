@@ -202,6 +202,15 @@ def family_check(img, gt):
                     new_re='coninfer|proc', md=str(d / f'{lab}.md'), json=str(d / f'{lab}.json')))
             res[lab] = json.loads((d / f'{lab}.json').read_text())
             res[f'{lab}_md'] = (d / f'{lab}.md').read_text()
+        with contextlib.redirect_stdout(io.StringIO()):     # the Vaihingen scorecard on the same runs
+            cs.cmd_family(Namespace(
+                sam3=[str(d / 's_full'), str(d / 's_ac')],
+                pipe=[f'SegEarth-OV={d / "segov"}', f'ConInfer={d / "cin"}', f'ProC-SAM3={d / "proc"}'],
+                ref=[f'SAM 3={d / "ref_s3"}', f'ConInfer={d / "ref_cin"}', f'ProC-SAM3={d / "ref_proc"}'],
+                new_re='coninfer|proc', scorecard='vaihingen', dataset='Vaihingen',
+                md=str(d / 'vf.md'), json=str(d / 'vf.json')))
+        res['vf'] = json.loads((d / 'vf.json').read_text())
+        res['vf_md'] = (d / 'vf.md').read_text()
     ok = {x['k']: x['ok'] for x in res['good']['predictions']}
     pipes = res['good']['analysis']['pipes']
     for t in ('SAM 3', 'ConInfer', 'ProC-SAM3'):
@@ -218,6 +227,10 @@ def family_check(img, gt):
     assert all(c[0] > 0 for c in sp.values())                  # presence-mediated: every class spills
     assert all(c[0] == 0 for c in pipes['ConInfer']['spill'].values()) and not ok['F4']  # pixel-local: none
     assert abs(pipes['ConInfer']['ctx_ca'][0]) < 1e-9          # pixel-local: no context effect at all
+    vf = {x['k']: x['ok'] for x in res['vf']['predictions']}
+    assert set(vf) == {'G', 'G3', 'G0', 'VF1', 'VF2', 'VF3', 'VF4', 'VF5', 'VF6'}, vf
+    assert vf['VF3'] == ok['F3'] and not vf['VF4']             # same rule as F3; pixel-local ConInfer: no contrast
+    assert 'Vaihingen tiles' in res['vf_md'] and 'Potsdam tiles' not in res['vf_md'] and '**F1**' not in res['vf_md']
     bad = {x['k']: x['ok'] for x in res['bad']['predictions']}
     assert not bad['G0'] and not bad['F3'], bad                # a wrong model is caught and not read
     print(f'  family: G0 exact on matching caches, caught a corrupted one '

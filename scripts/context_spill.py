@@ -984,6 +984,64 @@ def score_family(an, names, new):
     return P, ' '.join(lines)
 
 
+def score_family_vaihingen(an, names, new):
+    """prereg/predict_context_family_vaihingen.md: VF1–VF6 and that file's branch table (not the Potsdam F-lines)."""
+    Pp = an['pipes']
+    P0, _ = score_family(an, names, new)       # G, G3, G0 exactly as on Potsdam
+    gates0 = {k: o for k, _, _, o in P0[:3]}
+    g, b = names[2], names[1]
+    pos = lambda c: c[0] >= 0.25 and c[2] > 0  # noqa: E731
+    neg = lambda c: c[0] < 0 and c[3] < 0      # noqa: E731
+    fmt = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
+    gates = {t: (p['gate'] <= GATE_DISAGREE and p['gt_mismatch'] == 0 and
+                 (t not in new or (p['g0'] is not None and abs(p['g0']['delta']) <= G0_MIOU)))
+             for t, p in Pp.items()}
+    ok_t = [t for t in Pp if gates[t]]
+    vals = [Pp[t]['ctx_ca'][0] for t in ok_t]
+    proc = next((t for t in new if 'proc' in t.lower()), None)
+    cin = next((t for t in new if 'coninfer' in t.lower()), None)
+    clip = next((t for t in Pp if 'segearth-ov' == t.lower()), None)
+    cneg = [k for k, c in Pp[cin]['spill'].items() if neg(c)] if cin else []
+    cpos = [k for k, c in Pp[clip]['spill'].items() if pos(c)] if clip else []
+    be = Pp[cin].get('batch_effect') if cin else None
+    P = P0[:3] + [
+        ('VF1', 'context gain c − a > 0 with CI > 0 in all four pipelines',
+         '; '.join(f'{t} {fmt(Pp[t]["ctx_ca"])}' for t in Pp),
+         len(ok_t) == len(Pp) and all(Pp[t]['ctx_ca'][2] > 0 for t in Pp)),
+        ('VF2', 'max − min of the four c − a ≤ 3.0',
+         f'{max(vals) - min(vals):.2f}' if vals else 'n/a', len(ok_t) == len(Pp) and max(vals) - min(vals) <= 3.0),
+        ('VF3', f'{proc}: {g} AND {b} spill (S_k ≥ +0.25 pp, CI > 0)',
+         f'{g} {fmt(Pp[proc]["spill"][g])}; {b} {fmt(Pp[proc]["spill"][b])}' if proc else 'n/a',
+         bool(proc and gates[proc] and pos(Pp[proc]['spill'][g]) and pos(Pp[proc]['spill'][b]))),
+        ('VF4', f'{cin}: S_k < 0 with CI < 0 for ≥ 3 of {len(Pp[cin]["spill"]) if cin else 5} classes',
+         f'{len(cneg)}: {", ".join(cneg) or "none"}', bool(cin and gates[cin] and len(cneg) >= 3)),
+        ('VF5', f'{clip}: no class spills (S_k ≥ +0.25 pp and CI > 0)',
+         ', '.join(f'{k} {fmt(Pp[clip]["spill"][k])}' for k in cpos) or 'none' if clip else 'n/a',
+         bool(clip and gates[clip] and not cpos)),
+        ('VF6', f'{cin}: batch effect ab − a > 0 with CI > 0', fmt(be) if be else 'n/a',
+         bool(cin and gates[cin] and be and be[2] > 0))]
+    ok = {k: o for k, _, _, o in P}
+    lines = []
+    bad = [t for t in Pp if not gates[t]]
+    if bad or not all(gates0.values()):
+        lines.append(f'⛔ gate failed for {", ".join(bad) or "a pipeline"}: not read.')
+    if ok['VF1']:
+        lines.append('⭐ VF1 holds: the protocol claim holds on two datasets and two sensors, four pipelines each.')
+    else:
+        holds = [t for t in ok_t if Pp[t]['ctx_ca'][2] > 0]
+        lines.append('⛔ VF1 fails: the four-pipeline claim is Potsdam-only; Vaihingen is reported pipeline by '
+                     f'pipeline (c − a > 0 with CI > 0: {", ".join(holds) or "none"}).')
+    lines.append("⭐ VF3 holds: the hazard replicates in the second SAM 3 pipeline on a second sensor." if ok['VF3']
+                 else "⛔ VF3 fails: ProC-SAM3's hazard is Potsdam-only (SAM 3's own replicated).")
+    lines.append('⭐ VF4 holds: ConInfer\'s contrast is a property of the pipeline, not of Potsdam: frame-level '
+                 'evidence changes the tile\'s labels in both families, in opposite directions.' if ok['VF4']
+                 else '⛔ VF4 fails: the contrast stays a one-dataset observation.')
+    if not ok['VF5']:
+        lines.append('⛔ VF5 fails: the "local evidence does not spill" reading of SegEarth-OV is Potsdam-only.')
+    lines.append(f'VF6 {"✅" if ok["VF6"] else "⛔"}: the batch dependence {"is" if ok["VF6"] else "is not"} general.')
+    return P, ' '.join(lines)
+
+
 def cmd_family(args):
     import re
     tags, dirs = ['SAM 3'], {}
@@ -1021,10 +1079,11 @@ def cmd_family(args):
         raise SystemExit(f'⛔ only {len(recs)} of {want} tiles have every arm in every pipeline')
     an = analyse_family(recs, real, names, tags, refs, taus, bg, nc)
     new = [t for t in tags if re.search(args.new_re, t, re.I)]
-    P, branch = score_family(an, names, new)
+    P, branch = (score_family_vaihingen if getattr(args, 'scorecard', 'potsdam') == 'vaihingen'
+                  else score_family)(an, names, new)
     f = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
     L = ['# Context gain and spillover across four pipelines, same tiles and surrounds', '',
-         f'{an["n_tiles"]} Potsdam tiles from {an["n_areas"]} source images. Real-class mIoU; spillover in pp; '
+         f'{an["n_tiles"]} {getattr(args, "dataset", "Potsdam")} tiles from {an["n_areas"]} source images. Real-class mIoU; spillover in pp; '
          'jackknife 95% intervals over source images.', '',
          '| pipeline | a | f | c | c − a | c − f |', '|---|---|---|---|---|---|']
     for t, p in an['pipes'].items():
@@ -1108,6 +1167,9 @@ def main():
     fm.add_argument('--pipe', action='append', required=True, help='NAME=DIR of another pipeline\'s run')
     fm.add_argument('--ref', action='append', default=None, help='NAME=CACHE: recorded cache for gate G0')
     fm.add_argument('--new-re', default='coninfer|proc', help='pipelines this prereg adds (G0 required)')
+    fm.add_argument('--scorecard', choices=('potsdam', 'vaihingen'), default='potsdam',
+                    help='which pre-registration scores it: predict_context_family(_vaihingen).md')
+    fm.add_argument('--dataset', default='Potsdam', help='name in the report title')
     fm.add_argument('--md', required=True)
     fm.add_argument('--json', default=None)
     a = ap.parse_args()

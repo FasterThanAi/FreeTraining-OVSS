@@ -92,3 +92,10 @@ with Qwen3-VL, which is not the published method, so the frozen check stopped th
 except that one path, pointing at the shipped Vaihingen pool (its sha256 is printed and recorded in the cache's
 `_meta.json`). This is what §1 already specifies ("its shipped prompt pool frozen"); no prediction, bar, tile, arm
 or other setting changes. The ConInfer reference (val, batch 8: mIoU 28.43, rule check 0 px) is kept.
+
+## Outcome — scored 20 Oct 2026 (`SPILLOVER_RESULTS.md` §9)
+
+G ✅ G3 ✅ G0 ✅ (113 val tiles) · **VF1 ⛔** (SegEarth-OV c − a −3.57) · VF2 ⛔ (7.09) · **VF3 ⛔** (ProC-SAM3 grass
++0.42, CI spans 0; building +1.00 ✓) · **VF4 ✅** (4 of 5) · VF5 ⛔ (grass +0.47) · **VF6 ✅** (+1.93). Branches as
+written in §3; nothing re-run or re-specified. The run's first printout used the Potsdam F-lines by mistake (scorer
+bug, fixed: `family --scorecard vaihingen`); the numbers are identical.

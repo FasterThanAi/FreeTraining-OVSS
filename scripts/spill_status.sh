@@ -65,7 +65,7 @@ if [ "$DS" = family ]; then       # scripts/run_spill_family.sh [vaihingen]
     --pipe "SegEarth-OV=$O/spill_${FD}_clip" --pipe "ConInfer=$O/spill_${FD}_coninfer" \
     --pipe "ProC-SAM3=$O/spill_${FD}_procsam3" \
     --ref "SAM 3=$SREF" --ref "ConInfer=$CREF" --ref "ProC-SAM3=$PREF" \
-    --md "$RES.md" --json "$RES.json" > /dev/null \
+    --scorecard "$FD" --dataset "${FD^}" --md "$RES.md" --json "$RES.json" > /dev/null \
     || { echo "⛔ re-scoring failed"; exit 1; }
   sed -n '/| | prediction/,$p' "$RES.md"
   sed -n '/## What a surround does/,/## Batch dependence/p' "$RES.md"
