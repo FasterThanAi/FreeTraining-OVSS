@@ -367,9 +367,9 @@ def score_vaihingen(an):
 
 # ------------------------------------------------------------------ the run loop (injectable)
 def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real, nc, tau, bg, qidx,
-            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1, infer_ab=None):
+            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1, infer_ab=None, max_tiles=0):
     """infer(frame) -> (pred (W,W), fused (nq,W,W), pres (nq,)) as numpy.
-    arms: 'spill' = f + H<k>/L<k>; 'a' = the tile alone; 'c' = its REAL 1024 window;
+    arms: 'spill' = f + H<k>/L<k>; 'f' = the flat surround alone; 'a' = the tile alone; 'c' = its REAL window;
     'ab' = the tile inside the batch its recorded cache was made with (infer_ab(stem), same return;
     amendment A1 of prereg/predict_context_family.md, for a pipeline whose output depends on batch-mates).
     thin: score every thin-th tile of the sample. Surrounds are always drawn with the tile's index in
@@ -394,6 +394,8 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
         log(f'  class {k}: ring share H {shH:.3f} / L {shL:.3f}; poorest-{top} fallback on {nf} of {len(picks)} tiles')
     t0 = time.time()
     keep = list(range(0, len(tiles), thin))
+    if max_tiles:                              # an early check on the first tiles of the full run (resumable)
+        keep = keep[:max_tiles]
     for n_done, i in enumerate(keep):
         s = tiles[i]
         dst = out / 'tiles' / f'{s}.npz'
@@ -405,8 +407,9 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
         mean = img_canvas(area).reshape(-1, tile.shape[-1]).mean(0)
         frames, shares = {}, {}
         jobs = []
-        if 'spill' in arms:
+        if 'spill' in arms or 'f' in arms:     # f alone: prereg/predict_clip_rescale.md
             jobs.append(('f', flat(tile, mean, W, ox, oy), np.full(nc, np.nan)))
+        if 'spill' in arms:
             for a, (da, x0, y0, sh) in sur.items():
                 jobs.append((a, compose(tile, img_canvas(da), x0, y0, W, ox, oy), sh))
         if 'a' in arms:
@@ -519,6 +522,22 @@ def cmd_run(args):
         model.to('cuda').eval()
     if 'test_pipeline' not in model.cfg:       # inference_model reads cfg.test_pipeline
         model.cfg.test_pipeline = model.cfg.test_dataloader.dataset.pipeline
+    resize_factor = None
+    if args.resize_factor:                     # prereg/predict_clip_rescale.md: keep the tile's own scale
+        if args.backend != 'mmseg':
+            raise SystemExit('⛔ --resize-factor is for an mmseg pipeline whose test pipeline resizes')
+        pl = list(model.cfg.test_pipeline)
+        rz = [i for i, st in enumerate(pl) if st.get('type') == 'Resize']
+        if len(rz) != 1:
+            raise SystemExit(f'⛔ expected one Resize step in the test pipeline, found {len(rz)}: {pl}')
+        th0, tw0 = np.array(Image.open(where[stems[0]][0] / f'{stems[0]}{ext}')).shape[:2]
+        resize_factor = rescale_factor(pl[rz[0]], th0, tw0) if args.resize_factor == 'auto' \
+            else float(args.resize_factor)
+        pl[rz[0]] = dict(type='Resize', scale_factor=resize_factor, keep_ratio=True)
+        model.cfg.test_pipeline = pl
+        print(f'  resize: {model.cfg.get("test_pipeline")}  (factor {resize_factor:.6f}: a {th0}x{tw0} tile -> '
+              f'{round(th0 * resize_factor)}x{round(tw0 * resize_factor)}, a {args.window} frame -> '
+              f'{round(args.window * resize_factor)})')
     bg = int(model.bg_idx)
     if args.backend == 'sam3':
         if not hasattr(model, 'last_fused') or not hasattr(model, 'last_presence'):
@@ -573,7 +592,7 @@ def cmd_run(args):
         config=args.config, classes=names, bg=bg, real=real, tau=np.asarray(tau).tolist(), window=args.window,
         stride=args.stride, top=args.top, low=args.low, inner=args.inner, seed=args.seed,
         per_area=args.per_area, order=order, n_tiles=len(range(0, len(tiles), args.thin)), splits=args.splits,
-        backend=args.backend, arms=args.arms, thin=args.thin), indent=1))
+        backend=args.backend, arms=args.arms, thin=args.thin, resize_factor=resize_factor), indent=1))
     tmpd = Path(tempfile.mkdtemp(prefix='spill_'))
     tmp = tmpd / 'frame.png'
 
@@ -669,7 +688,7 @@ def cmd_run(args):
     process(tiles, boxes, img_canvas, gt_canvas, lambda s: load_img(s),
             lambda s: cp.gt_from_raw(load_raw(s), rzl, nc), infer, real, nc, tau, bg, qidx,
             args.window, args.stride, args.top, args.low, args.inner, args.seed, out, print,
-            arms=arms, thin=args.thin, infer_ab=infer_ab)
+            arms=arms, thin=args.thin, infer_ab=infer_ab, max_tiles=args.max_tiles)
     tmp.unlink(missing_ok=True)
     tmpd.rmdir()
     print('done. Next: context_spill.py report --out', out)
@@ -1042,6 +1061,121 @@ def score_family_vaihingen(an, names, new):
     return P, ' '.join(lines)
 
 
+def rescale_factor(step, th, tw):
+    """The factor mmcv's Resize(scale=(a, b), keep_ratio=True) applies to a th x tw image (its rescale_size rule)."""
+    sc = step.get('scale')
+    if not step.get('keep_ratio') or not isinstance(sc, (tuple, list)) or len(sc) != 2:
+        raise SystemExit(f'⛔ --resize-factor auto needs Resize(scale=(a, b), keep_ratio=True), got {step}')
+    return min(max(sc) / max(th, tw), min(sc) / min(th, tw))
+
+
+def analyse_rescale(new, old, real, names):
+    """prereg/predict_clip_rescale.md: the same pipeline, frames resized by a factor (new) vs the published resize (old)."""
+    stems = sorted(new)
+    out = dict(n_tiles=len(stems), n_areas=len({new[s]['area'] for s in stems}),
+               same_tiles=sorted(new) == sorted(old))
+    g = sum(new[s]['gate'] for s in stems)
+    out['gate'] = float(g[1] / max(g[0], 1))
+    out['a_mismatch'] = int(sum(int(not np.array_equal(new[s]['conf']['a'], old[s]['conf']['a']))
+                                for s in stems if s in old))
+    recs = [dict(stem=s, area=new[s]['area'],
+                 conf={**{f'rs:{a}': new[s]['conf'][a] for a in ('a', 'f', 'c')},
+                       **{f'448:{a}': old[s]['conf'][a] for a in ('a', 'f', 'c')}}) for s in stems if s in old]
+    M = lambda rs, a: cp.miou(sum(r['conf'][a] for r in rs), real)  # noqa: E731
+    out['miou'] = {a: M(recs, a) for a in ('rs:a', 'rs:f', 'rs:c', '448:f', '448:c')}
+    for nm, (x, y) in dict(c_rs_a=('rs:c', 'rs:a'), f_rs_a=('rs:f', 'rs:a'), c_rs_f=('rs:c', 'rs:f'),
+                           c_rs_448=('rs:c', '448:c'), f_rs_448=('rs:f', '448:f'), c_448_a=('448:c', 'rs:a'),
+                           f_448_a=('448:f', 'rs:a')).items():
+        out[nm] = jackknife(recs, lambda rs, x=x, y=y: M(rs, x) - M(rs, y))
+    out['iou'] = {}
+    for a in ('rs:a', '448:c', 'rs:c', '448:f', 'rs:f'):
+        C = sum(r['conf'][a] for r in recs)
+        out['iou'][a] = {names[k]: float(100.0 * C[k, k] / max(C[k].sum() + C[:, k].sum() - C[k, k], 1)) for k in real}
+    return out
+
+
+def cmd_rescale(args):
+    meta_n = json.loads((Path(args.new).expanduser() / 'meta.json').read_text())
+    meta_o = json.loads((Path(args.old).expanduser() / 'meta.json').read_text())
+    if meta_n['real'] != meta_o['real'] or meta_n['classes'] != meta_o['classes']:
+        raise SystemExit('⛔ class layouts differ between the two runs')
+    real, names = meta_n['real'], meta_n['classes']
+    new = {r['stem']: r for r in load_records(Path(args.new).expanduser() / 'tiles')}
+    old = {r['stem']: r for r in load_records(Path(args.old).expanduser() / 'tiles')}
+    if getattr(args, 'check_a', False):        # early stop: arm a vs the recorded run on the tiles done so far
+        bad = [s for s in new if s not in old or not np.array_equal(new[s]['conf']['a'], old[s]['conf']['a'])]
+        print(f'  G-a early check: {len(new)} tiles, {len(bad)} differ from the recorded arm a {bad[:3]}')
+        if bad or not new:
+            raise SystemExit('⛔ G-a fails: the resize does not reproduce the published tile-alone prediction')
+        return
+    if len(new) < meta_n['n_tiles']:
+        raise SystemExit(f'⛔ only {len(new)} of {meta_n["n_tiles"]} tiles finished in {args.new}')
+    an = analyse_rescale(new, old, real, names)
+    an['resize_factor'] = meta_n.get('resize_factor')
+    f = lambda c: f'{c[0]:+.2f} [{c[2]:+.2f}, {c[3]:+.2f}]'  # noqa: E731
+    pos = lambda c: c[2] > 0  # noqa: E731
+    gates = an['gate'] <= GATE_DISAGREE and an['a_mismatch'] == 0 and an['same_tiles']
+    car = next((n for n in an['iou']['rs:c'] if n.lower() == 'car'), None)
+    P = [('G', f'own decision rule reproduces each prediction (≤ {GATE_DISAGREE:g})', f'{an["gate"]:.1e}',
+          an['gate'] <= GATE_DISAGREE),
+         ('G-a', 'arm a identical to the recorded run, every tile', f'{an["a_mismatch"]} tiles differ',
+          an['a_mismatch'] == 0),
+         ('G-t', 'the same tiles in both runs', 'identical' if an['same_tiles'] else 'DIFFER', an['same_tiles'])]
+    if args.dataset.lower() == 'vaihingen':
+        P += [('R1', 'c_rs − a > 0 with CI > 0', f(an['c_rs_a']), gates and pos(an['c_rs_a'])),
+              ('R2', 'c_rs − c_448 > 0 with CI > 0', f(an['c_rs_448']), gates and pos(an['c_rs_448'])),
+              ('R3', 'f_rs − a ≥ −1.0 (point)', f(an['f_rs_a']), gates and an['f_rs_a'][0] >= -1.0)]
+    else:
+        cr, co = (an['iou']['rs:c'][car], an['iou']['448:c'][car]) if car else (float('nan'),) * 2
+        P += [('R4', 'c_rs − a > 0 with CI > 0', f(an['c_rs_a']), gates and pos(an['c_rs_a'])),
+              ('R5', 'IoU car: c_rs > c_448 (point)', f'{cr:.2f} vs {co:.2f}', bool(gates and car and cr > co))]
+    ok = {k: o for k, _, _, o in P}
+    if not gates:
+        branch = '⛔ a gate failed: nothing below is read for this dataset.'
+    elif args.dataset.lower() == 'vaihingen':
+        if ok['R3'] and ok['R1']:
+            branch = ("⭐ R1 ✅ R3 ✅: Vaihingen's loss was the window protocol halving SegEarth-OV's resolution, not "
+                      "context. At matched resolution the real neighbourhood helps (VF1 itself stays ⛔ as scored).")
+        elif ok['R3']:
+            branch = ('R1 ⛔ R3 ✅: resolution explains the flat-surround cost, but the real neighbourhood still does '
+                      'not help SegEarth-OV on Vaihingen; the protocol claim stays per pipeline.')
+        else:
+            branch = ('⛔ R3 fails: resolution is not the explanation; something else in SegEarth-OV degrades on a '
+                      'larger frame. Report as unexplained.')
+        if ok['R1'] and not ok['R2']:
+            branch += ' R2 ⛔ with R1 ✅: reported as found.'
+    else:
+        branch = ('R4 ✅: the Potsdam gain holds at matched resolution.' if ok['R4'] else
+                  '⛔ R4 fails: the recorded Potsdam c − a owed part of its size to the rescale; the claim narrows.')
+    L = [f'# SegEarth-OV, {args.dataset}: published resize vs the tile kept at its own scale', '',
+         f'{an["n_tiles"]} tiles from {an["n_areas"]} source images. Resize factor {an["resize_factor"]}. '
+         'Real-class mIoU; jackknife 95% intervals over source images. prereg/predict_clip_rescale.md.', '',
+         '| arm | published resize (448) | tile kept at its scale (rs) |', '|---|---|---|',
+         f'| a: tile alone | {an["miou"]["rs:a"]:.2f} | {an["miou"]["rs:a"]:.2f} (identical by G-a) |',
+         f'| f: flat surround | {an["miou"]["448:f"]:.2f} | {an["miou"]["rs:f"]:.2f} |',
+         f'| c: real window | {an["miou"]["448:c"]:.2f} | {an["miou"]["rs:c"]:.2f} |', '',
+         '| contrast | published resize | tile kept at its scale |', '|---|---|---|',
+         f'| c − a | {f(an["c_448_a"])} | **{f(an["c_rs_a"])}** |',
+         f'| f − a | {f(an["f_448_a"])} | {f(an["f_rs_a"])} |',
+         f'| c − f | — | {f(an["c_rs_f"])} |', '',
+         f'rs − 448 on the same arm: c {f(an["c_rs_448"])}, f {f(an["f_rs_448"])}', '',
+         '| class IoU | a | f 448 | f rs | c 448 | c rs |', '|---|---|---|---|---|---|']
+    for n in an['iou']['rs:a']:
+        L.append(f'| {n} | {an["iou"]["rs:a"][n]:.2f} | {an["iou"]["448:f"][n]:.2f} | {an["iou"]["rs:f"][n]:.2f} | '
+                 f'{an["iou"]["448:c"][n]:.2f} | {an["iou"]["rs:c"][n]:.2f} |')
+    L += ['', '| | prediction | measured | |', '|---|---|---|---|']
+    for k, txt, m, o in P:
+        L.append(f'| **{k}** | {txt} | {m} | {"✅" if o else "⛔"} |')
+    L += ['', '## Branch (fixed in advance)', '', branch]
+    Path(args.md).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.md).write_text('\n'.join(L) + '\n')
+    if args.json:
+        Path(args.json).write_text(json.dumps(dict(analysis=an, predictions=[dict(k=k, text=t, measured=m, ok=bool(o))
+                                                                                for k, t, m, o in P], branch=branch),
+                                              indent=1, default=float))
+    print('\n'.join(L))
+
+
 def cmd_family(args):
     import re
     tags, dirs = ['SAM 3'], {}
@@ -1147,6 +1281,11 @@ def main():
     r.add_argument('--img-dir', default=None, help='tiles to use instead of the config\'s (see `dirs`)')
     r.add_argument('--ann-dir', default=None)
     r.add_argument('--rzl', type=int, default=None, help='reduce_zero_label of those labels (1/0)')
+    r.add_argument('--max-tiles', type=int, default=0, help='stop after the first N tiles of the run (an early check)')
+    r.add_argument('--resize-factor', default='',
+                   help="mmseg backend: replace the test pipeline's Resize by Resize(scale_factor=F, keep_ratio) so "
+                        "the tile keeps its tile-alone scale inside a larger frame; 'auto' = the factor the "
+                        "config's own Resize applies to a tile (prereg/predict_clip_rescale.md)")
     r.add_argument('--smoke', action='store_true', help='build the model, run one tile and one window, check the gate, stop')
     r.add_argument('--ref-cache', default=None, help='with --smoke: recorded cache of the same pipeline to agree with')
     p = sub.add_parser('report')
@@ -1162,6 +1301,13 @@ def main():
     c.add_argument('--clip', required=True)
     c.add_argument('--md', required=True)
     c.add_argument('--json', default=None)
+    rs = sub.add_parser('rescale', help='prereg/predict_clip_rescale.md: a resize-factor run against the recorded one')
+    rs.add_argument('--new', required=True, help='run dir with arms a,f,c made with --resize-factor')
+    rs.add_argument('--old', required=True, help='the recorded run of the same pipeline (arms a, f, c)')
+    rs.add_argument('--dataset', required=True, help='vaihingen (R1-R3) or potsdam (R4-R5)')
+    rs.add_argument('--check-a', action='store_true', help='only check arm a on the tiles done so far, then stop')
+    rs.add_argument('--md', default='')
+    rs.add_argument('--json', default=None)
     fm = sub.add_parser('family', help='prereg/predict_context_family.md: SAM 3 against several pipelines')
     fm.add_argument('--sam3', nargs='+', required=True, help='SAM 3 run dirs (spill arms + a,c), merged per tile')
     fm.add_argument('--pipe', action='append', required=True, help='NAME=DIR of another pipeline\'s run')
@@ -1174,7 +1320,7 @@ def main():
     fm.add_argument('--json', default=None)
     a = ap.parse_args()
     {'run': cmd_run, 'report': cmd_report, 'dirs': cmd_dirs, 'compare': cmd_compare,
-     'family': cmd_family}[a.cmd](a)
+     'family': cmd_family, 'rescale': cmd_rescale}[a.cmd](a)
 
 
 if __name__ == '__main__':

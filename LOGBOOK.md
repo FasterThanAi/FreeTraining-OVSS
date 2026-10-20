@@ -2165,3 +2165,7 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - VF1 ⛔ (SegEarth-OV c − a −3.57), VF3 ⛔, VF5 ⛔; VF4 ✅ (ConInfer contrast, 4/5), VF6 ✅ (batch +1.93).
 - Scorer bug: `family` always printed the Potsdam F-lines and "Potsdam tiles". Added `--scorecard vaihingen` (VF1–VF6 +
   this prereg's branch table) and `--dataset`; runner and spill_status pass both. Verified against the run's numbers.
+- Follow-up pre-registered (`prereg/predict_clip_rescale.md`): is SegEarth-OV's Vaihingen c − a −3.57 resolution or
+  context? `context_spill.py run --resize-factor auto` (Resize scale_factor = the config's own factor on a tile, 0.875),
+  arm `f` alone, `--max-tiles` early check, new `rescale` scorer (G-a: arm a bit-identical to the recorded run).
+  Runner `scripts/run_clip_rescale.sh`, status `spill_status.sh rescale`. Synthetic gate extended; G-SYNTH PASS.

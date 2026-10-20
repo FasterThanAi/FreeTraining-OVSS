@@ -367,5 +367,6 @@ Potsdam-only. VF6 ✅ → the batch dependence is general.
 | ConInfer contrasts (erases) | 5 of 5 | 4 of 5 | ⭐ replicated, pre-registered |
 | ConInfer batch dependence | +6.18 | +1.93 | ⭐ replicated, pre-registered |
 
-⚠️ An obvious follow-up, **not run and not pre-registered**: SegEarth-OV with the window resized so the tile keeps its
-tile-alone scale (Resize 896 for a 1024 window) would separate resolution from context for the CLIP pipeline.
+⏳ **Follow-up pre-registered 20 Oct** (`prereg/predict_clip_rescale.md`): SegEarth-OV with every frame resized by the
+tile's own factor (0.875: tile → 448 as published, 1024 window → 896), arms a, f, c, against the recorded runs on both
+datasets. Runner `scripts/run_clip_rescale.sh`.

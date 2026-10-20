@@ -47,6 +47,8 @@ def fake(mode):
         else:
             fused = np.stack([np.where(m == c, 0.8, 0.3) for c in range(NC)]) + noise
             pres = (np.clip(2 * frac, 0.05, 1.0) if mode == 'presence' else np.ones(NC)).astype(np.float32)
+        if mode == 'lowres' and fr.shape[0] > T:     # a frame larger than the tile loses detail
+            fused = np.where(((yy // 8 + xx // 8) % 3 == 0)[None], np.roll(fused, 1, axis=0), fused)
         fused = fused.astype(np.float32)
         pred = cs.decide(fused, pres, np.arange(NC), NC, np.float32(0.1), BG)
         return pred, fused, pres
@@ -239,6 +241,67 @@ def family_check(img, gt):
           f'(a {cin["miou"]["a"]:.2f}, ab {cin["miou"]["ab"]:.2f}, cache {cin["g0"]["ref"]:.2f})')
 
 
+def rescale_check(img, gt):
+    """`rescale`: a run with arms a,f,c against a recorded spill,a,c run. Identical models: arm a identical (G-a),
+    every contrast 0. A recorded run whose large frames were degraded: R2 sees the recovery, R1 does not fire."""
+    import json
+    import contextlib
+    import io
+    from argparse import Namespace
+    boxes, hw = {}, {}
+    for a in img:
+        hw[a] = img[a].shape[:2]
+        for y0 in range(0, 2048, T):
+            for x0 in range(0, 2048, T):
+                boxes[f'{a}_{x0}_{y0}_{x0 + T}_{y0 + T}'] = (a, (x0, y0, x0 + T, y0 + T))
+    tiles = cs.sample_tiles(cs.interior(boxes, hw, W, T, T), boxes, 4, 0)
+    crop = lambda s, arr: arr[boxes[s][0]][boxes[s][1][1]:boxes[s][1][3], boxes[s][1][0]:boxes[s][1][2]]  # noqa: E731
+    go = lambda mode, out, arms: cs.process(  # noqa: E731
+        tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt), fake(mode), REAL, NC,
+        np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, out, lambda *_: None, arms=arms, thin=2)
+    res = {}
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        n = len(range(0, len(tiles), 2))
+        for nm, mode, arms in (('new', 'null', ('a', 'f', 'c')), ('old', 'null', ('spill', 'a', 'c')),
+                               ('old_lr', 'lowres', ('spill', 'a', 'c'))):
+            go(mode, d / nm, arms)
+            (d / nm / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, n_tiles=n, resize_factor=0.875)))
+            assert all(set(r['conf']) >= {'a', 'f', 'c'} for r in cs.load_records(d / nm / 'tiles')), nm
+        import shutil
+        shutil.copytree(d / 'new', d / 'other')               # one tile's arm a altered: a different model
+        f0 = sorted((d / 'other' / 'tiles').glob('*.npz'))[0]
+        z = dict(np.load(f0))
+        z['conf__a'] = z['conf__a'].copy()
+        z['conf__a'][0, 0] += 1
+        np.savez(f0, **z)
+        with contextlib.redirect_stdout(io.StringIO()):
+            cs.cmd_rescale(Namespace(new=str(d / 'new'), old=str(d / 'old'), dataset='vaihingen', check_a=True,
+                                     md='', json=None))          # the early stop passes on identical models
+            try:
+                cs.cmd_rescale(Namespace(new=str(d / 'other'), old=str(d / 'old'), dataset='vaihingen',
+                                         check_a=True, md='', json=None))
+                raise AssertionError('early G-a check missed a different model')
+            except SystemExit:
+                pass
+        for lab, old, ds in (('same', 'old', 'vaihingen'), ('lr', 'old_lr', 'vaihingen'), ('pots', 'old', 'potsdam')):
+            with contextlib.redirect_stdout(io.StringIO()):
+                cs.cmd_rescale(Namespace(new=str(d / 'new'), old=str(d / old), dataset=ds,
+                                         md=str(d / f'{lab}.md'), json=str(d / f'{lab}.json')))
+            res[lab] = json.loads((d / f'{lab}.json').read_text())
+    ok = {lab: {x['k']: x['ok'] for x in r['predictions']} for lab, r in res.items()}
+    same = res['same']['analysis']
+    assert same['a_mismatch'] == 0 and ok['same']['G-a'] and ok['same']['G'], ok['same']
+    assert all(abs(same[k][0]) < 1e-9 for k in ('c_rs_448', 'f_rs_448', 'c_rs_a', 'f_rs_a')), same
+    assert not ok['same']['R1'] and not ok['same']['R2'] and ok['same']['R3']
+    lr = res['lr']['analysis']
+    assert lr['a_mismatch'] == 0 and lr['c_rs_448'][0] > 0 and ok['lr']['R2'] and not ok['lr']['R1'], (lr, ok['lr'])
+    assert 'R1 ⛔ R3 ✅' in res['lr']['branch'], res['lr']['branch']
+    assert set(ok['pots']) == {'G', 'G-a', 'G-t', 'R4', 'R5'} and not ok['pots']['R4']
+    print(f'  rescale: arm a identical (G-a), identical models give 0 everywhere; a run degraded on large '
+          f'frames is caught by R2 (c_rs − c_448 {lr["c_rs_448"][0]:+.2f}) without R1 firing')
+
+
 def main():
     # decide() against a brute-force loop, with two queries collapsed into one class
     rng = np.random.default_rng(0)
@@ -263,6 +326,10 @@ def main():
     p = cs.pick_surrounds([c for c in cands if c[3][0] > 0.01], 'A', [0], np.random.default_rng(0), top=2, low=0.01)
     assert p['_fallback'] == [0] and p['L0'][3][0] in (0.2, 0.3), p
     print('  pick_surrounds(): exact below the bar, poorest-top fallback above it')
+    # --resize-factor auto: mmcv's keep-ratio rule; SegEarth-OV's (448, 448) on a 512 tile is 0.875
+    assert cs.rescale_factor(dict(type='Resize', scale=(448, 448), keep_ratio=True), 512, 512) == 0.875
+    assert abs(cs.rescale_factor(dict(type='Resize', scale=(2048, 512), keep_ratio=True), 512, 1024) - 1.0) < 1e-12
+    print('  rescale_factor(): 448/512 = 0.875 on a 512 tile, mmcv long/short-edge rule otherwise')
 
     img, gt = scene(np.random.default_rng(1))
     for mode, want in (('null', dict(K=False, P1=False, v_V1=False)),
@@ -276,6 +343,7 @@ def main():
             assert ok[k] == v, f'{mode}: {k} expected {v}, got {ok[k]} ({branch})'
     compare_check(img, gt)
     family_check(img, gt)
+    rescale_check(img, gt)
     print('G-SYNTH PASS')
 
 
