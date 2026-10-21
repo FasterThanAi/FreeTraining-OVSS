@@ -314,7 +314,24 @@ def pair_scores(E, first, second, chunk=2048):
         t2 = a12[e, None] + pb2[None, :] - 2.0 * (a1[e].astype(np.float64) @ pb.T.astype(np.float64))
         D[e] = ((t1 + t2) / (2 * n)).astype(np.float32)
     np.fill_diagonal(D, np.inf)
+    bad = featureless(a1) | featureless(a2)
+    badb = featureless(b1) | featureless(b2)
+    D[bad, :] = np.inf                         # an edge that is mostly no-data, or flat, matches anything
+    D[:, badb] = np.inf                        # flat (two black borders "continue" each other): never link
     return D
+
+
+NODATA_MAX = 4      # raw value: a pixel whose three channels are all <= this is georeferencing no-data
+FLAT_STD = 2.0
+
+
+def featureless(e):
+    """e: (N, n*3) centred edges. True where >= half the edge pixels are no-data or the edge is flat.
+    Found on LoveDA: scenes have black no-data corners, and two black edges match perfectly, which glued
+    unrelated scenes together."""
+    px = e.reshape(e.shape[0], -1, 3)
+    nod = (px <= NODATA_MAX - 128.0).all(-1).mean(1) >= 0.5
+    return nod | (e.std(1) < FLAT_STD)
 
 
 def links_at(D, ratio):
@@ -582,6 +599,13 @@ def cmd_jigsaw(args):
         all((comp[i], pos[i][0] + ox + dx, pos[i][1] + oy + dy) in cells for dx in (0, 1) for dy in (0, 1))
         for ox in (-1, 0) for oy in (-1, 0))]
     sq_cons = sq_ok / max(sq_ok + sq_bad, 1)
+    is_t = lambda i: i < nt  # noqa: E731
+    cross_split = sum(is_t(a) != is_t(b) for a, b in list(lh.items()) + list(lv.items()))
+    comp_split = {}
+    for i, k in comp.items():
+        t, p = comp_split.get(k, (0, 0))
+        comp_split[k] = (t + is_t(i), p + (not is_t(i)))
+    mixed = sorted(((t, p) for t, p in comp_split.values() if t and p), key=lambda x: -(x[0] + x[1]))
     sizes = sorted((sum(1 for c in comp.values() if c == k) for k in set(comp.values())), reverse=True)
     stem_id = lambda p: int(re.sub(r'\D', '', p.stem) or -1)  # noqa: E731
     dh = [stem_id(paths[b]) - stem_id(paths[a]) for a, b in lh.items()]
@@ -601,6 +625,9 @@ def cmd_jigsaw(args):
               f'- closed 2×2 squares: {sq_ok} consistent, {sq_bad} conflicting ({sq_cons:.1%}); placement '
               f'collisions {coll}',
               f'- components: {len(sizes)}; largest {sizes[:8]}',
+              f'- links between a target tile and a pool tile: {cross_split}; components mixing both '
+              f'(target, pool): {mixed[:8] if mixed else "none"}',
+              f'- edges refused as no-data or flat: {int(featureless(E["r1"]).sum() + featureless(E["l1"]).sum() + featureless(E["b1"]).sum() + featureless(E["t1"]).sum())} of {4 * len(paths)}',
               f'- id difference of horizontal links (B − A): {common(dh)}',
               f'- id difference of vertical links: {common(dv)}', '',
               '## Verdict', '',
@@ -609,7 +636,7 @@ def cmd_jigsaw(args):
               '', '⚠️ Look at the mosaics before trusting this: a wrong but self-consistent assembly is possible '
               'in repetitive terrain (fields, water).' if args.mosaic_dir else '']
     out.update(n_loaded=len(paths), links_h=len(lh), links_v=len(lv), four_sides=four, full8=len(full8),
-               in_2x2=len(in2x2),
+               in_2x2=len(in2x2), cross_split_links=cross_split, mixed_components=mixed,
                squares_ok=sq_ok, squares_bad=sq_bad, collisions=coll, components=sizes[:50], feasible=bool(feasible))
     if args.map_out:
         m = {paths[i].name: dict(component=int(comp[i]), gx=int(pos[i][0]), gy=int(pos[i][1]),
@@ -682,6 +709,13 @@ def cmd_selftest(args):
     assert room == 0 and not fits
     room, fits = context_room((512, 1408, 512, 1408), 3000, 3000, 1408)
     assert fits and abs(room - (1408 ** 2 - 896 ** 2) / 1408 ** 2) < 1e-9
+    # two unrelated scenes with black no-data edges must not link through them
+    blk = {k: np.full((4, v.shape[1]), -128.0, np.float32) for k, v in E.items()}
+    blk = {k: np.concatenate([blk[k][:, :], rng.normal(size=(4, v.shape[1])).astype(np.float32) * 40])
+           for k, v in E.items()}
+    Db = pair_scores(blk, 'r', 'l')
+    assert np.isinf(Db[:4]).all() and np.isinf(Db[:, :4]).all(), 'black edges must be refused'
+    print('  black no-data edges: refused')
     print('SELFTEST PASS')
     return 0
 

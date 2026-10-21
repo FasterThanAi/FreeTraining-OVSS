@@ -2210,3 +2210,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   LoveDA real tile is matched: Potsdam scored on edges whose partner the names give; links from other edges are
   reported as "plausible cross-image" vs "elsewhere", and the operating ratio now also requires ≤ 1% "elsewhere"
   (stricter, not looser). Feasibility rule unchanged.
+- ✅ LoveDA reassembles (`results/context_check/loveda.md`): operating ratio 0.9 (quadrants precision 1.000; Potsdam
+  1.000 on known seams, 228 plausible cross-image links, 7 elsewhere = 0.2%). 92.6% of val tiles in a complete 2×2
+  block, 75.0% with a full 3×3, 0 conflicting squares. Mosaics: roads/rivers continuous; component 7 is one whole
+  scene. ⛔ But two false joins visible: component 0 = a val scene and a train scene meeting at black no-data
+  corners (black edges match perfectly), component 1 = a 16-tile train strip on a val scene. Fix: edges ≥ 50%
+  no-data or flat are refused; report now counts val–train links and mixed components. Re-run before quoting.
