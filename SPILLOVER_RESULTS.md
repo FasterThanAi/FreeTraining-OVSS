@@ -203,7 +203,7 @@ Inner = the tile's central 256², ≥ 128 px from its edge; border = the rest. R
 2. ⚠️ **For CLIP the split cannot isolate the surround, and the reason is in the run log.** SegEarth-OV's
    Potsdam config resizes every input to 448 px (keep ratio) before its 224-px sliding windows. A tile alone
    is shown at 0.875 of native; the 1024 window at **0.4375**, where each 224 window covers **512 original
-   pixels, half the tile's width**. Inner pixels' windows therefore contain real neighbourhood too.
+   pixels, the whole tile's width** (corrected 21 Oct; an earlier version said "half"). Inner pixels' windows therefore contain real neighbourhood too.
    - So CLIP gets as much neighbourhood per decision as SAM 3, at **half** the resolution of its own tile-alone
      run, and still gains +4.53. The protocol finding is conservative for CLIP.
    - And the same windows contain the rich ring in the spillover frames, yet CLIP's false-positive rates do
@@ -425,8 +425,12 @@ datasets, every interval above 0.** This restates VF1's failure with a measured 
 the published resize gave more than the matched one; (b) ConInfer also resizes every input to 448 and was not
 re-run at matched scale, so its +5.31 / +3.52 may also mix scale and context.
 ⛔ **CORRECTED by §11 (21 Oct): ConInfer was re-run at matched scale and its gain does NOT survive (c − a −7.70 /
-−4.90). The "all 4 pipelines" sentence above holds for SAM 3, ProC-SAM3 and SegEarth-OV only.** For SAM 3 and
-ProC-SAM3 "matched" is by construction (they resize every input to 1008).
+−4.90). The "all 4 pipelines" sentence above holds for SAM 3, ProC-SAM3 and SegEarth-OV only.** ⚠️ And "matched" is NOT
+by construction for SAM 3 and ProC-SAM3: they resize every input to 1008, so the 512 tile alone is upsampled ~2× and
+inside a 1024 window it is seen at ~1×; the window halves their tile scale too. Their f − a prices that (SAM 3 −1.48 /
+−0.27; ProC-SAM3 −1.80 / −2.51) and c − a stays positive despite it. So for the SAM 3 pipelines the claim is "the
+deployed window helps although it lowers the tile's scale", not "at matched scale". The scale-free content measure in
+all 8 cells is c − f (post hoc).
 
 ## 11. ConInfer with the tile kept at its own scale — scored 21 Oct (`prereg/predict_coninfer_rescale.md` + A1)
 

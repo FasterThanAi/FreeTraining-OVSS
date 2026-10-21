@@ -127,3 +127,73 @@
 \newcommand{\ccClipRes}{448} \newcommand{\ccClipScaleA}{0.875} \newcommand{\ccClipScaleC}{0.4375}
 \newcommand{\ccSbldC}{+5.24} \newcommand{\ccCbldC}{+13.29} \newcommand{\ccStreeC}{+8.49} \newcommand{\ccCtreeC}{+8.72}
 \newcommand{\ccScarC}{+3.15} \newcommand{\ccCcarC}{$-$5.92} \newcommand{\ccSgrassC}{+4.26} \newcommand{\ccCgrassC}{+0.83}
+
+% ---- four pipelines, two datasets (SP §8 potsdam_family.md, SP §9 vaihingen_family.md), real-class mIoU
+% Potsdam: 154 tiles, 14 images. Vaihingen: 207 tiles, 33 images.
+\newcommand{\fpTiles}{154} \newcommand{\fvTiles}{207} \newcommand{\fvImgs}{33}
+% a / f / c, then c-a [lo, hi], c-f [lo, hi], f-a
+\newcommand{\fpSa}{68.31} \newcommand{\fpSf}{66.83} \newcommand{\fpSc}{72.80}
+\newcommand{\fpSca}{+4.49} \newcommand{\fpScaLo}{+2.10} \newcommand{\fpScaHi}{+6.88}
+\newcommand{\fpScf}{+5.97} \newcommand{\fpScfLo}{+3.53} \newcommand{\fpScfHi}{+8.41} \newcommand{\fpSfa}{$-$1.48}
+\newcommand{\fpOa}{53.31} \newcommand{\fpOf}{52.79} \newcommand{\fpOc}{57.84}
+\newcommand{\fpOca}{+4.53} \newcommand{\fpOcaLo}{+2.67} \newcommand{\fpOcaHi}{+6.38}
+\newcommand{\fpOcf}{+5.04} \newcommand{\fpOcfLo}{+2.79} \newcommand{\fpOcfHi}{+7.29} \newcommand{\fpOfa}{$-$0.51}
+\newcommand{\fpCa}{46.67} \newcommand{\fpCf}{43.60} \newcommand{\fpCc}{51.98}
+\newcommand{\fpCca}{+5.31} \newcommand{\fpCcaLo}{+2.53} \newcommand{\fpCcaHi}{+8.10}
+\newcommand{\fpCcf}{+8.38} \newcommand{\fpCcfLo}{+4.99} \newcommand{\fpCcfHi}{+11.77} \newcommand{\fpCfa}{$-$3.07}
+\newcommand{\fpPa}{68.82} \newcommand{\fpPf}{67.02} \newcommand{\fpPc}{71.57}
+\newcommand{\fpPca}{+2.75} \newcommand{\fpPcaLo}{+0.30} \newcommand{\fpPcaHi}{+5.21}
+\newcommand{\fpPcf}{+4.55} \newcommand{\fpPcfLo}{+2.49} \newcommand{\fpPcfHi}{+6.61} \newcommand{\fpPfa}{$-$1.80}
+\newcommand{\fvSa}{70.90} \newcommand{\fvSf}{70.63} \newcommand{\fvSc}{73.93}
+\newcommand{\fvSca}{+3.03} \newcommand{\fvScaLo}{+1.75} \newcommand{\fvScaHi}{+4.31}
+\newcommand{\fvScf}{+3.30} \newcommand{\fvScfLo}{+1.99} \newcommand{\fvScfHi}{+4.62} \newcommand{\fvSfa}{$-$0.27}
+\newcommand{\fvOa}{33.03} \newcommand{\fvOf}{28.06} \newcommand{\fvOc}{29.46}
+\newcommand{\fvOca}{$-$3.57} \newcommand{\fvOcaLo}{$-$4.33} \newcommand{\fvOcaHi}{$-$2.81}
+\newcommand{\fvOcf}{+1.39} \newcommand{\fvOcfLo}{+0.76} \newcommand{\fvOcfHi}{+2.03} \newcommand{\fvOfa}{$-$4.96}
+\newcommand{\fvCa}{32.24} \newcommand{\fvCf}{24.28} \newcommand{\fvCc}{35.76}
+\newcommand{\fvCca}{+3.52} \newcommand{\fvCcaLo}{+1.78} \newcommand{\fvCcaHi}{+5.26}
+\newcommand{\fvCcf}{+11.48} \newcommand{\fvCcfLo}{+9.50} \newcommand{\fvCcfHi}{+13.47} \newcommand{\fvCfa}{$-$7.96}
+\newcommand{\fvPa}{75.19} \newcommand{\fvPf}{72.69} \newcommand{\fvPc}{76.75}
+\newcommand{\fvPca}{+1.56} \newcommand{\fvPcaLo}{+0.58} \newcommand{\fvPcaHi}{+2.54}
+\newcommand{\fvPcf}{+4.07} \newcommand{\fvPcfLo}{+2.59} \newcommand{\fvPcfHi}{+5.55} \newcommand{\fvPfa}{$-$2.51}
+\newcommand{\fpSpread}{2.56} \newcommand{\fvSpread}{7.09}
+% spillover S_k (pp) per pipeline: S = SAM 3, O = SegEarth-OV, C = ConInfer, P = ProC-SAM3; \sig marks CI excluding 0
+\newcommand{\sig}[1]{\textbf{#1}}
+\newcommand{\kpSroad}{+2.15} \newcommand{\kpSbld}{\sig{+3.54}} \newcommand{\kpSgrass}{\sig{+7.51}} \newcommand{\kpStree}{+0.17} \newcommand{\kpScar}{+0.04}
+\newcommand{\kpOroad}{+0.56} \newcommand{\kpObld}{$-$0.19} \newcommand{\kpOgrass}{+0.12} \newcommand{\kpOtree}{$-$0.27} \newcommand{\kpOcar}{$-$0.18}
+\newcommand{\kpCroad}{\sig{$-$6.43}} \newcommand{\kpCbld}{\sig{$-$4.83}} \newcommand{\kpCgrass}{\sig{$-$7.01}} \newcommand{\kpCtree}{\sig{$-$10.83}} \newcommand{\kpCcar}{\sig{$-$1.34}}
+\newcommand{\kpProad}{+0.61} \newcommand{\kpPbld}{\sig{+4.21}} \newcommand{\kpPgrass}{\sig{+8.45}} \newcommand{\kpPtree}{+0.13} \newcommand{\kpPcar}{\sig{+0.05}}
+\newcommand{\kvSroad}{$-$0.02} \newcommand{\kvSbld}{\sig{+1.49}} \newcommand{\kvSgrass}{\sig{+1.03}} \newcommand{\kvStree}{$-$0.06} \newcommand{\kvScar}{\sig{+0.05}}
+\newcommand{\kvOroad}{+0.29} \newcommand{\kvObld}{\sig{$-$1.37}} \newcommand{\kvOgrass}{\sig{+0.47}} \newcommand{\kvOtree}{+0.34} \newcommand{\kvOcar}{+0.21}
+\newcommand{\kvCroad}{$-$0.84} \newcommand{\kvCbld}{\sig{$-$2.29}} \newcommand{\kvCgrass}{\sig{$-$1.78}} \newcommand{\kvCtree}{\sig{$-$13.86}} \newcommand{\kvCcar}{\sig{$-$1.16}}
+\newcommand{\kvProad}{\sig{+0.46}} \newcommand{\kvPbld}{\sig{+1.00}} \newcommand{\kvPgrass}{+0.42} \newcommand{\kvPtree}{+0.27} \newcommand{\kvPcar}{+0.04}
+% ConInfer's contrast on the tile's own class (descriptive; family md)
+\newcommand{\cnGrassRec}{$-$41.08} \newcommand{\cnTreeRec}{$-$38.27} \newcommand{\cnBldRec}{$-$16.22}
+\newcommand{\cnBldRecV}{$-$32.72} \newcommand{\cnTreeInV}{$-$15.00} \newcommand{\cnTreeInP}{$-$12.05}
+\newcommand{\cnGrassMiou}{$-$8.59} \newcommand{\cnTreeMiou}{$-$6.76}
+\newcommand{\ovRecMax}{1.3}
+% ConInfer batch dependence (SP §8, §9; family A1)
+\newcommand{\bpAb}{52.85} \newcommand{\bpAbA}{+6.18} \newcommand{\bpAbALo}{+3.05} \newcommand{\bpAbAHi}{+9.31}
+\newcommand{\bpCab}{$-$0.87}
+\newcommand{\bvAb}{34.17} \newcommand{\bvAbA}{+1.93} \newcommand{\bvAbALo}{+0.23} \newcommand{\bvAbAHi}{+3.63}
+\newcommand{\cnBatch}{8} \newcommand{\cnBatchPub}{50} \newcommand{\cnAgree}{79}
+
+% ---- resolution vs context (SP §10, §11; results/spill/*_rescale.md)
+\newcommand{\rsF}{0.875}
+% SegEarth-OV at matched scale: a / f / c, c-a, f-a, c-f, c_rs - c_448
+\newcommand{\roVf}{32.35} \newcommand{\roVc}{33.64}
+\newcommand{\roVca}{+0.61} \newcommand{\roVcaLo}{+0.22} \newcommand{\roVcaHi}{+1.00}
+\newcommand{\roVfa}{$-$0.68} \newcommand{\roVcf}{+1.29} \newcommand{\roVcc}{+4.18}
+\newcommand{\roPf}{51.87} \newcommand{\roPc}{55.07}
+\newcommand{\roPca}{+1.76} \newcommand{\roPcaLo}{+0.98} \newcommand{\roPcaHi}{+2.54}
+\newcommand{\roPfa}{$-$1.44} \newcommand{\roPcf}{+3.20} \newcommand{\roPcc}{$-$2.77} \newcommand{\roPccLo}{$-$4.70} \newcommand{\roPccHi}{$-$0.84}
+\newcommand{\roPcarRs}{54.28} \newcommand{\roPcarHalf}{45.71} \newcommand{\roPbldRs}{56.45} \newcommand{\roPbldHalf}{68.39}
+% ConInfer at matched scale
+\newcommand{\rcVf}{18.83} \newcommand{\rcVc}{24.53}
+\newcommand{\rcVca}{$-$7.70} \newcommand{\rcVcaLo}{$-$9.95} \newcommand{\rcVcaHi}{$-$5.46}
+\newcommand{\rcVfa}{$-$13.41} \newcommand{\rcVcf}{+5.70} \newcommand{\rcVff}{$-$5.45}
+\newcommand{\rcPf}{29.69} \newcommand{\rcPc}{41.77}
+\newcommand{\rcPca}{$-$4.90} \newcommand{\rcPcaLo}{$-$8.80} \newcommand{\rcPcaHi}{$-$1.00}
+\newcommand{\rcPfa}{$-$16.98} \newcommand{\rcPcf}{+12.07} \newcommand{\rcPff}{$-$13.91}
+\newcommand{\rcVbldF}{21.25} \newcommand{\rcVbldA}{50.62} \newcommand{\rcVcarF}{0.80} \newcommand{\rcVcarA}{10.02}
+\newcommand{\cnGrassRecAbs}{41.08} \newcommand{\cnTreeRecAbs}{38.27}
