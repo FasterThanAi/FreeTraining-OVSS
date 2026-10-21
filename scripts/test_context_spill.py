@@ -284,11 +284,16 @@ def rescale_check(img, gt):
                 raise AssertionError('early G-a check missed a different model')
             except SystemExit:
                 pass
-        for lab, old, ds in (('same', 'old', 'vaihingen'), ('lr', 'old_lr', 'vaihingen'), ('pots', 'old', 'potsdam')):
+        for lab, old, ds, sc in (('same', 'old', 'vaihingen', 'segearth-ov'), ('lr', 'old_lr', 'vaihingen', 'segearth-ov'),
+                                 ('pots', 'old', 'potsdam', 'segearth-ov'), ('cin_v', 'old_lr', 'vaihingen', 'coninfer'),
+                                 ('cin_p', 'old', 'potsdam', 'coninfer')):
             with contextlib.redirect_stdout(io.StringIO()):
-                cs.cmd_rescale(Namespace(new=str(d / 'new'), old=str(d / old), dataset=ds,
+                cs.cmd_rescale(Namespace(new=str(d / 'new'), old=str(d / old), dataset=ds, scorecard=sc,
                                          md=str(d / f'{lab}.md'), json=str(d / f'{lab}.json')))
             res[lab] = json.loads((d / f'{lab}.json').read_text())
+            res[lab]['md'] = (d / f'{lab}.md').read_text()
+    assert res['cin_v']['md'].startswith('# ConInfer') and 'predict_coninfer_rescale' in res['cin_v']['md']
+    assert res['same']['md'].startswith('# SegEarth-OV')
     ok = {lab: {x['k']: x['ok'] for x in r['predictions']} for lab, r in res.items()}
     same = res['same']['analysis']
     assert same['a_mismatch'] == 0 and ok['same']['G-a'] and ok['same']['G'], ok['same']
@@ -298,6 +303,8 @@ def rescale_check(img, gt):
     assert lr['a_mismatch'] == 0 and lr['c_rs_448'][0] > 0 and ok['lr']['R2'] and not ok['lr']['R1'], (lr, ok['lr'])
     assert 'R1 ⛔ R3 ✅' in res['lr']['branch'], res['lr']['branch']
     assert set(ok['pots']) == {'G', 'G-a', 'G-t', 'R4', 'R5'} and not ok['pots']['R4']
+    assert set(ok['cin_v']) == {'G', 'G-a', 'G-t', 'Q1', 'Q3', 'Q4'} and ok['cin_v']['Q3'] and not ok['cin_v']['Q1']
+    assert set(ok['cin_p']) == {'G', 'G-a', 'G-t', 'Q2'} and not ok['cin_p']['Q2']
     print(f'  rescale: arm a identical (G-a), identical models give 0 everywhere; a run degraded on large '
           f'frames is caught by R2 (c_rs − c_448 {lr["c_rs_448"][0]:+.2f}) without R1 firing')
 
@@ -329,7 +336,13 @@ def main():
     # --resize-factor auto: mmcv's keep-ratio rule; SegEarth-OV's (448, 448) on a 512 tile is 0.875
     assert cs.rescale_factor(dict(type='Resize', scale=(448, 448), keep_ratio=True), 512, 512) == 0.875
     assert abs(cs.rescale_factor(dict(type='Resize', scale=(2048, 512), keep_ratio=True), 512, 1024) - 1.0) < 1e-12
-    print('  rescale_factor(): 448/512 = 0.875 on a 512 tile, mmcv long/short-edge rule otherwise')
+    assert cs.rescale_factor(dict(type='Resize', scale=(448, 448), keep_ratio=False), 512, 512) == 0.875  # ConInfer
+    try:
+        cs.rescale_factor(dict(type='Resize', scale=(448, 448), keep_ratio=False), 512, 1024)
+        raise AssertionError('an aspect-changing exact resize has no single factor')
+    except SystemExit:
+        pass
+    print('  rescale_factor(): 448/512 = 0.875 on a 512 tile (keep_ratio either way); refuses an aspect change')
 
     img, gt = scene(np.random.default_rng(1))
     for mode, want in (('null', dict(K=False, P1=False, v_V1=False)),

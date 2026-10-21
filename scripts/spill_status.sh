@@ -6,7 +6,7 @@
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh vaihingen   # Vaihingen replication
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh clip        # SAM 3 vs SegEarth-OV (CLIP)
 #   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh family [vaihingen]   # + ConInfer and ProC-SAM3
-#   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh rescale     # SegEarth-OV, tile kept at its own scale
+#   cd ~/FreeTraining-OVSS && bash scripts/spill_status.sh rescale [coninfer]   # tile kept at its own scale
 #
 # Safe at any time: while the job runs it only reports progress and commits nothing.
 # push; if the remote moved on (Claude pushed code meanwhile), merge it first — the results files are ours
@@ -30,16 +30,21 @@ case "$DS" in
   rescale)   ;;
   *) echo "unknown run $DS (potsdam | vaihingen | clip | family | rescale)"; exit 1 ;;
 esac
-if [ "$DS" = rescale ]; then      # scripts/run_clip_rescale.sh (prereg/predict_clip_rescale.md)
-  LOG=~/logs/clip_rescale.log
-  [ -f "$LOG" ] || { echo "no $LOG: run_clip_rescale.sh was never launched on this machine"; exit 1; }
-  if pgrep -f 'run_clip_rescale\.sh' >/dev/null; then
+if [ "$DS" = rescale ]; then      # scripts/run_{clip,coninfer}_rescale.sh (prereg/predict_{clip,coninfer}_rescale.md)
+  case "${2:-segearth-ov}" in
+    segearth-ov|clip) P=clip;     NAME=SegEarth-OV; SCORE=segearth-ov ;;
+    coninfer)         P=coninfer; NAME=ConInfer;    SCORE=coninfer ;;
+    *) echo "unknown rescale pipeline $2 (segearth-ov | coninfer)"; exit 1 ;;
+  esac
+  LOG=~/logs/${P}_rescale.log
+  [ -f "$LOG" ] || { echo "no $LOG: run_${P}_rescale.sh was never launched on this machine"; exit 1; }
+  if pgrep -f "run_${P}_rescale\\.sh" >/dev/null; then
     echo "⏳ STILL RUNNING — nothing to commit yet."
     echo "   stage: $(grep -E '^######## ' "$LOG" | tail -n 1 | sed 's/^######## //')"
     grep -E 'resize:|G-a early|SMOKE PASS' "$LOG" | sed 's/^/   /'
     for d in vaihingen:207 potsdam:154; do
-      n=${d%%:*}; [ -d ~/outputs/spill_${n}_clip_rs/tiles ] && \
-        echo "   $n: $(ls ~/outputs/spill_${n}_clip_rs/tiles | wc -l) of ${d##*:} tiles done"
+      n=${d%%:*}; [ -d ~/outputs/spill_${n}_${P}_rs/tiles ] && \
+        echo "   $n: $(ls ~/outputs/spill_${n}_${P}_rs/tiles | wc -l) of ${d##*:} tiles done"
     done
     echo "   last line: $(tail -n 1 "$LOG")"
     grep -E 'Traceback|Error|⛔|^!! ' "$LOG" | tail -n 5 | sed 's/^/   problem so far: /'
@@ -48,18 +53,19 @@ if [ "$DS" = rescale ]; then      # scripts/run_clip_rescale.sh (prereg/predict_
   if ! tail -n 3 "$LOG" | grep -q ALL_DONE; then
     echo "⛔ the job is NOT running and did not finish. Last 30 log lines:"; tail -n 30 "$LOG"; exit 1
   fi
-  echo "✅ SegEarth-OV rescale run finished."
+  echo "✅ $NAME rescale run finished."
   GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit || echo "⚠️ git pull failed; re-scoring with the code on disk"
   for n in vaihingen potsdam; do
-    python scripts/context_spill.py rescale --new ~/outputs/spill_${n}_clip_rs --old ~/outputs/spill_${n}_clip \
-      --dataset $n --md results/spill/${n}_clip_rescale.md --json results/spill/${n}_clip_rescale.json > /dev/null \
+    python scripts/context_spill.py rescale --new ~/outputs/spill_${n}_${P}_rs --old ~/outputs/spill_${n}_${P} \
+      --dataset $n --scorecard $SCORE --md results/spill/${n}_${P}_rescale.md \
+      --json results/spill/${n}_${P}_rescale.json > /dev/null \
       || { echo "⛔ re-scoring $n failed"; exit 1; }
-    sed -n '/| contrast/,$p' results/spill/${n}_clip_rescale.md
+    sed -n '/| contrast/,$p' results/spill/${n}_${P}_rescale.md
   done
-  cp "$LOG" results/spill/clip_rescale_run_log.txt
-  git add results/spill/{vaihingen,potsdam}_clip_rescale.{md,json} results/spill/clip_rescale_run_log.txt
+  cp "$LOG" results/spill/${P}_rescale_run_log.txt
+  git add results/spill/{vaihingen,potsdam}_${P}_rescale.{md,json} results/spill/${P}_rescale_run_log.txt
   git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
-  git commit -q -m "SegEarth-OV context at its own scale: Vaihingen and Potsdam" && echo "committed."
+  git commit -q -m "$NAME context at its own scale: Vaihingen and Potsdam" && echo "committed."
   push_results
   exit 0
 fi

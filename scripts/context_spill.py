@@ -533,7 +533,7 @@ def cmd_run(args):
         th0, tw0 = np.array(Image.open(where[stems[0]][0] / f'{stems[0]}{ext}')).shape[:2]
         resize_factor = rescale_factor(pl[rz[0]], th0, tw0) if args.resize_factor == 'auto' \
             else float(args.resize_factor)
-        pl[rz[0]] = dict(type='Resize', scale_factor=resize_factor, keep_ratio=True)
+        pl[rz[0]] = dict(type='Resize', scale_factor=resize_factor, keep_ratio=bool(pl[rz[0]].get('keep_ratio')))
         model.cfg.test_pipeline = pl
         print(f'  resize: {model.cfg.get("test_pipeline")}  (factor {resize_factor:.6f}: a {th0}x{tw0} tile -> '
               f'{round(th0 * resize_factor)}x{round(tw0 * resize_factor)}, a {args.window} frame -> '
@@ -1062,11 +1062,18 @@ def score_family_vaihingen(an, names, new):
 
 
 def rescale_factor(step, th, tw):
-    """The factor mmcv's Resize(scale=(a, b), keep_ratio=True) applies to a th x tw image (its rescale_size rule)."""
+    """The factor mmcv's Resize(scale=(w, h)) applies to a th x tw image: keep_ratio=True, its rescale_size rule;
+    keep_ratio=False, the exact resize, which is a single factor only when it keeps the aspect ratio
+    (ConInfer's (448, 448) on a square tile)."""
     sc = step.get('scale')
-    if not step.get('keep_ratio') or not isinstance(sc, (tuple, list)) or len(sc) != 2:
-        raise SystemExit(f'⛔ --resize-factor auto needs Resize(scale=(a, b), keep_ratio=True), got {step}')
-    return min(max(sc) / max(th, tw), min(sc) / min(th, tw))
+    if not isinstance(sc, (tuple, list)) or len(sc) != 2:
+        raise SystemExit(f'⛔ --resize-factor auto needs Resize(scale=(w, h)), got {step}')
+    if step.get('keep_ratio'):
+        return min(max(sc) / max(th, tw), min(sc) / min(th, tw))
+    fw, fh = sc[0] / tw, sc[1] / th
+    if abs(fw - fh) > 1e-9:
+        raise SystemExit(f'⛔ Resize{tuple(sc)} without keep_ratio changes a {th}x{tw} tile\'s aspect ratio: no one factor')
+    return fw
 
 
 def analyse_rescale(new, old, real, names):
@@ -1121,7 +1128,16 @@ def cmd_rescale(args):
          ('G-a', 'arm a identical to the recorded run, every tile', f'{an["a_mismatch"]} tiles differ',
           an['a_mismatch'] == 0),
          ('G-t', 'the same tiles in both runs', 'identical' if an['same_tiles'] else 'DIFFER', an['same_tiles'])]
-    if args.dataset.lower() == 'vaihingen':
+    sc = getattr(args, 'scorecard', 'segearth-ov')
+    vai = args.dataset.lower() == 'vaihingen'
+    if sc == 'coninfer':                       # prereg/predict_coninfer_rescale.md
+        if vai:
+            P += [('Q1', 'c_rs − a > 0 with CI > 0', f(an['c_rs_a']), gates and pos(an['c_rs_a'])),
+                  ('Q3', 'f_rs − f_448 > 0 with CI > 0', f(an['f_rs_448']), gates and pos(an['f_rs_448'])),
+                  ('Q4', 'f_rs − a ≥ −2.0 (point)', f(an['f_rs_a']), gates and an['f_rs_a'][0] >= -2.0)]
+        else:
+            P += [('Q2', 'c_rs − a > 0 with CI > 0', f(an['c_rs_a']), gates and pos(an['c_rs_a']))]
+    elif vai:
         P += [('R1', 'c_rs − a > 0 with CI > 0', f(an['c_rs_a']), gates and pos(an['c_rs_a'])),
               ('R2', 'c_rs − c_448 > 0 with CI > 0', f(an['c_rs_448']), gates and pos(an['c_rs_448'])),
               ('R3', 'f_rs − a ≥ −1.0 (point)', f(an['f_rs_a']), gates and an['f_rs_a'][0] >= -1.0)]
@@ -1132,7 +1148,20 @@ def cmd_rescale(args):
     ok = {k: o for k, _, _, o in P}
     if not gates:
         branch = '⛔ a gate failed: nothing below is read for this dataset.'
-    elif args.dataset.lower() == 'vaihingen':
+    elif sc == 'coninfer':
+        key = 'Q1' if vai else 'Q2'
+        branch = (f"{key} ✅: ConInfer's context gain holds at matched resolution on {args.dataset}." if ok[key] else
+                  f"⛔ {key} fails: on {args.dataset} ConInfer's recorded context gain owed to the coarser view; "
+                  "the claim narrows.")
+        if vai:
+            if ok['Q3'] and ok['Q4']:
+                branch += ' Q3 ✅ Q4 ✅: most of the flat-surround cost was resolution.'
+            elif ok['Q3']:
+                branch += (' Q3 ✅ Q4 ⛔: resolution is part of the flat-surround cost and the rest is not (consistent '
+                           'with, not evidence for, a frame-level GMM dominated by the flat pixels).')
+            else:
+                branch += " ⛔ Q3 fails: resolution is not ConInfer's flat-surround cost."
+    elif vai:
         if ok['R3'] and ok['R1']:
             branch = ("⭐ R1 ✅ R3 ✅: Vaihingen's loss was the window protocol halving SegEarth-OV's resolution, not "
                       "context. At matched resolution the real neighbourhood helps (VF1 itself stays ⛔ as scored).")
@@ -1147,9 +1176,11 @@ def cmd_rescale(args):
     else:
         branch = ('R4 ✅: the Potsdam gain holds at matched resolution.' if ok['R4'] else
                   '⛔ R4 fails: the recorded Potsdam c − a owed part of its size to the rescale; the claim narrows.')
-    L = [f'# SegEarth-OV, {args.dataset}: published resize vs the tile kept at its own scale', '',
+    pname, pre = (('ConInfer', 'predict_coninfer_rescale') if sc == 'coninfer' else
+                  ('SegEarth-OV', 'predict_clip_rescale'))
+    L = [f'# {pname}, {args.dataset}: published resize vs the tile kept at its own scale', '',
          f'{an["n_tiles"]} tiles from {an["n_areas"]} source images. Resize factor {an["resize_factor"]}. '
-         'Real-class mIoU; jackknife 95% intervals over source images. prereg/predict_clip_rescale.md.', '',
+         f'Real-class mIoU; jackknife 95% intervals over source images. prereg/{pre}.md.', '',
          '| arm | published resize (448) | tile kept at its scale (rs) |', '|---|---|---|',
          f'| a: tile alone | {an["miou"]["rs:a"]:.2f} | {an["miou"]["rs:a"]:.2f} (identical by G-a) |',
          f'| f: flat surround | {an["miou"]["448:f"]:.2f} | {an["miou"]["rs:f"]:.2f} |',
@@ -1305,6 +1336,8 @@ def main():
     rs.add_argument('--new', required=True, help='run dir with arms a,f,c made with --resize-factor')
     rs.add_argument('--old', required=True, help='the recorded run of the same pipeline (arms a, f, c)')
     rs.add_argument('--dataset', required=True, help='vaihingen (R1-R3) or potsdam (R4-R5)')
+    rs.add_argument('--scorecard', choices=('segearth-ov', 'coninfer'), default='segearth-ov',
+                    help='which pre-registration scores it: predict_clip_rescale.md or predict_coninfer_rescale.md')
     rs.add_argument('--check-a', action='store_true', help='only check arm a on the tiles done so far, then stop')
     rs.add_argument('--md', default='')
     rs.add_argument('--json', default=None)

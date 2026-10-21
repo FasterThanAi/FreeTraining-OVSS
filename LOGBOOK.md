@@ -2174,3 +2174,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Gates all ✅ (arm a identical to the recorded run on every tile). R1–R5 all ✅.
 - Vaihingen c − a −3.57 → +0.61 at matched scale: the loss was resolution. Potsdam +1.76 at matched scale, but the
   half-resolution window was better there (−2.77): part of the recorded +4.53 is a coarser view, not neighbourhood.
+- ConInfer at matched scale pre-registered (`prereg/predict_coninfer_rescale.md`). `rescale_factor` now also handles
+  an exact (keep_ratio=False) resize that keeps the aspect ratio, refusing one that does not; `rescale --scorecard
+  coninfer`; runner `scripts/run_coninfer_rescale.sh`; `spill_status.sh rescale coninfer`. G-SYNTH PASS.
