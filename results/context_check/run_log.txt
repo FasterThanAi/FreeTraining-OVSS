@@ -1,0 +1,78 @@
+nohup: ignoring input
+######## 0 synthetic gate  Wed Oct 21 09:03:37 PM IST 2026
+######## 1 iSAID  Wed Oct 21 09:03:37 PM IST 2026
+  masks: /home/priyanshu/data/isaid_raw/ValidationData/val/Semantic_masks/images/images
+  DOTA images: /home/priyanshu/data/isaid/ann_dir/val
+  100/458 masks, 713 patches, 5s
+  200/458 masks, 2379 patches, 17s
+  300/458 masks, 8472 patches, 56s
+  400/458 masks, 9916 patches, 65s
+# iSAID context feasibility
+
+Source: `/home/priyanshu/data/isaid_raw/ValidationData/val/Semantic_masks/images/images` · mmseg grid 896px, overlap 384 (stride 512) · windows [1408, 1792]
+
+**458 source images → 11644 patches** (the converter's grid, replicated).
+
+- source sizes: median 1705×1871, max 6759×13383
+- 42 source images fit inside ONE patch (no context exists for them)
+- unmapped mask colours: 0 px ✅
+
+| window | patches with ≥ 25% real context in it | of which a full window fits | foreground share in those patches |
+|---|---|---|---|
+| 1408 | 11304 / 11644 (97.1%) | 10674 | 2.76% |
+| 1792 | 11234 / 11644 (96.5%) | 10122 | 2.70% |
+
+Foreground (non-background) share over all patches: **2.98%** (the 97.11% catch-all of `results/isaid/PREDICTION.md` is its complement).
+
+## What is on disk
+
+- converted patches (ann): 0 in `/home/priyanshu/SegEarth-OV-3/data/iSAID/ann_dir/val`
+- converted patches (img): 0 in `/home/priyanshu/SegEarth-OV-3/data/iSAID/img_dir/val`
+- DOTA val images: 458 in `/home/priyanshu/data/isaid/ann_dir/val`
+
+## Verdict
+
+✅ 97% of the evaluated patches have at least 25% real context inside a 1408 window, read from the source image.
+
+⚠️ Overlap: patches overlap by 384 px, so part of every "context" is pixels the benchmark already shows in a neighbouring patch. The context protocol still scores each patch on its own pixels only.
+
+######## 2 LoveDA  Wed Oct 21 09:04:55 PM IST 2026
+  edges: 500/2016
+  edges: 1000/2016
+  edges: 1500/2016
+  edges: 2000/2016
+# LoveDA reassembly by edge matching (context feasibility)
+
+Target `/home/priyanshu/data/loveda/img_dir/val`: 1669 tiles; pool (other splits, context only): 2522 tiles.
+Accept rule: mutual best match AND best/second-best < ratio; operating ratio = largest with precision ≥ 0.99 on every control. Feasible iff ≥ 50% of target tiles lie in a complete 2×2 block and ≥ 99% of closed squares are consistent (fixed in the script before this run).
+
+## Control 1 — 400 target tiles cut into 2×2 quadrants, shuffled (scored on the internal seams, whose partner is known)
+
+| ratio | accepted | correct | precision | recall |
+|---|---|---|---|---|
+| 0.2 | 1295 | 1295 | 1.000 | 0.809 |
+| 0.3 | 1468 | 1468 | 1.000 | 0.917 |
+| 0.4 | 1528 | 1528 | 1.000 | 0.955 |
+| 0.5 | 1548 | 1548 | 1.000 | 0.968 |
+| 0.6 | 1555 | 1555 | 1.000 | 0.972 |
+| 0.7 | 1565 | 1565 | 1.000 | 0.978 |
+| 0.8 | 1568 | 1568 | 1.000 | 0.980 |
+| 0.9 | 1570 | 1570 | 1.000 | 0.981 |
+
+## Control 2 — `/home/priyanshu/data/potsdam/img_dir/val`: 2016 tiles, 3360 true abutments (box order xy)
+
+| ratio | accepted | correct | precision | recall |
+|---|---|---|---|---|
+| 0.2 | 2978 | 2788 | 0.936 | 0.830 |
+| 0.3 | 3383 | 3167 | 0.936 | 0.943 |
+| 0.4 | 3508 | 3287 | 0.937 | 0.978 |
+| 0.5 | 3544 | 3319 | 0.937 | 0.988 |
+| 0.6 | 3558 | 3329 | 0.936 | 0.991 |
+| 0.7 | 3567 | 3338 | 0.936 | 0.993 |
+| 0.8 | 3578 | 3346 | 0.935 | 0.996 |
+| 0.9 | 3585 | 3350 | 0.934 | 0.997 |
+
+⛔ **No ratio reaches precision 0.99 on every control. Edge matching is not reliable here; stop.**
+
+  (LoveDA check: see /home/priyanshu/FreeTraining-OVSS/results/context_check/loveda.md)
+######## 3 commit  Wed Oct 21 09:05:19 PM IST 2026

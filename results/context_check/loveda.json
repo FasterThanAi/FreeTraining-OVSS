@@ -1,0 +1,127 @@
+{
+ "target": "/home/priyanshu/data/loveda/img_dir/val",
+ "n_target": 1669,
+ "n_pool": 2522,
+ "quadrant_control": [
+  {
+   "ratio": 0.2,
+   "accepted": 1295,
+   "correct": 1295,
+   "precision": 1.0,
+   "recall": 0.809375
+  },
+  {
+   "ratio": 0.3,
+   "accepted": 1468,
+   "correct": 1468,
+   "precision": 1.0,
+   "recall": 0.9175
+  },
+  {
+   "ratio": 0.4,
+   "accepted": 1528,
+   "correct": 1528,
+   "precision": 1.0,
+   "recall": 0.955
+  },
+  {
+   "ratio": 0.5,
+   "accepted": 1548,
+   "correct": 1548,
+   "precision": 1.0,
+   "recall": 0.9675
+  },
+  {
+   "ratio": 0.6,
+   "accepted": 1555,
+   "correct": 1555,
+   "precision": 1.0,
+   "recall": 0.971875
+  },
+  {
+   "ratio": 0.7,
+   "accepted": 1565,
+   "correct": 1565,
+   "precision": 1.0,
+   "recall": 0.978125
+  },
+  {
+   "ratio": 0.8,
+   "accepted": 1568,
+   "correct": 1568,
+   "precision": 1.0,
+   "recall": 0.98
+  },
+  {
+   "ratio": 0.9,
+   "accepted": 1570,
+   "correct": 1570,
+   "precision": 1.0,
+   "recall": 0.98125
+  }
+ ],
+ "known_control": {
+  "dir": "/home/priyanshu/data/potsdam/img_dir/val",
+  "order": "xy",
+  "table": [
+   {
+    "ratio": 0.2,
+    "accepted": 2978,
+    "correct": 2788,
+    "precision": 0.9361987911349899,
+    "recall": 0.8297619047619048
+   },
+   {
+    "ratio": 0.3,
+    "accepted": 3383,
+    "correct": 3167,
+    "precision": 0.9361513449600946,
+    "recall": 0.9425595238095238
+   },
+   {
+    "ratio": 0.4,
+    "accepted": 3508,
+    "correct": 3287,
+    "precision": 0.9370011402508552,
+    "recall": 0.9782738095238095
+   },
+   {
+    "ratio": 0.5,
+    "accepted": 3544,
+    "correct": 3319,
+    "precision": 0.9365124153498872,
+    "recall": 0.9877976190476191
+   },
+   {
+    "ratio": 0.6,
+    "accepted": 3558,
+    "correct": 3329,
+    "precision": 0.9356379988757729,
+    "recall": 0.9907738095238096
+   },
+   {
+    "ratio": 0.7,
+    "accepted": 3567,
+    "correct": 3338,
+    "precision": 0.9358003924866835,
+    "recall": 0.993452380952381
+   },
+   {
+    "ratio": 0.8,
+    "accepted": 3578,
+    "correct": 3346,
+    "precision": 0.9351593068753493,
+    "recall": 0.9958333333333333
+   },
+   {
+    "ratio": 0.9,
+    "accepted": 3585,
+    "correct": 3350,
+    "precision": 0.9344490934449093,
+    "recall": 0.9970238095238095
+   }
+  ]
+ },
+ "ratio": null,
+ "feasible": false
+}
