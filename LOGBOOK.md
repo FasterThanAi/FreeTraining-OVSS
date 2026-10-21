@@ -2200,3 +2200,13 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Self-test PASS (synthetic scene recovered exactly; pure noise 0 links). Two flaws caught while testing: the
   synthetic's FFT wrap-around made edge tiles truly match (fixed in the synthetic), and the quadrant control would
   have counted true cross-tile abutments as errors (now scored on known seams only).
+- First workstation run (`1eeb470`): iSAID 97.1% of 11,644 patches have ≥ 25% real context in a 1408 window (from
+  the masks; stands). ⛔ Its "DOTA images found" was wrong: the runner took `~/data/isaid/ann_dir/val` (converted
+  label maps) for images, so the ✅ about images on disk is void. Fixed: the script rejects single-channel or
+  few-valued files as images, and the runner skips ann_dir/mask paths. DOTA-v1.0 val images are still needed.
+- LoveDA stopped at the controls (real tiles never matched): quadrants 1.000 precision, but Potsdam 0.936. Cause, the
+  same flaw already fixed in the quadrant control: Potsdam's source images are neighbouring patches of one mosaic,
+  so a border tile can truly continue into another image, and name-based truth calls that false. Fixed before any
+  LoveDA real tile is matched: Potsdam scored on edges whose partner the names give; links from other edges are
+  reported as "plausible cross-image" vs "elsewhere", and the operating ratio now also requires ≤ 1% "elsewhere"
+  (stricter, not looser). Feasibility rule unchanged.

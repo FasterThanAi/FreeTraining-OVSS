@@ -112,6 +112,22 @@ def context_room(box, H, W, win):
     return (real - inside) / float(win * win), (H >= win and W >= win)
 
 
+def looks_like_images(paths, n=3):
+    """True if the first files are 3-channel photographs: label maps are 'L'/'P' or have identical
+    channels and a handful of values. (The runner once took a dir of converted masks for images.)"""
+    Image = _pil()
+    for p in paths[:n]:
+        im = Image.open(p)
+        if im.mode not in ('RGB', 'RGBA'):
+            return False
+        a = np.asarray(im.convert('RGB').resize((256, 256)), np.int16)
+        if np.abs(a[..., 0] - a[..., 1]).mean() < 1 and np.abs(a[..., 1] - a[..., 2]).mean() < 1:
+            return False
+        if len(np.unique(a)) < 32:
+            return False
+    return True
+
+
 def mask_to_index(a, lut_keys, lut_vals):
     """RGB colour mask -> class index (isaid_prepare's palette). Unmapped colours -> 255."""
     from isaid_prepare import key
@@ -196,6 +212,13 @@ def cmd_isaid(args):
     pdir = list_images(args.patch_dir) if args.patch_dir else []
     idir = list_images(args.img_dir) if args.img_dir else []
     raw_img = list_images(args.raw_images) if args.raw_images else []
+    not_images = ''
+    if raw_img and not looks_like_images(raw_img):
+        not_images = args.raw_images
+        raw_img = []
+    if idir and not looks_like_images(idir):
+        not_images = not_images or args.img_dir
+        idir = []
     lines += ['', '## What is on disk', '',
               f'- converted patches (ann): {len(pdir)} in `{args.patch_dir}`' if args.patch_dir else
               '- converted patches (ann): not given',
@@ -203,6 +226,8 @@ def cmd_isaid(args):
               '- converted patches (img): not given',
               f'- DOTA val images: {len(raw_img)} in `{args.raw_images}`' if args.raw_images else
               '- DOTA val images: not given']
+    if not_images:
+        lines.append(f'- ⛔ `{not_images}` holds label maps (single channel), not images: ignored')
     if pdir:
         want = {(r['src'],) + tuple(r['box']) for r in rows}
         got, bad = set(), 0
@@ -391,13 +416,43 @@ def known_truth(paths):
             if j is not None and bx[stems[j]][1][2] == x1:
                 tv[i] = j
         if best is None or len(th) + len(tv) > len(best[1]) + len(best[2]):
-            best = (order, th, tv)
-    return best
+            best = (order, th, tv, bx)
+    order, th, tv, bx = best
+    return order, th, tv, [bx[s] for s in stems]
+
+
+def border_breakdown(lh, lv, th, tv, boxes):
+    """Links leaving an edge with no known partner, split into PLAUSIBLE cross-image abutments (A on its
+    image's right/bottom border, B on the left/top border of a different image, same row/column offset)
+    and the rest. Potsdam's source images are neighbouring patches of one city mosaic, so a border tile can
+    truly continue into the next image: the names cannot say, so such links are reported, not scored."""
+    ext = {}
+    for a, (x0, y0, x1, y1) in boxes:
+        w, h = ext.get(a, (0, 0))
+        ext[a] = (max(w, x1), max(h, y1))
+    cross = other = 0
+    for links, truth, horiz in ((lh, th, True), (lv, tv, False)):
+        for i, j in links.items():
+            if i in truth:
+                continue
+            (ai, (x0, y0, x1, y1)), (aj, (u0, v0, u1, v1)) = boxes[i], boxes[j]
+            if horiz:
+                ok = ai != aj and x1 == ext[ai][0] and u0 == 0 and y0 == v0
+            else:
+                ok = ai != aj and y1 == ext[ai][1] and v0 == 0 and x0 == u0
+            cross += ok
+            other += not ok
+    return cross, other
 
 
 def operating_ratio(tables):
-    ok = [r for r in RATIOS if all(next(x for x in t if x['ratio'] == r)['precision'] >= PREC_BAR
-                                   and next(x for x in t if x['ratio'] == r)['accepted'] > 0 for t in tables)]
+    """Largest ratio with precision >= PREC_BAR on every control, and (where a control reports them) at most
+    1% as many unscoreable links landing somewhere implausible as there are scored links."""
+    def good(t, r):
+        x = next(x for x in t if x['ratio'] == r)
+        return (x['accepted'] > 0 and x['precision'] >= PREC_BAR
+                and x.get('other_unknown', 0) <= 0.01 * x['accepted'])
+    ok = [r for r in RATIOS if all(good(t, r) for t in tables)]
     return max(ok) if ok else None
 
 
@@ -453,7 +508,7 @@ def cmd_jigsaw(args):
     lines = ['# LoveDA reassembly by edge matching (context feasibility)', '',
              f'Target `{args.target}`: {len(target)} tiles; pool (other splits, context only): {len(pool)} tiles.',
              f'Accept rule: mutual best match AND best/second-best < ratio; operating ratio = largest with '
-             f'precision ≥ {PREC_BAR} on every control. Feasible iff ≥ 50% of target tiles lie in a complete '
+             f'precision ≥ {PREC_BAR} on every control (and ≤ 1% implausible unscored links). Feasible iff ≥ 50% of target tiles lie in a complete '
              f'2×2 block and ≥ 99% of closed squares are consistent (fixed in the script before this run).', '']
     out = dict(target=str(args.target), n_target=len(target), n_pool=len(pool))
     tables = []
@@ -475,14 +530,22 @@ def cmd_jigsaw(args):
         if args.known_limit:
             kp = kp[:args.known_limit]
         kp, Ek, _ = load_edges(kp)
-        order, kh, kv = known_truth(kp)
-        tk = score_truth(pair_scores(Ek, 'r', 'l'), pair_scores(Ek, 'b', 't'), kh, kv)
+        order, kh, kv, kbox = known_truth(kp)
+        Dkh, Dkv = pair_scores(Ek, 'r', 'l'), pair_scores(Ek, 'b', 't')
+        tk = score_truth(Dkh, Dkv, kh, kv, known_only=True)
+        for r in tk:                           # the links from edges the names cannot score
+            r['cross_image'], r['other_unknown'] = border_breakdown(
+                links_at(Dkh, r['ratio']), links_at(Dkv, r['ratio']), kh, kv, kbox)
         tables.append(tk)
         lines += ['', f'## Control 2 — `{args.known_dir}`: {len(kp)} tiles, {len(kh) + len(kv)} true abutments '
-                      f'(box order {order})', '', '| ratio | accepted | correct | precision | recall |',
-                  '|---|---|---|---|---|']
-        lines += [f'| {r["ratio"]} | {r["accepted"]} | {r["correct"]} | {r["precision"]:.3f} | {r["recall"]:.3f} |'
-                  for r in tk]
+                      f'(box order {order}); scored on the edges whose partner the names give', '',
+                  '| ratio | accepted | correct | precision | recall | other links: plausible cross-image | '
+                  'other links: elsewhere |', '|---|---|---|---|---|---|---|']
+        lines += [f'| {r["ratio"]} | {r["accepted"]} | {r["correct"]} | {r["precision"]:.3f} | {r["recall"]:.3f} | '
+                  f'{r["cross_image"]} | {r["other_unknown"]} |' for r in tk]
+        lines += ['', 'Potsdam\'s source images are neighbouring patches of one mosaic, so a border tile may truly '
+                  'continue into another image; those links cannot be scored from the names and are counted '
+                  'apart. Many "elsewhere" links would mean false matches the precision column cannot see.']
         out['known_control'] = dict(dir=str(args.known_dir), order=order, table=tk)
 
     ratio = operating_ratio(tables)

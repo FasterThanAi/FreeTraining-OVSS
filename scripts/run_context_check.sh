@@ -30,7 +30,8 @@ if [ ! -d "$ISAID_MASKS" ]; then             # look for the full-image colour ma
   [ -n "$f" ] && ISAID_MASKS=$(dirname "$f")
 fi
 if [ -d "$ISAID_MASKS" ]; then
-  DOTA=$(find ~/data -maxdepth 6 -type d \( -iname images -o -iname 'val*' \) 2>/dev/null \
+  DOTA=$(find ~/data -maxdepth 6 -type d \( -iname images -o -iname 'val*' \) -not -path '*ann_dir*' \
+         -not -ipath '*mask*' 2>/dev/null \
          | while read -r d; do ls "$d"/P0*.png >/dev/null 2>&1 && ! ls "$d"/P0*_instance* >/dev/null 2>&1 && echo "$d"; done | head -n 1)
   echo "  masks: $ISAID_MASKS"; echo "  DOTA images: ${DOTA:-none found}"
   $CHK isaid --raw-masks "$ISAID_MASKS" --patch-dir "$SEG3/data/iSAID/ann_dir/val" \
