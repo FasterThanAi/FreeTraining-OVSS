@@ -87,3 +87,11 @@ at 896 px: estimate **30–60 min for both datasets**. Resumable.
 cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs && nohup bash scripts/run_coninfer_rescale.sh > ~/logs/coninfer_rescale.log 2>&1 &
 bash scripts/spill_status.sh rescale coninfer
 ```
+
+## Outcome — scored 21 Oct 2026 (`SPILLOVER_RESULTS.md` §11)
+
+G ✅ G-a ✅ (0 tiles differ, both datasets) G-t ✅ · **Q1 ⛔** (Vaihingen c_rs − a −7.70 [−9.95, −5.46]) · **Q2 ⛔**
+(Potsdam −4.90 [−8.80, −1.00]) · Q3 ⛔ (f_rs − f_448 −5.45) · Q4 ⛔ (f_rs − a −13.41). Branches fire: on both datasets
+ConInfer's recorded context gain owed to the coarser view, and the claim narrows; resolution is not ConInfer's
+flat-surround cost. Descriptive, not predicted: c_rs − f_rs +5.70 / +12.07 (CI > 0), and every 896 arm is far below its
+448 counterpart, the flat one too (see §11 for the post-hoc reading, which is not a finding).

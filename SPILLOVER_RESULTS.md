@@ -424,3 +424,48 @@ datasets, every interval above 0.** This restates VF1's failure with a measured 
 ⚠️ Two caveats travel with it: (a) for SegEarth-OV the size of the gain depends on the resize choice, and on Potsdam
 the published resize gave more than the matched one; (b) ConInfer also resizes every input to 448 and was not
 re-run at matched scale, so its +5.31 / +3.52 may also mix scale and context.
+⛔ **CORRECTED by §11 (21 Oct): ConInfer was re-run at matched scale and its gain does NOT survive (c − a −7.70 /
+−4.90). The "all 4 pipelines" sentence above holds for SAM 3, ProC-SAM3 and SegEarth-OV only.** For SAM 3 and
+ProC-SAM3 "matched" is by construction (they resize every input to 1008).
+
+## 11. ConInfer with the tile kept at its own scale — scored 21 Oct (`prereg/predict_coninfer_rescale.md` + A1)
+
+Same tiles and arms as the recorded ConInfer runs. One change, applied to both of ConInfer's resizes (A1): the test
+pipeline's `Resize((448, 448))` and its DINOv3 branch's own fixed `Resize((448, 448))` become a factor of 0.875, so a
+512 tile is still 448 × 448 as published and a 1024 frame is 896 × 896. Gates: G 0 px, **G-a 0 tiles differ** (arm a
+reproduces the recorded run bit for bit on both datasets), G-t ✅. Results `results/spill/{vaihingen,potsdam}_coninfer_rescale.*`.
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **Q1** | Vaihingen c_rs − a > 0, CI > 0 | **−7.70** [−9.95, −5.46] | ⛔ |
+| ⭐ **Q2** | Potsdam c_rs − a > 0, CI > 0 | **−4.90** [−8.80, −1.00] | ⛔ |
+| Q3 | Vaihingen f_rs − f_448 > 0, CI > 0 | −5.45 [−6.86, −4.04] | ⛔ |
+| Q4 | Vaihingen f_rs − a ≥ −2.0 | −13.41 | ⛔ |
+
+| real-class mIoU | a | f 448 | f rs | c 448 | c rs | c_rs − f_rs *(descriptive)* |
+|---|---|---|---|---|---|---|
+| Vaihingen | 32.24 | 24.28 | 18.83 | 35.76 | 24.53 | +5.70 [+3.82, +7.58] |
+| Potsdam | 46.67 | 43.60 | 29.69 | 51.98 | 41.77 | +12.07 [+9.93, +14.22] |
+
+**Pre-registered branches: Q1 ⛔ and Q2 ⛔ → ConInfer's recorded context gain owed to the coarser view on both
+datasets; the claim "at matched resolution the real neighbourhood helps all four pipelines" narrows to three
+(SAM 3, ProC-SAM3, SegEarth-OV). Q3 ⛔ → resolution is not ConInfer's flat-surround cost.**
+
+### What else the numbers show — descriptive, post hoc, NOT findings
+
+1. **Every 896 arm is far below its 448 counterpart, including the flat surround** (f −5.45 / −13.91), which carries
+   no information about the tile. So the 896 input degrades ConInfer as such, not only through what the surround shows:
+   building 50.62 → 21.25 and car 10.02 → 0.80 on Vaihingen's flat arm.
+2. ⚠️ **A reading of the architecture, not tested:** ConInfer has no sliding window. Its CLIP ViT-B/16 and DINOv3 see
+   the whole input, so 896 px means 56 × 56 tokens (interpolated positional embeddings) and a GMM over 4× the patches,
+   twice its published 28 × 28 operating point. SegEarth-OV slides 224-px windows, so each CLIP forward stays at its
+   own size whatever the frame; that is plausibly why "keep the tile's scale" was a clean test for SegEarth-OV (§10) and
+   is not for ConInfer. For ConInfer, matched tile resolution and its own operating point cannot be had at once.
+3. Inside the 896 regime the real neighbourhood still beats a flat surround by +5.70 / +12.07, CI > 0. That restates
+   c − f, not the pre-registered c − a.
+
+| what can be said about ConInfer and context | status |
+|---|---|
+| at its published input (448), the real window beats the tile alone (+3.52 / +5.31) | ✅ recorded (§8, §9) |
+| that gain survives keeping the tile at its own scale | ⛔ Q1, Q2 |
+| the window's cost is resolution, not context | ⛔ not shown; the larger input itself breaks ConInfer (post hoc) |

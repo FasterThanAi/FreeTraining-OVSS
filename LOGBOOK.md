@@ -2182,3 +2182,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   no longer pair. Fix: `rescale_dino` gives the DINO transform the same factor (bit-identical on a 512 tile; refuses a
   DINO resize that differs from the test pipeline's). Prereg amendment A1 before any experiment frame. The smoke test
   caught it before any GPU hours; G-a on the first 3 tiles still guards the full run.
+
+## 21 Oct — ConInfer at matched scale, scored
+- Gates ✅ (arm a identical on every tile, both datasets). Q1–Q4 all ⛔: c − a −7.70 Vaihingen, −4.90 Potsdam at
+  matched tile scale (was +3.52 / +5.31). The four-pipeline matched-scale claim narrows to three.
+- Post hoc: the 896 flat arm also collapses, so a larger whole-image input degrades ConInfer itself; not separable
+  from context with its unmodified code. Not chased (a sliding-window ConInfer would be a different pipeline).
