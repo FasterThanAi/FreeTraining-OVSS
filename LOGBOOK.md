@@ -2216,3 +2216,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   scene. ⛔ But two false joins visible: component 0 = a val scene and a train scene meeting at black no-data
   corners (black edges match perfectly), component 1 = a 16-tile train strip on a val scene. Fix: edges ≥ 50%
   no-data or flat are refused; report now counts val–train links and mixed components. Re-run before quoting.
+- ✅ Re-run with no-data edges refused (626 of 16,764 edges): the black-corner join is gone (component 0 splits into
+  304 + 300). LoveDA val: 91.7% of tiles in a complete 2×2 block, 74.6% with a full 3×3, 0 conflicting squares, 30
+  components (largest 637, 336, 320, 320, 319, 304, 304, 300). Only ONE val–train link in ~7,500, and its mosaic
+  (component 1, a 16-tile train column of another acquisition) is visibly false: val and train scenes never touch,
+  as LoveDA's region-disjoint split implies. Decision: LoveDA context windows are built from val tiles only (no
+  pool), which removes that link. iSAID deferred (DOTA images not on disk; ~97% catch-all), recorded as future work.
