@@ -103,7 +103,7 @@ if [ "$DS" = family ]; then       # scripts/run_spill_family.sh [vaihingen]
     --scorecard "$FD" --dataset "${FD^}" --md "$RES.md" --json "$RES.json" > /dev/null \
     || { echo "⛔ re-scoring failed"; exit 1; }
   sed -n '/| | prediction/,$p' "$RES.md"
-  sed -n '/## What a surround does/,/## Batch dependence/p' "$RES.md"
+  awk '/^## What a surround does/{on=1} /^\| \| prediction/{on=0} on' "$RES.md"
   cp "$LOG" "results/spill/$RL"
   git add "$RES.md" "$RES.json" "results/spill/$RL"
   git diff --cached --quiet && { echo "already committed; nothing new."; exit 0; }
