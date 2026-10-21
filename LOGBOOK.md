@@ -2188,3 +2188,15 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   matched tile scale (was +3.52 / +5.31). The four-pipeline matched-scale claim narrows to three.
 - Post hoc: the 896 flat arm also collapses, so a larger whole-image input degrades ConInfer itself; not separable
   from context with its unmodified code. Not chased (a sliding-window ConInfer would be a different pipeline).
+
+## 21 Oct — context feasibility checks for iSAID and LoveDA (CPU, no model)
+- `scripts/context_dataset_check.py` + runner `scripts/run_context_check.sh`. Decides, before any GPU time, whether
+  the context protocol can be run on two more benchmarks.
+- iSAID: mmseg v1.2.2's converter names patches `P####_y0_y1_x0_x1` (896, stride 512), so context is the source
+  image; the check replicates the grid from the full-image masks and reports how much real context each patch has.
+- LoveDA: tiles have no positions; mutual-best edge matching with a ratio test. The threshold is fixed on controls
+  (LoveDA's own tiles cut into quadrants, scored on internal seams only; Potsdam, whose names carry boxes), never on
+  the real tiles. Feasible iff ≥ 50% of val tiles sit in a complete 2×2 block and ≥ 99% of closed squares agree.
+- Self-test PASS (synthetic scene recovered exactly; pure noise 0 links). Two flaws caught while testing: the
+  synthetic's FFT wrap-around made edge tiles truly match (fixed in the synthetic), and the quadrant control would
+  have counted true cross-tile abutments as errors (now scored on known seams only).
