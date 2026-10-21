@@ -66,62 +66,117 @@
   "table": [
    {
     "ratio": 0.2,
-    "accepted": 2978,
+    "accepted": 2788,
     "correct": 2788,
-    "precision": 0.9361987911349899,
-    "recall": 0.8297619047619048
+    "precision": 1.0,
+    "recall": 0.8297619047619048,
+    "cross_image": 190,
+    "other_unknown": 0
    },
    {
     "ratio": 0.3,
-    "accepted": 3383,
+    "accepted": 3167,
     "correct": 3167,
-    "precision": 0.9361513449600946,
-    "recall": 0.9425595238095238
+    "precision": 1.0,
+    "recall": 0.9425595238095238,
+    "cross_image": 216,
+    "other_unknown": 0
    },
    {
     "ratio": 0.4,
-    "accepted": 3508,
+    "accepted": 3287,
     "correct": 3287,
-    "precision": 0.9370011402508552,
-    "recall": 0.9782738095238095
+    "precision": 1.0,
+    "recall": 0.9782738095238095,
+    "cross_image": 221,
+    "other_unknown": 0
    },
    {
     "ratio": 0.5,
-    "accepted": 3544,
+    "accepted": 3319,
     "correct": 3319,
-    "precision": 0.9365124153498872,
-    "recall": 0.9877976190476191
+    "precision": 1.0,
+    "recall": 0.9877976190476191,
+    "cross_image": 225,
+    "other_unknown": 0
    },
    {
     "ratio": 0.6,
-    "accepted": 3558,
+    "accepted": 3329,
     "correct": 3329,
-    "precision": 0.9356379988757729,
-    "recall": 0.9907738095238096
+    "precision": 1.0,
+    "recall": 0.9907738095238096,
+    "cross_image": 227,
+    "other_unknown": 2
    },
    {
     "ratio": 0.7,
-    "accepted": 3567,
+    "accepted": 3338,
     "correct": 3338,
-    "precision": 0.9358003924866835,
-    "recall": 0.993452380952381
+    "precision": 1.0,
+    "recall": 0.993452380952381,
+    "cross_image": 227,
+    "other_unknown": 2
    },
    {
     "ratio": 0.8,
-    "accepted": 3578,
+    "accepted": 3346,
     "correct": 3346,
-    "precision": 0.9351593068753493,
-    "recall": 0.9958333333333333
+    "precision": 1.0,
+    "recall": 0.9958333333333333,
+    "cross_image": 228,
+    "other_unknown": 4
    },
    {
     "ratio": 0.9,
-    "accepted": 3585,
+    "accepted": 3350,
     "correct": 3350,
-    "precision": 0.9344490934449093,
-    "recall": 0.9970238095238095
+    "precision": 1.0,
+    "recall": 0.9970238095238095,
+    "cross_image": 228,
+    "other_unknown": 7
    }
   ]
  },
- "ratio": null,
- "feasible": false
+ "ratio": 0.9,
+ "n_loaded": 4191,
+ "links_h": 3814,
+ "links_v": 3719,
+ "four_sides": 1224,
+ "full8": 1252,
+ "in_2x2": 1546,
+ "squares_ok": 3368,
+ "squares_bad": 0,
+ "collisions": 0,
+ "components": [
+  637,
+  605,
+  336,
+  320,
+  320,
+  320,
+  315,
+  305,
+  285,
+  285,
+  154,
+  27,
+  23,
+  21,
+  20,
+  20,
+  20,
+  19,
+  19,
+  16,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  14,
+  11
+ ],
+ "feasible": true
 }

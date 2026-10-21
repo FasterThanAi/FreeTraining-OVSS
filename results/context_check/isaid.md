@@ -19,10 +19,10 @@ Foreground (non-background) share over all patches: **2.98%** (the 97.11% catch-
 
 - converted patches (ann): 0 in `/home/priyanshu/SegEarth-OV-3/data/iSAID/ann_dir/val`
 - converted patches (img): 0 in `/home/priyanshu/SegEarth-OV-3/data/iSAID/img_dir/val`
-- DOTA val images: 458 in `/home/priyanshu/data/isaid/ann_dir/val`
+- DOTA val images: not given
 
 ## Verdict
 
-✅ 97% of the evaluated patches have at least 25% real context inside a 1408 window, read from the source image.
+⚠️ 97% of the evaluated patches have at least 25% real context inside a 1408 window, read from the source image. ⛔ But no DOTA images are on disk: download the DOTA-v1.0 val images before any run.
 
 ⚠️ Overlap: patches overlap by 384 px, so part of every "context" is pixels the benchmark already shows in a neighbouring patch. The context protocol still scores each patch on its own pixels only.
