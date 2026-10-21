@@ -370,3 +370,57 @@ Potsdam-only. VF6 ✅ → the batch dependence is general.
 ⏳ **Follow-up pre-registered 20 Oct** (`prereg/predict_clip_rescale.md`): SegEarth-OV with every frame resized by the
 tile's own factor (0.875: tile → 448 as published, 1024 window → 896), arms a, f, c, against the recorded runs on both
 datasets. Runner `scripts/run_clip_rescale.sh`.
+
+## 10. Resolution or context? SegEarth-OV with the tile kept at its own scale — scored 21 Oct (`prereg/predict_clip_rescale.md`)
+
+Same pipeline, configs, tiles and arms as the recorded SegEarth-OV runs; the only change is the test pipeline's resize:
+`Resize(scale_factor=0.875, keep_ratio=True)` instead of a fixed 448 px, so the 512 tile is still resized to 448 (as
+published) and a 1024 frame to 896 instead of 448. Results `results/spill/{vaihingen,potsdam}_clip_rescale.{md,json}`.
+Gates: G 0 px; ⭐ **G-a: arm a identical to the recorded run on every tile, both datasets**; G-t same tiles.
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ **R1** | Vaihingen c_rs − a > 0, CI > 0 | **+0.61** [+0.22, +1.00] | ✅ |
+| R2 | Vaihingen c_rs − c_448 > 0, CI > 0 | **+4.18** [+3.53, +4.83] | ✅ |
+| R3 | Vaihingen f_rs − a ≥ −1.0 | −0.68 [−1.00, −0.35] | ✅ |
+| R4 | Potsdam c_rs − a > 0, CI > 0 | **+1.76** [+0.98, +2.54] | ✅ |
+| R5 | Potsdam car IoU c_rs > c_448 | 54.28 vs 45.71 | ✅ |
+
+**Branch: R1 ✅ R3 ✅ → Vaihingen's −3.57 was the window protocol halving SegEarth-OV's resolution, not context.
+At matched resolution the real neighbourhood helps on Vaihingen too. VF1 stays ⛔ as scored.**
+
+| real-class mIoU | a | f 448 | c 448 | f rs | c rs |
+|---|---|---|---|---|---|
+| Vaihingen | 33.03 | 28.06 | 29.46 | 32.35 | **33.64** |
+| Potsdam | 53.31 | 52.79 | **57.84** | 51.87 | 55.07 |
+
+### Reading
+
+1. ⭐ **The resolution explanation is confirmed on Vaihingen.** Keeping the tile's scale removes 86% of the
+   flat-surround cost (f − a −4.96 → −0.68) and turns c − a from −3.57 into +0.61. Every real class recovers
+   (impervious surface 14.36 → 19.87, low vegetation 11.84 → 20.92, tree 55.77 → 60.60).
+2. ⛔⭐ **On Potsdam it goes the other way, and this was not predicted (R2 was Vaihingen-only).** The window at the
+   published half resolution scores **higher** than at the tile's own scale: c_rs − c_448 **−2.77** [−4.70, −0.84].
+   - So SegEarth-OV's recorded Potsdam context gain (+4.53) was **part neighbourhood, part a coarser view**. At
+     matched resolution the neighbourhood alone is worth **+1.76**.
+   - Per class: the coarse view helps the large Potsdam classes (building 68.39 vs 56.45, tree 52.45 vs 44.95, road
+     63.60 vs 59.71) and hurts the small one (car 45.71 vs 54.28, R5 ✅).
+   - ⚠️ A reading, not measured: at 448 each 224-px sliding window covers 512 original pixels, so each CLIP decision
+     sees twice the context per side. At 5 cm (Potsdam) that wider view helps large objects; at 9 cm (Vaihingen) the
+     detail loss dominates.
+3. ⚠️ Even at matched scale the flat surround costs a little (−0.68 / −1.44): the sliding windows near the tile edge
+   now include flat pixels. Not tested further.
+
+### What this does to the context claims
+
+| | Potsdam | Vaihingen |
+|---|---|---|
+| SegEarth-OV context gain, published resize (c − a) | +4.53 | ⛔ −3.57 |
+| ⭐ SegEarth-OV context gain, tile kept at its scale | **+1.76** | **+0.61** |
+| the other three pipelines (c − a, their own protocol) | +2.75 to +5.31 | +1.56 to +3.52 |
+
+⭐ **With the tile's resolution kept, the real neighbourhood raises real-class mIoU in all 4 pipelines on both
+datasets, every interval above 0.** This restates VF1's failure with a measured cause; it does not reverse VF1.
+⚠️ Two caveats travel with it: (a) for SegEarth-OV the size of the gain depends on the resize choice, and on Potsdam
+the published resize gave more than the matched one; (b) ConInfer also resizes every input to 448 and was not
+re-run at matched scale, so its +5.31 / +3.52 may also mix scale and context.

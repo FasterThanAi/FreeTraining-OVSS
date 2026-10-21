@@ -2169,3 +2169,8 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   context? `context_spill.py run --resize-factor auto` (Resize scale_factor = the config's own factor on a tile, 0.875),
   arm `f` alone, `--max-tiles` early check, new `rescale` scorer (G-a: arm a bit-identical to the recorded run).
   Runner `scripts/run_clip_rescale.sh`, status `spill_status.sh rescale`. Synthetic gate extended; G-SYNTH PASS.
+
+## 21 Oct — SegEarth-OV resolution vs context, scored
+- Gates all ✅ (arm a identical to the recorded run on every tile). R1–R5 all ✅.
+- Vaihingen c − a −3.57 → +0.61 at matched scale: the loss was resolution. Potsdam +1.76 at matched scale, but the
+  half-resolution window was better there (−2.77): part of the recorded +4.53 is a coarser view, not neighbourhood.

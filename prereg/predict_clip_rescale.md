@@ -73,3 +73,9 @@ SimFeatUp dominates). Estimate **2–4 h Vaihingen, 1.5–3 h Potsdam**. Resumab
 cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs && nohup bash scripts/run_clip_rescale.sh > ~/logs/clip_rescale.log 2>&1 &
 bash scripts/spill_status.sh rescale
 ```
+
+## Outcome — scored 21 Oct 2026 (`SPILLOVER_RESULTS.md` §10)
+
+G ✅ G-a ✅ (0 tiles differ, both datasets) G-t ✅ · **R1 ✅** (+0.61 [+0.22, +1.00]) · R2 ✅ (+4.18) · R3 ✅ (−0.68) ·
+**R4 ✅** (+1.76 [+0.98, +2.54]) · R5 ✅ (car 54.28 vs 45.71). Branch R1 ✅ R3 ✅ fires. Not predicted: on Potsdam the
+published-resize window beats the matched one (c_rs − c_448 −2.77 [−4.70, −0.84]); reported as found.
