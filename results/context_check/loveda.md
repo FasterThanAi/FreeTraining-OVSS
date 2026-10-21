@@ -54,4 +54,4 @@ Potsdam's source images are neighbouring patches of one mosaic, so a border tile
 ⚠️ Look at the mosaics before trusting this: a wrong but self-consistent assembly is possible in repetitive terrain (fields, water).
 Mosaics of the 4 largest components (magenta = no tile): `/home/priyanshu/FreeTraining-OVSS/results/context_check/loveda_mosaics`
 
-(203 s)
+(197 s)
