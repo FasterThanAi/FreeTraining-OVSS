@@ -531,10 +531,12 @@ def cmd_run(args):
         if len(rz) != 1:
             raise SystemExit(f'⛔ expected one Resize step in the test pipeline, found {len(rz)}: {pl}')
         th0, tw0 = np.array(Image.open(where[stems[0]][0] / f'{stems[0]}{ext}')).shape[:2]
+        rz_old = dict(pl[rz[0]])
         resize_factor = rescale_factor(pl[rz[0]], th0, tw0) if args.resize_factor == 'auto' \
             else float(args.resize_factor)
         pl[rz[0]] = dict(type='Resize', scale_factor=resize_factor, keep_ratio=bool(pl[rz[0]].get('keep_ratio')))
         model.cfg.test_pipeline = pl
+        rescale_dino(model, pl[rz[0]], resize_factor, rz_old)
         print(f'  resize: {model.cfg.get("test_pipeline")}  (factor {resize_factor:.6f}: a {th0}x{tw0} tile -> '
               f'{round(th0 * resize_factor)}x{round(tw0 * resize_factor)}, a {args.window} frame -> '
               f'{round(args.window * resize_factor)})')
@@ -1059,6 +1061,47 @@ def score_family_vaihingen(an, names, new):
         lines.append('⛔ VF5 fails: the "local evidence does not spill" reading of SegEarth-OV is Potsdam-only.')
     lines.append(f'VF6 {"✅" if ok["VF6"] else "⛔"}: the batch dependence {"is" if ok["VF6"] else "is not"} general.')
     return P, ' '.join(lines)
+
+
+class FactorResize:
+    """torchvision Resize by a fixed factor of the input's own size. At a size the old fixed Resize produced it calls
+    the same torchvision function with the same arguments, so that case is bit-identical."""
+    def __init__(self, factor, old):
+        self.factor, self.interpolation, self.max_size, self.antialias = \
+            factor, old.interpolation, old.max_size, old.antialias
+
+    def __call__(self, img):
+        from torchvision.transforms import functional as TF
+        h, w = img.shape[-2:] if hasattr(img, 'shape') else img.size[::-1]
+        return TF.resize(img, [round(h * self.factor), round(w * self.factor)], self.interpolation,
+                         self.max_size, self.antialias)
+
+    def __repr__(self):
+        return f'FactorResize({self.factor})'
+
+
+def rescale_dino(model, new_step, factor, old_step):
+    """prereg/predict_coninfer_rescale.md A1: ConInfer re-opens each frame from disk for its DINOv3 branch and resizes
+    it with its own fixed transforms.Resize((448, 448)); its GMM pairs CLIP and DINO patches one to one, so the two
+    grids must match. Give the DINO branch the same factor as the test pipeline. No-op for a model without one."""
+    tf = getattr(model, 'dino_transform', None)
+    if tf is None:
+        return
+    from torchvision import transforms as T
+    steps = getattr(tf, 'transforms', None)
+    idx = [i for i, t in enumerate(steps or []) if isinstance(t, (T.Resize, FactorResize))]
+    if len(idx) != 1:
+        raise SystemExit(f'⛔ expected one Resize in model.dino_transform, found {len(idx)}: {tf}')
+    old = steps[idx[0]]
+    if isinstance(old, FactorResize):
+        if abs(old.factor - factor) > 1e-12:
+            raise SystemExit(f'⛔ dino_transform already rescaled by {old.factor}, not {factor}')
+        return
+    want = tuple(old_step.get('scale') or ())
+    if tuple(old.size) != tuple(want[::-1]) or old_step.get('keep_ratio'):
+        raise SystemExit(f'⛔ DINO resize {old.size} differs from the test pipeline\'s {old_step}: refusing to guess')
+    steps[idx[0]] = FactorResize(factor, old)
+    print(f'  dino_transform: {old} -> {steps[idx[0]]}  (prereg A1: DINO grid = CLIP grid)')
 
 
 def rescale_factor(step, th, tw):

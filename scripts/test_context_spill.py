@@ -309,6 +309,36 @@ def rescale_check(img, gt):
           f'frames is caught by R2 (c_rs − c_448 {lr["c_rs_448"][0]:+.2f}) without R1 firing')
 
 
+def dino_check():
+    """prereg/predict_coninfer_rescale.md A1: ConInfer's DINO transform gets the same factor; bit-identical on a tile."""
+    import torch
+    from types import SimpleNamespace
+    from torchvision import transforms as T
+    from PIL import Image as PImage
+    mk = lambda: T.Compose([T.ToTensor(), T.Resize((448, 448), antialias=True),  # noqa: E731
+                            T.Normalize(mean=(0.43, 0.411, 0.296), std=(0.213, 0.156, 0.143))])
+    old_step = dict(type='Resize', scale=(448, 448), keep_ratio=False)
+    m = SimpleNamespace(dino_transform=mk())
+    ref = mk()
+    rng = np.random.default_rng(3)
+    tile = PImage.fromarray(rng.integers(0, 256, (512, 512, 3), dtype=np.uint8))
+    win = PImage.fromarray(rng.integers(0, 256, (1024, 1024, 3), dtype=np.uint8))
+    cs.rescale_dino(m, None, 0.875, old_step)
+    assert torch.equal(m.dino_transform(tile), ref(tile)), 'tile must be bit-identical to the published DINO input'
+    assert tuple(m.dino_transform(win).shape) == (3, 896, 896)
+    assert tuple(ref(win).shape) == (3, 448, 448)
+    cs.rescale_dino(m, None, 0.875, old_step)              # idempotent
+    for bad in (dict(type='Resize', scale=(512, 512), keep_ratio=False),
+                dict(type='Resize', scale=(448, 448), keep_ratio=True)):
+        try:
+            cs.rescale_dino(SimpleNamespace(dino_transform=mk()), None, 0.875, bad)
+            raise AssertionError(f'should refuse a DINO resize that differs from {bad}')
+        except SystemExit:
+            pass
+    cs.rescale_dino(SimpleNamespace(), None, 0.875, old_step)  # no DINO branch: no-op
+    print('  rescale_dino(): tile bit-identical, 1024 window -> 896 (56x56 patches, as CLIP); refuses a mismatch')
+
+
 def main():
     # decide() against a brute-force loop, with two queries collapsed into one class
     rng = np.random.default_rng(0)
@@ -343,6 +373,7 @@ def main():
     except SystemExit:
         pass
     print('  rescale_factor(): 448/512 = 0.875 on a 512 tile (keep_ratio either way); refuses an aspect change')
+    dino_check()
 
     img, gt = scene(np.random.default_rng(1))
     for mode, want in (('null', dict(K=False, P1=False, v_V1=False)),

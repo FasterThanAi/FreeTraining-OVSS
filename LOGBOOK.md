@@ -2177,3 +2177,8 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - ConInfer at matched scale pre-registered (`prereg/predict_coninfer_rescale.md`). `rescale_factor` now also handles
   an exact (keep_ratio=False) resize that keeps the aspect ratio, refusing one that does not; `rescale --scorecard
   coninfer`; runner `scripts/run_coninfer_rescale.sh`; `spill_status.sh rescale coninfer`. G-SYNTH PASS.
+- ConInfer rescale smoke test crashed on the 1024 frame (`view(784, 6)` on 3136 × 6). Cause in ConInfer's code: its
+  DINOv3 branch re-opens the frame and applies its own fixed `Resize((448, 448))`, so CLIP (56²) and DINO (28²) grids
+  no longer pair. Fix: `rescale_dino` gives the DINO transform the same factor (bit-identical on a 512 tile; refuses a
+  DINO resize that differs from the test pipeline's). Prereg amendment A1 before any experiment frame. The smoke test
+  caught it before any GPU hours; G-a on the first 3 tiles still guards the full run.

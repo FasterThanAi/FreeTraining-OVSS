@@ -57,6 +57,27 @@ for SegEarth-OV it went opposite ways on the two datasets.
 
 ⛔ **Not allowed after seeing data:** another factor, other tiles, arms or datasets, a batch arm, dropping a dataset.
 
+## A1. Amendment, 21 Oct 2026 — committed after the smoke test crashed, BEFORE any experiment frame
+
+The first launch stopped in the smoke test on the 1024 frame, inside ConInfer's own `predict()`:
+`clip_logit.view(B*P, C)` → `shape '[784, 6]' is invalid for input of size 18816`. Cause, read from
+`ConInfer_segmentor.py`: ConInfer's DINOv3 branch does not take mmseg's tensor. It re-opens each frame from disk
+(`get_dino_inputs`) and resizes it with its own fixed `transforms.Resize((448, 448))`, while the CLIP branch takes the
+test pipeline's input. Its GMM pairs CLIP and DINO patches one to one, so at 896 px the CLIP grid is 56 × 56 = 3136
+patches and the DINO grid 28 × 28 = 784. **The design in §1 was incomplete: "one change only" left ConInfer with two
+resizes, and only one was changed.**
+
+**Fix (the second resize gets the same factor):** `context_spill.py run --resize-factor` now also replaces the single
+`Resize` in `model.dino_transform` by a resize of the frame by the same F = 0.875, calling the same torchvision
+function with the same interpolation and antialias. A 512 tile → 448 × 448 exactly as published (synthetic test:
+bit-identical tensor); a 1024 frame → 896 × 896, so both grids are 56 × 56. It refuses if the DINO resize differs from
+the test pipeline's, and is a no-op for a model without a DINO branch (SegEarth-OV's §10 run is unaffected).
+
+Nothing else changes: same tiles, arms, gates, predictions, bars and branches. ⭐ **G-a is what proves the fix
+reproduces the published tile input** (arm a must equal the recorded run on every tile), and the runner checks it on
+the first 3 tiles before the long run. ⚠️ A DINOv3 ViT-L/16 at 896 px sees 4× the patches it was run at here; that is
+the point of the test (the tile keeps its scale), and it is stated beside the result.
+
 ## 5. Cost and command
 
 ConInfer is fast (the recorded Vaihingen run, 14 frames × 207 tiles at 448, took 20 min). Here only f and c are new,
