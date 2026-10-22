@@ -1,0 +1,967 @@
+% =====================================================================
+%  The merged audit paper (22 Oct 2026): paper_tgrs/ + paper_context/ in one.
+%
+%  Organised around five protocol choices that training-free open-vocabulary
+%  remote-sensing papers do not report. Sections IV-VIII take one choice each.
+%
+%  EVERY NUMBER COMES FROM A NUMBERS FILE, and each macro there names its
+%  source results file:
+%    ../paper/numbers.tex          calibration, audit, student, vocabulary, mechanism
+%    ../paper_context/numbers.tex  context, controls, four pipelines, batch, spillover, LoveDA layout
+%    numbers_audit.tex             equal-calibration ranking, residual setting, statistical unit
+%  The two shared files agree on their only common macros (\vaiPub, \vaiTiles), which are
+%  released before the second \input. Do not type a figure inline.
+%
+%  \supp{S7.7} cites the supplementary (currently paper_tgrs/supplementary.tex) by its
+%  printed section number; re-check those numbers if the supplementary is restructured.
+%  Pre-registrations cited by file name live in ../prereg/.
+% =====================================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../docs/}}
+\input{../paper/numbers}
+\let\vaiPub\relax \let\vaiTiles\relax      % identical in both files (60.8, 398)
+\input{../paper_context/numbers}
+\input{numbers_audit}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\bg}{\texttt{background}}
+\newcommand{\supp}[1]{Supplementary~Sec.~#1}
+\newcommand{\arm}[1]{\textsf{#1}}
+\newcommand{\pp}{\,pp}
+
+\title{What the Leaderboard Does Not Report: A Pre-Registered Audit of
+       Training-Free Open-Vocabulary Segmentation in Remote Sensing}
+
+\author{Priyanshu~Kumar, Raj~Gautam, Shounak~Chakraborty, and K.~Sathya~Babu%
+\thanks{The authors are with the Indian Institute of Information Technology Design and
+Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iiitk.ac.in).}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Training-free open-vocabulary segmenters for remote sensing are ranked by single mIoU numbers on
+tiled benchmarks. We show that five choices behind those numbers, none of which the papers report,
+each move mIoU by as much as a published method step or more. (1)~\emph{The threshold and its label
+budget.} Every pipeline tunes a confidence threshold on labelled target tiles. Spending the same
+\calibTiles{} tiles on one threshold and one scale per class gains \vaiEETot{} to \dlrTotal{}~mIoU
+on five SAM~3 benchmarks, verified end to end; under this equal calibration the published ranking of
+the CLIP lineage survives (Kendall \(\tau\) \auKenLo{} to \auKenHi{} on five datasets), but no 2026
+challenger keeps its land-cover lead in four of four pairs. The labels cannot be removed by three
+measured routes, and a small network trained on them beats the calibrated foundation model from about
+50--100 tiles. (2)~\emph{The vocabulary.} One prompt word moves mIoU by \vocUavGain{} on one dataset
+and \vocPotsGain{} on another under the same rule, and a catch-all class decides how much is
+discarded. (3)~\emph{The crop.} Benchmark tiles are crops of orthophotos; giving SAM~3 the real
+neighbourhood raises Potsdam from \potRep{} to \potCeval{} and Vaihingen from \vaiRep{} to
+\vaiCeval{}, the neighbourhood beats a neutral surround in all eight pipeline--dataset cells, and a
+misleading one paints absent classes onto SAM~3's tiles and erases present ones from ConInfer's.
+(4)~\emph{The batch.} ConInfer's per-tile predictions depend on which tiles share its batch, by
+\bpAbA{}~mIoU. (5)~\emph{The statistical unit.} Tiles are not independent: scene-level design
+effects reach \auDeffLove{}, and \auStepsFlipPct{} of tile-significant method steps lose
+significance once scenes are the unit. Every experiment was pre-registered and every failed
+prediction is reported.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Open-vocabulary semantic segmentation, remote sensing, SAM~3, training-free, evaluation protocol,
+calibration, label budget, spatial context, statistical resolution.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{O}{pen-vocabulary} semantic segmentation labels an image against a list of class
+names in plain words, with no training on the target dataset. For remote sensing this is unusually
+valuable, because annotation must be redone for every region and sensor. A fast-moving literature
+now ranks training-free pipelines on tiled aerial benchmarks: CLIP-based
+methods~\cite{maskclip,sclip,clearclip,proxyclip} adapted by SegEarth-OV~\cite{segearthov}, its
+SAM~3~\cite{sam3} successor SegEarth-OV3~\cite{segearthov3}, and 2026 challengers such as
+ConInfer~\cite{coninfer} and ProC-SAM3~\cite{procsam3}. Successive methods are separated by one to
+three mIoU points.
+
+This paper asks what such a number contains. Each is produced under choices that the papers do not
+report and that we can vary one at a time on a common testbed of six benchmarks and ten
+pipelines (Table~\ref{tab:budget}):
+
+\begin{enumerate}\itemsep1pt
+\item \textbf{The threshold and its label budget} (Sec.~\ref{sec:threshold}). Every pipeline ends in
+  a confidence threshold tuned per dataset with labels. The field therefore already spends a labelled
+  budget; it spends it on one number and does not count it.
+\item \textbf{The vocabulary and the label space} (Sec.~\ref{sec:vocab}). Prompt lists are written by
+  hand and never ablated, and a catch-all class owns a fixed share of the metric.
+\item \textbf{The crop} (Sec.~\ref{sec:crop}). Benchmark tiles are crops of orthophotos that exist
+  before anyone tiles them, and pipelines are scored on each crop in isolation.
+\item \textbf{The batch} (Sec.~\ref{sec:batch}). A pipeline that fits statistics over its input
+  batch is evaluated under a context set by the dataloader.
+\item \textbf{The statistical unit} (Sec.~\ref{sec:unit}). Tiles from one scene are not independent,
+  so tile-level significance overstates what a benchmark resolves.
+\end{enumerate}
+
+\begin{table*}[t]\centering\small
+\caption{The five unreported choices and what each is worth on our testbed. For scale, ConInfer
+reports \cnClaim{}~mIoU over SegEarth-OV, and successive CLIP-lineage methods differ by about one to
+three points.}
+\label{tab:budget}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.15\textwidth}p{0.30\textwidth}p{0.44\textwidth}c}
+\toprule
+choice & what goes unreported & measured effect & Sec. \\
+\midrule
+threshold and label budget & labelled tiles used to set one global \(\tau\)
+  & per-class \(\tau\) and scale on the same \calibTiles{} tiles: \vaiEETot{} to \dlrTotal{} (SAM~3);
+    CLIP methods gain \auClipGainVai{} on Vaihingen; challengers' land-cover leads absorbed in 4 of 4 pairs
+  & \ref{sec:threshold} \\
+vocabulary and label space & how the prompt list was chosen; catch-all share
+  & one word \vocUavGain{} (UAVid) and \vocPotsGain{} (Potsdam) under one rule; two synonyms
+    \vocLoveBarren{} (LoveDA)
+  & \ref{sec:vocab} \\
+the crop & that a benchmark tile is a crop of an orthophoto
+  & real neighbourhood \potCevalGain{} (Potsdam) and \vaiCevalGain{} (Vaihingen) for SAM~3; positive
+    over a neutral surround in 8 of 8 cells; a misleading surround paints \spGrassHal{}\pp{} of an
+    absent class
+  & \ref{sec:crop} \\
+the batch & batch size and order for transductive methods
+  & ConInfer in its batch against alone: \bpAbA{} (Potsdam), \bvAbA{} (Vaihingen)
+  & \ref{sec:batch} \\
+statistical unit & that tiles of a scene are correlated
+  & design effect \auDeffVai{}--\auDeffLove{}; \auStepsFlip{} of \auStepsTileSig{} tile-significant
+    steps lose significance at the scene unit; one method on UAVid val \(\pm\)\auUavCI{}
+  & \ref{sec:unit} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph*{What this paper is, and is not}
+It is an evaluation study in the genre of realistic re-evaluations of semi-supervised
+learning~\cite{oliver2018}, metric learning~\cite{musgrave2020}, domain
+generalisation~\cite{gulrajani2021}, test-time adaptation~\cite{zhao2023ttab,zanella2025stata} and
+few-shot vision--language adaptation~\cite{silva2024closer}: a unified testbed, one hidden choice made
+explicit at a time, and the conclusions that survive. It is not a new method. The per-class
+calibration we use as an \emph{instrument} is textbook: the threshold condition is the IoU form of
+Lipton et al.~\cite{lipton2014} and the scale is vector scaling~\cite{guo2017}; we apply it
+identically to every pipeline, as DomainBed applies one model-selection rule to every
+algorithm~\cite{gulrajani2021}. Some findings are positive for the field: the order of the CLIP
+lineage is real. Others are not: the 2026 challengers' land-cover advantages are not, and a third of
+the small steps cannot be resolved on the benchmarks they are reported on.
+
+\paragraph*{Contributions}
+\begin{enumerate}\itemsep1pt
+\item A common testbed of six benchmarks and ten pipelines that reproduces the published baselines
+  (SegEarth-OV3 within 0.04 on LoveDA, Potsdam and Vaihingen; four CLIP baselines within \auResGap{} in
+  \auResCells{} cells once their residual setting is identified; the two exceptions are reported), with an instrument that makes every threshold and scale question
+  a CPU operation and is verified end to end by the unmodified evaluator.
+\item Measured budgets for five unreported choices (Table~\ref{tab:budget}), each from a
+  pre-registered experiment with controls.
+\item Three findings that change how comparisons should be read: equal calibration absorbs the
+  challengers' land-cover leads but not the lineage's order (Sec.~\ref{sec:audit}); tile isolation
+  understates SAM~3 where tiles are smaller than its input, with a hazard of opposite signs across
+  pipelines (Sec.~\ref{sec:crop}); and scene-unit resolution makes about a quarter of significant
+  steps unresolved (Sec.~\ref{sec:unit}).
+\item A reporting protocol (Sec.~\ref{sec:recommend}) that a paper can follow at no extra GPU cost.
+\end{enumerate}
+
+Every prediction was committed to version control before its run; failed predictions are listed in
+Sec.~\ref{sec:limitations}. The extended analysis is in the supplementary material.
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph*{Training-free open-vocabulary segmentation}
+CLIP~\cite{clip} carries usable dense information once the pooling that destroys it is
+removed~\cite{maskclip}; later work corrects its attention~\cite{sclip,clearclip} and the features
+guiding it~\cite{proxyclip}, or learns grouping from text alone~\cite{groupvit}. For remote sensing,
+SegEarth-OV~\cite{segearthov} adds a feature upsampler and global bias subtraction, and
+SegEarth-OV3~\cite{segearthov3} moves to SAM~3, whose instance head inherits DETR~\cite{detr} and
+MaskFormer~\cite{maskformer} and whose semantic head is FCN-style~\cite{fcn}; it fuses the two heads
+and gates each class by a presence score. ConInfer~\cite{coninfer} fits a Gaussian mixture over
+DINOv3~\cite{dinov2} features of the whole input and fuses it with a CLIP prior; ProC-SAM3~\cite{procsam3}
+expands SAM~3's prompts and filters them. OVRSISBench~\cite{ovrsisbench} unifies the datasets under one
+open-vocabulary protocol and contributes a trained baseline; it makes the data realistic, while we audit
+the inference protocol and its statistical resolution.
+
+\paragraph*{Realistic evaluation}
+Oliver et al.~\cite{oliver2018} showed that under-reported baselines and labelled-data quantities
+changed conclusions in semi-supervised learning; Musgrave et al.~\cite{musgrave2020} that metric
+learning gains were marginal under fair comparison; Gulrajani and Lopez-Paz~\cite{gulrajani2021} that
+an algorithm without a model-selection rule is incomplete. Silva-Rodr{\'i}guez et
+al.~\cite{silva2024closer} found few-shot CLIP adapters tuning hyperparameters on large test subsets.
+TTAB~\cite{zhao2023ttab} and StatA~\cite{zanella2025stata} name batch dependence as a pitfall of
+transductive adaptation in classification, and Bouthillier et al.~\cite{bouthillier2021} show that
+ignored variance misjudges improvements. Our five choices are their remote-sensing, dense-prediction
+counterparts; we found no audit of this kind for training-free remote-sensing segmentation.
+
+\paragraph*{Spatial validation}
+In remote sensing and ecology, random holdouts of spatially correlated samples inflate
+performance~\cite{roberts2017,ploton2020}, and for drone segmentation by up to 28\% against block
+cross-validation, with stronger correlation within than between acquisitions~\cite{kattenborn2022}.
+Those studies concern train/test leakage for trained models. We ask the inference-side question that
+training-free comparisons need: how many independent scenes a benchmark contains when two methods are
+compared on it.
+
+\paragraph*{Thresholds and calibration}
+Per-class scores are miscalibrated~\cite{calibration}, and vector scaling is the step after the
+diagonal case~\cite{guo2017,kull2019}. Lipton et al.~\cite{lipton2014} characterised \(F_1\)-optimal
+thresholds for calibrated scores; isotonic regression is classical per-class
+calibration~\cite{zadrozny2002}; automatic thresholding~\cite{otsu} is among the label-free rules we
+test. Removing labels by transfer is the setting of label-shift
+correction~\cite{saerens2002,lipton2018bbse}, and by agreement between models that of Dawid--Skene
+models~\cite{dawidskene}. Distilling a foundation model~\cite{hinton2015} and fusing it into few-shot
+remote-sensing segmentation~\cite{foma2024} are established; we do not claim the fusion.
+
+\paragraph*{Context beyond the input}
+Predicting on a larger window and keeping the centre is U-Net's overlap-tile strategy~\cite{unet};
+supervised remote-sensing segmenters look beyond the window~\cite{ding2022wide,liu2023beyond,zhu2024global},
+and the cost of tiling is known for supervised models~\cite{huang2018tiling}. Classical context models
+(EncNet~\cite{encnet}, dense CRFs~\cite{densecrf,crfasrnn}) operate inside the input. Lim et
+al.~\cite{lim2026dual} name tile isolation as a failure of training-free remote-sensing segmentation and
+add context from the other sliding windows of a benchmark image and from the whole image; that context
+stops at the benchmark image's border. We measure what lies outside it. Context can also mislead
+recognition~\cite{shetty2019,beery2018,xiao2021,dvornik2018}; our spillover experiment asks the
+remote-sensing version of that question with natural surrounds.
+
+% =====================================================================
+\section{Testbed}
+\label{sec:setup}
+
+\paragraph*{Datasets and reproduction gates}
+LoveDA~\cite{loveda} validation, \loveTiles{} tiles at 0.3\,m and \(\tau=0.5\), reproduces at
+\loveBase{}~mIoU against a published \lovePub{}. Potsdam~\cite{potsdam}, \potsTiles{} tiles at 5\,cm
+from \potImgs{} source images, reproduces at \potsBase{} against \potsPub{}; Vaihingen, \vaiTiles{}
+near-infrared tiles from \vaiImgs{} areas with Potsdam's six prompts, at \vaiBase{} against \vaiPub{}.
+UAVid~\cite{uavid} (drone video, seven classes) reproduces \uavGap{} \emph{above} the published
+\uavPub{} under identical code and configuration, which we cannot explain and report. DLRSD~\cite{dlrsd}
+(\dlrTiles{} tiles, \dlrClasses{} classes) has no published row and no catch-all class; its vocabulary,
+threshold and folds were registered before any inference. OpenEarthMap~\cite{openearthmap} uses
+\oemTiles{} of 500 validation tiles (\oemBase{} against \oemPub{}) and serves as a sanity anchor. Potsdam
+and Vaihingen tiles are prepared by mmsegmentation's converters at stride 512, so they reassemble into
+their source orthophotos; we verify the reassembly exactly (0 overlapping pixels disagree).
+
+\paragraph*{Pipelines}
+SegEarth-OV3 (written ``SAM~3''), ProC-SAM3, ConInfer, SegEarth-OV and six CLIP baselines in
+SegEarth-OV's own reimplementations (vanilla CLIP, MaskCLIP, SCLIP, GEM, ClearCLIP, NACLIP), each with
+its published configuration, vocabulary and threshold, in separate environments. No model weights are
+trained except the students of Sec.~\ref{sec:student}. For SAM~3 a class score is
+\(s_c=\max(P^\mathrm{sem}_c, P^\mathrm{inst}_c)\cdot S^\mathrm{pres}_c\); the pipeline predicts
+\(\hat c=\arg\max_c s_c\) and replaces \(\hat c\) by the catch-all where \(s_{\hat c}<\tau\). Classes
+interact only at the argmax.
+
+\paragraph*{A cached sufficient statistic}
+An instrumented copy of each segmentor records per pixel the winning class and score and, where needed,
+every class score. Every instrumented run must reproduce the uninstrumented mIoU exactly or it is
+rejected. Because the argmax does not depend on \(\tau\), the histogram
+\(H[\mathrm{gt},\mathrm{pred},\mathrm{conf\ bin}]\) is sufficient for the confusion matrix at any
+threshold vector, so every sweep and cross-validation is a CPU operation.
+
+\paragraph*{Protocol}
+Parameters are fitted on calibration tiles and scored on disjoint tiles by five-fold cross-validation,
+grouped by flight on UAVid, by area on Vaihingen, and stratified by scene category on DLRSD, where some
+classes occur in one category only. A result passes only if every fold is positive and the mean exceeds
+twice the fold standard deviation. Fits maximise mIoU over the \emph{real} classes; full mIoU, the
+real-class mean and pixel accuracy are all reported. Headlines are verified by deploying one fit in the
+unmodified \texttt{eval.py} on held-out tiles. Context and spillover intervals are clustered at the
+source image (paired bootstrap, or delete-one-image jackknife~\cite{efron1981} with a \(t\) interval).
+
+\paragraph*{Pre-registration}
+Each experiment's predictions, bars and branch table were committed before its first run (files in
+\texttt{prereg/}). The paper reports the branch each outcome reached.
+
+% =====================================================================
+\section{Choice 1: The Threshold and Its Label Budget}
+\label{sec:threshold}
+
+\subsection{One threshold is the wrong shape}
+On LoveDA, \best{\discardPct{} of all real land-cover pixels (\discardPx{}) are assigned to \bg{}},
+and discard outnumbers misclassification about \discardRatio{}. Lowering \(\tau\) from \(0.5\) to
+\(0.1\) recovers two thirds of the residual at \tauRatio{} wrong pixels per right one and changes mIoU
+by \tauCost{}; removing presence gating costs \presCost{}. A single threshold serves classes with very
+different operating points: \texttt{water} is right \waterPrec\% of the time it fires but finds only
+\waterRec\% of what is present.
+
+\paragraph*{Two levers}
+We keep \(\hat c\) when \(s_{\hat c}\ge\tau_{\hat c}\), one threshold per class fitted by coordinate
+ascent over a 201-point grid. Every per-class monotone recalibration composed with a global threshold
+is such a vector, so this is the complete family after the argmax. With the argmax fixed, a pixel
+predicted \(c\) either clears \(\tau_c\) or becomes the catch-all, so the real-class objective separates
+into one-variable terms (cross-class dependence measured at \sepExact{} over \sepSweeps{} sweeps) and
+one coordinate pass is the joint optimum. The argmax-lost mass and real-class confusion lie outside that
+family, so the second lever is one multiplier per class before the argmax,
+\begin{equation}
+\hat{c} = \arg\max_c\ w_c\, s_c,
+\qquad\text{keep } \hat{c} \text{ if } s_{\hat{c}} \ge \tau_{\hat{c}},
+\label{eq:scale}
+\end{equation}
+searched over 11 log-spaced values in \([\rangeLo{},\rangeHi{}]\) with the threshold vector refitted in
+each trial. The threshold reads the \emph{raw} score, which confines \(w\) to reorderings. No weights
+are trained; the baseline already fits its single \(\tau\) with labels, so this is the same protocol
+with \(2N\) parameters instead of one.
+
+\begin{table*}[t]\centering\small
+\caption{Both levers on seven dataset--pipeline cells. Lever columns are five-fold means \(\pm\) sd,
+lever two measured over lever one. The last column is the unmodified evaluator on held-out tiles with
+one deployed fit (baseline \(\to\) lever one \(\to\) both, unless marked). \(^\ast\)Not readable: fold
+spread exceeds the effect, and on transfer it fails a permutation control. \(^\ddagger\)Cache
+arithmetic only; that segmentor accepts no per-class scale.}
+\label{tab:main}
+\begin{tabular}{llrrrrr}
+\toprule
+pipeline & dataset & catch-all & baseline (pub.) & lever 1: per-class \(\tau\) & lever 2: \(+\) scale & verified by \texttt{eval.py} \\
+\midrule
+SAM~3 & LoveDA    & \bgShareLove{}   & \loveBase{} (\lovePub{}) & \best{\methodGain{} \(\pm\) \methodSD{}} & \best{\scLove{} \(\pm\) \scLoveSD{}} & \eeBase{}\(\to\)\eeFit{}; scale \eeScaleLove{} \\
+SAM~3 & Potsdam   & \potsShare{}     & \potsBase{} (\potsPub{}) & \subPotstau{} \(\pm\) \potsFullSd{} & \best{\scPots{} \(\pm\) \scPotsSD{}} & \eePotsA{}\(\to\)\eePotsB{}\(\to\)\eePotsC{} \\
+SAM~3 & Vaihingen & \vaiShare{}      & \vaiBase{} (\vaiPub{})   & \best{\vaiTauCV{} \(\pm\) \vaiTauSD{}} & \vaiScaleCV{} \(\pm\) \vaiScaleSD{}\(^\ast\) & \vaiBase{}\(\to\)\vaiEE{} (both) \\
+SAM~3 & UAVid     & \uavCatchShare{} & \uavBase{} (\uavPub{})   & \best{\uavTauCV{} \(\pm\) \uavTauSD{}} & \best{\uavScaleCV{} \(\pm\) \uavScaleSD{}} & \uavBase{}\(\to\)\uavEEone{}\(\to\)\uavEEtwo{} \\
+SAM~3 & DLRSD     & \dlrCatchShare{} & --- (none)               & \best{\dlrTauCV{} \(\pm\) \dlrTauSD{}} & \best{\dlrScaleCV{} \(\pm\) \dlrScaleSD{}} & \dlrEEa{}\(\to\)\dlrEEb{}\(\to\)\dlrEEc{} \\
+\midrule
+CLIP  & LoveDA    & \bgShareLove{}   & \cnRepro{} (\cnPub{})    & \best{\cnCV{} \(\pm\) \cnCVsd{}} & \scCI{} \(\pm\) \scCISD{} & \cnBase{}\(\to\)\cnFit{} (\(\tau\) only) \\
+CLIP  & Potsdam   & \potsShare{}     & ---                      & \best{\subCIPotstau{} \(\pm\) \subCIPotstauSD{}} & \best{\scCIPots{} \(\pm\) \scCIPotsSD{}}\(^\ddagger\) & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph*{What the budget buys}
+Lever one is positive in every cell of Table~\ref{tab:main} and within a narrow band; on LoveDA its
+gain is land cover (\methodLandMean{} excluding the catch-all, which moves \methodBg{}~IoU), and on
+DLRSD the best possible \emph{single} threshold gains \dlrOracleGlobal{} while the per-class oracle
+gains \dlrOraclePer{}: \best{the published level was right and its shape was wrong.} Lever two is large
+where the argmax is contested (\scPots{} on Potsdam, \uavScaleCV{} on UAVid, \dlrScaleCV{} on DLRSD).
+Potsdam's \texttt{tree} has the largest precision--recall gap we measure (\treeGap{}); thresholds move it
+\treeTau{} and the scale \treeScale{}~IoU, because its missing pixels are lost to another class at the
+argmax. On Vaihingen, with byte-identical prompts, the levers swap roles: \best{which lever pays is set
+by where a dataset's deficit sits.} Applied to ConInfer at its own threshold, lever one gains \cnCV{} on
+LoveDA with every class improving, so the correction composes with the nearest competitor. Held out on
+LoveDA, \raCorrect{} of the pixels the two levers recover land on the correct class (\raWPR{} wrong per
+right, against \tauRatio{} for the global sweep). Thresholds do not transfer across LoveDA's domains
+(\DOMxr{}, \DOMxu{}) or from its train to its val split (\trainToVal{}): \best{calibration must match
+the deployment distribution.}
+
+\subsection{What sets the threshold}
+\label{sec:law}
+Because the objective separates, each threshold maximises a one-dimensional curve. Let \(N(t)\) be the
+pixels class \(c\) wins at score \(\ge t\), \(\mathrm{TP}(t)\) the correct ones and \(K\) the class's
+true pixel count. Then \(\mathrm{IoU}(t)=\mathrm{TP}/(N+K-\mathrm{TP})\), and its stationary point
+satisfies
+\begin{equation}
+\label{eq:law}
+q(t^\star) \;=\; \frac{\mathrm{IoU}}{1+\mathrm{IoU}},
+\end{equation}
+where \(q(t)\) is the \emph{local} precision of the marginal pixels at \(t\). This is the IoU form of
+the \(F_1^\star/2\) result of Lipton et al.~\cite{lipton2014}; \best{we claim no priority}. Their result
+assumes calibrated probabilities; these scores are not, and that is what Eq.~(\ref{eq:law}) diagnoses.
+It holds with mean \(|q-q^\star|\) of \lawErrLo{}--\lawErrHi{} over \lawClasses{} classes on
+\lawHolds{} of \lawCaches{} caches, including the CLIP pipeline (Fig.~\ref{fig:law}). The raw threshold
+is backbone-specific while the condition is not: LoveDA \texttt{building} optimises at \lawBuildSam{}
+under SAM~3 and \lawBuildClip{} under CLIP. \best{A threshold copied between pipelines is meaningless,
+which is why each method's published threshold is off by a different amount.}
+
+\begin{figure*}[!t]\centering
+\includegraphics[width=\textwidth]{fig13_threshold_law}
+\caption{Eq.~(\ref{eq:law}) on three LoveDA classes: IoU\((\tau)\), the local precision \(q(\tau)\)
+(faint per bin, bold after a monotone fit) and the target \(\mathrm{IoU}/(1+\mathrm{IoU})\) (dashed).
+The IoU peak (dotted) passes through the crossing of the other two.}
+\label{fig:law}
+\end{figure*}
+
+\subsection{Equal calibration and the published ranking}
+\label{sec:audit}
+Training-free methods are compared at each method's published threshold, and Eq.~(\ref{eq:law}) says
+those thresholds are off by different amounts in different pipelines, so a published gap mixes better
+evidence with a better-set decision. We therefore give every pipeline the same instrument: both levers,
+fitted on the same \calibTiles{} tiles (\auDraws{} draws, identical folds), and compare rung A (each
+published threshold) with rung C (both levers). Two pre-registered questions.
+
+\paragraph*{Does the CLIP lineage's order survive?}
+Yes (Table~\ref{tab:rank}). Kendall \(\tau\) between the A and C rankings is \auKenLo{} to \auKenHi{} on
+five datasets, and the faithful published settings agree (below). The pre-registered predictions that
+the ranking would not survive and that the spread would halve both failed; the spread halves only on
+UAVid and \emph{grows} on Vaihingen and DLRSD. \best{Progress in the CLIP lineage is real.} Two
+observations qualify what a single published step means. Calibration is worth more than most steps
+(every CLIP method gains \auClipGainLove{} on LoveDA and \auClipGainPots{} on Potsdam), so a calibrated
+older method beats an uncalibrated newer one: SCLIP at C scores \auSclipCLove{} on LoveDA against
+SegEarth-OV at A \auSoALove{} and ConInfer at A \auCnALove{}. And on Potsdam and Vaihingen the CLIP
+pipelines' published \(\tau=0.1\) cannot fire, because a softmax over six classes never peaks below
+\(1/6\).
+
+\begin{table}[t]\centering\small
+\caption{Equal calibration across the CLIP lineage (SegEarth-OV's reimplementations, land-cover mIoU,
+\auDraws{} draws of \calibTiles{} tiles). Kendall \(\tau\) of the A and C rankings; spread best minus
+worst excluding vanilla CLIP. In parentheses: the faithful published settings.}
+\label{tab:rank}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccc}
+\toprule
+dataset & Kendall \(\tau\) & spread A\(\to\)C & CLIP gain C\(-\)A & SAM~3 C\(-\)A \\
+\midrule
+LoveDA    & \auKenLove{} (\auKenLovePub{}) & \auSprLoveA{}\(\to\)\auSprLoveC{} & \auClipGainLove{} & \auSamGainLove{} \\
+Potsdam   & \auKenPots{} (\auKenPotsPub{}) & \auSprPotsA{}\(\to\)\auSprPotsC{} & \auClipGainPots{} & \auSamGainPots{} \\
+Vaihingen & \auKenVai{} (\auKenVaiPub{})   & \auSprVaiA{}\(\to\)\auSprVaiC{}   & \auClipGainVai{}  & \auSamGainVai{} \\
+DLRSD     & \auKenDlr{}                    & \auSprDlrA{}\(\to\)\auSprDlrC{}   & \auClipGainDlr{}  & \auSamGainDlr{} \\
+UAVid     & \auKenUav{} (\auKenUavPub{})   & \auSprUavA{}\(\to\)\auSprUavC{}   & \auClipGainUav{}  & \auSamGainUav{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{An identified setting, not a fault}
+Four reimplemented baselines first scored \emph{above} their published numbers. SegEarth-OV's base
+configuration removes the last block's residual and FFN for every model type, which is ClearCLIP's
+contribution. With the residual kept, vanilla, MaskCLIP, SCLIP and GEM reproduce SegEarth-OV's table in
+\auResCells{} (method, dataset) cells within \auResGap{}, while ClearCLIP as a control falls
+\auResClearLove{} and \auResClearPots{}. The published table is therefore a decomposition: given to every
+method, residual removal leaves ClearCLIP's own attention change at \auClearVsSclipLove{} and
+\auClearVsSclipPots{} against SCLIP's, and about half of SegEarth-OV's Potsdam lead over SCLIP
+(\auResLeadSclip{}) is residual removal (\auResLeadLeft{} remains). SegEarth-OV on our Potsdam tiles reads
+\audSoPots{}, matching the \auSoPotsLim{} quoted for it in~\cite{lim2026dual}.
+
+\paragraph*{Do the 2026 challengers keep their leads?}
+No (Table~\ref{tab:audit}). Each pair was pre-registered with a reading for each outcome. At the
+published points the land-cover gaps take both signs; under equal calibration all four are at or below
+zero and the CLIP pair falls behind its baseline in every fold. The largest per-class advantages at the
+published points were \texttt{water} on LoveDA, and both nearly vanish once the \emph{baseline} is
+calibrated (\audPcWaterA{}~\(\to\)~\audPcWaterC{}~IoU for ProC-SAM3, \audCnWaterA{}~\(\to\)~\audCnWaterC{}
+for ConInfer). Both challengers keep one Potsdam advantage, the catch-all \texttt{clutter}, which this
+protocol's objective does not score. \best{The audited methods' land-cover evidence does not exceed what
+equal calibration recovers in their baselines}, at \audPcCost{}\(\times\) the inference cost in
+ProC-SAM3's case. This does not say their ideas are useless; it says a comparison at published operating
+points measures thresholds as much as methods.
+
+\begin{table}[t]\centering\small
+\caption{Challenger minus baseline, land-cover mIoU, five folds. A: each pipeline at its published
+threshold. C: both pipelines with both levers fitted on the same \calibTiles{} tiles. ProC-SAM3 is
+compared with SegEarth-OV3, ConInfer with SegEarth-OV (identical Potsdam prompts).}
+\label{tab:audit}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\toprule
+challenger & dataset & A & C (equal calibration) \\
+\midrule
+ProC-SAM3 & LoveDA  & \audPcLoveA{} & \best{\audPcLoveC{} \(\pm\) \audPcLoveSD{}} \\
+ProC-SAM3 & Potsdam & \audPcPotsA{} & \best{\audPcPotsC{} \(\pm\) \audPcPotsSD{}} \\
+ConInfer  & Potsdam & \audCnPotsA{} & \best{\audCnPotsC{} \(\pm\) \audCnPotsSD{}} \\
+ConInfer  & LoveDA  & \audCnLoveA{} & \best{\audCnLoveC{} \(\pm\) \audCnLoveSD{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The labels cannot be removed}
+\label{sec:bound}
+A labelled budget is a cost, so we tried to eliminate it three ways, each pre-registered with an oracle
+arm (Table~\ref{tab:bound}). From the model's own scores: Eq.~(\ref{eq:law}) reduces each threshold to
+one object, the local precision curve, which must be accurate to \(\pm\lawTol{}\); the best of
+\lawProxies{} label-free estimators reaches \lawBestErr{}, and \nAttempts{} earlier label-free rules
+failed because they used \emph{aggregate} precision, which misses the target by
+\lawCtrlLo{}--\lawCtrlHi{}\(\times\) what local precision does. By transfer from a labelled region:
+class-prior reweighting~\cite{saerens2002,lipton2018bbse} beats copying the source thresholds on
+\lsBeatsCopy{} pairs, because the reweighted score distributions still differ from the target's by
+\lsShiftLo{}--\lsShiftHi{} times the noise floor: \best{regional miscalibration is appearance shift, not
+class-mix shift.} By agreement between SAM~3, SegEarth-OV and ConInfer under a Dawid--Skene
+model~\cite{dawidskene}: even the labelled ceiling misses the specification, because the pipelines'
+errors are positively correlated given the true class on every pair (\agPhiLo{} to \agPhiHi{}).
+\best{For these pipelines the labelled budget is irreducible}, so it should be counted and reported.
+
+\begin{table}[t]\centering\small
+\caption{Three label-free routes to the per-class threshold, and the measured reason each fails.}
+\label{tab:bound}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.24\columnwidth}p{0.30\columnwidth}p{0.36\columnwidth}}
+\toprule
+route & result & measured reason \\
+\midrule
+the model's own scores & curve error \lawBestErr{} vs.\ \(\pm\)\lawTol{} needed & a score is not its local precision \\
+transfer from a labelled region & beats copying on \lsBeatsCopy{} pairs & appearance shift, \lsShiftLo{}--\lsShiftHi{}\(\times\) noise \\
+agreement of three pipelines & \agCells{} cells; labelled ceiling \agCeilLo{}--\agCeilHi{} & errors correlated given the class \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The same labels are worth more as training data}
+\label{sec:student}
+If \calibTiles{} labelled tiles are unavoidable, they could also train a network. A ResNet-18~\cite{resnet}
+with a light feature pyramid~\cite{fpn} is trained on the labelled tiles (SUP) or on the calibrated
+teacher's decisions over all tiles (PL), and fused with calibrated SAM~3 at the argmax,
+\begin{equation}
+\hat c=\arg\max_c\big[\log s_c+\log w_c+\alpha\log p_c\big],
+\quad\text{keep if } s_{\hat c}\ge\tau_{\hat c},
+\label{eq:fuse}
+\end{equation}
+with \(\alpha\), \(w\), \(\tau\) refitted on the same tiles (\(\alpha=0\) returns the teacher exactly).
+Labels are scene-disjoint: whole source images held out on Potsdam, whole areas on Vaihingen, blocks of
+consecutive identifiers on LoveDA. A random split leaked on Potsdam (\stLeakSS{} against \stPotsSS{}).
+
+\begin{table}[t]\centering\small
+\caption{Spending the same \calibTiles{} scene-disjoint labelled tiles four ways: land-cover mIoU
+change against calibrated SAM~3 (C); full mIoU in parentheses. FP/FS: fused with the PL/SUP student;
+SP/SS: the student alone.}
+\label{tab:student}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+dataset & C & FP & SP & SS & FS \\
+\midrule
+Potsdam   & \stPotsC{} & \stPotsFP{} & \stPotsSP{} & \stPotsSS{} (\stPotsSSFull{}) & \best{\stPotsFS{}} (\stPotsFSFull{}) \\
+Vaihingen & \stVaiC{}  & \stVaiFP{}  & \stVaiSP{}  & \stVaiSS{} (\stVaiSSFull{})   & \best{\stVaiFS{}} (\stVaiFSFull{}) \\
+LoveDA    & \stLoveC{} & \stLoveFP{}\(^\ast\) & \stLoveSP{} & \stLoveSS{} (\stLoveSSFull{}) & \best{\stLoveFS{}} (\stLoveFSFull{}) \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize \(^\ast\)the catch-all IoU falls \stLoveFPbg{}: the PL student never sees \bg{}.}
+\end{tabular}
+\end{table}
+
+\begin{table}[t]\centering\small
+\caption{The break-even budget: land-cover mIoU change against calibrated SAM~3 fitted on the
+\emph{same} \(N\) scene-disjoint tiles. SS: student alone; FS: fused.}
+\label{tab:curve}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Potsdam} & \multicolumn{2}{c}{Vaihingen} & \multicolumn{2}{c}{LoveDA} \\
+\(N\) & SS & FS & SS & FS & SS & FS \\
+\midrule
+25  & \cvPotsSSa{} & \cvPotsFSa{} & \cvVaiSSa{} & \cvVaiFSa{} & \cvLoveSSa{} & \cvLoveFSa{} \\
+50  & \cvPotsSSb{} & \cvPotsFSb{} & \cvVaiSSb{} & \cvVaiFSb{} & \cvLoveSSb{} & \cvLoveFSb{} \\
+100 & \cvPotsSSc{} & \cvPotsFSc{} & \cvVaiSSc{} & \cvVaiFSc{} & \cvLoveSSc{} & \cvLoveFSc{} \\
+200 & \stPotsSS{}  & \stPotsFS{}  & \stVaiSS{}  & \stVaiFS{}  & \stLoveSS{}  & \stLoveFS{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trained on the same tiles, the student alone beats calibrated SAM~3 on all three datasets
+(Table~\ref{tab:student}), and the fused rule beats both. Over 25--200 tiles (Table~\ref{tab:curve}), all
+three registered findings hold: \best{the student alone needs about 50--100 labelled tiles to overtake
+calibrated SAM~3} on Potsdam and Vaihingen and 100--200 on LoveDA; \best{the fused rule is never below
+calibrated SAM~3} (it wins \cvWins{} cells, and in the twelfth selects \(\alpha=0\)); and \best{SAM~3 is
+worth most when labels are fewest}, its contribution on top of the student falling from \cvGapPotsA{},
+\cvGapVaiA{} and \cvGapLoveA{} at 25 tiles to \cvGapPotsD{}, \cvGapVaiD{} and \cvGapLoveD{} at 200. With
+SegFormer-B2~\cite{segformer} the student gets stronger (\sfPotsSS{}, \sfVaiSS{}, \sfLoveSS{}) and the
+fused rule stays best (\sfPotsFS{}, \sfVaiFS{}, \sfLoveFS{}); the unmodified evaluator reproduces the
+fused chain on held-out tiles, \eeStPotsA{}~\(\to\)~\eeStPotsC{}~\(\to\)~\eeStPotsF{} on Potsdam,
+\eeStVaiA{}~\(\to\)~\eeStVaiC{}~\(\to\)~\eeStVaiF{} on Vaihingen and
+\eeStLoveA{}~\(\to\)~\eeStLoveC{}~\(\to\)~\eeStLoveF{} on LoveDA. The same 200 labels train a SegFormer
+that beats calibrated SAM~3 on all five datasets of Table~\ref{tab:rank} (e.g. \auSfPots{} against
+\auSamCPots{} on Potsdam). On LoveDA the curve is monotone in scenes, not tiles, so label budgets in
+remote sensing are better counted in scenes. \best{The training-free pipeline's value is as a prior that
+pays most when labels are scarce, not as a substitute for them}, and a paper reporting a training-free
+number should say how many labelled tiles set its threshold.
+
+% =====================================================================
+\section{Choice 2: The Vocabulary and the Label Space}
+\label{sec:vocab}
+
+\paragraph*{One word, three outcomes}
+Every method inherits a hand-written prompt list, and none we compare against reports how it was chosen.
+We tested the obvious rule, use the dataset's own class name, keeping prompt count fixed, with
+predictions registered before each run (Table~\ref{tab:vocab}). On UAVid one word is worth
+\vocUavGain{}, more than the complete calibration earns on LoveDA (\loveTotal{}), and it removes
+\uavScaleLost{} of lever two's UAVid gain, so \best{we report UAVid's calibration contribution as
+\uavCorrMethod{}}, on a corrected baseline of \uavCorrBase{}. On Potsdam the same rule \emph{costs}
+\vocPotsGain{} while \texttt{tree}'s recall is unchanged to a hundredth. On DLRSD, where \dlrVocCtrlSame{}
+untouched channels are bit-identical (an exact control), \dlrVocElsewhere{} of the benefit lands on
+classes whose prompts never changed: \best{a prompt fix pays through the argmax competition it ends.} On
+LoveDA, stripping two synonyms from \texttt{barren} costs \vocLoveBarren{}. There is no rule for the
+sign, so the vocabulary is part of a method and must be reported and ablated with it.
+
+\begin{table}[t]\centering\small
+\caption{One rule on three datasets: rename a class to the annotation guide's term.}
+\label{tab:vocab}
+\begin{tabular}{llr}
+\toprule
+dataset & change & \(\Delta\) mIoU \\
+\midrule
+UAVid   & \texttt{vegetation} \(\to\) \emph{low vegetation} & \best{\vocUavGain{}} \\
+Potsdam & \texttt{grass} \(\to\) \emph{low vegetation}      & \best{\vocPotsGain{}} \\
+DLRSD   & \texttt{field} \(\to\) \emph{crop field}, \(+2\)    & \best{\dlrVocGain{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{The catch-all sets how much is discarded}
+A real-class pixel reaches the catch-all because its winning score is below \(\tau\) (\mechA{} of
+LoveDA's residual) or because the catch-all wins the argmax (\mechB{}). Across datasets the residual's
+size follows the catch-all's share of ground truth (Table~\ref{tab:mechanism}); Potsdam's discard was
+forecast from its masks alone (bracket \potsBracketLo{}--\potsBracketHi{}\%, measured \potsDiscard{}).
+Every class is an independent forward pass and the only cross-class operation is the argmax, so dropping
+a class from the vocabulary is \emph{exactly} dropping its channel and one cached score stack answers
+every vocabulary question. On OpenEarthMap, raising the catch-all's share \ivShareA{}~\(\to\)~\ivShareD{}
+by removing prompts and relabelling their pixels moves detectability of the residual
+\ivA{}~\(\to\)~\ivB{}, against \ivD{} for an arity-matched control. Removing the catch-all's
+\emph{prompt} from LoveDA while its pixels stay catch-all moves it \ivRevBase{}~\(\to\)~\ivRev{}.
+\best{The lever is the label space, so a catch-all-heavy benchmark cannot be repaired by editing its
+prompt list.} Share governs how much is discarded, not whether it can be found: Potsdam's residual is not
+more detectable than LoveDA's (\potsAuc{} against \aucLoveCached{}), which our registration had predicted.
+
+\begin{table}[t]\centering\small
+\caption{Same pipeline, same code. The catch-all's share orders the residual's size, not its
+detectability.}
+\label{tab:mechanism}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+ & LoveDA & OpenEarthMap & Potsdam \\
+\midrule
+catch-all share of GT        & \bgShareLove{} & \bgShareOEM{} & \potsShare{} \\
+real-class pixels discarded  & \discardPct{}  & \discardOEM{} & \potsDiscard{} \\
+best detection AUC           & \aucLoveCached{} & \aucOemCached{} & \potsAuc{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{The catch-all moves the metric both ways}
+mIoU is an unweighted mean, so a catch-all owns \(1/N\) of it however meaningful it is. On OpenEarthMap
+recovery gains \recoverOEM{} of which \bg{} supplies \oemBgGain{}~IoU while the real classes lose
+\oemRealLoss{}; the per-class calibration looks flat in full mIoU (\mrOemFull{}) and gains
+\best{\mrOemReal{}} excluding the catch-all. Published baselines are distorted too: OpenEarthMap's
+headline is depressed \mrOemDistort{} points by its catch-all and Potsdam's \potsDistort{}. Pixel accuracy
+is not immune: the calibration lowers LoveDA's by \paLoveGain{} while over real-class pixels it gains
+\paLoveExcl{}. \best{Report the real-class mean beside mIoU.}
+
+% =====================================================================
+\section{Choice 3: The Crop}
+\label{sec:crop}
+
+Aerial benchmarks distribute orthophotos of several thousand pixels on a side, and the preparation
+scripts cut them into \(512^2\) tiles; every pipeline above is scored on each tile in isolation. In a
+real deployment the orthophoto exists before anyone tiles it. SAM~3 resizes every input to
+\(1008^2\), so a tile alone is upsampled about two-fold, while inside a \(1024^2\) window it is seen at
+about native scale; both CLIP pipelines resize every input to \ccClipRes{}\,px, so a tile alone is seen at
+\ccClipScaleA{} of native and inside the window at \ccClipScaleC{}. In every pipeline a larger frame
+changes the tile's scale as well as its surroundings, which the controls below must separate. Within a
+tile, crops hurt too: the sliding-window inference common elsewhere costs SAM~3 \swDelta{}~mIoU on LoveDA,
+and loosening the per-crop presence gate to rescue it makes things worse (\swMax{}, \swGlobal{}), because
+that gate suppresses classes outside the field of view (\supp{S3}).
+
+\subsection{The value of the tile's neighbourhood}
+\label{sec:context}
+For every Potsdam and Vaihingen tile we run three arms and score the same \(512^2\) pixels: \arm{a}, the
+tile alone (the published protocol); \arm{b}, the tile mirror-padded to \(1024^2\); \arm{c}, the real
+\(1024^2\) window of the orthophoto centred on the tile (shifted at image edges). Two control arms keep
+the true tile at \arm{c}'s position and change only what surrounds it: \arm{f}, one flat colour (the
+apparent size of \arm{c}, no content), and \arm{e}, real imagery from a \emph{different} source image of
+the same city (realistic, wrong neighbourhood).
+
+\begin{table}[t]
+\centering
+\caption{Context for SAM~3. Top: mIoU (all classes / real classes) on the same pixels. Bottom: the gain
+decomposed with surround controls (full mIoU). Intervals: paired bootstrap over source images.}
+\label{tab:context}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+ & Potsdam & Vaihingen \\
+\midrule
+\arm{a} tile (published) & \potA{} / \potAx{} & \vaiA{} / \vaiAx{} \\
+\arm{b} mirror-padded     & \potB{} / \potBx{} & \vaiB{} / \vaiBx{} \\
+\arm{c} real window       & \textbf{\potC{}} / \textbf{\potCx{}} & \textbf{\vaiC{}} / \textbf{\vaiCx{}} \\
+\arm{c}$-$\arm{a} & \potCA{} [\potCAlo{}, \potCAhi{}] & \vaiCA{} [\vaiCAlo{}, \vaiCAhi{}] \\
+\arm{c}$-$\arm{a}, evaluator & \potCevalGain{} (\potCeval{}) & \vaiCevalGain{} (\vaiCeval{}) \\
+\midrule
+\arm{f}$-$\arm{a} (size) & \potFA{} [\potFAlo{}, \potFAhi{}] & \vaiFA{} [\vaiFAlo{}, \vaiFAhi{}] \\
+\arm{e}$-$\arm{f} (any scene) & \potEF{} [\potEFlo{}, \potEFhi{}] & \vaiEF{} [\vaiEFlo{}, \vaiEFhi{}] \\
+\arm{c}$-$\arm{e} (own scene) & \textbf{\potCE{}} [\potCElo{}, \potCEhi{}] & \textbf{\vaiCE{}} [\vaiCElo{}, \vaiCEhi{}] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The real window adds \potCA{} mIoU on Potsdam and \vaiCA{} on Vaihingen and improves \potCAwin{} and
+\vaiCAwin{} source images (Table~\ref{tab:context}); written to disk with labels ignored outside the tile,
+the windows are scored by the unmodified evaluator at \potCeval{} and \vaiCeval{}, every class within
+\potCevalMax{} and \vaiCevalMax{} of the prediction. The apparent size contributes nothing, and the largest
+single step on both datasets is the tile's own neighbourhood rather than someone else's. Per class, tree
+and grass recover most of their gain from \emph{any} realistic surroundings (Potsdam \arm{e}$-$\arm{f}:
+tree \treeEF{}, grass \grassEF{}), while building and road need their own (\arm{c}$-$\arm{e}: building
+\bldCE{}, road \roadCE{}) and a wrong neighbourhood makes them worse than a flat one. Mirror padding is
+not a neutral control (\potBA{}, \vaiBA{}): the mirrored content creates roads and buildings that do not
+exist.
+
+\paragraph*{It composes with calibration, and it acts through the dense evidence}
+On Potsdam, context with both levers reaches \potFoldCtx{} against \potFoldTile{} on tiles under the same
+five folds (\potFoldDiff{}~\(\pm\)~\potFoldSd{}, every fold positive), and a deployed fit evaluated on
+1816 held-out tiles reads \potHeldA{}~\(\to\)~\potHeldCtx{}~\(\to\)~\potHeldCtxC{}. On Vaihingen, fitted
+on the training split and applied to all validation tiles, it reads \vaiCtxLev{}. Unlike test-time
+augmentation and box exemplars, which lever two absorbs, context is new evidence. Recombining SAM~3's two
+factors across the tile run and the context run splits the gain into presence \shapPres{}, dense evidence
+\shapDense{} and an interaction of \shapInt{}~\cite{shapley1953}: the pre-registered hypothesis that
+context helps by giving the presence gate a scene is refuted, and the gate and the dense evidence must
+describe the same view.
+
+\subsection{Four pipelines, two datasets, and scale}
+\label{sec:family}
+We repeated \arm{a}, \arm{f} and \arm{c} for four pipelines on identical tiles and frames
+(Table~\ref{tab:family}).
+
+\begin{table*}[t]
+\centering
+\caption{Context across four pipelines (real-class mIoU; jackknife 95\% intervals over source images).
+\arm{a} tile alone, \arm{f} flat surround, \arm{c} real \(1024^2\) window; only the tile is scored.
+Potsdam \fpTiles{} tiles, Vaihingen \fvTiles{}. Last column: \arm{c}$-$\arm{a} with the CLIP pipelines'
+resize changed so the tile keeps its published input scale inside the window.}
+\label{tab:family}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l ccc c c | ccc c c | c c}
+\toprule
+ & \multicolumn{5}{c|}{Potsdam} & \multicolumn{5}{c|}{Vaihingen} & \multicolumn{2}{c}{tile scale kept} \\
+ & \arm{a} & \arm{f} & \arm{c} & \arm{c}$-$\arm{a} & \arm{c}$-$\arm{f}
+ & \arm{a} & \arm{f} & \arm{c} & \arm{c}$-$\arm{a} & \arm{c}$-$\arm{f} & Pots. & Vaih. \\
+\midrule
+SAM~3 (SegEarth-OV3) & \fpSa{} & \fpSf{} & \fpSc{} & \fpSca{} [\fpScaLo{}, \fpScaHi{}] & \fpScf{}
+  & \fvSa{} & \fvSf{} & \fvSc{} & \fvSca{} [\fvScaLo{}, \fvScaHi{}] & \fvScf{} & --- & --- \\
+ProC-SAM3 & \fpPa{} & \fpPf{} & \fpPc{} & \fpPca{} [\fpPcaLo{}, \fpPcaHi{}] & \fpPcf{}
+  & \fvPa{} & \fvPf{} & \fvPc{} & \fvPca{} [\fvPcaLo{}, \fvPcaHi{}] & \fvPcf{} & --- & --- \\
+SegEarth-OV (CLIP) & \fpOa{} & \fpOf{} & \fpOc{} & \fpOca{} [\fpOcaLo{}, \fpOcaHi{}] & \fpOcf{}
+  & \fvOa{} & \fvOf{} & \fvOc{} & \textbf{\fvOca{}} [\fvOcaLo{}, \fvOcaHi{}] & \fvOcf{} & \roPca{} & \textbf{\roVca{}} \\
+ConInfer (CLIP+DINOv3) & \fpCa{} & \fpCf{} & \fpCc{} & \fpCca{} [\fpCcaLo{}, \fpCcaHi{}] & \fpCcf{}
+  & \fvCa{} & \fvCf{} & \fvCc{} & \fvCca{} [\fvCcaLo{}, \fvCcaHi{}] & \fvCcf{} & \rcPca{} & \rcVca{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+On Potsdam the pre-registered prediction held: the window raises real-class mIoU in all four pipelines,
+every interval above 0, within \fpSpread{} points of each other. Two pipelines that share neither backbone,
+resolution, windowing nor gating lose about the same to tile isolation (SAM~3 \fpSca{}, SegEarth-OV
+\fpOca{}). On Vaihingen the general prediction failed: SegEarth-OV \emph{loses} \fvOca{}, and its flat
+surround already costs \fvOfa{}. Read post hoc, the content gain \arm{c}$-$\arm{f} is positive with its
+interval above 0 in all eight cells; it is a statistic we listed, not a prediction we made. To separate
+context from scale we changed only the CLIP pipelines' resize to a factor of \rsF{}, which leaves the
+published tile input bit-identical (0 tiles differ in arm \arm{a}). For SegEarth-OV every prediction held:
+the Vaihingen loss was resolution, and with the tile at its own scale the window helps on both datasets
+(\roVca{}, \roPca{}). For ConInfer the gain does not survive (\rcVca{}, \rcPca{}); its flat surround also
+collapses at the larger input, which carries no information about the tile, so for ConInfer matched tile
+scale and its own operating point cannot be had at once. The SAM~3 pipelines resize every input to
+\(1008^2\) and cannot be tested this way; their window gains are measured despite the scale change that
+\arm{f} prices (\potFA{} and \vaiFA{} for SAM~3).
+
+\subsection{A benchmark without a released layout: LoveDA}
+\label{sec:loveda}
+LoveDA ships \(1024^2\) tiles with no positions. We reassembled its \ldVal{} val tiles by matching tile
+edges, the threshold fixed on two controls with known answers before any real tile was matched:
+\ldTwoByTwo\% of val tiles lie in a complete \(2\times2\) block and all \ldSquares{} closed squares are
+consistent. The \ldN{} tiles with a complete \(3\times3\) val neighbourhood were run through SAM~3 with
+windows of \(2048^2\) and \(1536^2\); arm \arm{a} reproduces the recorded cache exactly. Intervals use
+\ldBlocks{} spatial blocks of \(4\times4\) tiles.
+
+\begin{table}[t]
+\centering
+\caption{SAM~3 on LoveDA val, \ldN{} tiles. Intervals: delete-one-block jackknife, 95\%.}
+\label{tab:loveda}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c c}
+\toprule
+ & real-class & full \\
+\midrule
+\arm{a} tile alone & \ldA{} & \ldAfull{} \\
+\arm{c} real window, \(2048^2\) & \ldC{} & \ldCfull{} \\
+\arm{c}$-$\arm{f}, \(2048^2\) & \textbf{\ldCF{}} [\ldCFlo{}, \ldCFhi{}] & \\
+\arm{c}$-$\arm{a}, \(2048^2\) & \ldCA{} [\ldCAlo{}, \ldCAhi{}] & \ldCAfull{} [\ldCAfullLo{}, \ldCAfullHi{}] \\
+\arm{c}$-$\arm{a}, \(1536^2\) & \ldCsA{} [\ldCsAlo{}, \ldCsAhi{}] & \\
+\arm{f}$-$\arm{a}, \(2048^2\) & \ldFA{} [\ldFAlo{}, \ldFAhi{}] & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pre-registered content gain holds (Table~\ref{tab:loveda}): the real neighbourhood beats a flat
+surround by \ldCF{}, in all four components, landing on road (\ldRoadCF{}), water (\ldWaterCF{}) and barren
+land (\ldBarrenCF{}). The window does not beat the tile alone at either size, because SAM~3 already sees a
+LoveDA tile at native scale and a \(2048^2\) window at half (\arm{f}$-$\arm{a} \ldFA{}). On the full
+metric the window is worse (\ldCAfull{}), because the catch-all falls from \ldBgA{} to \ldBgC{} IoU.
+\best{Tile isolation understates SAM~3 where benchmark tiles are smaller than its input, and not where they
+already fill it.}
+
+\subsection{The hazard: a misleading surround}
+\label{sec:spill}
+If the frame changes what a pipeline says about the tile, a misleading frame should change it wrongly. For
+each interior tile and real class \(k\) we build \(H_k\), the tile inside a ring rich in \(k\), and \(L_k\),
+inside a ring with at most 1\% of \(k\), both cut from \emph{other} source images, and measure
+\(S_k=\mathrm{FP}_k(H_k)-\mathrm{FP}_k(L_k)\), the change in the share of the tile's non-\(k\) pixels
+labelled \(k\) (Table~\ref{tab:spillfam}).
+
+\begin{table*}[t]
+\centering
+\caption{Spillover \(S_k\) (percentage points) for four pipelines on identical tiles and surrounds. Bold:
+95\% jackknife interval excludes 0. Positive: the surround's class is painted onto the tile; negative: it
+is suppressed.}
+\label{tab:spillfam}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l cccc | cccc}
+\toprule
+ & \multicolumn{4}{c|}{Potsdam (\fpTiles{} tiles)} & \multicolumn{4}{c}{Vaihingen (\fvTiles{} tiles)} \\
+class & SAM~3 & ProC-SAM3 & SegEarth-OV & ConInfer & SAM~3 & ProC-SAM3 & SegEarth-OV & ConInfer \\
+\midrule
+road     & \kpSroad{} & \kpProad{} & \kpOroad{} & \kpCroad{} & \kvSroad{} & \kvProad{} & \kvOroad{} & \kvCroad{} \\
+building & \kpSbld{} & \kpPbld{} & \kpObld{} & \kpCbld{} & \kvSbld{} & \kvPbld{} & \kvObld{} & \kvCbld{} \\
+grass    & \kpSgrass{} & \kpPgrass{} & \kpOgrass{} & \kpCgrass{} & \kvSgrass{} & \kvPgrass{} & \kvOgrass{} & \kvCgrass{} \\
+tree     & \kpStree{} & \kpPtree{} & \kpOtree{} & \kpCtree{} & \kvStree{} & \kvPtree{} & \kvOtree{} & \kvCtree{} \\
+car      & \kpScar{} & \kpPcar{} & \kpOcar{} & \kpCcar{} & \kvScar{} & \kvPcar{} & \kvOcar{} & \kvCcar{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph*{SAM~3 assimilates}
+On the full Potsdam pilot grass spills by \spGrass{}\pp{} and building by \spBld{}; the pre-registered
+headline, three spilling classes, failed with two. The effect is as large in the inner \(256^2\), so it is
+not a seam effect, and it creates absent classes: on grass-free tiles a grass-rich ring raises the
+grass-labelled share by \spGrassHal{}\pp{}, on building-free tiles a building-rich ring adds
+\spBldHal{}\pp{} of building. The same frames raise grass recall by \spGrassRec{}: the lever real context
+pulls is the one a misleading context pulls the wrong way. On Vaihingen the pre-registered class pattern
+replicates across a sensor and city change (grass and building spill, tree and car do not), with smaller
+effects and a different route. ProC-SAM3 spills like SAM~3, so the hazard belongs to SAM~3 rather than to
+SegEarth-OV3's code.
+
+\paragraph*{ConInfer contrasts}
+ConInfer does the opposite for every class on Potsdam: a surround rich in \(k\) makes it predict \(k\)
+\emph{less}, and a grass-rich surround cuts the tile's own grass recall by \cnGrassRecAbs{} points and a
+tree-rich one its tree recall by \cnTreeRecAbs{}. We pre-registered this for Vaihingen, where four of five
+classes contrast. SegEarth-OV, which only classifies local windows, moves little (at most \ccCmax{}\pp{} on
+Potsdam). Read post hoc: the two pipelines with a frame-level component, SAM~3's presence gate and global
+attention and ConInfer's whole-frame mixture, are those whose tile labels follow the surround, in opposite
+directions. \best{Any protocol that supplies context, by the true orthophoto or by retrieval, must measure
+the hazard beside the gain.}
+
+% =====================================================================
+\section{Choice 4: The Batch}
+\label{sec:batch}
+
+ConInfer fits its Gaussian mixture over the whole batch it is given, so a tile's labels depend on its
+batch-mates: alone and inside its recorded batch of \cnBatch{} the same tile agrees on about
+\cnAgree{}\% of pixels, deterministically. Read inside its recorded batch, ConInfer scores \bpAb{} on
+Potsdam against \fpCa{} alone (\bpAbA{} [\bpAbALo{}, \bpAbAHi{}]), more than its context gain, and the
+real window does not beat the batch (\bpCab{}). On Vaihingen the batch adds \bvAbA{}
+[\bvAbALo{}, \bvAbAHi{}], as pre-registered. Its published numbers use a batch of \cnBatchPub{}, which
+our GPU cannot hold; the batch size is therefore an untested candidate for our reproduction gap on LoveDA
+(\cnGap{}).
+This is the dense-prediction form of the batch dependence that TTAB~\cite{zhao2023ttab} and
+StatA~\cite{zanella2025stata} report for transductive classification: \best{a method that fits statistics
+over its input is evaluated under a context set by the dataloader}, and its batch size, order and
+composition are part of the result.
+
+% =====================================================================
+\section{Choice 5: The Statistical Unit}
+\label{sec:unit}
+
+Benchmark tiles are cut from a few source images or flights, and tiles of one scene share illumination,
+season and layout. We re-scored every method on disk at the tile unit and at the scene unit (source image,
+area, flight, or for LoveDA, which ships no scene identifiers, blocks of consecutive identifiers), with
+delete-one-cluster jackknife intervals, on \auSteps{} consecutive published steps over five datasets. Every
+re-scored cache reproduces its recorded mIoU to the hundredth.
+
+\begin{table}[t]\centering\small
+\caption{SegEarth-OV3's land-cover mIoU: jackknife standard error with tiles and with scenes as the unit,
+and the design effect (variance ratio).}
+\label{tab:deff}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+dataset & scenes & SE, tile & SE, scene & DEFF \\
+\midrule
+Potsdam   & \potImgs{} images   & \auSeTilePots{} & \auSeScenePots{} & \auDeffPots{} \\
+LoveDA    & id blocks           & \auSeTileLove{} & \auSeSceneLove{} & \auDeffLove{} \\
+UAVid val & \auUavFlights{} flights & \auSeTileUav{} & \auSeSceneUav{} & \auDeffUav{} \\
+Vaihingen & \vaiImgs{} areas    & \auSeTileVai{}  & \auSeSceneVai{}  & \auDeffVai{} \\
+DLRSD (control) & image = scene & --- & --- & \auDeffDlr{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{One method's score}
+Scene-level variance is three to eight times the tile-level variance on all four grouped benchmarks
+(Table~\ref{tab:deff}), and DLRSD, where every image is its own scene, is the control at \auDeffDlr{}. UAVid
+val is \auUavFlights{} independent flights, so one method's land-cover mIoU on it carries a 95\% interval
+of about \(\pm\)\auUavCI{} points. LoveDA's answer depends on the proxy (DEFF \auLoveDeffBlkA{} to
+\auLoveDeffBlkC{} as blocks grow), so the figure is not an upper bound.
+
+\paragraph*{Steps between methods}
+Of the \auStepsTileSig{} steps significant with tiles as the unit, \auStepsFlip{} (\auStepsFlipPct{}) are
+not significant with scenes as the unit, three of them on UAVid, where resolving a one-point step would
+need \auUavNeedLo{}--\auUavNeedHi{} flights against \auUavFlights{} (minimum detectable effects
+\auUavMdeLo{}--\auUavMdeHi{}). We had pre-registered that a third of the new steps would be unresolved; the
+measured \auStepsFlipPct{} misses that bar, so the claim is a reporting recommendation rather than a
+headline. Pairing two methods on the same tiles does not cancel scene variance even within one CLIP
+backbone (paired DEFF \auPairDeffPots{}, \auPairDeffVai{}, \auPairDeffUav{}). Backbone-generation gaps are
+resolved everywhere (\auBackbone{}); the problem is confined to the small within-family steps, which is
+where published progress sits. The same trap appears inside calibration: UAVid's frame-level folds put
+near-duplicate frames on both sides and report \uavLeakA{} where flight-grouped folds give \uavLeakB{}.
+
+\paragraph*{Two more units}
+Per-region scores are noise at this sample size: on OpenEarthMap the spread of class-mix-standardised
+region effects over \auGeoRegions{} regions is \auGeoObs{} against a permutation null of \auGeoNull{}
+(\(p=\auGeoP{}\)). And for guarantees, pixel-pooled per-class precision certificates miss at
+\auCertPixLo{}--\auCertPixHi{} against a nominal \auCertNominal{}, while certificates with the image as the
+exchangeable unit hold on every cache (\auCertTileLo{}--\auCertTileHi{} against \(\delta=\auCertDelta{}\)).
+Kattenborn et al.~\cite{kattenborn2022} found autocorrelation stronger within than between drone
+acquisitions; our design effects say the same for the benchmarks training-free methods are ranked on.
+
+% =====================================================================
+\section{Recommendations}
+\label{sec:recommend}
+
+None of these needs extra GPU time beyond one cached pass per method.
+\begin{enumerate}\itemsep1pt
+\item \textbf{Count the labels.} State how many labelled target tiles set the threshold, and compare
+  methods after an equal, reported calibration (both levers fitted on the same tiles), beside the
+  published operating point.
+\item \textbf{Report the vocabulary} as part of the method, with an ablation of at least the class that
+  moves most, and report the real-class mean beside mIoU wherever a catch-all exists.
+\item \textbf{Report a context-aware protocol beside the tile protocol} where the orthophoto is
+  available: predict on the window, score the tile, state at what scale the tile is seen, and include a
+  neutral-surround arm and a misleading-surround arm.
+\item \textbf{For transductive methods, report batch size, order and composition}, and the per-tile
+  result alone.
+\item \textbf{Report scene-unit intervals} and each benchmark's minimum detectable effect; do not rank on
+  UAVid val.
+\end{enumerate}
+
+% =====================================================================
+\section{Limitations and Failed Predictions}
+\label{sec:limitations}
+
+\paragraph*{Scope}
+Six benchmarks, ten pipelines from two backbone families, and two audited 2026 challengers with
+two datasets each. The equal-calibration ranking uses SegEarth-OV's reimplementations of the CLIP baselines;
+their published settings are identified in \auResCells{} cells but not every original repository was run.
+Context results rest on two orthophoto datasets of one benchmark family plus LoveDA, whose layout we
+recovered ourselves and whose intervals use spatial blocks. The SAM~3 window gains are measured at the scale
+their resize imposes; ConInfer's context gain cannot be separated from scale with its unmodified code. LoveDA's
+scenes are a proxy. The architectural readings (frame-level gating and a whole-frame mixture as the source of
+the hazard) are interpretations of differences between pipelines, not ablations. Our UAVid reproduction is
+\uavGap{} above the published value and our ConInfer reproduction \cnGap{} below; every gain is a difference
+on our own runs. The calibration vectors are right on average and wrong on atypical scenes (on DLRSD
+\dlrTilesDown{} of \dlrTiles{} tiles get worse), and neither lever reaches a class the model cannot ground.
+
+\paragraph*{Predictions that failed}
+The ranking was predicted not to survive equal calibration and the spread to halve; both failed on five
+datasets. A third of new method steps were predicted to be unresolved at the scene unit and \auStepsFlipPct{}
+were. Potsdam's residual was predicted to be more detectable than LoveDA's and is not. SAM~3's context gain on
+Potsdam was \kOneLow{} times higher than predicted; mirror padding was predicted to be neutral and cost
+\potBAabs{}; tree was predicted to need its own neighbourhood most and needs it least; presence was predicted
+to carry half the context gain and carries none. Three spilling classes were predicted on Potsdam and two were
+found; ConInfer was predicted to spill and contrasts instead; on Vaihingen the window was predicted to help all
+four pipelines and fails for SegEarth-OV at its published resize; ConInfer's gain was predicted to survive
+matched scale and survives on neither dataset; on LoveDA the window was predicted, with low confidence, to beat
+the tile alone and does not. All are recorded in the pre-registration files.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+A training-free mIoU on a tiled remote-sensing benchmark is produced under five choices that its paper does not
+report: a threshold set with an uncounted labelled budget, a hand-written vocabulary, a crop of an orthophoto, a
+batch, and an implicit assumption that tiles are independent. Each moves the number by as much as a published
+method step. Made explicit on a common testbed, they leave the order of the CLIP lineage intact, erase the
+land-cover leads of two 2026 challengers, show that tile isolation understates SAM~3 where tiles are smaller
+than its input and that the same channel misleads it, show that a transductive method's score depends on its
+batch, and show that about a quarter of significant small steps are not resolved for new scenes. The labels
+behind the threshold cannot be removed and are worth more as training data. We recommend that these five choices
+be reported with every number.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

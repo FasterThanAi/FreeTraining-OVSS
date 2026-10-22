@@ -2244,3 +2244,12 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   gain +4–6 from content; agricultural −5.82 and forest −2.16 lose to resolution.
 - Reading: the 2× window helps SAM 3 where it lifts the tile to native (Potsdam/Vaihingen 512 tiles), not where the
   tile already fills the 1008 input (LoveDA 1024). Recorded in SPILLOVER_RESULTS §12 and the prereg outcome.
+
+## 22 Oct 2026 (later) — the two papers merged into one audit paper
+
+- New `paper_audit/` (main.tex, numbers_audit.tex, refs.bib, README). Organised around five unreported choices:
+  threshold and label budget, vocabulary, crop, batch, statistical unit; budget table in the introduction.
+- New numbers sourced from the realistic-eval and residual-check outcomes, RESOLVABILITY, GEO and CERTIFIED_MAPS
+  results; all others reused from the two existing numbers files (only collisions \vaiPub, \vaiTiles, identical).
+- Bibliographies merged (18 shared keys identical) plus 10 genre / spatial-validation references, to be verified.
+- Build: 11 pages, 0 errors, 0 undefined references, 0 overfull boxes. Old folders kept as sources.

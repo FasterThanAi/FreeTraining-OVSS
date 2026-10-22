@@ -1,0 +1,88 @@
+% =====================================================================
+%  Numbers used ONLY by the merged audit paper (paper_audit/main.tex).
+%  Everything else comes from ../paper/numbers.tex (calibration, student,
+%  vocabulary, mechanism) and ../paper_context/numbers.tex (context, batch,
+%  spillover, LoveDA layout). Each macro names its source.
+%  RE = prereg/predict_realistic_eval.md (outcomes), RC = prereg/predict_residual_check.md,
+%  RS = RESOLVABILITY_RESULTS.md, GE = GEO_RESULTS.md, CM = CERTIFIED_MAPS_RESULTS.md,
+%  CX = CONTEXT_PADDING_RESULTS.md, SW = SLIDING_WINDOW_RESULTS.md.
+% =====================================================================
+
+% ---- equal calibration across the CLIP lineage (RE; land-cover mIoU, 3 draws of 200 tiles)
+\newcommand{\auDraws}{3}
+\newcommand{\auMethods}{14}           % methods on disk, LoveDA and Potsdam (RS phase 2)
+% Kendall tau(A, C), CLIP family (SegEarth-OV's reimplementations) / faithful published settings
+\newcommand{\auKenLove}{+0.87}  \newcommand{\auKenLovePub}{+0.96}
+\newcommand{\auKenPots}{+0.87}  \newcommand{\auKenPotsPub}{+0.91}
+\newcommand{\auKenVai}{+1.00}   \newcommand{\auKenVaiPub}{+0.73}
+\newcommand{\auKenDlr}{+1.00}   \newcommand{\auKenDlrPub}{---}
+\newcommand{\auKenUav}{+0.81}   \newcommand{\auKenUavPub}{+1.00}
+\newcommand{\auKenLo}{+0.81}    \newcommand{\auKenHi}{+1.00}
+% spread (best - worst, CLIP family excluding vanilla), A -> C
+\newcommand{\auSprLoveA}{9.62}  \newcommand{\auSprLoveC}{9.21}
+\newcommand{\auSprPotsA}{13.18} \newcommand{\auSprPotsC}{9.27}
+\newcommand{\auSprVaiA}{3.74}   \newcommand{\auSprVaiC}{7.88}
+\newcommand{\auSprDlrA}{9.31}   \newcommand{\auSprDlrC}{10.62}
+\newcommand{\auSprUavA}{8.32}   \newcommand{\auSprUavC}{3.95}
+% calibration gain C - A, range over the seven CLIP-lineage methods (vanilla ... SegEarth-OV)
+\newcommand{\auClipGainLove}{+6.30 to +7.44}
+\newcommand{\auClipGainPots}{+5.74 to +9.65}
+\newcommand{\auClipGainVai}{+6.17 to +12.68}
+\newcommand{\auClipGainDlr}{+3.51 to +5.18}
+\newcommand{\auClipGainUav}{+3.05 to +7.42}
+% SAM 3 (SegEarth-OV3) C - A on the same draws
+\newcommand{\auSamGainLove}{+2.20} \newcommand{\auSamGainPots}{+6.31}
+\newcommand{\auSamGainVai}{+2.52}  \newcommand{\auSamGainDlr}{+5.85}
+\newcommand{\auSamGainUav}{+7.67}
+% SAM 3 at C and a SegFormer-B2 trained on the same 200 tiles
+\newcommand{\auSamCLove}{49.89} \newcommand{\auSfLove}{60.84}
+\newcommand{\auSamCPots}{72.29} \newcommand{\auSfPots}{79.20}
+\newcommand{\auSamCVai}{74.15}  \newcommand{\auSfVai}{79.62}
+\newcommand{\auSamCDlr}{43.74}  \newcommand{\auSfDlr}{68.53}
+\newcommand{\auSamCUav}{64.82}  \newcommand{\auSfUav}{66.58}
+% a calibrated older method beats an uncalibrated newer one (RE phase 1)
+\newcommand{\auSclipCLove}{41.87}  \newcommand{\auSoALove}{38.17}  \newcommand{\auCnALove}{39.11}
+\newcommand{\auSclipCPots}{55.91}  \newcommand{\auSoAPots}{53.38}
+% the challengers move (RE)
+\newcommand{\auCnRankLove}{3rd $\to$ 8th}
+% SegEarth-OV on our Potsdam tiles against Lim et al.'s quoted SegEarth-OV (CX §12)
+\newcommand{\auSoPotsLim}{47.1}  \newcommand{\auSoVaiLim}{29.1}
+
+% ---- the residual setting (RC)
+\newcommand{\auResCells}{12 of 12}    % vanilla/MaskCLIP/SCLIP/GEM x LoveDA/Potsdam/Vaihingen
+\newcommand{\auResGap}{0.06}          % largest |ours - published|
+\newcommand{\auResClearLove}{$-$5.63} \newcommand{\auResClearPots}{$-$12.11}
+\newcommand{\auResLeadSclip}{+10.5}   \newcommand{\auResLeadLeft}{+5.05}
+\newcommand{\auClearVsSclipLove}{$-$0.18} \newcommand{\auClearVsSclipPots}{$-$1.20}
+
+% ---- the statistical unit (RS)
+\newcommand{\auDeffPots}{7.19} \newcommand{\auDeffLove}{8.24}
+\newcommand{\auDeffUav}{7.00}  \newcommand{\auDeffVai}{3.23} \newcommand{\auDeffDlr}{1.00}
+\newcommand{\auSeTilePots}{0.48} \newcommand{\auSeScenePots}{1.29}
+\newcommand{\auSeTileLove}{0.51} \newcommand{\auSeSceneLove}{1.48}
+\newcommand{\auSeTileUav}{1.01}  \newcommand{\auSeSceneUav}{2.68}
+\newcommand{\auSeTileVai}{0.73}  \newcommand{\auSeSceneVai}{1.31}
+\newcommand{\auUavCI}{6.5}       % +/- for one method on UAVid val (t_6 x 2.68)
+\newcommand{\auUavFlights}{7}
+\newcommand{\auSteps}{29}  \newcommand{\auStepsTileSig}{26}
+\newcommand{\auStepsFlip}{7}  \newcommand{\auStepsFlipPct}{27\%}
+\newcommand{\auStepsBackward}{5}
+\newcommand{\auStepsBar}{33\%}
+\newcommand{\auUavMdeLo}{1.77}  \newcommand{\auUavMdeHi}{6.11}
+\newcommand{\auUavNeedLo}{22}   \newcommand{\auUavNeedHi}{261}
+\newcommand{\auPairDeffPots}{5.74} \newcommand{\auPairDeffVai}{3.12} \newcommand{\auPairDeffUav}{6.59}
+\newcommand{\auPairDeffSamLo}{0.8} \newcommand{\auPairDeffSamHi}{2.4}
+\newcommand{\auBackbone}{7 of 7}
+\newcommand{\auLoveDeffBlkA}{4.45} \newcommand{\auLoveDeffBlkC}{16.38}
+
+% ---- per-region evaluation on OpenEarthMap (GE)
+\newcommand{\auGeoRegions}{75}
+\newcommand{\auGeoObs}{6.37} \newcommand{\auGeoNull}{6.06} \newcommand{\auGeoNullHi}{6.81}
+\newcommand{\auGeoP}{0.269}  \newcommand{\auGeoTrue}{2}
+
+% ---- precision certificates (CM)
+\newcommand{\auCertPixLo}{0.17} \newcommand{\auCertPixHi}{0.50}
+\newcommand{\auCertNominal}{0.10}
+\newcommand{\auCertTileLo}{0.13} \newcommand{\auCertTileHi}{0.18}
+\newcommand{\auCertDelta}{0.20}
+\newcommand{\auCertKeepLo}{30} \newcommand{\auCertKeepHi}{62}
