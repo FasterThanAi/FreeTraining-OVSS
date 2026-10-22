@@ -2222,3 +2222,17 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   (component 1, a 16-tile train column of another acquisition) is visibly false: val and train scenes never touch,
   as LoveDA's region-disjoint split implies. Decision: LoveDA context windows are built from val tiles only (no
   pool), which removes that link. iSAID deferred (DOTA images not on disk; ~97% catch-all), recorded as future work.
+
+### 22 Oct — LoveDA context: layout code + pre-registration (before any GPU frame)
+- `context_spill.py run --layout`: tiles placed from `results/context_check/loveda_map.json` (val tiles only), each
+  component read lazily (`LayoutCanvas`; the largest is 27×23 tiles, ~2 GB if built whole); a window touching a hole
+  refuses. `--eligible-window` makes the 2048 and 1536 runs score the same tiles. Arm c now asserts, for every
+  dataset, that the window's centre is byte-identical to the tile. `--per-area 0` = all eligible tiles.
+- New `context` scorer: gates (layout sha, complete, G, G-t, G0 vs the recorded cache), L1–L5, both metrics, inner
+  region, per component, cluster sensitivity, rural/urban (descriptive).
+- ⚠️ Only 4 components hold eligible tiles (525/252/238/221), so a component jackknife has 3 df. Primary cluster = 4×4
+  tile blocks inside a component (102 blocks), with 2/8/component sensitivity and L5 (sign in ≥ 3 of 4 components).
+  The 4 components are 2 rural + 2 urban by id: the reassembly respected the domain split without being told it.
+- Real map: 1,236 of 1,669 val tiles eligible at 2048 (and the same 1,236 at 1536). Synthetic `layout_check` PASS.
+- Pre-registered `prereg/predict_context_loveda.md` (L1 c−f, L2 c−a at 2048 with LOW confidence because the window
+  halves the tile below native for SAM 3, L3 c−a at 1536, L4 f−a, L5 components). Runner `scripts/run_context_loveda.sh`.

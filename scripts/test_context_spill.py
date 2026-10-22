@@ -339,6 +339,126 @@ def dino_check():
     print('  rescale_dino(): tile bit-identical, 1024 window -> 896 (56x56 patches, as CLIP); refuses a mismatch')
 
 
+def layout_check():
+    """A layout recovered by edge matching (LoveDA): placement, eligibility, lazy canvas, the c-arm
+    centre check, and the `context` scorer with both windows and gate G0, on a synthetic layout with holes."""
+    import contextlib
+    import hashlib
+    import io
+    import json
+    from argparse import Namespace
+    t = 64
+    rng = np.random.default_rng(7)
+    truth, tiles, gtt, mp, holes = {}, {}, {}, {}, {(0, 2, 1), (1, 0, 0), (1, 4, 3)}
+    sid = 1000
+    for comp, (nx, ny, ox0, oy0) in enumerate(((6, 5, -2, 3), (5, 4, 7, -1))):
+        cls = np.where(rng.random((ny * 2, nx * 2)) < 0.6, comp, rng.integers(0, NC, (ny * 2, nx * 2)))
+        g = np.kron(cls, np.ones((t // 2, t // 2), int))
+        im = np.zeros(g.shape + (3,), np.uint8)
+        im[..., 0], im[..., 1], im[..., 2] = 40 * g, rng.integers(0, 30, g.shape), 200
+        for j in range(ny):
+            for i in range(nx):
+                if (comp, i, j) in holes:
+                    continue
+                s = str(sid)
+                sid += int(rng.integers(1, 4))
+                tiles[s], gtt[s] = im[j * t:(j + 1) * t, i * t:(i + 1) * t].copy(), g[j * t:(j + 1) * t, i * t:(i + 1) * t]
+                truth[s] = (comp, i, j)
+                mp[f'{s}.png'] = dict(component=comp, gx=i + ox0, gy=j + oy0, split='target')
+    mp['9999.png'] = dict(component=0, gx=50, gy=50, split='pool')          # another split: never placed
+    mp['8888.png'] = dict(component=0, gx=60, gy=60, split='target')        # not in this dataset: never placed
+    stems = sorted(tiles)
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        lp = d / 'map.json'
+        lp.write_text(json.dumps(mp))
+        boxes, unplaced, sha = cs.load_layout(lp, stems + ['7777'], t, t)
+        assert unplaced == ['7777'] and sha == hashlib.sha256(lp.read_bytes()).hexdigest()
+        for s, (a, b) in boxes.items():
+            c, i, j = truth[s]
+            assert a == f'c{c}' and b == (i * t, j * t, (i + 1) * t, (j + 1) * t), (s, a, b, truth[s])
+        have = set(truth.values())
+        want = sorted(s for s, (c, i, j) in truth.items()
+                      if all((c, i + dx, j + dy) in have for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+        el2, el15 = cs.interior_layout(boxes, 2 * t, t, t), cs.interior_layout(boxes, 3 * t // 2, t, t)
+        assert el2 == want and el15 == want and len(want) >= 6, (len(el2), len(el15), len(want))
+        assert set(cs.interior_layout(boxes, t, t, t)) == set(stems)              # the tile alone always fits
+        bad = dict(mp)
+        bad['1000.png'] = dict(bad[next(k for k in mp if k != '1000.png' and mp[k]['split'] == 'target')])
+        (d / 'bad.json').write_text(json.dumps(bad))
+        try:
+            cs.load_layout(d / 'bad.json', stems, t, t)
+            raise AssertionError('two tiles in one cell must refuse')
+        except SystemExit:
+            pass
+        areas = {}
+        for s, (a, b) in boxes.items():
+            areas.setdefault(a, []).append((s, b))
+        canv = {a: cs.LayoutCanvas(sorted(tl), lambda s: tiles[s], t, t, keep=4) for a, tl in areas.items()}
+        for s in want:                         # every eligible window equals the true image's window
+            a, b = boxes[s]
+            c, i, j = truth[s]
+            x0, y0 = b[0] - t // 2, b[1] - t // 2
+            win = canv[a][y0:y0 + 2 * t, x0:x0 + 2 * t]
+            full = np.concatenate([np.concatenate([tiles[next(k for k, v in truth.items() if v == (c, i + dx, j + dy))]
+                                                   for dx in (-1, 0, 1)], 1) for dy in (-1, 0, 1)], 0)
+            assert np.array_equal(win, full[t // 2:t // 2 + 2 * t, t // 2:t // 2 + 2 * t])
+        try:
+            canv['c0'][0:3 * t, 0:4 * t]       # crosses the hole at cell (2, 1)
+            raise AssertionError('a window over a hole must refuse')
+        except SystemExit:
+            pass
+        m0 = np.mean([tiles[s].reshape(-1, 3).mean(0) for s, _ in areas['c0']], 0)
+        assert np.allclose(canv['c0'].pixel_mean(), m0)
+
+        nc_tau = np.float32(0.1)
+        infer = fake('dense')
+
+        def go(W, arms, out, img_canvas):
+            cs.process(want, boxes, img_canvas, {}, lambda s: tiles[s], lambda s: gtt[s], infer, REAL, NC, nc_tau,
+                       BG, np.arange(NC), W, 512, 10, 0.01, 16, 0, out, lambda *_: None, arms=arms)
+            (out / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, bg=BG, tau=0.1, window=W,
+                                                           eligible_window=2 * t, layout_sha256=sha, n_tiles=len(want))))
+        r1, r2, ref = d / 'r1', d / 'r2', d / 'ref'
+        go(2 * t, ['a', 'f', 'c'], r1, canv.__getitem__)
+        go(3 * t // 2, ['f', 'c'], r2, canv.__getitem__)
+        ref.mkdir()
+        for s in want:                         # a recorded cache of the tile-alone arm (gt 0 = ignore, c+1)
+            _, fz, pr = infer(tiles[s])
+            sc = fz * pr[:, None, None]
+            np.savez(ref / f'{s}.npz', pred=sc.argmax(0).astype(np.uint8), conf=sc.max(0).astype(np.float32),
+                     gt=(gtt[s] + 1).astype(np.uint8))
+        with contextlib.redirect_stdout(io.StringIO()):
+            gates, P, branch, an = cs.cmd_context(Namespace(
+                run=str(r1), run2=str(r2), layout=str(lp), block=2, ref=str(ref), domain_split=int(want[len(want) // 2]),
+                title='synthetic', md=str(d / 'ctx.md'), json=str(d / 'ctx.json')))
+        assert all(gates.values()), gates
+        assert set(an['arms']) == {'a', 'f', 'c', 'f2', 'c2'} and len(an['domain']) == 2
+        assert all(np.isfinite(an['d'][k][0]) for k in an['d'])
+        json.loads((d / 'ctx.json').read_text())
+        # the c-arm guard: a canvas whose window centre is not the tile refuses
+        a0 = boxes[want[0]][0]
+
+        def corrupt(a):
+            class C:
+                def __getitem__(self, key):
+                    w = canv[a][key]
+                    if a == a0:
+                        w[t // 2 + 3, t // 2 + 3] ^= 1
+                    return w
+
+                def pixel_mean(self):
+                    return canv[a].pixel_mean()
+            return C()
+        try:
+            go(2 * t, ['c'], d / 'r3', corrupt)
+            raise AssertionError('a window whose centre is not the tile must refuse')
+        except SystemExit:
+            pass
+    print(f'  layout: {len(stems)} tiles placed exactly, {len(want)} eligible (= full 3x3 neighbourhood) at both '
+          f'windows, lazy windows exact, holes refuse, centre check fires; context scorer gates {sorted(gates)} pass')
+
+
 def main():
     # decide() against a brute-force loop, with two queries collapsed into one class
     rng = np.random.default_rng(0)
@@ -388,6 +508,7 @@ def main():
     compare_check(img, gt)
     family_check(img, gt)
     rescale_check(img, gt)
+    layout_check()
     print('G-SYNTH PASS')
 
 

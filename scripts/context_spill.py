@@ -91,6 +91,111 @@ def interior(boxes, area_hw, W, th, tw):
     return sorted(keep)
 
 
+# ------------------------------------------------------------------ a layout recovered by edge matching (LoveDA)
+def load_layout(path, stems, th, tw):
+    """results/context_check/loveda_map.json ({tile file: {component, gx, gy, split}}, written by
+    context_dataset_check.py jigsaw). Only 'target' tiles (the evaluated split) are placed, so every
+    context pixel comes from the split that is scored. Returns boxes {stem: ('c<comp>', (x0,y0,x1,y1))}
+    on each component's own grid, the stems the layout does not place, and the file's sha256."""
+    import hashlib
+    raw = Path(path).expanduser().read_bytes()
+    m = json.loads(raw)
+    have = set(stems)
+    cells, by = {}, {}
+    for name, v in m.items():
+        s = Path(name).stem
+        if v.get('split') != 'target' or s not in have:
+            continue
+        key = (int(v['component']), int(v['gx']), int(v['gy']))
+        if key in cells:
+            raise SystemExit(f'⛔ layout places {cells[key]} and {s} in the same cell {key}')
+        cells[key] = s
+        by.setdefault(key[0], []).append(key)
+    boxes = {}
+    for comp, ks in by.items():
+        mx, my = min(k[1] for k in ks), min(k[2] for k in ks)
+        for k in ks:
+            x0, y0 = (k[1] - mx) * tw, (k[2] - my) * th
+            boxes[cells[k]] = (f'c{comp}', (x0, y0, x0 + tw, y0 + th))
+    return boxes, sorted(have - set(boxes)), hashlib.sha256(raw).hexdigest()
+
+
+def interior_layout(boxes, W, th, tw):
+    """Tiles whose centred W-window is covered by placed tiles (no hole, no shift), so the tile sits
+    at offset ((W-tw)//2, (W-th)//2). With a larger W the eligible set only shrinks (windows nest)."""
+    cells = {}
+    for s, (a, b) in boxes.items():
+        cells.setdefault(a, set()).add((b[0] // tw, b[1] // th))
+    ox, oy = (W - tw) // 2, (W - th) // 2
+    keep = []
+    for s, (a, b) in boxes.items():
+        x0, y0 = b[0] - ox, b[1] - oy
+        if x0 < 0 or y0 < 0:
+            continue
+        need = {(i, j) for i in range(x0 // tw, (x0 + W - 1) // tw + 1)
+                for j in range(y0 // th, (y0 + W - 1) // th + 1)}
+        if need <= cells[a]:
+            keep.append(s)
+    return sorted(keep)
+
+
+class LayoutCanvas:
+    """One component of a layout, never built whole (the largest LoveDA one is 27 x 23 tiles, ~2 GB):
+    a slice is assembled from the tiles it touches, and a slice touching a cell with no tile refuses."""
+
+    def __init__(self, area_tiles, load, th, tw, keep=32):
+        self.cells = {(b[0] // tw, b[1] // th): s for s, b in area_tiles}
+        if len(self.cells) != len(area_tiles):
+            raise SystemExit('⛔ two tiles of one layout component share a cell')
+        self.load, self.th, self.tw, self.keep = load, th, tw, keep
+        self.shape = (max(b[3] for _, b in area_tiles), max(b[2] for _, b in area_tiles))
+        self._lru, self._mean = {}, None
+
+    def _tile(self, s):
+        if s in self._lru:
+            self._lru[s] = self._lru.pop(s)
+        else:
+            a = self.load(s)
+            if a.shape[:2] != (self.th, self.tw):
+                raise SystemExit(f'⛔ layout tile {s} is {a.shape[:2]}, not {(self.th, self.tw)}')
+            self._lru[s] = a
+            while len(self._lru) > self.keep:
+                self._lru.pop(next(iter(self._lru)))
+        return self._lru[s]
+
+    def __getitem__(self, key):
+        sy, sx = key
+        y0, y1, x0, x1 = sy.start or 0, sy.stop, sx.start or 0, sx.stop
+        if sy.step not in (None, 1) or sx.step not in (None, 1) or y0 < 0 or x0 < 0 or y1 <= y0 or x1 <= x0:
+            raise SystemExit(f'⛔ layout slice [{y0}:{y1}, {x0}:{x1}] is not a plain in-range window')
+        out = None
+        for j in range(y0 // self.th, (y1 - 1) // self.th + 1):
+            for i in range(x0 // self.tw, (x1 - 1) // self.tw + 1):
+                s = self.cells.get((i, j))
+                if s is None:
+                    raise SystemExit(f'⛔ layout window [{y0}:{y1}, {x0}:{x1}] touches cell {(i, j)}, which has no tile')
+                a = self._tile(s)
+                if out is None:
+                    out = np.zeros((y1 - y0, x1 - x0) + a.shape[2:], a.dtype)
+                cy0, cx0 = j * self.th, i * self.tw
+                ty0, ty1 = max(y0, cy0), min(y1, cy0 + self.th)
+                tx0, tx1 = max(x0, cx0), min(x1, cx0 + self.tw)
+                out[ty0 - y0:ty1 - y0, tx0 - x0:tx1 - x0] = a[ty0 - cy0:ty1 - cy0, tx0 - cx0:tx1 - cx0]
+        return out
+
+    def pixel_mean(self):
+        """Mean colour over the component's tiles (the flat arm's 'source image mean')."""
+        if self._mean is None:
+            tot, n = None, 0
+            for s in self.cells.values():
+                a = self.load(s)
+                v = a.reshape(-1, a.shape[-1]).astype(np.int64).sum(0)
+                tot = v if tot is None else tot + v
+                n += a.shape[0] * a.shape[1]
+            self._mean = tot / n
+        return self._mean
+
+
 def ring_mask(W, ox, oy, th, tw):
     m = np.ones((W, W), bool)
     m[oy:oy + th, ox:ox + tw] = False
@@ -379,19 +484,21 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
     any_tile = load_tile(tiles[0])
     th, tw = any_tile.shape[:2]
     ox, oy = (W - tw) // 2, (W - th) // 2
-    ring = ring_mask(W, ox, oy, th, tw)
-    cands = candidates(gt_canvas, W, stride, ring, nc)
-    log(f'  {len(cands)} candidate surrounds from {len(gt_canvas)} source images')
     (out / 'tiles').mkdir(parents=True, exist_ok=True)
-    # every surround is chosen BEFORE any inference (each tile has its own rng), so a design gap
-    # stops the run at once and the fallback use is logged up front
-    picks = [pick_surrounds(cands, boxes[s][0], real, np.random.default_rng([seed, i]), top, low)
-             for i, s in enumerate(tiles)]
-    for k in real:
-        nf = sum(k in p['_fallback'] for p in picks)
-        shL = np.mean([p[f'L{k}'][3][k] for p in picks])
-        shH = np.mean([p[f'H{k}'][3][k] for p in picks])
-        log(f'  class {k}: ring share H {shH:.3f} / L {shL:.3f}; poorest-{top} fallback on {nf} of {len(picks)} tiles')
+    picks = [{'_fallback': []} for _ in tiles]
+    if 'spill' in arms:                        # surrounds are needed by the spill arms alone
+        ring = ring_mask(W, ox, oy, th, tw)
+        cands = candidates(gt_canvas, W, stride, ring, nc)
+        log(f'  {len(cands)} candidate surrounds from {len(gt_canvas)} source images')
+        # every surround is chosen BEFORE any inference (each tile has its own rng), so a design gap
+        # stops the run at once and the fallback use is logged up front
+        picks = [pick_surrounds(cands, boxes[s][0], real, np.random.default_rng([seed, i]), top, low)
+                 for i, s in enumerate(tiles)]
+        for k in real:
+            nf = sum(k in p['_fallback'] for p in picks)
+            shL = np.mean([p[f'L{k}'][3][k] for p in picks])
+            shH = np.mean([p[f'H{k}'][3][k] for p in picks])
+            log(f'  class {k}: ring share H {shH:.3f} / L {shL:.3f}; poorest-{top} fallback on {nf} of {len(picks)} tiles')
     t0 = time.time()
     keep = list(range(0, len(tiles), thin))
     if max_tiles:                              # an early check on the first tiles of the full run (resumable)
@@ -404,7 +511,8 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
         area = boxes[s][0]
         sur = {a: v for a, v in picks[i].items() if a != '_fallback'}
         tile, gt = load_tile(s), load_gt(s)
-        mean = img_canvas(area).reshape(-1, tile.shape[-1]).mean(0)
+        cv = img_canvas(area)
+        mean = cv.pixel_mean() if hasattr(cv, 'pixel_mean') else cv.reshape(-1, tile.shape[-1]).mean(0)
         frames, shares = {}, {}
         jobs = []
         if 'spill' in arms or 'f' in arms:     # f alone: prereg/predict_clip_rescale.md
@@ -416,7 +524,10 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
             jobs.append(('a', tile, np.full(nc, np.nan)))
         if 'c' in arms:
             bx0, by0 = boxes[s][1][0] - ox, boxes[s][1][1] - oy      # interior: the window is unshifted
-            jobs.append(('c', img_canvas(area)[by0:by0 + W, bx0:bx0 + W].copy(), np.full(nc, np.nan)))
+            win = img_canvas(area)[by0:by0 + W, bx0:bx0 + W].copy()
+            if win.shape[:2] != (W, W) or not np.array_equal(win[oy:oy + th, ox:ox + tw], tile):
+                raise SystemExit(f'⛔ {s}: its real window is {win.shape[:2]} or its centre is not the tile')
+            jobs.append(('c', win, np.full(nc, np.nan)))
         for a, fr, sh in jobs:
             pred, fused, pres = infer(fr)
             if a != 'a':
@@ -445,6 +556,9 @@ def sample_tiles(inner_tiles, boxes, per_area, seed):
     out = []
     for a in sorted(by):
         t = sorted(by[a])
+        if per_area <= 0:                      # every eligible tile (a layout run)
+            out += t
+            continue
         out += [t[j] for j in sorted(rng.choice(len(t), min(per_area, len(t)), replace=False))]
     return out
 
@@ -562,39 +676,66 @@ def cmd_run(args):
 
     load_img = lambda s: np.array(Image.open(where[s][0] / f'{s}{ext}').convert('RGB'))  # noqa: E731
     load_raw = lambda s: np.array(Image.open(where[s][1] / f'{s}{aext}'))  # noqa: E731
-    order = cp.choose_order(stems, load_img, print)
-    boxes = cp.boxes_for(stems, order)
+    arms = args.arms.split(',')
+    th, tw = load_img(stems[0]).shape[:2]
+    elig = args.eligible_window or args.window
+    layout_sha = None
+    if args.layout:                            # tiles placed by edge matching, not by their names (LoveDA)
+        if 'spill' in arms:
+            raise SystemExit('⛔ --layout runs arms a, f, c (and ab); spill surrounds are not pre-registered there')
+        if elig < args.window:
+            raise SystemExit('⛔ --eligible-window must be >= --window (a smaller window must use the same tiles)')
+        sizes = {Image.open(where[x][0] / f'{x}{ext}').size for x in stems}
+        if sizes != {(tw, th)}:
+            raise SystemExit(f'⛔ a layout needs one tile size; found {sorted(sizes)}')
+        boxes, unplaced, layout_sha = load_layout(args.layout, stems, th, tw)
+        order = f'layout {args.layout}'
+        print(f'  layout {args.layout} (sha256 {layout_sha[:12]}): {len(boxes)} tiles placed in '
+              f'{len({a for a, _ in boxes.values()})} components; {len(unplaced)} not placed')
+    else:
+        if args.eligible_window and args.eligible_window != args.window:
+            raise SystemExit('⛔ --eligible-window is for a --layout run')
+        order = cp.choose_order(stems, load_img, print)
+        boxes = cp.boxes_for(stems, order)
     areas = {}
     for s, (a, b) in boxes.items():
         areas.setdefault(a, []).append((s, b))
     hw = {a: (max(b[3] for _, b in t), max(b[2] for _, b in t)) for a, t in areas.items()}
     gt_canvas = {}
-    for a, tl in sorted(areas.items()):
-        raw, cov, _, dis = cp.paste(tl, load_raw)
-        if not cov.all() or dis:
-            raise SystemExit(f'⛔ {a}: labels do not reassemble cleanly')
-        gt_canvas[a] = cp.gt_from_raw(raw, rzl, nc)
     cache = {}
-
-    def img_canvas(a):
-        if a not in cache:
-            c, cov, _, dis = cp.paste(areas[a], load_img)
+    if args.layout:                            # no label canvas: only the spill arms read one
+        canv = {a: LayoutCanvas(sorted(tl), load_img, th, tw) for a, tl in areas.items()}
+        img_canvas = canv.__getitem__
+        inner_tiles = interior_layout(boxes, elig, th, tw)
+    else:
+        for a, tl in sorted(areas.items()):
+            raw, cov, _, dis = cp.paste(tl, load_raw)
             if not cov.all() or dis:
-                raise SystemExit(f'⛔ {a}: images do not reassemble cleanly')
-            cache[a] = c
-        return cache[a]
+                raise SystemExit(f'⛔ {a}: labels do not reassemble cleanly')
+            gt_canvas[a] = cp.gt_from_raw(raw, rzl, nc)
 
-    th, tw = load_img(stems[0]).shape[:2]
-    inner_tiles = interior(boxes, hw, args.window, th, tw)
+        def img_canvas(a):
+            if a not in cache:
+                c, cov, _, dis = cp.paste(areas[a], load_img)
+                if not cov.all() or dis:
+                    raise SystemExit(f'⛔ {a}: images do not reassemble cleanly')
+                cache[a] = c
+            return cache[a]
+
+        inner_tiles = interior(boxes, hw, args.window, th, tw)
     tiles = sample_tiles(inner_tiles, boxes, args.per_area, args.seed)
-    print(f'{len(inner_tiles)} interior tiles; sampled {len(tiles)} ({args.per_area} per source image)')
+    print(f'{len(inner_tiles)} interior tiles (eligible window {elig}); sampled {len(tiles)} '
+          f'({args.per_area or "all"} per source image)')
+    if not tiles:
+        raise SystemExit('⛔ no eligible tile')
     out = Path(args.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'meta.json').write_text(json.dumps(dict(
         config=args.config, classes=names, bg=bg, real=real, tau=np.asarray(tau).tolist(), window=args.window,
         stride=args.stride, top=args.top, low=args.low, inner=args.inner, seed=args.seed,
         per_area=args.per_area, order=order, n_tiles=len(range(0, len(tiles), args.thin)), splits=args.splits,
-        backend=args.backend, arms=args.arms, thin=args.thin, resize_factor=resize_factor), indent=1))
+        backend=args.backend, arms=args.arms, thin=args.thin, resize_factor=resize_factor,
+        layout=args.layout, layout_sha256=layout_sha, eligible_window=elig, tiles=tiles), indent=1))
     tmpd = Path(tempfile.mkdtemp(prefix='spill_'))
     tmp = tmpd / 'frame.png'
 
@@ -616,7 +757,6 @@ def cmd_run(args):
         Image.fromarray(fr).save(tmp)
         return unpack(inference_model(model, str(tmp)))
 
-    arms = args.arms.split(',')
     infer_ab = None
     if 'ab' in arms:                           # amendment A1: the tile inside its recorded batch
         if args.backend == 'sam3':
@@ -1329,6 +1469,197 @@ def cmd_family(args):
                                               indent=1, default=float))
     print('\n'.join(L))
 
+# ------------------------------------------------------------------ LoveDA (prereg/predict_context_loveda.md)
+def layout_cells(path, stems):
+    """stem -> (component, cx, cy) on each component's own grid (the layout run's boxes in tile units)."""
+    boxes, _, sha = load_layout(path, stems, 1, 1)
+    return {x: (a, b[0], b[1]) for x, (a, b) in boxes.items()}, sha
+
+
+def block_of(cell, B):
+    a, x, y = cell
+    return a if B <= 0 else f'{a}_b{x // B}_{y // B}'
+
+
+def analyse_context(recs, real, nc, names, cells, B, blocks=(2, 4, 8, 0), domain=None):
+    """recs carry conf['a','f','c'] (window 1) and optionally conf['f2','c2'] (window 2), same tiles.
+    Clusters for the jackknife: spatial blocks of B x B grid cells inside each component (0 = component)."""
+    allc = list(range(nc))
+    M = lambda rs, a, keep=real: cp.miou(sum(r['conf'][a] for r in rs), keep)  # noqa: E731
+    Mi = lambda rs, a: cp.miou(sum(r['conf_in'][a] for r in rs), real)  # noqa: E731
+    arms = [a for a in ('a', 'f', 'c', 'f2', 'c2') if all(a in r['conf'] for r in recs)]
+    diffs = [(x, y) for x, y in (('c', 'a'), ('c', 'f'), ('f', 'a'), ('c2', 'a'), ('c2', 'f2'), ('f2', 'a'),
+                                 ('c2', 'c')) if x in arms and y in arms]
+
+    def setb(b):
+        for r in recs:
+            r['area'] = block_of(cells[r['stem']], b)
+    out = dict(n_tiles=len(recs), arms=arms, block=B, components=sorted({cells[r['stem']][0] for r in recs}))
+    setb(B)
+    out['n_clusters'] = len({r['area'] for r in recs})
+    out['miou'] = {a: M(recs, a) for a in arms}
+    out['miou_full'] = {a: M(recs, a, allc) for a in arms}
+    out['d'] = {f'{x}-{y}': jackknife(recs, lambda rs, x=x, y=y: M(rs, x) - M(rs, y)) for x, y in diffs}
+    out['d_full'] = {f'{x}-{y}': jackknife(recs, lambda rs, x=x, y=y: M(rs, x, allc) - M(rs, y, allc))
+                     for x, y in diffs}
+    out['d_inner'] = {f'{x}-{y}': jackknife(recs, lambda rs, x=x, y=y: Mi(rs, x) - Mi(rs, y)) for x, y in diffs
+                      if all(x in r['conf_in'] and y in r['conf_in'] for r in recs)}
+    out['per_comp'] = {}
+    for comp in out['components']:
+        rs = [r for r in recs if cells[r['stem']][0] == comp]
+        out['per_comp'][comp] = dict(n=len(rs), **{f'{x}-{y}': M(rs, x) - M(rs, y) for x, y in diffs})
+    out['blocks'] = {}
+    for b in blocks:                           # sensitivity of the interval to the cluster unit
+        setb(b)
+        out['blocks'][b] = dict(n=len({r['area'] for r in recs}),
+                                **{f'{x}-{y}': jackknife(recs, lambda rs, x=x, y=y: M(rs, x) - M(rs, y))
+                                   for x, y in diffs})
+    setb(B)
+    out['iou'] = {}
+    for a in arms:
+        C = sum(r['conf'][a] for r in recs)
+        out['iou'][a] = {names[k]: float(v) for k, v in zip(range(nc), cp.ious(C))}
+    out['domain'] = {}
+    if domain is not None:                     # descriptive: rural / urban by tile id
+        for dn in ('rural', 'urban'):
+            rs = [r for r in recs if (int(r['stem']) <= domain) == (dn == 'rural')]
+            if rs:
+                out['domain'][dn] = dict(n=len(rs), **{f'{x}-{y}': M(rs, x) - M(rs, y) for x, y in diffs})
+    return out
+
+
+def score_context(an, gates, w1='2048', w2='1536'):
+    """prereg/predict_context_loveda.md, L1-L5, from analyse_context's dict."""
+    d = an['d']
+    ok_pos = lambda k: k in d and d[k][2] > 0  # noqa: E731
+    ok_neg = lambda k: k in d and d[k][3] < 0  # noqa: E731
+    pc = an['per_comp']
+    ncomp_pos = sum(v.get('c-f', float('nan')) > 0 for v in pc.values())
+    P = [('L1', f'content gain c − f > 0, CI > 0 (window {w1})', ok_pos('c-f')),
+         ('L2', f'deployed window beats the tile alone: c − a > 0, CI > 0 (window {w1})', ok_pos('c-a')),
+         ('L3', f'the {w2} window beats the tile alone: c2 − a > 0, CI > 0', ok_pos('c2-a')),
+         ('L4', f'the flat {w1} surround costs: f − a < 0, CI < 0', ok_neg('f-a')),
+         ('L5', f'c − f > 0 in all but at most one of the {len(pc)} components (and ≥ 3)',
+          len(pc) >= 3 and ncomp_pos >= max(3, len(pc) - 1))]
+    if not all(gates.values()):
+        branch = '⛔ a gate failed: no prediction is read'
+    elif not P[0][2]:
+        branch = ('⛔ L1 fails: the real neighbourhood does not beat a neutral surround on LoveDA. '
+                  'The content gain of SPILLOVER_RESULTS §9 (8 of 8 cells) is Potsdam/Vaihingen-only for SAM 3.')
+    elif P[1][2] or P[2][2]:
+        branch = ('⭐ L1 holds and a deployed window beats the tile alone: tile isolation understates SAM 3 on a '
+                  'third dataset (a benchmark whose tiles were never published as an orthophoto). Report both windows.')
+    else:
+        branch = ('⚠️ L1 holds, L2 and L3 fail: on LoveDA the neighbourhood carries information but a window that '
+                  'contains it costs more resolution than it returns. Report as content gain only, not as a protocol gain.')
+    return P, branch
+
+
+def cmd_context(args):
+    run = Path(args.run).expanduser()
+    meta = json.loads((run / 'meta.json').read_text())
+    names, real, bg = meta['classes'], meta['real'], meta['bg']
+    nc = len(names)
+    recs = {r['stem']: r for r in load_records(run / 'tiles')}
+    gates = {}
+    lines = [f'# {args.title}', '']
+    stems = sorted(recs)
+    cells, sha = layout_cells(args.layout, stems)
+    gates['layout'] = sha == meta.get('layout_sha256') and set(stems) <= set(cells)
+    gates['complete'] = len(stems) == meta.get('n_tiles')
+    g = sum(r['gate'] for r in recs.values())
+    gfrac = float(g[1] / max(g[0], 1))
+    gates['G'] = gfrac <= GATE_DISAGREE
+    if args.run2:
+        run2 = Path(args.run2).expanduser()
+        meta2 = json.loads((run2 / 'meta.json').read_text())
+        recs2 = {r['stem']: r for r in load_records(run2 / 'tiles')}
+        same = sorted(recs2) == stems and meta2.get('layout_sha256') == sha \
+            and meta2.get('eligible_window') == meta.get('eligible_window')
+        gtsame = same and all(np.array_equal(recs[x]['conf']['f'].sum(1), recs2[x]['conf']['f'].sum(1)) for x in stems)
+        g2 = sum(r['gate'] for r in recs2.values())
+        gates['G-t'] = bool(gtsame)
+        gates['G (run 2)'] = float(g2[1] / max(g2[0], 1)) <= GATE_DISAGREE
+        if gtsame:
+            for x in stems:
+                for a in ('f', 'c'):
+                    recs[x]['conf'][f'{a}2'] = recs2[x]['conf'][a]
+                    recs[x]['conf_in'][f'{a}2'] = recs2[x]['conf_in'][a]
+    rl = list(recs.values())
+    g0 = None
+    if args.ref:
+        tau = np.asarray(meta['tau'], np.float32)
+        tau = tau if tau.ndim else np.float32(tau)
+        C, used = ref_confusion(Path(args.ref).expanduser(), stems, tau, bg, nc)
+        if len(used) >= min(G0_MIN_TILES, len(stems)):
+            sub = [recs[x] for x in used]
+            ours = cp.miou(sum(r['conf']['a'] for r in sub), real)
+            g0 = dict(ref=cp.miou(C, real), ours=ours, n=len(used))
+            g0['delta'] = g0['ours'] - g0['ref']
+            gates['G0'] = abs(g0['delta']) <= G0_MIOU
+        else:
+            gates['G0'] = False
+    else:
+        gates['G0'] = False
+    an = analyse_context(rl, real, nc, names, cells, args.block, domain=args.domain_split)
+    w2 = json.loads((Path(args.run2).expanduser() / 'meta.json').read_text())['window'] if args.run2 else 'none'
+    P, branch = score_context(an, gates, meta['window'], w2)
+    f = lambda v: f'{v[0]:+.2f} [{v[2]:+.2f}, {v[3]:+.2f}]'  # noqa: E731
+    lines += [f'{an["n_tiles"]} tiles in {len(an["components"])} components, jackknife over {an["n_clusters"]} '
+              f'spatial blocks of {args.block}×{args.block} tiles. Run 1: window {meta["window"]} '
+              f'(eligible {meta.get("eligible_window")}); run 2: {args.run2 or "none"}.', '', '## Gates', '',
+              '| gate | |', '|---|---|',
+              f'| layout file matches the run, every tile placed | {"✅" if gates["layout"] else "⛔"} |',
+              f'| run complete ({len(stems)} of {meta.get("n_tiles")}) | {"✅" if gates["complete"] else "⛔"} |',
+              f'| G own decision rule | {gfrac:.1e} {"✅" if gates["G"] else "⛔"} |']
+    if 'G-t' in gates:
+        lines += [f'| G-t run 2 on the same tiles and labels | {"✅" if gates["G-t"] else "⛔"} |',
+                  f'| G run 2 | {"✅" if gates["G (run 2)"] else "⛔"} |']
+    lines += [f'| G0 arm a vs recorded cache (real-class mIoU, ±{G0_MIOU}) | ' +
+              (f'{g0["ours"]:.2f} vs {g0["ref"]:.2f} on {g0["n"]} tiles ' if g0 else 'no reference ') +
+              f'{"✅" if gates["G0"] else "⛔"} |', '', '## Scorecard', '',
+              '| | prediction | measured | |', '|---|---|---|---|']
+    meas = dict(L1=an['d'].get('c-f'), L2=an['d'].get('c-a'), L3=an['d'].get('c2-a'), L4=an['d'].get('f-a'))
+    for k, txt, ok in P:
+        m = f(meas[k]) if meas.get(k) else ('; '.join(f'{c} {v.get("c-f", float("nan")):+.2f}'
+                                                       for c, v in an['per_comp'].items()) if k == 'L5' else 'n/a')
+        lines.append(f'| {k} | {txt} | {m} | {"✅" if ok else "⛔"} |')
+    lines += ['', f'**Branch:** {branch}', '', '## Real-class mIoU (catch-all excluded) and full mIoU', '',
+              '| arm | real-class | full |', '|---|---|---|']
+    lines += [f'| {a} | {an["miou"][a]:.2f} | {an["miou_full"][a]:.2f} |' for a in an['arms']]
+    lines += ['', f'| difference | real-class [95% CI] | full [95% CI] | inner region (≥ {meta.get("inner", "?")} px from the tile edge) |', '|---|---|---|---|']
+    for k in an['d']:
+        lines.append(f'| {k} | {f(an["d"][k])} | {f(an["d_full"][k])} | '
+                     f'{f(an["d_inner"][k]) if k in an["d_inner"] else ""} |')
+    lines += ['', '## Per component (point estimates, real-class)', '',
+              '| component | tiles | ' + ' | '.join(an['d']) + ' |', '|---|---|' + '---|' * len(an['d'])]
+    for c, v in an['per_comp'].items():
+        lines.append(f'| {c} | {v["n"]} | ' + ' | '.join(f'{v[k]:+.2f}' for k in an['d']) + ' |')
+    lines += ['', '## Cluster-unit sensitivity (B×B blocks; 0 = whole component)', '',
+              '| B | clusters | ' + ' | '.join(an['d']) + ' |', '|---|---|' + '---|' * len(an['d'])]
+    for b, v in an['blocks'].items():
+        lines.append(f'| {b} | {v["n"]} | ' + ' | '.join(f(v[k]) for k in an['d']) + ' |')
+    if an['domain']:
+        lines += ['', '## Rural / urban (descriptive, NOT pre-registered as a prediction)', '',
+                  '| domain | tiles | ' + ' | '.join(an['d']) + ' |', '|---|---|' + '---|' * len(an['d'])]
+        for dn, v in an['domain'].items():
+            lines.append(f'| {dn} | {v["n"]} | ' + ' | '.join(f'{v[k]:+.2f}' for k in an['d']) + ' |')
+    lines += ['', '## Per-class IoU', '', '| class | ' + ' | '.join(an['arms']) + ' |', '|---|' + '---|' * len(an['arms'])]
+    for k in range(nc):
+        lines.append(f'| {names[k]}{" *(catch-all)*" if k == bg else ""} | ' +
+                     ' | '.join(f'{an["iou"][a][names[k]]:.2f}' for a in an['arms']) + ' |')
+    txt = '\n'.join(lines) + '\n'
+    print(txt)
+    if args.md:
+        Path(args.md).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.md).write_text(txt)
+    if args.json:
+        Path(args.json).write_text(json.dumps(dict(gates=gates, g0=g0, analysis=an, branch=branch,
+                                                   predictions=[dict(k=k, text=t, ok=bool(o)) for k, t, o in P]),
+                                              indent=1, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o)))
+    return gates, P, branch, an
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -1340,7 +1671,7 @@ def main():
     r.add_argument('--top', type=int, default=10)
     r.add_argument('--low', type=float, default=0.01)
     r.add_argument('--inner', type=int, default=128, help='margin of the inner region (P2)')
-    r.add_argument('--per-area', type=int, default=22)
+    r.add_argument('--per-area', type=int, default=22, help='tiles per source image; 0 = every eligible tile')
     r.add_argument('--seed', type=int, default=0)
     r.add_argument('--splits', default='val', help="comma list; 'train' swaps '/val' in the config's paths")
     r.add_argument('--backend', choices=('sam3', 'mmseg', 'procsam3'), default='sam3',
@@ -1360,6 +1691,11 @@ def main():
                    help="mmseg backend: replace the test pipeline's Resize by Resize(scale_factor=F, keep_ratio) so "
                         "the tile keeps its tile-alone scale inside a larger frame; 'auto' = the factor the "
                         "config's own Resize applies to a tile (prereg/predict_clip_rescale.md)")
+    r.add_argument('--layout', default=None, help='tile placement json from context_dataset_check.py jigsaw '
+                   '(LoveDA); arms a, f, c only')
+    r.add_argument('--eligible-window', type=int, default=0,
+                   help='with --layout: choose tiles whose window of THIS size is covered (>= --window), so runs '
+                   'at two windows score the same tiles')
     r.add_argument('--smoke', action='store_true', help='build the model, run one tile and one window, check the gate, stop')
     r.add_argument('--ref-cache', default=None, help='with --smoke: recorded cache of the same pipeline to agree with')
     p = sub.add_parser('report')
@@ -1384,6 +1720,16 @@ def main():
     rs.add_argument('--check-a', action='store_true', help='only check arm a on the tiles done so far, then stop')
     rs.add_argument('--md', default='')
     rs.add_argument('--json', default=None)
+    cx = sub.add_parser('context', help='prereg/predict_context_loveda.md: arms a, f, c on a layout run')
+    cx.add_argument('--run', required=True, help='layout run, window 2048, arms a,f,c')
+    cx.add_argument('--run2', default=None, help='layout run, window 1536, arms f,c, same eligible tiles')
+    cx.add_argument('--layout', required=True)
+    cx.add_argument('--block', type=int, default=4, help='jackknife cluster = B x B tiles inside a component')
+    cx.add_argument('--ref', default=None, help='recorded cache of the same pipeline (gate G0)')
+    cx.add_argument('--domain-split', type=int, default=None, help='LoveDA val: ids <= this are rural (3513)')
+    cx.add_argument('--title', default='LoveDA: context for SAM 3 from a reassembled layout')
+    cx.add_argument('--md', default='')
+    cx.add_argument('--json', default=None)
     fm = sub.add_parser('family', help='prereg/predict_context_family.md: SAM 3 against several pipelines')
     fm.add_argument('--sam3', nargs='+', required=True, help='SAM 3 run dirs (spill arms + a,c), merged per tile')
     fm.add_argument('--pipe', action='append', required=True, help='NAME=DIR of another pipeline\'s run')
@@ -1396,7 +1742,7 @@ def main():
     fm.add_argument('--json', default=None)
     a = ap.parse_args()
     {'run': cmd_run, 'report': cmd_report, 'dirs': cmd_dirs, 'compare': cmd_compare,
-     'family': cmd_family, 'rescale': cmd_rescale}[a.cmd](a)
+     'family': cmd_family, 'rescale': cmd_rescale, 'context': cmd_context}[a.cmd](a)
 
 
 if __name__ == '__main__':
