@@ -473,3 +473,75 @@ datasets; the claim "at matched resolution the real neighbourhood helps all four
 | at its published input (448), the real window beats the tile alone (+3.52 / +5.31) | ✅ recorded (§8, §9) |
 | that gain survives keeping the tile at its own scale | ⛔ Q1, Q2 |
 | the window's cost is resolution, not context | ⛔ not shown; the larger input itself breaks ConInfer (post hoc) |
+
+## 12. LoveDA, a benchmark with no released layout — scored 22 Oct (`prereg/predict_context_loveda.md`)
+
+LoveDA val reassembled by edge matching (`results/context_check/loveda.md`), context from val tiles only. SAM 3
+(`cfg_loveda.py`, τ 0.5), the 1,236 val tiles with a full 3×3 val neighbourhood, windows 2048 (arms a, f, c) and 1536
+(f, c) on the same tiles. Results `a0733e7`, `results/spill/loveda_context.{md,json}`. Gates all ✅, **G0 47.80 vs
+47.80** (arm a reproduces the recorded cache on every tile). Intervals: delete-one-block jackknife, 102 blocks of 4×4
+tiles; only 4 components exist.
+
+| | prediction | measured, real-class mIoU | |
+|---|---|---|---|
+| L1 | c − f > 0 (2048) | **+2.19** [+0.94, +3.44] | ✅ |
+| L2 | c − a > 0 (2048) | +0.67 [−0.76, +2.09] | ⛔ |
+| L3 | c₁₅₃₆ − a > 0 | +0.93 [−0.16, +2.02] | ⛔ |
+| L4 | f − a < 0 (2048) | **−1.52** [−2.34, −0.71] | ✅ |
+| L5 | c − f > 0 in ≥ 3 of 4 components | **4 of 4** | ✅ |
+
+**Branch: content gain only, not a protocol gain.**
+
+| | real-class | full mIoU |
+|---|---|---|
+| a tile alone | 47.80 | 47.76 |
+| f flat, 2048 | 46.28 | 44.77 |
+| c real, 2048 | 48.47 | 45.50 |
+| f flat, 1536 | 47.01 | 46.47 |
+| c real, 1536 | 48.73 | 46.78 |
+| **c − a (2048)** | +0.67 [−0.76, +2.09] | ⛔ **−2.26** [−3.98, −0.54] |
+| c − f (2048) | **+2.19** [+0.94, +3.44] | +0.72 [−0.63, +2.08] |
+| c₁₅₃₆ − a | +0.93 [−0.16, +2.02] | −0.98 [−2.25, +0.29] |
+
+### Per class, read by which arm moves it
+
+| class | f − a *(resolution)* | c − f *(content)* | c − a |
+|---|---|---|---|
+| `background` *(catch-all)* | −11.77 | −8.07 | ⛔ **−19.84** |
+| building | −0.26 | −1.94 | −2.20 |
+| road | −0.08 | **+4.38** | +4.30 |
+| water | −0.27 | **+5.09** | +4.82 |
+| barren | −0.54 | **+6.11** | +5.57 |
+| forest | −2.16 | −0.98 | −3.14 |
+| agricultural | **−5.82** | +0.49 | −5.33 |
+
+### Reading
+
+1. ⭐ **The content gain replicates on a third benchmark, and here it was predicted.** c − f > 0 was a post-hoc
+   reading over 8 cells on Potsdam/Vaihingen (§9); on LoveDA it was pre-registered and holds in all 4 components,
+   at both windows (1536: +1.72 [+0.60, +2.84]), and deep inside the tile (inner region +1.90 [+0.62, +3.18]).
+   It lands on the classes the neighbourhood can disambiguate: road +4.38, water +5.09, barren +6.11.
+2. ⛔ **The deployed window does not beat the tile alone.** SAM 3 sees a 1024 tile at 0.98× and a 2048 window at
+   0.49×. The scale loss (f − a −1.52) cancels most of the content gain, and it falls on the large-area classes:
+   agricultural −5.82 and forest −2.16 under the flat surround alone. On Potsdam/Vaihingen the same 2× window took
+   the tile from ~2× upsampled to ~1×, which is why c − a was positive there. ⭐ **So "tile isolation understates SAM
+   3" holds where the benchmark tiles are smaller than SAM 3's input, and not where they already fill it.**
+3. ⛔ **On the full metric the window is worse (−2.26, CI < 0), and it is the catch-all.** `background` IoU falls
+   47.52 → 27.68. Half of that already happens under the flat surround (−11.77), so it is partly scale; the other
+   −8.07 comes from the real neighbourhood. ⚠️ A reading, NOT measured here (the records carry no per-class
+   presence): §8's assimilation — real classes in the window raise their presence, and pixels SAM 3 used to leave
+   as background are given to them. `building` also loses to content (−1.94), unlike Potsdam (+5.24).
+   ⛔ Unlike OEM's artefact, LoveDA's `background` is a scored class of the benchmark, so this is a real loss on the
+   benchmark's own terms and is reported as one.
+4. The 1536 window halves the resolution cost (f − a −0.79) and keeps most of the content (+1.72); c₁₅₃₆ − c₂₀₄₈
+   +0.26 n.s. on real classes, +1.28 [+0.45, +2.11] on full mIoU. Neither window is promoted (prereg §3).
+5. Descriptive, not pre-registered: urban c − a +1.62, rural −0.67; c − f +2.98 urban, +0.48 rural. The weakest
+   component on content (c1, +0.44) is the largest rural one.
+
+### What the context paper can now say
+
+| claim | Potsdam | Vaihingen | LoveDA |
+|---|---|---|---|
+| the real neighbourhood beats a neutral surround (c − f, SAM 3) | ✅ | ✅ | ✅ *pre-registered* |
+| the deployed window beats the tile alone (c − a, SAM 3) | ✅ | ✅ | ⛔ real-class n.s.; full mIoU −2.26 |
+| the surround's class is assimilated into the tile | ✅ | ✅ | ⚠️ consistent (catch-all lost), not measured |

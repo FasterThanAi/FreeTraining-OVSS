@@ -2236,3 +2236,11 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Real map: 1,236 of 1,669 val tiles eligible at 2048 (and the same 1,236 at 1536). Synthetic `layout_check` PASS.
 - Pre-registered `prereg/predict_context_loveda.md` (L1 c−f, L2 c−a at 2048 with LOW confidence because the window
   halves the tile below native for SAM 3, L3 c−a at 1536, L4 f−a, L5 components). Runner `scripts/run_context_loveda.sh`.
+
+### 22 Oct — LoveDA context scored (`a0733e7`)
+- All gates ✅ (G0 47.80 = 47.80 on 1,236 tiles). L1 c−f +2.19 ✅, L4 f−a −1.52 ✅, L5 4/4 ✅; L2 c−a +0.67 ⛔, L3
+  c₁₅₃₆−a +0.93 ⛔ (CI > 0 only at 2×2 blocks; unit fixed at 4×4, stays ⛔). Branch: content gain only.
+- Full mIoU c−a −2.26 (CI < 0): `background` IoU −19.84 (−11.77 already under the flat surround). Road/water/barren
+  gain +4–6 from content; agricultural −5.82 and forest −2.16 lose to resolution.
+- Reading: the 2× window helps SAM 3 where it lifts the tile to native (Potsdam/Vaihingen 512 tiles), not where the
+  tile already fills the 1008 input (LoveDA 1024). Recorded in SPILLOVER_RESULTS §12 and the prereg outcome.

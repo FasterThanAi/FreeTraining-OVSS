@@ -93,4 +93,21 @@ tail -f ~/logs/ctx_loveda.log
 
 ## 6. Outcome
 
-*(to be filled after the run, scored by the rules above)*
+**Scored 22 Oct 2026** (`a0733e7`, `results/spill/loveda_context.{md,json}`). All gates ✅: layout sha matches,
+1,236 of 1,236 tiles, G 0 px on both runs, G-t identical tiles and labels, **G0 47.80 vs 47.80** on all 1,236 tiles.
+
+| | prediction | measured (real-class mIoU, 4×4-block jackknife) | |
+|---|---|---|---|
+| ⭐ L1 | c − f > 0, CI > 0 (2048) | **+2.19** [+0.94, +3.44] | ✅ |
+| ⭐ L2 | c − a > 0, CI > 0 (2048) | +0.67 [−0.76, +2.09] | ⛔ |
+| L3 | c₁₅₃₆ − a > 0, CI > 0 | +0.93 [−0.16, +2.02] | ⛔ |
+| L4 | f − a < 0, CI < 0 (2048) | **−1.52** [−2.34, −0.71] | ✅ |
+| L5 | c − f > 0 in ≥ 3 of 4 components | **4 of 4** (+1.98, +0.44, +3.10, +2.65) | ✅ |
+
+**Branch fired: L1 ✅, L2 ⛔, L3 ⛔ → on LoveDA the neighbourhood carries information, but a window that contains it
+costs SAM 3 about as much resolution as it returns. Reported as a content gain, not as a protocol gain.**
+
+⛔ Not allowed and not done: L3's interval excludes 0 at 2×2 blocks ([+0.09, +1.77]); the cluster unit was fixed at
+4×4 and L3 stays ⛔. ⛔ **Full mIoU (reported beside, as fixed in §1): c − a −2.26 [−3.98, −0.54], c₁₅₃₆ − a −0.98
+[−2.25, +0.29]** — the catch-all's IoU falls 47.52 → 27.68 inside the 2048 window, so on the benchmark's own metric
+the deployed window is worse than the tile alone. Interpretation in `SPILLOVER_RESULTS.md` §12.

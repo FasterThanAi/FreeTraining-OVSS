@@ -53,7 +53,9 @@ scale turns this into \roVca{}; ConInfer's gain does not survive the same correc
 is a hazard, with two opposite signatures. SAM~3 pipelines assimilate: a misleading surround paints
 its class onto the tile, \spGrassHal{}\pp{} of grass on grass-free Potsdam tiles. ConInfer contrasts:
 a grass-rich surround cuts the tile's own grass recall by \cnGrassRecAbs{} points. ConInfer's predictions
-also depend on which tiles share its batch (\bpAbA{} mIoU). Every experiment was pre-registered; failed
+also depend on which tiles share its batch (\bpAbA{} mIoU). On LoveDA, which ships no orthophoto, we reassemble the val tiles by edge matching: the real
+neighbourhood again beats a neutral surround (\ldCF{}), but the window does not beat the tile alone,
+because its \(1024^2\) tiles already fill SAM~3's input. Every experiment was pre-registered; failed
 predictions are reported as failed.
 \end{abstract}
 
@@ -100,7 +102,9 @@ This paper asks four questions, each answered by a pre-registered experiment:
 \begin{itemize}
 \item A protocol finding for SAM~3: tile-isolated evaluation understates it by \potCevalGain{} and
   \vaiCevalGain{} mIoU on Potsdam and Vaihingen (unmodified evaluator), the gain is the
-  neighbourhood rather than the input scale, and it composes with per-class calibration.
+  neighbourhood rather than the input scale, and it composes with per-class calibration. On LoveDA,
+  reassembled from its tiles, the neighbourhood's content gain replicates but the window's does not
+  (\S\ref{sec:loveda}).
 \item A four-pipeline, two-dataset measurement: the real neighbourhood beats a neutral surround of
   the same size in all eight cells, and the deployed window helps in seven; the one failure is
   explained by the pipeline's input resize, which we test directly. A context-aware protocol must
@@ -462,6 +466,53 @@ input to \(1008^2\). Arm \arm{f} prices it: \potFA{} and \vaiFA{} for SAM~3 on t
 intervals include 0), \fpPfa{} and \fvPfa{} for ProC-SAM3. Their window gains are measured despite
 this cost, not at matched scale.
 
+\subsection{A third benchmark without a released layout: LoveDA}
+\label{sec:loveda}
+
+LoveDA ships \(1024^2\) tiles with no positions. We reassembled its \ldVal{} val tiles by matching
+tile edges (mutual best match with a ratio test, the threshold fixed on two controls with known
+answers, LoveDA tiles cut into quadrants and Potsdam, before any real tile was matched): \ldTwoByTwo\%
+of val tiles lie in a complete \(2\times2\) block and all \ldSquares{} closed squares are consistent.
+Context comes from val tiles only. The \ldN{} tiles with a complete \(3\times3\) val neighbourhood
+were run through SAM~3 with windows of \(2048^2\) (arms \arm{a}, \arm{f}, \arm{c}) and \(1536^2\)
+(\arm{f}, \arm{c}); arm \arm{a} reproduces the recorded cache exactly (\ldA{} against \ldA{}).
+Intervals use \ldBlocks{} spatial blocks of \(4\times4\) tiles, since only four reassembled components
+hold eligible tiles.
+
+\begin{table}[t]
+\centering
+\caption{SAM~3 on LoveDA val, \ldN{} tiles, real-class mIoU (catch-all excluded) and full mIoU.
+Intervals: delete-one-block jackknife, 95\%.}
+\label{tab:loveda}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c c}
+\toprule
+ & real-class & full \\
+\midrule
+\arm{a} tile alone & \ldA{} & \ldAfull{} \\
+\arm{c} real window, \(2048^2\) & \ldC{} & \ldCfull{} \\
+\arm{c} real window, \(1536^2\) & \ldCs{} & \ldCsfull{} \\
+\arm{c}$-$\arm{f}, \(2048^2\) & \textbf{\ldCF{}} [\ldCFlo{}, \ldCFhi{}] & \\
+\arm{c}$-$\arm{a}, \(2048^2\) & \ldCA{} [\ldCAlo{}, \ldCAhi{}] & \ldCAfull{} [\ldCAfullLo{}, \ldCAfullHi{}] \\
+\arm{c}$-$\arm{a}, \(1536^2\) & \ldCsA{} [\ldCsAlo{}, \ldCsAhi{}] & \\
+\arm{f}$-$\arm{a}, \(2048^2\) & \ldFA{} [\ldFAlo{}, \ldFAhi{}] & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pre-registered content gain holds (Table~\ref{tab:loveda}): the real neighbourhood beats a flat
+surround by \ldCF{}, in all four components and at \(1536^2\) too (\ldCsFs{}). It lands on road
+(\ldRoadCF{} IoU), water (\ldWaterCF{}) and barren land (\ldBarrenCF{}). The window does not beat the
+tile alone at either size. SAM~3 sees a LoveDA tile at about native scale and a \(2048^2\) window at
+half, so the flat surround already costs \ldFA{}, mostly on the large-area classes (agricultural
+\ldAgriFA{}, forest \ldForestFA{}). On Potsdam and Vaihingen the same two-fold window moved the
+\(512^2\) tile from a two-fold upsampling to about native scale, which is why it paid there. On the
+full metric the window is worse than the tile alone (\ldCAfull{}), because the catch-all
+\emph{background} falls from \ldBgA{} to \ldBgC{} IoU: \ldBgFA{} with the flat surround and a further
+\ldBgCF{} from the real neighbourhood. We read the second part as the assimilation of
+\S\ref{sec:spill}, real classes in the window claiming pixels the tile alone leaves as background,
+but the run did not record presence scores, so this is not measured.
+
 % =====================================================================
 \section{The hazard: a misleading surround}
 \label{sec:spill}
@@ -585,11 +636,14 @@ on Potsdam and gains about as much; ConInfer was predicted to spill and contrast
 Vaihingen the window was predicted to help all four pipelines and fails for SegEarth-OV, ProC-SAM3
 was predicted to spill grass and does not, and SegEarth-OV was predicted not to spill and spills
 grass slightly; ConInfer's gain was predicted to survive matched scale on both datasets and survives
-on neither. One gate failed narrowly (the search-subsample check of the Potsdam calibration fit,
+on neither; on LoveDA the window was predicted (with low confidence) to beat the tile alone at
+\(2048^2\) and at \(1536^2\), and does at neither. One gate failed narrowly (the search-subsample check of the Potsdam calibration fit,
 \gOneVal{} against a \gOneBar{} bar, which affects the search and not the scores). All are recorded
 in the pre-registration files.
 
-\textbf{Limitations.} Two datasets from one benchmark family. The window gain for the SAM~3
+\textbf{Limitations.} Two orthophoto datasets from one benchmark family, and one benchmark (LoveDA)
+whose layout we recovered ourselves, for SAM~3 only; on LoveDA only 4 reassembled components hold
+eligible tiles, so its intervals use spatial blocks and may be anti-conservative. The window gain for the SAM~3
 pipelines is measured at the scale their resize imposes, not at the tile's own scale, which they do
 not allow. ConInfer's context gain cannot be separated from scale with its unmodified code. The
 architectural readings (frame-level gating, global attention and a whole-frame mixture as the source
@@ -608,7 +662,9 @@ Vaihingen for SAM~3 with no labels, and composes with calibration. Across four p
 neighbourhood beats a neutral surround everywhere, but what a pipeline gains from a larger frame
 depends on how it resizes that frame, so a context-aware protocol must fix the tile's scale. The
 neighbourhood is also a channel for error, with opposite signatures: SAM~3 reports classes the tile
-does not contain, and ConInfer loses classes it does. Benchmarks should measure both.
+does not contain, and ConInfer loses classes it does. On a benchmark whose tiles already fill the
+model's input (LoveDA), the neighbourhood still carries information but a larger window spends it on
+resolution. Benchmarks should measure both the gain and the hazard.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
