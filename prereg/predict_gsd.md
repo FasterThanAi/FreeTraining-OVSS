@@ -1,0 +1,112 @@
+# Pre-registration: does ground sampling distance decide which training-free pipeline wins?
+
+**Committed 25 Oct 2026, BEFORE any degraded tile was run through any pipeline.** Code `scripts/gsd.py`
+(`make`, `export`, `check-g0`, `score`), runner `scripts/run_gsd.sh`, synthetic gate `scripts/test_gsd.py`
+(`GSD-SYNTH PASS`: identity at k = 1, a declining gap scored ✅, a flat one ⛔, G0 and G-t catch changed inputs).
+
+## 0. Why
+
+SAM 3 (SegEarth-OV3) beats the CLIP lineage by 10 to 39 land-cover mIoU on every aerial benchmark in this
+project (5 to 30 cm GSD; `prereg/predict_realistic_eval.md`, rung A: LoveDA 47.68 vs SegEarth-OV 38.17,
+Potsdam 65.98 vs 53.38, Vaihingen 71.62 vs 32.51). Yet SegEarth-OV3's own table has it **losing** to
+SegEarth-OV on GID, 4 m satellite imagery (42.2 vs 46.3, `BASELINE_NUMBERS.md`), the only such reversal, and
+nobody has explained it. GID ships no vocabulary file, so we cannot run it. The crop experiments point at
+scale: context helped SAM 3 where it moved the tile toward native resolution and not where it pushed it
+below native (`SPILLOVER_RESULTS.md` §12). Benchmarks fix one GSD each, so across datasets GSD is
+confounded with region, sensor and labels. This experiment changes GSD alone, on the same scenes.
+
+## 1. Design (fixed)
+
+- **Degradation.** Each tile is reduced by an integer factor k with area averaging (`cv2.INTER_AREA`) and
+  brought back to its own size with bilinear interpolation (`cv2.INTER_LINEAR`), written as a new file with
+  the same name. The pixel grid, file names and ground truth are unchanged; only information content falls.
+  k = 1 links the original files (no re-encoding). Every pipeline resizes its input internally anyway
+  (SAM 3 to 1008, the CLIP pipelines to 448), so the native-size file is what each pipeline already accepts.
+  - ⚠️ This simulates a coarser sensor by resampling; real sensors also differ in MTF, noise and spectral
+    response. Stated as a limit, not corrected for.
+- **Levels and effective GSD.** LoveDA k = 1, 2, 4, 8, 16 (0.3 → 0.6, 1.2, 2.4, **4.8 m**: GID's regime);
+  Potsdam k = 1, 2, 4, 8 (5 → 10, 20, 40 cm); Vaihingen k = 1, 2, 4 (9 → 18, 36 cm).
+- **Tiles.** Stage 1: every 2nd tile of LoveDA val (835 of 1,669) and of Potsdam val (1,008 of 2,016), in
+  sorted order, the same tiles at every level and for every pipeline. Stage 2: all 398 Vaihingen val tiles,
+  with the 344 train tiles degraded identically for calibration.
+- **Pipelines.** SegEarth-OV3 (SAM 3), SegEarth-OV (CLIP + SimFeatUp, the audit's implementation and its
+  pure-torch AdaptiveConv) and ConInfer (CLIP + DINOv3, batch 8 as every recorded ConInfer number), each with
+  its published configuration, vocabulary and threshold. ⚠️ ConInfer is batch-transductive, and thinning
+  changes its batch-mates relative to the recorded runs; it is the same at every level here.
+  ⛔ ProC-SAM3 is not run (about 6× SAM 3's inference cost).
+- **Scoring.** Native ground truth at every level, on the fair-eval grid (every 2nd pixel). Land cover =
+  real-class mIoU (catch-all excluded); full mIoU beside it.
+  - **Rung A** (each pipeline at its published threshold): all subset tiles; intervals by a delete-one-scene
+    jackknife with a t interval (scenes: LoveDA id blocks of 100, Potsdam source images, Vaihingen areas).
+  - **Rungs B and C** (per-class τ; + per-class scale, fitted on 200 tiles): `fair_eval.py` unchanged,
+    3 draws, split seeds 0–2, LoveDA `--group-block 100`, Potsdam `--group-re ^(\d+_\d+)_`, Vaihingen
+    calibrated on its train split.
+- **The gap.** gap(k) = SAM 3 land-cover mIoU − SegEarth-OV land-cover mIoU at the same k.
+
+## 2. Gates (any ⛔ → no prediction is read)
+
+| | gate | bar |
+|---|---|---|
+| G-synth | `test_gsd.py` | GSD-SYNTH PASS |
+| G0 | SAM 3 at k = 1 against its recorded cache (`loveda_full_all`, `potsdam_full`, `vaihingen_full`) on the same tiles, full mIoU | ± 0.10; checked before any coarse level runs |
+| G-t | identical tiles, ground-truth hashes and classes at every level and pipeline | exact |
+| G-cache | each cache's mIoU equals the pipeline's own evaluator mIoU (`fair_eval.py --expect`) | ± 0.15 |
+| G-rule | the CLIP caches' rule check (`coninfer_cache.py`) | ≤ 1e-4 of pixels |
+
+SegEarth-OV at k = 1 is compared with its recorded cache where one is on disk; reported, not a gate.
+
+## 3. Predictions
+
+| | prediction | bar | confidence |
+|---|---|---|---|
+| ⭐ **G1** | SAM 3's lead over SegEarth-OV shrinks with GSD, on LoveDA **and** Potsdam | rung A: each coarsening step raises the gap by at most +0.5, gap(native) − gap(coarsest) ≥ 3.0, and the jackknife 95% CI of that change lies below 0 | moderate |
+| ⭐ **G2** | at 4.8 m on LoveDA the lead is gone | rung A gap(k = 16) ≤ 0 (point estimate) | **low** |
+| G3 | the shrinkage holds under equal calibration | rung C (mean of 3 draws): gap(native) − gap(coarsest) ≥ 2.0, on LoveDA and Potsdam | moderate |
+| G4 | per-class thresholds still pay for SAM 3 at every GSD | B − A (land cover, mean of draws) > 0 at every level, LoveDA and Potsdam | moderate–high |
+| G1v | Vaihingen replicates the direction | rung A gap(4) − gap(1) with jackknife CI below 0 | moderate |
+
+Reasoning, stated now. SAM 3 is a high-resolution concept segmenter (1008² input, 288² semantic head) whose
+advantage is boundary and small-object quality; coarsening removes exactly that, while CLIP's 448 input
+with 224 windows already sees little detail. GID's reversal suggests the crossing lies near 4 m. G2 is low
+confidence because GID differs from LoveDA in sensor, region and vocabulary too.
+
+Descriptive, not predictions: ConInfer's gap to SAM 3 and to SegEarth-OV per level; per-class IoU per level;
+full mIoU; lever-2 gain C − B per level; the GSD at which the gap crosses 0, by linear interpolation, if it
+does.
+
+## 4. Branches (`gsd.py score` prints the one that applies)
+
+| outcome | reading |
+|---|---|
+| any gate ⛔ | not read; fix and re-run with the bars unchanged |
+| G1 ✅ on both, G2 ✅ | which backbone family leads is set by GSD; at satellite GSD the CLIP pipeline matches or passes SAM 3 on the same scenes (GID's reversal reproduced under control) |
+| G1 ✅ on both, G2 ⛔ | SAM 3's lead shrinks with GSD but survives at 4.8 m; GID's reversal is not explained by resolution alone |
+| G1 ✅ on one dataset | report per dataset; no general GSD claim |
+| G1 ⛔ on both | SAM 3's lead does not depend on GSD; the scale reading of the crop result is bounded, and GID's reversal is not resolution |
+| G3 ⛔ with G1 ✅ | the shrinkage is a threshold effect at the published operating point, absorbed by equal calibration; say so beside G1 |
+
+⛔ **Not allowed after seeing data:** changing the factors, the degradation, the tiles, the thinning, the
+pipelines, the scene units or the bars; adding a level; promoting a descriptive quantity to a finding.
+An operational fault (a crash, a wrong path) may be fixed by a dated amendment committed before any frame of
+the affected run is read.
+
+**Changes from the plan described in chat before this commit (none of it run):** scoring against downsampled
+ground truth is dropped (native ground truth only, so every level scores the same pixels); ProC-SAM3 is
+dropped for cost; the scale × area factorial on Potsdam is deferred to its own pre-registration.
+
+## 5. Cost and command
+
+About 10,400 tile-runs per pipeline (LoveDA 835 × 5, Potsdam 1,008 × 4, Vaihingen 742 × 3). At the recorded
+speeds (SegEarth-OV ≈ 4 s/tile with the pure-torch AdaptiveConv, SAM 3 ≈ 0.85 s, ConInfer well under 1 s)
+that is ≈ 12 h SegEarth-OV + 2.5 h SAM 3 + ≈ 1 h ConInfer, plus `fair_eval.py` fits on CPU: **≈ 16–20 h**,
+resumable. Caches are deleted after each JSON; degraded images after each level.
+
+```bash
+cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs && nohup bash scripts/run_gsd.sh > ~/logs/gsd.log 2>&1 &
+tail -f ~/logs/gsd.log
+# stage 1 only:  DATASETS=loveda,potsdam nohup bash scripts/run_gsd.sh > ~/logs/gsd.log 2>&1 &
+```
+
+## 6. Outcome
+
+*(to be filled after the run, from `results/gsd/gsd.md`)*

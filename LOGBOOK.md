@@ -2253,3 +2253,11 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   results; all others reused from the two existing numbers files (only collisions \vaiPub, \vaiTiles, identical).
 - Bibliographies merged (18 shared keys identical) plus 10 genre / spatial-validation references, to be verified.
 - Build: 11 pages, 0 errors, 0 undefined references, 0 overfull boxes. Old folders kept as sources.
+
+## 25 Oct 2026 — GSD pre-registered
+
+- New direction chosen after the merge: does ground sampling distance decide which training-free pipeline wins?
+  Motivated by SegEarth-OV3 losing to SegEarth-OV only on GID (4 m) and by the crop result's scale reading.
+- `prereg/predict_gsd.md` (G1–G4, G1v, branch table), `scripts/gsd.py`, `scripts/run_gsd.sh`, `scripts/test_gsd.py`
+  (GSD-SYNTH PASS). Committed before any degraded tile was run.
+- Plan changes before commit: native ground truth only; ProC-SAM3 dropped (cost); scale × area factorial deferred.
