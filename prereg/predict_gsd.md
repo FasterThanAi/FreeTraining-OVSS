@@ -117,3 +117,21 @@ tail -f ~/logs/gsd.log
 ## 6. Outcome
 
 *(to be filled after the run, from `results/gsd/gsd.md`)*
+
+## 7. Prior art check (25 Oct, after the commit; changes no design choice)
+
+⚠️ **Search-snippet level only.** arxiv.org, alphaxiv, Hugging Face and Semantic Scholar are blocked from the
+working container, so no full text was read. Re-check the closest items below against their PDFs before writing.
+
+| work | what it does with resolution | overlap with this experiment |
+|---|---|---|
+| GEO-Bench-2 (arXiv 2511.15658) | ⚠️ **GSD ablation**: coarsens val/test images of datasets under 10 m, train kept native, a subset of models, effect sizes per dataset | closest prior art on the *method* (coarsen the same scenes). Fine-tuned geospatial foundation models, not training-free OVSS; no CLIP-vs-SAM ranking, no GID question. **Cite it.** |
+| Scale-MAE (ICCV 2023), Cross-Scale MAE (2024) | kNN / segmentation at several downsampled GSDs | pre-training papers; frozen-encoder probes, not zero-shot pipelines |
+| RSPDBench (arXiv 2609.23427), REOBench (2505.16793) | robustness to physically grounded product defects / synthetic corruptions | robustness benchmarks; whether either includes a GSD sweep for OVSS pipelines is unverified |
+| Osco et al. 2023 (2306.16623); Rafaeli et al. 2024 (2408.06970) | SAM / SAM 2 across UAV-to-satellite resolutions | prompt-type effects, no controlled sweep on the same scenes, no CLIP pipeline |
+| Dabaja & Celik 2026 (2607.09583) | SAM 3 zero/one-shot on AID, DIOR, iSAID; snippets say resolution limits | no controlled GSD sweep visible in snippets; unverified |
+| SegEarth-OV, SegEarth-OV3, OVRSISBench, ConInfer, ReAttnCLIP, DR-Seg, ReSeg-CLIP | none visible in abstracts | no paper found explaining SegEarth-OV3's GID reversal |
+
+**Reading.** Coarsening the same scenes is not new as a method (GEO-Bench-2 does it). What was not found:
+a GSD sweep across training-free open-vocabulary pipelines, whether it reorders backbone families, and a
+controlled test of the GID reversal. The claim must be stated that narrowly.

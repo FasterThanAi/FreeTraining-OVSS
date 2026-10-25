@@ -2264,3 +2264,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - First launch stopped at LoveDA k = 1 before SAM 3 ran: `measure_discard_rate.py`'s data_root guard refused
   `~/outputs/gsd/...`. Amendment A1: `--derived-manifest` accepts a degraded dir only when its `gsd.py make`
   manifest names sources under the config's data_root and these exact img/ann dirs. Guard otherwise unchanged.
+- Prior-art check for GSD (search snippets; full-text hosts blocked): GEO-Bench-2 already coarsens the same
+  scenes (fine-tuned GFMs) and must be cited; no GSD sweep across training-free OVSS pipelines or GID-reversal
+  explanation found. Recorded in `prereg/predict_gsd.md` §7.
