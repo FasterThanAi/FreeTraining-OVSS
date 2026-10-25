@@ -100,6 +100,10 @@ def main():
     ap.add_argument('--config', default='configs/cfg_loveda.py')
     ap.add_argument('--img-dir', default='data/LoveDA/img_dir/val')
     ap.add_argument('--ann-dir', default='data/LoveDA/ann_dir/val')
+    ap.add_argument('--derived-manifest', default=None,
+                    help='manifest.json written by scripts/gsd.py make. Lets --img-dir/--ann-dir '
+                         'sit outside the config data_root, but ONLY if the manifest records '
+                         'source dirs under that data_root and names these exact dirs.')
     ap.add_argument('--out', default=os.path.expanduser('~/outputs/week2'))
     ap.add_argument('--limit', type=int, default=0,
                     help='0 = all images. ⚠️ Takes the FIRST n in FILENAME order, '
@@ -233,7 +237,24 @@ def main():
     # produced a complete, plausible five-fold table whose baseline was 25 mIoU
     # below the published value. Nothing downstream could have caught it.
     root = getattr(cfg, 'data_root', None)
-    if root and str(root) not in str(args.img_dir):
+    derived_ok = False
+    if root and args.derived_manifest:
+        # A degraded copy of the config's own tiles (prereg/predict_gsd.md). The guard's purpose is
+        # kept: the manifest must say the tiles came from THIS config's data_root, and must sit
+        # beside the very img/ and ann/ dirs passed here.
+        import json as _json
+        mp = Path(args.derived_manifest).expanduser().resolve()
+        man = _json.loads(mp.read_text())
+        rr = Path(str(root)).resolve()
+        src_ok = all(Path(man[k]).resolve().is_relative_to(rr) for k in ('src_img', 'src_ann'))
+        dirs_ok = (Path(args.img_dir).resolve() == mp.parent / 'img'
+                   and Path(args.ann_dir).resolve() == mp.parent / 'ann')
+        if not (src_ok and dirs_ok):
+            raise SystemExit(f'\n⛔ --derived-manifest {mp} does not vouch for these dirs: sources '
+                             f'under {rr}? {src_ok}; img/ann beside the manifest? {dirs_ok}\n')
+        derived_ok = True
+        print(f'  derived tiles: factor {man.get("factor")} of {man["src_img"]} (manifest {mp})')
+    if root and not derived_ok and str(root) not in str(args.img_dir):
         raise SystemExit(
             f'\n⛔ CONFIG / IMAGE-DIRECTORY MISMATCH -- refusing to run.\n\n'
             f'   --config   {args.config}\n'

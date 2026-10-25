@@ -56,7 +56,7 @@ cache_one() {
     SegEarth-OV3)
       act segov3 || return 1
       (cd "$SEG3" && python "$REPO/scripts/measure_discard_rate.py" --config "configs/cfg_$ds.py" \
-         --img-dir "$img" --ann-dir "$ann" --out "$d" --cache-dir "$d/cache" --cache-full --cache-stride 2) > "$log" 2>&1 \
+         --img-dir "$img" --ann-dir "$ann" --derived-manifest "$(dirname "$img")/manifest.json" --out "$d" --cache-dir "$d/cache" --cache-full --cache-stride 2) > "$log" 2>&1 \
         || { tail -n 8 "$log" >&2; return 1; }
       local m; m=$(miou_sam "$d/discard_summary.md") ;;
     SegEarth-OV|ConInfer)

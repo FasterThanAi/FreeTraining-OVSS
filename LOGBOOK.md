@@ -2261,3 +2261,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - `prereg/predict_gsd.md` (G1–G4, G1v, branch table), `scripts/gsd.py`, `scripts/run_gsd.sh`, `scripts/test_gsd.py`
   (GSD-SYNTH PASS). Committed before any degraded tile was run.
 - Plan changes before commit: native ground truth only; ProC-SAM3 dropped (cost); scale × area factorial deferred.
+- First launch stopped at LoveDA k = 1 before SAM 3 ran: `measure_discard_rate.py`'s data_root guard refused
+  `~/outputs/gsd/...`. Amendment A1: `--derived-manifest` accepts a degraded dir only when its `gsd.py make`
+  manifest names sources under the config's data_root and these exact img/ann dirs. Guard otherwise unchanged.

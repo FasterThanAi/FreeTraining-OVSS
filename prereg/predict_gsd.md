@@ -94,6 +94,13 @@ the affected run is read.
 ground truth is dropped (native ground truth only, so every level scores the same pixels); ProC-SAM3 is
 dropped for cost; the scale × area factorial on Potsdam is deferred to its own pre-registration.
 
+**Amendment A1 (25 Oct, operational fault, before any frame was read).** The first launch stopped at
+LoveDA k = 1 before SAM 3 ran: `measure_discard_rate.py` refuses an image directory outside the config's
+`data_root` (its guard against running one dataset's vocabulary on another's imagery), and the degraded
+tiles live under `~/outputs/gsd/`. Fix: a `--derived-manifest` flag that accepts such a directory only if
+the `gsd.py make` manifest beside it records source dirs under that `data_root` and names these exact
+`img/` and `ann/` dirs; the runner passes it. No design choice, tile, level or bar changes.
+
 ## 5. Cost and command
 
 About 10,400 tile-runs per pipeline (LoveDA 835 × 5, Potsdam 1,008 × 4, Vaihingen 742 × 3). At the recorded
