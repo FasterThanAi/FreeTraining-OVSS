@@ -2276,3 +2276,13 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - G1 ✅ LoveDA only (gap A −6.52), ⛔ Potsdam (gap GROWS +9.83); G2 ⛔ (+2.81 at 4.8 m); G3 ⛔ (calibrated gap flat on
   LoveDA, growing elsewhere); G4 ✅. Branch: per dataset; LoveDA's shrinkage is the published threshold. GID's
   reversal is not resolution alone.
+
+## 27 Oct 2026 — resolution section written; eqcal released as a tool
+
+- `paper_audit/`: Choice 6 (ground sampling distance), Fig. 2 (`scripts/fig_gsd.py` → `docs/fig14_gsd`),
+  GEO-Bench-2 cited; six choices throughout. 12 pp, 0 errors / undefined / overfull.
+- `tools/eqcal/`: numpy-only package (`pip install ./tools/eqcal`): tile format + writer, rungs A/B/C on shared
+  draws, scene-unit jackknife and DEFF, report card with the six-choice checklist, `compare` that refuses
+  mismatched draws. `python -m eqcal selftest` PASS; `tests/test_against_fair_eval.py` PASS (random, scene,
+  separate-calibration draws: identical draws, rungs, τ, w, recovery). ⏳ Real-cache check on the workstation:
+  `scripts/run_eqcal_check.sh` (re-runs on the recorded caches, compares with results/fair/*.json).

@@ -179,7 +179,9 @@ the small steps cannot be resolved on the benchmarks they are reported on.
   pipelines (Sec.~\ref{sec:crop}); and scene-unit resolution makes about a quarter of significant
   steps unresolved (Sec.~\ref{sec:unit}); and an apparent resolution effect on SAM~3's lead is a
   threshold effect that equal calibration removes (Sec.~\ref{sec:gsd}).
-\item A reporting protocol (Sec.~\ref{sec:recommend}) that a paper can follow at no extra GPU cost.
+\item A reporting protocol (Sec.~\ref{sec:recommend}) that a paper can follow at no extra GPU cost, and
+  \texttt{eqcal}, a numpy-only tool that produces it from the per-class scores a pipeline already computes and
+  matches the evaluation code behind our equal-calibration numbers exactly.
 \end{enumerate}
 
 Every prediction was committed to version control before its run; failed predictions are listed in
@@ -963,7 +965,11 @@ sensors also differ in blur, noise and spectral response.
 \section{Recommendations}
 \label{sec:recommend}
 
-None of these needs extra GPU time beyond one cached pass per method.
+None of these needs extra GPU time beyond one cached pass per method. We release \texttt{eqcal}, which takes
+each tile's per-class scores and labels, runs rungs A, B and C on shared calibration draws, reports the
+catch-all's share of the metric, the pixels each lever recovers, and scene-unit intervals with the design
+effect, and compares methods only when their tiles, labels and draws are identical; it matches the evaluation code behind
+this paper's equal-calibration numbers exactly.
 \begin{enumerate}\itemsep1pt
 \item \textbf{Count the labels.} State how many labelled target tiles set the threshold, and compare
   methods after an equal, reported calibration (both levers fitted on the same tiles), beside the
