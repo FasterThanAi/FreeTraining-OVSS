@@ -86,3 +86,27 @@
 \newcommand{\auCertTileLo}{0.13} \newcommand{\auCertTileHi}{0.18}
 \newcommand{\auCertDelta}{0.20}
 \newcommand{\auCertKeepLo}{30} \newcommand{\auCertKeepHi}{62}
+
+% ---- ground sampling distance (prereg/predict_gsd.md §6, results/gsd/gsd.md; land-cover mIoU)
+% gap = SAM 3 (SegEarth-OV3) - SegEarth-OV, same scenes; A = published thresholds, C = both levers, 200 tiles, 3 draws
+\newcommand{\gsdLoveTiles}{835}  \newcommand{\gsdPotsTiles}{1{,}008}  \newcommand{\gsdVaiTiles}{398}
+\newcommand{\gsdLoveAone}{+9.33}  \newcommand{\gsdLoveAend}{+2.81}
+\newcommand{\gsdLoveAendLo}{+1.19} \newcommand{\gsdLoveAendHi}{+4.43}
+\newcommand{\gsdLoveAchg}{$-$6.52} \newcommand{\gsdLoveAchgLo}{$-$7.89} \newcommand{\gsdLoveAchgHi}{$-$5.15}
+\newcommand{\gsdLoveCone}{+5.78}  \newcommand{\gsdLoveCend}{+5.96}
+\newcommand{\gsdPotsAone}{+12.37} \newcommand{\gsdPotsAend}{+22.20}
+\newcommand{\gsdPotsAchg}{+9.83}  \newcommand{\gsdPotsAchgLo}{+7.34} \newcommand{\gsdPotsAchgHi}{+12.31}
+\newcommand{\gsdPotsCone}{+13.90} \newcommand{\gsdPotsCend}{+21.47}
+\newcommand{\gsdVaiAone}{+39.20}  \newcommand{\gsdVaiAend}{+38.79}
+\newcommand{\gsdVaiAchg}{$-$0.41} \newcommand{\gsdVaiAchgLo}{$-$2.75} \newcommand{\gsdVaiAchgHi}{+1.93}
+\newcommand{\gsdVaiCone}{+28.95}  \newcommand{\gsdVaiCend}{+33.95}
+% lever 1 (B - A, land cover, mean of draws), native -> coarsest
+\newcommand{\gsdLvSamLove}{+1.28 $\to$ +6.15} \newcommand{\gsdLvOvLove}{+4.37 $\to$ +4.07}
+\newcommand{\gsdLvSamPots}{+0.56 $\to$ +2.75} \newcommand{\gsdLvOvPots}{+2.57 $\to$ +1.49}
+\newcommand{\gsdLvSamVai}{+2.16 $\to$ +5.13}  \newcommand{\gsdLvOvVai}{+6.35 $\to$ +3.96}
+% absolute rung A, native -> coarsest
+\newcommand{\gsdLoveSamA}{47.27 $\to$ 24.17} \newcommand{\gsdLoveOvA}{37.93 $\to$ 21.36}
+\newcommand{\gsdLoveCnA}{38.72 $\to$ 15.58}
+\newcommand{\gsdLoveSamC}{49.14 $\to$ 33.26}
+\newcommand{\gsdGidSam}{42.2} \newcommand{\gsdGidOv}{46.3}
+\newcommand{\gsdCacheGap}{0.01}

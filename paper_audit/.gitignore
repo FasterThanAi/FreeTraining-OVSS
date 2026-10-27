@@ -4,3 +4,5 @@
 *.log
 *.out
 build.log
+*.fdb_latexmk
+*.fls

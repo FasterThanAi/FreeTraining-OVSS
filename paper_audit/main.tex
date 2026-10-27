@@ -1,8 +1,8 @@
 % =====================================================================
 %  The merged audit paper (22 Oct 2026): paper_tgrs/ + paper_context/ in one.
 %
-%  Organised around five protocol choices that training-free open-vocabulary
-%  remote-sensing papers do not report. Sections IV-VIII take one choice each.
+%  Organised around six protocol choices that training-free open-vocabulary
+%  remote-sensing papers do not report. Sections IV-IX take one choice each.
 %
 %  EVERY NUMBER COMES FROM A NUMBERS FILE, and each macro there names its
 %  source results file:
@@ -52,8 +52,8 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 
 \begin{abstract}
 Training-free open-vocabulary segmenters for remote sensing are ranked by single mIoU numbers on
-tiled benchmarks. We show that five choices behind those numbers, none of which the papers report,
-each move mIoU by as much as a published method step or more. (1)~\emph{The threshold and its label
+tiled benchmarks. We show that six choices behind those numbers, none of which the papers report,
+each move mIoU or a comparison by as much as a published method step or more. (1)~\emph{The threshold and its label
 budget.} Every pipeline tunes a confidence threshold on labelled target tiles. Spending the same
 \calibTiles{} tiles on one threshold and one scale per class gains \vaiEETot{} to \dlrTotal{}~mIoU
 on five SAM~3 benchmarks, verified end to end; under this equal calibration the published ranking of
@@ -69,7 +69,10 @@ misleading one paints absent classes onto SAM~3's tiles and erases present ones 
 (4)~\emph{The batch.} ConInfer's per-tile predictions depend on which tiles share its batch, by
 \bpAbA{}~mIoU. (5)~\emph{The statistical unit.} Tiles are not independent: scene-level design
 effects reach \auDeffLove{}, and \auStepsFlipPct{} of tile-significant method steps lose
-significance once scenes are the unit. Every experiment was pre-registered and every failed
+significance once scenes are the unit. (6)~\emph{The ground sampling distance.} On the same scenes at
+coarser resolution SAM~3's lead over CLIP shrinks at the published thresholds on LoveDA (\gsdLoveAchg{}
+from 0.3 to 4.8\,m) but not under equal calibration, and it grows on Potsdam; a reported reversal at
+4\,m is not explained by resolution alone. Every experiment was pre-registered and every failed
 prediction is reported.
 \end{abstract}
 
@@ -107,10 +110,12 @@ pipelines (Table~\ref{tab:budget}):
   batch is evaluated under a context set by the dataloader.
 \item \textbf{The statistical unit} (Sec.~\ref{sec:unit}). Tiles from one scene are not independent,
   so tile-level significance overstates what a benchmark resolves.
+\item \textbf{The ground sampling distance} (Sec.~\ref{sec:gsd}). Each benchmark fixes one resolution,
+  so comparisons across resolutions also compare regions, sensors and label sets.
 \end{enumerate}
 
 \begin{table*}[t]\centering\small
-\caption{The five unreported choices and what each is worth on our testbed. For scale, ConInfer
+\caption{The six unreported choices and what each is worth on our testbed. For scale, ConInfer
 reports \cnClaim{}~mIoU over SegEarth-OV, and successive CLIP-lineage methods differ by about one to
 three points.}
 \label{tab:budget}
@@ -139,6 +144,10 @@ statistical unit & that tiles of a scene are correlated
   & design effect \auDeffVai{}--\auDeffLove{}; \auStepsFlip{} of \auStepsTileSig{} tile-significant
     steps lose significance at the scene unit; one method on UAVid val \(\pm\)\auUavCI{}
   & \ref{sec:unit} \\
+ground sampling distance & that one resolution per benchmark confounds resolution with region and sensor
+  & SAM~3's lead over SegEarth-OV \gsdLoveAchg{} from 0.3 to 4.8\,m on LoveDA at published thresholds, flat
+    (\gsdLoveCone{} to \gsdLoveCend{}) under equal calibration; grows \gsdPotsAchg{} on Potsdam
+  & \ref{sec:gsd} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -162,13 +171,14 @@ the small steps cannot be resolved on the benchmarks they are reported on.
   (SegEarth-OV3 within 0.04 on LoveDA, Potsdam and Vaihingen; four CLIP baselines within \auResGap{} in
   \auResCells{} cells once their residual setting is identified; the two exceptions are reported), with an instrument that makes every threshold and scale question
   a CPU operation and is verified end to end by the unmodified evaluator.
-\item Measured budgets for five unreported choices (Table~\ref{tab:budget}), each from a
+\item Measured budgets for six unreported choices (Table~\ref{tab:budget}), each from a
   pre-registered experiment with controls.
 \item Three findings that change how comparisons should be read: equal calibration absorbs the
   challengers' land-cover leads but not the lineage's order (Sec.~\ref{sec:audit}); tile isolation
   understates SAM~3 where tiles are smaller than its input, with a hazard of opposite signs across
   pipelines (Sec.~\ref{sec:crop}); and scene-unit resolution makes about a quarter of significant
-  steps unresolved (Sec.~\ref{sec:unit}).
+  steps unresolved (Sec.~\ref{sec:unit}); and an apparent resolution effect on SAM~3's lead is a
+  threshold effect that equal calibration removes (Sec.~\ref{sec:gsd}).
 \item A reporting protocol (Sec.~\ref{sec:recommend}) that a paper can follow at no extra GPU cost.
 \end{enumerate}
 
@@ -200,7 +210,7 @@ an algorithm without a model-selection rule is incomplete. Silva-Rodr{\'i}guez e
 al.~\cite{silva2024closer} found few-shot CLIP adapters tuning hyperparameters on large test subsets.
 TTAB~\cite{zhao2023ttab} and StatA~\cite{zanella2025stata} name batch dependence as a pitfall of
 transductive adaptation in classification, and Bouthillier et al.~\cite{bouthillier2021} show that
-ignored variance misjudges improvements. Our five choices are their remote-sensing, dense-prediction
+ignored variance misjudges improvements. Our six choices are their remote-sensing, dense-prediction
 counterparts; we found no audit of this kind for training-free remote-sensing segmentation.
 
 \paragraph*{Spatial validation}
@@ -899,6 +909,57 @@ Kattenborn et al.~\cite{kattenborn2022} found autocorrelation stronger within th
 acquisitions; our design effects say the same for the benchmarks training-free methods are ranked on.
 
 % =====================================================================
+\section{Choice 6: The Ground Sampling Distance}
+\label{sec:gsd}
+
+Each benchmark fixes one ground sampling distance (GSD), so across benchmarks GSD is confounded with region,
+sensor and label set. The confound matters for one published result: SAM~3 leads the CLIP lineage by 10 to
+39 land-cover points at 5--30\,cm on every benchmark here, yet SegEarth-OV3 reports losing to SegEarth-OV on
+GID at about 4\,m (\gsdGidSam{} against \gsdGidOv{}~\cite{segearthov3}), the only such reversal. GID ships no
+vocabulary, so we cannot run it. We changed GSD alone instead: every tile is area-averaged down by an
+integer factor and interpolated back to its own size, so the file, the pixel grid and the native ground truth
+are unchanged while the information content falls. LoveDA goes from 0.3 to 4.8\,m (GID's regime,
+\gsdLoveTiles{} tiles), Potsdam from 5 to 40\,cm (\gsdPotsTiles{}), Vaihingen from 9 to 36\,cm (\gsdVaiTiles{},
+calibrated on its train split). SAM~3, SegEarth-OV and ConInfer run at every level with their published
+configurations; each is scored at its published threshold with scene-jackknife intervals, and after equal
+calibration (both levers on the same 200 tiles, three draws). Coarsening the same scenes is not itself new;
+GEO-Bench-2 coarsens test imagery to measure the robustness of fine-tuned geospatial models~\cite{geobench2}.
+What is new is asking whether it reorders backbone families. SAM~3 at native GSD reproduces its recorded
+caches exactly on all three datasets, and every cache matches its pipeline's evaluator within
+\gsdCacheGap{}.
+
+\begin{figure*}[!t]\centering
+\includegraphics[width=\textwidth]{fig14_gsd}
+\caption{SAM~3's land-cover lead over SegEarth-OV on the same scenes at coarser GSD. Dashed: each pipeline at
+its published threshold, with a scene-jackknife 95\% band. Solid: both pipelines calibrated on the same 200
+tiles. The cross is the published GID gap, on different scenes and a different label set.}
+\label{fig:gsd}
+\end{figure*}
+
+\paragraph*{The prediction failed}
+We pre-registered that the lead would shrink with GSD on LoveDA and on Potsdam, and with low confidence that
+it would be gone at 4.8\,m. At the published thresholds it shrinks on LoveDA (\gsdLoveAone{} to
+\gsdLoveAend{}, change \gsdLoveAchg{} [\gsdLoveAchgLo{}, \gsdLoveAchgHi{}]) but \emph{grows} on Potsdam
+(\gsdPotsAone{} to \gsdPotsAend{}, \gsdPotsAchg{} [\gsdPotsAchgLo{}, \gsdPotsAchgHi{}]) and is flat on
+Vaihingen (\gsdVaiAchg{} [\gsdVaiAchgLo{}, \gsdVaiAchgHi{}]); at 4.8\,m SAM~3 still leads by \gsdLoveAend{}
+[\gsdLoveAendLo{}, \gsdLoveAendHi{}] (Fig.~\ref{fig:gsd}). \best{GID's reversal is therefore not explained by
+resolution alone}; its sensor, region and vocabulary remain candidates we cannot separate.
+
+\paragraph*{The apparent effect is the threshold}
+Under equal calibration LoveDA's gap does not move (\gsdLoveCone{} at 0.3\,m, \gsdLoveCend{} at 4.8\,m), and on
+Potsdam (\gsdPotsCone{} to \gsdPotsCend{}) and Vaihingen (\gsdVaiCone{} to \gsdVaiCend{}) it grows. The
+shrinkage seen at the published operating points comes from SAM~3's threshold going off-level as the imagery
+coarsens: what per-class thresholds recover for SAM~3 grows from \gsdLvSamLove{} on LoveDA, \gsdLvSamPots{} on
+Potsdam and \gsdLvSamVai{} on Vaihingen, while for SegEarth-OV it stays level or falls (\gsdLvOvLove{},
+\gsdLvOvPots{}, \gsdLvOvVai{}; descriptive, not pre-registered). A comparison across resolutions at published
+thresholds thus measures the thresholds as much as the backbones, the same confound as in
+Sec.~\ref{sec:audit}, and it is consistent with Sec.~\ref{sec:law}: a threshold is a calibration of one score
+distribution, and coarser imagery changes the distribution. In absolute terms all three pipelines degrade
+(LoveDA, published thresholds: SAM~3 \gsdLoveSamA{}, SegEarth-OV \gsdLoveOvA{}, ConInfer \gsdLoveCnA{}), and
+calibration recovers part of SAM~3's loss (\gsdLoveSamC{}). The degradation is simulated by resampling; real
+sensors also differ in blur, noise and spectral response.
+
+% =====================================================================
 \section{Recommendations}
 \label{sec:recommend}
 
@@ -916,6 +977,8 @@ None of these needs extra GPU time beyond one cached pass per method.
   result alone.
 \item \textbf{Report scene-unit intervals} and each benchmark's minimum detectable effect; do not rank on
   UAVid val.
+\item \textbf{Compare across resolutions only under equal calibration}, and state each benchmark's GSD;
+  a threshold tuned at one GSD is not the right threshold at another.
 \end{enumerate}
 
 % =====================================================================
@@ -945,20 +1008,25 @@ to carry half the context gain and carries none. Three spilling classes were pre
 found; ConInfer was predicted to spill and contrasts instead; on Vaihingen the window was predicted to help all
 four pipelines and fails for SegEarth-OV at its published resize; ConInfer's gain was predicted to survive
 matched scale and survives on neither dataset; on LoveDA the window was predicted, with low confidence, to beat
-the tile alone and does not. All are recorded in the pre-registration files.
+the tile alone and does not. SAM~3's lead over CLIP was predicted to shrink with GSD on LoveDA and Potsdam, to
+survive equal calibration, and (with low confidence) to vanish at 4.8\,m; it shrank on LoveDA only, did not
+survive calibration, and did not vanish. Our GSD levels are simulated by resampling, and the GSD tile-identity
+check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
+no number changed). All are recorded in the pre-registration files.
 
 % =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-A training-free mIoU on a tiled remote-sensing benchmark is produced under five choices that its paper does not
+A training-free mIoU on a tiled remote-sensing benchmark is produced under six choices that its paper does not
 report: a threshold set with an uncounted labelled budget, a hand-written vocabulary, a crop of an orthophoto, a
-batch, and an implicit assumption that tiles are independent. Each moves the number by as much as a published
+batch, an implicit assumption that tiles are independent, and one ground sampling distance. Each moves the number, or a comparison, by as much as a published
 method step. Made explicit on a common testbed, they leave the order of the CLIP lineage intact, erase the
 land-cover leads of two 2026 challengers, show that tile isolation understates SAM~3 where tiles are smaller
 than its input and that the same channel misleads it, show that a transductive method's score depends on its
-batch, and show that about a quarter of significant small steps are not resolved for new scenes. The labels
-behind the threshold cannot be removed and are worth more as training data. We recommend that these five choices
+batch, show that about a quarter of significant small steps are not resolved for new scenes, and show that an apparent
+resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone. The labels
+behind the threshold cannot be removed and are worth more as training data. We recommend that these six choices
 be reported with every number.
 
 \bibliographystyle{IEEEtran}
