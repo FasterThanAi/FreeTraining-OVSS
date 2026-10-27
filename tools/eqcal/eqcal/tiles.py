@@ -47,6 +47,27 @@ def save_meta(out_dir, classes, tau, catch_all=None, method='', dataset='', igno
     (Path(out_dir) / META).write_text(json.dumps(m, indent=1))
 
 
+# Older caches carry no bg_idx; there the catch-all is located by name, as the paper's scripts do.
+CATCH_ALL_ALIASES = ['background', 'clutter', 'unlabeled', 'unlabelled', 'void', 'ignore', 'other', 'misc']
+
+
+def catch_all_index(classes, bg_idx, where):
+    """The class index sub-threshold pixels go to: a catch-all found by name; else, where bg_idx
+    points past the class list, an unscored sink; else refuse. Never guess (guessing made a real
+    class the discard target once, and the tables still looked plausible)."""
+    low = [c.lower() for c in classes]
+    named = next((low.index(a) for a in CATCH_ALL_ALIASES if a in low), None)
+    if named is not None:
+        if bg_idx is not None and int(bg_idx) != named:
+            raise SystemExit(f'{where}: bg_idx {bg_idx} in _meta.json but the catch-all `{classes[named]}` '
+                             f'is class {named}; fatal')
+        return named
+    if bg_idx is not None and int(bg_idx) >= len(classes):
+        return len(classes)
+    raise SystemExit(f'{where}: no catch-all among {classes} and no sink bg_idx in _meta.json; fatal '
+                     f'(the discard target is not derivable from the arrays)')
+
+
 class TileSet:
     """Reads either format. Attributes: names (sorted stems), classes, nc, bg (catch-all index, or
     nc for a sink), tau, stride (pixel stride the files were written at), fmt."""
@@ -79,12 +100,15 @@ class TileSet:
             # carries bg_idx (0-based), the published prob_thd and the pixel stride.
             m = self.dir / '_meta.json'
             m = json.loads(m.read_text()) if m.is_file() else {}
-            if m.get('bg_idx') is None:
-                raise SystemExit(f'{self.dir}: SegEarth-style cache without bg_idx in _meta.json; fatal '
-                                 f'(the discard target is not derivable from the arrays)')
             self.fmt = 'segearth'
-            self.classes = [str(c) for c in (z['classes'] if 'classes' in z.files else m['classes'])]
-            self.nc, self.bg = len(self.classes), int(m['bg_idx'])
+            if 'classes' in z.files:
+                self.classes = [str(c) for c in z['classes']]
+            elif 'classes' in m:
+                self.classes = [str(c) for c in m['classes']]
+            else:
+                raise SystemExit(f'{self.dir}: no class list in the tiles or _meta.json; fatal')
+            self.nc = len(self.classes)
+            self.bg = catch_all_index(self.classes, m.get('bg_idx'), self.dir)
             self.tau, self.ignore = m.get('prob_thd'), None
             self.stride = int(m.get('stride', 1) or 1)
             self.method, self.dataset = m.get('method', ''), m.get('dataset', '')

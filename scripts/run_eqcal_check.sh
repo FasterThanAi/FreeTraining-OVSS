@@ -19,6 +19,9 @@ for J in SegEarth-OV3 ConInfer ProC-SAM3; do
     if [ ! -d "$c" ] || { [ -n "$cc" ] && [ ! -d "$cc" ]; }; then echo "| $(basename "$f") | cache not on disk |" >> "$OUT/check.md"; continue; fi
     echo "######## $f  $(date)"
     log="$OUT/$(basename "$f" .json).log"
+    if [ -f "$log" ] && tail -n 1 "$log" | grep -q 'EQCAL-RECORDED PASS'; then
+      echo "   already passed"; echo "| $(basename "$f") | EQCAL-RECORDED PASS |" >> "$OUT/check.md"; continue
+    fi
     (cd tools/eqcal && python tests/check_recorded.py --fair-json "$REPO/$f") > "$log" 2>&1
     v=$(tail -n 1 "$log"); echo "   $v"
     echo "| $(basename "$f") | $v |" >> "$OUT/check.md"
