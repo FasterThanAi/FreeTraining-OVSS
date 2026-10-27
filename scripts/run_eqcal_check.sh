@@ -28,7 +28,7 @@ for J in SegEarth-OV3 ConInfer ProC-SAM3; do
   done
 done
 cat "$OUT/check.md"
-git add "$OUT" && git commit -q -m "eqcal: check against the recorded fair_eval runs" || echo "  nothing new to commit"
+git add "$OUT" && git add -f "$OUT"/*.log && git commit -q -m "eqcal: check against the recorded fair_eval runs" || echo "  nothing new to commit"
 GIT_TERMINAL_PROMPT=0 git push -q 2>/dev/null || { GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit && \
   GIT_TERMINAL_PROMPT=0 git push -q; } && echo "✅ pushed — tell Claude it is pushed." \
   || echo "⛔ push failed: run  git push  (GitHub token) and tell Claude"
