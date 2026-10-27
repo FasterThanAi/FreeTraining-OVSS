@@ -250,7 +250,11 @@ def analyse(res, datasets):
                 gates[f'G-t {ds}'] = f'⛔ tile list differs at {key}'
             if r['gt_hash'] != gt0:
                 gates[f'G-t {ds}'] = f'⛔ ground truth differs at {key}'
-            if r['classes'] != cls or r['bg'] != bg:
+            # Class COUNT and catch-all index, not names: SAM 3's cache records its prompt words
+            # (`road`, `grass`) and the CLIP caches the dataset's names (`impervious_surface`,
+            # `low_vegetation`) for the same labels; the ground-truth hash above pins the labels.
+            # Amendment A2 in prereg/predict_gsd.md.
+            if len(r['classes']) != len(cls) or r['bg'] != bg:
                 gates[f'G-t {ds}'] = f'⛔ classes differ at {key}'
         gates.setdefault(f'G-t {ds}', '✅ identical tiles, labels and classes at every level and pipeline')
         if gates[f'G-t {ds}'].startswith('⛔'):

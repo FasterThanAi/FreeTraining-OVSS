@@ -114,9 +114,44 @@ tail -f ~/logs/gsd.log
 # stage 1 only:  DATASETS=loveda,potsdam nohup bash scripts/run_gsd.sh > ~/logs/gsd.log 2>&1 &
 ```
 
-## 6. Outcome
+## 6. Outcome — scored 27 Oct (`results/gsd/gsd.md`)
 
-*(to be filled after the run, from `results/gsd/gsd.md`)*
+**Amendment A2 (27 Oct, made AFTER the run was scored, stated as such).** The first scoring printed G-t ⛔ on
+Potsdam and Vaihingen ("classes differ"). Cause: SAM 3's cache records its prompt words (`road`, `grass`) and the
+CLIP caches the dataset's names (`impervious_surface`, `low_vegetation`) for the same six labels in the same
+order. Tiles, ground-truth hashes, class count and catch-all index are identical at every level and pipeline
+(checked file by file). G-t now compares class count and catch-all index; the ground-truth hash pins the labels.
+No number changed, no bar moved. ⚠️ The LoveDA scorecard and every per-pipeline line in the run log were seen
+before this fix, so the fix is a scorer correction made with outcomes known.
+
+**Gates.** G-synth ✅; G0 ✅ on all three (LoveDA 47.14 vs 47.14, Potsdam 57.99 vs 57.99, Vaihingen 60.75 vs
+60.75); G-t ✅ (after A2); G-cache ✅ in all 36 runs (largest gap 0.01); G-rule ✅.
+
+| | prediction | measured | |
+|---|---|---|---|
+| ⭐ G1 | lead shrinks with GSD, LoveDA **and** Potsdam | LoveDA gap A **+9.33 → +2.81**, change −6.52 [−7.89, −5.15]; ⛔ Potsdam **+12.37 → +22.20**, change **+9.83** [+7.34, +12.31] | ⛔ (one dataset) |
+| ⭐ G2 | lead gone at 4.8 m on LoveDA | +2.81 [+1.19, +4.43] | ⛔ |
+| G3 | shrinkage holds under equal calibration | LoveDA gap C **+5.78 → +5.96** (flat); Potsdam +13.90 → +21.47 | ⛔ |
+| G4 | SAM 3 lever 1 > 0 at every GSD | LoveDA +1.28 … +6.15; Potsdam +0.56 … +2.75 | ✅ |
+| G1v | Vaihingen gap falls, CI < 0 | +39.20 → +38.79, change −0.41 [−2.75, +1.93] | ⛔ |
+
+**Branches that apply.** "G1 ✅ on one dataset → report per dataset; no general GSD claim", and on LoveDA
+"G3 ⛔ with G1 ✅ → the shrinkage is a threshold effect at the published operating point, absorbed by equal
+calibration". With G2 ⛔: **GID's reversal is not explained by resolution alone.**
+
+**What the data support.**
+1. ⛔ **Coarser GSD does not erode SAM 3's lead over the CLIP pipelines once both are calibrated on the same 200
+   tiles**: flat on LoveDA (+5.78 → +5.96 from 0.3 to 4.8 m), growing on Potsdam (+13.90 → +21.47) and Vaihingen
+   (+28.95 → +33.95). At 4.8 m on LoveDA scenes, calibrated SAM 3 still leads by ~6.
+2. ⭐ **LoveDA's apparent shrinkage at the published thresholds (−6.52, CI < 0) is the threshold, not the
+   backbone.** A comparison at published operating points across resolutions confounds GSD with how mis-set each
+   pipeline's threshold becomes.
+3. Descriptive, post hoc, NOT a prediction: SAM 3's lever-1 gain (B − A) grows with GSD on all three datasets
+   (LoveDA +1.28 → +6.15, Potsdam +0.56 → +2.75, Vaihingen +2.16 → +5.13), while SegEarth-OV's is flat or falls
+   (LoveDA +4.37 → +4.07, Potsdam +2.57 → +1.49, Vaihingen +6.35 → +3.96). SAM 3's published τ goes off-level as
+   the imagery coarsens, consistent with the threshold law's "a threshold is a per-class calibration of a score
+   distribution". ConInfer degrades fastest everywhere (LoveDA 38.72 → 15.58 at rung A). ⚠️ Simulated resampling,
+   one CLIP baseline for the gap, 835 / 1008 / 398 tiles.
 
 ## 7. Prior art check (25 Oct, after the commit; changes no design choice)
 

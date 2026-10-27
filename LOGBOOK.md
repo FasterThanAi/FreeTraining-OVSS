@@ -2267,3 +2267,12 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Prior-art check for GSD (search snippets; full-text hosts blocked): GEO-Bench-2 already coarsens the same
   scenes (fine-tuned GFMs) and must be cited; no GSD sweep across training-free OVSS pipelines or GID-reversal
   explanation found. Recorded in `prereg/predict_gsd.md` §7.
+
+## 27 Oct 2026 — GSD scored
+
+- Run finished and pushed (36 pipeline × level runs, every G-cache within 0.01, G0 exact on all three datasets).
+- First score printed G-t ⛔ on Potsdam/Vaihingen: SAM 3 stores prompt words, CLIP caches dataset names, same labels.
+  Amendment A2 (after scoring, stated): compare class count + catch-all index. Re-scored, numbers unchanged.
+- G1 ✅ LoveDA only (gap A −6.52), ⛔ Potsdam (gap GROWS +9.83); G2 ⛔ (+2.81 at 4.8 m); G3 ⛔ (calibrated gap flat on
+  LoveDA, growing elsewhere); G4 ✅. Branch: per dataset; LoveDA's shrinkage is the published threshold. GID's
+  reversal is not resolution alone.
