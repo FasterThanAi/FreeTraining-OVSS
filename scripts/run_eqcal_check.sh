@@ -3,7 +3,10 @@
 # re-run it on every recorded cache still on disk and compare with results/fair/*.json.
 # CPU only. Writes results/eqcal/check.md, commits and pushes.
 #   cd ~/FreeTraining-OVSS && git pull && nohup bash scripts/run_eqcal_check.sh > ~/logs/eqcal_check.log 2>&1 &
+# RERUN_FAIR=1 also re-runs scripts/fair_eval.py today on each run not yet passed and compares all three
+# (recorded / fair_eval today / eqcal), to tell a tool difference from inputs changed after recording.
 set -u -o pipefail
+RERUN_FAIR=${RERUN_FAIR:-0}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$REPO/results/eqcal
 mkdir -p "$OUT" ~/logs
@@ -22,8 +25,10 @@ for J in SegEarth-OV3 ConInfer ProC-SAM3; do
     if [ -f "$log" ] && tail -n 1 "$log" | grep -q 'EQCAL-RECORDED PASS'; then
       echo "   already passed"; echo "| $(basename "$f") | EQCAL-RECORDED PASS |" >> "$OUT/check.md"; continue
     fi
-    (cd tools/eqcal && python tests/check_recorded.py --fair-json "$REPO/$f") > "$log" 2>&1
-    v=$(tail -n 1 "$log"); echo "   $v"
+    X=(); [ "$RERUN_FAIR" = 1 ] && X=(--rerun-fair)
+    (cd tools/eqcal && python tests/check_recorded.py --fair-json "$REPO/$f" "${X[@]}") > "$log" 2>&1
+    v=$(tail -n 1 "$log"); t=$(grep -a "EQCAL-THREEWAY" "$log" | sed "s/EQCAL-THREEWAY //"); echo "   $v $t"
+    [ -n "$t" ] && v="$v; $t"
     echo "| $(basename "$f") | $v |" >> "$OUT/check.md"
   done
 done

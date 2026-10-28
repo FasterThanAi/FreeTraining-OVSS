@@ -2286,3 +2286,7 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   mismatched draws. `python -m eqcal selftest` PASS; `tests/test_against_fair_eval.py` PASS (random, scene,
   separate-calibration draws: identical draws, rungs, τ, w, recovery). ⏳ Real-cache check on the workstation:
   `scripts/run_eqcal_check.sh` (re-runs on the recorded caches, compares with results/fair/*.json).
+- eqcal real-cache check: 9 recorded runs; draws, ground truth, rungs A/B/C, fitted τ and w identical on ALL 9.
+  5 fully PASS; on the 4 SAM 3 / ProC-SAM3 LoveDA/Potsdam runs only the recovery pixel counts differ, on 6 of 12
+  draws (not quoted in the paper). Added a three-way check (`check_recorded.py --rerun-fair`,
+  `RERUN_FAIR=1 bash scripts/run_eqcal_check.sh`) to tell a tool difference from caches changed after 18 Oct.
