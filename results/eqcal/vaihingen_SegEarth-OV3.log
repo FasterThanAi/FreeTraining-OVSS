@@ -1,0 +1,19 @@
+  draw 0: separate calibration set; 200 calibration, 398 evaluation tiles
+  draw 1: separate calibration set; 200 calibration, 398 evaluation tiles
+  draw 2: separate calibration set; 200 calibration, 398 evaluation tiles
+  pass 1: 250/720
+  pass 1: 500/720
+  pass 1: 720/720
+  draw 0: w = [1.99, 0.62, 2.25, 1.99, 0.43, 0.43]
+  draw 1: w = [1.75, 0.84, 2.24, 1.86, 0.40, 0.40]
+  draw 2: w = [1.91, 1.02, 2.10, 1.45, 0.41, 0.41]
+  pass 2: 250/398
+  pass 2: 398/398
+  draw 0: land cover A 71.62 | B 73.74 | C 73.73  (full 60.75 / 62.63 / 62.35)
+  draw 1: land cover A 71.62 | B 73.72 | C 74.27  (full 60.75 / 62.90 / 63.22)
+  draw 2: land cover A 71.62 | B 73.91 | C 74.45  (full 60.75 / 62.59 / 62.84)
+  full mIoU, rung A, all tiles: recorded 60.7500  eqcal 60.7500
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 73.73 eqcal 73.73
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 74.27 eqcal 74.27
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 74.45 eqcal 74.45
+EQCAL-RECORDED PASS

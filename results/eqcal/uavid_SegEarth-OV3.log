@@ -1,0 +1,18 @@
+  exclude_re '_(flipped|shifted)'
+  draw 0: separate calibration set; 200 calibration, 70 evaluation tiles
+  draw 1: separate calibration set; 200 calibration, 70 evaluation tiles
+  draw 2: separate calibration set; 200 calibration, 70 evaluation tiles
+  pass 1: 250/270
+  pass 1: 270/270
+  draw 0: w = [0.98, 1.77, 0.39, 0.57, 2.58, 0.39, 2.58]
+  draw 1: w = [0.98, 1.77, 0.39, 0.57, 2.58, 0.39, 2.58]
+  draw 2: w = [0.98, 1.77, 0.39, 0.57, 2.58, 0.39, 2.58]
+  pass 2: 70/70
+  draw 0: land cover A 57.15 | B 58.17 | C 64.82  (full 56.87 / 57.92 / 63.57)
+  draw 1: land cover A 57.15 | B 58.17 | C 64.82  (full 56.87 / 57.92 / 63.57)
+  draw 2: land cover A 57.15 | B 58.17 | C 64.82  (full 56.87 / 57.92 / 63.57)
+  full mIoU, rung A, all tiles: recorded 56.8719  eqcal 56.8719
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 64.82 eqcal 64.82
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 64.82 eqcal 64.82
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 64.82 eqcal 64.82
+EQCAL-RECORDED PASS
