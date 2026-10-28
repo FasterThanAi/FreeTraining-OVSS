@@ -89,6 +89,17 @@ python -m eqcal compare runs/baseline_loveda.json runs/mymethod_loveda.json --ou
 Run every method with the same `--calib`, `--seeds` and scene option; the tile names and ground
 truth must match.
 
+## How it was verified
+
+- `python -m eqcal selftest`: the threshold fit equals brute force, the pixel rule equals the histogram, t
+  quantiles, scene-disjoint draws, the design effect, a dataset with no catch-all, and refusal of mismatched draws.
+- `tests/test_against_fair_eval.py`: identical to the paper's `scripts/fair_eval.py` on synthetic caches, for
+  random, scene-disjoint and separate-split calibration.
+- `tests/check_recorded.py` on nine recorded runs (SAM 3 on five datasets, ConInfer and ProC-SAM3 on two each):
+  identical draws, per-class IoU at every rung, thresholds and scales on all nine (`results/eqcal/check.md`).
+  On four runs the rung-C pixel-recovery counts differ from the record by at most 34 pixels; `fair_eval.py`
+  re-run today differs from its record identically, and eqcal equals it exactly.
+
 ## What it assumes, and what it does not do
 
 - The decision is "argmax, then catch-all below one threshold". Pipelines with another final rule

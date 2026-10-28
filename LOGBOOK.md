@@ -2290,3 +2290,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   5 fully PASS; on the 4 SAM 3 / ProC-SAM3 LoveDA/Potsdam runs only the recovery pixel counts differ, on 6 of 12
   draws (not quoted in the paper). Added a three-way check (`check_recorded.py --rerun-fair`,
   `RERUN_FAIR=1 bash scripts/run_eqcal_check.sh`) to tell a tool difference from caches changed after 18 Oct.
+- Three-way check done (28 Oct): on the 4 runs, eqcal = fair_eval.py today exactly; both differ from the 18 Oct record
+  only in rung-C recovery counts, ≤ 34 px (≤ 0.0003%). Tool verified; paper wording upgraded to "reproduces ... exactly
+  on nine recorded runs". Cause (argmax ties under w) is a hypothesis, not tested.

@@ -214,6 +214,14 @@ not erode SAM 3's lead once both pipelines get equal calibration**: gap C LoveDA
 Potsdam's gap at A GROWS (+9.83). ⛔ **GID's reversal is not resolution alone** (G2: +2.81 at 4.8 m). Descriptive only:
 SAM 3's lever-1 gain grows with GSD on all three datasets; ConInfer degrades fastest.
 
+### ✅ `tools/eqcal/` RELEASED AND VERIFIED (27–28 Oct): the equal-calibration protocol as a numpy-only tool
+
+`pip install ./tools/eqcal`; `python -m eqcal report|compare|selftest`. Report card: rungs A/B/C on shared draws, catch-all
+share, recovery, scene-unit SE + DEFF, fitted τ/w, six-choice checklist; `compare` refuses mismatched tiles/labels/draws.
+✅ Exact vs `fair_eval.py` on synthetic data (3 split modes) and on **9 recorded runs** (draws, IoU at every rung, τ, w).
+⚠️ On 4 runs (SAM 3 / ProC-SAM3, LoveDA / Potsdam) the rung-C recovery counts differ from the 18 Oct records by ≤ 34 px;
+`fair_eval.py` re-run today differs identically and eqcal equals it (`results/eqcal/check.md`). Cause untested (argmax ties).
+
 ### ⭐ ONE PAPER NOW: `paper_audit/` (22 Oct) — paper_tgrs + paper_context merged into the audit
 
 *What the Leaderboard Does Not Report: A Pre-Registered Audit of Training-Free OVSS in Remote Sensing.* One section
