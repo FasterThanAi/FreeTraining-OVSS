@@ -2293,3 +2293,16 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Three-way check done (28 Oct): on the 4 runs, eqcal = fair_eval.py today exactly; both differ from the 18 Oct record
   only in rung-C recovery counts, ≤ 34 px (≤ 0.0003%). Tool verified; paper wording upgraded to "reproduces ... exactly
   on nine recorded runs". Cause (argmax ties under w) is a hypothesis, not tested.
+
+## 28 Oct 2026 — audit wave 2 pre-registered: CPR-SAM3 and RSCLIP
+
+- Searched 2025–26 training-free RS-OVSS methods for runnable public code. Usable: **CPR-SAM3** (`Libai247/CPR-SAM3`,
+  unpublished manuscript, built on SegEarth-OV3) and **RSCLIP** (JSTARS 2026, built on SegEarth-OV). No code:
+  ReAttnCLIP, DR-Seg. Excluded: ReSeg-CLIP (no dataset configs/vocabularies), CAFe-DINO (fine-tuned on COCO-Stuff).
+- Read from the code before any run: RSCLIP's released config runs plain SegEarth-OV (`model_type='SegEarth'`); its
+  LoveDA vocabulary adds one word (`water,river`). CPR-SAM3 emits labels only, fixes a different output family per
+  dataset, and builds its prototype bank from the evaluation images (transductive, in its own README).
+- `prereg/predict_audit_wave2.md` committed first (`34eeb1f`). Code: `scripts/cpr_cache.py`, `scripts/audit_wave2.py`
+  (+ `test_audit_wave2.py`, AUDIT-WAVE2-SELFTEST PASS), `scripts/setup_cprsam3.sh` (env cloned from segov3, pinned
+  packages checked), `scripts/run_audit_wave2.sh`; `coninfer_cache.py` now also imports RSCLIP's `segmentor`.
+  ⏳ Needs the DINOv3 LVD-1689M ViT-L checkpoint on the workstation.

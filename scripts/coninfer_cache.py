@@ -52,7 +52,12 @@ from mmengine.runner import Runner
 # configs use paths relative to it and because the repo VENDORS open_clip and
 # dinov3 -- the local copies must win over anything pip installed.
 sys.path.insert(0, str(Path.cwd()))
-import segearth_segmentor          # noqa: F401,E402  (registers SegEarthSegmentation)
+if (Path.cwd() / 'segearth_segmentor.py').is_file():
+    import segearth_segmentor      # noqa: F401,E402  (registers SegEarthSegmentation)
+elif (Path.cwd() / 'segmentor.py').is_file():
+    import segmentor               # noqa: F401,E402  (RSCLIP's repo: registers RSCLIPSegmentation)
+else:
+    raise SystemExit('run from a SegEarth-OV, ConInfer or RSCLIP checkout (no segmentor module in cwd)')
 import custom_datasets             # noqa: F401,E402
 try:                               # absent in the upstream SegEarth-OV repo
     import ConInfer_segmentor      # noqa: F401,E402

@@ -214,6 +214,16 @@ not erode SAM 3's lead once both pipelines get equal calibration**: gap C LoveDA
 Potsdam's gap at A GROWS (+9.83). ⛔ **GID's reversal is not resolution alone** (G2: +2.81 at 4.8 m). Descriptive only:
 SAM 3's lever-1 gain grows with GSD on all three datasets; ConInfer degrades fastest.
 
+### ⏳ AUDIT WAVE 2 PRE-REGISTERED (28 Oct): CPR-SAM3 and RSCLIP. `prereg/predict_audit_wave2.md` (`34eeb1f`)
+
+Two more 2026 methods with public code under the fair-eval draws. **RSCLIP** (JSTARS 2026) vs SegEarth-OV, rungs A/B/C
+(its released config runs plain SegEarth-OV; we set `model_type=RSCLIP`; LoveDA arm with SegEarth-OV's vocabulary
+separates its one extra word). **CPR-SAM3** (unpublished, on SegEarth-OV3) emits labels only: CPR-pub and CPR-cal (its
+output family chosen on the 200 calibration tiles) vs SegEarth-OV3 A and C, plus a transduction arm (prototype bank
+from the scene's own half vs the other half). ⭐ H: ≤ 2 of 6 primary pairs keep a surviving land-cover lead.
+Setup `bash scripts/setup_cprsam3.sh` (needs DINOv3 **LVD-1689M** ViT-L, not SAT-493M); run
+`nohup bash scripts/run_audit_wave2.sh > ~/logs/audit_wave2.log 2>&1 &` in the coninfer env.
+
 ### ✅ `tools/eqcal/` RELEASED AND VERIFIED (27–28 Oct): the equal-calibration protocol as a numpy-only tool
 
 `pip install ./tools/eqcal`; `python -m eqcal report|compare|selftest`. Report card: rungs A/B/C on shared draws, catch-all
