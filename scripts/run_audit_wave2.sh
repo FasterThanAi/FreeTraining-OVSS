@@ -20,6 +20,7 @@ PART=${PART:-all}
 DATASETS_R=${DATASETS_R:-loveda,potsdam,vaihingen,uavid,dlrsd}
 DATASETS_C=${DATASETS_C:-vaihingen,potsdam,loveda}
 SMOKE_ONLY=${SMOKE_ONLY:-0}
+KEEP=${KEEP:-0}     # 0: delete each score cache THIS run wrote once its eqcal report exists (the disk is small)
 die() { echo "!! $*"; echo ALL_DONE; exit 1; }
 source "$(conda info --base)/etc/profile.d/conda.sh"
 [ "${CONDA_DEFAULT_ENV:-}" = coninfer ] || die "activate the coninfer env first; never run this in segov3"
@@ -110,6 +111,8 @@ if [ "$PART" = all ] || [ "$PART" = R ]; then
         RSCLIP-ovvocab) cb=$RSCLIPDIR; ov=(model.model_type=RSCLIP model.name_path="$SEGOV/configs/cls_loveda.txt") ;;
       esac
       ec=; cc=-
+      if [ -f "$RES/runs/${ds}_${m}.json" ]; then  # scored already: its caches are not needed again
+        echo "   $m: eqcal report exists, skipped"; continue; fi
       if [ "$m" = SegEarth-OV ]; then              # the recorded cache if it is still on disk
         rc=$(rec "$ds" SegEarth-OV "['cache']"); rcc=$(rec "$ds" SegEarth-OV ".get('cal_cache')")
         if [ "$(has_full "$rc")" = yes ] && { [ -z "$rcc" ] || [ "$(has_full "$rcc")" = yes ]; }; then
@@ -127,6 +130,9 @@ if [ "$PART" = all ] || [ "$PART" = R ]; then
         fi
       fi
       eqrep "$ds" "$m" "$ec" "$cc" "$tau" || echo "!! eqcal report failed for $ds $m"
+      if [ "$KEEP" = 0 ] && [ -f "$RES/runs/${ds}_${m}.json" ]; then    # never a recorded cache
+        for x in "$ec" "$cc"; do case "$x" in "$OUT"/*/cache) rm -rf "${x:?}" && echo "   deleted $x";; esac; done
+      fi
       if [ "$m" = SegEarth-OV ]; then              # G-recache: must reproduce the recorded fair-eval run
         python - "$RES/runs/${ds}_SegEarth-OV.json" "$REPO/results/fair/${ds}_SegEarth-OV.json" <<'PY'
 import json, sys
