@@ -50,10 +50,11 @@ SAM3=$(readlink -f ~/SegEarth-OV-3/weights/sam3/sam3.pt) || die "no SAM 3 checkp
 [ -f "$DINO_LVD" ] || echo "⚠️  DINOv3 LVD-1689M ViT-L/16 checkpoint not found at $DINO_LVD.
     It is NOT the SAT-493M file ConInfer uses. Download dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth
     with the link in the DINOv3 licence email, then re-run this script."
-if [ -f "$DINO_LVD" ]; then     # the 8 hex digits in the file name are the start of its sha256
+if [ -f "$DINO_LVD" ]; then     # torch.hub convention: the 8 hex digits in the name start the sha256
   h=$(sha256sum "$DINO_LVD" | cut -c1-8)
   [ "$h" = 8aa4cbdd ] && echo "✅ DINOv3 LVD-1689M checkpoint verified (sha256 $h…)" \
-    || die "$DINO_LVD has sha256 $h…, expected 8aa4cbdd…: an incomplete or wrong download"
+    || echo "⚠️  $DINO_LVD has sha256 $h…, not 8aa4cbdd…. If the file is not ~1.2 GB it is an incomplete
+    download: download it again. (The suffix is assumed to be a sha256 prefix, torch.hub's convention.)"
 fi
 
 cat > "$CPR/paths.json" <<JSON
