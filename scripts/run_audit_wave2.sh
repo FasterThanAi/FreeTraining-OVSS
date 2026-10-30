@@ -93,7 +93,7 @@ if [ "$PART" = all ] || [ "$PART" = R ]; then
   cp -n configs/segearth/cls_dlrsd.txt "$RSCLIPDIR/configs/cls_dlrsd.txt" 2>/dev/null
   cp -n configs/fair/cfg_dlrsd_segearthov.py configs/segearth/cls_dlrsd.txt "$SEGOV/configs/" 2>/dev/null
   for ds in ${DATASETS_R//,/ }; do
-    echo; echo "######## R. $ds  $(date)"
+    echo; echo "######## R. $ds  $(date)   free disk: $(df -h --output=avail "$OUT" | tail -n 1 | tr -d ' ')"
     tau=$(rec "$ds" SegEarth-OV "['tau']")
     case $ds in
       vaihingen) read EI EA < <(paths cfg_vaihingen.py); TI=${EI/\/val/\/train}; TA=${EA/\/val/\/train} ;;
@@ -117,11 +117,13 @@ if [ "$PART" = all ] || [ "$PART" = R ]; then
       fi
       if [ -z "$ec" ]; then
         echo "   caching $m val  $(date +%H:%M)"; ec=$(clip_cache "$ds" "$m" val "$EI" "$EA" "$cb" "${ov[@]}")
-        [ "$ec" = - ] && { echo "!! $m val caching failed: tail $OUT/${ds}_val_${m}.log"; continue; }
+        [ "$ec" = - ] && { echo "!! $m val caching failed ($OUT/${ds}_val_${m}.log), last lines:"
+                           grep -av "^\s*$" "$OUT/${ds}_val_${m}.log" | tail -n 12 | sed 's/^/     | /'; continue; }
         grep -aE "mIoU: |RULE CHECK" "$OUT/${ds}_val_${m}.log" | tail -n 2 | sed 's/^/     /'
         if [ "$TI" != - ]; then
           echo "   caching $m train  $(date +%H:%M)"; cc=$(clip_cache "$ds" "$m" train "$TI" "$TA" "$cb" "${ov[@]}")
-          [ "$cc" = - ] && { echo "!! $m train caching failed"; continue; }
+          [ "$cc" = - ] && { echo "!! $m train caching failed ($OUT/${ds}_train_${m}.log), last lines:"
+                             grep -av "^\s*$" "$OUT/${ds}_train_${m}.log" | tail -n 12 | sed 's/^/     | /'; continue; }
         fi
       fi
       eqrep "$ds" "$m" "$ec" "$cc" "$tau" || echo "!! eqcal report failed for $ds $m"
