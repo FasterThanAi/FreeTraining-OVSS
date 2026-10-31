@@ -20,7 +20,7 @@ DINO_REPO=${DINO_REPO:-$HOME/ConInfer/dinov3}       # ConInfer's vendored copy: 
 die() { echo "⛔ $*" >&2; exit 1; }
 
 [ "${CONDA_DEFAULT_ENV:-}" = segov3 ] && die "segov3 is active; run 'conda deactivate' first"
-source "$(conda info --base)/etc/profile.d/conda.sh"
+set +u; source "$(conda info --base)/etc/profile.d/conda.sh"; set -u
 mkdir -p ~/logs
 conda list -n segov3 > ~/logs/segov3_before_cprsam3.txt
 
@@ -28,7 +28,7 @@ if ! conda env list | awk '{print $1}' | grep -qx cprsam3; then
   echo "→ cloning segov3 into cprsam3 (segov3 is only read)"
   conda create -y -q -n cprsam3 --clone segov3
 fi
-conda activate cprsam3
+set +u; conda activate cprsam3; set -u    # env activation scripts read unset variables (cuda-nvcc)
 case "$(command -v pip)" in *envs/cprsam3/*) ;; *) die "pip is not the cprsam3 one: $(command -v pip)";; esac
 pip freeze | grep -iE '^(torch|torchvision|numpy|mmcv|mmengine|mmsegmentation)==' > ~/logs/cprsam3_constraints.txt
 echo "→ pinned in cprsam3: $(tr '\n' ' ' < ~/logs/cprsam3_constraints.txt)"
@@ -50,6 +50,11 @@ SAM3=$(readlink -f ~/SegEarth-OV-3/weights/sam3/sam3.pt) || die "no SAM 3 checkp
 [ -f "$DINO_LVD" ] || echo "⚠️  DINOv3 LVD-1689M ViT-L/16 checkpoint not found at $DINO_LVD.
     It is NOT the SAT-493M file ConInfer uses. Download dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth
     with the link in the DINOv3 licence email, then re-run this script."
+if [ -f "$DINO_LVD" ] && [ "$(stat -c %s "$DINO_LVD")" -lt 100000000 ]; then
+  die "$DINO_LVD is only $(du -h "$DINO_LVD" | cut -f1): a failed download (an error page saved as .pth). Look at it with
+    head -c 400 $DINO_LVD ; echo
+  then download again with a fresh link from the DINOv3 email, the whole link in double quotes."
+fi
 if [ -f "$DINO_LVD" ]; then     # torch.hub convention: the 8 hex digits in the name start the sha256
   h=$(sha256sum "$DINO_LVD" | cut -c1-8)
   [ "$h" = 8aa4cbdd ] && echo "✅ DINOv3 LVD-1689M checkpoint verified (sha256 $h…)" \
@@ -67,7 +72,7 @@ cat > "$CPR/paths.json" <<JSON
 }
 JSON
 (cd "$CPR" && python tools/doctor.py --paths paths.json) || echo "⚠️  doctor reported problems (above)"
-conda deactivate
+set +u; conda deactivate; set -u
 conda list -n segov3 | diff -q - ~/logs/segov3_before_cprsam3.txt >/dev/null && echo "✅ segov3 unchanged" \
   || die "segov3's package list changed — stop and check"
 echo SETUP_DONE
