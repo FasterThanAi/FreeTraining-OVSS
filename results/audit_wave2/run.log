@@ -1,0 +1,64 @@
+nohup: ignoring input
+######## 0. self-tests  Sat Oct 31 03:31:29 PM IST 2026
+   AUDIT-WAVE2-SELFTEST PASS
+
+######## R. loveda  Sat Oct 31 03:33:25 PM IST 2026   free disk: 31G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+   RSCLIP-ovvocab: eqcal report exists, skipped
+PAIR | loveda | RSCLIP - SegEarth-OV | A +0.95 [+0.77, +1.13] | C -0.88 [-1.11, -0.65] | 17 scenes
+PAIR | loveda | RSCLIP - RSCLIP-ovvocab | A +0.73 [+0.52, +0.93] | C -1.00 [-1.22, -0.78] | 17 scenes
+G0-R | loveda | RSCLIP full A 38.01 vs its log 38.02 | -0.01 | ok
+
+######## R. potsdam  Sat Oct 31 03:33:26 PM IST 2026   free disk: 31G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+PAIR | potsdam | RSCLIP - SegEarth-OV | A +0.57 [+0.33, +0.81] | C +0.11 [-0.05, +0.27] | 14 scenes
+G0-R | potsdam | RSCLIP full A 47.39 vs its log 47.40 | -0.01 | ok
+
+######## R. vaihingen  Sat Oct 31 03:33:27 PM IST 2026   free disk: 31G
+   caching SegEarth-OV val  15:33
+     10/31 07:57:30 - mmengine - INFO - Iter(test) [398/398]    aAcc: 55.1300  mIoU: 29.1300  mAcc: 57.6300  data_time: 0.0019  time: 3.9650
+       RULE CHECK: model pred vs thresholded argmax of seg_logits differ on 0 of 94,897,010 valid px (0.0000%)  ✅
+   caching SegEarth-OV train  15:33
+EQCAL | vaihingen | SegEarth-OV | land cover A 32.51 B 38.86 C 45.19 | DEFF 1.00 | /home/priyanshu/FreeTraining-OVSS/results/audit_wave2/runs/vaihingen_SegEarth-OV.md
+   deleted /home/priyanshu/outputs/wave2/vaihingen_val_SegEarth-OV/cache
+   deleted /home/priyanshu/outputs/wave2/vaihingen_train_SegEarth-OV/cache
+G-recache | vaihingen | SegEarth-OV full A 29.13 vs recorded 29.13 | ok
+   caching RSCLIP val  15:37
+     10/31 08:46:48 - mmengine - INFO - Iter(test) [398/398]    aAcc: 54.8300  mIoU: 28.8800  mAcc: 57.1200  data_time: 0.0018  time: 3.9743
+       RULE CHECK: model pred vs thresholded argmax of seg_logits differ on 0 of 94,897,010 valid px (0.0000%)  ✅
+   caching RSCLIP train  15:37
+EQCAL | vaihingen | RSCLIP | land cover A 31.94 B 38.32 C 44.55 | DEFF 1.00 | /home/priyanshu/FreeTraining-OVSS/results/audit_wave2/runs/vaihingen_RSCLIP.md
+   deleted /home/priyanshu/outputs/wave2/vaihingen_val_RSCLIP/cache
+   deleted /home/priyanshu/outputs/wave2/vaihingen_train_RSCLIP/cache
+PAIR | vaihingen | RSCLIP - SegEarth-OV | A -0.58 [-0.76, -0.39] | C -0.64 [-0.90, -0.39] | 17 scenes
+G0-R | vaihingen | RSCLIP full A 28.88 vs its log 28.91 | -0.03 | ok
+
+######## R. uavid  Sat Oct 31 03:41:54 PM IST 2026   free disk: 32G
+!! uavid needs UAVID_VAL_IMG/ANN, UAVID_TRN_IMG/ANN; skipped
+
+######## R. dlrsd  Sat Oct 31 03:41:54 PM IST 2026   free disk: 32G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+PAIR | dlrsd | RSCLIP - SegEarth-OV | A +0.28 [-0.12, +0.67] | C +0.25 [-0.28, +0.78] | 21 scenes
+
+!! CPR-SAM3 not set up (bash scripts/setup_cprsam3.sh): part C skipped; scoring and pushing what exists
+
+######## S. scorecard  Sat Oct 31 03:41:54 PM IST 2026
+|---|---|---|---|---|---|---|---|---|---|
+
+## Predictions
+
+| | prediction | measured | |
+|---|---|---|---|
+| R1 ⭐ | RSCLIP lead does not survive C on ≥ 2 of 3 | 3 of 3 | ✅ |
+| R2 | \|A\| ≤ 1.5 on all 3 | 3 of 3 | ✅ |
+| R3 | LoveDA RSCLIP − RSCLIP-ovvocab at A ≥ +0.3 | 0.73 | ✅ |
+| R4 | lever-1 gains within ±1.0 on each | 3 of 3 | ✅ |
+| K0 | CPR-pub − A ≥ +1.0 on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K1 ⭐ | CPR-cal − C does not survive on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K2 | CPR-pub − C does not survive on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K3 | CPR-cal − CPR-pub ≤ +0.3 on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K4 | \|trans − disj\| < 0.5 on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| H ⭐ | ≤ 2 of 6 primary pairs keep a surviving lead | 0 of 3 | ⚠️ only 3 pairs scored |
