@@ -46,6 +46,16 @@ checkout() {   # url dir commit
 checkout https://github.com/Libai247/CPR-SAM3.git "$CPR" "$CPR_COMMIT"
 checkout https://github.com/earth-insights/SegEarth-OV-3.git "$CPR/third_party/SegEarth-OV-3" "$UP_COMMIT"
 [ -f "$DINO_REPO/hubconf.py" ] || die "no DINOv3 source at $DINO_REPO (set DINO_REPO=...)"
+if [ -f "$DINO_REPO/__init__.py" ]; then
+  # ConInfer vendors DINOv3 as the PACKAGE itself (its hubconf.py does `from dinov3.hub ...`), while CPR's
+  # torch.hub.load expects an upstream repo root that CONTAINS a dinov3/ package. Build that layout with a
+  # symlink; nothing in ConInfer changes.
+  HUB=$HOME/weights/dinov3_hub; mkdir -p "$HUB"
+  ln -sfn "$(readlink -f "$DINO_REPO")" "$HUB/dinov3"
+  cp -f "$DINO_REPO/hubconf.py" "$HUB/hubconf.py"
+  DINO_REPO=$HUB
+  echo "→ DINOv3 hub root: $HUB (dinov3 -> $(readlink "$HUB/dinov3"))"
+fi
 SAM3=$(readlink -f ~/SegEarth-OV-3/weights/sam3/sam3.pt) || die "no SAM 3 checkpoint at ~/SegEarth-OV-3/weights/sam3/sam3.pt"
 [ -f "$DINO_LVD" ] || echo "⚠️  DINOv3 LVD-1689M ViT-L/16 checkpoint not found at $DINO_LVD.
     It is NOT the SAT-493M file ConInfer uses. Download dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth
@@ -72,6 +82,12 @@ cat > "$CPR/paths.json" <<JSON
 }
 JSON
 (cd "$CPR" && python tools/doctor.py --paths paths.json) || echo "⚠️  doctor reported problems (above)"
+if [ -f "$DINO_LVD" ]; then   # doctor does not load DINOv3; load it exactly as CPR does (CPU, ~1 min)
+  (cd "$CPR" && DINOV3_REPO="$DINO_REPO" python -c "
+from cpr_sam3.research.satellite_affinity_sam3.dino import DINOv3DenseExtractor
+DINOv3DenseExtractor('$DINO_LVD', 'lvd', device='cpu'); print('✅ DINOv3 ViT-L loads in CPR (strict key check passed)')") \
+    || die "CPR cannot load DINOv3 (above)"
+fi
 set +u; conda deactivate; set -u
 conda list -n segov3 | diff -q - ~/logs/segov3_before_cprsam3.txt >/dev/null && echo "✅ segov3 unchanged" \
   || die "segov3's package list changed — stop and check"

@@ -236,4 +236,6 @@ git commit -q -m "Audit wave 2: results (prereg/predict_audit_wave2.md)" || echo
 GIT_TERMINAL_PROMPT=0 git push -q 2>/dev/null || { GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit && \
   GIT_TERMINAL_PROMPT=0 git push -q; } && echo "✅ pushed — tell Claude it is pushed." \
   || echo "⛔ push failed: run  git push  (GitHub token) and tell Claude"
+nf=$(grep -c '^!!' ~/logs/audit_wave2.log 2>/dev/null || true)
+[ "${nf:-0}" -gt 0 ] && echo "⚠️  finished WITH $nf failed or skipped step(s): see the lines starting with !! above"
 echo ALL_DONE
