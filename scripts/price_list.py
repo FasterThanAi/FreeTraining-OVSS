@@ -12,7 +12,6 @@ Reuses label_value.py's fit, curve and LEV reading, and fair_eval.py's draws (di
 """
 import argparse
 import json
-import math
 import sys
 import time
 from pathlib import Path
