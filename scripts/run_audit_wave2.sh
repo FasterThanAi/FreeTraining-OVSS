@@ -22,7 +22,7 @@ DATASETS_C=${DATASETS_C:-vaihingen,potsdam,loveda}
 SMOKE_ONLY=${SMOKE_ONLY:-0}
 KEEP=${KEEP:-0}     # 0: delete each score cache THIS run wrote once its eqcal report exists (the disk is small)
 die() { echo "!! $*"; echo ALL_DONE; exit 1; }
-source "$(conda info --base)/etc/profile.d/conda.sh"
+set +u; source "$(conda info --base)/etc/profile.d/conda.sh"; set -u
 [ "${CONDA_DEFAULT_ENV:-}" = coninfer ] || die "activate the coninfer env first; never run this in segov3"
 
 declare -A CFG=([loveda]=cfg_loveda.py [potsdam]=cfg_potsdam.py [vaihingen]=cfg_vaihingen.py [uavid]=cfg_uavid.py [dlrsd]=cfg_dlrsd_segearthov.py [openearthmap]=cfg_openearthmap.py)
