@@ -59,7 +59,7 @@ PY
 }
 eqrep() {   # ds name cache calcache tau -> results/audit_wave2/runs/<ds>_<name>.{json,npz,md}
   local st="$RES/runs/$1_$2"; [ -f "$st.json" ] && { echo "   eqcal $1 $2: exists"; return 0; }
-  local o=(); mapfile -t o < <(eq_opts "$1")
+  local o=(); mapfile -t o < <(eq_opts "$1" | sed "/^$/d")
   local c=(); [ "$4" != - ] && c=(--cal-tiles "$4")
   (cd tools/eqcal && python -m eqcal report --tiles "$3" "${c[@]}" --out "$st" --name "$2" --dataset "$1" \
      --tau "$5" --grid-stride "${STRIDE[$1]}" "${o[@]}") > "$OUT/eqcal_$1_$2.log" 2>&1 \
@@ -217,7 +217,7 @@ PY
     [ "$ok" = 1 ] || continue
     base=$(rec "$ds" SegEarth-OV3 "['cache']"); bcal=$(rec "$ds" SegEarth-OV3 ".get('cal_cache')")
     tau=$(rec "$ds" SegEarth-OV3 "['tau']")
-    o=(); mapfile -t o < <(eq_opts "$ds" | sed 's/^--scene-re$/--split-scene-re/; s/^--scene-block$/--split-scene-block/; s/^--stratify-re$/--split-stratify-re/')
+    o=(); mapfile -t o < <(eq_opts "$ds" | sed 's/^--scene-re$/--split-scene-re/; s/^--scene-block$/--split-scene-block/; s/^--stratify-re$/--split-stratify-re/; /^$/d')
     sc=(); set -f; read -ra sc <<< "${SCENE[$ds]}"; set +f
     x=(); [ -n "$bcal" ] && x=(--base-cal "$bcal" --cpr-cal "$OUT/cpr_${ds}_all_train")
     python scripts/audit_wave2.py cpr --dataset "$ds" --base "$base" "${x[@]}" --tau "$tau" "${o[@]}" "${sc[@]}" \
