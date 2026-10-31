@@ -6,7 +6,7 @@
 #              git clone https://github.com/wangshanwen001/RSCLIP ~/RSCLIP && git -C ~/RSCLIP checkout 4953fce
 #   run:       cd ~/FreeTraining-OVSS && git pull && conda activate coninfer
 #              nohup bash scripts/run_audit_wave2.sh > ~/logs/audit_wave2.log 2>&1 &
-#              grep -aE "^(SMOKE|PAIR|CPR|EQCAL|HALVES|G-)|!!|ALL_DONE" ~/logs/audit_wave2.log
+#              grep -aE "^(SMOKE|PAIR|CPR|EQCAL|HALVES|G-)|!!|ALL_DONE|STOPPED" ~/logs/audit_wave2.log
 #
 # PART=R (RSCLIP only), PART=C (CPR only), PART=S (score only); default all.
 # DATASETS_R=loveda,potsdam,vaihingen,uavid,dlrsd    DATASETS_C=vaihingen,potsdam,loveda
@@ -21,7 +21,7 @@ DATASETS_R=${DATASETS_R:-loveda,potsdam,vaihingen,uavid,dlrsd}
 DATASETS_C=${DATASETS_C:-vaihingen,potsdam,loveda}
 SMOKE_ONLY=${SMOKE_ONLY:-0}
 KEEP=${KEEP:-0}     # 0: delete each score cache THIS run wrote once its eqcal report exists (the disk is small)
-die() { echo "!! $*"; echo ALL_DONE; exit 1; }
+die() { echo "!! $*"; echo "STOPPED — not done (see the !! line above)"; exit 1; }
 set +u; source "$(conda info --base)/etc/profile.d/conda.sh"; set -u
 [ "${CONDA_DEFAULT_ENV:-}" = coninfer ] || die "activate the coninfer env first; never run this in segov3"
 
