@@ -16,7 +16,6 @@ A_land / B_land of every draw.
 """
 import argparse
 import glob
-import hashlib
 import json
 import math
 import sys
