@@ -394,17 +394,18 @@ def cmd_scorecard(a):
     surv = sum(sv(rs[d]) for d in PRIMARY_R if d in rs) + \
         sum(cpr[d]['pairs']['cal_C']['survives'] for d in PRIMARY_CPR if d in cpr)
     npairs = nprim + nc
-    yn = lambda ok: '✅' if ok else '⛔'                                  # noqa: E731
+    yn = lambda ok, n=3: ('✅' if ok else '⛔') if n >= 3 else (            # noqa: E731
+        '✅ (already decided)' if ok else f'⏳ {n} of 3 datasets scored')
     L += ['', '## Predictions', '', '| | prediction | measured | |', '|---|---|---|---|',
-          f'| R1 ⭐ | RSCLIP lead does not survive C on ≥ 2 of 3 | {r1} of {nprim} | {yn(r1 >= 2)} |',
-          f'| R2 | \\|A\\| ≤ 1.5 on all 3 | {r2} of {nprim} | {yn(r2 == nprim == 3)} |',
+          f'| R1 ⭐ | RSCLIP lead does not survive C on ≥ 2 of 3 | {r1} of {nprim} | {yn(r1 >= 2, 3 if r1 >= 2 else nprim)} |',
+          f'| R2 | \\|A\\| ≤ 1.5 on all 3 | {r2} of {nprim} | {yn(r2 == nprim == 3, nprim)} |',
           f"| R3 | LoveDA RSCLIP − RSCLIP-ovvocab at A ≥ +0.3 | {f2(r3)} | {yn(r3 is not None and r3 >= 0.3)} |",
-          f'| R4 | lever-1 gains within ±1.0 on each | {r4} of {nprim} | {yn(r4 == nprim == 3)} |',
-          f'| K0 | CPR-pub − A ≥ +1.0 on ≥ 2 of 3 | {k0} of {nc} | {yn(k0 >= 2)} |',
-          f'| K1 ⭐ | CPR-cal − C does not survive on ≥ 2 of 3 | {k1} of {nc} | {yn(k1 >= 2)} |',
-          f'| K2 | CPR-pub − C does not survive on ≥ 2 of 3 | {k2} of {nc} | {yn(k2 >= 2)} |',
-          f'| K3 | CPR-cal − CPR-pub ≤ +0.3 on ≥ 2 of 3 | {k3} of {nc} | {yn(k3 >= 2)} |',
-          f'| K4 | \\|trans − disj\\| < 0.5 on ≥ 2 of 3 | {k4} of {nc} | {yn(k4 >= 2)} |',
+          f'| R4 | lever-1 gains within ±1.0 on each | {r4} of {nprim} | {yn(r4 == nprim == 3, nprim)} |',
+          f'| K0 | CPR-pub − A ≥ +1.0 on ≥ 2 of 3 | {k0} of {nc} | {yn(k0 >= 2, 3 if k0 >= 2 else nc)} |',
+          f'| K1 ⭐ | CPR-cal − C does not survive on ≥ 2 of 3 | {k1} of {nc} | {yn(k1 >= 2, 3 if k1 >= 2 else nc)} |',
+          f'| K2 | CPR-pub − C does not survive on ≥ 2 of 3 | {k2} of {nc} | {yn(k2 >= 2, 3 if k2 >= 2 else nc)} |',
+          f'| K3 | CPR-cal − CPR-pub ≤ +0.3 on ≥ 2 of 3 | {k3} of {nc} | {yn(k3 >= 2, 3 if k3 >= 2 else nc)} |',
+          f'| K4 | \\|trans − disj\\| < 0.5 on ≥ 2 of 3 | {k4} of {nc} | {yn(k4 >= 2, 3 if k4 >= 2 else nc)} |',
           f'| H ⭐ | ≤ 2 of 6 primary pairs keep a surviving lead | {surv} of {npairs} | '
           f'{yn(surv <= 2) if npairs == 6 else "⚠️ only " + str(npairs) + " pairs scored"} |']
     Path(a.md).write_text('\n'.join(L) + '\n')
