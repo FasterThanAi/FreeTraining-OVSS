@@ -162,8 +162,12 @@ fi
 
 # ===================================================================== C: CPR-SAM3 vs SegEarth-OV3
 cpr() { conda run --no-capture-output -n cprsam3 python "$@"; }
+RUN_C=0
 if [ "$PART" = all ] || [ "$PART" = C ]; then
-  [ -f "$CPR/paths.json" ] || die "CPR-SAM3 not set up: bash scripts/setup_cprsam3.sh"
+  if [ -f "$CPR/paths.json" ]; then RUN_C=1
+  else echo; echo "!! CPR-SAM3 not set up (bash scripts/setup_cprsam3.sh): part C skipped; scoring and pushing what exists"; fi
+fi
+if [ "$RUN_C" = 1 ]; then
   for ds in ${DATASETS_C//,/ }; do
     echo; echo "######## C. $ds  $(date)"
     read EI EA < <(paths "${CFG[$ds]}")
