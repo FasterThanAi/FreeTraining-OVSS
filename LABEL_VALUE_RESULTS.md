@@ -74,3 +74,14 @@ counted out of L1's denominator, as pre-registered.
 - **Three datasets.** Vaihingen and UAVid calibrate on a train cache that has no histogram re-cache.
 - Per-draw spread is large where the curve is flat near the target (Potsdam GEM → ClearCLIP: >200, 69, 98).
 - LEV is a property of these benchmarks' tiles, not a general price of a method.
+
+## How to word it (checked 31 Oct)
+
+⛔ **Do not write "these papers tune their threshold with labels".** We cannot prove how they chose it. What is
+verifiable from SegEarth-OV3's released configs: **26 dataset configs use six different thresholds, from 0.1 to 0.6**
+(LoveDA 0.5, Potsdam/Vaihingen/OEM 0.1, UAVid 0.3, iSAID 0.5, …), and the README gives no rule for choosing them.
+ConInfer likewise uses 0.8 / 0.3 / 0.1. Circumstantial, not proof: on LoveDA the published 0.5 is within **+0.04**
+mIoU of the best single threshold chosen WITH the evaluation labels (`WEEK3 §9a`).
+✅ **Safe wording:** "published pipelines use a dataset-specific threshold whose selection is not reported; a
+typical published step is worth about as much as fitting that threshold per class on a dozen labelled tiles."
+LEV itself does not depend on how the published threshold was chosen.
