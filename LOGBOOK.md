@@ -2306,3 +2306,12 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   (+ `test_audit_wave2.py`, AUDIT-WAVE2-SELFTEST PASS), `scripts/setup_cprsam3.sh` (env cloned from segov3, pinned
   packages checked), `scripts/run_audit_wave2.sh`; `coninfer_cache.py` now also imports RSCLIP's `segmentor`.
   ⏳ Needs the DINOv3 LVD-1689M ViT-L checkpoint on the workstation.
+
+## 31 Oct 2026 — the label value of a published step (LEV), scored
+
+- Wave 2 RSCLIP finished: R1–R4 ✅; Vaihingen −0.58 / −0.64 (no lead anywhere). CPR-SAM3 setup fixed (DINOv3 hub
+  layout) but paused; wave 3 pre-registered (`99ec868`) and paused.
+- `prereg/predict_label_value.md` committed before the script. `scripts/label_value.py` reproduces the recorded
+  fair-eval draws and fits lever 1 on n = 5…200 calibration tiles (20 subsets per n per draw).
+- Result: gates exact; L1 8 of 12 positive steps ≤ 200 tiles, L2 median 12, L3 backbone gap > 200 on 3/3, L4 lineage
+  > 200 on 3/3. LoveDA: every CLIP step ≤ 17 tiles. `LABEL_VALUE_RESULTS.md`.

@@ -214,6 +214,15 @@ not erode SAM 3's lead once both pipelines get equal calibration**: gap C LoveDA
 Potsdam's gap at A GROWS (+9.83). ⛔ **GID's reversal is not resolution alone** (G2: +2.81 at 4.8 m). Descriptive only:
 SAM 3's lever-1 gain grows with GSD on all three datasets; ConInfer degrades fastest.
 
+### ✅⭐ LABEL VALUE OF A PUBLISHED STEP — SCORED 31 Oct: L1 ✅ L2 ✅ L3 ✅ L4 ✅. @LABEL_VALUE_RESULTS.md
+
+`prereg/predict_label_value.md`, `scripts/run_label_value.sh` (CPU, recorded fair-eval caches; gates exact, 0.00).
+LEV = labelled calibration tiles (lever 1) the older method needs to reach the newer one's published land-cover mIoU
+on the same tiles. ⭐ **8 of 12 positive published steps are worth ≤ 200 tiles, median 12**; on LoveDA every CLIP-lineage
+step is worth ≤ 17 (4 of 5 ≤ 8). Control: the SAM 3 backbone gap is > 200 on all 3; the whole 2022→2025 lineage too.
+⚠️ Lever 1 only (upper bounds), LoveDA/Potsdam/DLRSD only; small budgets dip below the published setting on DLRSD and
+for SAM 3. RSCLIP wave 2 also done: R1–R4 ✅ (no surviving lead, 4 datasets). CPR-SAM3 and wave 3 paused.
+
 ### ⏳ AUDIT WAVE 2 PRE-REGISTERED (28 Oct): CPR-SAM3 and RSCLIP. `prereg/predict_audit_wave2.md` (`34eeb1f`)
 
 Two more 2026 methods with public code under the fair-eval draws. **RSCLIP** (JSTARS 2026) vs SegEarth-OV, rungs A/B/C

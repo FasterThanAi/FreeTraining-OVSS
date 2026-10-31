@@ -8,7 +8,7 @@ LEV = labelled calibration tiles (lever 1) the older method needs to reach the n
 |---|---|---|---|---|---|
 | step | MaskCLIP-pub → SCLIP-pub | +4.95 | +5.92 | **8** | 8, 5, 9 |
 | step | SCLIP-pub → GEM-pub | +2.21 | +4.79 | **4** | 5, 3, 5 |
-| step | GEM-pub → ClearCLIP | +0.29 | +5.02 | **0** | 1, 0, 0 |
+| step | GEM-pub → ClearCLIP | +0.29 | +5.02 | **<1** | <1, <1, <1 |
 | step | ClearCLIP → NACLIP | -0.43 | +5.32 | **0** | 0, 0, 0 |
 | step | NACLIP → SegEarth-OV | +4.40 | +4.88 | **17** | 18, 15, 17 |
 | step | SegEarth-OV → ConInfer | +0.94 | +4.53 | **2** | 3, 2, 2 |

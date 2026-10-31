@@ -221,7 +221,7 @@ def run(a):
 
 def fmt_lev(x):
     x = math.inf if x == 'inf' else x
-    return '>200' if x == math.inf else ('0' if x == 0 else f'{x:.0f}')
+    return '>200' if x == math.inf else ('0' if x == 0 else ('<1' if x < 1 else f'{x:.0f}'))
 
 
 def num(x):
