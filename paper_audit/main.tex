@@ -164,7 +164,7 @@ statistical unit & that tiles of a scene are correlated
     steps lose significance at the scene unit; one method on UAVid val \(\pm\)\auUavCI{}
   & -- & \ref{sec:unit} \\
 ground sampling distance & that one resolution per benchmark confounds resolution with region and sensor
-  & SAM~3's lead over SegEarth-OV \gsdLoveAchg{} from 0.3 to 4.8\,m on LoveDA at published thresholds, flat
+  & simulated by resampling: SAM~3's lead over SegEarth-OV \gsdLoveAchg{} from 0.3 to 4.8\,m on LoveDA at published thresholds, flat
     (\gsdLoveCone{} to \gsdLoveCend{}) under equal calibration; grows \gsdPotsAchg{} on Potsdam
   & -- & \ref{sec:gsd} \\
 \bottomrule
@@ -1108,7 +1108,9 @@ sensor and label set. The confound matters for one published result: SAM~3 leads
 GID at about 4\,m (\gsdGidSam{} against \gsdGidOv{}~\cite{segearthov3}), the only such reversal. GID ships no
 vocabulary, so we cannot run it. We changed GSD alone instead: every tile is area-averaged down by an
 integer factor and interpolated back to its own size, so the file, the pixel grid and the native ground truth
-are unchanged while the information content falls. LoveDA goes from 0.3 to 4.8\,m (GID's regime,
+are unchanged while the information content falls. \best{This is a simulated-resolution test, not a second
+sensor}: it isolates how much detail the pixels carry, and says nothing about a different sensor's blur, noise,
+spectral bands or viewing geometry, nor about another region. LoveDA goes from 0.3 to 4.8\,m (GID's regime,
 \gsdLoveTiles{} tiles), Potsdam from 5 to 40\,cm (\gsdPotsTiles{}), Vaihingen from 9 to 36\,cm (\gsdVaiTiles{},
 calibrated on its train split). SAM~3, SegEarth-OV and ConInfer run at every level with their published
 configurations; each is scored at its published threshold with scene-jackknife intervals, and after equal
@@ -1133,7 +1135,8 @@ it would be gone at 4.8\,m. At the published thresholds it shrinks on LoveDA (\g
 (\gsdPotsAone{} to \gsdPotsAend{}, \gsdPotsAchg{} [\gsdPotsAchgLo{}, \gsdPotsAchgHi{}]) and is flat on
 Vaihingen (\gsdVaiAchg{} [\gsdVaiAchgLo{}, \gsdVaiAchgHi{}]); at 4.8\,m SAM~3 still leads by \gsdLoveAend{}
 [\gsdLoveAendLo{}, \gsdLoveAendHi{}] (Fig.~\ref{fig:gsd}). \best{GID's reversal is therefore not explained by
-resolution alone}; its sensor, region and vocabulary remain candidates we cannot separate.
+resolution alone}, at least as simulated here; its sensor, region and vocabulary remain candidates we cannot
+separate, and a test on imagery from a coarser sensor is still needed.
 
 \paragraph*{The apparent effect is the threshold}
 Under equal calibration LoveDA's gap does not move (\gsdLoveCone{} at 0.3\,m, \gsdLoveCend{} at 4.8\,m), and on
@@ -1240,7 +1243,7 @@ method step. Made explicit on a common testbed, they leave the order of the CLIP
 land-cover leads of two 2026 challengers and leave the third's only on Potsdam, at its published batch, show that tile isolation understates SAM~3 where tiles are smaller
 than its input and that the same channel misleads it, show that a transductive method's score depends on its
 batch, show that about a quarter of significant small steps are not resolved for new scenes, and show that an apparent
-resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone. The labels
+(simulated) resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone. The labels
 behind the threshold cannot be removed and are worth more as training data. We recommend that these six choices
 be reported with every number.
 
