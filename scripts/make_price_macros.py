@@ -88,6 +88,24 @@ def main():
     m('lvLinHi', sg(max(c['step_A'] for c in lin)))
     m('lvLinOver', str(sum(num(c['lev']) > 200 for c in lin)))
     m('lvLinN', str(len(lin)))
+    # steps the budget cannot buy, and the split between same-split and separate-split calibration
+    big = [(ds, c) for ds in ORDER if ds in lv for c in lv[ds]['cells']
+           if c['kind'] == 'step' and c['step_A'] > 0 and num(c['lev']) > 200]
+    m('lvBigN', WORDS.get(len(big), str(len(big))))
+    m('lvBigLo', sg(min(c['step_A'] for _, c in big)))
+    m('lvBigHi', sg(max(c['step_A'] for _, c in big)))
+    bds = [d for d in ORDER if any(b == d for b, _ in big)]
+    m('lvBigDs', ', '.join(DSN[d] for d in bds[:-1]) + (' and ' if len(bds) > 1 else '') + DSN[bds[-1]])
+    def med_of(dss):
+        r = sorted(num(c['lev']) for d in dss if d in lv for c in lv[d]['cells']
+                   if c['kind'] == 'step' and c['step_A'] > 0 and num(c['lev']) <= 200)
+        return (r[len(r) // 2] + r[(len(r) - 1) // 2]) / 2 if r else math.inf, len(r)
+    for key, dss in (('Same', ('loveda', 'potsdam', 'dlrsd')), ('Sep', ('vaihingen', 'uavid'))):
+        if all(d in lv for d in dss):
+            md, nr = med_of(dss)
+            m(f'lv{key}Median', f'{md:.0f}')
+            m(f'lv{key}Reach', str(nr))
+            m(f'lv{key}Pos', str(sum(1 for d in dss for c in lv[d]['cells'] if c['kind'] == 'step' and c['step_A'] > 0)))
     rows += ['\\midrule'] + [f'{DSN[ds]} & SegEarth-OV \\(\\to\\) SegEarth-OV3 & {sg(c["step_A"])} & '
                              f'{sg(c["lever1_200"])} & \\textbf{{{lev_tex(c["lev"])}}} \\\\' for ds, c in ctrl]
     L.append('\\newcommand{\\lvStepRows}{%\n' + '\n'.join(rows) + '}')
@@ -97,7 +115,8 @@ def main():
             if short(c['older']) == o and short(c['newer']) == n:
                 return c
     for key, (ds, o, n) in {'LoveSoNac': ('loveda', 'NACLIP', 'SegEarth-OV'), 'LoveCn': ('loveda', 'SegEarth-OV', 'ConInfer'),
-                            'PotsProc': ('potsdam', 'SegEarth-OV3', 'ProC-SAM3')}.items():
+                            'PotsProc': ('potsdam', 'SegEarth-OV3', 'ProC-SAM3'),
+                            'VaiLin': ('vaihingen', 'MaskCLIP', 'SegEarth-OV')}.items():
         c = cell(ds, o, n)
         if c:
             m(f'lv{key}', lev_tex(c['lev']))

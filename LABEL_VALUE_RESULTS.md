@@ -85,3 +85,75 @@ mIoU of the best single threshold chosen WITH the evaluation labels (`WEEK3 §9a
 ✅ **Safe wording:** "published pipelines use a dataset-specific threshold whose selection is not reported; a
 typical published step is worth about as much as fitting that threshold per class on a dozen labelled tiles."
 LEV itself does not depend on how the published threshold was chosen.
+
+---
+
+# Extension to Vaihingen and UAVid, scored 1 Nov 2026 (`prereg/predict_label_value_v2.md`)
+
+Pre-registered before the train caches existed (`464d4bd`). The CLIP methods' train splits were re-cached
+histogram-only on the workstation (`scripts/run_label_value_v2.sh`, coninfer env); results `cf28b95`,
+`results/label_value/{vaihingen,uavid}.json`. These two datasets calibrate on a **separate train split** (Vaihingen
+344 train tiles → 398 val; UAVid 200 real train frames → 70 val), exactly as their recorded fair-eval draws.
+
+## Gates
+
+| | Vaihingen | UAVid |
+|---|---|---|
+| V0 draws reproduce calibration and evaluation digests | ✅ | ✅ |
+| V1 n = 0 = A_land, n = 200 = B_land (6 re-cached train splits + SegEarth-OV3) | ✅ max 0.007 | ✅ 0.000 |
+| V2 identical ground truth, evaluation and calibration | ✅ | ✅ |
+
+No re-cached split was dropped.
+
+## Scorecard
+
+| | prediction | measured | |
+|---|---|---|---|
+| L5 | ≥ half of positive V+U steps have LEV ≤ 200 | **8 of 9** | ✅ |
+| L6 ⭐ | median LEV of those ≤ 50 | **3** | ✅ |
+| L7 | backbone gap > 200 on both | 2 of 2 | ✅ |
+| L8 ⭐ | pooled over 5 datasets: ≥ half ≤ 200 AND median ≤ 50 | **16 of 21, median 4** | ✅ |
+
+**Pre-registered branch: L6 and L8 hold → the headline is a five-dataset result.**
+
+## Per step
+
+| dataset | older → newer | step at A | lever 1 @200 | LEV | per draw |
+|---|---|---|---|---|---|
+| Vaihingen | MaskCLIP → SCLIP | +3.62 | +5.51 | **4** | 4, 4, 4 |
+| Vaihingen | GEM → ClearCLIP | +2.77 | +6.04 | **3** | 3, 3, 3 |
+| Vaihingen | ClearCLIP → NACLIP | +1.96 | +5.44 | **2** | 2, 2, 2 |
+| Vaihingen | NACLIP → SegEarth-OV | +0.80 | +5.36 | **< 1** | |
+| UAVid | MaskCLIP → SCLIP | +3.99 | +6.21 | **3** | 3, 3, 3 |
+| UAVid | SCLIP → GEM | +2.25 | +3.21 | **5** | 4, 6, 4 |
+| UAVid | GEM → ClearCLIP | +3.22 | +3.60 | **7** | 8, 8, 5 |
+| UAVid | ClearCLIP → NACLIP | +0.65 | +3.20 | **1** | 1, 2, 1 |
+| UAVid | NACLIP → SegEarth-OV | +4.60 | +2.69 | **> 200** | |
+| *control* | SegEarth-OV → SegEarth-OV3 | Vaihingen +39.11, UAVid +18.76 | | **> 200** both | |
+| *lineage* | MaskCLIP → SegEarth-OV (2022 → 2025) | Vaihingen **+4.10**, UAVid +14.70 | | Vaihingen **4**, UAVid > 200 | |
+
+Not positive at the published setting: Vaihingen SCLIP → GEM (−5.05). (Vaihingen and UAVid have no ConInfer or
+ProC-SAM3 records, as the pre-registration stated.)
+
+## Reading
+
+1. ⭐ **The headline holds on five datasets and gets smaller, not larger.** Pooled: 16 of 21 positive steps are worth
+   ≤ 200 tiles, median **4** (three same-split datasets: 12; the two separate-split ones: 3). "A dozen tiles" becomes
+   "a handful"; the paper title and text now say so.
+2. ⭐ **On Vaihingen the whole CLIP lineage, MaskCLIP → SegEarth-OV (+4.10), is worth 4 labelled train tiles.** The
+   per-draw values are identical (4, 4, 4) because every CLIP curve there jumps by +4 to +5 between 0 and 5 tiles
+   and is flat after. ⚠️ Not measured, a reading: Vaihingen has Potsdam's 6 classes and τ = 0.1, which for CLIP
+   pipelines is below the lowest possible top score (`CLAUDE.md`, Potsdam), so the published threshold likely
+   never fires there and any fitted one is a large step. That does not explain everything: Potsdam has the same
+   setting and its large steps stay > 200.
+3. **Large steps are still out of reach where the curve is shallow**: UAVid NACLIP → SegEarth-OV (+4.60, lever 1 at
+   200 buys only +2.69) joins Potsdam's two and DLRSD's two: five steps of +3.04 to +6.78 on Potsdam, UAVid and DLRSD.
+   The SAM 3 backbone change (+18.76, +39.11) is > 200 on all five datasets.
+4. **No dip on the separate-split datasets.** On LoveDA, Potsdam (SAM 3) and DLRSD, 5–10 tiles score below the
+   published setting before rising; on Vaihingen and UAVid every method rises from the first 5 tiles.
+
+## What changes in the paper
+
+`make_price_macros.py` regenerated `paper_audit/numbers_price.tex` from all five files; title changed to *A Handful
+of Labelled Tiles*; Sec. IV gains the same-split / separate-split medians, the Vaihingen lineage sentence, and the
+no-dip note; Fig. 1 re-rendered (`docs/fig_price_list`, median 4). 14 pages, 0 errors, 0 undefined, 0 overfull.

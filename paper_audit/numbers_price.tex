@@ -5,24 +5,34 @@
 %          results/audit_wave2/rsclip_*_pair.json (prereg/predict_audit_wave2.md).
 % Land-cover mIoU throughout; LEV/PRICE in labelled calibration tiles (lever 1).
 % =====================================================================
-\newcommand{\lvNds}{three}
-\newcommand{\lvDsList}{LoveDA, Potsdam, DLRSD}
-\newcommand{\lvPos}{12}
-\newcommand{\lvReach}{8}
-\newcommand{\lvMedian}{12}
-\newcommand{\lvNonPos}{7}
-\newcommand{\lvStepsAll}{19}
+\newcommand{\lvNds}{five}
+\newcommand{\lvDsList}{LoveDA, Potsdam, Vaihingen, UAVid, DLRSD}
+\newcommand{\lvPos}{21}
+\newcommand{\lvReach}{16}
+\newcommand{\lvMedian}{4}
+\newcommand{\lvNonPos}{8}
+\newcommand{\lvStepsAll}{29}
 \newcommand{\lvLoveMax}{17}
 \newcommand{\lvLoveSmall}{4}
 \newcommand{\lvLovePos}{5}
 \newcommand{\lvCtrlLo}{+7.15}
-\newcommand{\lvCtrlHi}{+12.60}
-\newcommand{\lvCtrlN}{3}
-\newcommand{\lvCtrlOver}{3}
-\newcommand{\lvLinLo}{+9.31}
+\newcommand{\lvCtrlHi}{+39.11}
+\newcommand{\lvCtrlN}{5}
+\newcommand{\lvCtrlOver}{5}
+\newcommand{\lvLinLo}{+4.10}
 \newcommand{\lvLinHi}{+16.74}
-\newcommand{\lvLinOver}{3}
-\newcommand{\lvLinN}{3}
+\newcommand{\lvLinOver}{4}
+\newcommand{\lvLinN}{5}
+\newcommand{\lvBigN}{five}
+\newcommand{\lvBigLo}{+3.04}
+\newcommand{\lvBigHi}{+6.78}
+\newcommand{\lvBigDs}{Potsdam, UAVid and DLRSD}
+\newcommand{\lvSameMedian}{12}
+\newcommand{\lvSameReach}{8}
+\newcommand{\lvSamePos}{12}
+\newcommand{\lvSepMedian}{3}
+\newcommand{\lvSepReach}{8}
+\newcommand{\lvSepPos}{9}
 \newcommand{\lvStepRows}{%
 LoveDA & MaskCLIP \(\to\) SCLIP & +4.95 & +5.92 & \textbf{8} \\
 LoveDA & SCLIP \(\to\) GEM & +2.21 & +4.79 & \textbf{4} \\
@@ -33,12 +43,23 @@ Potsdam & MaskCLIP \(\to\) SCLIP & +6.41 & +5.00 & \textbf{\(>\)200} \\
 Potsdam & GEM \(\to\) ClearCLIP & +5.06 & +5.11 & \textbf{116} \\
 Potsdam & NACLIP \(\to\) SegEarth-OV & +6.78 & +3.21 & \textbf{\(>\)200} \\
 Potsdam & SegEarth-OV3 \(\to\) ProC-SAM3 & +0.62 & +0.73 & \textbf{111} \\
+Vaihingen & MaskCLIP \(\to\) SCLIP & +3.62 & +5.51 & \textbf{4} \\
+Vaihingen & GEM \(\to\) ClearCLIP & +2.77 & +6.04 & \textbf{3} \\
+Vaihingen & ClearCLIP \(\to\) NACLIP & +1.96 & +5.44 & \textbf{2} \\
+Vaihingen & NACLIP \(\to\) SegEarth-OV & +0.80 & +5.36 & \textbf{\(<\)1} \\
+UAVid & MaskCLIP \(\to\) SCLIP & +3.99 & +6.21 & \textbf{3} \\
+UAVid & SCLIP \(\to\) GEM & +2.25 & +3.21 & \textbf{5} \\
+UAVid & GEM \(\to\) ClearCLIP & +3.22 & +3.60 & \textbf{7} \\
+UAVid & ClearCLIP \(\to\) NACLIP & +0.65 & +3.20 & \textbf{1} \\
+UAVid & NACLIP \(\to\) SegEarth-OV & +4.60 & +2.69 & \textbf{\(>\)200} \\
 DLRSD & MaskCLIP \(\to\) SCLIP & +6.75 & +1.99 & \textbf{\(>\)200} \\
 DLRSD & SCLIP \(\to\) GEM & +0.63 & +2.72 & \textbf{41} \\
 DLRSD & NACLIP \(\to\) SegEarth-OV & +3.04 & +2.67 & \textbf{\(>\)200} \\
 \midrule
 LoveDA & SegEarth-OV \(\to\) SegEarth-OV3 & +9.51 & +4.53 & \textbf{\(>\)200} \\
 Potsdam & SegEarth-OV \(\to\) SegEarth-OV3 & +12.60 & +2.82 & \textbf{\(>\)200} \\
+Vaihingen & SegEarth-OV \(\to\) SegEarth-OV3 & +39.11 & +6.35 & \textbf{\(>\)200} \\
+UAVid & SegEarth-OV \(\to\) SegEarth-OV3 & +18.76 & +2.16 & \textbf{\(>\)200} \\
 DLRSD & SegEarth-OV \(\to\) SegEarth-OV3 & +7.15 & +2.53 & \textbf{\(>\)200} \\}
 \newcommand{\lvLoveSoNac}{17}
 \newcommand{\lvLoveSoNacGain}{+4.40}
@@ -46,6 +67,8 @@ DLRSD & SegEarth-OV \(\to\) SegEarth-OV3 & +7.15 & +2.53 & \textbf{\(>\)200} \\}
 \newcommand{\lvLoveCnGain}{+0.94}
 \newcommand{\lvPotsProc}{111}
 \newcommand{\lvPotsProcGain}{+0.62}
+\newcommand{\lvVaiLin}{4}
+\newcommand{\lvVaiLinGain}{+4.10}
 \newcommand{\plPotsGain}{+5.04}
 \newcommand{\plPotsLv}{+0.73}
 \newcommand{\plPotsPrice}{\(>\)200}

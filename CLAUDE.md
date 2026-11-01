@@ -222,6 +222,14 @@ neighbourhood +5.04 (200 tiles buy +0.73), Vaihingen +3.51 (+2.16), UAVid one wo
 against a median of 12 for published method steps. Gates exact. ⭐ **This is the candidate headline of the paper.**
 ⛔ Word it as "selection of the published threshold is not reported", never "they tuned it on labels".
 
+### ✅⭐⭐ LABEL VALUE, FIVE DATASETS — v2 SCORED 1 Nov: L5 ✅ L6 ✅ L7 ✅ L8 ✅. @LABEL_VALUE_RESULTS.md (end)
+
+`prereg/predict_label_value_v2.md` (`464d4bd`), results `cf28b95`; Vaihingen/UAVid train splits re-cached hist-only,
+gates exact (≤ 0.007). ⭐ **Pooled: 16 of 21 positive published steps ≤ 200 tiles, median 4** (same-split datasets
+12, Vaihingen/UAVid 3). ⭐ Vaihingen's whole MaskCLIP → SegEarth-OV lineage (+4.10) = **4 tiles**. Backbone gap > 200 on
+all 5; five steps of +3.0 to +6.8 (Potsdam, UAVid, DLRSD) stay > 200. ⛔ "A dozen tiles" retired: the paper is now
+*A Handful of Labelled Tiles* (`paper_audit/`, numbers from `scripts/make_price_macros.py`).
+
 ### ✅⭐ LABEL VALUE OF A PUBLISHED STEP — SCORED 31 Oct: L1 ✅ L2 ✅ L3 ✅ L4 ✅. @LABEL_VALUE_RESULTS.md
 
 `prereg/predict_label_value.md`, `scripts/run_label_value.sh` (CPU, recorded fair-eval caches; gates exact, 0.00).

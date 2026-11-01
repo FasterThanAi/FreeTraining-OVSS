@@ -42,7 +42,7 @@
 \newcommand{\arm}[1]{\textsf{#1}}
 \newcommand{\pp}{\,pp}
 
-\title{A Dozen Labelled Tiles: Pricing Method Progress and Unreported Choices in
+\title{A Handful of Labelled Tiles: Pricing Method Progress and Unreported Choices in
        Training-Free Open-Vocabulary Remote-Sensing Segmentation}
 
 \author{Priyanshu~Kumar, Raj~Gautam, Shounak~Chakraborty, and K.~Sathya~Babu%
@@ -109,7 +109,7 @@ report how they were chosen. Setting that same parameter per class on a few labe
 operation~\cite{lipton2014}. This gives a common currency. \textbf{We price a published method step by the
 number of labelled tiles with which its predecessor's per-class thresholds must be fitted to match it}, and we
 price the unreported choices around a pipeline in the same unit (Fig.~\ref{fig:price}). The answer is
-uneven in an informative way: most small steps cost about a dozen tiles, a backbone change costs more than
+uneven in an informative way: most small steps cost a handful of tiles, a backbone change costs more than
 200, and so do three choices that no paper reports.
 
 The rest of the paper is the evidence behind each price: six choices that the papers do not report, varied
@@ -340,7 +340,9 @@ Sec.~\ref{sec:audit} and 20 random subsets of each draw's \calibTiles{} calibrat
 log-linearly between the two grid points that bracket \(m_\mathrm{new}\). Two gates are exact on every method and
 draw: \(n=0\) reproduces the recorded published-setting score and \(n=200\) the recorded lever-1 score. Steps are
 the pre-registered list of Sec.~\ref{sec:unit} on \lvDsList{}, whose calibration tiles come from the evaluation
-split. Both pre-registrations held (\texttt{predict\_label\_value.md}, \texttt{predict\_price\_list.md}).
+split on LoveDA, Potsdam and DLRSD and from the separate train split on Vaihingen and UAVid, exactly as in the
+recorded draws. All three pre-registrations held (\texttt{predict\_label\_value.md}, its extension
+\texttt{predict\_label\_value\_v2.md}, and \texttt{predict\_price\_list.md}).
 
 \begin{table}[t]\centering\small
 \caption{Label value of published steps (land-cover mIoU). Step: newer minus older at their published settings.
@@ -358,17 +360,21 @@ dataset & older \(\to\) newer & step & lever~1 & LEV \\
 \end{tabular}
 \end{table}
 
-\paragraph*{Method steps cost about a dozen tiles}
+\paragraph*{Method steps cost a handful of tiles}
 \lvReach{} of the \lvPos{} positive steps are matched within the budget, at a median of \best{\lvMedian{}
-labelled tiles} (Table~\ref{tab:lev}). On LoveDA every step of the CLIP lineage costs at most \lvLoveMax{} tiles
+labelled tiles} (Table~\ref{tab:lev}): \lvSameMedian{} on the three datasets that calibrate inside the evaluation
+split (\lvSameReach{} of \lvSamePos{}) and \lvSepMedian{} on Vaihingen and UAVid, which calibrate on their train
+split (\lvSepReach{} of \lvSepPos{}). On Vaihingen the whole lineage from MaskCLIP to SegEarth-OV
+(\lvVaiLinGain{}) costs \lvVaiLin{} tiles. On LoveDA every step of the CLIP lineage costs at most \lvLoveMax{} tiles
 and \lvLoveSmall{} of \lvLovePos{} cost 8 or fewer: SegEarth-OV's \lvLoveSoNacGain{} over NACLIP is worth
 \lvLoveSoNac{} tiles and ConInfer's \lvLoveCnGain{} over SegEarth-OV \lvLoveCn{}. The 2026 SAM~3 challenger's Potsdam
-step (\lvPotsProcGain{}) costs \lvPotsProc{}. \best{Large steps are not purchasable}: the four steps of \(+3\) to
-\(+7\) on Potsdam and DLRSD stay out of reach, the whole lineage from MaskCLIP to SegEarth-OV (\lvLinLo{} to
+step (\lvPotsProcGain{}) costs \lvPotsProc{}. \best{Large steps are not purchasable}: the \lvBigN{} steps of \lvBigLo{} to
+\lvBigHi{} on \lvBigDs{} stay out of reach, the whole lineage from MaskCLIP to SegEarth-OV (\lvLinLo{} to
 \lvLinHi{}) stays out of reach on \lvLinOver{} of \lvLinN{} datasets, and the control, the change of backbone to
 SAM~3 (\lvCtrlLo{} to \lvCtrlHi{}), on \lvCtrlOver{} of \lvCtrlN{}. The unit therefore separates small steps from
 large ones rather than calling every difference cheap. Small budgets are not free everywhere: SAM~3 on LoveDA and
-Potsdam and every method on DLRSD score below their published setting at 5--10 tiles before rising.
+Potsdam and every method on DLRSD score below their published setting at 5--10 tiles before rising; on Vaihingen and
+UAVid no method does.
 
 \begin{table}[t]\centering\small
 \caption{The price list: label-free choices around SAM~3, priced in labelled tiles of lever-1 calibration on the
@@ -397,7 +403,7 @@ amendment); on the \plVaiSensN{} tiles that needed no correction the result is t
 \plVaiSensLv{}).
 
 \paragraph*{What the prices say, and do not}
-A typical published step and a dozen labelled tiles buy the same land-cover mIoU, and the choices that the papers
+A typical published step and a handful of labelled tiles buy the same land-cover mIoU, and the choices that the papers
 do not report are each worth more than the budget the field already spends on one number. The prices are not an
 argument for those choices everywhere: the neighbourhood needs the source orthophoto and its value depends on the
 pipeline's input scale (Sec.~\ref{sec:crop}), and the same word rule that is worth \vocUavGain{} on UAVid costs
@@ -1091,7 +1097,7 @@ effect, and compares methods only when their tiles, labels and draws are identic
 (draws, IoU at every rung, fitted thresholds and scales).
 \begin{enumerate}\itemsep1pt
 \item \textbf{Price the step.} Beside a claimed gain, report how many labelled tiles of per-class threshold
-  calibration give the older method the same land-cover mIoU (Section~\ref{sec:price}); a step worth a dozen
+  calibration give the older method the same land-cover mIoU (Section~\ref{sec:price}); a step worth a handful of
   tiles is a calibration result, not a method result. The script is released with \texttt{eqcal}.
 \item \textbf{Count the labels.} State how many labelled target tiles set the threshold, and compare
   methods after an equal, reported calibration (both levers fitted on the same tiles), beside the
@@ -1132,7 +1138,7 @@ so the label values are upper bounds and the \(>\)200 entries are statements abo
 are priced on \lvNds{} datasets (\lvDsList{}); the free choices are priced for SAM~3 alone, on the three
 datasets where we measured them, and the real neighbourhood needs a source orthophoto that most benchmarks do
 not release. Prices vary between draws where the curve is flat near its target, and they are properties of
-these benchmarks' tiles, not general costs of a method. All eight pre-registered predictions about the prices
+these benchmarks' tiles, not general costs of a method. All twelve pre-registered predictions about the prices
 held.
 
 \paragraph*{Predictions that failed}
