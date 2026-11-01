@@ -143,6 +143,28 @@ def main():
             assert lo <= hi
         assert set(o3['fire']) == set(o['methods']) and all(0 <= v <= 1 for v in o3['fire'].values())
         print('  5. robustness mode: identity resample reproduces every LEV, intervals ordered, firing in [0, 1] ✓')
+        # 6. --cal-split with (conf, pred) caches (measure_discard_rate without --cache-full): T0 gate, all val tiles
+        for m, (q, sd, pf) in spec.items():
+            cache(root / 'tr_full' / m, q, sd + 20, pf, prefix='t')
+            dst = root / 'tr' / m / 'cache'
+            dst.mkdir(parents=True)
+            (dst / '_meta.json').write_text((root / 'tr_full' / m / '_meta.json').read_text())
+            for f in sorted((root / 'tr_full' / m).glob('*.npz')):
+                z = np.load(f)
+                L = z['logits'].astype(np.float32)
+                np.savez(dst / f.name, conf=L.max(0).astype(np.float16), pred=L.argmax(0).astype(np.uint8), gt=z['gt'],
+                         classes=z['classes'])
+        out4 = root / 'ts' / 'loveda.json'
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'label_value.py'), 'run', '--dataset', 'loveda',
+                            '--fair-json', str(root / 'fair' / '*.json'), '--reps', '3', '--ns', '0', '5', '10', '200',
+                            '--cal-split', str(root / 'tr' / '{name}' / 'cache'), '--json', str(out4)],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o4 = json.loads(out4.read_text())
+        c4 = {(c['older'], c['newer']): c for c in o4['cells']}
+        assert c4[('MaskCLIP', 'SCLIP')]['lev'] == 0 and math.isinf(c4[('SegEarth-OV', 'SegEarth-OV3')]['lev'])
+        assert o4['T0'] and all(abs(v) <= 0.02 for v in o4['T0'].values()), o4['T0']
+        print('  6. --cal-split on (conf, pred) caches: T0 passes, identical successor LEV 0, perfect successor > 200 ✓')
     print('LABEL-VALUE-SELFTEST PASS')
 
 

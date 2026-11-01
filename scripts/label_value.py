@@ -90,13 +90,25 @@ def load_hists(rec, alt_root, dataset, which='cache'):
             H[i] = z['hist']
             gh.append(str(z['gt_digest']))
     else:
+        import hashlib
         cs = cache_stride(str(cache))
         if rec['grid_stride'] % cs:
             raise SystemExit(f'⛔ {rec["name"]}: grid {rec["grid_stride"]} not a multiple of stride {cs}')
         k = rec['grid_stride'] // cs
         for i, s in enumerate(stems):
-            L, gt = load_tile(files[s], k)
-            h, d = tile_hist(L, gt)
+            z = np.load(files[s])
+            if 'logits' not in z.files and {'conf', 'pred'} <= set(z.files):
+                # a (conf, pred) cache: the same histogram hist_at builds from logits (raw top score, its bin)
+                g = z['gt'][::k, ::k].astype(np.int32)
+                pr = z['pred'][::k, ::k].astype(np.int64)
+                cf = z['conf'][::k, ::k].astype(np.float32)
+                mk = g > 0
+                b = np.clip((cf[mk] * 200).astype(np.int32), 0, 199)
+                h = np.bincount((g[mk] - 1) * nc * 200 + pr[mk] * 200 + b, minlength=nc * nc * 200).reshape(nc, nc, 200)
+                d = hashlib.sha1(g.tobytes()).hexdigest()[:12]
+            else:
+                L, gt = load_tile(files[s], k)
+                h, d = tile_hist(L, gt)
             H[i] = h
             gh.append(d)
             if (i + 1) % 500 == 0:
@@ -233,12 +245,15 @@ def run(a):
     t0 = time.time()
     loaded, absent, gates = {}, [], {}
     ref_draws = None
-    boot, extra = None, {}
+    boot, extra, tgate = None, {}, {}
     for m in sorted(want):
         rec = recs[m]
+        if a.cal_split:   # prereg/predict_loveda_trainsplit.md: calibration from another split, evaluation on all tiles
+            rec = dict(rec, cal_cache=a.cal_split.replace('{name}', m),
+                       split=dict(rec['split'], separate_cal=True, group_re=None, group_block=0, stratify_re=None))
         sep = bool(rec['split'].get('separate_cal'))
         d = load_hists(rec, a.alt_root, a.dataset)
-        dc = load_hists(rec, a.alt_root, a.dataset, 'cal_cache') if (sep and d is not None) else None
+        dc = load_hists(rec, None if a.cal_split else a.alt_root, a.dataset, 'cal_cache') if (sep and d is not None) else None
         if d is None or (sep and dc is None):
             absent.append(m + ('' if d is None else ' (calibration split)'))
             print(f'  absent: {m}' + ('' if d is None else ' (calibration split)'))
@@ -254,8 +269,18 @@ def run(a):
                                                    ('stratify_re', 'group_re', 'group_block')})
         sp.group_block = sp.group_block or 0
         draws = []
+        if a.cal_split:   # gate T0: the evaluation cache reproduces the record's all-tile full mIoU at the published tau
+            from tau_oracle import confusion_at, per_class_iou
+            Hv = d['H'][:len(ev_files)].sum(0, dtype=np.int64)
+            fv = float(np.nanmean(per_class_iou(confusion_at(Hv, np.full(d['nc'], rec['tau']), d['bg'], 200))))
+            if abs(fv - rec['full_A_all_tiles']) > 0.02:
+                raise SystemExit(f'⛔ T0: {m} evaluation cache gives {fv:.2f}, record {rec["full_A_all_tiles"]:.2f}')
+            tgate[m] = round(fv - rec['full_A_all_tiles'], 4)
         for srec in rec['seeds']:
             cal, ev, _ = draw_split(cal_files, ev_files, not sep, sp, srec['seed'])
+            if a.cal_split:
+                draws.append(dict(seed=srec['seed'], cal=cal, ev=ev))
+                continue
             ok = digest(cal) == srec['cal_digest'] and digest(ev) == srec['ev_digest']
             if not ok:
                 raise SystemExit(f'⛔ V0: {m} seed {srec["seed"]} does not reproduce the recorded draw')
@@ -296,6 +321,8 @@ def run(a):
         g0 = max(abs(c['vals'][0] - s['A_land']) for c, s in zip(cv, rec['seeds']))
         g2 = max(abs(c['vals'][ns.index(BUDGET)] - s['B_land']) for c, s in zip(cv, rec['seeds'])) \
             if BUDGET in ns else 0.0
+        if a.cal_split:   # new draws: V1 does not apply (T0 above gates the evaluation cache instead)
+            g0 = g2 = 0.0
         ok = g0 <= 0.05 and g2 <= 0.05
         gates[m] = dict(A=round(g0, 3), B=round(g2, 3), ok=ok, recached=d['recached'])
         print(f'  {m}: V1 max|n=0 - A_land| {g0:.3f}, max|n={BUDGET} - B_land| {g2:.3f} '
@@ -322,6 +349,8 @@ def run(a):
                                         extra[po]['boot'], extra[pn]['boot'], ns))
             cells.append(cell)
     out = dict(dataset=a.dataset, ns=ns, reps=a.reps, methods=loaded, cells=cells, absent=absent, gates=gates)
+    if a.cal_split:
+        out.update(cal_split=a.cal_split, T0=tgate)
     if a.boot:
         out.update(boot=a.boot, scene_re=a.scene_re, scene_block=a.scene_block,
                    fire={m: v['fire'] for m, v in extra.items()},
@@ -459,6 +488,9 @@ def main():
     r.add_argument('--reps', type=int, default=REPS)
     r.add_argument('--ns', type=int, nargs='+', default=NS)
     r.add_argument('--json', required=True)
+    r.add_argument('--cal-split', default=None,
+                   help="calibrate on another split: a cache path with '{name}' for the method, e.g. "
+                        "'~/outputs/loveda_train_hist/{name}/cache'; evaluation = every tile of the recorded cache")
     r.add_argument('--boot', type=int, default=0, help='prereg/predict_price_robustness.md: scene-bootstrap resamples')
     r.add_argument('--scene-re', default=None)
     r.add_argument('--scene-block', type=int, default=0)
