@@ -216,21 +216,70 @@ def main():
     prs = []
     for ch, base, root, dss in (('ProC-SAM3', 'SegEarth-OV3', 'results/fair', ('loveda', 'potsdam')),
                                 ('ConInfer', 'SegEarth-OV', 'results/fair', ('loveda', 'potsdam')),
+                                ('ConInfer-b50', 'SegEarth-OV', 'results/fair_b50', ('loveda', 'potsdam')),
                                 ('RSCLIP', 'SegEarth-OV', 'results/audit_wave2/runs', ('loveda', 'potsdam', 'vaihingen', 'dlrsd'))):
         for ds in dss:
-            a_, b_ = fair(ds, ch, root), fair(ds, base, root)
+            a_, b_ = fair(ds, ch, root), fair(ds, base, 'results/fair' if root == 'results/fair_b50' else root)
             if not (a_ and b_):
                 continue
             dd = {k: [x[k] - y[k] for x, y in zip(a_, b_)] for k in ('A_land', 'C_land', 'A_full', 'C_full')}
             mean = {k: sum(v) / len(v) for k, v in dd.items()}
             ahead = sum(v > 0 for v in dd['C_land'])
-            prs.append(f'{ch} & {DSN[ds]} & {sg(mean["A_land"])} & \\textbf{{{sg(mean["C_land"])}}} & {ahead}/{len(dd["C_land"])} & '
+            lab = 'ConInfer b50' if ch == 'ConInfer-b50' else ('ConInfer b8' if ch == 'ConInfer' else ch)
+            prs.append(f'{lab} & {DSN[ds]} & {sg(mean["A_land"])} & \\textbf{{{sg(mean["C_land"])}}} & {ahead}/{len(dd["C_land"])} & '
                        f'{sg(mean["A_full"])} & {sg(mean["C_full"])} \\\\')
-            m(f'pair{ch.replace("-", "").replace("3", "Three")}{DSN[ds]}FullC', sg(mean['C_full']))
+            m(f'pair{ch.replace("-", "").replace("50", "Fifty").replace("3", "Three")}{DSN[ds]}FullC', sg(mean['C_full']))
     m('auPairsDraws', str(len(prs)))
     L.append('\\newcommand{\\auPairRows}{%\n' + '\n'.join(prs) + '}')
     m('auPairsAll', str(4 + len(rr)))     # 4 = ProC-SAM3 and ConInfer pairs (AUDIT_*_RESULTS.md) + RSCLIP
     L.append('\\newcommand{\\rsRows}{%\n' + '\n'.join(rr) + '}')
+    # ---- ConInfer at its published batch (prereg/predict_coninfer_b50_loveda_trainsplit.md, Part A)
+    for ds in ('loveda', 'potsdam'):
+        b50, b8, so = (fair(ds, 'ConInfer-b50', 'results/fair_b50'), fair(ds, 'ConInfer'), fair(ds, 'SegEarth-OV'))
+        if not (b50 and b8 and so):
+            continue
+        rf = lambda n, r='results/fair': json.loads((ROOT / r / f'{ds}_{n}.json').read_text())['full_A_all_tiles']  # noqa: E731
+        D, avg = DSN[ds], (lambda v: sum(v) / len(v))
+        m(f'bf{D}Full', f'{rf("ConInfer-b50", "results/fair_b50"):.2f}')
+        m(f'bf{D}FullEight', f'{rf("ConInfer"):.2f}')
+        m(f'bf{D}Batch', sg(rf('ConInfer-b50', 'results/fair_b50') - rf('ConInfer')))
+        cg = [x['C_land'] - y['C_land'] for x, y in zip(b50, so)]
+        m(f'bf{D}LandA', sg(avg([x['A_land'] - y['A_land'] for x, y in zip(b50, so)])))
+        m(f'bf{D}LandC', sg(avg(cg)))
+        m(f'bf{D}LandCEight', sg(avg([x['C_land'] - y['C_land'] for x, y in zip(b8, so)])))
+        m(f'bf{D}Draws', f'{sum(v > 0 for v in cg)}/{len(cg)}')
+        m(f'bf{D}DrawMin', sg(min(cg)))
+        m(f'bf{D}DrawMax', sg(max(cg)))
+        m(f'bf{D}FullC', sg(avg([x['C_full'] - y['C_full'] for x, y in zip(b50, so)])))
+        p = ROOT / 'results/b50_trainsplit' / f'pair_{ds}_ConInferb50_vs_SegEarthOV.json'
+        if p.is_file():   # amendment A1: scene interval on the wave-2 pair statistic
+            d = json.loads(p.read_text())
+            m(f'bf{D}CiLo', sg(d['C_ci'][0]))
+            m(f'bf{D}CiHi', sg(d['C_ci'][1]))
+    # ---- LoveDA priced with train-split labels (Part B)
+    p = ROOT / 'results/loveda_trainsplit/loveda.json'
+    if p.is_file() and 'loveda' in lv:
+        tr = {(c['older'], c['newer']): c for c in json.loads(p.read_text())['cells']}
+        pin = [c for c in lv['loveda']['cells'] if c['kind'] == 'step' and c['step_A'] > 0]
+        rin = sorted(num(c['lev']) for c in pin if num(c['lev']) <= 200)
+        rtr = sorted(num(tr[(c['older'], c['newer'])]['lev']) for c in pin
+                     if (c['older'], c['newer']) in tr and num(tr[(c['older'], c['newer'])]['lev']) <= 200)
+        md = lambda v: v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2])  # noqa: E731
+        m('tsMedIn', f'{md(rin):.0f}')
+        m('tsMedTr', f'{md(rtr):.0f}')
+        m('tsReach', f'{len(rtr)} of {len(pin)}')
+        dl = [num(tr[(c['older'], c['newer'])]['lev']) - num(c['lev']) for c in pin
+              if (c['older'], c['newer']) in tr and num(c['lev']) >= 1 and num(tr[(c['older'], c['newer'])]['lev']) <= 200]
+        m('tsDearMin', f'{min(dl):.0f}')
+        m('tsDearMax', f'{max(dl):.0f}')
+        ctl = tr.get(('SegEarth-OV', 'SegEarth-OV3'))
+        m('tsCtrl', lev_tex(ctl['lev']) if ctl else '--')
+        rows_ts = []
+        for c in pin:
+            t = tr.get((c['older'], c['newer']))
+            if t:
+                rows_ts.append(f'{short(c["older"])} \\(\\to\\) {short(c["newer"])} & {lev_tex(c["lev"])} & {lev_tex(t["lev"])} \\\\')
+        L.append('\\newcommand{\\tsRows}{%\n' + '\n'.join(rows_ts) + '}')
     OUT.write_text('\n'.join(L) + '\n')
     print(f'wrote {OUT}: {len(lv)} label-value datasets, {len(pos)} positive steps ({len(reach)} <= 200, median '
           f'{med:.1f}), {len(pl)} price items, {len(rr)} RSCLIP pairs')
