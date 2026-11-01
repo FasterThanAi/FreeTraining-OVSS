@@ -2315,3 +2315,11 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   fair-eval draws and fits lever 1 on n = 5…200 calibration tiles (20 subsets per n per draw).
 - Result: gates exact; L1 8 of 12 positive steps ≤ 200 tiles, L2 median 12, L3 backbone gap > 200 on 3/3, L4 lineage
   > 200 on 3/3. LoveDA: every CLIP step ≤ 17 tiles. `LABEL_VALUE_RESULTS.md`.
+
+## 1 Nov 2026 — the price list, scored
+
+- `prereg/predict_price_list.md` committed before the script. Context caches rebuilt (Potsdam 62.07, Vaihingen 63.54,
+  exact); UAVid lowveg cache stride recorded (4). Vaihingen G2 failed on 34 edge tiles (odd window offset), A1
+  committed before any price; base re-phased by exact label match.
+- Result: all > 200 tiles — Potsdam context +5.04 vs +0.73 at 200 tiles, Vaihingen +3.51 vs +2.16, UAVid word +4.30
+  vs +1.02. Q1–Q4 ✅. Figure `docs/fig_price_list`. `PRICE_LIST_RESULTS.md`.

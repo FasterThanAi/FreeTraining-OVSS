@@ -214,6 +214,14 @@ not erode SAM 3's lead once both pipelines get equal calibration**: gap C LoveDA
 Potsdam's gap at A GROWS (+9.83). ⛔ **GID's reversal is not resolution alone** (G2: +2.81 at 4.8 m). Descriptive only:
 SAM 3's lever-1 gain grows with GSD on all three datasets; ConInfer degrades fastest.
 
+### ✅⭐⭐ THE PRICE LIST — SCORED 1 Nov: Q1 ✅ Q2 ✅ Q3 ✅ Q4 ✅. @PRICE_LIST_RESULTS.md, `docs/fig_price_list`
+
+`prereg/predict_price_list.md` (+ A1: Vaihingen edge tiles sit at odd offsets in their window, base re-phased by
+exact label match). Label-free choices priced in labelled tiles of lever-1 calibration on SAM 3: **Potsdam real
+neighbourhood +5.04 (200 tiles buy +0.73), Vaihingen +3.51 (+2.16), UAVid one word +4.30 (+1.02) — all > 200**,
+against a median of 12 for published method steps. Gates exact. ⭐ **This is the candidate headline of the paper.**
+⛔ Word it as "selection of the published threshold is not reported", never "they tuned it on labels".
+
 ### ✅⭐ LABEL VALUE OF A PUBLISHED STEP — SCORED 31 Oct: L1 ✅ L2 ✅ L3 ✅ L4 ✅. @LABEL_VALUE_RESULTS.md
 
 `prereg/predict_label_value.md`, `scripts/run_label_value.sh` (CPU, recorded fair-eval caches; gates exact, 0.00).
