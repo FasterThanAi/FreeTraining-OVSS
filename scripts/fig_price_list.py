@@ -37,6 +37,10 @@ def rows():
         if not f.is_file():                                              # v2 datasets appear once run
             continue
         r = json.loads(f.read_text())
+        b = ROOT / 'results/b50_trainsplit' / f'lev_{ds}_b50.json'   # ConInfer at its published batch (50)
+        if b.is_file():
+            nb = {(c['older'], c['newer']): c for c in json.loads(b.read_text())['cells'] if c['newer'] == 'ConInfer'}
+            r['cells'] = [nb.get((c['older'], c['newer']), c) for c in r['cells']]
         for c in r['cells']:
             v = num(c['lev'])
             lab = f'{DS[ds]} · {short(c["older"])} → {short(c["newer"])}  (+{c["step_A"]:.2f})'

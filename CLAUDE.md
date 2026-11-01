@@ -227,8 +227,10 @@ against a median of 12 for published method steps. Gates exact. ⭐ **This is th
 `prereg/predict_coninfer_b50_loveda_trainsplit.md` (`41f891e`), results `41d7150`. ⭐ **At its published batch (50)
 ConInfer reproduces: LoveDA 39.79 (pub 39.33), Potsdam 50.52 (pub 49.99)** — the 2.34 gap was the batch; batch alone
 is worth **+2.80 / +3.19** mIoU. ⛔ **C2: at equal calibration ConInfer-b50 keeps +1.60 land cover over SegEarth-OV on
-Potsdam (3/3 draws)**; LoveDA +0.13. "No challenger keeps a lead" was a batch-8 statement; restate it. Scene interval
-and the batch-50 price: amendment A1, `bash scripts/run_b50_followup.sh`. ⭐ LoveDA with TRAIN-split labels: every
+Potsdam (3/3 draws)**; LoveDA +0.13. "No challenger keeps a lead" was a batch-8 statement; restate it. ✅ **A1 scored:
+the Potsdam lead is in every draw but NOT resolved at the scene unit ([−0.28, +3.47]) → "no resolved challenger lead"
+stands**; batch effect resolved (+2.7 to +3.5). Priced at batch 50: LoveDA step 10 tiles (was 2), Potsdam step now
+positive, 74 tiles. **Headline with ConInfer as published: 17 of 22 steps ≤ 200, median 5** (batch 8: 16/21, 4). ⭐ LoveDA with TRAIN-split labels: every
 positive step 1–7 tiles dearer (median 4 → 5), all still ≤ 200, backbone > 200.
 
 ### ✅⭐ PRICE ROBUSTNESS — SCORED 1 Nov: B1–B5 ✅. @PRICE_ROBUSTNESS_RESULTS.md

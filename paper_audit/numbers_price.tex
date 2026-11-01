@@ -7,13 +7,16 @@
 % =====================================================================
 \newcommand{\lvNds}{five}
 \newcommand{\lvDsList}{LoveDA, Potsdam, Vaihingen, UAVid, DLRSD}
-\newcommand{\lvPos}{21}
-\newcommand{\lvReach}{16}
-\newcommand{\lvMedian}{4}
-\newcommand{\lvNonPos}{8}
+\newcommand{\lvPos}{22}
+\newcommand{\lvReach}{17}
+\newcommand{\lvMedian}{5}
+\newcommand{\lvNonPos}{7}
+\newcommand{\lvPosEight}{21}
+\newcommand{\lvReachEight}{16}
+\newcommand{\lvMedianEight}{4}
 \newcommand{\lvStepsAll}{29}
 \newcommand{\lvLoveMax}{17}
-\newcommand{\lvLoveSmall}{4}
+\newcommand{\lvLoveSmall}{3}
 \newcommand{\lvLovePos}{5}
 \newcommand{\lvCtrlLo}{+7.15}
 \newcommand{\lvCtrlHi}{+39.11}
@@ -27,20 +30,21 @@
 \newcommand{\lvBigLo}{+3.04}
 \newcommand{\lvBigHi}{+6.78}
 \newcommand{\lvBigDs}{Potsdam, UAVid and DLRSD}
-\newcommand{\lvSameMedian}{12}
-\newcommand{\lvSameReach}{8}
-\newcommand{\lvSamePos}{12}
+\newcommand{\lvSameMedian}{17}
+\newcommand{\lvSameReach}{9}
+\newcommand{\lvSamePos}{13}
 \newcommand{\lvSepMedian}{3}
 \newcommand{\lvSepReach}{8}
 \newcommand{\lvSepPos}{9}
-\newcommand{\prAhead}{17}
-\newcommand{\prPos}{21}
-\newcommand{\prRevN}{one}
-\newcommand{\prRevList}{LoveDA SegEarth-OV\(\to\)ConInfer ($-$1.71)}
-\newcommand{\prMedAll}{7}
-\newcommand{\prMedAllHi}{15}
+\newcommand{\prAhead}{19}
+\newcommand{\prPos}{22}
+\newcommand{\prRevN}{0}
+\newcommand{\prRevEight}{$-$1.71 [$-$2.59, $-$0.85]}
+\newcommand{\prRevList}{}
+\newcommand{\prMedAll}{9}
+\newcommand{\prMedAllHi}{29}
 \newcommand{\prUpperBracket}{5}
-\newcommand{\prPxMed}{6.2}
+\newcommand{\prPxMed}{10.6}
 \newcommand{\prInertDs}{Potsdam, Vaihingen and DLRSD}
 \newcommand{\prFireLo}{2}
 \newcommand{\prFireHi}{45}
@@ -49,10 +53,11 @@ LoveDA & MaskCLIP \(\to\) SCLIP & +4.95 & \textbf{8} [6, 14] & +3.82 [+3.53, +4.
 LoveDA & SCLIP \(\to\) GEM & +2.21 & \textbf{4} [4, 5] & +2.44 [+2.27, +2.62] \\
 LoveDA & GEM \(\to\) ClearCLIP & +0.29 & \textbf{\(<\)1} [\(<\)1, \(<\)1] & +0.59 [+0.44, +0.73] \\
 LoveDA & NACLIP \(\to\) SegEarth-OV & +4.40 & \textbf{17} [13, 23] & +4.05 [+3.93, +4.19] \\
-LoveDA & SegEarth-OV \(\to\) ConInfer & +0.94 & \textbf{2} [\(<\)1, 4] & $-$1.71 [$-$2.59, $-$0.85] \\
+LoveDA & SegEarth-OV \(\to\) ConInfer & +3.57 & \textbf{10} [5, \(>\)200] & +1.61 [+0.78, +2.49] \\
 Potsdam & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +6.41 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +3.13 [+2.44, +3.84] \\
 Potsdam & GEM\(^\dagger\) \(\to\) ClearCLIP & +5.06 & \textbf{116} [36, \(>\)200] & +2.89 [+2.68, +3.08] \\
 Potsdam & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +6.78 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +6.39 [+6.12, +6.69] \\
+Potsdam & SegEarth-OV\(^\dagger\) \(\to\) ConInfer & +2.70 & \textbf{74} [9, \(>\)200] & +2.18 [+1.20, +3.07] \\
 Potsdam & SegEarth-OV3 \(\to\) ProC-SAM3 & +0.62 & \textbf{111} [48, \(>\)200] & $-$0.23 [$-$0.62, +0.12] \\
 Vaihingen & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +3.62 & \textbf{4} [3, 4] & +2.46 [+1.88, +2.98] \\
 Vaihingen & GEM\(^\dagger\) \(\to\) ClearCLIP & +2.77 & \textbf{3} [2, 3] & +2.18 [+1.64, +2.57] \\
@@ -74,12 +79,13 @@ UAVid & SegEarth-OV \(\to\) SegEarth-OV3 & +18.76 & \textbf{\(>\)200} & +17.62 [
 DLRSD & SegEarth-OV \(\to\) SegEarth-OV3 & +7.15 & \textbf{\(>\)200} & +6.21 [+5.52, +6.97] \\}
 \newcommand{\lvLoveSoNac}{17}
 \newcommand{\lvLoveSoNacGain}{+4.40}
-\newcommand{\lvLoveCn}{2}
-\newcommand{\lvLoveCnGain}{+0.94}
+\newcommand{\lvLoveCn}{10}
+\newcommand{\lvLoveCnGain}{+3.57}
 \newcommand{\lvPotsProc}{111}
 \newcommand{\lvPotsProcGain}{+0.62}
 \newcommand{\lvVaiLin}{4}
 \newcommand{\lvVaiLinGain}{+4.10}
+\newcommand{\lvLoveCnEight}{2}
 \newcommand{\plPotsGain}{+5.04}
 \newcommand{\plPotsLv}{+0.73}
 \newcommand{\plPotsPrice}{\(>\)200}
@@ -144,6 +150,8 @@ RSCLIP & DLRSD & +0.28 & +0.25 [$-$0.28, +0.78] \\}
 \newcommand{\bfLoveDADrawMin}{+0.09}
 \newcommand{\bfLoveDADrawMax}{+0.18}
 \newcommand{\bfLoveDAFullC}{+0.53}
+\newcommand{\bfLoveDACiLo}{$-$1.33}
+\newcommand{\bfLoveDACiHi}{+1.59}
 \newcommand{\bfPotsdamFull}{50.52}
 \newcommand{\bfPotsdamFullEight}{47.32}
 \newcommand{\bfPotsdamBatch}{+3.19}
@@ -154,6 +162,8 @@ RSCLIP & DLRSD & +0.28 & +0.25 [$-$0.28, +0.78] \\}
 \newcommand{\bfPotsdamDrawMin}{+1.16}
 \newcommand{\bfPotsdamDrawMax}{+2.39}
 \newcommand{\bfPotsdamFullC}{+3.17}
+\newcommand{\bfPotsdamCiLo}{$-$0.28}
+\newcommand{\bfPotsdamCiHi}{+3.47}
 \newcommand{\tsMedIn}{4}
 \newcommand{\tsMedTr}{5}
 \newcommand{\tsReach}{5 of 5}

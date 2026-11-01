@@ -64,8 +64,9 @@ report each cost more than 200 tiles: giving SAM~3 the tile's real orthophoto ne
 Potsdam, where 200 tiles of calibration buy \plPotsLv{}; \plVaiGain{} on Vaihingen) and one prompt word
 (\plUavGain{} on UAVid). Behind these prices is a pre-registered audit of six unreported choices on six
 benchmarks and ten pipelines. Under equal calibration the order of the CLIP lineage survives (Kendall
-\(\tau\) \auKenLo{} to \auKenHi{}), and of the 2026 challengers only ConInfer, run at its published batch, keeps a
-land-cover lead under equal calibration (\bfPotsdamLandC{} on Potsdam, in every draw); the same prompt rule moves mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
+\(\tau\) \auKenLo{} to \auKenHi{}), and no 2026 challenger keeps a land-cover lead that the benchmark resolves at the scene unit in any of
+\auPairsAll{} pairs (the largest, ConInfer at its published batch on Potsdam, \bfPotsdamLandC{} in every draw,
+has an interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}]); the same prompt rule moves mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
 misleading surround paints absent classes onto SAM~3's tiles and erases present ones from ConInfer's; a
 transductive method's per-tile result depends on its batch by \bpAbA{} and its benchmark score on the batch size
 by \bfPotsdamBatch{}; \auStepsFlipPct{} of tile-significant
@@ -143,8 +144,8 @@ choice & what goes unreported & measured effect & price & Sec. \\
 \midrule
 threshold and label budget & how the global \(\tau\) was set
   & per-class \(\tau\) and scale on \calibTiles{} tiles: \vaiEETot{} to \dlrTotal{} (SAM~3);
-    CLIP methods gain \auClipGainVai{} on Vaihingen; one challenger pair keeps a land-cover lead
-    (ConInfer at batch 50, Potsdam, \bfPotsdamLandC{})
+    CLIP methods gain \auClipGainVai{} on Vaihingen; no challenger keeps a resolved land-cover lead
+    (largest: ConInfer at batch 50, Potsdam, \bfPotsdamLandC{} [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}])
   & the unit & \ref{sec:threshold} \\
 vocabulary and label space & how the prompt list was chosen; catch-all share
   & one word \vocUavGain{} (UAVid) and \vocPotsGain{} (Potsdam) under one rule; two synonyms
@@ -183,8 +184,8 @@ identically to every pipeline, as DomainBed applies one model-selection rule to 
 algorithm~\cite{gulrajani2021}. We do not claim the published thresholds were tuned on labels, only that
 their selection is not reported and that the same parameter, set per class, is worth more than most steps.
 Some findings are positive for the field: the order of the CLIP lineage is real and large steps are not
-purchasable by calibration. Others are not: most small steps are, most 2026 challengers' land-cover advantages
-do not survive equal calibration (ConInfer's on Potsdam does, at its published batch), and about a quarter of significant small steps cannot be resolved on the
+purchasable by calibration. Others are not: most small steps are, the 2026 challengers' land-cover advantages
+are not resolved after equal calibration (ConInfer's on Potsdam comes closest, at its published batch), and about a quarter of significant small steps cannot be resolved on the
 benchmarks they are reported on.
 
 \paragraph*{Contributions}
@@ -372,7 +373,7 @@ pre-registrations held (\texttt{predict\_label\_value.md}, its extension \texttt
 LEV: labelled tiles at which the older pipeline matches the newer one, with its 95\% scene-bootstrap interval.
 Equal budget: newer minus older when \emph{both} are calibrated on the same \calibTiles{} tiles, with its interval.
 Only steps positive at the published setting are listed (\lvNonPos{} of \lvStepsAll{} are not, LEV~0). Below the
-rule: the backbone change (control). \(^\dagger\)The older method's published threshold fires on under 1\% of
+rule: the backbone change (control). ConInfer at its published batch of \cnBatchPub{}. \(^\dagger\)The older method's published threshold fires on under 1\% of
 pixels, so its curve starts from an un-thresholded argmax.}
 \label{tab:lev}
 \footnotesize\setlength{\tabcolsep}{4pt}
@@ -392,8 +393,9 @@ split (\lvSameReach{} of \lvSamePos{}) and \lvSepMedian{} on Vaihingen and UAVid
 split (\lvSepReach{} of \lvSepPos{}). On Vaihingen the whole lineage from MaskCLIP to SegEarth-OV
 (\lvVaiLinGain{}) costs \lvVaiLin{} tiles. On LoveDA every step of the CLIP lineage costs at most \lvLoveMax{} tiles
 and \lvLoveSmall{} of \lvLovePos{} cost 8 or fewer: SegEarth-OV's \lvLoveSoNacGain{} over NACLIP is worth
-\lvLoveSoNac{} tiles and ConInfer's \lvLoveCnGain{} over SegEarth-OV \lvLoveCn{} (ConInfer at batch 8; at its
-published batch the step is \bfLoveDALandA{}, Sec.~\ref{sec:batch}). The 2026 SAM~3 challenger's Potsdam
+\lvLoveSoNac{} tiles and ConInfer's \lvLoveCnGain{} over SegEarth-OV \lvLoveCn{} (ConInfer is priced at its
+published batch of \cnBatchPub{}; at the batch of \cnBatch{} we first ran, the pooled figures read \lvReachEight{} of
+\lvPosEight{} at a median of \lvMedianEight{}, Sec.~\ref{sec:batch}). The 2026 SAM~3 challenger's Potsdam
 step (\lvPotsProcGain{}) costs \lvPotsProc{}. \best{Large steps are not purchasable}: the \lvBigN{} steps of \lvBigLo{} to
 \lvBigHi{} on \lvBigDs{} stay out of reach, the whole lineage from MaskCLIP to SegEarth-OV (\lvLinLo{} to
 \lvLinHi{}) stays out of reach on \lvLinOver{} of \lvLinN{} datasets, and the control, the change of backbone to
@@ -411,8 +413,8 @@ The price gives labels to the older method only. The equal-budget gap gives them
 with both pipelines' thresholds fitted on the same \(n\) tiles. At \(n=\)\calibTiles{} (the equal-budget
 column) the newer method stays ahead with an interval above zero on \best{\prAhead{} of \prPos{}} positive steps:
 most cheap steps are real improvements whose published size is small next to what calibration adds to both.
-\prRevN{} step reverses with an interval below zero (\prRevList{}, ConInfer at batch 8; at its published batch the
-two pipelines end level once both levers are fitted, \bfLoveDALandC{}, Sec.~\ref{sec:batch}), and the 2026 SAM~3 challenger's Potsdam step
+No step reverses with an interval below zero; the one that did with ConInfer at the batch of \cnBatch{} (LoveDA,
+\prRevEight{}) is ahead at its published batch, and the 2026 SAM~3 challenger's Potsdam step
 is within noise. So a price answers how much a published gap is worth in labels, and the equal-budget gap
 answers whether the gap survives them; we report both.
 
@@ -615,17 +617,19 @@ method, residual removal leaves ClearCLIP's own attention change at \auClearVsSc
 \audSoPots{}, matching the \auSoPotsLim{} quoted for it in~\cite{lim2026dual}.
 
 \paragraph*{Do the 2026 challengers keep their leads?}
-Mostly not, with one exception that appears only when ConInfer is run as published (Table~\ref{tab:audit}, all
-pairs on the same three draws). Each pair was pre-registered with a reading for each outcome. At the published
+Not in a way the benchmarks resolve, although ConInfer run as published comes close (Table~\ref{tab:audit},
+all pairs on the same three draws). Each pair was pre-registered with a reading for each outcome. At the published
 points the land-cover gaps take both signs. Under equal calibration ProC-SAM3 and RSCLIP are behind their baselines
 or within a few tenths of a point (RSCLIP~\cite{rsclip} on Potsdam and DLRSD, scene-unit 95\% intervals including
 zero). ConInfer depends on its batch (Sec.~\ref{sec:batch}): at the batch of 8 we first ran it is behind
 SegEarth-OV in every draw on both datasets (\bfLoveDALandCEight{}, \bfPotsdamLandCEight{}), but at its published
-batch of 50 the LoveDA lead is absorbed (\bfLoveDALandA{} \(\to\) \bfLoveDALandC{}) and the Potsdam lead is not:
-\bfPotsdamLandA{} \(\to\) \best{\bfPotsdamLandC{}}, ahead in \bfPotsdamDraws{} draws (\bfPotsdamDrawMin{} to
-\bfPotsdamDrawMax{}). The check was pre-registered with the opposite prediction
-(\texttt{predict\_coninfer\_b50\_loveda\_trainsplit.md}, C2), so we report it as a surviving lead. We claim that the
-other challengers keep no \emph{resolved} land-cover lead, not that any challenger is worse. Two qualifications
+batch of 50 the LoveDA lead is absorbed (\bfLoveDALandA{} \(\to\) \bfLoveDALandC{}, scene interval
+[\bfLoveDACiLo{}, \bfLoveDACiHi{}]) and the Potsdam lead mostly is not: \bfPotsdamLandA{} \(\to\)
+\best{\bfPotsdamLandC{}}, ahead in \bfPotsdamDraws{} draws (\bfPotsdamDrawMin{} to \bfPotsdamDrawMax{}), with a
+scene-unit interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}] over 14 source images. The pre-registered prediction
+(no lead above +0.3, \texttt{predict\_coninfer\_b50\_loveda\_trainsplit.md}, C2) failed; by the rule applied to every
+pair the lead is not resolved, but it is the one candidate a larger benchmark could confirm. We therefore claim
+that no challenger keeps a \emph{resolved} land-cover lead, not that any challenger is worse. Two qualifications
 travel with this.
 Full mIoU can differ: ProC-SAM3 keeps a Potsdam full-mIoU lead (\pairProCSAMThreePotsdamFullC{}), which the
 earlier five-fold audit traced entirely to the catch-all \texttt{clutter} (\audPcClutter{}~IoU), a class this
@@ -1055,7 +1059,9 @@ ConInfer reproduces its published numbers (LoveDA \bfLoveDAFull{} against \cnPub
 where our batch of \cnBatch{} read \bfLoveDAFullEight{} and \bfPotsdamFullEight{}: \best{the batch size alone is worth
 \bfLoveDABatch{} and \bfPotsdamBatch{} mIoU}, more than most published method steps, and it explains our whole
 reproduction gap. It also changes a comparison: under equal calibration ConInfer at batch \cnBatch{} is behind
-SegEarth-OV on Potsdam, at \cnBatchPub{} ahead (\bfPotsdamLandC{}, Sec.~\ref{sec:threshold}).
+SegEarth-OV on Potsdam, at \cnBatchPub{} ahead in every draw (\bfPotsdamLandC{}, scene interval
+[\bfPotsdamCiLo{}, \bfPotsdamCiHi{}], Sec.~\ref{sec:threshold}), and the price of its LoveDA step rises from
+\lvLoveCnEight{} to \lvLoveCn{} tiles.
 This is the dense-prediction form of the batch dependence that TTAB~\cite{zhao2023ttab} and
 StatA~\cite{zanella2025stata} report for transductive classification: \best{a method that fits statistics
 over its input is evaluated under a context set by the dataloader}, and its batch size, order and
@@ -1250,7 +1256,7 @@ found; ConInfer was predicted to spill and contrasts instead; on Vaihingen the w
 four pipelines and fails for SegEarth-OV at its published resize; ConInfer's gain was predicted to survive
 matched scale and survives on neither dataset; on LoveDA the window was predicted, with low confidence, to beat
 the tile alone and does not. ConInfer at its published batch was predicted to keep no land-cover lead under
-equal calibration and keeps \bfPotsdamLandC{} on Potsdam. SAM~3's lead over CLIP was predicted to shrink with GSD on LoveDA and Potsdam, to
+equal calibration and keeps \bfPotsdamLandC{} on Potsdam in every draw (not resolved at the scene unit). SAM~3's lead over CLIP was predicted to shrink with GSD on LoveDA and Potsdam, to
 survive equal calibration, and (with low confidence) to vanish at 4.8\,m; it shrank on LoveDA only, did not
 survive calibration, and did not vanish. Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
@@ -1267,7 +1273,8 @@ training-free mIoU on a tiled remote-sensing benchmark is produced under six cho
 report: a threshold set with an uncounted labelled budget, a hand-written vocabulary, a crop of an orthophoto, a
 batch, an implicit assumption that tiles are independent, and one ground sampling distance. Each moves the number, or a comparison, by as much as a published
 method step. Made explicit on a common testbed, they leave the order of the CLIP lineage intact, erase the
-land-cover leads of two 2026 challengers and leave the third's only on Potsdam, at its published batch, show that tile isolation understates SAM~3 where tiles are smaller
+resolved land-cover leads of three 2026 challengers (the closest, ConInfer on Potsdam, only once it is run at
+its published batch), show that tile isolation understates SAM~3 where tiles are smaller
 than its input and that the same channel misleads it, show that a transductive method's score depends on its
 batch, show that about a quarter of significant small steps are not resolved for new scenes, and show that an apparent
 (simulated) resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone. The labels

@@ -52,6 +52,20 @@ def main():
           for ds in ORDER if (ROOT / 'results/label_value' / f'{ds}.json').is_file()}
     rob = {ds: json.loads((ROOT / 'results/price_robust' / f'{ds}.json').read_text())
            for ds in ORDER if (ROOT / 'results/price_robust' / f'{ds}.json').is_file()}
+    # ConInfer at its PUBLISHED batch (50) replaces the batch-8 cell: results/b50_trainsplit/lev_<ds>_b50.json,
+    # prereg/predict_coninfer_b50_loveda_trainsplit.md amendment A1 (same draws, same robustness mode)
+    import copy
+    lv8, rob8 = copy.deepcopy(lv), copy.deepcopy(rob)          # batch-8 record, kept for the train-split comparison and the batch-8 headline
+    b50cells = {}
+    for ds in ('loveda', 'potsdam'):
+        f = ROOT / 'results/b50_trainsplit' / f'lev_{ds}_b50.json'
+        if not f.is_file():
+            continue
+        new_ = {(c['older'], c['newer']): c for c in json.loads(f.read_text())['cells'] if c['newer'] == 'ConInfer'}
+        for store in (lv, rob):
+            if ds in store:
+                store[ds]['cells'] = [new_.get((c['older'], c['newer']), c) for c in store[ds]['cells']]
+        b50cells[ds] = new_
 
     def rcell(ds, c):
         for x in rob.get(ds, {}).get('cells', []):
@@ -62,7 +76,7 @@ def main():
         if not x:
             return ''
         lo, hi = x['lev_ci']
-        return f' [{lev_tex(lo if lo < 1e8 else "inf")}, {lev_tex(hi if hi < 1e8 else "inf")}]'
+        return f' [{lev_tex(lo if lo <= 200 else "inf")}, {lev_tex(hi if hi <= 200 else "inf")}]'
 
     def gap_tex(x):
         if not x:
@@ -98,6 +112,11 @@ def main():
     m('lvReach', str(len(reach)))
     m('lvMedian', f'{med:.0f}')
     m('lvNonPos', str(nz))
+    p8 = [num(c['lev']) for d in lv8 for c in lv8[d]['cells'] if c['kind'] == 'step' and c['step_A'] > 0]
+    r8 = sorted(v for v in p8 if v <= 200)
+    m('lvPosEight', str(len(p8)))
+    m('lvReachEight', str(len(r8)))
+    m('lvMedianEight', f'{(r8[len(r8) // 2] + r8[(len(r8) - 1) // 2]) / 2:.0f}')
     m('lvStepsAll', str(len(pos) + nz))
     love = [num(c['lev']) for c in lv.get('loveda', {}).get('cells', []) if c['kind'] == 'step' and c['step_A'] > 0]
     if love:
@@ -141,6 +160,9 @@ def main():
         m('prAhead', str(len(ahead)))
         m('prPos', str(len(rp)))
         m('prRevN', WORDS.get(len(rev), str(len(rev))))
+        for x in rob8.get('loveda', {}).get('cells', []):   # the batch-8 reversal, for the text
+            if x['older'] == 'SegEarth-OV' and x['newer'] == 'ConInfer':
+                m('prRevEight', f'{sg(x["gap"][-1])} [{sg(x["gap_ci"][-1][0])}, {sg(x["gap_ci"][-1][1])}]')
         m('prRevList', ' and '.join(f'{DSN[ds]} {short(x["older"])}\\(\\to\\){short(x["newer"])} '
                                    f'({sg(x["gap"][-1])})' for ds, x in rev))
         import numpy as np
@@ -171,6 +193,9 @@ def main():
         if c:
             m(f'lv{key}', lev_tex(c['lev']))
             m(f'lv{key}Gain', sg(c['step_A']))
+    for c in lv8.get('loveda', {}).get('cells', []):
+        if c['older'] == 'SegEarth-OV' and c['newer'] == 'ConInfer':
+            m('lvLoveCnEight', lev_tex(c['lev']))
 
     # ---- the price list
     pl = {}
@@ -260,7 +285,7 @@ def main():
     p = ROOT / 'results/loveda_trainsplit/loveda.json'
     if p.is_file() and 'loveda' in lv:
         tr = {(c['older'], c['newer']): c for c in json.loads(p.read_text())['cells']}
-        pin = [c for c in lv['loveda']['cells'] if c['kind'] == 'step' and c['step_A'] > 0]
+        pin = [c for c in lv8['loveda']['cells'] if c['kind'] == 'step' and c['step_A'] > 0]   # batch 8 both sides
         rin = sorted(num(c['lev']) for c in pin if num(c['lev']) <= 200)
         rtr = sorted(num(tr[(c['older'], c['newer'])]['lev']) for c in pin
                      if (c['older'], c['newer']) in tr and num(tr[(c['older'], c['newer'])]['lev']) <= 200)

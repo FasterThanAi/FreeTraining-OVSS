@@ -83,3 +83,23 @@ draws' evaluation tiles. ProC-SAM3 was not cached (its step is not positive).
 - Table II's LoveDA rows gain the train-split price; the in-split caveat in Limitations is replaced by the measurement.
 - The SegEarth-OV → ConInfer step must be re-priced at batch 50 (A1): its gap at A is now +3.57 (LoveDA) and +2.70
   (Potsdam, where at batch 8 it was not a positive step).
+
+## Amendment A1 — scene intervals and prices at batch 50 (scored 1 Nov, `f469406`)
+
+| | A (published) | C (both levers) | scene interval at C | scenes |
+|---|---|---|---|---|
+| LoveDA ConInfer-b50 − SegEarth-OV | +3.65 [+1.79, +5.50] | **+0.13** | [−1.33, +1.59] | 17 |
+| Potsdam ConInfer-b50 − SegEarth-OV | +2.74 [+0.73, +4.75] | **+1.60** | ⛔ **[−0.28, +3.47]** | 14 |
+| LoveDA batch 50 − batch 8 | +2.71 [+1.98, +3.44] | +3.51 [+2.68, +4.34] | | 17 |
+| Potsdam batch 50 − batch 8 | +2.85 [+1.99, +3.71] | +3.38 [+2.37, +4.40] | | 14 |
+
+1. ⭐ **The Potsdam lead is in every draw but NOT resolved at the scene unit** ([−0.28, +3.47], 14 source images): by
+   the wave-2 rule applied to every pair, no 2026 challenger keeps a resolved land-cover lead. C2 still failed as
+   written (point estimate +1.60 > +0.3). It is the one candidate a larger benchmark could confirm.
+2. ⭐ **The batch effect is resolved on both datasets** (+2.7 to +3.5, every interval above zero).
+3. **Prices at batch 50:** LoveDA SegEarth-OV → ConInfer **10** tiles [5, > 200] (was 2 at batch 8); Potsdam's
+   step is now positive (+2.70) and costs **74** [9, > 200] (draws 25, > 200, 10). Equal budget (lever 1, n = 200):
+   LoveDA **+1.61** [+0.78, +2.49], Potsdam **+2.18** [+1.20, +3.07]. ⭐ The batch-8 reversal (−1.71) is gone.
+4. **Pooled headline with ConInfer at its published batch: 17 of 22 positive steps ≤ 200 tiles, median 5**
+   (batch 8: 16 of 21, median 4); same-split median 17; 19 of 22 ahead at equal budget, none reverses.
+   Table II and Fig. 1 now price ConInfer at batch 50 (`make_price_macros.py`, `fig_price_list.py`).
