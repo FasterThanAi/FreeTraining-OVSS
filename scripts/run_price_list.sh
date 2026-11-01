@@ -3,6 +3,7 @@
 #
 #   conda activate coninfer
 #   nohup bash scripts/run_price_list.sh > ~/logs/price_list.log 2>&1 &
+#   ONLY=V-ctx re-runs one item and keeps the others
 #   grep -aE "^(PRICE|  G)|!!|⛔|DONE|STOPPED" ~/logs/price_list.log
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -12,15 +13,17 @@ RES=results/price_list; mkdir -p "$RES" ~/logs
 echo "######## self-test  $(date)"
 python scripts/test_price_list.py | tail -n 1 | grep -q PASS || die "self-test failed: python scripts/test_price_list.py"
 echo "   PRICE-LIST-SELFTEST PASS"
-item() {   # item base-json target expected-full
+ONLY=${ONLY:-}
+item() {   # item base-json target expected-full [extra args]
+  [ -n "$ONLY" ] && [ "$ONLY" != "$1" ] && { echo "   $1: kept from the earlier run (ONLY=$ONLY)"; return; }
   echo; echo "######## $1  $(date)"
-  python scripts/price_list.py run --item "$1" --base-json "$2" --target "$3" --expect-full "$4" \
+  python scripts/price_list.py run --item "$1" --base-json "$2" --target "$3" --expect-full "$4" "${@:5}" \
       --json "$RES/$1.json" > ~/logs/price_list_$1.log 2>&1 \
     || { tail -n 12 ~/logs/price_list_$1.log; echo "!! $1 failed"; return; }
-  grep -aE "^(PRICE|  G)" ~/logs/price_list_$1.log
+  grep -aE "^(PRICE|  G|  A1)" ~/logs/price_list_$1.log
 }
 item P-ctx  results/fair/potsdam_SegEarth-OV3.json   ${P_CTX:-$HOME/outputs/potsdam_ctx_full/cache}   62.07
-item V-ctx  results/fair/vaihingen_SegEarth-OV3.json ${V_CTX:-$HOME/outputs/vaihingen_ctx_full/cache} 63.54
+item V-ctx  results/fair/vaihingen_SegEarth-OV3.json ${V_CTX:-$HOME/outputs/vaihingen_ctx_full/cache} 63.54 --phase-match   # A1
 item U-word results/fair/uavid_SegEarth-OV3.json     ${U_WORD:-$HOME/outputs/uavid_val_lowveg/cache}  60.39
 echo; echo "######## score  $(date)"
 python scripts/price_list.py score --dir "$RES" --md "$RES/SCORECARD.md" | tail -n 12

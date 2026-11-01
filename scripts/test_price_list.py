@@ -66,6 +66,34 @@ def main():
                       str(full), '--reps', '3', '--json', str(R / 'pl' / 'U-word.json')])
         assert r.returncode != 0 and 'G2' in r.stdout + r.stderr, r.stdout[-1500:]
         print('  2. a target with different labelled pixels is refused (G2) ✓')
+        # 4. A1: a stride-2 target window holding the tile at odd offsets; refused without --phase-match, exact with it
+        W = 48
+        tw = R / 'win'
+        tw.mkdir()
+        (tw / '_meta.json').write_text(json.dumps(dict(bg_idx=0, stride=2, prob_thd=0.5)))
+        for i, f in enumerate(sorted((R / 'val').glob('*.npz'))):
+            z = np.load(f)
+            oy, ox = [(0, 0), (1, 0), (0, 3), (5, 7)][i % 4]
+            Lw = np.zeros((NC, W, W), np.float16)
+            Gw = np.zeros((W, W), np.uint8)
+            Lw[:, oy:oy + H, ox:ox + H] = z['logits']
+            Gw[oy:oy + H, ox:ox + H] = z['gt']
+            np.savez(tw / f.name, logits=Lw[:, ::2, ::2], gt=Gw[::2, ::2], classes=CLASSES)
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'fair_eval.py'), '--cache', str(R / 'val'),
+                            '--cal-cache', str(R / 'train'), '--name', 'SegEarth-OV3', '--dataset', 'toy', '--calib', '40',
+                            '--subsample', '300', '--w-steps', '3', '--w-rounds', '1', '--grid-stride', '2',
+                            '--json', str(R / 'base2.json')], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
+        full2 = json.loads((R / 'base2.json').read_text())['full_A_all_tiles']
+        args = ['V-ctx', '--base-json', str(R / 'base2.json'), '--target', str(tw), '--reps', '3']
+        r = run(pl + args + ['--expect-full', '0', '--json', str(R / 'x.json')])
+        assert r.returncode != 0 and 'G2' in r.stdout + r.stderr, r.stdout[-1500:]
+        r = run(pl + args + ['--expect-full', str(full2), '--phase-match', '--json', str(R / 'pl2' / 'V-ctx.json')])
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o = json.loads((R / 'pl2' / 'V-ctx.json').read_text())
+        assert o['price'] == 0 and abs(o['gain_free']) < 1e-9 and len(o['rephased']) == 45, (o['price'], len(o['rephased']))
+        assert o['aligned_only']['n_tiles'] == 15
+        print('  4. A1: odd offsets refused without --phase-match; with it, 45 tiles re-phased, target = base exactly ✓')
         r = run([str(ROOT / 'scripts' / 'price_list.py'), 'score', '--dir', str(R / 'pl'), '--md', str(R / 'S.md')])
         assert r.returncode == 0 and 'Q3' in r.stdout, r.stdout[-1500:] + r.stderr[-1500:]
         print('  3. scorer runs with a partial set ✓')

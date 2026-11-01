@@ -46,6 +46,40 @@ def load_full(cache, stems, grid):
     return out
 
 
+def rephase(base_dir, target_dir, stems, grid):
+    """A1: for tiles whose context window put them at an odd offset, re-read the stride-1 base at the pixel phase
+    (row, col in {0,1}) whose labels equal the target's labelled block exactly. Exactly one phase must match.
+    Returns {stem: (hist, (py, px))}."""
+    from fair_eval import cache_stride, stems_of
+    from resolve_test import tile_hist
+    if cache_stride(str(base_dir)) != 1 or grid != 2 or cache_stride(str(target_dir)) != 2:
+        raise SystemExit('⛔ A1 re-phasing needs a stride-1 base, a stride-2 target and grid 2')
+    fb, ft = stems_of(str(base_dir), None), stems_of(str(target_dir), None)
+    out = {}
+    for s in stems:
+        zb, T = np.load(fb[s]), np.load(ft[s])['gt'].astype(np.int32)
+        G = zb['gt'].astype(np.int32)
+        M = T > 0
+        rows, cols = np.where(M.any(1))[0], np.where(M.any(0))[0]
+        hits = set()
+        for py in (0, 1):
+            for px in (0, 1):
+                gb = G[py::2, px::2]
+                h, w = gb.shape
+                if int(M.sum()) != int((gb > 0).sum()):
+                    continue
+                for r in range(max(0, rows[-1] - h + 1), min(rows[0], T.shape[0] - h) + 1):
+                    for c in range(max(0, cols[-1] - w + 1), min(cols[0], T.shape[1] - w) + 1):
+                        if np.array_equal(T[r:r + h, c:c + w], gb):
+                            hits.add((py, px))
+        if len(hits) != 1:
+            raise SystemExit(f'⛔ A1: tile {s} matches the target at {len(hits)} pixel phases (exactly 1 required)')
+        py, px = hits.pop()
+        L = zb['logits'][:, py::2, px::2].astype(np.float32)
+        out[s] = (tile_hist(L, G[py::2, px::2])[0].astype(np.int32), (py, px))
+    return out
+
+
 def run(a):
     import labels
     from fair_eval import digest, draw_split, stems_of
@@ -94,6 +128,17 @@ def run(a):
     t_all = sorted(stems_of(str(target), None))
     Ht = load_full(target, t_all, rec['grid_stride'])
     bad = [s for s in ev_all if not np.array_equal(Ht[s].sum((1, 2)), Hb[s].sum((1, 2)))]
+    phased = {}
+    if bad and a.phase_match:
+        print(f'  A1: {len(bad)} tiles off the pixel phase; re-reading the base at the matching phase')
+        rp = rephase(cache, target, bad, rec['grid_stride'])
+        for s, (h, ph) in rp.items():
+            Hb[s] = h
+            phased[s] = ph
+        bad = [s for s in ev_all if not np.array_equal(Ht[s].sum((1, 2)), Hb[s].sum((1, 2)))]
+        d = dict(stems=stems, H=np.stack([Hb[s] for s in stems]), nc=nc, bg=bg)
+        cv = curve_of(rec, d, draws, a.reps, NS)
+        print(f'  A1: re-phased {len(phased)} tiles (phases {sorted(set(phased.values()))}); curve re-read')
     if bad:
         raise SystemExit(f'⛔ G2: {len(bad)} evaluation tiles have different labelled pixels in the target, e.g. {bad[:3]}')
     print(f'  G2: per-class labelled pixel counts identical on all {len(ev_all)} evaluation tiles')
@@ -109,9 +154,20 @@ def run(a):
     target_mean = float(np.mean(tgt))
     price = lev(curve, target_mean)
     per = [lev(c['vals'], t) for c, t in zip(cv, tgt)]
+    sens = None
+    if phased:   # A1 sensitivity: only the tiles that needed no re-phasing
+        dr2 = [dict(dr, ev=[s for s in dr['ev'] if s not in phased]) for dr in draws]
+        cv2 = curve_of(rec, d, dr2, a.reps, NS)
+        t2 = [land(np.stack([Ht[s] for s in dr['ev']]).sum(0, dtype=np.int64), tau, bg, real) for dr in dr2]
+        c2 = list(np.mean([c['vals'] for c in cv2], 0))
+        sens = dict(n_tiles=len(dr2[0]['ev']), curve=c2, target=float(np.mean(t2)),
+                    gain_free=float(np.mean(t2)) - c2[0], lever1_200=c2[-1] - c2[0], price=lev(c2, float(np.mean(t2))))
+        print(f'  A1 sensitivity, {sens["n_tiles"]} aligned tiles only: free choice {sens["gain_free"]:+.2f}, '
+              f'lever 1 @200 {sens["lever1_200"]:+.2f}, PRICE {fmt_lev(sens["price"])}')
     out = dict(item=a.item, dataset=rec['dataset'], base=str(cache), target_cache=str(target), ns=NS, reps=a.reps,
                curve=curve, per_draw=cv, target_per_draw=tgt, target=target_mean, gain_free=target_mean - curve[0],
                lever1_200=curve[-1] - curve[0], price=price, price_per_draw=per,
+               rephased={s: list(v) for s, v in phased.items()}, aligned_only=sens,
                gates=dict(G1=[g0, g2], G2='ok', G3=[full_t, a.expect_full]))
     p = Path(a.json).expanduser()
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -168,6 +224,7 @@ def main():
     r.add_argument('--target', required=True)
     r.add_argument('--expect-full', type=float, required=True)
     r.add_argument('--reps', type=int, default=REPS)
+    r.add_argument('--phase-match', action='store_true', help='A1: re-phase the base where the target sits at an odd offset')
     r.add_argument('--json', required=True)
     s = sub.add_parser('score')
     s.add_argument('--dir', required=True)
