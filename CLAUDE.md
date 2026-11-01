@@ -222,6 +222,13 @@ neighbourhood +5.04 (200 tiles buy +0.73), Vaihingen +3.51 (+2.16), UAVid one wo
 against a median of 12 for published method steps. Gates exact. ⭐ **This is the candidate headline of the paper.**
 ⛔ Word it as "selection of the published threshold is not reported", never "they tuned it on labels".
 
+### ✅⭐ PRICE ROBUSTNESS — SCORED 1 Nov: B1–B5 ✅. @PRICE_ROBUSTNESS_RESULTS.md
+
+`prereg/predict_price_robustness.md` (after the ChatGPT/Gemini reviews), results `30ee99d`. Scene bootstrap (400):
+pooled median 97.5th pct **15** tiles; median upper bracket 5. ⭐ **Equal budget: newer still ahead on 17 of 21
+positive steps** (cheap ≠ unreal); ⛔ LoveDA SegEarth-OV → ConInfer reverses (−1.71 [−2.59, −0.85]). ⭐ CLIP published
+τ never fires on Potsdam/Vaihingen/DLRSD (0.00%). Median reachable price 6.2 M labelled px. Paper Table II has both.
+
 ### ✅⭐⭐ LABEL VALUE, FIVE DATASETS — v2 SCORED 1 Nov: L5 ✅ L6 ✅ L7 ✅ L8 ✅. @LABEL_VALUE_RESULTS.md (end)
 
 `prereg/predict_label_value_v2.md` (`464d4bd`), results `cf28b95`; Vaihingen/UAVid train splits re-cached hist-only,

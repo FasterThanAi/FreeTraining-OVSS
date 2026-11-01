@@ -356,24 +356,28 @@ differ in size between benchmarks, the unit is a tile of that benchmark: LoveDA 
 the pooled median is a summary across them, not a conversion between them. Steps are
 the pre-registered list of Sec.~\ref{sec:unit} on \lvDsList{}, whose calibration tiles come from the evaluation
 split on LoveDA, Potsdam and DLRSD and from the separate train split on Vaihingen and UAVid, exactly as in the
-recorded draws. All three pre-registrations held (\texttt{predict\_label\_value.md}, its extension
-\texttt{predict\_label\_value\_v2.md}, and \texttt{predict\_price\_list.md}).
+recorded draws. Every price carries a 95\% interval from resampling the evaluation \emph{scenes} (400 resamples,
+the same for every method, so comparisons stay paired), given the three calibration draws. All four
+pre-registrations held (\texttt{predict\_label\_value.md}, its extension \texttt{predict\_label\_value\_v2.md},
+\texttt{predict\_price\_list.md} and \texttt{predict\_price\_robustness.md}).
 
-\begin{table}[t]\centering\small
+\begin{table*}[t]\centering\small
 \caption{Label value of published steps (land-cover mIoU). Step: newer minus older at their published settings.
-Lever~1: what \calibTiles{} tiles buy the older pipeline. LEV: labelled tiles at which the older pipeline matches the
-newer one. Only steps that are positive at the published setting are listed (\lvNonPos{} of \lvStepsAll{} are not,
-LEV~0). Below the rule: the backbone change (control).}
+LEV: labelled tiles at which the older pipeline matches the newer one, with its 95\% scene-bootstrap interval.
+Equal budget: newer minus older when \emph{both} are calibrated on the same \calibTiles{} tiles, with its interval.
+Only steps positive at the published setting are listed (\lvNonPos{} of \lvStepsAll{} are not, LEV~0). Below the
+rule: the backbone change (control). \(^\dagger\)The older method's published threshold fires on under 1\% of
+pixels, so its curve starts from an un-thresholded argmax.}
 \label{tab:lev}
-\footnotesize\setlength{\tabcolsep}{2.5pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrr}
 \toprule
-dataset & older \(\to\) newer & step & lever~1 & LEV \\
+dataset & older \(\to\) newer & step & LEV [95\%] & equal budget [95\%] \\
 \midrule
 \lvStepRows
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \paragraph*{Method steps cost a handful of tiles}
 \lvReach{} of the \lvPos{} positive steps are matched within the budget, at a median of \best{\lvMedian{}
@@ -391,9 +395,28 @@ large ones rather than calling every difference cheap. Small budgets are not fre
 Potsdam and every method on DLRSD score below their published setting at 5--10 tiles before rising; on Vaihingen and
 UAVid no method does.
 
+\paragraph*{Cheap is not the same as unreal}
+The price gives labels to the older method only. Given the same \calibTiles{} tiles to both (the equal-budget
+column), the newer method stays ahead with an interval above zero on \best{\prAhead{} of \prPos{}} positive steps:
+most cheap steps are real improvements whose published size is small next to what calibration adds to both.
+\prRevN{} step reverses with an interval below zero (\prRevList{}), and the 2026 SAM~3 challenger's Potsdam step
+is within noise. So a price answers how much a published gap is worth in labels, and the equal-budget gap
+answers whether the gap survives them; we report both.
+
+\paragraph*{How firm the numbers are}
+The pooled median is \lvMedian{} over the steps the budget reaches and \prMedAll{} over all \prPos{} positive steps,
+with a 97.5th percentile of \prMedAllHi{} tiles; the median upper grid bracket of the reachable steps is
+\prUpperBracket{} tiles, so no interpolation rule could move the headline beyond that. In labelled pixels the
+median reachable price is \prPxMed{}\,M. On \prInertDs{} the CLIP pipelines' published thresholds fire on under
+1\% of pixels (on LoveDA and UAVid on \prFireLo{}--\prFireHi{}\%), so there a price is the value of switching
+the threshold on at all; this explains Vaihingen's low prices only in part, since Potsdam has the same setting
+and its large steps stay out of reach.
+
 \begin{table}[t]\centering\small
 \caption{The price list: label-free choices around SAM~3, priced in labelled tiles of lever-1 calibration on the
-same evaluation tiles (land-cover mIoU, published threshold for the free choice).}
+same evaluation tiles (land-cover mIoU, published threshold for the free choice). Every price's 95\%
+scene-bootstrap interval lies above 200. Below the rule: the same word rule where it loses; a choice that costs
+mIoU has no price.}
 \label{tab:pricelist}
 \footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{llcccr}
@@ -403,15 +426,17 @@ choice & dataset & published & 200 tiles & free choice & price \\
 real neighbourhood & Potsdam   & \plPotsBase{} & \plPotsCal{} & \best{\plPotsFree{}} & \plPotsPrice{} \\
 real neighbourhood & Vaihingen & \plVaiBase{}  & \plVaiCal{}  & \best{\plVaiFree{}}  & \plVaiPrice{} \\
 one word           & UAVid     & \plUavBase{}  & \plUavCal{}  & \best{\plUavFree{}}  & \plUavPrice{} \\
+\midrule
+same word rule     & Potsdam   & \multicolumn{3}{c}{costs \vocPotsGain{} (full mIoU, all tiles)} & none \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph*{Unreported choices cost more than the budget}
 Table~\ref{tab:pricelist}. Giving SAM~3 the tile's real \(1024^2\) orthophoto neighbourhood and scoring only the
-tile (Sec.~\ref{sec:crop}) is worth \plPotsGain{} on Potsdam, where all 200 tiles of threshold calibration buy
-\plPotsLv{}, and \plVaiGain{} on Vaihingen against \plVaiLv{}; replacing UAVid's prompt \texttt{vegetation} by
-\texttt{low vegetation} (Sec.~\ref{sec:vocab}) is worth \plUavGain{} against \plUavLv{}. All three cost more than
+tile (Sec.~\ref{sec:crop}) is worth \plPotsGain{} \plPotsGainCI{} on Potsdam, where all 200 tiles of threshold
+calibration buy \plPotsLv{}, and \plVaiGain{} \plVaiGainCI{} on Vaihingen against \plVaiLv{}; replacing UAVid's prompt \texttt{vegetation} by
+\texttt{low vegetation} (Sec.~\ref{sec:vocab}) is worth \plUavGain{} \plUavGainCI{} against \plUavLv{}. All three cost more than
 200 tiles in every draw. On Vaihingen, \plVaiRephased{} edge tiles sit at an odd offset inside their window, so the
 reference was re-read on the matching pixel grid, chosen by an exact match of the labels (a pre-registered
 amendment); on the \plVaiSensN{} tiles that needed no correction the result is the same (\plVaiSensGain{} against

@@ -50,6 +50,29 @@ def main():
     # ---- label value of published steps
     lv = {ds: json.loads((ROOT / 'results/label_value' / f'{ds}.json').read_text())
           for ds in ORDER if (ROOT / 'results/label_value' / f'{ds}.json').is_file()}
+    rob = {ds: json.loads((ROOT / 'results/price_robust' / f'{ds}.json').read_text())
+           for ds in ORDER if (ROOT / 'results/price_robust' / f'{ds}.json').is_file()}
+
+    def rcell(ds, c):
+        for x in rob.get(ds, {}).get('cells', []):
+            if x['older'] == c['older'] and x['newer'] == c['newer']:
+                return x
+
+    def ci_tex(x):
+        if not x:
+            return ''
+        lo, hi = x['lev_ci']
+        return f' [{lev_tex(lo if lo < 1e8 else "inf")}, {lev_tex(hi if hi < 1e8 else "inf")}]'
+
+    def gap_tex(x):
+        if not x:
+            return '--'
+        g, (lo, hi) = x['gap'][-1], x['gap_ci'][-1]
+        return f'{sg(g)} [{sg(lo)}, {sg(hi)}]'
+
+    def inert(ds, c):
+        f = rob.get(ds, {}).get('fire', {}).get(c['older'])
+        return f is not None and f < 0.01
     rows, pos, reach, ctrl = [], [], [], []
     for ds in ORDER:
         if ds not in lv:
@@ -60,8 +83,10 @@ def main():
                 v = num(c['lev'])
                 if v <= 200:
                     reach.append(v)
-                rows.append(f'{DSN[ds]} & {short(c["older"])} \\(\\to\\) {short(c["newer"])} & {sg(c["step_A"])} & '
-                            f'{sg(c["lever1_200"])} & \\textbf{{{lev_tex(c["lev"])}}} \\\\')
+                x = rcell(ds, c)
+                dag = '\\(^\\dagger\\)' if inert(ds, c) else ''
+                rows.append(f'{DSN[ds]} & {short(c["older"])}{dag} \\(\\to\\) {short(c["newer"])} & {sg(c["step_A"])} & '
+                            f'\\textbf{{{lev_tex(c["lev"])}}}{ci_tex(x)} & {gap_tex(x)} \\\\')
             elif c['kind'] == 'control':
                 ctrl.append((ds, c))
     reach.sort()
@@ -107,7 +132,32 @@ def main():
             m(f'lv{key}Reach', str(nr))
             m(f'lv{key}Pos', str(sum(1 for d in dss for c in lv[d]['cells'] if c['kind'] == 'step' and c['step_A'] > 0)))
     rows += ['\\midrule'] + [f'{DSN[ds]} & SegEarth-OV \\(\\to\\) SegEarth-OV3 & {sg(c["step_A"])} & '
-                             f'{sg(c["lever1_200"])} & \\textbf{{{lev_tex(c["lev"])}}} \\\\' for ds, c in ctrl]
+                             f'\\textbf{{{lev_tex(c["lev"])}}} & {gap_tex(rcell(ds, c))} \\\\' for ds, c in ctrl]
+    if rob:   # prereg/predict_price_robustness.md
+        rp = [(ds, rcell(ds, c)) for ds in ORDER if ds in lv for c in lv[ds]['cells']
+              if c['kind'] == 'step' and c['step_A'] > 0]
+        ahead = [x for _, x in rp if x and x['gap'][-1] > 0 and x['gap_ci'][-1][0] > 0]
+        rev = [(ds, x) for ds, x in rp if x and x['gap'][-1] < 0 and x['gap_ci'][-1][1] < 0]
+        m('prAhead', str(len(ahead)))
+        m('prPos', str(len(rp)))
+        m('prRevN', WORDS.get(len(rev), str(len(rev))))
+        m('prRevList', ' and '.join(f'{DSN[ds]} {short(x["older"])}\\(\\to\\){short(x["newer"])} '
+                                   f'({sg(x["gap"][-1])})' for ds, x in rev))
+        import numpy as np
+        B = min(len(x['lev_boot']) for _, x in rp)
+        meds = [float(np.median([min(float(x['lev_boot'][b]), 1e9) for _, x in rp])) for b in range(1, B)]
+        allmed = float(np.median([min(num(x['lev']), 1e9) for _, x in rp]))
+        m('prMedAll', f'{allmed:.0f}')
+        m('prMedAllHi', f'{float(np.percentile(meds, 97.5)):.0f}')
+        ub = sorted(float(x['bracket'][1]) for _, x in rp if num(x['lev']) <= 200)
+        m('prUpperBracket', f'{float(np.median(ub)):.0f}')
+        pxs = sorted(num(x['lev']) * rob[ds]['px_per_cal_tile'][x['older']] for ds, x in rp if num(x['lev']) <= 200)
+        m('prPxMed', f'{float(np.median(pxs)) / 1e6:.1f}')
+        inert_ds = [DSN[d] for d in ('potsdam', 'vaihingen', 'dlrsd') if d in rob and
+                    all(v < 0.01 for k, v in rob[d]['fire'].items() if k not in ('SegEarth-OV3', 'ProC-SAM3'))]
+        m('prInertDs', ', '.join(inert_ds[:-1]) + (' and ' if len(inert_ds) > 1 else '') + (inert_ds[-1] if inert_ds else ''))
+        fl = [v for d in ('loveda', 'uavid') if d in rob for k, v in rob[d]['fire'].items() if k not in ('SegEarth-OV3', 'ProC-SAM3')]
+        m('prFireLo', f'{100 * min(fl):.0f}'), m('prFireHi', f'{100 * max(fl):.0f}')
     L.append('\\newcommand{\\lvStepRows}{%\n' + '\n'.join(rows) + '}')
     # a few named steps used in the prose
     def cell(ds, o, n):
@@ -138,6 +188,10 @@ def main():
         m(f'pl{key}Base', f'{r["curve"][0]:.2f}')
         m(f'pl{key}Free', f'{r["target"]:.2f}')
         m(f'pl{key}Cal', f'{r["curve"][-1]:.2f}')
+        rr = ROOT / 'results/price_robust/items' / f'{it}.json'
+        if rr.is_file():
+            q = json.loads(rr.read_text())['robust']
+            m(f'pl{key}GainCI', f'[{sg(q["gain_ci"][0])}, {sg(q["gain_ci"][1])}]')
     s = pl.get('V-ctx', {}).get('aligned_only')
     if s:
         m('plVaiSensN', str(s['n_tiles']))

@@ -2345,3 +2345,8 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   certificates defined; tile sizes/areas stated; code-availability macro `\codeAvail`; dinov3 bib entry.
 - Pre-registered `prereg/predict_price_robustness.md` (B1–B5), code `--boot` in label_value.py / price_list.py
   (identity gate R0), scorer, runner `scripts/run_price_robust.sh` (CPU, workstation). Self-tests pass.
+
+## 1 Nov 2026 (later) — price robustness scored, written up
+- Workstation run (`run_price_robust.sh`): B1–B5 ✅. Equal-budget gap 17/21 ahead; LoveDA ConInfer step reverses.
+  Paper Table II now carries intervals and the equal-budget gap; price list has intervals and the Potsdam word row.
+- ConInfer citation verified (CVPR 2026 Findings); DINOv3 citation checked against the arXiv PDF the user supplied.
