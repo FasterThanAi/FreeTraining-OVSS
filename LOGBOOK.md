@@ -2331,3 +2331,17 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   `scripts/make_price_macros.py` into `numbers_price.tex`.
 - v2 run (workstation, `run_label_value_v2.sh`): gates exact; L5–L8 ✅. Pooled 16 of 21 steps ≤ 200, median 4;
   Vaihingen lineage 4 tiles. Title changed from "A Dozen" to "A Handful of Labelled Tiles"; figure re-rendered.
+
+## 1 Nov 2026 (later) — external reviews (ChatGPT, Gemini) and the response, part 1
+
+- Read both reviews (uploaded as markdown). Accepted: split ambiguity, tile not a fixed unit, price intervals,
+  full mIoU beside land cover, "not resolved" vs "worse", DINOv3 cited as DINOv2, compressed definitions, code
+  availability, 200-tile justification, in-split calibration caveat. Not accepted: annotation hours (no data),
+  "make evaluation scene-disjoint" (it already is; the paper never said so).
+- Paper: Testbed protocol now separates the five-fold development protocol from the 3-draw equal-calibration
+  protocol and states each dataset's scene separation; challenger table rebuilt on the same 3 draws for all 8
+  pairs with full mIoU (generated, `\auPairRows`); claim narrowed to "no RESOLVED land-cover lead" (RSCLIP
+  Potsdam +0.11 / DLRSD +0.25, scene CIs include 0; ProC-SAM3 Potsdam full +0.49 = catch-all); estimators and
+  certificates defined; tile sizes/areas stated; code-availability macro `\codeAvail`; dinov3 bib entry.
+- Pre-registered `prereg/predict_price_robustness.md` (B1–B5), code `--boot` in label_value.py / price_list.py
+  (identity gate R0), scorer, runner `scripts/run_price_robust.sh` (CPU, workstation). Self-tests pass.

@@ -64,8 +64,8 @@ report each cost more than 200 tiles: giving SAM~3 the tile's real orthophoto ne
 Potsdam, where 200 tiles of calibration buy \plPotsLv{}; \plVaiGain{} on Vaihingen) and one prompt word
 (\plUavGain{} on UAVid). Behind these prices is a pre-registered audit of six unreported choices on six
 benchmarks and ten pipelines. Under equal calibration the order of the CLIP lineage survives (Kendall
-\(\tau\) \auKenLo{} to \auKenHi{}), but no 2026 challenger keeps a land-cover lead in any of \auPairsAll{}
-pairs; the same prompt rule moves mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
+\(\tau\) \auKenLo{} to \auKenHi{}), but no 2026 challenger keeps a land-cover lead that is resolved at the scene unit in any of
+\auPairsAll{} pairs; the same prompt rule moves mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
 misleading surround paints absent classes onto SAM~3's tiles and erases present ones from ConInfer's; a
 transductive method's per-tile result depends on its batch by \bpAbA{}; \auStepsFlipPct{} of tile-significant
 steps lose significance once scenes are the unit; and an apparent effect of resolution on SAM~3's lead is a
@@ -142,7 +142,7 @@ choice & what goes unreported & measured effect & price & Sec. \\
 \midrule
 threshold and label budget & how the global \(\tau\) was set
   & per-class \(\tau\) and scale on \calibTiles{} tiles: \vaiEETot{} to \dlrTotal{} (SAM~3);
-    CLIP methods gain \auClipGainVai{} on Vaihingen; no challenger keeps a land-cover lead in
+    CLIP methods gain \auClipGainVai{} on Vaihingen; no challenger keeps a resolved land-cover lead in
     \auPairsAll{} pairs
   & the unit & \ref{sec:threshold} \\
 vocabulary and label space & how the prompt list was chosen; catch-all share
@@ -182,7 +182,7 @@ algorithm~\cite{gulrajani2021}. We do not claim the published thresholds were tu
 their selection is not reported and that the same parameter, set per class, is worth more than most steps.
 Some findings are positive for the field: the order of the CLIP lineage is real and large steps are not
 purchasable by calibration. Others are not: most small steps are, the 2026 challengers' land-cover advantages
-do not survive equal calibration, and about a quarter of significant small steps cannot be resolved on the
+are not resolved after equal calibration, and about a quarter of significant small steps cannot be resolved on the
 benchmarks they are reported on.
 
 \paragraph*{Contributions}
@@ -216,7 +216,7 @@ SegEarth-OV~\cite{segearthov} adds a feature upsampler and global bias subtracti
 SegEarth-OV3~\cite{segearthov3} moves to SAM~3, whose instance head inherits DETR~\cite{detr} and
 MaskFormer~\cite{maskformer} and whose semantic head is FCN-style~\cite{fcn}; it fuses the two heads
 and gates each class by a presence score. ConInfer~\cite{coninfer} fits a Gaussian mixture over
-DINOv3~\cite{dinov2} features of the whole input and fuses it with a CLIP prior; ProC-SAM3~\cite{procsam3}
+DINOv3~\cite{dinov3} features of the whole input and fuses it with a CLIP prior; ProC-SAM3~\cite{procsam3}
 expands SAM~3's prompts and filters them. OVRSISBench~\cite{ovrsisbench} unifies the datasets under one
 open-vocabulary protocol and contributes a trained baseline; it makes the data realistic, while we audit
 the inference protocol and its statistical resolution.
@@ -264,7 +264,8 @@ and the cost of tiling is known for supervised models~\cite{huang2018tiling}. Cl
 (EncNet~\cite{encnet}, dense CRFs~\cite{densecrf,crfasrnn}) operate inside the input. Lim et
 al.~\cite{lim2026dual} name tile isolation as a failure of training-free remote-sensing segmentation and
 add context from the other sliding windows of a benchmark image and from the whole image; that context
-stops at the benchmark image's border. We measure what lies outside it. Context can also mislead
+stops at the benchmark image's border. We propose no context method; we measure what lies outside the
+border, as one of the evaluation choices a benchmark makes. Context can also mislead
 recognition~\cite{shetty2019,beery2018,xiao2021,dvornik2018}; our spillover experiment asks the
 remote-sensing version of that question with natural surrounds.
 
@@ -302,10 +303,18 @@ rejected. Because the argmax does not depend on \(\tau\), the histogram
 threshold vector, so every sweep and cross-validation is a CPU operation.
 
 \paragraph*{Protocol}
-Parameters are fitted on calibration tiles and scored on disjoint tiles by five-fold cross-validation,
-grouped by flight on UAVid, by area on Vaihingen, and stratified by scene category on DLRSD, where some
-classes occur in one category only. A result passes only if every fold is positive and the mean exceeds
-twice the fold standard deviation. Fits maximise mIoU over the \emph{real} classes; full mIoU, the
+Two protocols, used for different questions and never mixed in one table. \emph{Method development}
+(Sec.~\ref{sec:threshold}, Table~\ref{tab:main}) uses five-fold cross-validation with calibration and
+evaluation folds disjoint, grouped by flight on UAVid, by area on Vaihingen, and stratified by scene category
+on DLRSD, where some classes occur in one category only; a result passes only if every fold is positive and
+the mean exceeds twice the fold standard deviation. \emph{Equal calibration and every price}
+(Secs.~\ref{sec:price} and~\ref{sec:audit}) use \auDraws{} fixed draws of \calibTiles{} calibration tiles; each
+draw's evaluation tiles are all the remaining tiles, and calibration and evaluation never share a scene: on
+LoveDA they are separated by blocks of 100 consecutive tile identifiers (the dataset ships no scene labels),
+on Potsdam by source image, on DLRSD by image with every scene category represented in both, and on
+Vaihingen and UAVid by split, since calibration comes from the train split and evaluation from all of val.
+Every method is fitted and scored on the same draws, and tile lists, labels and draws are checked identical
+before any comparison. Fits maximise mIoU over the \emph{real} classes; full mIoU, the
 real-class mean and pixel accuracy are all reported. Headlines are verified by deploying one fit in the
 unmodified \texttt{eval.py} on held-out tiles. Context and spillover intervals are clustered at the
 source image (paired bootstrap, or delete-one-image jackknife~\cite{efron1981} with a \(t\) interval).
@@ -338,7 +347,13 @@ The expectation in Eq.~(\ref{eq:lev}) is the mean over the \auDraws{} recorded e
 Sec.~\ref{sec:audit} and 20 random subsets of each draw's \calibTiles{} calibration tiles at
 \(n\in\{0,5,10,25,50,100,200\}\), always scored on the draw's full evaluation tiles; LEV is interpolated
 log-linearly between the two grid points that bracket \(m_\mathrm{new}\). Two gates are exact on every method and
-draw: \(n=0\) reproduces the recorded published-setting score and \(n=200\) the recorded lever-1 score. Steps are
+draw: \(n=0\) reproduces the recorded published-setting score and \(n=200\) the recorded lever-1 score. The
+budget of \calibTiles{} tiles was fixed before any price was computed: it is the budget of the equal-calibration
+study, about one eighth of LoveDA's validation split and the size at which every calibration draw had turned
+positive there (Sec.~\ref{sec:threshold}); a price above it is reported as such, not extrapolated. Because tiles
+differ in size between benchmarks, the unit is a tile of that benchmark: LoveDA \tileLove{}, Potsdam
+\tilePots{}, Vaihingen \tileVai{}, DLRSD \tileDlr{}, UAVid \tileUav{}. Prices are compared within a benchmark;
+the pooled median is a summary across them, not a conversion between them. Steps are
 the pre-registered list of Sec.~\ref{sec:unit} on \lvDsList{}, whose calibration tiles come from the evaluation
 split on LoveDA, Potsdam and DLRSD and from the separate train split on Vaihingen and UAVid, exactly as in the
 recorded draws. All three pre-registrations held (\texttt{predict\_label\_value.md}, its extension
@@ -512,7 +527,7 @@ The IoU peak (dotted) passes through the crossing of the other two.}
 Training-free methods are compared at each method's published threshold, and Eq.~(\ref{eq:law}) says
 those thresholds are off by different amounts in different pipelines, so a published gap mixes better
 evidence with a better-set decision. We therefore give every pipeline the same instrument: both levers,
-fitted on the same \calibTiles{} tiles (\auDraws{} draws, identical folds), and compare rung A (each
+fitted on the same \calibTiles{} tiles (\auDraws{} draws, identical for every method), and compare rung A (each
 published threshold) with rung C (both levers). Two pre-registered questions.
 
 \paragraph*{Does the CLIP lineage's order survive?}
@@ -558,35 +573,36 @@ method, residual removal leaves ClearCLIP's own attention change at \auClearVsSc
 \audSoPots{}, matching the \auSoPotsLim{} quoted for it in~\cite{lim2026dual}.
 
 \paragraph*{Do the 2026 challengers keep their leads?}
-No, in any of \auPairsAll{} pairs (Table~\ref{tab:audit}). Each pair was pre-registered with a reading for
-each outcome. At the published points the land-cover gaps take both signs; under equal calibration the four
-ProC-SAM3 and ConInfer pairs are at or below zero, the CLIP pair falls behind its baseline in every fold, and
-RSCLIP~\cite{rsclip} keeps no interval above zero on any of \rsN{} datasets. The largest per-class advantages at the
-published points were \texttt{water} on LoveDA, and both nearly vanish once the \emph{baseline} is
-calibrated (\audPcWaterA{}~\(\to\)~\audPcWaterC{}~IoU for ProC-SAM3, \audCnWaterA{}~\(\to\)~\audCnWaterC{}
-for ConInfer). Both challengers keep one Potsdam advantage, the catch-all \texttt{clutter}, which this
-protocol's objective does not score. \best{The audited methods' land-cover evidence does not exceed what
-equal calibration recovers in their baselines}, at \audPcCost{}\(\times\) the inference cost in
-ProC-SAM3's case. This does not say their ideas are useless; it says a comparison at published operating
-points measures thresholds as much as methods.
+Not in a way the benchmarks resolve (Table~\ref{tab:audit}, all \auPairsAll{} pairs on the same three draws).
+Each pair was pre-registered with a reading for each outcome. At the published points the land-cover gaps take
+both signs. Under equal calibration six pairs are behind their baseline and the CLIP pair ConInfer--SegEarth-OV
+is behind in every draw on both datasets; the two remaining gaps, RSCLIP~\cite{rsclip} on Potsdam and DLRSD, are
+a few tenths of a point and their scene-unit 95\% intervals include zero. We therefore claim that no challenger
+keeps a \emph{resolved} land-cover lead, not that any challenger is worse. Two qualifications travel with this.
+Full mIoU can differ: ProC-SAM3 keeps a Potsdam full-mIoU lead (\pairProCSAMThreePotsdamFullC{}), which the
+earlier five-fold audit traced entirely to the catch-all \texttt{clutter} (\audPcClutter{}~IoU), a class this
+protocol's objective does not score. And the largest per-class advantages at the published points,
+\texttt{water} on LoveDA, nearly vanish once the \emph{baseline} is calibrated (five-fold audit:
+\audPcWaterA{}~\(\to\)~\audPcWaterC{}~IoU for ProC-SAM3, \audCnWaterA{}~\(\to\)~\audCnWaterC{} for ConInfer).
+\best{The audited methods' land-cover evidence does not exceed what equal calibration recovers in their
+baselines}, at \audPcCost{}\(\times\) the inference cost in ProC-SAM3's case. This does not say their ideas are
+useless; it says a comparison at published operating points measures thresholds as much as methods.
 
 \begin{table}[t]\centering\small
-\caption{Challenger minus baseline, land-cover mIoU, five folds. A: each pipeline at its published
-threshold. C: both pipelines with both levers fitted on the same \calibTiles{} tiles. ProC-SAM3 is
-compared with SegEarth-OV3, ConInfer and RSCLIP with SegEarth-OV (identical Potsdam prompts). RSCLIP rows
-use the three recorded equal-calibration draws and give a 95\% scene-unit interval in place of the fold s.d.}
+\caption{Challenger minus baseline on the same \auDraws{} equal-calibration draws (means; land: land-cover
+mIoU, the protocol's objective; full: all classes including the catch-all). A: each pipeline at its published
+threshold. C: both pipelines with both levers fitted on the same \calibTiles{} tiles. Draws: in how many draws
+the challenger is ahead on land cover at C. ProC-SAM3 is compared with SegEarth-OV3, ConInfer and RSCLIP with
+SegEarth-OV (identical Potsdam prompts).}
 \label{tab:audit}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrcrr}
 \toprule
-challenger & dataset & A & C (equal calibration) \\
+ & & \multicolumn{3}{c}{land cover} & \multicolumn{2}{c}{full} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+challenger & dataset & A & C & draws & A & C \\
 \midrule
-ProC-SAM3 & LoveDA  & \audPcLoveA{} & \best{\audPcLoveC{} \(\pm\) \audPcLoveSD{}} \\
-ProC-SAM3 & Potsdam & \audPcPotsA{} & \best{\audPcPotsC{} \(\pm\) \audPcPotsSD{}} \\
-ConInfer  & Potsdam & \audCnPotsA{} & \best{\audCnPotsC{} \(\pm\) \audCnPotsSD{}} \\
-ConInfer  & LoveDA  & \audCnLoveA{} & \best{\audCnLoveC{} \(\pm\) \audCnLoveSD{}} \\
-\midrule
-\rsRows
+\auPairRows
 \bottomrule
 \end{tabular}
 \end{table}
@@ -596,8 +612,9 @@ ConInfer  & LoveDA  & \audCnLoveA{} & \best{\audCnLoveC{} \(\pm\) \audCnLoveSD{}
 A labelled budget is a cost, so we tried to eliminate it three ways, each pre-registered with an oracle
 arm (Table~\ref{tab:bound}). From the model's own scores: Eq.~(\ref{eq:law}) reduces each threshold to
 one object, the local precision curve, which must be accurate to \(\pm\lawTol{}\); the best of
-\lawProxies{} label-free estimators reaches \lawBestErr{}, and \nAttempts{} earlier label-free rules
-failed because they used \emph{aggregate} precision, which misses the target by
+\lawProxies{} label-free estimators (the raw score itself, cross-head agreement in two forms, and a
+two-component mixture over each class's scores) reaches \lawBestErr{}, and \nAttempts{} earlier label-free
+rules (three threshold rules, among them Otsu's, and eight per-class precision proxies) failed because they used \emph{aggregate} precision, which misses the target by
 \lawCtrlLo{}--\lawCtrlHi{}\(\times\) what local precision does. By transfer from a labelled region:
 class-prior reweighting~\cite{saerens2002,lipton2018bbse} beats copying the source thresholds on
 \lsBeatsCopy{} pairs, because the reweighted score distributions still differ from the target's by
@@ -1029,7 +1046,9 @@ near-duplicate frames on both sides and report \uavLeakA{} where flight-grouped 
 \paragraph*{Two more units}
 Per-region scores are noise at this sample size: on OpenEarthMap the spread of class-mix-standardised
 region effects over \auGeoRegions{} regions is \auGeoObs{} against a permutation null of \auGeoNull{}
-(\(p=\auGeoP{}\)). And for guarantees, pixel-pooled per-class precision certificates miss at
+(\(p=\auGeoP{}\)). And for guarantees: a per-class precision certificate is a threshold chosen on calibration tiles with the
+claim that, on new tiles, the class keeps at least 90\% precision except with a stated probability. Certificates
+that pool pixels as if they were exchangeable miss at
 \auCertPixLo{}--\auCertPixHi{} against a nominal \auCertNominal{}, while certificates with the image as the
 exchangeable unit hold on every cache (\auCertTileLo{}--\auCertTileHi{} against \(\delta=\auCertDelta{}\)).
 Kattenborn et al.~\cite{kattenborn2022} found autocorrelation stronger within than between drone
@@ -1090,7 +1109,9 @@ sensors also differ in blur, noise and spectral response.
 \section{Recommendations}
 \label{sec:recommend}
 
-None of these needs extra GPU time beyond one cached pass per method. We release \texttt{eqcal}, which takes
+Code, pre-registrations (with their commit history, which timestamps each prediction before its run), fitted
+parameters, draw definitions and per-tile score histograms are in \codeAvail{}. None of these recommendations
+needs extra GPU time beyond one cached pass per method. We release \texttt{eqcal}, which takes
 each tile's per-class scores and labels, runs rungs A, B and C on shared calibration draws, reports the
 catch-all's share of the metric, the pixels each lever recovers, and scene-unit intervals with the design
 effect, and compares methods only when their tiles, labels and draws are identical. Re-run on nine recorded caches, it reproduces this paper's equal-calibration numbers exactly
@@ -1138,8 +1159,11 @@ so the label values are upper bounds and the \(>\)200 entries are statements abo
 are priced on \lvNds{} datasets (\lvDsList{}); the free choices are priced for SAM~3 alone, on the three
 datasets where we measured them, and the real neighbourhood needs a source orthophoto that most benchmarks do
 not release. Prices vary between draws where the curve is flat near its target, and they are properties of
-these benchmarks' tiles, not general costs of a method. All twelve pre-registered predictions about the prices
-held.
+these benchmarks' tiles, not general costs of a method. On LoveDA, Potsdam and DLRSD the calibration tiles come
+from the evaluation split (scene-disjoint from the evaluation tiles), which is the protocol the published
+thresholds imply; calibrating on a different split can cost more, and on LoveDA a train-split calibration
+lost \trainToVal{} against the published threshold, so those prices are optimistic for a user whose labelled
+tiles come from elsewhere. All twelve pre-registered predictions about the prices held.
 
 \paragraph*{Predictions that failed}
 The ranking was predicted not to survive equal calibration and the spread to halve; both failed on five
@@ -1168,7 +1192,7 @@ training-free mIoU on a tiled remote-sensing benchmark is produced under six cho
 report: a threshold set with an uncounted labelled budget, a hand-written vocabulary, a crop of an orthophoto, a
 batch, an implicit assumption that tiles are independent, and one ground sampling distance. Each moves the number, or a comparison, by as much as a published
 method step. Made explicit on a common testbed, they leave the order of the CLIP lineage intact, erase the
-land-cover leads of three 2026 challengers, show that tile isolation understates SAM~3 where tiles are smaller
+resolved land-cover leads of three 2026 challengers, show that tile isolation understates SAM~3 where tiles are smaller
 than its input and that the same channel misleads it, show that a transductive method's score depends on its
 batch, show that about a quarter of significant small steps are not resolved for new scenes, and show that an apparent
 resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone. The labels

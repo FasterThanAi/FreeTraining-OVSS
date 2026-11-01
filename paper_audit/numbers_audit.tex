@@ -113,3 +113,16 @@
 
 % ---- published thresholds (SegEarth-OV3 repository configs/cfg_*.py, checked 31 Oct 2026 at a fresh clone)
 \newcommand{\tauCfgN}{26} \newcommand{\tauCfgVals}{six} \newcommand{\tauCfgLo}{0.1} \newcommand{\tauCfgHi}{0.6}
+
+% ---- tile sizes and ground area per calibration tile (dataset specs, Sec. III; area = side x GSD, squared)
+% LoveDA 1024 px @ 0.3 m = 307 m side; Potsdam 512 @ 0.05 = 25.6 m; Vaihingen 512 @ 0.09 = 46.1 m;
+% DLRSD 256 @ 0.3 = 76.8 m; UAVid: one 3840x2160 or 4096x2160 oblique video frame, no fixed GSD.
+\newcommand{\tileLove}{\(1024^2\) px, 9.4\,ha} \newcommand{\tilePots}{\(512^2\) px, 0.066\,ha}
+\newcommand{\tileVai}{\(512^2\) px, 0.21\,ha} \newcommand{\tileDlr}{\(256^2\) px, 0.59\,ha}
+\newcommand{\tileUav}{one \(3840\times2160\) or \(4096\times2160\) video frame}
+% ---- full-mIoU gaps of the audited pairs (AUDIT_PROCSAM3_RESULTS.md, AUDIT_CONINFER_RESULTS.md; 5-fold means)
+\newcommand{\audPcLoveFullC}{$-$0.26} \newcommand{\audPcPotsFullC}{+0.68}
+\newcommand{\audCnPotsFullA}{+0.21} \newcommand{\audCnPotsFullC}{$-$0.72}
+\newcommand{\audCnLoveFullA}{+0.09} \newcommand{\audCnLoveFullC}{$-$3.45}
+% ---- code availability (swap the text for the URL at submission)
+\newcommand{\codeAvail}{the repository released with this paper}

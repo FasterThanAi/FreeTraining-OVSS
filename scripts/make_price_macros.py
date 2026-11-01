@@ -155,6 +155,26 @@ def main():
         lo, hi = d['C_ci']
         rr.append(f'RSCLIP & {DSN[ds]} & {sg(d["A"])} & {sg(d["C"])} [{sg(lo)}, {sg(hi)}] \\\\')
     m('rsN', str(len(rr)))
+    # ---- all challenger pairs on the SAME three equal-calibration draws (fair-eval records; RSCLIP from wave 2)
+    def fair(ds, name, root='results/fair'):
+        f = ROOT / root / f'{ds}_{name}.json'
+        return json.loads(f.read_text())['seeds'] if f.is_file() else None
+    prs = []
+    for ch, base, root, dss in (('ProC-SAM3', 'SegEarth-OV3', 'results/fair', ('loveda', 'potsdam')),
+                                ('ConInfer', 'SegEarth-OV', 'results/fair', ('loveda', 'potsdam')),
+                                ('RSCLIP', 'SegEarth-OV', 'results/audit_wave2/runs', ('loveda', 'potsdam', 'vaihingen', 'dlrsd'))):
+        for ds in dss:
+            a_, b_ = fair(ds, ch, root), fair(ds, base, root)
+            if not (a_ and b_):
+                continue
+            dd = {k: [x[k] - y[k] for x, y in zip(a_, b_)] for k in ('A_land', 'C_land', 'A_full', 'C_full')}
+            mean = {k: sum(v) / len(v) for k, v in dd.items()}
+            ahead = sum(v > 0 for v in dd['C_land'])
+            prs.append(f'{ch} & {DSN[ds]} & {sg(mean["A_land"])} & \\textbf{{{sg(mean["C_land"])}}} & {ahead}/{len(dd["C_land"])} & '
+                       f'{sg(mean["A_full"])} & {sg(mean["C_full"])} \\\\')
+            m(f'pair{ch.replace("-", "").replace("3", "Three")}{DSN[ds]}FullC', sg(mean['C_full']))
+    m('auPairsDraws', str(len(prs)))
+    L.append('\\newcommand{\\auPairRows}{%\n' + '\n'.join(prs) + '}')
     m('auPairsAll', str(4 + len(rr)))     # 4 = ProC-SAM3 and ConInfer pairs (AUDIT_*_RESULTS.md) + RSCLIP
     L.append('\\newcommand{\\rsRows}{%\n' + '\n'.join(rr) + '}')
     OUT.write_text('\n'.join(L) + '\n')
