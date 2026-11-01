@@ -2363,3 +2363,12 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   tiles reproduce their records, saved masks are the scored predictions), `fig_context_qual.py` select/check/render
   (tile = closest to the mean effect, fixed rules), `run_fig_context.sh`. Paper: Fig. ctxqual (included once the
   PDF exists) and three numbered definitions (decision rule, equal-budget gap, DEFF); 7 equations, 16 pages.
+
+## 1 Nov 2026 — GID pre-registered (real 4 m sensor)
+- `prereg/predict_gid.md`, before any GID download: SegEarth-OV3's published loss to SegEarth-OV on GID (42.2 vs 46.3),
+  tested on real Gaofen-2 imagery under equal calibration. Data cut exactly as SegEarth-OV3's own converter
+  (30 TEST_IMAGES, NirRGB bands [1,2,3], 1024 windows); calibration from every 4th other labelled image; vocabulary
+  `background, built-up, farmland, forest, meadow, water` (theirs is unreleased, so no reproduction gate).
+  H1 reversal at A (low), ⭐ H2 SAM 3 leads at C with a 30-image interval > 0 (from the simulation), H3, H4.
+- `scripts/gid_prepare.py` (+ `test_gid_prepare.py`, PASS, incl. P0 equivalence against their converter),
+  `scripts/run_gid.sh` (disk gate, prep, install, both caches, eqcal, pair, scorer), `scripts/gid_score.py`.

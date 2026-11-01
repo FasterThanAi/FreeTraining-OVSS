@@ -214,6 +214,13 @@ not erode SAM 3's lead once both pipelines get equal calibration**: gap C LoveDA
 Potsdam's gap at A GROWS (+9.83). ⛔ **GID's reversal is not resolution alone** (G2: +2.81 at 4.8 m). Descriptive only:
 SAM 3's lever-1 gain grows with GSD on all three datasets; ConInfer degrades fastest.
 
+### ⏳ GID PRE-REGISTERED (1 Nov): the published SAM 3 → CLIP reversal on a REAL 4 m sensor. `prereg/predict_gid.md`
+
+Complements the simulated GSD test: SegEarth-OV3 vs SegEarth-OV on Gaofen-2, cut by SegEarth-OV3's own converter (30 test
+images), our pre-registered vocabulary (theirs 404s, so NO reproduction gate), equal calibration from other GID images.
+⭐ H2: SAM 3 leads at rung C, 30-image interval > 0. User downloads GID, then `GID_ROOT=~/data/GID nohup bash
+scripts/run_gid.sh > ~/logs/gid.log 2>&1 &` (~5 h, needs ≥ 25 GB free).
+
 ### ✅⭐⭐ THE PRICE LIST — SCORED 1 Nov: Q1 ✅ Q2 ✅ Q3 ✅ Q4 ✅. @PRICE_LIST_RESULTS.md, `docs/fig_price_list`
 
 `prereg/predict_price_list.md` (+ A1: Vaihingen edge tiles sit at odd offsets in their window, base re-phased by
