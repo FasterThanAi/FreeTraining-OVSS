@@ -77,6 +77,23 @@ def main():
             man = json.loads((root / 'out_train' / 'manifest.json').read_text())
             assert [i['name'] for i in man['images']] == sorted(OTHER)[::2], man['images']
             assert not set(i['name'] for i in man['images']) & gp.TEST_IMAGES
+        # the split comes from the masks: --list-needed, and a missing UNselected image changes nothing
+        root = Path(t) / 'sel'
+        make(root, False, rng)
+        code, log = run(['--gid-root', str(root), '--list-needed', str(root / 'need.txt'), '--every', '2'])
+        assert code == 0 and 'NEEDED | 30 test + 2 calibration' in log, log
+        need = (root / 'need.txt').read_text().split()
+        assert need == TEST + sorted(OTHER)[::2], need
+        (root / 'Image__8bit_NirRGB' / sorted(OTHER)[1]).unlink()          # not selected
+        code, log = run(['--gid-root', str(root), '--split', 'train', '--out', str(root / 'o'),
+                         '--patch', '64', '--stride', '64', '--every', '2'])
+        assert code == 0, log
+        man = json.loads((root / 'o' / 'manifest.json').read_text())
+        assert [i['name'] for i in man['images']] == sorted(OTHER)[::2], man['images']
+        (root / 'Image__8bit_NirRGB' / sorted(OTHER)[0]).unlink()          # selected: fatal, not re-picked
+        code, log = run(['--gid-root', str(root), '--split', 'train', '--out', str(root / 'o2'),
+                         '--patch', '64', '--stride', '64', '--every', '2'])
+        assert code != 0 and '--list-needed' in log, log
         # a colour outside the palette is fatal
         root = Path(t) / 'bad'
         make(root, True, rng)

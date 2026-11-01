@@ -107,27 +107,42 @@ def find(root, names):
     return None
 
 
-def mask_for(mdir, stem):
-    for suf in ('_5label.png', '_label.tif', '_label.png', '_5label.tif', '.png', '.tif'):
-        p = mdir / f'{stem}{suf}'
-        if p.is_file():
-            return p
-    return None
+MASK_SUFFIXES = ('_5label.png', '_label.tif', '_label.png', '_5label.tif')
 
 
-def select(imgs, mdir, split, every):
-    labelled = [p for p in imgs if mask_for(mdir, p.stem)]
-    if split == 'test':
-        got = [p for p in labelled if p.name in TEST_IMAGES]
-        missing = sorted(TEST_IMAGES - {p.name for p in got})
-        if missing:
-            raise SystemExit(f'⛔ P1: {len(missing)} of the 30 test images (or their masks) are missing, '
-                             f'e.g. {missing[:3]}')
-        return got
-    pool = sorted((p for p in labelled if p.name not in TEST_IMAGES), key=lambda p: p.name)
-    if not pool:
-        raise SystemExit('⛔ no labelled non-test image found for the calibration split')
-    return pool[::every]
+def mask_stems(mdir):
+    """{image stem: mask path}, from the MASK directory alone (the split must not depend on what was downloaded)."""
+    out = {}
+    for p in sorted(mdir.iterdir()):
+        for suf in MASK_SUFFIXES:
+            if p.name.endswith(suf):
+                out[p.name[:-len(suf)]] = p
+                break
+    if not out:
+        raise SystemExit(f'⛔ P1: no mask named *{MASK_SUFFIXES} in {mdir}')
+    return out
+
+
+def needed(masks, every):
+    """The pre-registered splits (prereg §1a): the 30 TEST_IMAGES, and every `every`-th labelled non-test image."""
+    stems = sorted(masks)
+    test = [s for s in stems if s + '.tif' in TEST_IMAGES]
+    missing = sorted(TEST_IMAGES - {s + '.tif' for s in test})
+    if missing:
+        raise SystemExit(f'⛔ P1: {len(missing)} of the 30 test images have no mask, e.g. {missing[:3]}')
+    train = [s for s in stems if s + '.tif' not in TEST_IMAGES][::every]
+    if not train:
+        raise SystemExit('⛔ no labelled non-test image for the calibration split')
+    return dict(test=test, train=train)
+
+
+def select(idir, masks, split, every):
+    stems = needed(masks, every)[split]
+    absent = [s + '.tif' for s in stems if not (idir / f'{s}.tif').is_file()]
+    if absent:
+        raise SystemExit(f'⛔ P1: {len(absent)} of the {len(stems)} {split} images are not in {idir}, e.g. {absent[:3]}. '
+                         f'Download them (gid_prepare.py --list-needed FILE lists every image the run needs).')
+    return [idir / f'{s}.tif' for s in stems]
 
 
 def upstream_gate(path, first_img, first_mask, patch, stride):
@@ -156,8 +171,10 @@ def upstream_gate(path, first_img, first_mask, patch, stride):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--gid-root', required=True)
-    ap.add_argument('--split', choices=['test', 'train'], required=True)
-    ap.add_argument('--out', required=True, help='writes OUT/images, OUT/labels, OUT/manifest.json')
+    ap.add_argument('--split', choices=['test', 'train'], default=None)
+    ap.add_argument('--out', default=None, help='writes OUT/images, OUT/labels, OUT/manifest.json')
+    ap.add_argument('--list-needed', default=None, metavar='FILE',
+                    help='write the image file names both splits need (one per line) and exit; needs only the masks')
     ap.add_argument('--img-dir', default=None, help=f'default: the first of {IMG_DIRS} found under --gid-root')
     ap.add_argument('--mask-dir', default=None, help=f'default: the first of {MASK_DIRS} found under --gid-root')
     ap.add_argument('--every', type=int, default=4, help='train split: keep every N-th labelled non-test image')
@@ -166,15 +183,26 @@ def main():
     ap.add_argument('--upstream', default=None, help="SegEarth-OV-3's tools/dataset_converters/gid.py (gate P0)")
     a = ap.parse_args()
     root = Path(a.gid_root).expanduser()
-    idir = Path(a.img_dir).expanduser() if a.img_dir else find(root, IMG_DIRS)
     mdir = Path(a.mask_dir).expanduser() if a.mask_dir else find(root, MASK_DIRS)
-    if not idir or not mdir:
-        raise SystemExit(f'⛔ P1: under {root} expected an image dir {IMG_DIRS} and a mask dir {MASK_DIRS}')
-    imgs = sorted(idir.glob('*.tif'))
-    sel = select(imgs, mdir, a.split, a.every)
+    if not mdir:
+        raise SystemExit(f'⛔ P1: under {root} expected a mask dir {MASK_DIRS}')
+    masks = mask_stems(mdir)
+    if a.list_needed:
+        nd = needed(masks, a.every)
+        names = [s + '.tif' for s in nd['test'] + nd['train']]
+        Path(a.list_needed).expanduser().write_text('\n'.join(names) + '\n')
+        print(f"NEEDED | {len(nd['test'])} test + {len(nd['train'])} calibration = {len(names)} images "
+              f"(of {len(masks)} labelled) -> {a.list_needed}")
+        return 0
+    if not a.split or not a.out:
+        raise SystemExit('--split and --out are required (unless --list-needed)')
+    idir = Path(a.img_dir).expanduser() if a.img_dir else find(root, IMG_DIRS)
+    if not idir:
+        raise SystemExit(f'⛔ P1: under {root} expected an image dir {IMG_DIRS}')
+    sel = select(idir, masks, a.split, a.every)
     print(f'{a.split}: {len(sel)} images from {idir}, masks from {mdir}')
     if a.upstream and Path(a.upstream).expanduser().is_file():
-        upstream_gate(Path(a.upstream).expanduser(), sel[0], mask_for(mdir, sel[0].stem), a.patch, a.stride)
+        upstream_gate(Path(a.upstream).expanduser(), sel[0], masks[sel[0].stem], a.patch, a.stride)
     elif a.upstream:
         print(f'P0 | {a.upstream} not found: gate skipped (our copy of the converter is used)')
     out = Path(a.out).expanduser()
@@ -185,7 +213,7 @@ def main():
     tot = np.zeros(256, np.int64)
     for p in sel:
         rgb = read_rgb(p)
-        m, kind = read_mask(mask_for(mdir, p.stem))
+        m, kind = read_mask(masks[p.stem])
         if m.shape != rgb.shape[:2]:
             raise SystemExit(f'⛔ P1: {p.name} image {rgb.shape[:2]} vs mask {m.shape}')
         h, w = m.shape

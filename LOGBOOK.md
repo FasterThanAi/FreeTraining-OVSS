@@ -2372,3 +2372,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   H1 reversal at A (low), ⭐ H2 SAM 3 leads at C with a 30-image interval > 0 (from the simulation), H3, H4.
 - `scripts/gid_prepare.py` (+ `test_gid_prepare.py`, PASS, incl. P0 equivalence against their converter),
   `scripts/run_gid.sh` (disk gate, prep, install, both caches, eqcal, pair, scorer), `scripts/gid_score.py`.
+- Fix before any run: `gid_prepare.py` chose the calibration images from the images ON DISK, so a partial download
+  would have changed the pre-registered split. It now selects from the masks (exactly prereg §1a), refuses if a
+  selected image is absent, and `--list-needed FILE` lists the 30 + ~30 images to download. Self-test extended, PASS.
