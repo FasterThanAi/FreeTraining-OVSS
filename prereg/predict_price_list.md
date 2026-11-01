@@ -62,4 +62,16 @@ not get there, log-linear in between.
   found by us on UAVid and fails on Potsdam (−2.71, `VOCABULARY_RESULTS.md`).
 
 ## 6. Amendments
-(none)
+
+**A1 (1 Nov 2026, after P-ctx and U-word were scored and V-ctx stopped at G2; before any V-ctx price was
+computed).** V-ctx failed G2 on 34 of 398 evaluation tiles. Cause, read from `context_pad.py` `window()`: near an
+image edge the 1024 window is shifted to stay inside the orthophoto, so the tile can sit at an ODD pixel offset
+inside it, and the stride-2 context cache then samples the tile on the other pixel phase. (Potsdam images are 6000
+px, so every offset is even there and G2 passed exactly.) Not a label difference. Change, V-ctx only:
+- for each tile that fails the count check, the base (a stride-1 cache) is re-read at the pixel phase (row, col ∈
+  {0, 1}) whose labels **equal the target's labelled block pixel for pixel**; exactly one phase must match, or the
+  run stops. Only label geometry is used to choose it, never a prediction.
+- G1 is still checked on the recorded fair-eval grid first; the price is then read with the base re-phased on those
+  tiles, so base and target score identical pixels on all 398 tiles, and G2 is re-checked on all of them.
+- **Sensitivity, reported beside it:** the same price on only the tiles that needed no re-phasing.
+- Q2's bar (> 200) is unchanged.
