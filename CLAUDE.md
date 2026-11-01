@@ -222,6 +222,15 @@ neighbourhood +5.04 (200 tiles buy +0.73), Vaihingen +3.51 (+2.16), UAVid one wo
 against a median of 12 for published method steps. Gates exact. ⭐ **This is the candidate headline of the paper.**
 ⛔ Word it as "selection of the published threshold is not reported", never "they tuned it on labels".
 
+### ⛔⭐ CONINFER AT BATCH 50 + LOVEDA TRAIN-SPLIT PRICES — SCORED 1 Nov: C1 ✅ C2 ⛔ C3 ✅ T1 ✅ T2 ✅ T3 ✅. @B50_TRAINSPLIT_RESULTS.md
+
+`prereg/predict_coninfer_b50_loveda_trainsplit.md` (`41f891e`), results `41d7150`. ⭐ **At its published batch (50)
+ConInfer reproduces: LoveDA 39.79 (pub 39.33), Potsdam 50.52 (pub 49.99)** — the 2.34 gap was the batch; batch alone
+is worth **+2.80 / +3.19** mIoU. ⛔ **C2: at equal calibration ConInfer-b50 keeps +1.60 land cover over SegEarth-OV on
+Potsdam (3/3 draws)**; LoveDA +0.13. "No challenger keeps a lead" was a batch-8 statement; restate it. Scene interval
+and the batch-50 price: amendment A1, `bash scripts/run_b50_followup.sh`. ⭐ LoveDA with TRAIN-split labels: every
+positive step 1–7 tiles dearer (median 4 → 5), all still ≤ 200, backbone > 200.
+
 ### ✅⭐ PRICE ROBUSTNESS — SCORED 1 Nov: B1–B5 ✅. @PRICE_ROBUSTNESS_RESULTS.md
 
 `prereg/predict_price_robustness.md` (after the ChatGPT/Gemini reviews), results `30ee99d`. Scene bootstrap (400):

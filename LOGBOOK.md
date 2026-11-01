@@ -2350,3 +2350,10 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Workstation run (`run_price_robust.sh`): B1–B5 ✅. Equal-budget gap 17/21 ahead; LoveDA ConInfer step reverses.
   Paper Table II now carries intervals and the equal-budget gap; price list has intervals and the Potsdam word row.
 - ConInfer citation verified (CVPR 2026 Findings); DINOv3 citation checked against the arXiv PDF the user supplied.
+
+## 1 Nov 2026 (night) — ConInfer at batch 50 and LoveDA train-split prices, scored
+- Workstation run (`run_b50_trainsplit.sh`); first attempt stopped at `set_cache_stride.py`, which assumed cached
+  gt = label + 1 (false for reduce_zero_label, LoveDA); fixed (`fed68b5`), rerun reused every cache.
+- C1 ✅ (39.79 vs published 39.33), C3 ✅ (batch effect +2.80 / +3.19), ⛔ C2 (Potsdam ConInfer-b50 +1.60 after equal
+  calibration, 3/3 draws). T1–T3 ✅ (train-split prices 1–7 tiles dearer, median 4 → 5). B50_TRAINSPLIT_RESULTS.md.
+- Amendment A1 (descriptive) committed before computing: scene intervals and batch-50 price (`run_b50_followup.sh`).
