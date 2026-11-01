@@ -4,10 +4,18 @@
 layout) merged into one evaluation paper, 22 Oct 2026: *What the Leaderboard Does Not Report: A
 Pre-Registered Audit of Training-Free Open-Vocabulary Segmentation in Remote Sensing*.
 
-Structure: one section per unreported protocol choice.
+**Reframed 1 Nov 2026 around the price list:** *A Dozen Labelled Tiles: Pricing Method Progress and Unreported
+Choices in Training-Free Open-Vocabulary Remote-Sensing Segmentation*. Figure 1 is the price list
+(`../docs/fig_price_list.pdf`, `scripts/fig_price_list.py`); Sec. IV defines the label value of a step and prices
+published steps (`LABEL_VALUE_RESULTS.md`) and three unreported choices (`PRICE_LIST_RESULTS.md`); the choice
+sections that follow are the evidence behind each price.
+
+Structure: the unit and the prices, then one section per unreported protocol choice (numbering below is the
+pre-reframing one; each now sits one section later).
 
 | Sec. | choice | came from |
 |---|---|---|
+| IV (new) | the price of a method step, and of three free choices | `LABEL_VALUE_RESULTS.md`, `PRICE_LIST_RESULTS.md` |
 | IV | the threshold and its label budget (levers, law, equal-calibration ranking, challengers, label-free bound, student) | `paper_tgrs` + realistic-eval outcomes |
 | V | the vocabulary and the label space (prompt rule, catch-all mechanism, metric artefact) | `paper_tgrs` |
 | VI | the crop (context, controls, four pipelines, scale, LoveDA, spillover hazard) | `paper_context` |
@@ -21,6 +29,8 @@ No number is typed in `main.tex`. Three files are read, in this order:
 1. `../paper/numbers.tex`
 2. `../paper_context/numbers.tex` (its `\vaiPub` and `\vaiTiles` equal paper/'s and are released first)
 3. `numbers_audit.tex` — the numbers only this paper uses, each with its source file
+4. `numbers_price.tex` — **generated** by `python scripts/make_price_macros.py` from `results/label_value/`,
+   `results/price_list/` and `results/audit_wave2/`. Re-run it after any of those changes; never edit it by hand.
 
 ## Build
 
@@ -30,9 +40,13 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
 Needs `IEEEtran.cls` / `IEEEtran.bst` on the TeX path. Figures come from `../docs/`.
-State on 22 Oct: 11 pages, 0 errors, 0 undefined references, 0 overfull boxes.
+State on 1 Nov: 14 pages, 0 errors, 0 undefined references, 0 overfull boxes.
 
 ## Open before submission
+
+- Label value on Vaihingen and UAVid (`prereg/predict_label_value_v2.md`) awaits its GPU run
+  (`scripts/run_label_value_v2.sh`); afterwards re-run `make_price_macros.py` and `fig_price_list.py`, and the
+  scope macros (`\lvNds`, `\lvDsList`) update by themselves.
 
 - `refs.bib` merges the two papers' bibliographies (18 shared keys, identical). Ten entries were added
   for the evaluation genre and spatial validation (Oliver 2018, Musgrave 2020, Gulrajani 2021, TTAB,

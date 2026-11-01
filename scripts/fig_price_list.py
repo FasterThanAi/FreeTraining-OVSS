@@ -2,7 +2,7 @@
 
     python scripts/fig_price_list.py --out docs/fig_price_list      # writes .png and .pdf
 
-Reads results/label_value/{loveda,potsdam,dlrsd}.json and results/price_list/{P-ctx,V-ctx,U-word}.json and prints
+Reads results/label_value/{loveda,potsdam,vaihingen,uavid,dlrsd}.json (those present) and results/price_list/{P-ctx,V-ctx,U-word}.json and prints
 every plotted number beside its source, so the figure cannot drift from the results.
 """
 import argparse
@@ -32,8 +32,11 @@ def short(m):
 
 def rows():
     steps, ctrl, free = [], [], []
-    for ds in ('loveda', 'potsdam', 'dlrsd'):
-        r = json.loads((ROOT / 'results/label_value' / f'{ds}.json').read_text())
+    for ds in ('loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd'):
+        f = ROOT / 'results/label_value' / f'{ds}.json'
+        if not f.is_file():                                              # v2 datasets appear once run
+            continue
+        r = json.loads(f.read_text())
         for c in r['cells']:
             v = num(c['lev'])
             lab = f'{DS[ds]} · {short(c["older"])} → {short(c["newer"])}  (+{c["step_A"]:.2f})'
