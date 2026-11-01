@@ -123,16 +123,22 @@ if [[ ",$PARTS," == *",B,"* ]]; then
     grep -aoE "mIoU: [0-9.]+" "$L" | tail -n 1 | sed "s/^/   ConInfer train eval.py /"
     rm -rf "${d:?}/work"
   else echo "   ConInfer: done"; fi
-  d=$TS/SegEarth-OV3; L=$LOG/train_SegEarth-OV3.log
-  if ! { [ -d "$d/cache" ] && grep -q ALL_DONE "$L" 2>/dev/null; }; then
+  d=$TS/SegEarth-OV3; L=$LOG/train_SegEarth-OV3.log; LS=$LOG/train_SegEarth-OV3_stride.log
+  NC=$(ls "$d/cache"/*.npz 2>/dev/null | wc -l)
+  if [ "$NC" = 2522 ] && ls "$d"/*.md >/dev/null 2>&1; then
+    echo "   SegEarth-OV3: cache complete ($NC tiles), inference not repeated"
+  else
     echo "   SegEarth-OV3 ((conf, pred), stride 2, segov3 env, read-only)  $(date +%H:%M)"
     act segov3 || die "no segov3 env"
     (cd "$SEG3" && python "$REPO/scripts/measure_discard_rate.py" --config configs/cfg_loveda.py --tau 0.5 \
-        --img-dir "$TR_IMG" --ann-dir "$TR_ANN" --out "$d" --cache-dir "$d/cache" --cache-stride 2 \
-     && python "$REPO/scripts/set_cache_stride.py" --cache "$d/cache" --ann "$TR_ANN" && echo ALL_DONE) > "$L" 2>&1
+        --img-dir "$TR_IMG" --ann-dir "$TR_ANN" --out "$d" --cache-dir "$d/cache" --cache-stride 2) > "$L" 2>&1
     act coninfer || die "no coninfer env"
-    grep -q ALL_DONE "$L" || die "SegEarth-OV3 train cache failed ($L)"
-  else echo "   SegEarth-OV3: done"; fi
+    NC=$(ls "$d/cache"/*.npz 2>/dev/null | wc -l)
+    [ "$NC" = 2522 ] || { tail -n 20 "$L"; die "SegEarth-OV3 train cache failed: $NC of 2522 tiles ($L)"; }
+  fi
+  python scripts/set_cache_stride.py --cache "$d/cache" --ann "$TR_ANN" > "$LS" 2>&1 \
+    || { cat "$LS"; die "SegEarth-OV3: stride check failed ($LS)"; }
+  sed 's/^/   /' "$LS"
   grep -h "mIoU recomputed\|discarded to background" "$d"/*.md 2>/dev/null | sed 's/^/   SegEarth-OV3 train /'
   echo "   (descriptive: WEEK3 §9b recorded LoveDA train discard 14.54%)"
 

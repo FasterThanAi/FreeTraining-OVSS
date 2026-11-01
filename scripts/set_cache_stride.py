@@ -27,7 +27,7 @@ def main():
     cache, ann = Path(a.cache).expanduser(), Path(a.ann).expanduser()
     meta_f = cache / '_meta.json'
     files = sorted(cache.glob('*.npz'))
-    ks = set()
+    ks, encs = set(), set()
     n = 0
     for f in files:
         labs = sorted(ann.glob(f.stem + '.*'))
@@ -39,22 +39,30 @@ def main():
         sub = raw[::k, ::k].astype(np.int32)
         if sub.shape != g.shape:
             raise SystemExit(f'{f.stem}: label[::{k}, ::{k}] is {sub.shape}, cache gt {g.shape}; fatal')
-        exp = np.where(sub == 255, 0, sub + 1)
-        if not np.array_equal(exp, g.astype(np.int32)):
-            raise SystemExit(f'{f.stem}: cache gt != label[::{k}, ::{k}] + 1; not this label dir or encoding; fatal')
+        exp = np.where(sub == 255, 0, sub + 1)          # labels 0..N-1, 255 = ignore (UAVid, Potsdam)
+        exp_rzl = np.where(sub == 255, 0, sub)          # reduce_zero_label datasets (LoveDA): raw 0 = ignore
+        g32 = g.astype(np.int32)
+        if np.array_equal(exp, g32):
+            enc = 'label + 1'
+        elif np.array_equal(exp_rzl, g32):
+            enc = 'label (reduce_zero_label)'
+        else:
+            raise SystemExit(f'{f.stem}: cache gt is neither label[::{k}, ::{k}] + 1 nor label[::{k}, ::{k}] '
+                             f'(reduce_zero_label); not this label dir or encoding; fatal')
+        encs.add(enc)
         ks.add(k)
         n += 1
         if n >= a.check:
             break
     if n == 0:
         raise SystemExit(f'no cache tile has a label in {ann}; fatal')
-    if len(ks) != 1:
-        raise SystemExit(f'inconsistent strides {ks}; fatal')
+    if len(ks) != 1 or len(encs) != 1:
+        raise SystemExit(f'inconsistent strides {ks} or encodings {encs}; fatal')
     k = ks.pop()
     # a cache older than the sidecar gets a minimal one: only the stride, which was just verified.
     # bg_idx / prob_thd stay absent, so every reader keeps its existing fallback (catch-all by name).
     meta = json.loads(meta_f.read_text()) if meta_f.is_file() else {}
-    print(f'  {n} tiles verified: gt == label[::{k}, ::{k}] + 1 exactly -> stride {k}'
+    print(f'  {n} tiles verified: gt == {encs.pop()} on [::{k}, ::{k}] exactly -> stride {k}'
           f' (recorded: {meta.get("stride", "none")})')
     if not a.dry_run:
         meta['stride'] = k
