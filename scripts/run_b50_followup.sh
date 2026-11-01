@@ -12,13 +12,18 @@ declare -A TAU=([loveda]=0.8 [potsdam]=0.1)
 declare -A EQ=([loveda]="--scene-block 100" [potsdam]="--scene-re ^(\d+_\d+)_")
 declare -A ST=([loveda]="--stats-scene-block 100" [potsdam]="--stats-scene-re ^(\d+_\d+)_")
 declare -A LV=([loveda]="--scene-block 100" [potsdam]="--scene-re ^(\d+_\d+)_")
-declare -A B8=([loveda]=~/outputs/coninfer_loveda_full/cache [potsdam]=~/outputs/coninfer_potsdam_full/cache)
 for ds in loveda potsdam; do
   echo "######## $ds  $(date)"
   for v in b50 b8; do
-    c=$([ $v = b50 ] && echo ~/outputs/coninfer_${ds}_b50/cache || echo "${B8[$ds]}")
+    # cache paths from the records (a tilde inside an associative-array value is not expanded)
+    if [ $v = b50 ]; then c=$HOME/outputs/coninfer_${ds}_b50/cache
+    else c=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['cache'])" "results/fair/${ds}_ConInfer.json"); fi
     st=$RUNS/${ds}_ConInfer-$v
-    [ -d "$c" ] || die "$c missing"
+    if [ ! -d "$c" ] && [ ! -f "$st.json" ]; then
+      [ $v = b50 ] && die "$c missing"
+      echo "   batch-8 cache $c is gone: the b50-vs-b8 scene interval is skipped (the batch effect stands from the records)"
+      continue
+    fi
     if [ ! -f "$st.json" ]; then
       set -f; read -ra o <<< "${EQ[$ds]}"; set +f
       (cd tools/eqcal && python -m eqcal report --tiles "$c" --out "$st" --name "ConInfer-$v" --dataset "$ds" \
@@ -30,8 +35,10 @@ for ds in loveda potsdam; do
   set -f; read -ra so <<< "${ST[$ds]}"; set +f
   python scripts/audit_wave2.py pair --a "$RUNS/${ds}_ConInfer-b50" --b "$RUNS/${ds}_SegEarth-OV" "${so[@]}" \
     --json "$RES/pair_${ds}_ConInferb50_vs_SegEarthOV.json" || die "pair vs SegEarth-OV $ds failed"
-  python scripts/audit_wave2.py pair --a "$RUNS/${ds}_ConInfer-b50" --b "$RUNS/${ds}_ConInfer-b8" "${so[@]}" \
-    --json "$RES/pair_${ds}_ConInferb50_vs_b8.json" || die "pair b50 vs b8 $ds failed"
+  if [ -f "$RUNS/${ds}_ConInfer-b8.json" ]; then
+    python scripts/audit_wave2.py pair --a "$RUNS/${ds}_ConInfer-b50" --b "$RUNS/${ds}_ConInfer-b8" "${so[@]}" \
+      --json "$RES/pair_${ds}_ConInferb50_vs_b8.json" || die "pair b50 vs b8 $ds failed"
+  fi
   # the SegEarth-OV -> ConInfer price at batch 50: the recorded fair-eval set with the batch-50 record as "ConInfer"
   F=$RES/fair_${ds}_b50; rm -rf "$F"; mkdir -p "$F"
   for j in results/fair/${ds}_*.json; do [ "$(basename "$j")" = "${ds}_ConInfer.json" ] || cp "$j" "$F/"; done
