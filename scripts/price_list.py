@@ -20,7 +20,8 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from label_value import NS, REPS, BUDGET, curve_of, fmt_lev, land, lev, num   # noqa: E402
+from label_value import (NS, REPS, BUDGET, boot_S, bracket, curve_of, fmt_lev, land, land_batch, lev, num,  # noqa: E402
+                         pct, scene_weights)
 
 ITEMS = ('P-ctx', 'V-ctx', 'U-word')
 MAX_STEP_LEV = 116          # most expensive positive published step <= 200 (LABEL_VALUE_RESULTS.md, Potsdam GEM -> ClearCLIP)
@@ -112,13 +113,16 @@ def run(a):
         if digest(cal) != srec['cal_digest'] or digest(ev) != srec['ev_digest']:
             raise SystemExit(f'⛔ G1: seed {srec["seed"]} does not reproduce the recorded draw')
         draws.append(dict(seed=srec['seed'], cal=cal, ev=ev))
+    boot = None
+    if a.boot:   # prereg/predict_price_robustness.md
+        boot = {dr['seed']: scene_weights(dr['ev'], dr['seed'], a.boot, a.scene_re, a.scene_block)[0] for dr in draws}
     ev_all = sorted({s for d in draws for s in d['ev']})
     cal_all = sorted({s for d in draws for s in d['cal']})
     Hb = load_full(cache, ev_all, rec['grid_stride'])
     Hb.update(load_full(cal_dir, [s for s in cal_all if s not in Hb], rec['grid_stride']))
     stems = sorted(Hb)
     d = dict(stems=stems, H=np.stack([Hb[s] for s in stems]), nc=nc, bg=bg)
-    cv = curve_of(rec, d, draws, a.reps, NS)
+    cv = curve_of(rec, d, draws, a.reps, NS, boot=boot)
     g0 = max(abs(c['vals'][0] - s['A_land']) for c, s in zip(cv, rec['seeds']))
     g2 = max(abs(c['vals'][NS.index(BUDGET)] - s['B_land']) for c, s in zip(cv, rec['seeds']))
     print(f'  G1 base: max|n=0 - A_land| {g0:.3f}, max|n=200 - B_land| {g2:.3f}  ({time.time() - t0:.0f}s)')
@@ -137,7 +141,7 @@ def run(a):
             phased[s] = ph
         bad = [s for s in ev_all if not np.array_equal(Ht[s].sum((1, 2)), Hb[s].sum((1, 2)))]
         d = dict(stems=stems, H=np.stack([Hb[s] for s in stems]), nc=nc, bg=bg)
-        cv = curve_of(rec, d, draws, a.reps, NS)
+        cv = curve_of(rec, d, draws, a.reps, NS, boot=boot)
         print(f'  A1: re-phased {len(phased)} tiles (phases {sorted(set(phased.values()))}); curve re-read')
     if bad:
         raise SystemExit(f'⛔ G2: {len(bad)} evaluation tiles have different labelled pixels in the target, e.g. {bad[:3]}')
@@ -154,6 +158,18 @@ def run(a):
     target_mean = float(np.mean(tgt))
     price = lev(curve, target_mean)
     per = [lev(c['vals'], t) for c, t in zip(cv, tgt)]
+    rob = None
+    if boot is not None:
+        bc = np.mean([c.pop('boot') for c in cv], 0)                                  # (B, len(NS))
+        bt = np.mean([land_batch(boot_S(np.stack([Ht[s] for s in dr['ev']]), boot[dr['seed']]), tau, bg, real) for dr in draws], 0)
+        pb = [lev(list(bc[b]), float(bt[b])) for b in range(bc.shape[0])]
+        if not (pb[0] == price or (np.isinf(pb[0]) and np.isinf(price)) or abs(pb[0] - price) < 1e-6):
+            raise SystemExit(f'⛔ R0: identity resample gives price {pb[0]} against {price}')
+        rob = dict(boot=a.boot, price_ci=[pct(pb[1:], 2.5), pct(pb[1:], 97.5)],
+                   price_boot=[(1e9 if np.isinf(v) else v) for v in pb],
+                   gain_ci=[pct(bt[1:] - bc[1:, 0], 2.5), pct(bt[1:] - bc[1:, 0], 97.5)])
+        print(f'  ROBUST: price 95% [{rob["price_ci"][0]:.1f}, {rob["price_ci"][1]:.1f}] '
+              f'(1e9 = never), free-choice gain 95% [{rob["gain_ci"][0]:+.2f}, {rob["gain_ci"][1]:+.2f}]')
     sens = None
     if phased:   # A1 sensitivity: only the tiles that needed no re-phasing
         dr2 = [dict(dr, ev=[s for s in dr['ev'] if s not in phased]) for dr in draws]
@@ -167,7 +183,8 @@ def run(a):
     out = dict(item=a.item, dataset=rec['dataset'], base=str(cache), target_cache=str(target), ns=NS, reps=a.reps,
                curve=curve, per_draw=cv, target_per_draw=tgt, target=target_mean, gain_free=target_mean - curve[0],
                lever1_200=curve[-1] - curve[0], price=price, price_per_draw=per,
-               rephased={s: list(v) for s, v in phased.items()}, aligned_only=sens,
+               rephased={s: list(v) for s, v in phased.items()}, aligned_only=sens, robust=rob,
+               bracket=list(bracket(list(np.mean([c['vals'] for c in cv], 0)), target_mean)),
                gates=dict(G1=[g0, g2], G2='ok', G3=[full_t, a.expect_full]))
     p = Path(a.json).expanduser()
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -225,6 +242,9 @@ def main():
     r.add_argument('--expect-full', type=float, required=True)
     r.add_argument('--reps', type=int, default=REPS)
     r.add_argument('--phase-match', action='store_true', help='A1: re-phase the base where the target sits at an odd offset')
+    r.add_argument('--boot', type=int, default=0, help='prereg/predict_price_robustness.md: scene-bootstrap resamples')
+    r.add_argument('--scene-re', default=None)
+    r.add_argument('--scene-block', type=int, default=0)
     r.add_argument('--json', required=True)
     s = sub.add_parser('score')
     s.add_argument('--dir', required=True)

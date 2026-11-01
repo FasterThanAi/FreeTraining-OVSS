@@ -94,6 +94,16 @@ def main():
         assert o['price'] == 0 and abs(o['gain_free']) < 1e-9 and len(o['rephased']) == 45, (o['price'], len(o['rephased']))
         assert o['aligned_only']['n_tiles'] == 15
         print('  4. A1: odd offsets refused without --phase-match; with it, 45 tiles re-phased, target = base exactly ✓')
+        r = run(pl + args + ['--expect-full', str(full2), '--phase-match', '--boot', '25', '--scene-re', r'^v(\d)',
+                             '--json', str(R / 'pl3' / 'V-ctx.json')])
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o3 = json.loads((R / 'pl3' / 'V-ctx.json').read_text())
+        assert o3['price'] == 0 and o3['robust']['price_ci'] == [0.0, 0.0] and o3['bracket'] == [0, 0], o3['robust']
+        r = run(pl + ['V-ctx', '--base-json', str(R / 'base.json'), '--target', str(R / 'perfect'), '--expect-full',
+                      '100', '--reps', '3', '--boot', '25', '--json', str(R / 'pl3' / 'P.json')])
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        assert json.loads((R / 'pl3' / 'P.json').read_text())['robust']['price_ci'][0] >= 1e8
+        print('  5. bootstrap: identity reproduces the price; target = base gives [0, 0]; perfect target never priced ✓')
         r = run([str(ROOT / 'scripts' / 'price_list.py'), 'score', '--dir', str(R / 'pl'), '--md', str(R / 'S.md')])
         assert r.returncode == 0 and 'Q3' in r.stdout, r.stdout[-1500:] + r.stderr[-1500:]
         print('  3. scorer runs with a partial set ✓')

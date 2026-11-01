@@ -56,7 +56,24 @@ def cache(d, quality, seed, perfect=False, prefix=''):
             np.savez(d / f'{prefix}{s}_{t:03d}_x.npz', logits=L.astype(np.float16), gt=gt, classes=CLASSES)
 
 
+def batch_unit():
+    """land_batch on each histogram of a batch equals land() on it, with a scored catch-all and with a sink."""
+    from label_value import land, land_batch, suffix_sums
+    rng = np.random.default_rng(5)
+    for nc, bg in ((5, 0), (5, 3), (4, 4)):
+        Hb = rng.integers(0, 50, (6, nc, nc, 200)).astype(np.int64)
+        S = suffix_sums(Hb.astype(np.float64))
+        real = [c for c in range(nc) if c != bg]
+        for _ in range(5):
+            t = rng.random(nc)
+            got = land_batch(S, t, bg, real)
+            want = np.array([land(Hb[b], t, bg, real) for b in range(6)])
+            assert np.allclose(got, want, atol=1e-9), (nc, bg, got, want)
+    print('  0. land_batch == land on every histogram (catch-all first, catch-all inside, sink) ✓')
+
+
 def main():
+    batch_unit()
     unit()
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
@@ -111,6 +128,21 @@ def main():
                             str(root / 'lv'), '--md', str(root / 'lv' / 'S2.md')], capture_output=True, text=True)
         assert r.returncode == 0 and 'L6' in r.stdout, r.stdout[-1500:]
         print('  4. separate calibration split: draws and gates reproduce, re-cached train split found, v2 scorer runs ✓')
+        # 5. robustness mode (prereg/predict_price_robustness.md): R0 identity gate, intervals, gap, firing
+        out3 = root / 'rob' / 'loveda.json'
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'label_value.py'), 'run', '--dataset', 'loveda',
+                            '--fair-json', str(root / 'fair' / '*.json'), '--reps', '3', '--ns', '0', '5', '10', '200',
+                            '--boot', '30', '--scene-re', r'^(\d+)_', '--json', str(out3)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o3 = json.loads(out3.read_text())
+        c3 = {(c['older'], c['newer']): c for c in o3['cells']}
+        for k, c in c3.items():
+            assert c['lev'] == cells[k]['lev'] or (math.isinf(c['lev']) and math.isinf(cells[k]['lev'])), k
+            assert len(c['lev_boot']) == 30 and len(c['gap']) == 4
+            lo, hi = c['lev_ci']
+            assert lo <= hi
+        assert set(o3['fire']) == set(o['methods']) and all(0 <= v <= 1 for v in o3['fire'].values())
+        print('  5. robustness mode: identity resample reproduces every LEV, intervals ordered, firing in [0, 1] ✓')
     print('LABEL-VALUE-SELFTEST PASS')
 
 

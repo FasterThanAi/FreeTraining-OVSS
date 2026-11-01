@@ -109,8 +109,70 @@ def land(H, taus, bg, real):
     return float(np.nanmean(per_class_iou(confusion_at(H.astype(np.int64), taus, bg, 200))[real]))
 
 
-def curve_of(rec, d, draws, reps, ns, rounds=3):
-    """Mean land mIoU of rec's method at each n, per draw, and the gate values (n=0, n=200)."""
+def suffix_sums(Hb, nbins=200):
+    """S[..., k] = number of pixels in bins >= k (k = 0..nbins), for a batch of histograms (B, nc, nc, nbins)."""
+    S = np.zeros(Hb.shape[:-1] + (nbins + 1,), np.float64)
+    S[..., :nbins] = np.cumsum(Hb[..., ::-1], axis=-1)[..., ::-1]
+    return S
+
+
+def land_batch(S, taus, bg, real, nbins=200):
+    """land() for every histogram of a batch at once (same rule as tau_oracle.confusion_at). S from suffix_sums."""
+    B, nc = S.shape[0], S.shape[1]
+    edges = np.clip(np.rint(np.asarray(taus, float) * nbins).astype(int), 0, nbins)
+    total = S[..., 0]                                           # (B, gt, pred)
+    kept = S[:, :, np.arange(nc), edges]                        # (B, gt, pred): conf >= tau_pred
+    if bg < nc:
+        kept[:, :, bg] = total[:, :, bg]                        # predicted catch-all stays there
+    C = np.zeros((B, nc, max(nc, bg + 1)))
+    C[:, :, :nc] = kept
+    C[:, :, bg] += (total - kept).sum(2)
+    tp = C[:, np.arange(nc), np.arange(nc)]
+    den = C.sum(2) + C.sum(1)[:, :nc] - tp
+    with np.errstate(invalid='ignore', divide='ignore'):
+        iou = np.where(den > 0, 100.0 * tp / den, np.nan)
+    return np.nanmean(iou[:, real], axis=1)
+
+
+def scene_weights(ev, seed, B, scene_re=None, scene_block=0):
+    """(B, len(ev)) bootstrap weights: evaluation SCENES resampled with replacement; row 0 is the identity."""
+    import re
+    if scene_block:
+        keys = [str(int(re.sub(r'\D', '', s)) // scene_block) for s in ev]
+    elif scene_re:
+        rx = re.compile(scene_re)
+        keys = []
+        for s in ev:
+            m = rx.search(s)
+            if m is None:
+                raise SystemExit(f'⛔ scene rule {scene_re!r} matched nothing on {s!r}')
+            keys.append(m.group(1) if m.groups() else m.group(0))
+    else:
+        keys = list(ev)                                         # every tile is its own scene (DLRSD: one image)
+    uniq = sorted(set(keys))
+    g = np.array([uniq.index(k) for k in keys])
+    rs = np.random.default_rng([seed, 1234])
+    W = np.ones((B, len(ev)))
+    for b in range(1, B):
+        c = np.bincount(rs.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
+        W[b] = c[g]
+    return W, len(uniq)
+
+
+def boot_S(H_ev, W, chunk=20000):
+    """Suffix sums of the W-weighted sums of per-tile histograms H_ev (n, nc, nc, nbins)."""
+    n = H_ev.shape[0]
+    F = H_ev.reshape(n, -1)
+    Hb = np.empty((W.shape[0], F.shape[1]))
+    for j in range(0, F.shape[1], chunk):
+        Hb[:, j:j + chunk] = W @ F[:, j:j + chunk].astype(np.float64)
+    return suffix_sums(Hb.reshape((W.shape[0],) + H_ev.shape[1:]))
+
+
+def curve_of(rec, d, draws, reps, ns, rounds=3, boot=None):
+    """Mean land mIoU of rec's method at each n, per draw, and the gate values (n=0, n=200).
+    boot: {seed: W} bootstrap weights over each draw's evaluation tiles (scene_weights); adds 'boot' (B, len(ns))
+    per draw, computed with the SAME fitted thresholds, and checks that the identity row reproduces 'vals'."""
     from tau_cv import fit as fit_tau
     nc, bg = d['nc'], d['bg']
     real = [c for c in range(nc) if c != bg]
@@ -122,20 +184,35 @@ def curve_of(rec, d, draws, reps, ns, rounds=3):
         cal = np.array([idx[s] for s in dr['cal']])
         Hev = d['H'][ev].sum(0, dtype=np.int64)
         Hcal_t = d['H'][cal].astype(np.int64)
+        S = boot_S(d['H'][ev], boot[dr['seed']]) if boot is not None else None
+        bvals = []
         vals = []
         for n in ns:
             if n == 0:
                 vals.append(land(Hev, tau_pub, bg, real))
+                if S is not None:
+                    bvals.append(land_batch(S, tau_pub, bg, real))
                 continue
             k = 1 if n >= len(cal) else reps
-            acc = []
+            acc, bacc = [], []
             for r in range(k):
                 rs = np.random.default_rng([dr['seed'], n, r])          # same subsets for every method
                 sel = np.arange(len(cal)) if n >= len(cal) else rs.choice(len(cal), n, replace=False)
                 t = fit_tau(Hcal_t[sel].sum(0), bg, 200, rounds=rounds, objective=rec['objective'])
                 acc.append(land(Hev, t, bg, real))
+                if S is not None:
+                    bacc.append(land_batch(S, t, bg, real))
             vals.append(float(np.mean(acc)))
-        out.append(dict(seed=dr['seed'], vals=vals))
+            if S is not None:
+                bvals.append(np.mean(bacc, 0))
+        row = dict(seed=dr['seed'], vals=vals)
+        if S is not None:
+            bv = np.stack(bvals, 1)                             # (B, len(ns))
+            r0 = float(np.max(np.abs(bv[0] - np.array(vals))))
+            if r0 > 1e-6:
+                raise SystemExit(f'⛔ R0: identity resample differs from the curve by {r0:.2e} ({rec["name"]})')
+            row['boot'] = bv
+        out.append(row)
     return out
 
 
@@ -156,6 +233,7 @@ def run(a):
     t0 = time.time()
     loaded, absent, gates = {}, [], {}
     ref_draws = None
+    boot, extra = None, {}
     for m in sorted(want):
         rec = recs[m]
         sep = bool(rec['split'].get('separate_cal'))
@@ -193,7 +271,28 @@ def run(a):
             bad = sum(g.get(s) != ref_gt.get(s) for x in draws for s in x['ev'] + x['cal'])
             if bad:
                 raise SystemExit(f'⛔ V2: {m} ground truth differs from {ref_name} on {bad} tiles')
-        cv = curve_of(rec, d, draws, a.reps, ns)
+        if a.boot and boot is None:
+            boot, nsc = {}, []
+            for dr in draws:
+                boot[dr['seed']], ng = scene_weights(dr['ev'], dr['seed'], a.boot, a.scene_re, a.scene_block)
+                nsc.append(ng)
+            print(f'  bootstrap: {a.boot} resamples of {nsc} evaluation scenes per draw', flush=True)
+        cv = curve_of(rec, d, draws, a.reps, ns, boot=boot)
+        if a.boot:   # prereg/predict_price_robustness.md items 4-5: does the published threshold fire; units
+            idx = {s: i for i, s in enumerate(d['stems'])}
+            nc_, bg_ = d['nc'], d['bg']
+            He = d['H'][[idx[s] for s in draws[0]['ev']]].sum(0, dtype=np.int64)
+            e = int(np.clip(np.rint(rec['tau'] * 200), 0, 200))
+            moved = sum(He[:, p, :e].sum() for p in range(nc_) if p != bg_)
+            cal0 = [idx[s] for s in draws[0]['cal']]
+            extra[m] = dict(fire=float(moved / max(He.sum(), 1)),
+                            px_per_cal_tile=float(d['H'][cal0].sum(dtype=np.int64) / len(cal0)
+                                                  * int(rec['grid_stride']) ** 2),
+                            boot=np.mean([c['boot'] for c in cv], 0))
+            for c in cv:
+                del c['boot']
+            print(f'  {m}: published tau fires on {100 * extra[m]["fire"]:.2f}% of evaluation pixels; '
+                  f'{extra[m]["px_per_cal_tile"]:.0f} labelled px per calibration tile', flush=True)
         g0 = max(abs(c['vals'][0] - s['A_land']) for c, s in zip(cv, rec['seeds']))
         g2 = max(abs(c['vals'][ns.index(BUDGET)] - s['B_land']) for c, s in zip(cv, rec['seeds'])) \
             if BUDGET in ns else 0.0
@@ -216,9 +315,17 @@ def run(a):
             L = loaded[po]
             v = lev(L['curve'], loaded[pn]['A'], ns)
             per = [lev(c['vals'], t['vals'][0], ns) for c, t in zip(L['per_draw'], loaded[pn]['per_draw'])]
-            cells.append(dict(kind=kind, older=po, newer=pn, step_A=loaded[pn]['A'] - L['A'],
-                              lever1_200=L['curve'][-1] - L['A'], lev=v, lev_per_draw=per))
+            cell = dict(kind=kind, older=po, newer=pn, step_A=loaded[pn]['A'] - L['A'],
+                        lever1_200=L['curve'][-1] - L['A'], lev=v, lev_per_draw=per)
+            if a.boot:
+                cell.update(robust_cell(L['curve'], loaded[pn]['curve'], loaded[pn]['A'],
+                                        extra[po]['boot'], extra[pn]['boot'], ns))
+            cells.append(cell)
     out = dict(dataset=a.dataset, ns=ns, reps=a.reps, methods=loaded, cells=cells, absent=absent, gates=gates)
+    if a.boot:
+        out.update(boot=a.boot, scene_re=a.scene_re, scene_block=a.scene_block,
+                   fire={m: v['fire'] for m, v in extra.items()},
+                   px_per_cal_tile={m: v['px_per_cal_tile'] for m, v in extra.items()})
     p = Path(a.json).expanduser()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=1))
@@ -227,6 +334,34 @@ def run(a):
               f'| lever 1 @200 {c["lever1_200"]:+.2f} | LEV {fmt_lev(c["lev"])} '
               f'(draws {", ".join(fmt_lev(x) for x in c["lev_per_draw"])})')
     print(f'LABEL_VALUE {a.dataset}: {len(loaded)} methods, {len(cells)} cells, {len(absent)} absent | wrote {p}')
+
+
+def bracket(curve, target, ns=NS):
+    """The two grid points LEV is interpolated between: (0, 0) if already there, (200, inf) if never."""
+    if curve[0] >= target:
+        return (0, 0)
+    for i in range(1, len(ns)):
+        if curve[i] >= target:
+            return (ns[i - 1], ns[i])
+    return (ns[-1], math.inf)
+
+
+def pct(x, q):
+    x = np.asarray(x, float)
+    return float(np.percentile(np.where(np.isinf(x), 1e9, x), q)) if len(x) else math.nan
+
+
+def robust_cell(old_curve, new_curve, new_A, old_boot, new_boot, ns):
+    """prereg/predict_price_robustness.md items 1-3 for one step: scene-bootstrap LEV, grid bracket, equal-budget gap.
+    old_boot/new_boot: (B, len(ns)) draw-averaged bootstrap curves; row 0 is the identity resample."""
+    lb = [lev(list(old_boot[b]), float(new_boot[b, 0]), ns) for b in range(old_boot.shape[0])]
+    gap = np.asarray(new_curve) - np.asarray(old_curve)
+    gb = new_boot - old_boot
+    return dict(lev_boot=[(1e9 if math.isinf(v) else v) for v in lb],
+                lev_ci=[pct(lb[1:], 2.5), pct(lb[1:], 97.5)],
+                bracket=list(bracket(old_curve, new_A, ns)),
+                gap=list(map(float, gap)),
+                gap_ci=[[pct(gb[1:, j], 2.5), pct(gb[1:, j], 97.5)] for j in range(len(ns))])
 
 
 def fmt_lev(x):
@@ -324,6 +459,9 @@ def main():
     r.add_argument('--reps', type=int, default=REPS)
     r.add_argument('--ns', type=int, nargs='+', default=NS)
     r.add_argument('--json', required=True)
+    r.add_argument('--boot', type=int, default=0, help='prereg/predict_price_robustness.md: scene-bootstrap resamples')
+    r.add_argument('--scene-re', default=None)
+    r.add_argument('--scene-block', type=int, default=0)
     s = sub.add_parser('score')
     s.add_argument('--dir', required=True)
     s.add_argument('--md', required=True)
