@@ -2357,3 +2357,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - C1 ✅ (39.79 vs published 39.33), C3 ✅ (batch effect +2.80 / +3.19), ⛔ C2 (Potsdam ConInfer-b50 +1.60 after equal
   calibration, 3/3 draws). T1–T3 ✅ (train-split prices 1–7 tiles dearer, median 4 → 5). B50_TRAINSPLIT_RESULTS.md.
 - Amendment A1 (descriptive) committed before computing: scene intervals and batch-50 price (`run_b50_followup.sh`).
+- Follow-up runner fix: a tilde inside a bash associative-array value is not expanded, so the batch-8 cache
+  looked missing; paths now read from the fair-eval records (`b6e3e7e`).
+- Qualitative context figure built (`14af98d`): `context_spill.py run --only/--save-masks` (self-test: named
+  tiles reproduce their records, saved masks are the scored predictions), `fig_context_qual.py` select/check/render
+  (tile = closest to the mean effect, fixed rules), `run_fig_context.sh`. Paper: Fig. ctxqual (included once the
+  PDF exists) and three numbered definitions (decision rule, equal-budget gap, DEFF); 7 equations, 16 pages.
