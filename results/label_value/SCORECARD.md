@@ -42,6 +42,30 @@ LEV = labelled calibration tiles (lever 1) the older method needs to reach the n
 | control | SegEarth-OV → SegEarth-OV3 | +7.15 | +2.53 | **>200** | >200, >200, >200 |
 | lineage | MaskCLIP → SegEarth-OV | +9.31 | +1.99 | **>200** | >200, >200, >200 |
 
+## vaihingen
+
+| kind | older → newer | step at A | lever 1 @200 (older) | LEV | per draw |
+|---|---|---|---|---|---|
+| step | MaskCLIP-pub → SCLIP-pub | +3.62 | +5.51 | **4** | 4, 4, 4 |
+| step | SCLIP-pub → GEM-pub | -5.05 | +4.35 | **0** | 0, 0, 0 |
+| step | GEM-pub → ClearCLIP | +2.77 | +6.04 | **3** | 3, 3, 3 |
+| step | ClearCLIP → NACLIP | +1.96 | +5.44 | **2** | 2, 2, 2 |
+| step | NACLIP → SegEarth-OV | +0.80 | +5.36 | **<1** | <1, <1, <1 |
+| control | SegEarth-OV → SegEarth-OV3 | +39.11 | +6.35 | **>200** | >200, >200, >200 |
+| lineage | MaskCLIP-pub → SegEarth-OV | +4.10 | +5.51 | **4** | 4, 4, 4 |
+
+## uavid
+
+| kind | older → newer | step at A | lever 1 @200 (older) | LEV | per draw |
+|---|---|---|---|---|---|
+| step | MaskCLIP-pub → SCLIP-pub | +3.99 | +6.21 | **3** | 3, 3, 3 |
+| step | SCLIP-pub → GEM-pub | +2.25 | +3.21 | **5** | 4, 6, 4 |
+| step | GEM-pub → ClearCLIP | +3.22 | +3.60 | **7** | 8, 8, 5 |
+| step | ClearCLIP → NACLIP | +0.65 | +3.20 | **1** | 1, 2, 1 |
+| step | NACLIP → SegEarth-OV | +4.60 | +2.69 | **>200** | >200, >200, >200 |
+| control | SegEarth-OV → SegEarth-OV3 | +18.76 | +2.16 | **>200** | >200, >200, >200 |
+| lineage | MaskCLIP-pub → SegEarth-OV | +14.70 | +6.21 | **>200** | >200, >200, >200 |
+
 ## Predictions
 
 | | prediction | measured | |
@@ -52,3 +76,12 @@ LEV = labelled calibration tiles (lever 1) the older method needs to reach the n
 | L4 | lineage MaskCLIP → SegEarth-OV LEV > 200 on all 3 | 3 of 3 | ✅ |
 
 **Branch:** L1, L2, L3 hold → half of the published steps are worth fewer labelled tiles than the fair-eval budget.
+
+## v2 predictions — Vaihingen and UAVid (prereg/predict_label_value_v2.md)
+
+| | prediction | measured | |
+|---|---|---|---|
+| L5 | ≥ half of positive V+U steps have LEV ≤ 200 | 8 of 9 | ✅ |
+| L6 ⭐ | median LEV of those ≤ 50 | 3 | ✅ |
+| L7 | backbone gap > 200 on both | 2 of 2 | ✅ |
+| L8 ⭐ | pooled over 5 datasets: ≥ half ≤ 200 AND median ≤ 50 | 16 of 21, median 4 | ✅ |
