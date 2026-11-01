@@ -53,4 +53,12 @@ tiles, 3 draws of 200, seeds 0–2) and evaluation on **all 1669 val tiles**.
 | T1 fails | in-split calibration is not optimistic on LoveDA; reported |
 
 ## Amendments
-(none)
+
+**A1 (1 Nov, after scoring, before any of the following was computed).** Descriptive follow-ups, no new
+prediction; each applies a definition already fixed elsewhere:
+- ConInfer-b50 vs SegEarth-OV and ConInfer-b50 vs ConInfer-b8: eqcal reports on the same draws and the wave-2
+  pair statistic (scene jackknife, `scripts/audit_wave2.py pair`). "Resolved lead" keeps the wave-2 rule
+  (`prereg/predict_audit_wave2.md`: C ≥ the survival bar and the scene interval above 0).
+- The SegEarth-OV → ConInfer price at batch 50 on LoveDA and Potsdam: `label_value.py` with the batch-50 record in
+  place of the batch-8 one, robustness mode (`prereg/predict_price_robustness.md`, 400 scene resamples).
+
