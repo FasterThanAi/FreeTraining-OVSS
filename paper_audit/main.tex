@@ -293,9 +293,13 @@ SegEarth-OV3 (written ``SAM~3''), ProC-SAM3, ConInfer, SegEarth-OV and six CLIP 
 SegEarth-OV's own reimplementations (vanilla CLIP, MaskCLIP, SCLIP, GEM, ClearCLIP, NACLIP), each with
 its published configuration, vocabulary and threshold, in separate environments. No model weights are
 trained except the students of Sec.~\ref{sec:student}. For SAM~3 a class score is
-\(s_c=\max(P^\mathrm{sem}_c, P^\mathrm{inst}_c)\cdot S^\mathrm{pres}_c\); the pipeline predicts
-\(\hat c=\arg\max_c s_c\) and replaces \(\hat c\) by the catch-all where \(s_{\hat c}<\tau\). Classes
-interact only at the argmax.
+\(s_c=\max(P^\mathrm{sem}_c, P^\mathrm{inst}_c)\cdot S^\mathrm{pres}_c\), and every pipeline here labels a
+pixel by the same rule, with \(b\) the catch-all and \(\tau\) one published threshold:
+\begin{equation}
+y = \begin{cases} \hat c = \arg\max_c s_c & \text{if } s_{\hat c} \ge \tau,\\ b & \text{otherwise.}\end{cases}
+\label{eq:rule}
+\end{equation}
+Classes interact only at the argmax.
 
 \paragraph*{A cached sufficient statistic}
 An instrumented copy of each segmentor records per pixel the winning class and score and, where needed,
@@ -399,8 +403,13 @@ Potsdam and every method on DLRSD score below their published setting at 5--10 t
 UAVid no method does.
 
 \paragraph*{Cheap is not the same as unreal}
-The price gives labels to the older method only. Given the same \calibTiles{} tiles to both (the equal-budget
-column), the newer method stays ahead with an interval above zero on \best{\prAhead{} of \prPos{}} positive steps:
+The price gives labels to the older method only. The equal-budget gap gives them to both,
+\begin{equation}
+\Delta(n) = \mathbb{E}\,m_\mathrm{new}(n) - \mathbb{E}\,m_\mathrm{old}(n),
+\label{eq:gap}
+\end{equation}
+with both pipelines' thresholds fitted on the same \(n\) tiles. At \(n=\)\calibTiles{} (the equal-budget
+column) the newer method stays ahead with an interval above zero on \best{\prAhead{} of \prPos{}} positive steps:
 most cheap steps are real improvements whose published size is small next to what calibration adds to both.
 \prRevN{} step reverses with an interval below zero (\prRevList{}, ConInfer at batch 8; at its published batch the
 two pipelines end level once both levers are fitted, \bfLoveDALandC{}, Sec.~\ref{sec:batch}), and the 2026 SAM~3 challenger's Potsdam step
@@ -975,7 +984,19 @@ If the frame changes what a pipeline says about the tile, a misleading frame sho
 each interior tile and real class \(k\) we build \(H_k\), the tile inside a ring rich in \(k\), and \(L_k\),
 inside a ring with at most 1\% of \(k\), both cut from \emph{other} source images, and measure
 \(S_k=\mathrm{FP}_k(H_k)-\mathrm{FP}_k(L_k)\), the change in the share of the tile's non-\(k\) pixels
-labelled \(k\) (Table~\ref{tab:spillfam}).
+labelled \(k\) (Table~\ref{tab:spillfam}\IfFileExists{../docs/fig_context_qual.pdf}{; examples in Fig.~\ref{fig:ctxqual}}{}).
+
+\IfFileExists{../docs/fig_context_qual.pdf}{%
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig_context_qual.pdf}
+\caption{Context helping and misleading, Potsdam (tile outlined in red in the input frame). Rows: SAM~3 with the
+tile alone and inside its real neighbourhood; SAM~3 on a tile with no low vegetation, inside a vegetation-poor and
+a vegetation-rich surround from other source images; ConInfer on a tile with trees, inside a tree-poor and a
+tree-rich surround. Tiles are not chosen by eye: each row shows the tile whose effect is closest to that effect's
+mean over the eligible tiles of the recorded runs (rules in \texttt{scripts/fig\_context\_qual.py}), and each
+re-run reproduces its recorded confusion matrices exactly.}
+\label{fig:ctxqual}
+\end{figure}}{}
 
 \begin{table*}[t]
 \centering
@@ -1047,7 +1068,13 @@ composition are part of the result.
 Benchmark tiles are cut from a few source images or flights, and tiles of one scene share illumination,
 season and layout. We re-scored every method on disk at the tile unit and at the scene unit (source image,
 area, flight, or for LoveDA, which ships no scene identifiers, blocks of consecutive identifiers), with
-delete-one-cluster jackknife intervals, on \auSteps{} consecutive published steps over five datasets. Every
+delete-one-cluster jackknife intervals, on \auSteps{} consecutive published steps over five datasets.
+The design effect of a score \(m\) is the ratio of its two jackknife variances,
+\begin{equation}
+\mathrm{DEFF} = \widehat{\mathrm{Var}}_\mathrm{scene}(m)\,/\,\widehat{\mathrm{Var}}_\mathrm{tile}(m),
+\label{eq:deff}
+\end{equation}
+so \(n/\mathrm{DEFF}\) is the effective number of independent tiles in a benchmark of \(n\) tiles. Every
 re-scored cache reproduces its recorded mIoU to the hundredth.
 
 \begin{table}[t]\centering\small

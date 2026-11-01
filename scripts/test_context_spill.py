@@ -119,6 +119,32 @@ def compare_check(img, gt):
         for r in thin:                                  # same surrounds -> identical confusions
             for a, c in r['conf'].items():
                 assert (c == full[r['stem']]['conf'][a]).all(), (r['stem'], a)
+        # --only / --save-masks: the named tiles alone, with their recorded surrounds, plus saved predictions
+        pick = [tiles[0], tiles[2]]
+        cs.process(tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt), fake('presence'),
+                   REAL, NC, np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0, d / 's_only',
+                   lambda *_: None, arms=('spill', 'a', 'c'), thin=1, only=pick, save_masks=True)
+        got = cs.load_records(d / 's_only' / 'tiles')
+        assert sorted(r['stem'] for r in got) == sorted(pick)
+        for r in got:
+            for a, c in r['conf'].items():
+                if a in full[r['stem']]['conf']:
+                    assert (c == full[r['stem']]['conf'][a]).all(), (r['stem'], a)
+            z = np.load(d / 's_only' / 'masks' / f'{r["stem"]}.npz')
+            g = crop(r['stem'], gt)
+            for a in ('a', 'c', f'H{REAL[0]}'):
+                pr = z[f'pred__{a}']
+                assert pr.shape == g.shape
+                C = cs.cp.confusion(np.where(g < 0, NC, g), pr.astype(np.int64), NC)
+                assert (C == r['conf'][a]).all(), a       # the saved mask IS the scored prediction
+            assert z['frame__c'].shape[:2] == (W, W)
+        try:
+            cs.process(tiles, boxes, lambda a: img[a], gt, lambda s: crop(s, img), lambda s: crop(s, gt),
+                       fake('presence'), REAL, NC, np.float32(0.1), BG, np.arange(NC), W, 512, 10, 0.01, 128, 0,
+                       d / 's_bad', lambda *_: None, arms=('spill',), thin=2, only=[tiles[1]])
+            raise AssertionError('--only on a tile outside the thinned sample must stop')
+        except SystemExit:
+            pass
         go('presence', d / 's_ac', ('a', 'c'), 2)
         go('null', d / 'clip', ('spill', 'a', 'c'), 2)
         (d / 'clip' / 'meta.json').write_text(json.dumps(dict(classes=NAMES, real=REAL, n_tiles=len(thin))))
@@ -131,6 +157,7 @@ def compare_check(img, gt):
     assert ok['G'] and ok['G3'], ok
     for n, c in an['classes'].items():
         assert c['spill_C'][0] == 0 and abs(c['diff'][0] - c['spill_S'][0]) < 1e-9, (n, c)
+    print('  --only/--save-masks: named tiles reproduce their records; saved masks are the scored predictions')
     print(f'  thin + compare: surrounds identical; CLIP-null S_k 0 vs SAM 3 '
           f'{ {n: round(c["spill_S"][0], 1) for n, c in an["classes"].items()} }; '
           f'context c−f SAM 3 {an["ctx_S"][0]:+.2f}, null {an["ctx_C"][0]:+.2f}')

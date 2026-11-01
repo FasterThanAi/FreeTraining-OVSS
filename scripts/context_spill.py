@@ -472,7 +472,8 @@ def score_vaihingen(an):
 
 # ------------------------------------------------------------------ the run loop (injectable)
 def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real, nc, tau, bg, qidx,
-            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1, infer_ab=None, max_tiles=0):
+            W, stride, top, low, inner, seed, out, log, arms=('spill',), thin=1, infer_ab=None, max_tiles=0,
+            only=None, save_masks=False):
     """infer(frame) -> (pred (W,W), fused (nq,W,W), pres (nq,)) as numpy.
     arms: 'spill' = f + H<k>/L<k>; 'f' = the flat surround alone; 'a' = the tile alone; 'c' = its REAL window;
     'ab' = the tile inside the batch its recorded cache was made with (infer_ab(stem), same return;
@@ -503,6 +504,13 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
     keep = list(range(0, len(tiles), thin))
     if max_tiles:                              # an early check on the first tiles of the full run (resumable)
         keep = keep[:max_tiles]
+    if only is not None:                       # a few named tiles, at their index in the FULL sample (same surrounds)
+        missing = sorted(set(only) - {tiles[i] for i in keep})
+        if missing:
+            raise SystemExit(f'⛔ --only: {missing} are not in this run\'s (thinned) sample')
+        keep = [i for i in keep if tiles[i] in set(only)]
+    if save_masks:
+        (out / 'masks').mkdir(parents=True, exist_ok=True)
     for n_done, i in enumerate(keep):
         s = tiles[i]
         dst = out / 'tiles' / f'{s}.npz'
@@ -543,6 +551,11 @@ def process(tiles, boxes, img_canvas, gt_canvas, load_tile, load_gt, infer, real
             frames['ab'], shares['ab'] = (pred, fused, pres), np.full(nc, np.nan)
         rec = tile_record(gt, frames, qidx, nc, tau, bg, real, inner)
         save_record(dst, rec, shares, area)
+        if save_masks:                         # for a qualitative figure: predictions and the frames shown
+            imgs = {a: fr for a, fr, _ in jobs}
+            np.savez_compressed(out / 'masks' / f'{s}.npz', gt=gt.astype(np.uint8), tile=tile,
+                                ox=ox, oy=oy, **{f'pred__{a}': frames[a][0].astype(np.uint8) for a in frames},
+                                **{f'frame__{a}': imgs[a] for a in imgs if a != 'a'})
         if (n_done + 1) % 10 == 0 or n_done + 1 == len(keep):
             g = rec['gate_diff'] / max(rec['gate_px'], 1)
             log(f'  [{n_done + 1}/{len(keep)}] {(time.time() - t0) / 60:.1f} min, gate on this tile {g:.1e}')
@@ -830,7 +843,8 @@ def cmd_run(args):
     process(tiles, boxes, img_canvas, gt_canvas, lambda s: load_img(s),
             lambda s: cp.gt_from_raw(load_raw(s), rzl, nc), infer, real, nc, tau, bg, qidx,
             args.window, args.stride, args.top, args.low, args.inner, args.seed, out, print,
-            arms=arms, thin=args.thin, infer_ab=infer_ab, max_tiles=args.max_tiles)
+            arms=arms, thin=args.thin, infer_ab=infer_ab, max_tiles=args.max_tiles,
+            only=([t for t in args.only.split(',') if t] if args.only else None), save_masks=args.save_masks)
     tmp.unlink(missing_ok=True)
     tmpd.rmdir()
     print('done. Next: context_spill.py report --out', out)
@@ -1687,6 +1701,8 @@ def main():
     r.add_argument('--ann-dir', default=None)
     r.add_argument('--rzl', type=int, default=None, help='reduce_zero_label of those labels (1/0)')
     r.add_argument('--max-tiles', type=int, default=0, help='stop after the first N tiles of the run (an early check)')
+    r.add_argument('--only', default='', help='comma list of tile stems: run only these, with their recorded surrounds')
+    r.add_argument('--save-masks', action='store_true', help='also save per-arm predictions and frames (masks/)')
     r.add_argument('--resize-factor', default='',
                    help="mmseg backend: replace the test pipeline's Resize by Resize(scale_factor=F, keep_ratio) so "
                         "the tile keeps its tile-alone scale inside a larger frame; 'auto' = the factor the "
