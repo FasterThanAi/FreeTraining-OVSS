@@ -35,6 +35,7 @@ STEPS = [('MaskCLIP', 'SCLIP'), ('SCLIP', 'GEM'), ('GEM', 'ClearCLIP'), ('ClearC
 CONTROL = ('SegEarth-OV', 'SegEarth-OV3')
 LINEAGE = ('MaskCLIP', 'SegEarth-OV')
 DATASETS = ('loveda', 'potsdam', 'dlrsd')
+DATASETS2 = ('vaihingen', 'uavid')          # prereg/predict_label_value_v2.md
 
 
 def pick(m, have):
@@ -57,15 +58,16 @@ def lev(curve, target, ns=NS):
 
 
 # ----------------------------------------------------------------------------- loading
-def load_hists(rec, alt_root, dataset):
-    """Per-tile (gt, pred, bin) histograms at w = 1 on the recorded grid, and per-tile gt digests."""
+def load_hists(rec, alt_root, dataset, which='cache'):
+    """Per-tile (gt, pred, bin) histograms at w = 1 on the recorded grid, and per-tile gt digests.
+    which='cal_cache' reads the separate calibration split (re-cache: <alt>/<dataset>_<method>_train/cache)."""
     import labels
     from fair_eval import cache_stride, load_tile, stems_of
     from resolve_test import tile_hist
-    cache = Path(rec['cache']).expanduser()
+    cache = Path(rec[which]).expanduser()
     recached = False
     if not cache.is_dir() and alt_root:
-        alt = Path(alt_root).expanduser() / f'{dataset}_{rec["name"]}' / 'cache'
+        alt = Path(alt_root).expanduser() / (f'{dataset}_{rec["name"]}' + ('_train' if which == 'cal_cache' else '')) / 'cache'
         if alt.is_dir():
             cache, recached = alt, True
     if not cache.is_dir():
@@ -156,20 +158,26 @@ def run(a):
     ref_draws = None
     for m in sorted(want):
         rec = recs[m]
-        if rec['split'].get('separate_cal'):
-            raise SystemExit(f'⛔ {m}: separate calibration cache; this dataset is out of scope (prereg §2)')
+        sep = bool(rec['split'].get('separate_cal'))
         d = load_hists(rec, a.alt_root, a.dataset)
-        if d is None:
-            absent.append(m)
-            print(f'  absent: {m}')
+        dc = load_hists(rec, a.alt_root, a.dataset, 'cal_cache') if (sep and d is not None) else None
+        if d is None or (sep and dc is None):
+            absent.append(m + ('' if d is None else ' (calibration split)'))
+            print(f'  absent: {m}' + ('' if d is None else ' (calibration split)'))
             continue
-        files = {s: None for s in d['stems']}
+        ev_files = {s: None for s in d['stems']}
+        cal_files = {s: None for s in dc['stems']} if sep else ev_files
+        if sep:
+            if set(ev_files) & set(cal_files):
+                raise SystemExit(f'⛔ {m}: tile names occur in both the evaluation and calibration caches')
+            d = dict(d, stems=d['stems'] + dc['stems'], H=np.concatenate([d['H'], dc['H']]), gt=d['gt'] + dc['gt'],
+                     recached=d['recached'] or dc['recached'])
         sp = SimpleNamespace(calib=rec['calib'], **{k: rec['split'].get(k) for k in
                                                    ('stratify_re', 'group_re', 'group_block')})
         sp.group_block = sp.group_block or 0
         draws = []
         for srec in rec['seeds']:
-            cal, ev, _ = draw_split(files, files, True, sp, srec['seed'])
+            cal, ev, _ = draw_split(cal_files, ev_files, not sep, sp, srec['seed'])
             ok = digest(cal) == srec['cal_digest'] and digest(ev) == srec['ev_digest']
             if not ok:
                 raise SystemExit(f'⛔ V0: {m} seed {srec["seed"]} does not reproduce the recorded draw')
@@ -180,9 +188,11 @@ def run(a):
             if [x['ev'] for x in draws] != [x['ev'] for x in ref_draws]:
                 raise SystemExit(f'⛔ V2: {m} evaluation tiles differ from {ref_name}')
             g = dict(zip(d['stems'], d['gt']))
-            bad = sum(g.get(s) != ref_gt.get(s) for x in draws for s in x['ev'])
+            if [x['cal'] for x in draws] != [x['cal'] for x in ref_draws]:
+                raise SystemExit(f'⛔ V2: {m} calibration tiles differ from {ref_name}')
+            bad = sum(g.get(s) != ref_gt.get(s) for x in draws for s in x['ev'] + x['cal'])
             if bad:
-                raise SystemExit(f'⛔ V2: {m} ground truth differs from {ref_name} on {bad} evaluation tiles')
+                raise SystemExit(f'⛔ V2: {m} ground truth differs from {ref_name} on {bad} tiles')
         cv = curve_of(rec, d, draws, a.reps, ns)
         g0 = max(abs(c['vals'][0] - s['A_land']) for c, s in zip(cv, rec['seeds']))
         g2 = max(abs(c['vals'][ns.index(BUDGET)] - s['B_land']) for c, s in zip(cv, rec['seeds'])) \
@@ -230,17 +240,18 @@ def num(x):
 
 # ----------------------------------------------------------------------------- score
 def score(a):
-    res = {}
-    for ds in DATASETS:
+    allres = {}
+    for ds in DATASETS + DATASETS2:
         p = Path(a.dir) / f'{ds}.json'
         if p.is_file():
-            res[ds] = json.loads(p.read_text())
-    if not res:
+            allres[ds] = json.loads(p.read_text())
+    res = {ds: r for ds, r in allres.items() if ds in DATASETS}
+    if not allres:
         raise SystemExit('no results')
     L = ['# The label value of a published step — scorecard (prereg/predict_label_value.md)', '',
          'LEV = labelled calibration tiles (lever 1) the older method needs to reach the newer one\'s published '
          'land-cover mIoU on the same evaluation tiles. Mean curve over 3 fair-eval draws × 20 subsamples.', '']
-    for ds, r in res.items():
+    for ds, r in allres.items():
         L += [f'## {ds}', '', '| kind | older → newer | step at A | lever 1 @200 (older) | LEV | per draw |',
               '|---|---|---|---|---|---|']
         for c in r['cells']:
@@ -277,6 +288,27 @@ def score(a):
         else:
             br = 'L1 fails, L3 holds → most published steps are worth more than 200 calibration tiles.'
         L += [f'**Branch:** {br}', '']
+    r2 = {ds: r for ds, r in allres.items() if ds in DATASETS2}
+    if r2:
+        full2 = len(r2) == len(DATASETS2)
+        st2 = [c for r in r2.values() for c in r['cells'] if c['kind'] == 'step' and c['step_A'] > 0]
+        re2 = [num(c['lev']) for c in st2 if num(c['lev']) <= BUDGET]
+        med2 = float(np.median(re2)) if re2 else math.inf
+        ct2 = [c for r in r2.values() for c in r['cells'] if c['kind'] == 'control']
+        stA = steps + st2
+        reA = reach + re2
+        medA = float(np.median(reA)) if reA else math.inf
+        l5 = bool(st2) and len(re2) >= len(st2) / 2
+        l7 = len(ct2) == len(DATASETS2) and all(num(c['lev']) > BUDGET for c in ct2)
+        l8 = len(reA) >= len(stA) / 2 and medA <= 50
+        L += ['## v2 predictions — Vaihingen and UAVid (prereg/predict_label_value_v2.md)', '',
+              '| | prediction | measured | |', '|---|---|---|---|',
+              f'| L5 | ≥ half of positive V+U steps have LEV ≤ 200 | {len(re2)} of {len(st2)} | {mark(l5, not full2)} |',
+              f'| L6 ⭐ | median LEV of those ≤ 50 | {fmt_lev(med2)} | {mark(med2 <= 50, not full2)} |',
+              f'| L7 | backbone gap > 200 on both | {sum(num(c["lev"]) > BUDGET for c in ct2)} of {len(ct2)} | '
+              f'{mark(l7, len(ct2) < len(DATASETS2))} |',
+              f'| L8 ⭐ | pooled over 5 datasets: ≥ half ≤ 200 AND median ≤ 50 | {len(reA)} of {len(stA)}, median '
+              f'{fmt_lev(medA)} | {mark(l8, not (full and full2))} |', '']
     md = '\n'.join(L)
     Path(a.md).write_text(md)
     print(md)

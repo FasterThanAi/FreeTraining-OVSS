@@ -35,7 +35,7 @@ def unit():
     print('  1. lev(): 0, inf, grid points and interpolation ✓')
 
 
-def cache(d, quality, seed, perfect=False):
+def cache(d, quality, seed, perfect=False, prefix=''):
     rng = np.random.default_rng(seed)
     d.mkdir(parents=True)
     (d / '_meta.json').write_text(json.dumps(dict(bg_idx=0, stride=1, prob_thd=0.5)))
@@ -53,7 +53,7 @@ def cache(d, quality, seed, perfect=False):
                 for c in range(NC):
                     L[c][(gt == c + 1) & hit] += 0.45 * (0.5 + c / NC)   # uneven per-class calibration
                 L = np.clip(L, 0, 1)
-            np.savez(d / f'{s}_{t:03d}_x.npz', logits=L.astype(np.float16), gt=gt, classes=CLASSES)
+            np.savez(d / f'{prefix}{s}_{t:03d}_x.npz', logits=L.astype(np.float16), gt=gt, classes=CLASSES)
 
 
 def main():
@@ -85,6 +85,32 @@ def main():
                             str(root / 'lv'), '--md', str(root / 'lv' / 'S.md')], capture_output=True, text=True)
         assert r.returncode == 0 and 'L3' in r.stdout, r.stdout[-1500:] + r.stderr[-1500:]
         print('  3. scorer runs and flags a partial set ✓')
+        # 4. separate calibration split (Vaihingen/UAVid layout), train cache found under the re-cache name
+        import shutil
+        for m, (q, sd, pf) in spec.items():
+            cache(root / 'v' / m, q, sd, pf)
+            cache(root / 't' / m, q, sd + 10, pf, prefix='t')
+            r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'fair_eval.py'), '--cache', str(root / 'v' / m),
+                                '--cal-cache', str(root / 't' / m), '--name', m, '--dataset', 'vaihingen',
+                                '--calib', '40', '--subsample', '300', '--w-steps', '3', '--w-rounds', '1',
+                                '--json', str(root / 'fair2' / f'vaihingen_{m}.json')], capture_output=True, text=True)
+            assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-1500:]
+        alt = root / 'alt'
+        (alt / 'vaihingen_SCLIP_train').mkdir(parents=True)
+        shutil.move(str(root / 't' / 'SCLIP'), str(alt / 'vaihingen_SCLIP_train' / 'cache'))
+        out2 = root / 'lv' / 'vaihingen.json'
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'label_value.py'), 'run', '--dataset', 'vaihingen',
+                            '--fair-json', str(root / 'fair2' / '*.json'), '--alt-root', str(alt), '--reps', '3',
+                            '--ns', '0', '5', '10', '200', '--json', str(out2)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o2 = json.loads(out2.read_text())
+        c2 = {(c['older'], c['newer']): c for c in o2['cells']}
+        assert c2[('MaskCLIP', 'SCLIP')]['lev'] == 0 and c2[('SegEarth-OV', 'SegEarth-OV3')]['lev'] == math.inf
+        assert o2['gates']['SCLIP']['recached'] and all(g['ok'] for g in o2['gates'].values())
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'label_value.py'), 'score', '--dir',
+                            str(root / 'lv'), '--md', str(root / 'lv' / 'S2.md')], capture_output=True, text=True)
+        assert r.returncode == 0 and 'L6' in r.stdout, r.stdout[-1500:]
+        print('  4. separate calibration split: draws and gates reproduce, re-cached train split found, v2 scorer runs ✓')
     print('LABEL-VALUE-SELFTEST PASS')
 
 
