@@ -71,12 +71,18 @@ fi
 
 echo "######## 3. SAM 3 (SegEarth-OV3) caches, segov3  $(date)"
 cd "$SEG3" || die "no $SEG3"
+# measure_discard_rate.py refuses an --img-dir that does not contain the config's data_root ('data/GID'), so the
+# prepared tiles are reached through a link at exactly that path (never replacing a real directory).
+mkdir -p data
+if [ -L data/GID ]; then ln -sfn "$PREP" data/GID
+elif [ -e data/GID ]; then die "$SEG3/data/GID exists and is not a link; inspect it (never replaced)"
+else ln -s "$PREP" data/GID; fi
 for sp in test train; do
   d=$O/sam3_$sp; n=$([ $sp = test ] && echo "$NT" || echo "$NC")
   if [ -f "$d/discard_summary.md" ] && [ "$(ncached "$d/cache")" -eq "$n" ]; then echo "   $sp: cached"; continue; fi
   need "$O"; rm -rf "${d:?}"; mkdir -p "$d"
-  python "$REPO/scripts/measure_discard_rate.py" --config configs/cfg_gid.py --img-dir "$PREP/$sp/images" \
-    --ann-dir "$PREP/$sp/labels" --tau $TAU --cache-full --cache-stride $STRIDE --out "$d" > "$d/run.log" 2>&1 \
+  python "$REPO/scripts/measure_discard_rate.py" --config configs/cfg_gid.py --img-dir "data/GID/$sp/images" \
+    --ann-dir "data/GID/$sp/labels" --tau $TAU --cache-full --cache-stride $STRIDE --out "$d" > "$d/run.log" 2>&1 \
     || { tail -n 15 "$d/run.log"; die "SAM 3 caching failed on $sp"; }
   [ "$(ncached "$d/cache")" -eq "$n" ] || die "SAM 3 $sp cache holds $(ncached "$d/cache") of $n tiles"
   grep -a "mIoU recomputed" "$d/discard_summary.md" | sed 's/^/   /'

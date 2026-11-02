@@ -2375,3 +2375,4 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Fix before any run: `gid_prepare.py` chose the calibration images from the images ON DISK, so a partial download
   would have changed the pre-registered split. It now selects from the masks (exactly prereg §1a), refuses if a
   selected image is absent, and `--list-needed FILE` lists the 30 + ~30 images to download. Self-test extended, PASS.
+- GID run 1: tiles prepared, P0 (== their converter) and P2 passed; SAM 3 step refused by measure_discard_rate.py's data_root guard (tiles outside data/GID). Runner now reaches the tiles through a link $SEG3/data/GID -> prepared tiles (never replaces a real dir); guard kept.
