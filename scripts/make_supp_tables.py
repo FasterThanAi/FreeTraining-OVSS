@@ -1,0 +1,243 @@
+"""Generate paper_audit/supp_tables.tex: every table of the supplementary material, read from the result files
+(no number is typed by hand). Re-run after any result changes.
+
+    python scripts/make_supp_tables.py            # writes paper_audit/supp_tables.tex
+"""
+import json
+import math
+import re
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'paper_audit' / 'supp_tables.tex'
+REIMPORT = '30a6fc9'   # this branch's root: the repository re-imported on 18 Oct 2026
+ORDER = ('loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd')
+DSN = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
+
+PREREG = [   # (section of the main paper, file); every file the reported results rest on
+    ('Price', ['predict_label_value', 'predict_label_value_v2', 'predict_price_list', 'predict_price_robustness',
+               'predict_coninfer_b50_loveda_trainsplit', 'predict_loveda_blocks', 'predict_calibration_draws']),
+    ('Threshold, equal calibration', ['predict_realistic_eval', 'predict_residual_check', 'predict_procsam3_absorption',
+                                      'predict_procsam3_potsdam', 'predict_procsam3_potsdam_objall',
+                                      'predict_coninfer_absorption', 'predict_audit_wave2', 'predict_uavid_lever2',
+                                      'predict_dlrsd', 'predict_vaihingen', 'predict_potsdam', 'predict_dlrsd_wide_grid']),
+    ('Threshold law, label-free bound', ['predict_threshold_law', 'predict_isotonic_threshold',
+                                         'predict_threshold_reconstruct', 'predict_labelfree_curve', 'predict_label_shift',
+                                         'predict_agreement', 'predict_click_calibration']),
+    ('Students', ['predict_student', 'predict_student_groups', 'predict_student_curve', 'predict_student_segformer',
+                  'predict_student_e2e', 'predict_student_dlrsd', 'predict_adaptive_fusion', 'predict_crossdata_student']),
+    ('Vocabulary, label space', ['predict_uavid_vocabulary', 'predict_potsdam_vocabulary', 'predict_dlrsd_vocabulary',
+                                 'predict_prompt_ensemble', 'predict_vocabulary_calibration', 'predict_vocab_labelfree',
+                                 'predict_vocab_pairwise', 'predict_uavid_palette']),
+    ('Crop', ['predict_context_padding', 'predict_context_controls', 'predict_context_levers',
+              'predict_context_levers_vaihingen', 'predict_presence_swap', 'predict_context_spillover',
+              'predict_spillover_vaihingen', 'predict_spillover_clip', 'predict_context_family',
+              'predict_context_family_vaihingen', 'predict_clip_rescale', 'predict_coninfer_rescale',
+              'predict_context_loveda']),
+    ('Statistical unit', ['predict_resolvability', 'predict_resolvability_phase2', 'predict_geo_disparity',
+                          'predict_certified_maps']),
+    ('GSD', ['predict_gsd', 'predict_gid']),
+]
+
+
+def esc(s):
+    return s.replace('_', r'\_').replace('&', r'\&').replace('%', r'\%')
+
+
+def n2(x, sign=False, d=2):
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return '---'
+    s = f'{x:+.{d}f}' if sign else f'{x:.{d}f}'
+    return s.replace('-', '$-$', 1) if s.startswith('-') else s
+
+
+def lev(x):
+    x = math.inf if x in ('inf', 'Infinity') or (isinstance(x, (int, float)) and x >= 1e8) else float(x)
+    return r'\(>\)200' if x > 200 else ('0' if x == 0 else (r'\(<\)1' if x < 1 else f'{x:.0f}'))
+
+
+def table(caption, label, cols, head, rows, size=r'\footnotesize', long=False):
+    L = [r'\begin{table*}[!tp]\centering' if long else r'\begin{table}[!tbp]\centering',
+         rf'\caption{{{caption}}}', rf'\label{{{label}}}', size, r'\setlength{\tabcolsep}{3pt}',
+         rf'\begin{{tabular}}{{{cols}}}', r'\toprule', head + r' \\', r'\midrule']
+    L += [r + r' \\' if not r.startswith('\\midrule') else r for r in rows]
+    L += [r'\bottomrule', r'\end{tabular}', r'\end{table*}' if long else r'\end{table}', '']
+    return '\n'.join(L)
+
+
+def prereg_index():
+    rows = []
+    for sec, files in PREREG:
+        for f in files:
+            p = ROOT / 'prereg' / f'{f}.md'
+            if not p.is_file():
+                continue
+            out = subprocess.run(['git', 'log', '--all', '--diff-filter=A', '--format=%h %ad', '--date=short', '--',
+                                  str(p.relative_to(ROOT))], cwd=ROOT, capture_output=True, text=True).stdout.split('\n')
+            first = [x for x in out if x.strip()]
+            h, d = first[-1].split() if first else ('---', '---')
+            mark = '\\(^\\dagger\\)' if h == REIMPORT else ''
+            rows.append(f'{sec} & \\texttt{{{esc(f)}.md}} & \\texttt{{{h}}}{mark} & {d}')
+            sec = ''
+    return table('Pre-registrations behind the reported results: the commit that first added each file and its '
+                 'date. Each file holds the predictions, bars and branch table, committed before the first run of '
+                 "its experiment; amendments are appended to the same file and dated. \\(^\\dagger\\)This branch's history "
+                 "was re-imported on 18 Oct 2026; the original commit, cited in the file's results document, is not "
+                 'in the published history, so this date is an upper bound.', 'tab:s_prereg', 'llll',
+                 'section & file & first commit & date', rows, long=True)
+
+
+def lev_tables():
+    lv = {ds: json.loads((ROOT / 'results/label_value' / f'{ds}.json').read_text()) for ds in ORDER}
+    b50 = {}
+    for ds in ('loveda', 'potsdam'):
+        f = ROOT / 'results/b50_trainsplit' / f'lev_{ds}_b50.json'
+        if f.is_file():
+            b50[ds] = json.loads(f.read_text())
+    out = []
+    for ds in ORDER:
+        r = lv[ds]
+        ns = r['ns']
+        rows = []
+        for c in r['cells']:
+            src = r
+            if c['newer'] == 'ConInfer' and ds in b50:
+                c = next(x for x in b50[ds]['cells'] if x['older'] == c['older'] and x['newer'] == 'ConInfer')
+                src = b50[ds]
+            if c['kind'] == 'lineage':
+                continue
+            cur = src['methods'][c['older']]['curve']
+            tgt = src['methods'][c['newer']]['A']
+            nm = f"{esc(c['older'])} \\(\\to\\) {esc(c['newer'])}" + ('\\(^\\ast\\)' if c['kind'] == 'control' else '')
+            rows.append(f"{nm} & {n2(tgt)} & " + ' & '.join(n2(v) for v in cur) + f" & {lev(c['lev'])} & "
+                        + ', '.join(lev(x) for x in c['lev_per_draw']))
+        out.append(table(f'{DSN[ds]}: the older method\'s land-cover mIoU with lever~1 fitted on \\(n\\) labelled '
+                         'tiles (mean of the draws and 20 subsets), the newer method\'s target at its published '
+                         'setting, the price, and the price in each calibration draw. \\(^\\ast\\)control (backbone '
+                         'change).' + (' ConInfer at its published batch of 50.' if ds in b50 else ''),
+                         f'tab:s_lev_{ds}', 'lr' + 'r' * len(ns) + 'rl',
+                         'older \\(\\to\\) newer & target & ' + ' & '.join(f'\\(n={n}\\)' for n in ns)
+                         + ' & LEV & per draw', rows, size=r'\scriptsize', long=True))
+    return '\n'.join(out)
+
+
+def eqcal_table():
+    rows = []
+    for ds in ORDER:
+        recs = {}
+        for f in sorted((ROOT / 'results/fair').glob(f'{ds}_*.json')):
+            r = json.loads(f.read_text())
+            recs[r['name']] = r
+        f = ROOT / 'results/fair_b50' / f'{ds}_ConInfer-b50.json'
+        if f.is_file():
+            r = json.loads(f.read_text())
+            recs[r['name']] = r
+        first = True
+        for m, r in sorted(recs.items(), key=lambda kv: kv[0].lower()):
+            S = r['seeds']
+            mean = {k: float(np.mean([s[k] for s in S])) for k in ('A_land', 'B_land', 'C_land', 'A_full', 'C_full')}
+            rows.append(f"{DSN[ds] if first else ''} & {esc(m)} & {n2(r['full_A_all_tiles'])} & {n2(mean['A_land'])} & "
+                        f"{n2(mean['B_land'])} & {n2(mean['C_land'])} & {n2(mean['A_full'])} & {n2(mean['C_full'])}")
+            first = False
+        rows.append(r'\midrule')
+    rows = rows[:-1]
+    return table('Equal calibration, every recorded method: full mIoU at the published setting on all tiles (the '
+                 'reproduction gate), then the mean over the three draws on their evaluation tiles of land-cover mIoU '
+                 'at rungs A (published), B (+ per-class threshold) and C (+ per-class scale), and full mIoU at A '
+                 'and C. ``-pub'': the residual setting of the original method (Sec.~V-C of the main paper).',
+                 'tab:s_eqcal', 'llrrrrrr', 'dataset & method & full, all & A & B & C & full A & full C', rows,
+                 size=r'\scriptsize', long=True)
+
+
+def resolve_table():
+    rows = []
+    for ds in ORDER:
+        f = ROOT / 'results/resolve_phase2' / f'{ds}.json'
+        if not f.is_file():
+            continue
+        r = json.loads(f.read_text())
+        first = True
+        for c in r['cells']:
+            t, sc = c['ci_tile'], c['ci_scene']
+            mark = ('' if c['resolved_tile'] == c['resolved_scene'] else '\\(^\\dagger\\)')
+            rows.append(f"{DSN[ds] if first else ''} & {esc(c['older'])} \\(\\to\\) {esc(c['newer'])}{mark} & "
+                        f"{c['kind']} & {n2(c['delta'], True)} & [{n2(t[0], True)}, {n2(t[1], True)}] & "
+                        f"[{n2(sc[0], True)}, {n2(sc[1], True)}] & {n2(c['mde_scene'])}")
+            first = False
+        rows.append(r'\midrule')
+    rows = rows[:-1]
+    return table('Every step and cross-generation cell of the statistical-unit analysis: land-cover change at the '
+                 'published setting with 95\\% jackknife intervals at the tile and the scene unit, and the scene-unit '
+                 'minimum detectable effect. \\(^\\dagger\\)significant at one unit and not the other. LoveDA uses '
+                 'identifier blocks (not spatial, Sec.~\\ref{sec:s_blocks}).', 'tab:s_resolve', 'lllrrrr',
+                 'dataset & older \\(\\to\\) newer & kind & \\(\\Delta\\) & tile 95\\% & scene 95\\% & MDE', rows,
+                 size=r'\scriptsize', long=True)
+
+
+def gsd_table():
+    G = json.loads((ROOT / 'results/gsd/gsd.json').read_text())['analysis']
+    rows = []
+    for ds in ('loveda', 'potsdam', 'vaihingen'):
+        first = True
+        for r in G[ds]['rows']:
+            v = [r[m][k] for m in ('SegEarth-OV3', 'SegEarth-OV', 'ConInfer') for k in ('A_land', 'C_land')]
+            g = r['gapA_SegEarth-OV']
+            rows.append(f"{DSN[ds] if first else ''} & {r['k']} & {n2(r['gsd_m'])} & " + ' & '.join(n2(x) for x in v)
+                        + f" & {n2(g[0], True)} [{n2(g[1], True)}, {n2(g[2], True)}] & {n2(r['gapC_SegEarth-OV'], True)}")
+            first = False
+        rows.append(r'\midrule')
+    rows = rows[:-1]
+    return table('Simulated GSD: land-cover mIoU at the published threshold (A) and after equal calibration (C) for each '
+                 'pipeline at each coarsening factor \\(k\\), and SAM~3 minus SegEarth-OV at A (scene-jackknife 95\\%) '
+                 'and at C. OV: SegEarth-OV; CI: ConInfer; m: GSD in metres.', 'tab:s_gsd', 'lrrrrrrrrrr',
+                 'dataset & \\(k\\) & m & SAM~3 A & SAM~3 C & OV A & OV C & CI A & CI C & gap A & gap C', rows, size=r'\scriptsize', long=True)
+
+
+def gid_table():
+    S = json.loads((ROOT / 'results/gid/runs/gid_SegEarth-OV3.json').read_text())
+    C = json.loads((ROOT / 'results/gid/runs/gid_SegEarth-OV.json').read_text())
+    M = json.loads((ROOT / 'results/gid/manifest_test.json').read_text())
+    share = dict(zip(M['classes'], M['share']))
+    rows = []
+    for i, c in enumerate(S['classes']):
+        v = [float(np.mean([s[k][i] for s in R['seeds']])) for R in (S, C) for k in ('A', 'C')]
+        sh = share.get(c, share.get('unlabeled' if c == 'background' else c))
+        rows.append(f"{esc(c)} & {n2(100 * sh) if sh is not None else '---'} & " + ' & '.join(n2(x) for x in v)
+                    + f" & {n2(v[0] - v[2], True)} & {n2(v[1] - v[3], True)}")
+    return table('GID per class (IoU, mean of three draws, 1680 test tiles): SAM~3 (SegEarth-OV3) and SegEarth-OV at '
+                 'the published threshold (A) and after equal calibration (C), and SAM~3 minus SegEarth-OV. Share: '
+                 'percent of test pixels. S3: SAM~3; OV: SegEarth-OV.', 'tab:s_gid', 'lrrrrrrr',
+                 'class & share & S3 A & S3 C & OV A & OV C & \\(\\Delta\\) A & \\(\\Delta\\) C', rows)
+
+
+def blocks_table():
+    B = json.loads((ROOT / 'results/loveda_blocks/check.json').read_text())
+    rows = [f"adjacent pairs in one id block & {n2(100 * B['within'], d=1)}\\% & "
+            f"{n2(100 * B['null_mean'], d=1)}\\% (max {n2(100 * B['null_max'], d=1)}\\%)",
+            f"block share in its largest region & {n2(float(np.median(B['block_comp_share'])))} & ---"]
+    for d in B['draws']:
+        rows.append(f"eval.\\ tiles next to calibration, draw {d['seed']} & {n2(100 * d['border'], d=1)}\\% & "
+                    f"{n2(100 * B['random_border_mean'], d=1)}\\%")
+    return table('LoveDA identifier blocks against the reassembled layout (pre-registered, '
+                 '\\texttt{predict\\_loveda\\_blocks.md}): measured, and the same statistic for random blocks or a '
+                 'random 200-tile split.', 'tab:s_blocks', 'lrr', 'statistic & measured & random', rows)
+
+
+def main():
+    parts = ['% GENERATED by scripts/make_supp_tables.py from results/ — do not edit by hand.', '',
+             r'\newcommand{\suppPrereg}{' + '\n' + prereg_index() + '}',
+             r'\newcommand{\suppLev}{' + '\n' + lev_tables() + '}',
+             r'\newcommand{\suppEqcal}{' + '\n' + eqcal_table() + '}',
+             r'\newcommand{\suppResolve}{' + '\n' + resolve_table() + '}',
+             r'\newcommand{\suppGsd}{' + '\n' + gsd_table() + '}',
+             r'\newcommand{\suppGid}{' + '\n' + gid_table() + '}',
+             r'\newcommand{\suppBlocks}{' + '\n' + blocks_table() + '}']
+    OUT.write_text('\n'.join(parts) + '\n')
+    print(f'wrote {OUT}')
+
+
+if __name__ == '__main__':
+    main()

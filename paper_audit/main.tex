@@ -13,7 +13,7 @@
 %  The two shared files agree on their only common macros (\vaiPub, \vaiTiles), which are
 %  released before the second \input. Do not type a figure inline.
 %
-%  \supp{S7.7} cites the supplementary (currently paper_tgrs/supplementary.tex) by its
+%  \supp{S-X} cites the supplementary (paper_audit/supplementary.tex) by its
 %  printed section number; re-check those numbers if the supplementary is restructured.
 %  Pre-registrations cited by file name live in ../prereg/.
 % =====================================================================
@@ -362,7 +362,7 @@ source image (paired bootstrap, or delete-one-image jackknife~\cite{efron1981} w
 
 \paragraph*{Pre-registration}
 Each experiment's predictions, bars and branch table were committed before its first run (files in
-\texttt{prereg/}). The paper reports the branch each outcome reached.
+\texttt{prereg/}, indexed with their commits in \supp{S-IV}). The paper reports the branch each outcome reached.
 
 % =====================================================================
 \section{The Price of a Method Step}
@@ -898,7 +898,7 @@ about native scale; both CLIP pipelines resize every input to \ccClipRes{}\,px, 
 changes the tile's scale as well as its surroundings, which the controls below must separate. Within a
 tile, crops hurt too: the sliding-window inference common elsewhere costs SAM~3 \swDelta{}~mIoU on LoveDA,
 and loosening the per-crop presence gate to rescue it makes things worse (\swMax{}, \swGlobal{}), because
-that gate suppresses classes outside the field of view (\supp{S3}).
+that gate suppresses classes outside the field of view (\supp{S-X}).
 
 \subsection{The value of the tile's neighbourhood}
 \label{sec:context}

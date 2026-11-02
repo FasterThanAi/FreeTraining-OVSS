@@ -32,11 +32,21 @@ No number is typed in `main.tex`. Three files are read, in this order:
 4. `numbers_price.tex` — **generated** by `python scripts/make_price_macros.py` from `results/label_value/`,
    `results/price_list/` and `results/audit_wave2/`. Re-run it after any of those changes; never edit it by hand.
 
+## Supplementary (`supplementary.tex`, 2 Nov 2026)
+
+Replaces `paper_tgrs/supplementary.tex`, which was the supplement of the old method paper. Sections: dataset
+preparation; LoveDA's id blocks are not spatial (`prereg/predict_loveda_blocks.md`); pre-registration index with
+the commit that first added each file; the price of every step at every n and per draw; equal calibration for every
+recorded method; the statistical unit for every step; GSD per level and GID per class; the eqcal check; directions
+that closed. **Every table is generated** into `supp_tables.tex` by `python scripts/make_supp_tables.py`. Re-run it
+after any result changes. The main paper cites it as `\supp{S-...}`.
+
 ## Build
 
 ```bash
 cd paper_audit
 pdflatex main && bibtex main && pdflatex main && pdflatex main
+python ../scripts/make_supp_tables.py && pdflatex supplementary && pdflatex supplementary
 ```
 
 Needs `IEEEtran.cls` / `IEEEtran.bst` on the TeX path. Figures come from `../docs/`.
