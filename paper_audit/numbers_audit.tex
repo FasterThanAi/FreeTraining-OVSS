@@ -110,6 +110,18 @@
 \newcommand{\gsdLoveSamC}{49.14 $\to$ 33.26}
 \newcommand{\gsdGidSam}{42.2} \newcommand{\gsdGidOv}{46.3}
 \newcommand{\gsdCacheGap}{0.01}
+% ---- real GID (Gaofen-2, ~4 m), prereg/predict_gid.md, results/gid/{SCORECARD,pair_*,runs/*}.json, 2 Nov 2026
+% 30 test images (SegEarth-OV3's converter), 1680 tiles; calibration 200 tiles x 3 draws from 30 other GID images
+\newcommand{\gidTiles}{1680} \newcommand{\gidImgs}{30}
+\newcommand{\gidSamA}{32.81} \newcommand{\gidOvA}{42.48}                         % full mIoU, rung A, all tiles
+\newcommand{\gidLandA}{$-$15.12} \newcommand{\gidLandAlo}{$-$19.96} \newcommand{\gidLandAhi}{$-$10.28} % SAM3 - OV, land
+\newcommand{\gidLandC}{$-$5.82} \newcommand{\gidLandClo}{$-$9.21} \newcommand{\gidLandChi}{$-$2.43}
+\newcommand{\gidAbsorbed}{62}                                                     % 1 - 5.82/15.12, percent
+\newcommand{\gidSamLevers}{+13.65} \newcommand{\gidOvLevers}{+4.35}              % land C - A, mean of draws
+\newcommand{\gidBuiltA}{7.88} \newcommand{\gidBuiltC}{59.58}                    % SAM 3 built-up IoU, A -> C
+\newcommand{\gidFarmA}{$-$14.52} \newcommand{\gidFarmC}{$-$14.50}               % SAM3 - OV farmland IoU, A / C
+\newcommand{\gidMeadowC}{$-$12.88} \newcommand{\gidForestC}{$-$5.40}            % SAM3 - OV at C
+\newcommand{\gidSamPubGap}{9.4} \newcommand{\gidOvPubGap}{3.8}                  % ours below published, rung A
 
 % ---- published thresholds (SegEarth-OV3 repository configs/cfg_*.py, checked 31 Oct 2026 at a fresh clone)
 \newcommand{\tauCfgN}{26} \newcommand{\tauCfgVals}{six} \newcommand{\tauCfgLo}{0.1} \newcommand{\tauCfgHi}{0.6}

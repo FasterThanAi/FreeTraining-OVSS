@@ -214,12 +214,14 @@ not erode SAM 3's lead once both pipelines get equal calibration**: gap C LoveDA
 Potsdam's gap at A GROWS (+9.83). ⛔ **GID's reversal is not resolution alone** (G2: +2.81 at 4.8 m). Descriptive only:
 SAM 3's lever-1 gain grows with GSD on all three datasets; ConInfer degrades fastest.
 
-### ⏳ GID PRE-REGISTERED (1 Nov): the published SAM 3 → CLIP reversal on a REAL 4 m sensor. `prereg/predict_gid.md`
+### ⛔⭐ GID (REAL 4 m) — SCORED 2 Nov: H1 ✅ H2 ⛔ H3 ✅ H4 ✅. @GID_RESULTS.md, `prereg/predict_gid.md`
 
-Complements the simulated GSD test: SegEarth-OV3 vs SegEarth-OV on Gaofen-2, cut by SegEarth-OV3's own converter (30 test
-images), our pre-registered vocabulary (theirs 404s, so NO reproduction gate), equal calibration from other GID images.
-⭐ H2: SAM 3 leads at rung C, 30-image interval > 0. User downloads GID, then `GID_ROOT=~/data/GID nohup bash
-scripts/run_gid.sh > ~/logs/gid.log 2>&1 &` (~5 h, needs ≥ 25 GB free).
+SegEarth-OV3 vs SegEarth-OV on real Gaofen-2, tiles == SegEarth-OV3's converter (P0), our vocabulary (no repro gate),
+calibration from 30 other GID images. Full mIoU at A 32.81 vs 42.48 (reversal reproduced, wider). Land gap **−15.12 → −5.82
+[−9.21, −2.43] under equal calibration: the reversal SURVIVES** (62% absorbed). Absorbed part = `built-up` (SAM 3 IoU
+7.88 → 59.58, a threshold effect); surviving part = `farmland` −14.5 (unmoved) and `meadow` −12.9. ⚠️ With our words SAM 3
+is 9.4 below its published 42.2, CLIP 3.8 below 46.3: vocabulary may explain part. Sensor/region/labels confounded.
+⭐ Restates the GSD claim: simulated resolution effect = threshold; the real 4 m reversal = part threshold, part evidence.
 
 ### ✅⭐⭐ THE PRICE LIST — SCORED 1 Nov: Q1 ✅ Q2 ✅ Q3 ✅ Q4 ✅. @PRICE_LIST_RESULTS.md, `docs/fig_price_list`
 

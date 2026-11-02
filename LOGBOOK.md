@@ -2376,3 +2376,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   would have changed the pre-registered split. It now selects from the masks (exactly prereg §1a), refuses if a
   selected image is absent, and `--list-needed FILE` lists the 30 + ~30 images to download. Self-test extended, PASS.
 - GID run 1: tiles prepared, P0 (== their converter) and P2 passed; SAM 3 step refused by measure_discard_rate.py's data_root guard (tiles outside data/GID). Runner now reaches the tiles through a link $SEG3/data/GID -> prepared tiles (never replaces a real dir); guard kept.
+
+## 2 Nov 2026 — GID scored
+- `run_gid.sh` on the workstation (~4.7 h): P0 tiles == SegEarth-OV3's converter on both splits; G0 exact.
+  H1 ✅ (+9.67 full at A), ⛔ H2 (land −15.12 → −5.82 [−9.21, −2.43] under equal calibration), H3 ✅, H4 ✅.
+  Absorbed: `built-up` (SAM 3 7.88 → 59.58); survives: `farmland` −14.5, `meadow` −12.9. GID_RESULTS.md; paper GSD
+  section, Table I, abstract, failed predictions and conclusion updated; 16 pp, 0 errors/overfull.

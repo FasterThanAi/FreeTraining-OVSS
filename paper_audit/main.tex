@@ -70,8 +70,9 @@ has an interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}]); the same prompt rule m
 misleading surround paints absent classes onto SAM~3's tiles and erases present ones from ConInfer's; a
 transductive method's per-tile result depends on its batch by \bpAbA{} and its benchmark score on the batch size
 by \bfPotsdamBatch{}; \auStepsFlipPct{} of tile-significant
-steps lose significance once scenes are the unit; and an apparent effect of resolution on SAM~3's lead is a
-threshold effect. Every experiment was pre-registered, every failed prediction is reported, and the tool that
+steps lose significance once scenes are the unit; and an apparent effect of simulated resolution on SAM~3's lead
+is a threshold effect, while on real 4\,m satellite imagery (GID) SAM~3 still trails CLIP after equal calibration
+(\gidLandC{} land cover). Every experiment was pre-registered, every failed prediction is reported, and the tool that
 produces the equal-calibration report is released.
 \end{abstract}
 
@@ -166,7 +167,8 @@ statistical unit & that tiles of a scene are correlated
   & -- & \ref{sec:unit} \\
 ground sampling distance & that one resolution per benchmark confounds resolution with region and sensor
   & simulated by resampling: SAM~3's lead over SegEarth-OV \gsdLoveAchg{} from 0.3 to 4.8\,m on LoveDA at published thresholds, flat
-    (\gsdLoveCone{} to \gsdLoveCend{}) under equal calibration; grows \gsdPotsAchg{} on Potsdam
+    (\gsdLoveCone{} to \gsdLoveCend{}) under equal calibration; grows \gsdPotsAchg{} on Potsdam;
+    real GID (4\,m): SAM~3 trails by \gidLandA{}, \gidLandC{} under equal calibration
   & -- & \ref{sec:gsd} \\
 \bottomrule
 \end{tabular}
@@ -1138,8 +1140,8 @@ acquisitions; our design effects say the same for the benchmarks training-free m
 Each benchmark fixes one ground sampling distance (GSD), so across benchmarks GSD is confounded with region,
 sensor and label set. The confound matters for one published result: SAM~3 leads the CLIP lineage by 10 to
 39 land-cover points at 5--30\,cm on every benchmark here, yet SegEarth-OV3 reports losing to SegEarth-OV on
-GID at about 4\,m (\gsdGidSam{} against \gsdGidOv{}~\cite{segearthov3}), the only such reversal. GID ships no
-vocabulary, so we cannot run it. We changed GSD alone instead: every tile is area-averaged down by an
+GID at about 4\,m (\gsdGidSam{} against \gsdGidOv{}~\cite{segearthov3}), the only such reversal. We test it
+two ways: by changing GSD alone on our benchmarks, and on GID itself. For the first, every tile is area-averaged down by an
 integer factor and interpolated back to its own size, so the file, the pixel grid and the native ground truth
 are unchanged while the information content falls. \best{This is a simulated-resolution test, not a second
 sensor}: it isolates how much detail the pixels carry, and says nothing about a different sensor's blur, noise,
@@ -1168,8 +1170,8 @@ it would be gone at 4.8\,m. At the published thresholds it shrinks on LoveDA (\g
 (\gsdPotsAone{} to \gsdPotsAend{}, \gsdPotsAchg{} [\gsdPotsAchgLo{}, \gsdPotsAchgHi{}]) and is flat on
 Vaihingen (\gsdVaiAchg{} [\gsdVaiAchgLo{}, \gsdVaiAchgHi{}]); at 4.8\,m SAM~3 still leads by \gsdLoveAend{}
 [\gsdLoveAendLo{}, \gsdLoveAendHi{}] (Fig.~\ref{fig:gsd}). \best{GID's reversal is therefore not explained by
-resolution alone}, at least as simulated here; its sensor, region and vocabulary remain candidates we cannot
-separate, and a test on imagery from a coarser sensor is still needed.
+resolution alone}, at least as simulated here; its sensor, region and vocabulary remain candidates, which the
+real GID run below cannot separate either.
 
 \paragraph*{The apparent effect is the threshold}
 Under equal calibration LoveDA's gap does not move (\gsdLoveCone{} at 0.3\,m, \gsdLoveCend{} at 4.8\,m), and on
@@ -1184,6 +1186,28 @@ distribution, and coarser imagery changes the distribution. In absolute terms al
 (LoveDA, published thresholds: SAM~3 \gsdLoveSamA{}, SegEarth-OV \gsdLoveOvA{}, ConInfer \gsdLoveCnA{}), and
 calibration recovers part of SAM~3's loss (\gsdLoveSamC{}). The degradation is simulated by resampling; real
 sensors also differ in blur, noise and spectral response.
+
+\paragraph*{On real 4\,m imagery the reversal survives calibration}
+GID's released configuration names a vocabulary file that is not in the repository, so its 42.2 cannot be
+reproduced. We pre-registered a run with the dataset's own five class names and \texttt{background} for the
+unlabelled catch-all, the same words for both pipelines, before downloading the data. The tiles are cut exactly
+as SegEarth-OV3's own converter cuts them (\gidImgs{} test images, \gidTiles{} tiles of $1024^2$; checked
+pixel for pixel against it), and both pipelines are calibrated on 200 tiles from \gidImgs{} other GID images,
+three draws, with a jackknife over the \gidImgs{} test images. At the published threshold SAM~3 scores
+\gidSamA{} against SegEarth-OV's \gidOvA{} full mIoU, the published reversal reproduced and wider. On land cover
+SAM~3 trails by \gidLandA{} [\gidLandAlo{}, \gidLandAhi{}]; after equal calibration by \gidLandC{}
+[\gidLandClo{}, \gidLandChi{}]. Calibration absorbs \gidAbsorbed\% of the gap, because SAM~3's levers are worth
+\gidSamLevers{} land-cover points against SegEarth-OV's \gidOvLevers{}, but it does not close it, and our
+prediction that SAM~3 would lead after calibration fails. The two parts of the gap behave differently.
+\texttt{built-up} is almost absent from SAM~3's published decision (IoU \gidBuiltA{}) and reaches
+\gidBuiltC{} once its threshold and scale are fitted: a threshold effect. \texttt{farmland} trails by
+\gidFarmA{} at the published threshold and \gidFarmC{} after calibration, and \texttt{meadow} by
+\gidMeadowC{}: there SAM~3's scores do not separate the classes, and no decision rule reaches it. So the one
+published reversal is part threshold and part evidence; simulated coarsening of our benchmarks reproduced
+only the first part. Two caveats bound the reading: with our vocabulary both pipelines score below their
+published numbers, SAM~3 by \gidSamPubGap{} and SegEarth-OV by \gidOvPubGap{} points, so the unreleased
+vocabulary may account for part of the gap; and sensor, region and label set are still confounded, since GID
+is one sensor over one country.
 
 % =====================================================================
 \section{Recommendations}
@@ -1258,7 +1282,7 @@ matched scale and survives on neither dataset; on LoveDA the window was predicte
 the tile alone and does not. ConInfer at its published batch was predicted to keep no land-cover lead under
 equal calibration and keeps \bfPotsdamLandC{} on Potsdam in every draw (not resolved at the scene unit). SAM~3's lead over CLIP was predicted to shrink with GSD on LoveDA and Potsdam, to
 survive equal calibration, and (with low confidence) to vanish at 4.8\,m; it shrank on LoveDA only, did not
-survive calibration, and did not vanish. Our GSD levels are simulated by resampling, and the GSD tile-identity
+survive calibration, and did not vanish. On real GID it was predicted to lead after equal calibration and trails by \gidLandC{}. Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
 no number changed). All are recorded in the pre-registration files.
 
@@ -1277,7 +1301,8 @@ resolved land-cover leads of three 2026 challengers (the closest, ConInfer on Po
 its published batch), show that tile isolation understates SAM~3 where tiles are smaller
 than its input and that the same channel misleads it, show that a transductive method's score depends on its
 batch, show that about a quarter of significant small steps are not resolved for new scenes, and show that an apparent
-(simulated) resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone. The labels
+(simulated) resolution effect on SAM~3's lead over CLIP is the threshold, not the backbone, while on real
+4\,m imagery SAM~3 trails CLIP even after equal calibration. The labels
 behind the threshold cannot be removed and are worth more as training data. We recommend that these six choices
 be reported with every number.
 
