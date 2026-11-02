@@ -84,9 +84,10 @@ def prereg_index():
             sec = ''
     return table('Pre-registrations behind the reported results: the commit that first added each file and its '
                  'date. Each file holds the predictions, bars and branch table, committed before the first run of '
-                 "its experiment; amendments are appended to the same file and dated. \\(^\\dagger\\)This branch's history "
-                 "was re-imported on 18 Oct 2026; the original commit, cited in the file's results document, is not "
-                 'in the published history, so this date is an upper bound.', 'tab:s_prereg', 'llll',
+                 "its experiment; amendments are appended to the same file and dated. \\(^\\dagger\\)First committed in "
+                 "\\texttt{30a6fc9}, the commit that re-imported the repository on 18 Oct 2026 and whose message records "
+                 "this pre-registration; its results were committed later. Commits before the re-import are kept on the "
+                 "branch \\texttt{history/pre-reimport-oct18}.", 'tab:s_prereg', 'llll',
                  'section & file & first commit & date', rows, long=True)
 
 
