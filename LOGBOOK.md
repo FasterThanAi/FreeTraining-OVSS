@@ -2403,3 +2403,6 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Paper: price protocol, Table II caption, "How firm", new paragraph on spatial / region-disjoint labels, DEFF
   table and text, limitations, failed predictions. Supplement: Table S-redraw, ten-draw price tables, LoveDA
   resolvability over spatial blocks. main 18 pp, supplement 9 pp, 0 undefined, 0 overfull.
+- Later the same day: the batch-8 ConInfer step re-scored over spatial blocks from the stored eqcal runs
+  (`scripts/resolve_from_runs.py`, gate exact): still not scene-significant, so the flip count is back to 7 of 26.
+  The batch-50 price needs a GPU re-cache: `scripts/run_calib_draws_coninfer.sh` (prereg amendment A2).

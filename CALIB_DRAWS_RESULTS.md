@@ -23,15 +23,17 @@ external review (ChatGPT v2).
 prices stand, the split is described as tile-random with S-block as the spatial check; S3/S4 → LoveDA DEFF and
 resolvability are replaced by the spatial-block numbers.**
 
-## Two gaps, stated before anything else
+## Two gaps, both from deleted LoveDA ConInfer caches (amendment A2)
 
-1. ⚠️ **LoveDA's ConInfer caches were no longer on the workstation**, both batch 50 and batch 8. So:
-   - arm N priced **21** steps, not Table II's 22. LoveDA SegEarth-OV → ConInfer (batch 50) keeps its recorded
-     three-draw price, 10 [5, >200], with the conditional interval, marked ‡ in Table II;
-   - S4 compares 0 flips over 6 steps (spatial) with 1 over 7 (id blocks). **The one LoveDA step that flipped over
-     id blocks (batch-8 ConInfer) is the one that could not be re-scored.** On the 6 steps scored both ways the
-     verdicts are identical. S4 passes on its bar but is not a full test.
-2. The S-block / S-comp tables list 4 steps, not the prereg's 5, for the same reason (ConInfer absent).
+1. ✅ **Closed, S4 / arm R.** The batch-8 ConInfer step is re-scored from the stored eqcal runs
+   (`scripts/resolve_from_runs.py`, per-tile rung-A confusions). Gate: over id blocks it reproduces the recorded cell
+   exactly (+0.94, scene [−0.84, +2.72]). Over spatial blocks: tile [+0.15, +1.72], scene **[−0.28, +2.16]**, so it
+   still loses significance at the scene unit. **S4 is 1 vs 1**, all 7 LoveDA steps keep their verdicts, and the
+   pooled count stays **7 of 26 (27%)**. `results/calib_draws/resolve_loveda_block4_coninfer_b8.json`.
+2. ⏳ **Open, arm N / S-block / S-comp.** The ten-draw prices need per-tile 200-bin histograms, which the eqcal runs
+   do not keep, so LoveDA SegEarth-OV → ConInfer (batch 50) keeps its three-draw price 10 [5, >200] (‡ in Table II),
+   and the S-block / S-comp tables list 4 steps, not 5. Runner `scripts/run_calib_draws_coninfer.sh`
+   (GPU ~10 min re-cache, gated on 39.79, then CPU).
 
 ## What changed in the paper
 
@@ -44,7 +46,7 @@ resolvability are replaced by the spatial-block numbers.**
 | Potsdam SegEarth-OV3 → ProC-SAM3 | 111 [48, >200] | **62 [34, 165]** |
 | Potsdam SegEarth-OV → ConInfer | 74 [9, >200] | 56 [9, >200] |
 | LoveDA DEFF (SegEarth-OV3) | 8.24 (id blocks) | **4.62** (175 spatial blocks) |
-| tile-significant steps losing significance | 7 of 26 (27%) | **6 of 25 (24%)**; recorded figure kept as sensitivity, P2b was scored on it |
+| tile-significant steps losing significance | 7 of 26 (27%) | **7 of 26 (27%)**, the same with spatial blocks |
 
 Every headline count survives. Point prices move a little because they are now means over ten draws, and step sizes
 move by ≤ 0.2 because each draw has its own evaluation tiles.
@@ -69,6 +71,6 @@ prediction and as a limit on what a price means: it holds for calibration drawn 
 - `scripts/price_cells.py`: one loader for Table II, Fig. 1 and the supplement (ten-draw nested cells; falls back to
   the three-draw records).
 - `scripts/make_price_macros.py`, `scripts/fig_price_list.py`, `scripts/make_supp_tables.py`: read it.
-- `paper_audit/numbers_audit.tex`: `\auDeffLove` 4.62, `\auSeSceneLove` 1.11, `\auSteps*` 28/25/6/24%, recorded values
-  as `\auDeffLoveId`, `\auSteps*Rec`; `\cd*` for S-block/S-comp.
+- `paper_audit/numbers_audit.tex`: `\auDeffLove` 4.62, `\auSeSceneLove` 1.11, `\auSteps*` 29/26/7/27% (unchanged), id-block DEFF
+  as `\auDeffLoveId`; `\cd*` for S-block/S-comp.
 - Supplement: Table S-redraw (S-block, S-comp), ten-draw price tables, LoveDA resolvability over spatial blocks.

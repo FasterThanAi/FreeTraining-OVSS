@@ -65,11 +65,11 @@
 \newcommand{\auSeTileVai}{0.73}  \newcommand{\auSeSceneVai}{1.31}
 \newcommand{\auUavCI}{6.5}       % +/- for one method on UAVid val (t_6 x 2.68)
 \newcommand{\auUavFlights}{7}
-% LoveDA re-scored over spatial blocks (S4); its batch-8 ConInfer step could not be (cache gone), so one step fewer
-\newcommand{\auSteps}{28}  \newcommand{\auStepsTileSig}{25}
-\newcommand{\auStepsFlip}{6}  \newcommand{\auStepsFlipPct}{24\%}
-% recorded, LoveDA over id blocks: 7 of 26 tile-significant steps (27%) of 29; P2b was scored on these
-\newcommand{\auStepsRec}{29} \newcommand{\auStepsTileSigRec}{26} \newcommand{\auStepsFlipRec}{7} \newcommand{\auStepsFlipPctRec}{27\%}
+% LoveDA over spatial blocks (S4): results/calib_draws/resolve_loveda_block4.json + resolve_loveda_block4_coninfer_b8.json
+% (the batch-8 ConInfer step from the stored eqcal runs, gate exact); identical to the id-block count
+\newcommand{\auSteps}{29}  \newcommand{\auStepsTileSig}{26}
+\newcommand{\auStepsFlip}{7}  \newcommand{\auStepsFlipPct}{27\%}
+\newcommand{\auLoveCnSpLo}{$-$0.28} \newcommand{\auLoveCnSpHi}{+2.16}
 \newcommand{\auStepsBackward}{5}
 \newcommand{\auStepsBar}{33\%}
 \newcommand{\auUavMdeLo}{1.77}  \newcommand{\auUavMdeHi}{6.11}
@@ -164,4 +164,4 @@
 \newcommand{\cdScompMaskSclip}{\(>\)200 [11, \(>\)200]}  \newcommand{\cdScompSclipGem}{15 [4, \(>\)200]}
 \newcommand{\cdScompNacSo}{\(>\)200 [76, \(>\)200]}
 \newcommand{\cdScompEvLo}{1016} \newcommand{\cdScompEvHi}{1384}
-\newcommand{\cdLoveCommon}{six}       % LoveDA steps re-scored over spatial blocks with unchanged verdicts
+\newcommand{\cdLoveCommon}{seven}     % LoveDA steps re-scored over spatial blocks, all verdicts unchanged

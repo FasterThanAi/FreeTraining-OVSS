@@ -1196,10 +1196,9 @@ not significant with scenes as the unit, three of them on UAVid, where resolving
 need \auUavNeedLo{}--\auUavNeedHi{} flights against \auUavFlights{} (minimum detectable effects
 \auUavMdeLo{}--\auUavMdeHi{}). We had pre-registered that a third of the new steps would be unresolved; the
 measured \auStepsFlipPct{} misses that bar, so the claim is a reporting recommendation rather than a
-headline. (These counts use LoveDA's spatial blocks; LoveDA's batch-\cnBatch{} ConInfer step, the one LoveDA step
-that lost significance over identifier blocks, could not be re-scored because its cache was no longer on disk.
-Over identifier blocks the count was \auStepsFlipRec{} of \auStepsTileSigRec{}, \auStepsFlipPctRec{}, the figure the
-pre-registered test was scored on; the \cdLoveCommon{} LoveDA steps scored both ways keep their verdicts.) Pairing two
+headline. The count is the same with LoveDA's identifier blocks or its spatial blocks: all \cdLoveCommon{} LoveDA
+steps keep their verdicts, including SegEarth-OV \(\to\) ConInfer at batch \cnBatch{}, the one that loses
+significance (scene interval [\auLoveCnSpLo{}, \auLoveCnSpHi{}] over spatial blocks). Pairing two
 methods on the same tiles does not cancel scene variance even within one CLIP
 backbone (paired DEFF \auPairDeffPots{}, \auPairDeffVai{}, \auPairDeffUav{}). Backbone-generation gaps are
 resolved everywhere (\auBackbone{}); the problem is confined to the small within-family steps, which is

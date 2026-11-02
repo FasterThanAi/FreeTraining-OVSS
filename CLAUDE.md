@@ -226,11 +226,12 @@ Never write "calibration and evaluation never share a scene" for LoveDA.**
 - ✅ **CALIBRATION DRAWS SCORED 2 Nov (`59cc3b3`): N1–N4 ✅ S1 ✅ S2 ⛔ S3 ✅ S4 ✅ P1 ✅.** @CALIB_DRAWS_RESULTS.md
   - ten draws + nested bootstrap: headline unchanged (17 of 22 ≤ 200, median 5, 19 of 22 ahead; nested pooled
     97.5th 24 ≤ 50). Table II now nested (`scripts/price_cells.py` feeds macros, Fig. 1, supplement).
-  - LoveDA over spatial blocks: prices stand (4 of 4, median 6 vs 7); DEFF **4.62** (id blocks 8.24); flips 6 of 25.
+  - LoveDA over spatial blocks: prices stand (4 of 4, median 6 vs 7); DEFF **4.62** (id blocks 8.24); flips 7 of 26
+    (unchanged; the b8 ConInfer step re-scored from stored eqcal runs, `scripts/resolve_from_runs.py`, gate exact).
   - ⛔ **S2: calibration from whole other LoveDA regions makes 2 of 4 steps > 200.** A price holds for labels from
     the evaluated distribution only.
-  - ⚠️ LoveDA ConInfer caches (b50 and b8) were gone: its b50 step keeps 3 draws (‡), and S4 could not re-score the
-    one id-block flip.
+  - ⏳ LoveDA ConInfer b50 cache was gone: its step keeps 3 draws (‡) until
+    `nohup bash scripts/run_calib_draws_coninfer.sh > ~/logs/calib_draws_coninfer.log 2>&1 &` (prereg A2) runs.
 - ⚠️ The id-block DEFF (8.24) still grows with block size, so the ids carry some ordering we could not identify.
 - ✅ The pre-re-import history (16–18 Oct prereg commits e8c94cc, 0b8be61, d147962, 1878455, …) was still on
   GitHub, unreferenced; it is now pinned as branch `history/pre-reimport-oct18` (tip b44802f). Only

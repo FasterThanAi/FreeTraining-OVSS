@@ -68,3 +68,13 @@ the unit changes. The draws stay the recorded ones and are still tile-random. Ou
 | | prediction | bar |
 |---|---|---|
 | P1 | every LoveDA pair keeps its rung-C verdict (resolved / not resolved, wave-2 rule) under spatial blocks | 4 of 4 pairs |
+
+## Amendment A2 (2 Nov, after scoring): two missing inputs, no setting changed
+
+LoveDA's ConInfer caches (batch 50 and batch 8) had been deleted before the run, so arm N, S-block and S-comp priced
+4 of LoveDA's 5 positive steps and arm R could not re-score the batch-8 ConInfer step.
+- **R / S4:** that step is re-scored from the stored eqcal runs (`results/audit_wave2/runs/loveda_*.npz`, per-tile
+  rung-A confusions) by `scripts/resolve_from_runs.py`, gated on reproducing the recorded id-block cell exactly.
+- **N, S-block, S-comp:** ConInfer at batch 50 is re-cached histogram-only (`scripts/run_calib_draws_coninfer.sh`),
+  gated on the recorded 39.79 and on label_value's V1 gate for the three recorded draws; the three LoveDA arms are
+  re-run with exactly the settings above. The bars and branches stay as written; S1 and S2 are re-scored on 5 steps.

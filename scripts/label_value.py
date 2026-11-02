@@ -66,10 +66,12 @@ def load_hists(rec, alt_root, dataset, which='cache'):
     from resolve_test import tile_hist
     cache = Path(rec[which]).expanduser()
     recached = False
-    if not cache.is_dir() and alt_root:
-        alt = Path(alt_root).expanduser() / (f'{dataset}_{rec["name"]}' + ('_train' if which == 'cal_cache' else '')) / 'cache'
-        if alt.is_dir():
-            cache, recached = alt, True
+    if not cache.is_dir() and alt_root:     # alt_root may list several roots, ':'-separated, searched in order
+        for root in str(alt_root).split(':'):
+            alt = Path(root).expanduser() / (f'{dataset}_{rec["name"]}' + ('_train' if which == 'cal_cache' else '')) / 'cache'
+            if alt.is_dir():
+                cache, recached = alt, True
+                break
     if not cache.is_dir():
         return None
     meta_p = cache / '_meta.json'

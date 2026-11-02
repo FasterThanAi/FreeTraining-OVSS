@@ -190,6 +190,13 @@ def resolve_table():
         if not f.is_file():
             continue
         r = json.loads(f.read_text())
+        xb = ROOT / 'results/calib_draws/resolve_loveda_block4_coninfer_b8.json'
+        if f == sp and xb.is_file():   # the batch-8 ConInfer step, from the stored eqcal runs (gate exact)
+            x = json.loads(xb.read_text())
+            new = dict(kind='step', older=x['older'], newer='ConInfer (b8)', **{k: x['spatial'][k] for k in
+                       ('delta', 'ci_tile', 'ci_scene', 'resolved_tile', 'resolved_scene', 'mde_scene')})
+            i = next((k for k, c in enumerate(r['cells']) if c['kind'] != 'step'), len(r['cells']))
+            r['cells'] = r['cells'][:i] + [new] + r['cells'][i:]
         first = True
         for c in r['cells']:
             t, sc = c['ci_tile'], c['ci_scene']
@@ -204,7 +211,8 @@ def resolve_table():
                  'published setting with 95\\% jackknife intervals at the tile and the scene unit, and the scene-unit '
                  'minimum detectable effect. \\(^\\dagger\\)significant at one unit and not the other. LoveDA uses '
                  f'the {nsp} spatial \\(4\\times4\\) blocks of the reassembled layout (Sec.~\\ref{{sec:s_blocks}}); its '
-                 'batch-8 ConInfer step, scene-unit not significant over identifier blocks, could not be re-scored.', 'tab:s_resolve', 'lllrrrr',
+                 'batch-8 ConInfer step is re-scored from the stored per-tile runs (its cache is gone; the id-block '
+                 'result is reproduced exactly).', 'tab:s_resolve', 'lllrrrr',
                  'dataset & older \\(\\to\\) newer & kind & \\(\\Delta\\) & tile 95\\% & scene 95\\% & MDE', rows,
                  size=r'\scriptsize', long=True)
 
