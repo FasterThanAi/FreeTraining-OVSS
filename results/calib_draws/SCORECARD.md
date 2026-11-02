@@ -11,6 +11,7 @@ Arm N datasets: loveda, potsdam, vaihingen, uavid, dlrsd; draws per dataset: lov
 | loveda | SCLIP-pub → GEM-pub | +2.26 | **5** | [4, 5] | [4, 6] | +2.48 [+2.27, +2.69] |
 | loveda | GEM-pub → ClearCLIP | +0.29 | **<1** | [<1, <1] | [<1, <1] | +0.54 [+0.39, +0.70] |
 | loveda | NACLIP → SegEarth-OV | +4.37 | **18** | [15, 24] | [11, 30] | +4.03 [+3.90, +4.19] |
+| loveda | SegEarth-OV → ConInfer | +3.67 | **14** | [9, 30] | [7, 111] | +1.54 [+0.99, +2.13] |
 | potsdam | MaskCLIP-pub → SCLIP-pub | +6.54 | **>200** | [>200, >200] | [>200, >200] | +3.06 [+2.61, +3.53] |
 | potsdam | GEM-pub → ClearCLIP | +5.12 | **111** | [42, >200] | [35, >200] | +2.94 [+2.77, +3.11] |
 | potsdam | NACLIP → SegEarth-OV | +6.78 | **>200** | [>200, >200] | [>200, >200] | +6.36 [+6.13, +6.59] |
@@ -37,6 +38,7 @@ Arm N datasets: loveda, potsdam, vaihingen, uavid, dlrsd; draws per dataset: lov
 | SCLIP-pub → GEM-pub | +2.27 | **5** | [4, 6] | 5 |
 | GEM-pub → ClearCLIP | +0.27 | **<1** | [<1, <1] | <1 |
 | NACLIP → SegEarth-OV | +4.38 | **20** | [13, 65] | 18 |
+| SegEarth-OV → ConInfer | +3.62 | **13** | [7, 49] | 14 |
 
 ## loveda_scomp (10 new draws, evaluation tiles per draw 1315, 1048, 1353, 1027, 1047, 1016, 1384, 1354, 1349, 1330)
 
@@ -46,17 +48,18 @@ Arm N datasets: loveda, potsdam, vaihingen, uavid, dlrsd; draws per dataset: lov
 | SCLIP-pub → GEM-pub | +2.47 | **15** | [4, >200] | 5 |
 | GEM-pub → ClearCLIP | +0.29 | **<1** | [<1, 4] | <1 |
 | NACLIP → SegEarth-OV | +4.33 | **>200** | [76, >200] | 18 |
+| SegEarth-OV → ConInfer | +3.79 | **>200** | [14, >200] | 14 |
 
 ## Predictions
 
 | | prediction | measured | |
 |---|---|---|---|
-| N1 ⭐ | pooled median over all positive steps: point ≤ 15 and nested 97.5th ≤ 50 | point 9, nested 97.5th 24 (21 steps; median of the ≤ 200: 5) | ✅ |
-| N2 | steps ≤ 200 tiles | 16 of 21 (bar 15) | ✅ |
-| N3 | median width ratio nested / conditional ≥ 1.2 | 1.48 over 12 finite intervals | ✅ |
-| N4 | newer ahead at n = 200, nested interval > 0 | 18 of 21 (bar 15) | ✅ |
-| S1 ⭐ | loveda_sblock: LoveDA positive steps ≤ 200 ≥ 4 and median ≤ 2 × arm N | 4 of 4, median 6 (arm N 7) | ✅ |
-| S2 | loveda_scomp: LoveDA positive steps ≤ 200 ≥ 3 | 2 of 4, median 8 (arm N 7) | ⛔ |
+| N1 ⭐ | pooled median over all positive steps: point ≤ 15 and nested 97.5th ≤ 50 | point 12, nested 97.5th 22 (22 steps; median of the ≤ 200: 5) | ✅ |
+| N2 | steps ≤ 200 tiles | 17 of 22 (bar 15) | ✅ |
+| N3 | median width ratio nested / conditional ≥ 1.2 | 1.51 over 13 finite intervals | ✅ |
+| N4 | newer ahead at n = 200, nested interval > 0 | 19 of 22 (bar 15) | ✅ |
+| S1 ⭐ | loveda_sblock: LoveDA positive steps ≤ 200 ≥ 4 and median ≤ 2 × arm N | 5 of 5, median 8 (arm N 9) | ✅ |
+| S2 | loveda_scomp: LoveDA positive steps ≤ 200 ≥ 3 | 2 of 5, median 8 (arm N 9) | ⛔ |
 | S3 | LoveDA DEFF of SegEarth-OV3 over spatial 4×4 blocks ≥ 2 | 4.62 (id blocks 8.24; 175 blocks) | ✅ |
 | S4 | LoveDA steps tile- but not scene-significant: |spatial − id-block| ≤ 2 | 0 spatial vs 1 id-block | ✅ |
 | P1 (A1) | LoveDA pair verdicts unchanged under spatial units | see pairs_loveda/SCORECARD.md: 4 of 4 | ✅ |
