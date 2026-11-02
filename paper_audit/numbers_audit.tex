@@ -136,5 +136,20 @@
 \newcommand{\audPcLoveFullC}{$-$0.26} \newcommand{\audPcPotsFullC}{+0.68}
 \newcommand{\audCnPotsFullA}{+0.21} \newcommand{\audCnPotsFullC}{$-$0.72}
 \newcommand{\audCnLoveFullA}{+0.09} \newcommand{\audCnLoveFullC}{$-$3.45}
-% ---- code availability (swap the text for the URL at submission)
-\newcommand{\codeAvail}{the repository released with this paper}
+% ---- code availability. Single-blind venue: the URL below. Double-blind venue: replace \codeURL by an
+% anonymous mirror (e.g. anonymous.4open.science) and drop the archive sentence until acceptance.
+\newcommand{\codeURL}{\url{https://github.com/FasterThanAi/FreeTraining-OVSS}}
+\newcommand{\codeAvail}{the repository \codeURL{}}
+% ---- LoveDA id blocks against the reassembled layout (prereg/predict_loveda_blocks.md, results/loveda_blocks/check.json)
+\newcommand{\lbWithin}{12}      % % of 4-adjacent val-tile pairs inside one id block (0.122)
+\newcommand{\lbNull}{6}         % same with the 17 block sizes assigned at random (0.059; max of 1000: 0.070)
+\newcommand{\lbBorder}{36}      % % of evaluation tiles touching a calibration tile, 3 recorded draws (35.7/36.5/35.5)
+\newcommand{\lbRand}{37}        % same for a random 200-tile split (mean of 1000: 37.0)
+\newcommand{\lbSpBlocks}{175}   % 4x4-tile blocks of the reassembly (unplaced tiles as their own block)
+\newcommand{\lbComps}{11}       % reassembled components that hold val tiles
+% ---- LoveDA ConInfer-b50 - SegEarth-OV at C, scene unit = spatial 4x4 blocks (prereg/predict_calibration_draws.md A1,
+%      results/calib_draws/pairs_loveda/coninferb50.json)
+\newcommand{\bfLoveDACiLoSp}{$-$0.88} \newcommand{\bfLoveDACiHiSp}{+1.14}
+% ---- student training settings (scripts/student_distill.py defaults, used in every recorded run)
+\newcommand{\stIters}{2000} \newcommand{\stBatchSz}{8} \newcommand{\stCrop}{512}
+\newcommand{\stAlphas}{\(\{0, 0.25, 0.5, 1, 2, 4\}\)}

@@ -63,7 +63,7 @@ backbone to SAM~3, our control, is not matched by 200 on any. Three label-free c
 report each cost more than 200 tiles: giving SAM~3 the tile's real orthophoto neighbourhood (\plPotsGain{} on
 Potsdam, where 200 tiles of calibration buy \plPotsLv{}; \plVaiGain{} on Vaihingen) and one prompt word
 (\plUavGain{} on UAVid). Behind these prices is a pre-registered audit of six unreported choices on six
-benchmarks and ten pipelines. Under equal calibration the order of the CLIP lineage survives (Kendall
+benchmarks and ten pipelines, with GID as an external check. Under equal calibration the order of the CLIP lineage survives (Kendall
 \(\tau\) \auKenLo{} to \auKenHi{}), and no 2026 challenger keeps a land-cover lead that the benchmark resolves at the scene unit in any of
 \auPairsAll{} pairs (the largest, ConInfer at its published batch on Potsdam, \bfPotsdamLandC{} in every draw,
 has an interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}]); the same prompt rule moves mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
@@ -116,7 +116,8 @@ uneven in an informative way: most small steps cost a handful of tiles, a backbo
 200, and so do three choices that no paper reports.
 
 The rest of the paper is the evidence behind each price: six choices that the papers do not report, varied
-one at a time on a common testbed of six benchmarks and ten pipelines (Table~\ref{tab:budget}):
+one at a time on a common testbed of six benchmarks and ten pipelines, with real 4\,m imagery (GID) as an
+external check (Table~\ref{tab:datasets} lists which dataset serves which question):
 
 \begin{enumerate}\itemsep1pt
 \item \textbf{The threshold and its label budget} (Sec.~\ref{sec:threshold}). The threshold is the unit of
@@ -289,7 +290,32 @@ UAVid~\cite{uavid} (drone video, seven classes) reproduces \uavGap{} \emph{above
 threshold and folds were registered before any inference. OpenEarthMap~\cite{openearthmap} uses
 \oemTiles{} of 500 validation tiles (\oemBase{} against \oemPub{}) and serves as a sanity anchor. Potsdam
 and Vaihingen tiles are prepared by mmsegmentation's converters at stride 512, so they reassemble into
-their source orthophotos; we verify the reassembly exactly (0 overlapping pixels disagree).
+their source orthophotos; we verify the reassembly exactly (0 overlapping pixels disagree). GID~\cite{gid}
+(Gaofen-2, about 4\,m, \gidTiles{} test tiles) enters only as an external check of the one published
+cross-resolution reversal (Sec.~\ref{sec:gsd}). Table~\ref{tab:datasets} lists each dataset's role: ``six
+benchmarks'' means the five priced ones plus OpenEarthMap, and GID is a seventh dataset used for one question.
+
+\begin{table}[t]\centering\small
+\caption{Datasets and their roles. Calibration: where the labelled tiles of the price and of equal calibration
+come from (OEM: OpenEarthMap, five-fold cross-validation only). Tiles: evaluation tiles. Sections: P price, T threshold and equal
+calibration, V vocabulary and label space, C crop, B batch, U statistical unit, G ground sampling distance.}
+\label{tab:datasets}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrll}
+\toprule
+dataset & GSD & tiles & calibration & sections \\
+\midrule
+LoveDA       & 0.3\,m  & \loveTiles{} & val, other id blocks\(^\ast\) & P T V C B U G \\
+Potsdam      & 5\,cm   & \potsTiles{} & val, other images & P T V C B U G \\
+Vaihingen    & 9\,cm   & \vaiTiles{}  & train split & P T C U G \\
+UAVid        & oblique & \uavTiles{}  & train split & P T V U \\
+DLRSD        & 0.3\,m  & \dlrTiles{}  & same set, stratified & P T V U \\
+OEM & 0.25--0.5\,m & \oemTiles{} & --- & T V U \\
+GID          & 4\,m    & \gidTiles{}  & \gidImgs{} other images & G \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize \(^\ast\)not spatial, so in effect random tiles (Sec.~\ref{sec:setup}, Protocol).}
+\end{tabular}
+\end{table}
 
 \paragraph*{Pipelines}
 SegEarth-OV3 (written ``SAM~3''), ProC-SAM3, ConInfer, SegEarth-OV and six CLIP baselines in
@@ -318,10 +344,16 @@ evaluation folds disjoint, grouped by flight on UAVid, by area on Vaihingen, and
 on DLRSD, where some classes occur in one category only; a result passes only if every fold is positive and
 the mean exceeds twice the fold standard deviation. \emph{Equal calibration and every price}
 (Secs.~\ref{sec:price} and~\ref{sec:audit}) use \auDraws{} fixed draws of \calibTiles{} calibration tiles; each
-draw's evaluation tiles are all the remaining tiles, and calibration and evaluation never share a scene: on
-LoveDA they are separated by blocks of 100 consecutive tile identifiers (the dataset ships no scene labels),
-on Potsdam by source image, on DLRSD by image with every scene category represented in both, and on
-Vaihingen and UAVid by split, since calibration comes from the train split and evaluation from all of val.
+draw's evaluation tiles are all the remaining tiles. Calibration and evaluation are separated by source image
+on Potsdam, by image on DLRSD with every scene category represented in both, and by split on Vaihingen and
+UAVid, where calibration comes from the train split and evaluation from all of val. LoveDA ships no scene
+labels, so its draws hold out blocks of 100 consecutive tile identifiers. \best{These blocks are not spatial}:
+in the layout we later reassembled from LoveDA's tile edges (Sec.~\ref{sec:crop}), \lbWithin\% of adjacent
+validation tiles share an identifier block against \lbNull\% for random blocks, and \lbBorder\% of evaluation
+tiles touch a calibration tile, as in a random split (\lbRand\%; pre-registered,
+\texttt{predict\_loveda\_blocks.md}). LoveDA's draws are therefore in effect random tile splits, and
+calibration and evaluation tiles share regions. Where a LoveDA interval below uses spatial units, they are the
+\lbSpBlocks{} blocks of \(4\times4\) tiles of that layout.
 Every method is fitted and scored on the same draws, and tile lists, labels and draws are checked identical
 before any comparison. Fits maximise mIoU over the \emph{real} classes; full mIoU, the
 real-class mean and pixel accuracy are all reported. Headlines are verified by deploying one fit in the
@@ -361,12 +393,17 @@ budget of \calibTiles{} tiles was fixed before any price was computed: it is the
 study, about one eighth of LoveDA's validation split and the size at which every calibration draw had turned
 positive there (Sec.~\ref{sec:threshold}); a price above it is reported as such, not extrapolated. Because tiles
 differ in size between benchmarks, the unit is a tile of that benchmark: LoveDA \tileLove{}, Potsdam
-\tilePots{}, Vaihingen \tileVai{}, DLRSD \tileDlr{}, UAVid \tileUav{}. Prices are compared within a benchmark;
+\tilePots{}, Vaihingen \tileVai{}, DLRSD \tileDlr{}, UAVid \tileUav{}. A price is therefore a
+\emph{benchmark-specific calibration-tile price}, not an annotation cost: a dense urban tile takes longer to
+label than a homogeneous one, and we do not model labelling effort. Prices are compared within a benchmark;
 the pooled median is a summary across them, not a conversion between them. Steps are
 the pre-registered list of Sec.~\ref{sec:unit} on \lvDsList{}, whose calibration tiles come from the evaluation
 split on LoveDA, Potsdam and DLRSD and from the separate train split on Vaihingen and UAVid, exactly as in the
 recorded draws. Every price carries a 95\% interval from resampling the evaluation \emph{scenes} (400 resamples,
-the same for every method, so comparisons stay paired), given the three calibration draws. All four
+the same for every method, so comparisons stay paired), \emph{given} the three calibration draws: the interval
+does not include the variation from which tiles happen to be labelled, which the per-draw prices in the
+supplementary show is large where a curve is flat near its target. A nested bootstrap over ten calibration
+draws is pre-registered (\texttt{predict\_calibration\_draws.md}, Sec.~\ref{sec:limitations}). All four
 pre-registrations held (\texttt{predict\_label\_value.md}, its extension \texttt{predict\_label\_value\_v2.md},
 \texttt{predict\_price\_list.md} and \texttt{predict\_price\_robustness.md}).
 
@@ -422,8 +459,13 @@ answers whether the gap survives them; we report both.
 
 \paragraph*{How firm the numbers are}
 The pooled median is \lvMedian{} over the steps the budget reaches and \prMedAll{} over all \prPos{} positive steps,
-with a 97.5th percentile of \prMedAllHi{} tiles; the median upper grid bracket of the reachable steps is
-\prUpperBracket{} tiles, so no interpolation rule could move the headline beyond that. In labelled pixels the
+with a 97.5th percentile of \prMedAllHi{} tiles. The two medians answer different questions: the first is what a
+step costs when 200 tiles buy it, the second counts the \(\lvPos{}-\lvReach{}\) unreached steps at the top
+of the scale, which pulls the middle of the list up. The median upper grid bracket of the reachable steps is
+\prUpperBracket{} tiles, so no interpolation rule could move the headline beyond that. An interval written
+[\(a\), \(>\)200] is censored at the budget: in more than 2.5\% of resamples 200 tiles did not reach the
+target, so it bounds the price from below by \(a\) and says nothing above 200, and its point value should not
+be read as precise (Potsdam's GEM \(\to\) ClearCLIP and SegEarth-OV \(\to\) ConInfer rows are of this kind). In labelled pixels the
 median reachable price is \prPxMed{}\,M. On \prInertDs{} the CLIP pipelines' published thresholds fire on under
 1\% of pixels (on LoveDA and UAVid on \prFireLo{}--\prFireHi{}\%), so there a price is the value of switching
 the threshold on at all; this explains Vaihingen's low prices only in part, since Potsdam has the same setting
@@ -625,8 +667,9 @@ points the land-cover gaps take both signs. Under equal calibration ProC-SAM3 an
 or within a few tenths of a point (RSCLIP~\cite{rsclip} on Potsdam and DLRSD, scene-unit 95\% intervals including
 zero). ConInfer depends on its batch (Sec.~\ref{sec:batch}): at the batch of 8 we first ran it is behind
 SegEarth-OV in every draw on both datasets (\bfLoveDALandCEight{}, \bfPotsdamLandCEight{}), but at its published
-batch of 50 the LoveDA lead is absorbed (\bfLoveDALandA{} \(\to\) \bfLoveDALandC{}, scene interval
-[\bfLoveDACiLo{}, \bfLoveDACiHi{}]) and the Potsdam lead mostly is not: \bfPotsdamLandA{} \(\to\)
+batch of 50 the LoveDA lead is absorbed (\bfLoveDALandA{} \(\to\) \bfLoveDALandC{}, interval
+[\bfLoveDACiLo{}, \bfLoveDACiHi{}] over identifier blocks and [\bfLoveDACiLoSp{}, \bfLoveDACiHiSp{}] over spatial
+blocks; every LoveDA pair keeps its verdict under the spatial unit, a pre-registered check) and the Potsdam lead mostly is not: \bfPotsdamLandA{} \(\to\)
 \best{\bfPotsdamLandC{}}, ahead in \bfPotsdamDraws{} draws (\bfPotsdamDrawMin{} to \bfPotsdamDrawMax{}), with a
 scene-unit interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}] over 14 source images. The pre-registered prediction
 (no lead above +0.3, \texttt{predict\_coninfer\_b50\_loveda\_trainsplit.md}, C2) failed; by the rule applied to every
@@ -704,9 +747,18 @@ teacher's decisions over all tiles (PL), and fused with calibrated SAM~3 at the 
 \quad\text{keep if } s_{\hat c}\ge\tau_{\hat c},
 \label{eq:fuse}
 \end{equation}
-with \(\alpha\), \(w\), \(\tau\) refitted on the same tiles (\(\alpha=0\) returns the teacher exactly).
-Labels are scene-disjoint: whole source images held out on Potsdam, whole areas on Vaihingen, blocks of
-consecutive identifiers on LoveDA. A random split leaked on Potsdam (\stLeakSS{} against \stPotsSS{}).
+with \(\alpha\in\)\stAlphas{}, \(w\), \(\tau\) refitted on the same tiles (\(\alpha=0\) returns the teacher
+exactly). \emph{Training.} Every student uses one fixed recipe, set before any run and never tuned on evaluation
+tiles: ImageNet initialisation, \stIters{} iterations at batch \stBatchSz{} on random \(\stCrop^2\) crops with
+dihedral augmentation, cross-entropy, AdamW with polynomial decay (SegFormer: the recipe of~\cite{segformer},
+encoder and decoder learning rates apart, linear warm-up), and flip-averaged inference. There is no early
+stopping and no checkpoint selection, so no evaluation label enters training. SUP is cross-fitted: two
+students, each trained on half the labelled tiles and applied to the other half, so \(\alpha\), \(w\) and
+\(\tau\) are never fitted on pixels a student saw; on evaluation tiles the two are averaged. Table~\ref{tab:student} uses
+two seeds, and every change in it has the same sign under both. Labels are held out by source image on Potsdam and
+by area on Vaihingen; on LoveDA by identifier blocks, which are not spatial (Sec.~\ref{sec:setup}), so the
+LoveDA rows are in effect a random split. A random split leaked on Potsdam (\stLeakSS{} against \stPotsSS{}),
+so the LoveDA student rows may be optimistic.
 
 \begin{table}[t]\centering\small
 \caption{Spending the same \calibTiles{} scene-disjoint labelled tiles four ways: land-cover mIoU
@@ -1107,8 +1159,11 @@ DLRSD (control) & image = scene & --- & --- & \auDeffDlr{} \\
 Scene-level variance is three to eight times the tile-level variance on all four grouped benchmarks
 (Table~\ref{tab:deff}), and DLRSD, where every image is its own scene, is the control at \auDeffDlr{}. UAVid
 val is \auUavFlights{} independent flights, so one method's land-cover mIoU on it carries a 95\% interval
-of about \(\pm\)\auUavCI{} points. LoveDA's answer depends on the proxy (DEFF \auLoveDeffBlkA{} to
-\auLoveDeffBlkC{} as blocks grow), so the figure is not an upper bound.
+of about \(\pm\)\auUavCI{} points. LoveDA's row uses identifier blocks, which are not spatial units
+(Sec.~\ref{sec:setup}); its design effect still grows with block size (\auLoveDeffBlkA{} to \auLoveDeffBlkC{}), so the
+identifiers carry some ordering we could not identify, but the row is not a scene-level figure. Re-scoring it
+over the \lbSpBlocks{} spatial blocks of the reassembled layout is pre-registered
+(\texttt{predict\_calibration\_draws.md}).
 
 \paragraph*{Steps between methods}
 Of the \auStepsTileSig{} steps significant with tiles as the unit, \auStepsFlip{} (\auStepsFlipPct{}) are
@@ -1207,7 +1262,9 @@ published reversal is part threshold and part evidence; simulated coarsening of 
 only the first part. Two caveats bound the reading: with our vocabulary both pipelines score below their
 published numbers, SAM~3 by \gidSamPubGap{} and SegEarth-OV by \gidOvPubGap{} points, so the unreleased
 vocabulary may account for part of the gap; and sensor, region and label set are still confounded, since GID
-is one sensor over one country.
+is one sensor over one country. GID is therefore an external check that the published reversal is real and
+survives equal calibration, not evidence that resolution causes it; separating resolution from sensor, region and
+labels would need a second coarse dataset.
 
 % =====================================================================
 \section{Recommendations}
@@ -1235,7 +1292,8 @@ effect, and compares methods only when their tiles, labels and draws are identic
 \item \textbf{For transductive methods, report batch size, order and composition}, and the per-tile
   result alone.
 \item \textbf{Report scene-unit intervals} and each benchmark's minimum detectable effect; do not rank on
-  UAVid val.
+  UAVid val. Where a benchmark ships no scene identifiers, check that the proxy is spatial before using it (on
+  LoveDA it is not).
 \item \textbf{Compare across resolutions only under equal calibration}, and state each benchmark's GSD;
   a threshold tuned at one GSD is not the right threshold at another.
 \end{enumerate}
@@ -1250,8 +1308,11 @@ two datasets each, RSCLIP on \rsN{}). The equal-calibration ranking uses SegEart
 their published settings are identified in \auResCells{} cells but not every original repository was run.
 Context results rest on two orthophoto datasets of one benchmark family plus LoveDA, whose layout we
 recovered ourselves and whose intervals use spatial blocks. The SAM~3 window gains are measured at the scale
-their resize imposes; ConInfer's context gain cannot be separated from scale with its unmodified code. LoveDA's
-scenes are a proxy. The architectural readings (frame-level gating and a whole-frame mixture as the source of
+their resize imposes; ConInfer's context gain cannot be separated from scale with its unmodified code. \best{LoveDA's
+calibration draws are random tile splits in effect}: its identifier blocks are not spatial (\lbBorder\% of
+evaluation tiles touch a calibration tile, as in a random split), so its prices, equal-calibration gaps, student
+rows and design effect may be optimistic or mis-scaled. Its pair verdicts do not change under spatial blocks;
+re-drawing its calibration over spatial blocks and over whole reassembled regions is pre-registered and pending. The architectural readings (frame-level gating and a whole-frame mixture as the source of
 the hazard) are interpretations of differences between pipelines, not ablations. Our UAVid reproduction is
 \uavGap{} above the published value; ConInfer reproduces only at its published batch, and our earlier batch-\cnBatch{}
 runs read \cnGap{} below on LoveDA; every gain is a difference on our own runs. The calibration vectors are right on average and wrong on atypical scenes (on DLRSD
@@ -1263,8 +1324,11 @@ so the label values are upper bounds and the \(>\)200 entries are statements abo
 are priced on \lvNds{} datasets (\lvDsList{}); the free choices are priced for SAM~3 alone, on the three
 datasets where we measured them, and the real neighbourhood needs a source orthophoto that most benchmarks do
 not release. Prices vary between draws where the curve is flat near its target, and they are properties of
-these benchmarks' tiles, not general costs of a method. On LoveDA, Potsdam and DLRSD the calibration tiles come
-from the evaluation split (scene-disjoint from the evaluation tiles), which is the protocol the published
+these benchmarks' tiles, not general costs of a method. Their intervals are conditional on three calibration
+draws; a nested bootstrap over ten draws, which adds the draw-to-draw variation, is pre-registered and pending
+(\texttt{predict\_calibration\_draws.md}). On LoveDA, Potsdam and DLRSD the calibration tiles come
+from the evaluation split (scene-disjoint from the evaluation tiles on Potsdam and DLRSD, tile-random on
+LoveDA), which is the protocol the published
 thresholds imply; with calibration tiles from LoveDA's train split instead, every step costs \tsDearMin{} to
 \tsDearMax{} tiles more and none leaves the budget, but a user whose labels come from another region or sensor may
 pay more, since thresholds do not transfer across domains (Sec.~\ref{sec:threshold}). All fifteen pre-registered predictions about the prices held.
@@ -1282,7 +1346,9 @@ matched scale and survives on neither dataset; on LoveDA the window was predicte
 the tile alone and does not. ConInfer at its published batch was predicted to keep no land-cover lead under
 equal calibration and keeps \bfPotsdamLandC{} on Potsdam in every draw (not resolved at the scene unit). SAM~3's lead over CLIP was predicted to shrink with GSD on LoveDA and Potsdam, to
 survive equal calibration, and (with low confidence) to vanish at 4.8\,m; it shrank on LoveDA only, did not
-survive calibration, and did not vanish. On real GID it was predicted to lead after equal calibration and trails by \gidLandC{}. Our GSD levels are simulated by resampling, and the GSD tile-identity
+survive calibration, and did not vanish. On real GID it was predicted to lead after equal calibration and trails by \gidLandC{}. LoveDA's identifier blocks were predicted to be spatial units, with few evaluation tiles touching
+a calibration tile, and they are not (\lbWithin\% of adjacent tiles share a block; \lbBorder\% of evaluation tiles touch a
+calibration tile). Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
 no number changed). All are recorded in the pre-registration files.
 
