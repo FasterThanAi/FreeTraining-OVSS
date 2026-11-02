@@ -229,8 +229,9 @@ Never write "calibration and evaluation never share a scene" for LoveDA.**
   - R: LoveDA DEFF over spatial blocks.
   - Run: `nohup bash scripts/run_calibration_draws.sh > ~/logs/calib_draws.log 2>&1 &`, ~5–6 h at PAR=3.
 - ⚠️ The id-block DEFF (8.24) still grows with block size, so the ids carry some ordering we could not identify.
-- ⚠️ 6 pre-registrations of 16–18 Oct have original commits that are on no branch: this branch was re-imported
-  at `30a6fc9`. The supplementary index marks them with †.
+- ✅ The pre-re-import history (16–18 Oct prereg commits e8c94cc, 0b8be61, d147962, 1878455, …) was still on
+  GitHub, unreferenced; it is now pinned as branch `history/pre-reimport-oct18` (tip b44802f). Only
+  `predict_spillover_vaihingen.md` truly first appears in `30a6fc9` (the re-import commit pre-registered it). Never delete that branch.
 
 ### ⛔⭐ GID (REAL 4 m) — SCORED 2 Nov: H1 ✅ H2 ⛔ H3 ✅ H4 ✅. @GID_RESULTS.md, `prereg/predict_gid.md`
 
