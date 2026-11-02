@@ -1,0 +1,32 @@
+{
+ "G0": {
+  "SegEarth-OV3": [
+   32.805029702978665,
+   32.81,
+   true
+  ],
+  "SegEarth-OV": [
+   42.47594803067954,
+   42.45,
+   true
+  ]
+ },
+ "H1": 9.670918327700875,
+ "H2": [
+  -5.8182681997788395,
+  -9.20784518664871,
+  -2.4286912129089697
+ ],
+ "H3": [
+  6.694917497700001,
+  3.5785527118544542
+ ],
+ "H4": 0.0,
+ "verdict": {
+  "H1": true,
+  "H2": false,
+  "H3": true,
+  "H4": true
+ },
+ "branch": "H1 \u2705 H2 \u26d4 \u2192 the reversal survives equal calibration on real 4 m imagery; with the simulation, the cause is sensor, region or labels, not resolution alone."
+}
