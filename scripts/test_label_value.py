@@ -165,6 +165,37 @@ def main():
         assert c4[('MaskCLIP', 'SCLIP')]['lev'] == 0 and math.isinf(c4[('SegEarth-OV', 'SegEarth-OV3')]['lev'])
         assert o4['T0'] and all(abs(v) <= 0.02 for v in o4['T0'].values()), o4['T0']
         print('  6. --cal-split on (conf, pred) caches: T0 passes, identical successor LEV 0, perfect successor > 200 ✓')
+        # 7. prereg/predict_calibration_draws.md: more draws (recorded first, digests checked) and a nested bootstrap
+        out5 = root / 'nest' / 'loveda.json'
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'label_value.py'), 'run', '--dataset', 'loveda',
+                            '--fair-json', str(root / 'fair' / '*.json'), '--reps', '3', '--ns', '0', '5', '10', '200',
+                            '--boot', '30', '--scene-re', r'^(\d+)_', '--draws', '6', '--nested', '--json', str(out5)],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o5 = json.loads(out5.read_text())
+        assert [d['recorded'] for d in o5['draws']] == [True] * 3 + [False] * 3, o5['draws']
+        assert all(g['ok'] for g in o5['gates'].values()), o5['gates']
+        for c in o5['cells']:
+            v, b0 = c['lev'], c['lev_boot_nested'][0]
+            assert (math.isinf(v) and b0 >= 1e9) or abs(v - b0) < 1e-6, (c['older'], c['newer'], v, b0)
+            assert c['lev_ci_nested'][0] <= c['lev_ci_nested'][1] and len(c['lev_boot_nested']) == 30
+        assert len(set(d['cal_digest'] for d in o5['draws'])) == 6
+        print('  7. --draws 6 --nested: recorded draws reproduce, 3 new draws, identity row = point LEV ✓')
+        # 8. --group-map / --scene-map: new spatial draws, every method on the same tiles
+        stems = sorted(f.stem for f in (root / 'MaskCLIP').glob('*.npz'))
+        gm = {st: f'g{i % 7}' for i, st in enumerate(stems)}
+        (root / 'gm.json').write_text(json.dumps({'map': gm}))
+        out6 = root / 'gm' / 'loveda.json'
+        r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'label_value.py'), 'run', '--dataset', 'loveda',
+                            '--fair-json', str(root / 'fair' / '*.json'), '--reps', '3', '--ns', '0', '5', '10', '200',
+                            '--boot', '30', '--group-map', str(root / 'gm.json'), '--scene-map', str(root / 'gm.json'),
+                            '--draws', '4', '--nested', '--json', str(out6)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout[-2500:] + r.stderr[-2500:]
+        o6 = json.loads(out6.read_text())
+        assert len(o6['draws']) == 4 and not any(d['recorded'] for d in o6['draws'])
+        c6 = {(c['older'], c['newer']): c for c in o6['cells']}
+        assert c6[('MaskCLIP', 'SCLIP')]['lev'] == 0 and math.isinf(c6[('SegEarth-OV', 'SegEarth-OV3')]['lev'])
+        print('  8. --group-map/--scene-map: 4 new group-disjoint draws, identical successor 0, perfect > 200 ✓')
     print('LABEL-VALUE-SELFTEST PASS')
 
 

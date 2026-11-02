@@ -76,13 +76,19 @@ def draw_split(cal_files, ev_files, same, a, seed):
         cal = sorted(cal)
         ev = sorted(set(ev_files) - set(cal))
         how = f'stratified, {len(keys)} strata'
-    elif a.group_re or a.group_block:
+    elif a.group_re or a.group_block or getattr(a, 'group_map', None):
         if not same:
             raise SystemExit('--group-re/--group-block only apply when calibration and evaluation '
                              'share one cache')
         rx = re.compile(a.group_re) if a.group_re else None
 
+        gmap = getattr(a, 'group_map', None)
+
         def grp(s):
+            if gmap is not None:      # prereg/predict_calibration_draws.md: stem -> spatial unit
+                if s not in gmap:
+                    raise SystemExit(f'--group-map has no group for tile {s!r}; fatal')
+                return gmap[s]
             if rx:
                 m = rx.search(s)
                 if not m:

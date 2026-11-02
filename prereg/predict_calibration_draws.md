@@ -57,3 +57,14 @@ Reference values (Table II, 3 draws, conditional bootstrap):
   The id-block numbers are kept only as a recorded sensitivity row.
 
 Runner `scripts/run_calibration_draws.sh`, scorer `scripts/calib_draws_score.py`, results `results/calib_draws/`.
+
+## Amendment A1 (2 Nov, before any arm was run): LoveDA pair intervals
+
+The LoveDA equal-calibration pair intervals (`results/b50_trainsplit/pair_loveda_*`, `results/audit_wave2/rsclip_loveda*`)
+also used id blocks as the scene unit. Their per-tile runs are in the repository (`results/audit_wave2/runs/loveda_*`),
+so they are re-scored with `audit_wave2.py pair --stats-scene-map results/loveda_blocks/scene_map_block4.json`. Only
+the unit changes. The draws stay the recorded ones and are still tile-random. Output `results/calib_draws/pairs_loveda/`.
+
+| | prediction | bar |
+|---|---|---|
+| P1 | every LoveDA pair keeps its rung-C verdict (resolved / not resolved, wave-2 rule) under spatial blocks | 4 of 4 pairs |

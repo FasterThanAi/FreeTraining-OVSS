@@ -146,10 +146,16 @@ def land_batch(S, taus, bg, real, nbins=200):
     return np.nanmean(iou[:, real], axis=1)
 
 
-def scene_weights(ev, seed, B, scene_re=None, scene_block=0):
-    """(B, len(ev)) bootstrap weights: evaluation SCENES resampled with replacement; row 0 is the identity."""
+def scene_weights(ev, seed, B, scene_re=None, scene_block=0, scene_map=None):
+    """(B, len(ev)) bootstrap weights: evaluation SCENES resampled with replacement; row 0 is the identity.
+    scene_map: {stem: scene} (prereg/predict_calibration_draws.md, LoveDA's reassembled 4x4 blocks)."""
     import re
-    if scene_block:
+    if scene_map is not None:
+        miss = [s for s in ev if s not in scene_map]
+        if miss:
+            raise SystemExit(f'⛔ --scene-map has no scene for {len(miss)} tiles, e.g. {miss[0]!r}')
+        keys = [scene_map[s] for s in ev]
+    elif scene_block:
         keys = [str(int(re.sub(r'\D', '', s)) // scene_block) for s in ev]
     elif scene_re:
         rx = re.compile(scene_re)
@@ -179,6 +185,15 @@ def boot_S(H_ev, W, chunk=20000):
     for j in range(0, F.shape[1], chunk):
         Hb[:, j:j + chunk] = W @ F[:, j:j + chunk].astype(np.float64)
     return suffix_sums(Hb.reshape((W.shape[0],) + H_ev.shape[1:]))
+
+
+def draw_index(D, B, seed=77):
+    """(B, D) calibration-draw resampling for the nested bootstrap; row 0 is the identity. One matrix for every
+    method of a dataset, so old and new are resampled together (prereg/predict_calibration_draws.md)."""
+    rs = np.random.default_rng([seed, D])
+    J = rs.integers(0, D, (B, D))
+    J[0] = np.arange(D)
+    return J
 
 
 def curve_of(rec, d, draws, reps, ns, rounds=3, boot=None):
@@ -246,6 +261,10 @@ def run(a):
     loaded, absent, gates = {}, [], {}
     ref_draws = None
     boot, extra, tgate = None, {}, {}
+    gmap = json.loads(Path(a.group_map).expanduser().read_text())['map'] if a.group_map else None
+    smap = json.loads(Path(a.scene_map).expanduser().read_text())['map'] if a.scene_map else None
+    if a.nested and not a.boot:
+        raise SystemExit('--nested needs --boot')
     for m in sorted(want):
         rec = recs[m]
         if a.cal_split:   # prereg/predict_loveda_trainsplit.md: calibration from another split, evaluation on all tiles
@@ -268,6 +287,13 @@ def run(a):
         sp = SimpleNamespace(calib=rec['calib'], **{k: rec['split'].get(k) for k in
                                                    ('stratify_re', 'group_re', 'group_block')})
         sp.group_block = sp.group_block or 0
+        if gmap is not None:      # prereg/predict_calibration_draws.md arms S-block / S-comp: new spatial draws
+            if sep:
+                raise SystemExit('--group-map needs calibration and evaluation in one cache')
+            sp.group_map, sp.group_re, sp.group_block, sp.stratify_re = gmap, None, 0, None
+        rec_seeds = [srec['seed'] for srec in rec['seeds']]
+        seeds = rec_seeds + [x for x in range(max(rec_seeds) + 1, 10 ** 6)][:max(0, a.draws - len(rec_seeds))]
+        fresh = bool(a.cal_split) or gmap is not None
         draws = []
         if a.cal_split:   # gate T0: the evaluation cache reproduces the record's all-tile full mIoU at the published tau
             from tau_oracle import confusion_at, per_class_iou
@@ -276,15 +302,16 @@ def run(a):
             if abs(fv - rec['full_A_all_tiles']) > 0.02:
                 raise SystemExit(f'⛔ T0: {m} evaluation cache gives {fv:.2f}, record {rec["full_A_all_tiles"]:.2f}')
             tgate[m] = round(fv - rec['full_A_all_tiles'], 4)
-        for srec in rec['seeds']:
-            cal, ev, _ = draw_split(cal_files, ev_files, not sep, sp, srec['seed'])
-            if a.cal_split:
-                draws.append(dict(seed=srec['seed'], cal=cal, ev=ev))
+        for sd in seeds:
+            cal, ev, _ = draw_split(cal_files, ev_files, not sep, sp, sd)
+            if fresh or sd not in rec_seeds:
+                draws.append(dict(seed=sd, cal=cal, ev=ev, recorded=False))
                 continue
+            srec = rec['seeds'][rec_seeds.index(sd)]
             ok = digest(cal) == srec['cal_digest'] and digest(ev) == srec['ev_digest']
             if not ok:
-                raise SystemExit(f'⛔ V0: {m} seed {srec["seed"]} does not reproduce the recorded draw')
-            draws.append(dict(seed=srec['seed'], cal=cal, ev=ev))
+                raise SystemExit(f'⛔ V0: {m} seed {sd} does not reproduce the recorded draw')
+            draws.append(dict(seed=sd, cal=cal, ev=ev, recorded=True))
         if ref_draws is None:
             ref_draws, ref_gt, ref_name = draws, dict(zip(d['stems'], d['gt'])), m
         else:
@@ -299,9 +326,11 @@ def run(a):
         if a.boot and boot is None:
             boot, nsc = {}, []
             for dr in draws:
-                boot[dr['seed']], ng = scene_weights(dr['ev'], dr['seed'], a.boot, a.scene_re, a.scene_block)
+                boot[dr['seed']], ng = scene_weights(dr['ev'], dr['seed'], a.boot, a.scene_re, a.scene_block, smap)
                 nsc.append(ng)
-            print(f'  bootstrap: {a.boot} resamples of {nsc} evaluation scenes per draw', flush=True)
+            J = draw_index(len(draws), a.boot)
+            print(f'  bootstrap: {a.boot} resamples of {nsc} evaluation scenes per draw'
+                  + (f'; nested over {len(draws)} calibration draws' if a.nested else ''), flush=True)
         cv = curve_of(rec, d, draws, a.reps, ns, boot=boot)
         if a.boot:   # prereg/predict_price_robustness.md items 4-5: does the published threshold fire; units
             idx = {s: i for i, s in enumerate(d['stems'])}
@@ -314,6 +343,9 @@ def run(a):
                             px_per_cal_tile=float(d['H'][cal0].sum(dtype=np.int64) / len(cal0)
                                                   * int(rec['grid_stride']) ** 2),
                             boot=np.mean([c['boot'] for c in cv], 0))
+            if a.nested:      # each resample: calibration draws with replacement, scenes resampled within each
+                Bd = np.stack([c['boot'] for c in cv])                  # (D, B, len(ns))
+                extra[m]['boot_nested'] = Bd[J, np.arange(a.boot)[:, None]].mean(1)
             for c in cv:
                 del c['boot']
             print(f'  {m}: published tau fires on {100 * extra[m]["fire"]:.2f}% of evaluation pixels; '
@@ -321,7 +353,7 @@ def run(a):
         g0 = max(abs(c['vals'][0] - s['A_land']) for c, s in zip(cv, rec['seeds']))
         g2 = max(abs(c['vals'][ns.index(BUDGET)] - s['B_land']) for c, s in zip(cv, rec['seeds'])) \
             if BUDGET in ns else 0.0
-        if a.cal_split:   # new draws: V1 does not apply (T0 above gates the evaluation cache instead)
+        if fresh:   # new draws: V1 does not apply (T0 above gates the evaluation cache instead)
             g0 = g2 = 0.0
         ok = g0 <= 0.05 and g2 <= 0.05
         gates[m] = dict(A=round(g0, 3), B=round(g2, 3), ok=ok, recached=d['recached'])
@@ -347,10 +379,17 @@ def run(a):
             if a.boot:
                 cell.update(robust_cell(L['curve'], loaded[pn]['curve'], loaded[pn]['A'],
                                         extra[po]['boot'], extra[pn]['boot'], ns))
+            if a.boot and a.nested:
+                rn = robust_cell(L['curve'], loaded[pn]['curve'], loaded[pn]['A'],
+                                 extra[po]['boot_nested'], extra[pn]['boot_nested'], ns)
+                cell.update({k + '_nested': rn[k] for k in ('lev_boot', 'lev_ci', 'gap_ci')})
             cells.append(cell)
     out = dict(dataset=a.dataset, ns=ns, reps=a.reps, methods=loaded, cells=cells, absent=absent, gates=gates)
     if a.cal_split:
         out.update(cal_split=a.cal_split, T0=tgate)
+    out.update(draws=[dict(seed=x['seed'], recorded=x['recorded'], cal_digest=digest(x['cal']),
+                           ev_digest=digest(x['ev']), n_cal=len(x['cal']), n_ev=len(x['ev'])) for x in ref_draws],
+               group_map=a.group_map, scene_map=a.scene_map, nested=bool(a.nested))
     if a.boot:
         out.update(boot=a.boot, scene_re=a.scene_re, scene_block=a.scene_block,
                    fire={m: v['fire'] for m, v in extra.items()},
@@ -494,6 +533,13 @@ def main():
     r.add_argument('--boot', type=int, default=0, help='prereg/predict_price_robustness.md: scene-bootstrap resamples')
     r.add_argument('--scene-re', default=None)
     r.add_argument('--scene-block', type=int, default=0)
+    r.add_argument('--scene-map', default=None, help='JSON {"map": {stem: scene}}: bootstrap scenes from a file')
+    r.add_argument('--group-map', default=None,
+                   help='JSON {"map": {stem: group}}: NEW group-disjoint calibration draws over these groups')
+    r.add_argument('--draws', type=int, default=0,
+                   help='number of calibration draws (recorded seeds first, then new seeds); default: recorded')
+    r.add_argument('--nested', action='store_true',
+                   help='prereg/predict_calibration_draws.md: also resample the calibration draws in the bootstrap')
     s = sub.add_parser('score')
     s.add_argument('--dir', required=True)
     s.add_argument('--md', required=True)

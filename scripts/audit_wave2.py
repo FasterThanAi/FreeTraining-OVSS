@@ -34,8 +34,14 @@ from eqcal.tiles import TileSet                        # noqa: E402
 SURVIVE = 0.5          # prereg §2: a lead survives if Delta >= +0.5 land cover and the interval excludes 0
 
 
-def scene_ids(names, scene_re=None, scene_block=0):
-    if scene_re:
+def scene_ids(names, scene_re=None, scene_block=0, scene_map=None):
+    if scene_map:       # prereg/predict_calibration_draws.md: JSON {"map": {stem: scene}}
+        M = json.loads(Path(scene_map).expanduser().read_text())['map']
+        miss = [n for n in names if n not in M]
+        if miss:
+            raise SystemExit(f'scene map has no scene for {len(miss)} tiles, e.g. {miss[0]!r}; fatal')
+        keys = [M[n] for n in names]
+    elif scene_re:
         rx = re.compile(scene_re)
         keys = []
         for n in names:
@@ -318,7 +324,7 @@ def cmd_pair(a):
         if (x['cal_digest'], x['ev_digest'], x['gt_digest']) != (y['cal_digest'], y['ev_digest'], y['gt_digest']):
             raise SystemExit('the two runs differ in draws or ground truth; fatal')
     land = stats.land_of(ra['bg'])
-    sid, _ = scene_ids(list(ra['tiles']), a.stats_scene_re, a.stats_scene_block)
+    sid, _ = scene_ids(list(ra['tiles']), a.stats_scene_re, a.stats_scene_block, a.stats_scene_map)
     rowsA, rowsC = [], []
     for k in range(A['CC'].shape[0]):
         m = A['inev'][k]
@@ -449,6 +455,7 @@ def main():
     q.add_argument('--b', required=True, help='eqcal report stem of the base')
     q.add_argument('--stats-scene-re', default=None)
     q.add_argument('--stats-scene-block', type=int, default=0)
+    q.add_argument('--stats-scene-map', default=None, help='JSON {"map": {stem: scene}}')
     q.add_argument('--json', required=True)
     s = sp.add_parser('scorecard')
     s.add_argument('--dir', default='results/audit_wave2')

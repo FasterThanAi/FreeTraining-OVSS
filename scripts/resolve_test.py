@@ -219,8 +219,14 @@ def step_cells(res):
 
 
 # ----------------------------------------------------------------------------- cache I/O
-def scene_ids(stems, scene_re, scene_block, per_tile):
-    if per_tile:
+def scene_ids(stems, scene_re, scene_block, per_tile, scene_map=None):
+    if scene_map:       # prereg/predict_calibration_draws.md arm R: JSON {"map": {stem: scene}}
+        M = json.loads(Path(scene_map).expanduser().read_text())['map']
+        miss = [s for s in stems if s not in M]
+        if miss:
+            raise SystemExit(f'⛔ G0: scene map has no scene for {len(miss)} tiles, e.g. {miss[0]!r}')
+        keys = [M[s] for s in stems]
+    elif per_tile:
         keys = stems
     elif scene_block:
         keys = [str(int(re.sub(r'\D', '', s)) // scene_block) for s in stems]
@@ -349,6 +355,7 @@ def main():
     g.add_argument('--scene-re')
     g.add_argument('--scene-block', type=int, default=0)
     g.add_argument('--scene-per-tile', action='store_true')
+    g.add_argument('--scene-map', default=None, help='JSON {"map": {stem: scene}}')
     ap.add_argument('--expect-scenes', type=int, default=None)
     ap.add_argument('--alt-root', default=None,
                     help='phase 2: where a method\'s recorded cache is gone, use <alt-root>/<dataset>_<method>/cache '
@@ -407,7 +414,7 @@ def main():
             raise SystemExit(f'⛔ G3: {nm} ground truth differs on {bad} tiles from {loaded[0][0]}')
         if d['nc'] != ref['nc'] or d['bg'] != ref['bg']:
             raise SystemExit(f'⛔ G3: {nm} class space differs')
-    sid, uniq = scene_ids(ref['stems'], a.scene_re, a.scene_block, a.scene_per_tile)
+    sid, uniq = scene_ids(ref['stems'], a.scene_re, a.scene_block, a.scene_per_tile, a.scene_map)
     if a.expect_scenes is not None and len(uniq) != a.expect_scenes:
         raise SystemExit(f'⛔ G0: {len(uniq)} scenes, expected {a.expect_scenes}')
     print(f'  {len(ref["stems"])} tiles, {len(uniq)} scenes, {len(loaded)} methods; G3 identical ground truth ✅')
@@ -415,7 +422,8 @@ def main():
     C = np.stack([d['C'] for _, d in loaded])
     res = analyse(C, sid, names, ref['real'], a.boot, a.seed)
     out = dict(dataset=a.dataset, boot=a.boot, result=res, cells=step_cells(res), absent=absent, gates=gates,
-               scene_rule=(a.scene_re or (f'id // {a.scene_block}' if a.scene_block else 'per tile')))
+               scene_rule=(a.scene_re or (f'map {a.scene_map}' if a.scene_map else
+                                       (f'id // {a.scene_block}' if a.scene_block else 'per tile'))))
     Path(a.json).expanduser().parent.mkdir(parents=True, exist_ok=True)
     Path(a.json).expanduser().write_text(json.dumps(out, indent=1))
     write_md(a.md, out)
