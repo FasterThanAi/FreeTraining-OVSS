@@ -86,13 +86,18 @@ identifiers. A reviewer asked whether the identifier order is spatial. We pre-re
 validation tiles share a block little more often than under random blocks, a block's tiles are spread over
 several reassembled regions, and the recorded draws put as many evaluation tiles next to a calibration tile as a
 random 200-tile split does. Within one domain the identifiers are close to a random order. The main paper therefore
-describes LoveDA's draws as random tile splits, re-scores LoveDA's pair intervals over the \lbSpBlocks{} spatial
-\(4\times4\) blocks (every verdict is unchanged), and pre-registers a re-draw of LoveDA's calibration over spatial
-blocks and over whole regions, with a nested bootstrap over ten calibration draws on every dataset
-(\texttt{predict\_calibration\_draws.md}). The design effect of identifier blocks still grows with block size
-(main paper, Sec.~VIII), so the identifiers carry some ordering that this check does not identify.
+describes LoveDA's draws as random tile splits and re-scores LoveDA's pair intervals, prices and design effect over
+the \lbSpBlocks{} spatial \(4\times4\) blocks (pre-registered, \texttt{predict\_calibration\_draws.md}). Every pair
+verdict is unchanged; the design effect is \auDeffLove{} over spatial blocks against \auDeffLoveId{} over identifier
+blocks, whose design effect still grows with block size, so the identifiers carry some ordering this check does not
+identify. Re-drawing LoveDA's calibration ten times (Table~\ref{tab:s_redraw}) with calibration and evaluation
+separated by the spatial blocks leaves the prices where the tile-random draws put them; separating them by whole
+reassembled regions makes two of the four priced steps unreachable within 200 tiles, so the prediction for that arm
+(at least three of four) failed. Labels from another region of LoveDA buy less than labels from the evaluated
+region, which is the threshold-transfer limit of the main paper at a smaller scale.
 
 \suppBlocks
+\suppRedraw
 
 \section{Pre-registrations}
 Table~\ref{tab:s_prereg} lists the files behind every reported result. The pre-registrations of directions that
@@ -102,10 +107,11 @@ closed (Sec.~\ref{sec:s_closed}) are in the same folder.
 
 \section{The price of every step}
 Tables~\ref{tab:s_lev_loveda}--\ref{tab:s_lev_dlrsd} give, for each step, the older method's land-cover mIoU at
-each label budget (mean over the three recorded draws and 20 subsets of each draw's calibration tiles), the newer
-method's target, the price, and the price within each draw. A price whose draws disagree (for example one draw
-above 200 and two below) is where the calibration curve is flat near its target; the main paper's intervals are
-conditional on these draws, and the nested analysis is pre-registered.
+each label budget (mean over \prDraws{} calibration draws, the three recorded ones and seven more drawn by the same
+rule, and 20 subsets of each draw's calibration tiles), the newer method's target, the price with its nested 95\%
+interval, and the range of the price over the draws. A price whose draws disagree (some above 200, some below) is
+where the calibration curve is flat near its target. LoveDA's batch-50 ConInfer step keeps its three recorded
+draws, because its cache was not on disk for the ten-draw run.
 
 \suppLev
 

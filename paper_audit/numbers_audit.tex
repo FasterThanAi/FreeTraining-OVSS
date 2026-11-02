@@ -56,16 +56,20 @@
 \newcommand{\auClearVsSclipLove}{$-$0.18} \newcommand{\auClearVsSclipPots}{$-$1.20}
 
 % ---- the statistical unit (RS)
-\newcommand{\auDeffPots}{7.19} \newcommand{\auDeffLove}{8.24}
+\newcommand{\auDeffPots}{7.19} \newcommand{\auDeffLove}{4.62}   % LoveDA over 175 spatial 4x4 blocks (results/calib_draws/resolve_loveda_block4.json, prereg/predict_calibration_draws.md S3)
+\newcommand{\auDeffLoveId}{8.24} \newcommand{\auSeSceneLoveId}{1.48}   % recorded, over id blocks (not spatial)
 \newcommand{\auDeffUav}{7.00}  \newcommand{\auDeffVai}{3.23} \newcommand{\auDeffDlr}{1.00}
 \newcommand{\auSeTilePots}{0.48} \newcommand{\auSeScenePots}{1.29}
-\newcommand{\auSeTileLove}{0.51} \newcommand{\auSeSceneLove}{1.48}
+\newcommand{\auSeTileLove}{0.51} \newcommand{\auSeSceneLove}{1.11}
 \newcommand{\auSeTileUav}{1.01}  \newcommand{\auSeSceneUav}{2.68}
 \newcommand{\auSeTileVai}{0.73}  \newcommand{\auSeSceneVai}{1.31}
 \newcommand{\auUavCI}{6.5}       % +/- for one method on UAVid val (t_6 x 2.68)
 \newcommand{\auUavFlights}{7}
-\newcommand{\auSteps}{29}  \newcommand{\auStepsTileSig}{26}
-\newcommand{\auStepsFlip}{7}  \newcommand{\auStepsFlipPct}{27\%}
+% LoveDA re-scored over spatial blocks (S4); its batch-8 ConInfer step could not be (cache gone), so one step fewer
+\newcommand{\auSteps}{28}  \newcommand{\auStepsTileSig}{25}
+\newcommand{\auStepsFlip}{6}  \newcommand{\auStepsFlipPct}{24\%}
+% recorded, LoveDA over id blocks: 7 of 26 tile-significant steps (27%) of 29; P2b was scored on these
+\newcommand{\auStepsRec}{29} \newcommand{\auStepsTileSigRec}{26} \newcommand{\auStepsFlipRec}{7} \newcommand{\auStepsFlipPctRec}{27\%}
 \newcommand{\auStepsBackward}{5}
 \newcommand{\auStepsBar}{33\%}
 \newcommand{\auUavMdeLo}{1.77}  \newcommand{\auUavMdeHi}{6.11}
@@ -153,3 +157,11 @@
 % ---- student training settings (scripts/student_distill.py defaults, used in every recorded run)
 \newcommand{\stIters}{2000} \newcommand{\stBatchSz}{8} \newcommand{\stCrop}{512}
 \newcommand{\stAlphas}{\(\{0, 0.25, 0.5, 1, 2, 4\}\)}
+
+% ---- ten calibration draws and spatial LoveDA (prereg/predict_calibration_draws.md, results/calib_draws/SCORECARD.md)
+\newcommand{\cdSblockReach}{4 of 4}   \newcommand{\cdSblockMed}{6}   \newcommand{\cdArmNLoveMed}{7}
+\newcommand{\cdScompReach}{2 of 4}    \newcommand{\cdComps}{11}
+\newcommand{\cdScompMaskSclip}{\(>\)200 [11, \(>\)200]}  \newcommand{\cdScompSclipGem}{15 [4, \(>\)200]}
+\newcommand{\cdScompNacSo}{\(>\)200 [76, \(>\)200]}
+\newcommand{\cdScompEvLo}{1016} \newcommand{\cdScompEvHi}{1384}
+\newcommand{\cdLoveCommon}{six}       % LoveDA steps re-scored over spatial blocks with unchanged verdicts

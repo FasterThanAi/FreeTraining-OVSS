@@ -92,37 +92,62 @@ def prereg_index():
 
 
 def lev_tables():
-    lv = {ds: json.loads((ROOT / 'results/label_value' / f'{ds}.json').read_text()) for ds in ORDER}
-    b50 = {}
-    for ds in ('loveda', 'potsdam'):
-        f = ROOT / 'results/b50_trainsplit' / f'lev_{ds}_b50.json'
-        if f.is_file():
-            b50[ds] = json.loads(f.read_text())
+    import sys
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from price_cells import load      # ten draws, nested intervals (prereg/predict_calibration_draws.md)
+    P = load(ROOT)
     out = []
     for ds in ORDER:
-        r = lv[ds]
+        r = P[ds]
         ns = r['ns']
         rows = []
         for c in r['cells']:
-            src = r
-            if c['newer'] == 'ConInfer' and ds in b50:
-                c = next(x for x in b50[ds]['cells'] if x['older'] == c['older'] and x['newer'] == 'ConInfer')
-                src = b50[ds]
-            if c['kind'] == 'lineage':
+            if c['kind'] == 'lineage' or '_curve' not in c:
                 continue
-            cur = src['methods'][c['older']]['curve']
-            tgt = src['methods'][c['newer']]['A']
             nm = f"{esc(c['older'])} \\(\\to\\) {esc(c['newer'])}" + ('\\(^\\ast\\)' if c['kind'] == 'control' else '')
-            rows.append(f"{nm} & {n2(tgt)} & " + ' & '.join(n2(v) for v in cur) + f" & {lev(c['lev'])} & "
-                        + ', '.join(lev(x) for x in c['lev_per_draw']))
+            pd = [x for x in c['lev_per_draw']]
+            ci = c.get('lev_ci')
+            rows.append(f"{nm} & {n2(c['_target'])} & " + ' & '.join(n2(v) for v in c['_curve'])
+                        + f" & {lev(c['lev'])}" + ('' if c['nested'] else '\\(^\\ddagger\\)')
+                        + (f" [{lev(ci[0])}, {lev(ci[1])}]" if ci else '')
+                        + f" & {lev(min(pd))}--{lev(max(pd))} ({len(pd)})")
         out.append(table(f'{DSN[ds]}: the older method\'s land-cover mIoU with lever~1 fitted on \\(n\\) labelled '
-                         'tiles (mean of the draws and 20 subsets), the newer method\'s target at its published '
-                         'setting, the price, and the price in each calibration draw. \\(^\\ast\\)control (backbone '
-                         'change).' + (' ConInfer at its published batch of 50.' if ds in b50 else ''),
+                         f'tiles (mean over {r["draws"]} calibration draws and 20 subsets of each), the newer method\'s '
+                         'target at its published setting, the price with its 95\\% interval (nested bootstrap over '
+                         'draws and evaluation scenes), and the range of the price over the draws (number of draws). '
+                         '\\(^\\ast\\)control (backbone change).'
+                         + (' ConInfer at its published batch of 50.' if ds in ('loveda', 'potsdam') else '')
+                         + (' \\(^\\ddagger\\)three recorded draws, interval over evaluation scenes only.'
+                            if any(not c['nested'] for c in r['cells']) and r['nested'] else ''),
                          f'tab:s_lev_{ds}', 'lr' + 'r' * len(ns) + 'rl',
                          'older \\(\\to\\) newer & target & ' + ' & '.join(f'\\(n={n}\\)' for n in ns)
-                         + ' & LEV & per draw', rows, size=r'\scriptsize', long=True))
+                         + ' & LEV [95\\%] & over draws', rows, size=r'\scriptsize', long=True))
     return '\n'.join(out)
+
+
+def redraw_table():
+    """LoveDA re-drawn over spatial blocks and over whole regions (prereg/predict_calibration_draws.md S1, S2)."""
+    N = {(c['older'], c['newer']): c for c in json.loads((ROOT / 'results/calib_draws/loveda.json').read_text())['cells']}
+    rows = []
+    for key, lab in (('loveda_sblock', 'spatial blocks'), ('loveda_scomp', 'whole regions')):
+        r = json.loads((ROOT / 'results/calib_draws' / f'{key}.json').read_text())
+        ev = [d['n_ev'] for d in r['draws']]
+        first = True
+        for c in r['cells']:
+            if c['kind'] != 'step' or c['step_A'] <= 0:
+                continue
+            ci, n = c['lev_ci_nested'], N.get((c['older'], c['newer']))
+            rows.append(f"{lab + f' ({min(ev)}--{max(ev)})' if first else ''} & {esc(c['older'])} \\(\\to\\) "
+                        f"{esc(c['newer'])} & {n2(c['step_A'], True)} & {lev(c['lev'])} [{lev(ci[0])}, {lev(ci[1])}] & "
+                        f"{lev(n['lev']) if n else '---'}")
+            first = False
+        rows.append(r'\midrule')
+    return table('LoveDA calibration re-drawn ten times with calibration and evaluation separated by the spatial '
+                 '\\(4\\times4\\) blocks of the reassembled layout, or by whole reassembled regions (evaluation '
+                 'tiles per draw in brackets): positive CLIP-lineage steps, their price with its nested 95\\% '
+                 'interval, and the price under the tile-random draws (pre-registered, '
+                 '\\texttt{predict\\_calibration\\_draws.md}; S2, region-disjoint, failed).', 'tab:s_redraw', 'llrrr',
+                 'separated by & older \\(\\to\\) newer & step & LEV [95\\%] & tile-random', rows[:-1], long=True)
 
 
 def eqcal_table():
@@ -155,8 +180,13 @@ def eqcal_table():
 
 def resolve_table():
     rows = []
+    sp0 = ROOT / 'results/calib_draws/resolve_loveda_block4.json'
+    nsp = json.loads(sp0.read_text())['result']['scenes'] if sp0.is_file() else '?'
     for ds in ORDER:
         f = ROOT / 'results/resolve_phase2' / f'{ds}.json'
+        sp = ROOT / 'results/calib_draws/resolve_loveda_block4.json'
+        if ds == 'loveda' and sp.is_file():   # prereg/predict_calibration_draws.md S3/S4: spatial blocks replace id blocks
+            f = sp
         if not f.is_file():
             continue
         r = json.loads(f.read_text())
@@ -173,7 +203,8 @@ def resolve_table():
     return table('Every step and cross-generation cell of the statistical-unit analysis: land-cover change at the '
                  'published setting with 95\\% jackknife intervals at the tile and the scene unit, and the scene-unit '
                  'minimum detectable effect. \\(^\\dagger\\)significant at one unit and not the other. LoveDA uses '
-                 'identifier blocks (not spatial, Sec.~\\ref{sec:s_blocks}).', 'tab:s_resolve', 'lllrrrr',
+                 f'the {nsp} spatial \\(4\\times4\\) blocks of the reassembled layout (Sec.~\\ref{{sec:s_blocks}}); its '
+                 'batch-8 ConInfer step, scene-unit not significant over identifier blocks, could not be re-scored.', 'tab:s_resolve', 'lllrrrr',
                  'dataset & older \\(\\to\\) newer & kind & \\(\\Delta\\) & tile 95\\% & scene 95\\% & MDE', rows,
                  size=r'\scriptsize', long=True)
 
@@ -235,7 +266,8 @@ def main():
              r'\newcommand{\suppResolve}{' + '\n' + resolve_table() + '}',
              r'\newcommand{\suppGsd}{' + '\n' + gsd_table() + '}',
              r'\newcommand{\suppGid}{' + '\n' + gid_table() + '}',
-             r'\newcommand{\suppBlocks}{' + '\n' + blocks_table() + '}']
+             r'\newcommand{\suppBlocks}{' + '\n' + blocks_table() + '}',
+             r'\newcommand{\suppRedraw}{' + '\n' + redraw_table() + '}']
     OUT.write_text('\n'.join(parts) + '\n')
     print(f'wrote {OUT}')
 

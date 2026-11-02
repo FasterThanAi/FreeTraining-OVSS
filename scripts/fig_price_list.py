@@ -2,7 +2,7 @@
 
     python scripts/fig_price_list.py --out docs/fig_price_list      # writes .png and .pdf
 
-Reads results/label_value/{loveda,potsdam,vaihingen,uavid,dlrsd}.json (those present) and results/price_list/{P-ctx,V-ctx,U-word}.json and prints
+Reads the price cells of scripts/price_cells.py (results/calib_draws, ten draws; else results/label_value) and results/price_list/{P-ctx,V-ctx,U-word}.json and prints
 every plotted number beside its source, so the figure cannot drift from the results.
 """
 import argparse
@@ -32,15 +32,14 @@ def short(m):
 
 def rows():
     steps, ctrl, free = [], [], []
+    import sys
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from price_cells import load      # ten draws, nested (prereg/predict_calibration_draws.md); ConInfer at batch 50
+    P = load(ROOT)
     for ds in ('loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd'):
-        f = ROOT / 'results/label_value' / f'{ds}.json'
-        if not f.is_file():                                              # v2 datasets appear once run
+        if ds not in P:
             continue
-        r = json.loads(f.read_text())
-        b = ROOT / 'results/b50_trainsplit' / f'lev_{ds}_b50.json'   # ConInfer at its published batch (50)
-        if b.is_file():
-            nb = {(c['older'], c['newer']): c for c in json.loads(b.read_text())['cells'] if c['newer'] == 'ConInfer'}
-            r['cells'] = [nb.get((c['older'], c['newer']), c) for c in r['cells']]
+        r = P[ds]
         for c in r['cells']:
             v = num(c['lev'])
             lab = f'{DS[ds]} · {short(c["older"])} → {short(c["newer"])}  (+{c["step_A"]:.2f})'
