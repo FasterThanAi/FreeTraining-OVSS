@@ -161,6 +161,10 @@
 % ---- ten calibration draws and spatial LoveDA (prereg/predict_calibration_draws.md, results/calib_draws/SCORECARD.md)
 \newcommand{\cdSblockReach}{5 of 5}   \newcommand{\cdSblockMed}{8}   \newcommand{\cdArmNLoveMed}{9}
 \newcommand{\cdScompReach}{2 of 5}    \newcommand{\cdComps}{11}
+\newcommand{\cdScompOut}{three}        % 5 steps minus the 2 that stay within 200 (S2)
+% ---- metric reconciliation, UAVid word (VOCABULARY_RESULTS.md §1, UAVID_RESULTS.md §19; results/price_list/U-word.json)
+%      full mIoU +3.53 over 7 classes = (6 x land-cover +4.30 + catch-all -1.07) / 7, same 70 val frames
+\newcommand{\auUavBgDelta}{$-$1.07} \newcommand{\auUavBgA}{55.23} \newcommand{\auUavBgB}{54.16}
 \newcommand{\cdScompMaskSclip}{\(>\)200 [11, \(>\)200]}  \newcommand{\cdScompSclipGem}{15 [4, \(>\)200]}
 \newcommand{\cdScompNacSo}{\(>\)200 [76, \(>\)200]}
 \newcommand{\cdScompCn}{\(>\)200 [14, \(>\)200]}  % ConInfer b50, prereg A2 (results/calib_draws/loveda_scomp.json)

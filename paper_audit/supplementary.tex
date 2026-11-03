@@ -123,6 +123,15 @@ both residual settings were run: the SegEarth-OV reimplementation (residual remo
 
 \suppEqcal
 
+\section{How many resamples, and how many tests}
+Table~\ref{tab:s_mc} bounds the Monte Carlo error of every price interval from its stored resamples, and
+Table~\ref{tab:s_holm} lists the three families of confirmatory interval claims with Holm-adjusted \(p\)-values
+(\texttt{scripts/stat\_checks.py}). The equal-budget \(p\)-values use a normal approximation to the nested interval;
+they show which claims survive correction and are not exact tail probabilities. No conclusion in the paper
+changes under the correction.
+
+\suppStat
+
 \section{The statistical unit, every step}
 Table~\ref{tab:s_resolve}.
 
@@ -138,10 +147,12 @@ result on GID. On GID, \texttt{built-up} is the class calibration repairs for SA
 
 \section{The equal-calibration tool}
 \texttt{eqcal} was re-run on nine recorded equal-calibration runs. It reproduces the calibration draws, the ground
-truth, the per-class IoU at every rung and the fitted thresholds and scales on all nine. On four runs the counts of
-pixels recovered at rung~C differ from the recorded counts by a few pixels out of millions; the project's own script
-re-run today differs from its record in exactly the same way, and the tool equals it. The likely cause, not tested,
-is exact ties between float16 scores under the per-class scale. These counts are not quoted in the paper.
+truth, the per-class IoU and mIoU at every rung and the fitted thresholds and scales exactly, on all nine, so every
+reported mIoU and conclusion reproduces. One auxiliary count differs: on four runs the number of pixels recovered at
+rung~C differs from the recorded count by at most 34 pixels out of millions; the project's own script re-run today
+differs from its record in exactly the same way, and the tool equals it. We have not identified the cause; exact ties
+between float16 scores under the per-class scale are a plausible, unverified explanation. These counts are not quoted
+in the paper.
 Comparison is refused unless tiles, labels and draws are identical.
 
 \section{Directions that closed}

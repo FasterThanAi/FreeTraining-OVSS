@@ -2412,3 +2412,19 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   the 3 recorded draws. All 22 steps now on ten draws: N1 12 / 22, N2 17 of 22, N4 19 of 22; S1 5 of 5 (median 8 vs 9);
   S2 ⛔ 2 of 5 (ConInfer step > 200 too); S4 1 vs 1 after the scorer reads `resolve_loveda_block4_coninfer_b8.json`.
 - LoveDA SegEarth-OV → ConInfer 14 [7, 111]; ‡ marker removed from Table II; paper and supplement rebuilt (18 / 9 pp).
+
+## 3 Nov 2026 — review v3 (ChatGPT): metrics, protocol, statistics
+- Verified against the result files. Genuine: (1) UAVid word +3.53 is full mIoU and +4.30 land-cover on the same 70
+  frames (catch-all −1.07; (6·4.30 − 1.07)/7 = 3.53), neighbourhood +4.25/+2.82 full vs +5.04/+3.51 land, never
+  labelled in the abstract or Table I; (2) the testbed paragraph still said every price used 3 draws (my edit of
+  2 Nov updated the price section only); (3) no inventory, no per-dataset medians, no multiplicity, B = 400 unchecked.
+- Paper: metric labels in abstract and Table I, new Table (metrics and evaluation sets), new Table (experiment
+  inventory, RSCLIP as an additional challenger), protocol split 3 / 10 draws, region-disjoint limit in abstract and
+  conclusion, "unreported" defined, ConInfer batch effect reworded as batch-context sensitivity, Table per-dataset
+  prices (tiles, Mpx, ha), multiplicity paragraph, MC-error sentence, three 2026 related-work citations, Holm 1979.
+  Conclusion no longer says "uncounted labelled budget" (implied tuning on labels).
+- `scripts/stat_checks.py` (CPU): Holm keeps 19 of 22 equal-budget gaps, 4 of 4 context gains, 0 resolved challenger
+  leads; MC error from the stored 400 resamples: 3 of 22 endpoints could change side of the budget, pooled-median
+  97.5th 21–30 (bar 50). Supplement gains Tables S-mc and S-holm; float16 wording now "unverified".
+- Pre-registered, not run (workstation): `prereg/predict_coninfer_batch_permutation.md` + `scripts/run_coninfer_batchperm.sh`
+  (GPU ~2–3 h); `prereg/predict_calibration_draws.md` A3 + `scripts/run_boot2000.sh` (CPU, hours).

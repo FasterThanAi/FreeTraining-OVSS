@@ -78,3 +78,19 @@ LoveDA's ConInfer caches (batch 50 and batch 8) had been deleted before the run,
 - **N, S-block, S-comp:** ConInfer at batch 50 is re-cached histogram-only (`scripts/run_calib_draws_coninfer.sh`),
   gated on the recorded 39.79 and on label_value's V1 gate for the three recorded draws; the three LoveDA arms are
   re-run with exactly the settings above. The bars and branches stay as written; S1 and S2 are re-scored on 5 steps.
+
+## Amendment A3 (3 Nov, before the run): convergence of arm N at 2,000 resamples
+
+Third external review (ChatGPT v3, D.2): 400 resamples give coarse 95% tails. `scripts/stat_checks.py` bounds the
+Monte Carlo error from the stored 400 (3 of 22 endpoints could change side of the budget; pooled-median 97.5th
+percentile 21–30). Arm N is re-run with `--boot 2000` and nothing else changed (`scripts/run_boot2000.sh`, output
+`results/calib_draws_b2000/`; the 400-resample files stay as they are). The point prices do not depend on B.
+
+| | prediction | bar |
+|---|---|---|
+| B1 | every point price is identical to arm N at 400 | 22 of 22 |
+| B2 | each interval endpoint at 2000 lies inside the stat_checks range of its 400-resample endpoint | ≥ 40 of 44 endpoints |
+| B3 | the headline is unchanged: pooled-median 97.5th percentile ≤ 50, ahead at equal budget | ≤ 50; 19 of 22 |
+
+Branch: B1–B3 ✅ → the paper's intervals stay at 400, with the 2000-resample check reported beside them; B2 ⛔ →
+the 2000-resample intervals replace the 400 ones in Table II and every derived count is re-read.

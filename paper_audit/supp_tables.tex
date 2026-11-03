@@ -400,3 +400,86 @@ whole regions (1016--1384) & MaskCLIP-pub \(\to\) SCLIP-pub & +4.88 & \(>\)200 [
 \end{tabular}
 \end{table*}
 }
+\newcommand{\suppStat}{
+\begin{table*}[!tp]\centering
+\caption{Monte Carlo error of the nested-bootstrap price intervals (400 resamples). Each endpoint is an order statistic; the last two columns span the order statistics within a 95\% binomial interval for the rank of the 2.5th and 97.5th percentiles (ranks 4--17 and 383--396). Pooled median's 97.5th percentile: 22, range 21--30.}
+\label{tab:s_mc}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\toprule
+dataset & step & LEV & 95\% & lower could be & upper could be \\
+\midrule
+LoveDA & MaskCLIP-pub \(\to\) SCLIP-pub & 9 & [6, 14] & 6--6 & 13--16 \\
+LoveDA & SCLIP-pub \(\to\) GEM-pub & 5 & [4, 6] & 4--4 & 6--7 \\
+LoveDA & GEM-pub \(\to\) ClearCLIP & \(<\)1 & [\(<\)1, \(<\)1] & \(<\)1--\(<\)1 & \(<\)1--1 \\
+LoveDA & NACLIP \(\to\) SegEarth-OV & 18 & [11, 30] & 10--12 & 25--38 \\
+LoveDA & SegEarth-OV \(\to\) ConInfer & 14 & [7, 111] & 6--7 & 49--\(>\)200 \\
+Potsdam & MaskCLIP-pub \(\to\) SCLIP-pub & \(>\)200 & [\(>\)200, \(>\)200] & \(>\)200--\(>\)200 & \(>\)200--\(>\)200 \\
+Potsdam & GEM-pub \(\to\) ClearCLIP & 111 & [35, \(>\)200] & 30--37 & \(>\)200--\(>\)200 \\
+Potsdam & NACLIP \(\to\) SegEarth-OV & \(>\)200 & [\(>\)200, \(>\)200] & \(>\)200--\(>\)200 & \(>\)200--\(>\)200 \\
+Potsdam & SegEarth-OV \(\to\) ConInfer & 56 & [9, \(>\)200] & 8--11 & \(>\)200--\(>\)200 \\
+Potsdam & SegEarth-OV3 \(\to\) ProC-SAM3 & 62 & [34, 165] & 28--34 & 145--\(>\)200 \\
+Vaihingen & MaskCLIP-pub \(\to\) SCLIP-pub & 4 & [3, 4] & 3--3 & 4--4 \\
+Vaihingen & GEM-pub \(\to\) ClearCLIP & 3 & [2, 3] & 2--2 & 3--3 \\
+Vaihingen & ClearCLIP \(\to\) NACLIP & 2 & [2, 2] & 2--2 & 2--3 \\
+Vaihingen & NACLIP \(\to\) SegEarth-OV & \(<\)1 & [\(<\)1, 1] & \(<\)1--\(<\)1 & 1--2 \\
+UAVid & MaskCLIP-pub \(\to\) SCLIP-pub & 3 & [2, 4] & 2--2 & 4--5 \\
+UAVid & SCLIP-pub \(\to\) GEM-pub & 5 & [3, \(>\)200] & 2--3 & 63--\(>\)200 \\
+UAVid & GEM-pub \(\to\) ClearCLIP & 7 & [4, \(>\)200] & 4--4 & \(>\)200--\(>\)200 \\
+UAVid & ClearCLIP \(\to\) NACLIP & 2 & [\(<\)1, 3] & \(<\)1--\(<\)1 & 3--3 \\
+UAVid & NACLIP \(\to\) SegEarth-OV & \(>\)200 & [\(>\)200, \(>\)200] & \(>\)200--\(>\)200 & \(>\)200--\(>\)200 \\
+DLRSD & MaskCLIP \(\to\) SCLIP & \(>\)200 & [\(>\)200, \(>\)200] & \(>\)200--\(>\)200 & \(>\)200--\(>\)200 \\
+DLRSD & SCLIP \(\to\) GEM & 42 & [40, 45] & 39--40 & 45--46 \\
+DLRSD & NACLIP \(\to\) SegEarth-OV & \(>\)200 & [\(>\)200, \(>\)200] & \(>\)200--\(>\)200 & \(>\)200--\(>\)200 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tp]\centering
+\caption{Holm-adjusted families. Equal budget: newer minus older at \(n=200\), normal approximation from the nested interval. Context: \(c-a\) on Potsdam, jackknife \(t\) over 14 source images. Challenger: challenger minus baseline after equal calibration, scene-unit interval.}
+\label{tab:s_holm}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\toprule
+family & comparison & estimate & 95\% & \(p\) & Holm \(p\) \\
+\midrule
+equal budget & LoveDA MaskCLIP-pub  \(\to\)  SCLIP-pub & +3.89 & [+3.60, +4.13] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & LoveDA SCLIP-pub  \(\to\)  GEM-pub & +2.48 & [+2.27, +2.69] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & LoveDA GEM-pub  \(\to\)  ClearCLIP & +0.54 & [+0.39, +0.70] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & LoveDA NACLIP  \(\to\)  SegEarth-OV & +4.03 & [+3.90, +4.19] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & LoveDA SegEarth-OV  \(\to\)  ConInfer & +1.54 & [+0.99, +2.13] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Potsdam MaskCLIP-pub  \(\to\)  SCLIP-pub & +3.06 & [+2.61, +3.53] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Potsdam GEM-pub  \(\to\)  ClearCLIP & +2.94 & [+2.77, +3.11] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Potsdam NACLIP  \(\to\)  SegEarth-OV & +6.36 & [+6.13, +6.59] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Potsdam SegEarth-OV  \(\to\)  ConInfer & +2.22 & [+1.44, +3.05] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Potsdam SegEarth-OV3  \(\to\)  ProC-SAM3 & -0.25 & [-0.57, +0.06] & 0.1290 & 0.2579 \\
+equal budget & Vaihingen MaskCLIP-pub  \(\to\)  SCLIP-pub & +2.48 & [+2.03, +2.77] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Vaihingen GEM-pub  \(\to\)  ClearCLIP & +2.18 & [+1.79, +2.47] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Vaihingen ClearCLIP  \(\to\)  NACLIP & +1.88 & [+1.67, +2.12] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & Vaihingen NACLIP  \(\to\)  SegEarth-OV & +1.80 & [+1.45, +2.15] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & UAVid MaskCLIP-pub  \(\to\)  SCLIP-pub & +0.98 & [-0.31, +1.83] & 0.0711 & 0.2132 \\
+equal budget & UAVid SCLIP-pub  \(\to\)  GEM-pub & +2.64 & [+1.82, +3.32] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & UAVid GEM-pub  \(\to\)  ClearCLIP & +2.81 & [+2.10, +3.35] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & UAVid ClearCLIP  \(\to\)  NACLIP & +0.14 & [-0.05, +0.73] & 0.4903 & 0.4903 \\
+equal budget & UAVid NACLIP  \(\to\)  SegEarth-OV & +4.08 & [+3.59, +4.42] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & DLRSD MaskCLIP  \(\to\)  SCLIP & +7.45 & [+7.21, +7.71] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & DLRSD SCLIP  \(\to\)  GEM & +0.72 & [+0.61, +0.83] & \(<\)0.0001 & \(<\)0.0001 \\
+equal budget & DLRSD NACLIP  \(\to\)  SegEarth-OV & +3.01 & [+2.88, +3.16] & \(<\)0.0001 & \(<\)0.0001 \\
+\midrule
+context & Potsdam context c-a SAM 3 & +4.49 & [+2.10, +6.88] & 0.0014 & 0.0036 \\
+context & Potsdam context c-a SegEarth-OV & +4.53 & [+2.67, +6.38] & 0.0002 & 0.0006 \\
+context & Potsdam context c-a ConInfer & +5.31 & [+2.53, +8.10] & 0.0012 & 0.0036 \\
+context & Potsdam context c-a ProC-SAM3 & +2.75 & [+0.30, +5.21] & 0.0308 & 0.0308 \\
+\midrule
+challenger & loveda ConInfer-b50 - SegEarth-OV (C, land) & +0.13 & [-1.33, +1.59] & 0.8513 & 0.8513 \\
+challenger & potsdam ConInfer-b50 - SegEarth-OV (C, land) & +1.60 & [-0.28, +3.47] & 0.0888 & 0.3553 \\
+challenger & dlrsd RSCLIP - SegEarth-OV (C, land) & +0.25 & [-0.28, +0.78] & 0.3446 & 0.6892 \\
+challenger & loveda RSCLIP - SegEarth-OV (C, land) & -0.88 & [-1.11, -0.65] & \(<\)0.0001 & \(<\)0.0001 \\
+challenger & potsdam RSCLIP - SegEarth-OV (C, land) & +0.11 & [-0.05, +0.27] & 0.1761 & 0.5283 \\
+challenger & vaihingen RSCLIP - SegEarth-OV (C, land) & -0.64 & [-0.90, -0.39] & \(<\)0.0001 & 0.0003 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+}

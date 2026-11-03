@@ -31,6 +31,8 @@ No number is typed in `main.tex`. Three files are read, in this order:
 3. `numbers_audit.tex` — the numbers only this paper uses, each with its source file
 4. `numbers_price.tex` — **generated** by `python scripts/make_price_macros.py` from `results/label_value/`,
    `results/price_list/` and `results/audit_wave2/`. Re-run it after any of those changes; never edit it by hand.
+5. `numbers_stat.tex` — **generated** by `python scripts/stat_checks.py` (Monte Carlo error of the price intervals,
+   Holm-adjusted families, prices per dataset in tiles / pixels / area). Re-run it after `results/calib_draws/` changes.
 
 ## Supplementary (`supplementary.tex`, 2 Nov 2026)
 
