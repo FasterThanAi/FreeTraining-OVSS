@@ -38,9 +38,13 @@ cfg, out, ds = sys.argv[1:4]
 d = Config.fromfile(cfg).test_dataloader.dataset
 root = d.get('data_root', '') or ''
 img = os.path.join(root, d.data_prefix['img_path'])
-suf = d.get('img_suffix', '.jpg')
-stems = sorted(f[:-len(suf)] for f in os.listdir(img) if f.endswith(suf))
+# the config may not set img_suffix (LoveDA/Potsdam take it from the dataset class): read it off the folder
+files = os.listdir(img)
+suf = d.get('img_suffix') or max(('.png', '.jpg', '.tif', '.tiff'), key=lambda e: sum(f.endswith(e) for f in files))
+stems = sorted(f[:-len(suf)] for f in files if f.endswith(suf))
 assert stems, f'no images with suffix {suf} in {img}'
+other = [f for f in files if not f.endswith(suf)]
+assert not other, f'{len(other)} files in {img} without suffix {suf}, e.g. {other[:3]}'
 open(os.path.join(out, f'{ds}_sorted.txt'), 'w').write('\n'.join(stems) + '\n')
 for k in (1, 2, 3):
     p = np.random.default_rng(1000 * k + 7).permutation(len(stems))
