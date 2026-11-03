@@ -61,7 +61,7 @@ Arm N datasets: loveda, potsdam, vaihingen, uavid, dlrsd; draws per dataset: lov
 | S1 ⭐ | loveda_sblock: LoveDA positive steps ≤ 200 ≥ 4 and median ≤ 2 × arm N | 5 of 5, median 8 (arm N 9) | ✅ |
 | S2 | loveda_scomp: LoveDA positive steps ≤ 200 ≥ 3 | 2 of 5, median 8 (arm N 9) | ⛔ |
 | S3 | LoveDA DEFF of SegEarth-OV3 over spatial 4×4 blocks ≥ 2 | 4.62 (id blocks 8.24; 175 blocks) | ✅ |
-| S4 | LoveDA steps tile- but not scene-significant: |spatial − id-block| ≤ 2 | 0 spatial vs 1 id-block | ✅ |
+| S4 | LoveDA steps tile- but not scene-significant: |spatial − id-block| ≤ 2 | 1 spatial vs 1 id-block | ✅ |
 | P1 (A1) | LoveDA pair verdicts unchanged under spatial units | see pairs_loveda/SCORECARD.md: 4 of 4 | ✅ |
 
 **Branches:** N1 ✅ → nested intervals replace the conditional ones; headline wording stands; S1 ✅ → LoveDA prices stand; the split is described as tile-random with S-block as the spatial check; S3/S4 → LoveDA DEFF and resolvability numbers are replaced by the spatial-block ones.

@@ -109,6 +109,11 @@ def main():
         ref = json.loads(Path(a.ref_resolve).read_text())
         deff = R['result']['per_method']['SegEarth-OV3']['l']['deff']
         flip = [c for c in R['cells'] if c['kind'] == 'step' and c['resolved_tile'] and not c['resolved_scene']]
+        xb = D / 'resolve_loveda_block4_coninfer_b8.json'   # amendment A2: the step whose cache was gone, from eqcal runs
+        if xb.is_file():
+            x = json.loads(xb.read_text())
+            if x['gate']['ok'] and x['spatial']['resolved_tile'] and not x['spatial']['resolved_scene']:
+                flip.append(x['spatial'])
         flip0 = [c for c in ref['cells'] if c['kind'] == 'step' and c['resolved_tile'] and not c['resolved_scene']]
         preds += [('S3', 'LoveDA DEFF of SegEarth-OV3 over spatial 4×4 blocks ≥ 2',
                    f'{deff:.2f} (id blocks {ref["result"]["per_method"]["SegEarth-OV3"]["l"]["deff"]:.2f}; '

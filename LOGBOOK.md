@@ -2406,3 +2406,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
 - Later the same day: the batch-8 ConInfer step re-scored over spatial blocks from the stored eqcal runs
   (`scripts/resolve_from_runs.py`, gate exact): still not scene-significant, so the flip count is back to 7 of 26.
   The batch-50 price needs a GPU re-cache: `scripts/run_calib_draws_coninfer.sh` (prereg amendment A2).
+
+## 3 Nov 2026 — calibration draws completed (amendment A2)
+- Workstation `run_calib_draws_coninfer.sh` (`970ea50`): ConInfer b50 re-cached hist-only on LoveDA, V1 gate exact on
+  the 3 recorded draws. All 22 steps now on ten draws: N1 12 / 22, N2 17 of 22, N4 19 of 22; S1 5 of 5 (median 8 vs 9);
+  S2 ⛔ 2 of 5 (ConInfer step > 200 too); S4 1 vs 1 after the scorer reads `resolve_loveda_block4_coninfer_b8.json`.
+- LoveDA SegEarth-OV → ConInfer 14 [7, 111]; ‡ marker removed from Table II; paper and supplement rebuilt (18 / 9 pp).

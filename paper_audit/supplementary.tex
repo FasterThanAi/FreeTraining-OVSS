@@ -92,8 +92,8 @@ verdict is unchanged; the design effect is \auDeffLove{} over spatial blocks aga
 blocks, whose design effect still grows with block size, so the identifiers carry some ordering this check does not
 identify. Re-drawing LoveDA's calibration ten times (Table~\ref{tab:s_redraw}) with calibration and evaluation
 separated by the spatial blocks leaves the prices where the tile-random draws put them; separating them by whole
-reassembled regions makes two of the four priced steps unreachable within 200 tiles, so the prediction for that arm
-(at least three of four) failed. Labels from another region of LoveDA buy less than labels from the evaluated
+reassembled regions makes three of the five priced steps unreachable within 200 tiles, so the prediction for that arm
+(at least three of five) failed. Labels from another region of LoveDA buy less than labels from the evaluated
 region, which is the threshold-transfer limit of the main paper at a smaller scale.
 
 \suppBlocks
@@ -110,8 +110,8 @@ Tables~\ref{tab:s_lev_loveda}--\ref{tab:s_lev_dlrsd} give, for each step, the ol
 each label budget (mean over \prDraws{} calibration draws, the three recorded ones and seven more drawn by the same
 rule, and 20 subsets of each draw's calibration tiles), the newer method's target, the price with its nested 95\%
 interval, and the range of the price over the draws. A price whose draws disagree (some above 200, some below) is
-where the calibration curve is flat near its target. LoveDA's batch-50 ConInfer step keeps its three recorded
-draws, because its cache was not on disk for the ten-draw run.
+where the calibration curve is flat near its target. LoveDA's batch-50 ConInfer step was re-cached for the
+ten-draw run (histograms only); it reproduces the three recorded draws exactly.
 
 \suppLev
 

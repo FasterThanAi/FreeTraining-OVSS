@@ -224,14 +224,13 @@ Checked on the reassembled layout (`results/context_check/loveda_map.json`) afte
 Never write "calibration and evaluation never share a scene" for LoveDA.**
 - LoveDA pair verdicts are unchanged under spatial 4×4 blocks (A1, 4 of 4, `results/calib_draws/pairs_loveda/`).
 - ✅ **CALIBRATION DRAWS SCORED 2 Nov (`59cc3b3`): N1–N4 ✅ S1 ✅ S2 ⛔ S3 ✅ S4 ✅ P1 ✅.** @CALIB_DRAWS_RESULTS.md
-  - ten draws + nested bootstrap: headline unchanged (17 of 22 ≤ 200, median 5, 19 of 22 ahead; nested pooled
-    97.5th 24 ≤ 50). Table II now nested (`scripts/price_cells.py` feeds macros, Fig. 1, supplement).
-  - LoveDA over spatial blocks: prices stand (4 of 4, median 6 vs 7); DEFF **4.62** (id blocks 8.24); flips 7 of 26
+  - ten draws + nested bootstrap, all 22 steps: headline unchanged (17 of 22 ≤ 200, median 5, 19 of 22 ahead;
+    pooled median 12, nested 97.5th 22 ≤ 50). Table II now nested (`scripts/price_cells.py` feeds macros, Fig. 1, supplement).
+  - LoveDA over spatial blocks: prices stand (5 of 5, median 8 vs 9); DEFF **4.62** (id blocks 8.24); flips 7 of 26
     (unchanged; the b8 ConInfer step re-scored from stored eqcal runs, `scripts/resolve_from_runs.py`, gate exact).
-  - ⛔ **S2: calibration from whole other LoveDA regions makes 2 of 4 steps > 200.** A price holds for labels from
+  - ⛔ **S2: calibration from whole other LoveDA regions makes 3 of 5 steps > 200.** A price holds for labels from
     the evaluated distribution only.
-  - ⏳ LoveDA ConInfer b50 cache was gone: its step keeps 3 draws (‡) until
-    `nohup bash scripts/run_calib_draws_coninfer.sh > ~/logs/calib_draws_coninfer.log 2>&1 &` (prereg A2) runs.
+  - ✅ A2 (`970ea50`): LoveDA ConInfer b50 re-cached hist-only, V1 gate exact; its step 14 [7, 111], S-comp > 200.
 - ⚠️ The id-block DEFF (8.24) still grows with block size, so the ids carry some ordering we could not identify.
 - ✅ The pre-re-import history (16–18 Oct prereg commits e8c94cc, 0b8be61, d147962, 1878455, …) was still on
   GitHub, unreferenced; it is now pinned as branch `history/pre-reimport-oct18` (tip b44802f). Only
