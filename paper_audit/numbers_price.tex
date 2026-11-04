@@ -56,28 +56,28 @@
 \newcommand{\prFireLo}{2}
 \newcommand{\prFireHi}{45}
 \newcommand{\lvStepRows}{%
-LoveDA & MaskCLIP \(\to\) SCLIP & +4.91 & \textbf{9} [6, 14] & +3.89 [+3.60, +4.13] \\
-LoveDA & SCLIP \(\to\) GEM & +2.26 & \textbf{5} [4, 6] & +2.48 [+2.27, +2.69] \\
-LoveDA & GEM \(\to\) ClearCLIP & +0.29 & \textbf{\(<\)1} [\(<\)1, \(<\)1] & +0.54 [+0.39, +0.70] \\
-LoveDA & NACLIP \(\to\) SegEarth-OV & +4.37 & \textbf{18} [11, 30] & +4.03 [+3.90, +4.19] \\
-LoveDA & SegEarth-OV \(\to\) ConInfer & +3.67 & \textbf{14} [7, 111] & +1.54 [+0.99, +2.13] \\
-Potsdam & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +6.54 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +3.06 [+2.61, +3.53] \\
-Potsdam & GEM\(^\dagger\) \(\to\) ClearCLIP & +5.12 & \textbf{111} [35, \(>\)200] & +2.94 [+2.77, +3.11] \\
-Potsdam & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +6.78 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +6.36 [+6.13, +6.59] \\
-Potsdam & SegEarth-OV\(^\dagger\) \(\to\) ConInfer & +2.76 & \textbf{56} [9, \(>\)200] & +2.22 [+1.44, +3.05] \\
-Potsdam & SegEarth-OV3 \(\to\) ProC-SAM3 & +0.60 & \textbf{62} [34, 165] & $-$0.25 [$-$0.57, +0.06] \\
-Vaihingen & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +3.62 & \textbf{4} [3, 4] & +2.48 [+2.03, +2.77] \\
-Vaihingen & GEM\(^\dagger\) \(\to\) ClearCLIP & +2.77 & \textbf{3} [2, 3] & +2.18 [+1.79, +2.47] \\
-Vaihingen & ClearCLIP\(^\dagger\) \(\to\) NACLIP & +1.96 & \textbf{2} [2, 2] & +1.88 [+1.67, +2.12] \\
-Vaihingen & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +0.80 & \textbf{\(<\)1} [\(<\)1, 1] & +1.80 [+1.45, +2.15] \\
-UAVid & MaskCLIP \(\to\) SCLIP & +3.99 & \textbf{3} [2, 4] & +0.98 [$-$0.31, +1.83] \\
-UAVid & SCLIP \(\to\) GEM & +2.25 & \textbf{5} [3, \(>\)200] & +2.64 [+1.82, +3.32] \\
-UAVid & GEM \(\to\) ClearCLIP & +3.22 & \textbf{7} [4, \(>\)200] & +2.81 [+2.10, +3.35] \\
-UAVid & ClearCLIP \(\to\) NACLIP & +0.65 & \textbf{2} [\(<\)1, 3] & +0.14 [$-$0.05, +0.73] \\
-UAVid & NACLIP \(\to\) SegEarth-OV & +4.60 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +4.08 [+3.59, +4.42] \\
-DLRSD & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +6.75 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +7.45 [+7.21, +7.71] \\
-DLRSD & SCLIP\(^\dagger\) \(\to\) GEM & +0.63 & \textbf{42} [40, 45] & +0.72 [+0.61, +0.83] \\
-DLRSD & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +3.05 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +3.01 [+2.88, +3.16] \\
+LoveDA & MaskCLIP \(\to\) SCLIP & +4.91 & 5--10 & \textbf{9} [6, 14] & +3.89 [+3.60, +4.13] \\
+LoveDA & SCLIP \(\to\) GEM & +2.26 & 0--5 & \textbf{5} [4, 6] & +2.48 [+2.27, +2.69] \\
+LoveDA & GEM \(\to\) ClearCLIP & +0.29 & 0--5 & \textbf{\(<\)1} [\(<\)1, \(<\)1] & +0.54 [+0.39, +0.70] \\
+LoveDA & NACLIP \(\to\) SegEarth-OV & +4.37 & 10--25 & \textbf{18} [11, 30] & +4.03 [+3.90, +4.19] \\
+LoveDA & SegEarth-OV \(\to\) ConInfer & +3.67 & 10--25 & \textbf{14} [7, 111] & +1.54 [+0.99, +2.13] \\
+Potsdam & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +6.54 & \(>\)200 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +3.06 [+2.61, +3.53] \\
+Potsdam & GEM\(^\dagger\) \(\to\) ClearCLIP & +5.12 & 100--200 & \textbf{111} [35, \(>\)200] & +2.94 [+2.77, +3.11] \\
+Potsdam & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +6.78 & \(>\)200 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +6.36 [+6.13, +6.59] \\
+Potsdam & SegEarth-OV\(^\dagger\) \(\to\) ConInfer & +2.76 & 50--100 & \textbf{56} [9, \(>\)200] & +2.22 [+1.44, +3.05] \\
+Potsdam & SegEarth-OV3 \(\to\) ProC-SAM3 & +0.60 & 50--100 & \textbf{62} [34, 165] & $-$0.25 [$-$0.57, +0.06] \\
+Vaihingen & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +3.62 & 0--5 & \textbf{4} [3, 4] & +2.48 [+2.03, +2.77] \\
+Vaihingen & GEM\(^\dagger\) \(\to\) ClearCLIP & +2.77 & 0--5 & \textbf{3} [2, 3] & +2.18 [+1.79, +2.47] \\
+Vaihingen & ClearCLIP\(^\dagger\) \(\to\) NACLIP & +1.96 & 0--5 & \textbf{2} [2, 2] & +1.88 [+1.67, +2.12] \\
+Vaihingen & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +0.80 & 0--5 & \textbf{\(<\)1} [\(<\)1, 1] & +1.80 [+1.45, +2.15] \\
+UAVid\(^\S\) & MaskCLIP \(\to\) SCLIP & +3.99 & 0--5 & \textbf{3} [2, 4] & +0.98 [$-$0.31, +1.83] \\
+UAVid\(^\S\) & SCLIP \(\to\) GEM & +2.25 & 0--5 & \textbf{5} [3, \(>\)200] & +2.64 [+1.82, +3.32] \\
+UAVid\(^\S\) & GEM \(\to\) ClearCLIP & +3.22 & 5--10 & \textbf{7} [4, \(>\)200] & +2.81 [+2.10, +3.35] \\
+UAVid\(^\S\) & ClearCLIP \(\to\) NACLIP & +0.65 & 0--5 & \textbf{2} [\(<\)1, 3] & +0.14 [$-$0.05, +0.73] \\
+UAVid\(^\S\) & NACLIP \(\to\) SegEarth-OV & +4.60 & \(>\)200 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +4.08 [+3.59, +4.42] \\
+DLRSD\(^\P\) & MaskCLIP\(^\dagger\) \(\to\) SCLIP & +6.75 & \(>\)200 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +7.45 [+7.21, +7.71] \\
+DLRSD\(^\P\) & SCLIP\(^\dagger\) \(\to\) GEM & +0.63 & 25--50 & \textbf{42} [40, 45] & +0.72 [+0.61, +0.83] \\
+DLRSD\(^\P\) & NACLIP\(^\dagger\) \(\to\) SegEarth-OV & +3.05 & \(>\)200 & \textbf{\(>\)200} [\(>\)200, \(>\)200] & +3.01 [+2.88, +3.16] \\
 \midrule
 LoveDA & SegEarth-OV \(\to\) SegEarth-OV3 & +9.65 & \textbf{\(>\)200} & +6.04 [+5.34, +6.62] \\
 Potsdam & SegEarth-OV \(\to\) SegEarth-OV3 & +12.56 & \textbf{\(>\)200} & +10.60 [+9.86, +11.36] \\

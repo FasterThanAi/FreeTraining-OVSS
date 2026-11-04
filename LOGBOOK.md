@@ -2434,3 +2434,8 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   orders, Potsdam's lead holds. A3: 2000 resamples change no price. Two runner bugs on the way (image suffix, cache
   mode), both mine, neither touched a scored arm. Paper `sec:batch`, abstract and MC paragraph updated from
   `scripts/make_batchperm_macros.py`. Seminar deck `slides/seminar.tex` (18 slides) for 4 Nov.
+
+- **4 Nov — review v4 (ChatGPT) assessed and fixed.** All eight concerns real and checkable (Table IX had no
+  SegFormer numbers although the text cited it for five datasets; Table VIII said "CLIP" for ConInfer-b8; Guo cited
+  twice; ProC-SAM3 cited as "ProC-SAM3 authors"). Title changed (reason in CLAUDE.md). No new experiment run: the batch
+  orders are qualified as preliminary and shown per order; region-disjoint calibration stated as prices-only.

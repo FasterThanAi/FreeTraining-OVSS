@@ -222,7 +222,18 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
   sorted LoveDA batches stay within one domain. Macros `paper_audit/numbers_batchperm.tex` (`\bq`, `\bx`).
 - ✅ **A3 (2000 resamples) SCORED: B1–B3 ✅** — 22/22 point prices unchanged, 42/44 endpoints inside the MC range,
   pooled 97.5th 24. Intervals stay at 400. `results/calib_draws_b2000/SCORECARD.md`.
-- Macros: `paper_audit/numbers_stat.tex` (generated, prefix `\sx`). Title word "unreported" kept and defined in the intro.
+- Macros: `paper_audit/numbers_stat.tex` (generated, prefix `\sx`). 
+- ⭐ **REVIEW v4 (4 Nov, ChatGPT): fixed.** Title is now *A Handful of Labelled Tiles: Pricing Method Progress and the
+  Evaluation Choices Behind It in …* — ⛔ **never put "unreported" back in the TITLE**: it is a literature claim that
+  cannot carry its definition there (ConInfer DOES state its batch size). The body keeps "unreported" with its
+  definition. Price = "equivalent labelled calibration-tile budget" (formal, Eq. lev); Table V has a measured **grid**
+  bracket column, § = UAVid exploratory (7 flights), ¶ = DLRSD reimplementations. "Calibration" = **operating-point**
+  calibration (terminology paragraph in Sec. V), lever 2 = bias-free class-wise score scaling, not "vector scaling".
+  Table IX has the SegFormer column (5 datasets); Table VIII rows say "ConInfer (b8)". Table IV has a LoveDA-split column
+  (R / S / --). Supplement S-XII (every batch order) and S-XIII (reproduction record, the five ProC-SAM3 repairs);
+  `scripts/record_env.sh` writes `results/env/` (run on the workstation). ⚠️ ProC-SAM3 bib: title verified, authors
+  only "Song, Yanghui and others" — fill the full list and the GRSL DOI from arXiv 2606.21863 (the reviewer's DOI
+  10.1109/LGRS.2026.3713378 is UNVERIFIED).
 
 ### ⛔⭐ GSD AS A HIDDEN CHOICE — SCORED 27 Oct: G1 ⛔ (LoveDA only) G2 ⛔ G3 ⛔ G4 ✅ G1v ⛔. `prereg/predict_gsd.md` §6
 

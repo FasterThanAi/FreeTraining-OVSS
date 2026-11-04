@@ -16,14 +16,15 @@
 \input{../paper_context/numbers}
 \input{numbers_audit}
 \input{numbers_price}
+\input{numbers_batchperm}
 \input{supp_tables}
 \providecommand{\best}[1]{\textbf{#1}}
 \renewcommand{\thesection}{S-\Roman{section}}
 \renewcommand{\thetable}{S\Roman{table}}
 
 \begin{document}
-\title{Supplementary Material for ``A Handful of Labelled Tiles: Pricing Method Progress and Unreported Choices
-in Training-Free Open-Vocabulary Remote-Sensing Segmentation''}
+\title{Supplementary Material for ``A Handful of Labelled Tiles: Pricing Method Progress and the Evaluation Choices
+Behind It in Training-Free Open-Vocabulary Remote-Sensing Segmentation''}
 \maketitle
 
 \section{About this supplement}
@@ -180,5 +181,64 @@ sliding-window inference & costs mIoU; the per-crop gate suppresses false positi
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\section{ConInfer's batch orders}
+\label{sec:s_batchorder}
+Every arm of \texttt{prereg/predict\_coninfer\_batch\_permutation.md} (amendment A1: full score caches), scored on
+the recorded three equal-calibration draws. The recorded batch-8 runs in the dataloader's sorted order read 36.99
+(LoveDA) and 47.32 (Potsdam). Scorecard: \bqQ{}.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{ConInfer at batch 8 and 50 in the sorted order and three random orders (numpy seeds \(1000k+7\)). Full:
+full mIoU on all tiles at the published setting; A, C: land-cover mIoU at the published setting and after both
+levers, mean of three draws; gap: C minus SegEarth-OV's C on the same draws.}
+\label{tab:s_batchorder}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcrrrr}
+\toprule
+dataset & batch & order & full & A & C & gap \\
+\midrule
+\bqOrderRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproduction record}
+\label{sec:s_repro}
+\paragraph*{Environment} SAM~3 pipelines run in Python 3.11 with torch 2.4.1+cu121, mmcv 2.2.0 (prebuilt wheel)
+and mmsegmentation 1.2.2 with its mmcv upper bound raised to 2.3.0; ConInfer and the CLIP pipelines run in a separate
+environment with the same torch, mmcv and mmsegmentation versions. ConInfer pins torch 2.7.1, for which no prebuilt
+mmcv exists; we report this deviation and reproduce its published numbers at its published batch (main paper,
+Sec.~VIII). The exact commit and any locally modified file of every external repository, and the package list of
+each environment, are written by \texttt{scripts/record\_env.sh} to \texttt{results/env/}.
+
+\paragraph*{ProC-SAM3: the five repairs} None changes the model, the inference or the metric. (1)~Its
+\texttt{eval.py} regenerates the prompt pool with Qwen3-VL under conditions that depend on file names and
+timestamps; we disable regeneration so the \emph{shipped} pool is evaluated, and print its sha256
+(\texttt{scripts/procsam3\_run.py}). (2)~The released configurations name a pool file
+(\texttt{\dots\_pgrf\_max\_expanded\_prompt\_pool\_hybrid\_strict.pkl}) that the repository does not ship; the
+shipped file differs by that infix, and we point each configuration at it, changing nothing else
+(\texttt{scripts/make\_procsam3\_local\_cfg.sh}). (3)~The SAM~3 checkpoint and (4)~the BPE vocabulary are
+hard-coded to the authors' file system and are repointed, with \texttt{.orig} backups and a printed diff
+(\texttt{scripts/patch\_procsam3\_paths.sh}). (5)~\texttt{data\_root} is an absolute path on the authors' machine
+and is overridden on the command line. With these, ProC-SAM3 reproduces its published numbers:
+LoveDA \pcReproLove{} against \pcPubLove{}, Potsdam \pcReproPots{} against \pcPubPots{}.
+
+\paragraph*{SegEarth-OV: FeatUp's CUDA operation} FeatUp's \texttt{AdaptiveConv} extension cannot be compiled
+against this torch build. A pure-PyTorch implementation of the same sum is used instead; on random inputs it
+matches the repository's own reference implementation to a maximum absolute difference of
+\(2.5\times10^{-6}\) (\texttt{scripts/test\_adaptive\_conv.py}), and SegEarth-OV on our Potsdam tiles reads
+\audSoPots{}, against the \auSoPotsLim{} quoted for it by Lim et al.\ (IEEE Access, 2026).
+
+\paragraph*{CLIP baselines, faithful and reimplemented} SegEarth-OV's reimplementations remove the last
+block's residual for every model type. With the residual kept (``-pub''), vanilla CLIP, MaskCLIP, SCLIP and GEM
+reproduce SegEarth-OV's published table in \auResCells{} (method, dataset) cells within \auResGap{}
+(\texttt{prereg/predict\_residual\_check.md}); the faithful versions are the ones priced. On DLRSD only the
+reimplementations were cached, and SegEarth-OV3 publishes no DLRSD row, so DLRSD has no external reproduction
+gate; its prices are marked in the main paper's Table~V.
+
+\paragraph*{ConInfer} Its repository omits \texttt{segearth\_segmentor.py}, which its \texttt{eval.py} imports;
+it is copied unchanged from SegEarth-OV. Hard-coded paths to the DINOv3 code and weights are repointed
+(\texttt{scripts/patch\_coninfer\_paths.sh}, paths only), and three undeclared dependencies are installed.
 
 \end{document}

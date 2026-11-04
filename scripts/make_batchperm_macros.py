@@ -45,6 +45,20 @@ def main():
         m(f'bqGapAHi{t}', sg(max(gA)), f'{ds} ... max')
         m(f'bqGapCLo{t}', sg(min(gC)), f'{ds} land gap over SegEarth-OV at C (equal calibration), random b50, min')
         m(f'bqGapCHi{t}', sg(max(gC)), f'{ds} ... max')
+    rows = []
+    for ds, t in DS.items():
+        base = json.loads((ROOT / f'results/fair/{ds}_SegEarth-OV.json').read_text())
+        for bs in (8, 50):
+            for o in ('sorted', 'perm1', 'perm2', 'perm3'):
+                f = BP / f'{ds}_ConInfer-b{bs}-{o}.json'
+                if not f.is_file():
+                    continue
+                r = json.loads(f.read_text())
+                A = mean([x['A_land'] for x in r['seeds']]); C = mean([x['C_land'] for x in r['seeds']])
+                g = mean([x['C_land'] - y['C_land'] for x, y in zip(r['seeds'], base['seeds'])])
+                rows.append(f"{ds.replace('loveda', 'LoveDA').replace('potsdam', 'Potsdam')} & {bs} & {o.replace('perm', 'random ')} & "
+                            f"{r['full_A_all_tiles']:.2f} & {A:.2f} & {C:.2f} & {sg(g)} \\\\")
+    L.append('\\newcommand{\\bqOrderRows}{%\n' + '\n'.join(rows) + '}')
     q = {p['k']: p['ok'] for p in S['predictions']}
     YES, NO = '$\\checkmark$', '$\\times$'
     m('bqQ', ' '.join(k + '~' + (YES if v else NO) for k, v in q.items()), 'scorecard')

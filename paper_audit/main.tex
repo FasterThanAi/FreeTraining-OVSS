@@ -46,7 +46,7 @@
 \newcommand{\arm}[1]{\textsf{#1}}
 \newcommand{\pp}{\,pp}
 
-\title{A Handful of Labelled Tiles: Pricing Method Progress and Unreported Choices in
+\title{A Handful of Labelled Tiles: Pricing Method Progress and the Evaluation Choices Behind It in
        Training-Free Open-Vocabulary Remote-Sensing Segmentation}
 
 \author{Priyanshu~Kumar, Raj~Gautam, Shounak~Chakraborty, and K.~Sathya~Babu%
@@ -118,7 +118,7 @@ operation~\cite{lipton2014}. This gives a common currency. \textbf{We price a pu
 number of labelled tiles with which its predecessor's per-class thresholds must be fitted to match it}, and we
 price the unreported choices around a pipeline in the same unit (Fig.~\ref{fig:price}). The answer is
 uneven in an informative way: most small steps cost a handful of tiles, a backbone change costs more than
-200, and so do three choices that no paper reports.
+200, and so do three choices that none of the audited papers reports.
 
 The rest of the paper is the evidence behind each price: six choices that the papers do not report, varied
 one at a time on a common testbed of six benchmarks and ten pipelines, with real 4\,m imagery (GID) as an
@@ -192,8 +192,9 @@ learning~\cite{oliver2018}, metric learning~\cite{musgrave2020}, domain
 generalisation~\cite{gulrajani2021}, test-time adaptation~\cite{zhao2023ttab,zanella2025stata} and
 few-shot vision--language adaptation~\cite{silva2024closer}: a unified testbed, one hidden choice made
 explicit at a time, and the conclusions that survive. It is not a new method. The per-class
-calibration we use as the \emph{unit} is textbook: the threshold condition is the IoU form of
-Lipton et al.~\cite{lipton2014} and the scale is vector scaling~\cite{guo2017}; we apply it
+operating-point fit we use as the \emph{unit} is textbook: the threshold condition is the IoU form of
+Lipton et al.~\cite{lipton2014} and the scale is a multiplicative class-wise score scaling, the bias-free diagonal
+member of the scaling family of~\cite{guo2017}, applied to scores and fitted for mIoU rather than likelihood; we apply it
 identically to every pipeline, as DomainBed applies one model-selection rule to every
 algorithm~\cite{gulrajani2021}. We do not claim the published thresholds were tuned on labels, only that
 their selection is not reported and that the same parameter, set per class, is worth more than most steps.
@@ -237,8 +238,9 @@ DINOv3~\cite{dinov3} features of the whole input and fuses it with a CLIP prior;
 expands SAM~3's prompts and filters them. Other recent training-free work fuses CLIP with vision foundation models
 through cross-model attention and graph diffusion~\cite{sdci2026} or constrains CLIP's attention with SAM masks and
 ensembles remote-sensing CLIP variants~\cite{resegclip2026}, and CAFe-DINO trains a light cost-aggregation head on
-DINOv3's text-aligned features without remote-sensing labels~\cite{dinosoars2026}. Each reports a gain at one published operating point; none reports the threshold,
-vocabulary, crop, batch or unit choices we vary, which is the gap this paper addresses. OVRSISBench~\cite{ovrsisbench} unifies the datasets under one
+DINOv3's text-aligned features without remote-sensing labels~\cite{dinosoars2026}. Each reports a gain at one published operating point; in the papers we read, none measures the effect of the
+threshold, vocabulary, crop, batch or unit choices we vary, and we found no prior study that measures these
+factors systematically across training-free remote-sensing pipelines, which is the gap this paper addresses. OVRSISBench~\cite{ovrsisbench} unifies the datasets under one
 open-vocabulary protocol and contributes a trained baseline; it makes the data realistic, while we audit
 the inference protocol and its statistical resolution.
 
@@ -251,7 +253,7 @@ al.~\cite{silva2024closer} found few-shot CLIP adapters tuning hyperparameters o
 TTAB~\cite{zhao2023ttab} and StatA~\cite{zanella2025stata} name batch dependence as a pitfall of
 transductive adaptation in classification, and Bouthillier et al.~\cite{bouthillier2021} show that
 ignored variance misjudges improvements. Our six choices are their remote-sensing, dense-prediction
-counterparts; we found no audit of this kind for training-free remote-sensing segmentation.
+counterparts; we found no prior study that measures them systematically for training-free remote-sensing segmentation.
 
 \paragraph*{Pricing progress in data}
 Scaling studies price pre-training in the target-task examples it replaces (``effective data
@@ -269,8 +271,9 @@ training-free comparisons need: how many independent scenes a benchmark contains
 compared on it.
 
 \paragraph*{Thresholds and calibration}
-Per-class scores are miscalibrated~\cite{calibration}, and vector scaling is the step after the
-diagonal case~\cite{guo2017,kull2019}. Lipton et al.~\cite{lipton2014} characterised \(F_1\)-optimal
+Neural-network scores are miscalibrated~\cite{guo2017}; temperature, vector and matrix scaling refit logits for
+likelihood~\cite{guo2017,kull2019}. Our second lever is a bias-free class-wise multiplier on scores fitted for
+mIoU, so it borrows the form of that family, not its objective. Lipton et al.~\cite{lipton2014} characterised \(F_1\)-optimal
 thresholds for calibrated scores; isotonic regression is classical per-class
 calibration~\cite{zadrozny2002}; automatic thresholding~\cite{otsu} is among the label-free rules we
 test. Removing labels by transfer is the setting of label-shift
@@ -423,25 +426,29 @@ catch-all loses \auUavBgDelta{} IoU (\auUavBgA{} \(\to\) \auUavBgB{}) and full m
 classes. On DLRSD, which has no catch-all, the two coincide.
 
 \begin{table}[t]\centering\small
-\caption{Metrics and evaluation sets. Full mIoU: mean IoU over all classes, catch-all included (the benchmark's
-own metric). Land: land-cover (real-class) mIoU, catch-all excluded; every fit maximises it. aAcc: pixel accuracy.}
+\caption{Metrics, evaluation sets and LoveDA splits. Full mIoU: mean IoU over all classes, catch-all included (the
+benchmark's own metric). Land: land-cover (real-class) mIoU, catch-all excluded; every fit maximises it. aAcc: pixel
+accuracy. LoveDA split: how its calibration and evaluation tiles are separated. R: identifier blocks, which are not
+spatial, so in effect a tile-random split; S: spatial blocks of the reassembled layout; --: no calibration on
+LoveDA. Region-disjoint calibration (whole reassembled regions) is run only for the prices (Sec.~\ref{sec:price}),
+where it moves \cdScompOut{} of five LoveDA steps above the budget.}
 \label{tab:metrics}
 \footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{L{0.32\columnwidth}L{0.17\columnwidth}L{0.43\columnwidth}}
+\begin{tabular}{L{0.27\columnwidth}L{0.13\columnwidth}L{0.35\columnwidth}L{0.17\columnwidth}}
 \toprule
-table or figure & metric & evaluation tiles \\
+table or figure & metric & evaluation tiles & LoveDA split \\
 \midrule
-Table~\ref{tab:budget} effects & full, unless \emph{land} & whole evaluation split (\texttt{eval.py}) \\
-Fig.~\ref{fig:price}, Tables~\ref{tab:lev}, \ref{tab:pricelist} & land & each draw's evaluation tiles (\prDraws{} draws) \\
-Table~\ref{tab:main} & full & five-fold held-out folds; end-to-end rows on held-out tiles \\
-Tables~\ref{tab:rank}, \ref{tab:audit} & land (full beside) & each draw's evaluation tiles (\auDraws{} draws) \\
-Tables~\ref{tab:student}, \ref{tab:curve} & land & scene-disjoint evaluation tiles \\
-Table~\ref{tab:vocab} & full & whole evaluation split \\
-Table~\ref{tab:context} & full and land & whole split (Potsdam, Vaihingen) \\
-Table~\ref{tab:family} & land & interior tiles with a full window \\
-Table~\ref{tab:spillfam} & false-positive rate (pp) & the same interior tiles \\
-Table~\ref{tab:loveda} & land and full & LoveDA val tiles with a full \(3\times3\) neighbourhood \\
-Tables~\ref{tab:deff}, Fig.~\ref{fig:gsd} & land & whole split; scenes as the unit \\
+Table~\ref{tab:budget} effects & full, unless \emph{land} & whole evaluation split (\texttt{eval.py}) & as its source \\
+Fig.~\ref{fig:price}, Tables~\ref{tab:lev}, \ref{tab:pricelist} & land & each draw's evaluation tiles (\prDraws{} draws) & R; intervals over S \\
+Table~\ref{tab:main} & full & five-fold held-out folds; end-to-end rows on held-out tiles & R \\
+Tables~\ref{tab:rank}, \ref{tab:audit} & land (full beside) & each draw's evaluation tiles (\auDraws{} draws) & R; pair verdicts rechecked over S \\
+Tables~\ref{tab:student}, \ref{tab:curve} & land & held-out evaluation tiles & R \\
+Table~\ref{tab:vocab} & full & whole evaluation split & -- \\
+Table~\ref{tab:context} & full and land & whole split (Potsdam, Vaihingen) & -- \\
+Table~\ref{tab:family} & land & interior tiles with a full window & -- \\
+Table~\ref{tab:spillfam} & false-positive rate (pp) & the same interior tiles & -- \\
+Table~\ref{tab:loveda} & land and full & LoveDA val tiles with a full \(3\times3\) neighbourhood & --; intervals over S \\
+Tables~\ref{tab:deff}, Fig.~\ref{fig:gsd} & land & whole split; scenes as the unit & S \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -464,7 +471,13 @@ of the step is
 \label{eq:lev}
 \end{equation}
 zero if the older pipeline is already there at \(n=0\), and ``\(>\)200'' if the fair-eval budget of
-\calibTiles{} tiles does not get it there. The same quantity prices a label-free choice: the tiles the reference
+\calibTiles{} tiles does not get it there. Formally LEV is an \emph{equivalent labelled calibration-tile budget}:
+the expected number of labelled calibration tiles of that benchmark, drawn from the evaluated distribution, with
+which the older pipeline's per-class thresholds must be fitted (lever~1) to reach the newer pipeline's published
+land-cover mIoU on the same evaluation tiles. We call it the \emph{price} of the step for short. It is defined by
+the benchmark and its tile size, the calibration distribution, the target operating point, the fitting procedure,
+the evaluation tiles and the \calibTiles{}-tile budget, and changing any of them changes it; it is not an
+annotation cost and not the number of labels a method's improvement needs in general. The same quantity prices a label-free choice: the tiles the reference
 pipeline needs to match what the choice gives with no labels at all. We use the threshold because every pipeline
 already sets it per dataset, and lever~1 alone because it applies to every pipeline unchanged; both levers would
 raise each curve, so every price here is an upper bound.
@@ -483,7 +496,10 @@ differ in size between benchmarks, the unit is a tile of that benchmark: LoveDA 
 \tilePots{}, Vaihingen \tileVai{}, DLRSD \tileDlr{}, UAVid \tileUav{}. A price is therefore a
 \emph{benchmark-specific calibration-tile price}, not an annotation cost: a dense urban tile takes longer to
 label than a homogeneous one, and we do not model labelling effort. Prices are compared within a benchmark;
-the pooled median is a summary across them, not a conversion between them. Steps are
+the pooled median is a descriptive summary across heterogeneous, benchmark-specific units, not a conversion between
+them and not a universal annotation-cost estimate. Table~\ref{tab:lev} prints, beside each interpolated price, the
+two budgets of the grid that bracket it, which is what was measured; a price written \(<\)1 lies between 0 and 5
+tiles. Steps are
 the pre-registered list of Sec.~\ref{sec:unit} on \lvDsList{}, whose calibration tiles come from the evaluation
 split on LoveDA, Potsdam and DLRSD and from the separate train split on Vaihingen and UAVid, exactly as in the
 recorded draws. Every price carries a 95\% interval from a nested bootstrap (400 resamples, the same for every
@@ -501,13 +517,16 @@ LEV: labelled tiles at which the older pipeline matches the newer one, with its 
 over \prDraws{} calibration draws and the evaluation scenes). Equal budget: newer minus older when \emph{both} are
 calibrated on the same \calibTiles{} tiles, with its interval.
 Only steps positive at the published setting are listed (\lvNonPos{} of \lvStepsAll{} are not, LEV~0). Below the
-rule: the backbone change (control). ConInfer at its published batch of \cnBatchPub{}. \(^\dagger\)The older method's published threshold fires on under 1\% of
-pixels, so its curve starts from an un-thresholded argmax.}
+rule: the backbone change (control). ConInfer at its published batch of \cnBatchPub{}, sorted order. Grid: the measured budgets that bracket the
+interpolated LEV. \(^\dagger\)The older method's published threshold fires on under 1\% of
+pixels, so its curve starts from an un-thresholded argmax. \(^\S\)UAVid: \auUavFlights{} evaluation flights, so its
+intervals are wide and its rows exploratory. \(^\P\)DLRSD: SegEarth-OV's reimplementations, the faithful versions were
+not cached.}
 \label{tab:lev}
 \footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llrrr}
+\begin{tabular}{llrcrr}
 \toprule
-dataset & older \(\to\) newer & step & LEV [95\%] & equal budget [95\%] \\
+dataset & older \(\to\) newer & step & grid & LEV [95\%] & equal budget [95\%] \\
 \midrule
 \lvStepRows
 \bottomrule
@@ -589,7 +608,9 @@ for \sxMcFlip{} of \sxMcN{} steps, each an upper endpoint already near 200, no p
 median's 97.5th percentile ranges over \sxPoolHiLo{}--\sxPoolHiHi{}, inside the bar of 50
 (\texttt{scripts/stat\_checks.py}). Rerun with 2000 resamples (pre-registered), all \bxSame{} point prices are
 unchanged, \bxInside{} of \bxEnds{} interval endpoints fall inside that range, the pooled median's 97.5th
-percentile is \bxPoolHi{}, and \bxAhead{} of \bxN{} steps stay ahead at equal budget. In labelled pixels the median reachable price is \prPxMed{}\,M. On \prInertDs{} the CLIP pipelines' published thresholds fire on under
+percentile is \bxPoolHi{}, and \bxAhead{} of \bxN{} steps stay ahead at equal budget. More resamples make the
+bootstrap interval numerically stable; they do not add independent scenes, which bound the evidence
+(Sec.~\ref{sec:unit}). In labelled pixels the median reachable price is \prPxMed{}\,M. On \prInertDs{} the CLIP pipelines' published thresholds fire on under
 1\% of pixels (on LoveDA and UAVid on \prFireLo{}--\prFireHi{}\%), so there a price is the value of switching
 the threshold on at all; this explains Vaihingen's low prices only in part, since Potsdam has the same setting
 and its large steps stay out of reach. \best{Labels from another split cost a little more and change nothing in kind}:
@@ -679,13 +700,20 @@ searched over 11 log-spaced values in \([\rangeLo{},\rangeHi{}]\) with the thres
 each trial. The threshold reads the \emph{raw} score, which confines \(w\) to reorderings. No weights
 are trained; the baseline already sets its single \(\tau\) per dataset by a procedure its paper does not
 report, and we spend a counted budget of labelled tiles on \(2N\) parameters instead of one.
+\emph{Terminology.} Throughout, \emph{calibration} means fitting these decision parameters, \(\tau_c\) and
+\(w_c\), on labelled tiles to maximise land-cover mIoU: operating-point calibration of the decision rule, not
+probability calibration in the sense of~\cite{guo2017}, and the fitted scores are not made to match empirical
+correctness. Lever two is the multiplicative class-wise score scaling \(s'_c=w_c s_c\), with no bias, read only
+by the argmax. \emph{Equal calibration} means that two pipelines receive this fit on the same labelled tiles.
 
 \begin{table*}[t]\centering\small
 \caption{Both levers on seven dataset--pipeline cells (full mIoU). Lever columns are five-fold means \(\pm\) sd,
 lever two measured over lever one. The last column is the unmodified evaluator on held-out tiles with
 one deployed fit (baseline \(\to\) lever one \(\to\) both, unless marked). \(^\ast\)Not readable: fold
 spread exceeds the effect, and on transfer it fails a permutation control. \(^\ddagger\)Cache
-arithmetic only; that segmentor accepts no per-class scale.}
+arithmetic only; that segmentor accepts no per-class scale. ConInfer (b8): ConInfer, CLIP backbone, at the batch of
+\cnBatch{} in the dataloader's sorted order and its published threshold; its published batch is \cnBatchPub{}
+(Sec.~\ref{sec:batch}).}
 \label{tab:main}
 \begin{tabular}{llrrrrr}
 \toprule
@@ -697,8 +725,8 @@ SAM~3 & Vaihingen & \vaiShare{}      & \vaiBase{} (\vaiPub{})   & \best{\vaiTauC
 SAM~3 & UAVid     & \uavCatchShare{} & \uavBase{} (\uavPub{})   & \best{\uavTauCV{} \(\pm\) \uavTauSD{}} & \best{\uavScaleCV{} \(\pm\) \uavScaleSD{}} & \uavBase{}\(\to\)\uavEEone{}\(\to\)\uavEEtwo{} \\
 SAM~3 & DLRSD     & \dlrCatchShare{} & --- (none)               & \best{\dlrTauCV{} \(\pm\) \dlrTauSD{}} & \best{\dlrScaleCV{} \(\pm\) \dlrScaleSD{}} & \dlrEEa{}\(\to\)\dlrEEb{}\(\to\)\dlrEEc{} \\
 \midrule
-CLIP  & LoveDA    & \bgShareLove{}   & \cnRepro{} (\cnPub{})    & \best{\cnCV{} \(\pm\) \cnCVsd{}} & \scCI{} \(\pm\) \scCISD{} & \cnBase{}\(\to\)\cnFit{} (\(\tau\) only) \\
-CLIP  & Potsdam   & \potsShare{}     & ---                      & \best{\subCIPotstau{} \(\pm\) \subCIPotstauSD{}} & \best{\scCIPots{} \(\pm\) \scCIPotsSD{}}\(^\ddagger\) & --- \\
+ConInfer (b8) & LoveDA & \bgShareLove{}   & \cnRepro{} (\cnPub{})    & \best{\cnCV{} \(\pm\) \cnCVsd{}} & \scCI{} \(\pm\) \scCISD{} & \cnBase{}\(\to\)\cnFit{} (\(\tau\) only) \\
+ConInfer (b8) & Potsdam & \potsShare{}     & ---                      & \best{\subCIPotstau{} \(\pm\) \subCIPotstauSD{}} & \best{\scCIPots{} \(\pm\) \scCIPotsSD{}}\(^\ddagger\) & --- \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -766,24 +794,25 @@ SegEarth-OV at A \auSoALove{} and ConInfer at A \auCnALove{}. And on Potsdam and
 pipelines' published \(\tau=0.1\) cannot fire, because a softmax over six classes never peaks below
 \(1/6\).
 
-\begin{table}[t]\centering\small
+\begin{table*}[t]\centering\small
 \caption{Equal calibration across the CLIP lineage (SegEarth-OV's reimplementations, land-cover mIoU,
 \auDraws{} draws of \calibTiles{} tiles). Kendall \(\tau\) of the A and C rankings; spread best minus
-worst excluding vanilla CLIP. In parentheses: the faithful published settings.}
+worst excluding vanilla CLIP. In parentheses: the faithful published settings. Last column: SAM~3 at C against a
+SegFormer-B2 trained on the same \calibTiles{} labelled tiles of each draw (Sec.~\ref{sec:student}).}
 \label{tab:rank}
 \footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-dataset & Kendall \(\tau\) & spread A\(\to\)C & CLIP gain C\(-\)A & SAM~3 C\(-\)A \\
+dataset & Kendall \(\tau\) & spread A\(\to\)C & CLIP gain C\(-\)A & SAM~3 C\(-\)A & SAM~3 C / SegFormer \\
 \midrule
-LoveDA    & \auKenLove{} (\auKenLovePub{}) & \auSprLoveA{}\(\to\)\auSprLoveC{} & \auClipGainLove{} & \auSamGainLove{} \\
-Potsdam   & \auKenPots{} (\auKenPotsPub{}) & \auSprPotsA{}\(\to\)\auSprPotsC{} & \auClipGainPots{} & \auSamGainPots{} \\
-Vaihingen & \auKenVai{} (\auKenVaiPub{})   & \auSprVaiA{}\(\to\)\auSprVaiC{}   & \auClipGainVai{}  & \auSamGainVai{} \\
-DLRSD     & \auKenDlr{}                    & \auSprDlrA{}\(\to\)\auSprDlrC{}   & \auClipGainDlr{}  & \auSamGainDlr{} \\
-UAVid     & \auKenUav{} (\auKenUavPub{})   & \auSprUavA{}\(\to\)\auSprUavC{}   & \auClipGainUav{}  & \auSamGainUav{} \\
+LoveDA    & \auKenLove{} (\auKenLovePub{}) & \auSprLoveA{}\(\to\)\auSprLoveC{} & \auClipGainLove{} & \auSamGainLove{} & \auSamCLove{} / \best{\auSfLove{}} \\
+Potsdam   & \auKenPots{} (\auKenPotsPub{}) & \auSprPotsA{}\(\to\)\auSprPotsC{} & \auClipGainPots{} & \auSamGainPots{} & \auSamCPots{} / \best{\auSfPots{}} \\
+Vaihingen & \auKenVai{} (\auKenVaiPub{})   & \auSprVaiA{}\(\to\)\auSprVaiC{}   & \auClipGainVai{}  & \auSamGainVai{} & \auSamCVai{} / \best{\auSfVai{}} \\
+DLRSD     & \auKenDlr{}                    & \auSprDlrA{}\(\to\)\auSprDlrC{}   & \auClipGainDlr{}  & \auSamGainDlr{} & \auSamCDlr{} / \best{\auSfDlr{}} \\
+UAVid     & \auKenUav{} (\auKenUavPub{})   & \auSprUavA{}\(\to\)\auSprUavC{}   & \auClipGainUav{}  & \auSamGainUav{} & \auSamCUav{} / \best{\auSfUav{}} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \paragraph*{An identified setting, not a fault}
 Four reimplemented baselines first scored \emph{above} their published numbers. SegEarth-OV's base
@@ -897,7 +926,8 @@ LoveDA rows are in effect a random split. A random split leaked on Potsdam (\stL
 so the LoveDA student rows may be optimistic.
 
 \begin{table}[t]\centering\small
-\caption{Spending the same \calibTiles{} scene-disjoint labelled tiles four ways: land-cover mIoU
+\caption{Spending the same \calibTiles{} labelled tiles four ways (held out by source image on Potsdam, by area on
+Vaihingen, in effect tile-random on LoveDA): land-cover mIoU
 change against calibrated SAM~3 (C); full mIoU in parentheses. FP/FS: fused with the PL/SUP student;
 SP/SS: the student alone.}
 \label{tab:student}
@@ -916,7 +946,7 @@ LoveDA    & \stLoveC{} & \stLoveFP{}\(^\ast\) & \stLoveSP{} & \stLoveSS{} (\stLo
 
 \begin{table}[t]\centering\small
 \caption{The break-even budget: land-cover mIoU change against calibrated SAM~3 fitted on the
-\emph{same} \(N\) scene-disjoint tiles. SS: student alone; FS: fused.}
+\emph{same} \(N\) tiles, split as in Table~\ref{tab:student}. SS: student alone; FS: fused.}
 \label{tab:curve}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{rrrrrrr}
@@ -944,7 +974,7 @@ fused rule stays best (\sfPotsFS{}, \sfVaiFS{}, \sfLoveFS{}); the unmodified eva
 fused chain on held-out tiles, \eeStPotsA{}~\(\to\)~\eeStPotsC{}~\(\to\)~\eeStPotsF{} on Potsdam,
 \eeStVaiA{}~\(\to\)~\eeStVaiC{}~\(\to\)~\eeStVaiF{} on Vaihingen and
 \eeStLoveA{}~\(\to\)~\eeStLoveC{}~\(\to\)~\eeStLoveF{} on LoveDA. The same 200 labels train a SegFormer
-that beats calibrated SAM~3 on all five datasets of Table~\ref{tab:rank} (e.g. \auSfPots{} against
+that beats calibrated SAM~3 on all five datasets (last column of Table~\ref{tab:rank}; e.g. \auSfPots{} against
 \auSamCPots{} on Potsdam). On LoveDA the curve is monotone in scenes, not tiles, so label budgets in
 remote sensing are better counted in scenes. \best{The training-free pipeline's value is as a prior that
 pays most when labels are scarce, not as a substitute for them}, and a paper reporting a training-free
@@ -1250,14 +1280,18 @@ where our batch of \cnBatch{} read \bfLoveDAFullEight{} and \bfPotsdamFullEight{
 \bfLoveDABatch{} and \bfPotsdamBatch{} full mIoU}, more than most published method steps, and in the dataloader's
 sorted order it explains our whole reproduction gap. Going from \cnBatch{} to \cnBatchPub{} in that order changes both
 the batch size and which tiles share a fit, so we separated the two (pre-registered,
-\texttt{predict\_coninfer\_batch\_permutation.md}): three random orders of the tiles, each run at both sizes.
+\texttt{predict\_coninfer\_batch\_permutation.md}): three random orders of the tiles, each run at both sizes
+(every order's score is in \supp{S-XII}).
 \best{The size matters beyond the composition}: at random orders batch \cnBatchPub{} beats batch \cnBatch{} by
 \bqSizeL{} (LoveDA) and \bqSizeP{} (Potsdam) full mIoU, while the three orders differ by at most \bqRfiftyL{} and
 \bqRfiftyP{}. \best{The order matters too}, and on LoveDA more than we predicted: the sorted order scores
 \bqOrderL{} above the mean of the random ones there (\bqOrderP{} on Potsdam), so at random orders ConInfer reads
 \bqFullLoL{}--\bqFullHiL{} on LoveDA, below its published \cnPub{}, and \bqFullLoP{}--\bqFullHiP{} on Potsdam. We
 had predicted the opposite for LoveDA, whose identifiers are not spatial; a reading we did not test is that sorted
-batches stay within one of its two domains (rural and urban occupy separate identifier ranges). It also changes a
+batches stay within one of its two domains (rural and urban occupy separate identifier ranges). Three random
+orders bound the spread between orders only roughly, so we read the order result as a preliminary robustness check:
+it shows that the order can move the score by more than our pre-registered bar, not how large the order effect is
+in general. It also changes a
 comparison: under equal calibration ConInfer at batch \cnBatch{} is behind SegEarth-OV on Potsdam, at \cnBatchPub{}
 ahead in every draw (\bfPotsdamLandC{}, scene interval [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}],
 Sec.~\ref{sec:threshold}) and in every random order (\bqGapCLoP{} to \bqGapCHiP{}); on LoveDA its equal-calibration
@@ -1309,7 +1343,9 @@ DLRSD (control) & image = scene & --- & --- & \auDeffDlr{} \\
 Scene-level variance is three to seven times the tile-level variance on all four grouped benchmarks
 (Table~\ref{tab:deff}), and DLRSD, where every image is its own scene, is the control at \auDeffDlr{}. UAVid
 val is \auUavFlights{} independent flights, so one method's land-cover mIoU on it carries a 95\% interval
-of about \(\pm\)\auUavCI{} points. LoveDA's row uses the \lbSpBlocks{} spatial blocks of the reassembled layout
+of about \(\pm\)\auUavCI{} points; we treat UAVid's scene-level comparisons, and its rows of Table~\ref{tab:lev},
+as exploratory and do not rank methods on small UAVid differences. No number of bootstrap resamples changes this:
+the independent sample is the number of flights. LoveDA's row uses the \lbSpBlocks{} spatial blocks of the reassembled layout
 (pre-registered, \texttt{predict\_calibration\_draws.md}); over the identifier blocks we first used, which are not
 spatial (Sec.~\ref{sec:setup}), it read \auDeffLoveId{}, and that figure grows with block size (\auLoveDeffBlkA{} to
 \auLoveDeffBlkC{}), so the identifiers carry some ordering we could not identify.
@@ -1486,6 +1522,9 @@ thresholds imply; with calibration tiles from LoveDA's train split instead, ever
 pay more, since thresholds do not transfer across domains (Sec.~\ref{sec:threshold}); calibration from other
 regions of LoveDA itself already does (Sec.~\ref{sec:price}). Of the pre-registered predictions about the prices,
 one failed: that region-disjoint calibration would keep at least three of LoveDA's five steps within the budget.
+Region-disjoint calibration was run for the prices only; the equal-calibration comparisons and the students on
+LoveDA use the tile-random split (Table~\ref{tab:metrics}), and only their pair verdicts were rechecked over spatial
+blocks, so none of them is a claim about labels carried to another region.
 
 \paragraph*{Predictions that failed}
 The ranking was predicted not to survive equal calibration and the spread to halve; both failed on five
@@ -1503,7 +1542,8 @@ survive equal calibration, and (with low confidence) to vanish at 4.8\,m; it shr
 survive calibration, and did not vanish. On real GID it was predicted to lead after equal calibration and trails by \gidLandC{}. LoveDA's identifier blocks were predicted to be spatial units, with few evaluation tiles touching
 a calibration tile, and they are not (\lbWithin\% of adjacent tiles share a block; \lbBorder\% of evaluation tiles touch a
 calibration tile). Calibration from whole other LoveDA regions was predicted to keep three of five steps within
-the budget and keeps \cdScompReach{}. Our GSD levels are simulated by resampling, and the GSD tile-identity
+the budget and keeps \cdScompReach{}. ConInfer's sorted LoveDA order was predicted not to matter
+and scores \bqOrderL{} above random orders. Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
 no number changed). All are recorded in the pre-registration files.
 
@@ -1512,12 +1552,12 @@ no number changed). All are recorded in the pre-registration files.
 \label{sec:conclusion}
 
 Priced in the one currency every pipeline already spends, labelled calibration tiles, a typical published
-training-free method step is worth about \lvMedian{} tiles, while a backbone change, and two choices no paper
-reports (the tile's real neighbourhood and one word of the vocabulary), are each worth more than 200. That price is
+training-free method step is worth about \lvMedian{} tiles, while a backbone change, and two choices the audited papers
+do not report (the tile's real neighbourhood and one word of the vocabulary), are each worth more than 200. That price is
 for labels drawn from the distribution being evaluated: from whole other regions of LoveDA, \cdScompOut{} of its
 five steps cost more than 200, so it is not a price for labels carried to a new region or sensor. A
 training-free mIoU on a tiled remote-sensing benchmark is produced under six choices that its paper does not
-report: a threshold whose selection is not described, a hand-written vocabulary, a crop of an orthophoto, a
+report, in the sense defined in Sec.~\ref{sec:intro}: a threshold whose selection is not described, a hand-written vocabulary, a crop of an orthophoto, a
 batch, an implicit assumption that tiles are independent, and one ground sampling distance. Each moves the number, or a comparison, by as much as a published
 method step. Made explicit on a common testbed, they leave the order of the CLIP lineage intact, erase the
 resolved land-cover leads of three 2026 challengers (the closest, ConInfer on Potsdam, only once it is run at

@@ -94,8 +94,11 @@ def main():
                 x = rcell(ds, c)
                 dag = '\\(^\\dagger\\)' if inert(ds, c) else ''
                 dd = '\\(^\\ddagger\\)' if anyn and not c['nested'] else ''
-                rows.append(f'{DSN[ds]} & {short(c["older"])}{dag} \\(\\to\\) {short(c["newer"])} & {sg(c["step_A"])} & '
-                            f'\\textbf{{{lev_tex(c["lev"])}}}{dd}{ci_tex(x)} & {gap_tex(x)} \\\\')
+                br = c.get('bracket')
+                grid = ('--' if not br else ('\\(>\\)200' if num(br[1]) > 200 else f'{br[0]:.0f}--{br[1]:.0f}'))
+                sec = {'uavid': '\\(^\\S\\)', 'dlrsd': '\\(^\\P\\)'}.get(ds, '')   # exploratory / reimplementation
+                rows.append(f'{DSN[ds]}{sec} & {short(c["older"])}{dag} \\(\\to\\) {short(c["newer"])} & {sg(c["step_A"])} & '
+                            f'{grid} & \\textbf{{{lev_tex(c["lev"])}}}{dd}{ci_tex(x)} & {gap_tex(x)} \\\\')
             elif c['kind'] == 'control':
                 ctrl.append((ds, c))
     reach.sort()
