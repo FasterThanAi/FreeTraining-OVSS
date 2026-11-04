@@ -51,3 +51,11 @@ Q4/Q5 are directional guesses, recorded so that their outcome cannot be read aft
 | Q5 ✅ | scene-coherent batches help ConInfer; the order is a reported choice in its own right |
 
 No setting is changed after a run. A failed G0 stops the runner (nothing is scored).
+
+## Amendment A1 (4 Nov 2026, before any permuted arm ran)
+
+The design said "histogram-only caches". That was my error: `fair_eval.py` fits lever 2 (rung C, needed for
+C_land and Q3) and so needs full score stacks. Caches are written with `--cache-full --cache-stride 2`, exactly as
+`run_b50_trainsplit.sh` Part A did for the recorded batch-50 run. Nothing else changes: same arms, seeds, draws,
+statistics and bars. G0 had already passed on the first attempt (eval.py 39.79 vs 39.79 on LoveDA; eval.py's mIoU
+does not depend on the cache mode); fair_eval then stopped on the histogram cache, so no arm was scored.

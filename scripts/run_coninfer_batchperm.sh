@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # prereg/predict_coninfer_batch_permutation.md. GPU, workstation, ~14 ConInfer passes (~2-3 h), then CPU scoring.
 #   per dataset (LoveDA, Potsdam): G0 sorted order at batch 50 (gate), then 3 random orders at batch 8 and 50.
-#   Each pass: histogram-only cache (grid stride 2) -> fair_eval on the recorded draws -> cache deleted.
+#   Each pass: --cache-full cache (grid stride 2; fair_eval needs full scores for lever 2) -> fair_eval on the recorded draws -> cache deleted.
 #
 #   cd ~/FreeTraining-OVSS && git pull && conda activate coninfer
 #   nohup bash scripts/run_coninfer_batchperm.sh > ~/logs/batchperm.log 2>&1 &
@@ -59,7 +59,7 @@ arm() {   # ds order bs
   [ -f "$J" ] && { echo "   $name exists, skipped"; return 0; }
   local C=$O/${ds}_${name} L=$LOG/${ds}_${name}.log
   local AF=$RES/orders/${ds}_${ord}.txt
-  run() { (cd "$CONINFER" && python "$REPO/scripts/coninfer_cache.py" --config "$CFG" --hist-only --cache-stride 2 \
+  run() { (cd "$CONINFER" && python "$REPO/scripts/coninfer_cache.py" --config "$CFG" --cache-full --cache-stride 2 \
              --out "$C/cache" --work-dir "$C/work" "$@" \
              --cfg-options test_dataloader.batch_size="$bs" test_dataloader.dataset.ann_file="$AF") > "$L" 2>&1; }
   echo "   $ds $name  $(date +%H:%M)"
