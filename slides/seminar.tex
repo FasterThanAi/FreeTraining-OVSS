@@ -1,5 +1,5 @@
 % ============================================================================
-%  Final-year project seminar, 4 Nov 2026. 18 slides, same theme as the
+%  Final-year project seminar, 4 Nov 2026. 19 slides, same theme as the
 %  mid-project review (review.tex / midreview.tex: Boadilla, serif, blue blocks).
 %  Content: the two per-class levers + tile context, i.e. paper_levers/main.tex.
 %  Every number is copied from paper_levers/main.tex (Tables 1-4, Sec. 5) or from
@@ -37,22 +37,19 @@
 \newcommand{\bg}{\texttt{background}}
 
 \title[\textsc{Seminar Presentation}]
-{\textsc{One Threshold Is the Wrong Shape:\\
-Per-Class Calibration and Tile Context for Training-Free\\
-Open-Vocabulary Segmentation of Remote Sensing Imagery}}
+{\textsc{Recovering Discarded Land Cover in\\
+Training-Free Segmentation of Remote Sensing Images}}
 \subtitle{\textsc{Seminar Presentation}}
 \author[\textsc{IIITDM Kurnool}]
 { \footnotesize
   \parbox[t]{3.4cm}{\centering\textsc{\textbf{Priyanshu Kumar}}\\123CS0045}%
-  \parbox[t]{3.4cm}{\centering\textsc{\textbf{Raj Gautam}}\\123AD0057}%
+  \parbox[t]{3.4cm}{\centering\textsc{\textbf{Raj Gautam}}\\123AD0059}%
   \parbox[t]{3.4cm}{\centering\textsc{\textbf{Atul Prakash}}\\123AD0025}\\[6pt]
   \small{guided by} \textbf{Prof.\ Alapan Kuila} }
 \institute[]
 {
-  \IfFileExists{iiitdm_banner.png}
-    {\includegraphics[width=0.70\textwidth]{iiitdm_banner.png}\\[0.25em]}
-    {\IfFileExists{iiitdm_logo.png}{\includegraphics[height=1.2cm]{iiitdm_logo.png}\\}{}}
-  \textsc{Department of Computer Science and Engineering,\\
+  \IfFileExists{iiitdm_logo.png}{\includegraphics[height=1.5cm]{iiitdm_logo.png}\\[0.3em]}{}
+  \textsc{Department of Computer Science and Engineering\\
   Indian Institute of Information Technology Design and Manufacturing Kurnool}
 }
 \date[4 November 2026]{4 November 2026}
@@ -61,31 +58,6 @@ Open-Vocabulary Segmentation of Remote Sensing Imagery}}
 
 % ===================================================================== title
 \frame{\titlepage}
-
-% ===================================================================== outline
-\begin{frame}{\textsc{Presentation Outline}}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\begin{enumerate}\setlength\itemsep{6pt}
-  \item Introduction
-  \item Motivation --- the discarded land cover
-  \item Literature survey and research gap
-  \item Problem statement
-  \item Base pipeline: SegEarth-OV3
-  \item Proposed approach
-\end{enumerate}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{enumerate}\setcounter{enumi}{6}\setlength\itemsep{6pt}
-  \item \textcolor{levT}{Lever 1}: per-class threshold
-  \item \textcolor{levW}{Lever 2}: per-class score scale
-  \item Results on five datasets
-  \item \textcolor{ctx}{Tile context}: idea, controls, results
-  \item Conclusion and limitations
-\end{enumerate}
-\end{column}
-\end{columns}
-\end{frame}
 
 % ===================================================================== 1
 \begin{frame}{\textsc{1. Introduction}}
@@ -135,111 +107,128 @@ per-class levers) and \textbf{the input} (the tile's real neighbourhood).
 \small
 Every pipeline ends the same way: the class with the highest score wins, and if
 that score is below \emph{one} threshold $\tau$ the pixel goes to a catch-all
-class. SegEarth-OV3 on LoveDA val, published $\tau=0.5$:
+\bg{} class. SegEarth-OV3 on LoveDA val, published $\tau=0.5$:
 \vspace{2pt}
-\begin{columns}[T]
-\begin{column}{0.50\textwidth}
 \begin{itemize}\setlength\itemsep{2pt}
   \item \best{29.68\%} of all real land-cover pixels end in the catch-all
-        (\best{323 million})
-  \item that is \best{3$\times$} more than are confused with another real class
+        (\best{323 million} pixels)
+  \item that is \best{3$\times$} more than are confused with another real class:
+        the main error is \emph{silence}, not a wrong label
   \item \texttt{water}: precision \best{89.5\%}, recall \best{54.7\%} ---
-        right when it fires, finds half the water
+        right nine times in ten when it fires, yet it finds only half the water
 \end{itemize}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{block}{A global knob costs more than it returns}
-\footnotesize
-$\tau \to 0.1$ recovers two thirds of them, but costs \bad{$-5.54$ mIoU}:\\
-\bad{1.73 wrong pixels for every correct one}.
-\end{block}
-\end{column}
-\end{columns}
 \vspace{4pt}
 \centering
-\includegraphics[width=0.54\textwidth]{loveda_2524.png}\\
+\includegraphics[width=0.62\textwidth]{loveda_2524.png}\\
 \scriptsize LoveDA tile: image, ground truth, SegEarth-OV3, discarded pixels (19.0\%).
 Whole water regions are declared \emph{unknown}.
 \end{frame}
 
 % ===================================================================== 3
-\begin{frame}{\textsc{3. Literature survey and research gap}}
+\begin{frame}{\textsc{3. Literature survey}}
 \scriptsize
-\begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{2.6cm}p{4.9cm}@{}}
+\centering
+\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
 \toprule
-\textbf{Line of work} & \textbf{What it changes} \\
+\textbf{Work} & \textbf{What it does} & \textbf{What it leaves open} \\
 \midrule
-MaskCLIP, SCLIP, ClearCLIP, NACLIP (2022--25) & CLIP's last attention block, so each patch carries a class score \\
-SegEarth-OV (CVPR 2025) & feature upsampling, global-bias removal for remote sensing \\
-ConInfer (CVPR Findings 2026) & CLIP scores fused with per-scene DINOv3 context \\
-\best{SegEarth-OV3} (2025) & SAM~3 semantic + instance heads, presence gate (\textbf{base}) \\
-ProC-SAM3, CoCo-SAM3 (2026) & better prompts / comparable per-class scores \\
-Calibration (Guo 2017; Lipton 2014) & post-hoc score calibration; F1-optimal thresholds \\
-U-Net overlap-tile (2015) & predict on a larger window, keep the centre (supervised) \\
+MaskCLIP, SCLIP, ClearCLIP, NACLIP (2022--25)
+  & change CLIP's last attention block so every patch gets a class score
+  & coarse maps; one global threshold \\
+SegEarth-OV (CVPR 2025)
+  & feature upsampling and global-bias removal for remote sensing
+  & one global threshold \\
+ConInfer (2026)
+  & fuses CLIP scores with per-scene DINOv3 visual context
+  & one global threshold; depends on batch size \\
+\best{SegEarth-OV3} (2025) --- \textbf{our base}
+  & SAM~3 semantic + instance heads, gated by a presence score
+  & low scores sent to \bg{} by one $\tau$ \\
+ProC-SAM3, CoCo-SAM3 (2026)
+  & better prompts; more comparable per-class scores
+  & still argmax + one $\tau$ \\
+Guo et al.\ 2017; Lipton et al.\ 2014
+  & post-hoc calibration; F1-optimal threshold of a calibrated classifier
+  & assume calibrated probabilities; not studied for these pipelines \\
+U-Net overlap-tile (2015); Lim et al.\ (2026)
+  & predict on a larger window and keep the centre; context from other windows
+    \emph{inside} the benchmark image
+  & supervised, or context only from \emph{within} the tile's image \\
 \bottomrule
 \end{tabular}
-\end{column}
-\begin{column}{0.42\textwidth}
-\begin{alertblock}{Common thread}
-Every method improves the \textbf{scores}; every one still ends in an
-\texttt{argmax} and \textbf{one global threshold}, and scores each 512-px tile
-\textbf{in isolation}.
+\end{frame}
+
+% ===================================================================== 3b
+\begin{frame}{\textsc{4. Research gap}}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{alertblock}{The common thread}
+\small
+Every method improves the \textbf{scores}. Every one still ends in an
+\texttt{argmax} and \textbf{one global threshold}, and scores each 512-px benchmark
+tile \textbf{in isolation}.
 \end{alertblock}
-\begin{block}{Research gaps}
-\begin{itemize}\setlength\itemsep{1pt}
-  \item one threshold serves classes with opposite precision--recall behaviour
-  \item pixels lost at the \texttt{argmax} are out of any threshold's reach
-  \item the discarded land cover is not measured
-  \item the tile's neighbourhood, removed by benchmark tiling, is never given back
-\end{itemize}
-\end{block}
+\vspace{4pt}
+\centering
+\begin{tikzpicture}[font=\scriptsize, >={Latex[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, line width=0.6pt}]
+  \node[box, fill=blue!8] (s) {better scores\\(all prior work)};
+  \node[box, fill=warn!12, draw=warn, right=0.6cm of s] (d) {argmax +\\one $\tau$};
+  \node[box, fill=gray!12, right=0.6cm of d] (o) {output};
+  \draw[->, line width=0.7pt] (s) -- (d); \draw[->, line width=0.7pt] (d) -- (o);
+  \node[below=2pt of d, text=warn] {untouched};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.54\textwidth}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+\textbf{Gap} & \textbf{Addressed by} \\
+\midrule
+one threshold serves classes with opposite precision--recall behaviour
+  & \textcolor{levT}{\textbf{lever 1}}: a threshold per class \\
+pixels lost at the \texttt{argmax} are out of any threshold's reach
+  & \textcolor{levW}{\textbf{lever 2}}: a score scale per class \\
+how much land cover is discarded, and how much comes back, is not measured
+  & measured on five datasets \\
+the neighbourhood removed by benchmark tiling is never given back
+  & \textcolor{ctx}{\textbf{tile context}} \\
+\bottomrule
+\end{tabular}
 \end{column}
 \end{columns}
 \end{frame}
 
 % ===================================================================== 4
-\begin{frame}{\textsc{4. Problem statement}}
-\small
-A frozen pipeline gives, per pixel $x$, a score $s_c(x)\in[0,1]$ for each of $N$
-classes; $b$ is the catch-all class. \textbf{The published decision rule:}
-\[
-  \hat{y}(x)=
-  \begin{cases}
-    \arg\max_{c} s_c(x), & \text{if } \max_c s_c(x) \ge \tau\\[2pt]
-    b, & \text{otherwise}
-  \end{cases}
-\]
-\vspace{-4pt}
+\begin{frame}{\textsc{5. Problem statement}}
 \begin{block}{Problem}
-Recover the land cover this rule discards, \textbf{without retraining} and without
-paying for it in precision, by changing (i) the decision rule per class and
-(ii) what the model is shown.
+\small
+Training-free open-vocabulary segmentation pipelines for remote sensing, such as
+SegEarth-OV3 on SAM~3, label every pixel with its highest-scoring class word and
+send it to a catch-all \bg{} class whenever that score falls below \textbf{one
+dataset-wide threshold}. Because each class's scores are miscalibrated
+differently, this single rule throws away large amounts of real land cover for
+some classes while letting others over-predict; and every benchmark tile is judged
+\textbf{without its surroundings}.\\[4pt]
+\textbf{Goal:} recover that land cover and improve segmentation accuracy
+\textbf{without retraining the model}, by changing only the final per-pixel
+decision and the context the model is shown.
 \end{block}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\textbf{Given}
-\begin{itemize}\footnotesize
-  \item frozen SAM~3 / SegEarth-OV3 (and a CLIP pipeline, ConInfer)
-  \item $\sim$200 labelled calibration tiles --- the same kind of supervision already
-        spent choosing the published $\tau$
-\end{itemize}
-\end{column}
-\begin{column}{0.50\textwidth}
-\textbf{Constraints}
-\begin{itemize}\footnotesize
-  \item no network weight is updated
-  \item fitted on calibration tiles, scored on \emph{disjoint} tiles
-  \item objective: mIoU over the real classes (catch-all excluded)
-\end{itemize}
-\end{column}
-\end{columns}
+\vspace{2pt}
+\textbf{Objectives}
+\begin{enumerate}\footnotesize\setlength\itemsep{0pt}
+  \item Measure how much land cover the published rule discards, and why.
+  \item Replace the single threshold with per-class decisions, fitted on a small labelled
+        set --- the same kind of supervision already used to choose the published threshold.
+  \item Verify on five datasets and a second, CLIP-based pipeline.
+  \item Measure what the tile's real neighbourhood is worth, with no labels at all.
+\end{enumerate}
 \end{frame}
 
 % ===================================================================== 5
-\begin{frame}{\textsc{5. Base pipeline --- SegEarth-OV3, reproduced}}
+\begin{frame}{\textsc{6. Base pipeline --- SegEarth-OV3, reproduced}}
 \begin{columns}[c]
 \begin{column}{0.50\textwidth}
 \centering
@@ -293,7 +282,7 @@ DLRSD      & 2100 & 17 & none   & 0.1 & --   & 37.89 \\
 \end{frame}
 
 % ===================================================================== 6
-\begin{frame}{\textsc{6. Proposed approach --- three changes, no weights trained}}
+\begin{frame}{\textsc{7. Proposed approach --- no weights trained}}
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[font=\footnotesize, >={Latex[length=2mm]},
@@ -335,107 +324,135 @@ DLRSD      & 2100 & 17 & none   & 0.1 & --   & 37.89 \\
   \node[font=\scriptsize\bfseries, text=levT] at (9.75,0.72) {lever 1};
 \end{tikzpicture}}
 
-\vspace{4pt}
+\vspace{10pt}
+\vspace{2pt}
 \begin{columns}[T]
-\begin{column}{0.32\textwidth}
-\begin{block}{\textcolor{white}{Tile context --- the input}}
-\scriptsize
-Give SAM~3 the real 1024-px orthophoto window around the 512-px tile and score only
-the tile. \textbf{No labels at all.}
-\end{block}
+\begin{column}{0.31\textwidth}\centering\small
+\textcolor{ctx}{\textbf{Tile context}}\\ \footnotesize what the model is \emph{shown}
 \end{column}
-\begin{column}{0.32\textwidth}
-\begin{block}{Lever 2 --- \emph{which} class wins}
-\scriptsize
-$c^\star=\arg\max_c \textcolor{levW}{w_c}\,s_c(x)$. Reaches pixels another class
-already won, which no threshold can.
-\end{block}
+\begin{column}{0.31\textwidth}\centering\small
+\textcolor{levW}{\textbf{Lever 2}}\\ \footnotesize \emph{which} class wins
 \end{column}
-\begin{column}{0.32\textwidth}
-\begin{block}{Lever 1 --- \emph{whether} it is kept}
-\scriptsize
-keep $c^\star$ if $s_{c^\star}(x)\ge\textcolor{levT}{\tau_{c^\star}}$, else catch-all.
-Reads the \emph{raw} score.
-\end{block}
+\begin{column}{0.31\textwidth}\centering\small
+\textcolor{levT}{\textbf{Lever 1}}\\ \footnotesize \emph{whether} the winner is kept
 \end{column}
 \end{columns}
-\vspace{2pt}
-\centering\scriptsize Published rule = rung \textbf{A} ($w_c{=}1$, $\tau_c{=}\tau$);
-rung \textbf{B} fits $\tau_c$; rung \textbf{C} fits $w_c$ as well.
+\vspace{10pt}
+\centering\footnotesize Three settings are compared throughout:
+\textbf{A} = published rule, \textbf{B} = A + lever 1, \textbf{C} = B + lever 2.
 \end{frame}
 
 % ===================================================================== 7
-\begin{frame}{\textsc{7. Lever 1 --- one threshold per class, fitted exactly}}
-\footnotesize
+\begin{frame}{\textsc{8. Lever 1 --- a separate threshold for every class}}
 \begin{columns}[T]
-\begin{column}{0.40\textwidth}
-\begin{block}{Why the fit is exact}
-\scriptsize
-With the argmax fixed, a pixel predicted $c$ either clears $\tau_c$ or goes to the
-catch-all --- it never becomes another real class. So each class's TP, FP, FN depend
-on $\tau_c$ \emph{alone}: real-class mIoU is a sum of one-variable terms.\\[2pt]
-Coordinate ascent over 201 values in $[0,1]$ is therefore \textbf{exact}, $201N$
-evaluations instead of $201^N$, on a cached histogram
-$H[\text{true},\text{pred},\text{score bin}]$: seconds on a CPU.
-\end{block}
-\begin{block}{The shape is wrong, not the level}
-\scriptsize
-Oracle on LoveDA: best \emph{single} $\tau$ \bad{+0.04}, best \emph{per-class}
-\best{+1.46} (DLRSD: +0.04 vs \best{+2.99}).
-\end{block}
+\begin{column}{0.52\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Today \textbf{one bar} decides for every class: keep the winning class only if
+        its score is at least 0.5.
+  \item But classes score differently. \texttt{water} gets \textbf{low scores that are
+        almost always right}, so a bar of 0.5 throws good water away.
+        \texttt{road} gets \textbf{high scores that are often wrong}.
+  \item \textcolor{levT}{\textbf{Lever 1}}: give each class \textbf{its own bar}, chosen on
+        $\sim$200 labelled tiles --- try 201 values from 0 to 1 and keep the one with the
+        best accuracy.
+  \item No network weight changes. The fit takes \textbf{seconds on a CPU}.
+\end{itemize}
 \end{column}
-\begin{column}{0.58\textwidth}
+\begin{column}{0.46\textwidth}
 \centering
-\includegraphics[width=\linewidth]{fig7_method.pdf}\\[2pt]
-\scriptsize
-(a) fitted $\tau_c$ against the published 0.5: four classes want a lower bar, two a
-higher one (0.175--0.675). (b) the gain is land cover: \texttt{water} \best{+6.78},
-catch-all $-0.01$. (c) reliably positive from \best{$\sim$200 tiles}; below 50 it can hurt.
+\begin{tikzpicture}[font=\scriptsize]
+  % axis
+  \foreach \lab/\x in {water/0, forest/1.3, road/2.6} \node at (\x+0.45,-0.25) {\texttt{\lab}};
+  \foreach \x in {0,1.3,2.6} \draw[gray!60] (\x,0) rectangle (\x+0.9,3.0);
+  \node[left, font=\tiny] at (0,0) {0}; \node[left, font=\tiny] at (0,3.0) {1};
+  % one global bar
+  \draw[warn, line width=1.4pt, dashed] (-0.15,1.5) -- (3.65,1.5)
+        node[right, align=left, font=\tiny] {one bar\\0.5};
+  % per-class bars (water, road from the fit; forest schematic)
+  \draw[levT, line width=2pt] (0,0.525) -- (0.9,0.525);
+  \draw[levT, line width=2pt] (1.3,1.23) -- (2.2,1.23);
+  \node[levT, font=\tiny] at (1.75,0.98) {0.410};
+  \draw[levT, line width=2pt] (2.6,2.025) -- (3.5,2.025);
+  \node[levT, font=\tiny] at (0.45,0.33) {0.175};
+  \node[levT, font=\tiny] at (3.05,2.25) {0.675};
+  \node[font=\scriptsize, text=levT, align=center] at (1.75,3.45) {own bar per class};
+\end{tikzpicture}\\[4pt]
+\scriptsize Fitted bars on LoveDA (all six on the next slide).
+\end{column}
+\end{columns}
+\vspace{2pt}
+\begin{block}{Why per class, not just a better single bar}
+\footnotesize LoveDA: the best possible \emph{single} threshold gains only \bad{+0.04} mIoU;
+one threshold \emph{per class} gains \best{+1.46}. The level of the bar is fine ---
+its \textbf{shape} is wrong.
+\end{block}
+\end{frame}
+
+% ===================================================================== 7b
+\begin{frame}{\textsc{9. Lever 1 --- what the fit finds (LoveDA)}}
+\centering
+\includegraphics[width=0.86\textwidth]{fig7_method.pdf}\\[4pt]
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}\scriptsize
+\textbf{(a)} Fitted bars against the published 0.5: four classes want a
+\emph{lower} bar, two a \emph{higher} one (0.175--0.675).
+\end{column}
+\begin{column}{0.32\textwidth}\scriptsize
+\textbf{(b)} The gain is land cover: \texttt{water} \best{+6.78} IoU, while the
+catch-all moves $-0.01$.
+\end{column}
+\begin{column}{0.32\textwidth}\scriptsize
+\textbf{(c)} Reliably positive from \best{$\sim$200 labelled tiles}; below 50 tiles
+it can hurt.
 \end{column}
 \end{columns}
 \end{frame}
 
 % ===================================================================== 8
-\begin{frame}{\textsc{8. Lever 2 --- one score scale per class, before the argmax}}
-\footnotesize
+\begin{frame}{\textsc{10. Lever 2 --- a weight for every class}}
 \begin{columns}[T]
-\begin{column}{0.50\textwidth}
-\begin{block}{What a threshold cannot do}
-\scriptsize
-A threshold cannot change an argmax, so it cannot take back a pixel that another
-class already won. On LoveDA, \best{6.0\%} of catch-all pixels and \best{9.9\%} of
-real-class pixels are decided at the argmax.
-\end{block}
-\begin{block}{Fitting}
-\scriptsize
-11-point log grid $w_c\in[0.4,2.5]$, coordinate ascent; all $\tau_c$ refitted inside
-every trial; $\mathbf{w}$ renormalised to geometric mean 1 (only ratios matter).
-A heuristic here, since scales move pixels between classes.
-\end{block}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{block}{What it finds}
-\scriptsize
-\begin{itemize}\setlength\itemsep{2pt}
-  \item \textbf{Potsdam} \texttt{tree}: precision 93\%, recall 39\% --- its missing pixels
-        were won by \texttt{grass}. Lever 1 moves it +0.32 IoU; lever 2 scales it
-        $\sim$4$\times$: \best{37.9 $\to$ 59.1} IoU end to end.
-  \item \textbf{UAVid}: separates \texttt{tree} (2.52) from \texttt{vegetation} (0.38),
-        two green classes competing for the same pixels.
-  \item \textbf{LoveDA}: \bg{} $\to$ 0.41, \texttt{water} $\to$ 2.55 --- every pixel the
-        catch-all wins with a confident score is water.
-  \item \textbf{DLRSD}: seven classes gain more than 8 IoU each.
+\begin{column}{0.52\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Some pixels are not lost to the bar: \textbf{another class wins them}.
+        On Potsdam, \texttt{tree} is right 93\% of the time it fires but finds only
+        39\% of the trees --- the rest are labelled \texttt{grass}.
+  \item A threshold only decides \emph{keep or discard the winner}; it can never make
+        \texttt{tree} win.
+  \item \textcolor{levW}{\textbf{Lever 2}}: multiply each class's score by its own
+        weight \textbf{before} picking the winner. Weights are fitted on the same
+        $\sim$200 tiles.
+  \item Potsdam \texttt{tree} gets $\sim$4$\times$: IoU \best{37.9 $\to$ 59.1},
+        measured end to end.
 \end{itemize}
-\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\begin{axis}[ybar, width=6.3cm, height=4.4cm, bar width=11pt, ymin=0, ymax=1.05,
+  symbolic x coords={before,after}, xtick=data, enlarge x limits=0.5,
+  ylabel={\scriptsize score of one pixel}, ylabel style={yshift=-4pt},
+  y tick label style={font=\tiny}, x tick label style={font=\scriptsize},
+  legend style={font=\tiny, draw=none, at={(0.5,1.02)}, anchor=south}, legend columns=2,
+  axis x line*=bottom, axis y line*=left, nodes near coords,
+  nodes near coords style={font=\tiny}]
+\addplot[fill=green!45!black!60, draw=green!40!black] coordinates {(before,0.60) (after,0.48)};
+\addplot[fill=levW, draw=levW] coordinates {(before,0.40) (after,0.80)};
+\legend{\texttt{grass}, \texttt{tree}}
+\end{axis}
+\end{tikzpicture}\\[2pt]
+\scriptsize Illustrative pixel that is truly \texttt{tree}. Before: \texttt{grass}
+wins (wrong). After weighting: \texttt{tree} wins (right).
 \end{column}
 \end{columns}
-\vspace{2pt}
-\centering\scriptsize
-Its size is dataset-dependent: \bad{+0.60} (Vaihingen, inside fold noise) to \best{+5.89} (UAVid).
+\vspace{4pt}
+\centering\footnotesize
+Its size depends on the dataset: \bad{+0.60} (Vaihingen, within noise) to \best{+5.89} (UAVid).
 \end{frame}
 
 % ===================================================================== 9
-\begin{frame}{\textsc{9. Results --- five-fold cross-validation}}
+\begin{frame}{\textsc{11. Results --- five-fold cross-validation}}
 \begin{columns}[c]
 \begin{column}{0.56\textwidth}
 \centering
@@ -482,7 +499,7 @@ Bold: clears mean $-$ 2\,sd $>$ 0. Calibration and evaluation folds disjoint
 \end{frame}
 
 % ===================================================================== 10
-\begin{frame}{\textsc{10. Results --- verified end to end with the official evaluator}}
+\begin{frame}{\textsc{12. Results --- checked with the official evaluator}}
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
 \centering
@@ -490,7 +507,8 @@ Bold: clears mean $-$ 2\,sd $>$ 0. Calibration and evaluation folds disjoint
 \renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lccc|cc@{}}
 \toprule
-dataset (tiles) & A & B & \textbf{C} & aAcc A & aAcc C \\
+dataset (tiles) & A & B & \textbf{C} & \multicolumn{2}{c@{}}{pixel acc.} \\
+ & {\tiny published} & {\tiny +lever 1} & {\tiny +lever 2} & {\tiny A} & {\tiny C} \\
 \midrule
 LoveDA (1469)             & 47.65 & 47.68 & \best{49.02} & 64.07 & 63.70 \\
 Potsdam (1816)            & 57.60 & 58.35 & \best{63.27} & 76.99 & \best{80.76} \\
@@ -500,7 +518,8 @@ DLRSD (1701)              & 37.27 & 39.04 & \best{44.42} & 58.94 & \best{65.78} 
 \bottomrule
 \end{tabular}\\[4pt]
 \tiny Full mIoU on held-out tiles, unmodified \texttt{eval.py}; every rung within 0.07 of
-its cached prediction. $^\dagger$fitted on the train split, applied to all validation tiles.
+its cached prediction. \textbf{Pixel acc.}: share of \emph{all} labelled pixels that are
+correct, with the published rule (A) and with both levers (C). $^\dagger$fitted on the train split, applied to all validation tiles.
 $^\ast$cached value.
 \end{column}
 \begin{column}{0.46\textwidth}
@@ -521,7 +540,7 @@ $^\ast$cached value.
 \end{frame}
 
 % ===================================================================== 11
-\begin{frame}{\textsc{11. Results --- the recovered pixels are mostly right}}
+\begin{frame}{\textsc{13. Results --- the recovered pixels are mostly right}}
 \begin{columns}[T]
 \begin{column}{0.50\textwidth}
 \begin{block}{LoveDA, real-class pixels in the catch-all}
@@ -564,7 +583,7 @@ almost nothing: there the rule trades recall for precision instead.
 \end{frame}
 
 % ===================================================================== 12
-\begin{frame}{\textsc{12. Tile context --- the idea}}
+\begin{frame}{\textsc{14. Tile context --- the idea}}
 \footnotesize
 \begin{columns}[T]
 \begin{column}{0.47\textwidth}
@@ -608,7 +627,7 @@ almost nothing: there the rule trades recall for precision instead.
 \end{frame}
 
 % ===================================================================== 13
-\begin{frame}{\textsc{13. Tile context --- it is the neighbourhood, not the scale}}
+\begin{frame}{\textsc{15. Tile context --- it is the neighbourhood, not the scale}}
 \begin{columns}[c]
 \begin{column}{0.53\textwidth}
 \centering
@@ -652,7 +671,7 @@ over source orthophotos. Official \texttt{eval.py}: 57.83 $\to$ 62.08 and 60.76 
 \end{frame}
 
 % ===================================================================== 14
-\begin{frame}{\textsc{14. Tile context --- what changes, and how it adds to the levers}}
+\begin{frame}{\textsc{16. Tile context --- together with the levers}}
 \centering
 \includegraphics[width=0.64\textwidth]{ctx_qual_row1.png}\\[-2pt]
 {\scriptsize Potsdam: the same tile scored alone (mIoU 66.7) and inside its real neighbourhood
@@ -662,10 +681,10 @@ over source orthophotos. Official \texttt{eval.py}: 57.83 $\to$ 62.08 and 60.76 
 \begin{column}{0.47\textwidth}
 \begin{block}{Where context acts inside SAM~3}
 \scriptsize
-Swap the two parts of the score between the tile run and the context run:
-presence from context with dense maps from the tile \bad{$-$5.25}; dense maps from
-context with tile presence \ok{+1.61}; both \best{+4.20}. The presence gate and the
-dense evidence must see \textbf{the same scene}.
+SAM~3's score has two parts: a per-image \emph{presence} score and a per-pixel
+map. Giving context to only one part does not work (presence only \bad{$-$5.25},
+pixel map only \ok{+1.61}); giving it to both gives \best{+4.20}. Both parts must
+see \textbf{the same scene}.
 \end{block}
 \end{column}
 \begin{column}{0.51\textwidth}
@@ -683,7 +702,7 @@ Vaihingen lever 1 (+1.58).
 \end{frame}
 
 % ===================================================================== 15
-\begin{frame}{\textsc{15. Conclusion and limitations}}
+\begin{frame}{\textsc{17. Conclusion and limitations}}
 \small
 \begin{columns}[T]
 \begin{column}{0.54\textwidth}

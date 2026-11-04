@@ -1,0 +1,344 @@
+% ============================================================================
+%  Speaker script for seminar.tex (4 Nov 2026), one entry per slide.
+%  Build:  cd slides && latexmk -pdf seminar_script.tex
+%  Every number is the one printed on the slide it belongs to.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,xcolor,amsmath,booktabs,enumitem,titlesec}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+
+\definecolor{acc}{HTML}{1F3F8B}
+\definecolor{warn}{HTML}{B02418}
+\titleformat{\section}{\large\bfseries\color{acc}}{Slide \thesection.}{0.6em}{}
+\newcommand{\meta}[2]{\par\noindent\textcolor{gray}{\small Speaker: #1 \quad$\cdot$\quad about #2}\par\smallskip}
+\newcommand{\say}[1]{\par\noindent\textbf{Say:} #1\par}
+\newcommand{\point}[1]{\par\smallskip\noindent\textbf{Point at:} #1\par}
+\newcommand{\ask}[2]{\par\smallskip\noindent\textbf{If asked:} \emph{#1}\\
+  \textbf{Answer:} #2\par}
+\newcommand{\care}[1]{\par\smallskip\noindent\textcolor{warn}{\textbf{Careful:}} #1\par}
+
+\title{\textbf{Seminar Presentation --- Speaker Script}\\[2pt]
+\large Recovering Discarded Land Cover in\\
+Training-Free Segmentation of Remote Sensing Images}
+\author{Priyanshu Kumar \and Raj Gautam \and Atul Prakash}
+\date{Companion to \texttt{seminar.pdf}, 4 November 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{How to use this.} One entry per slide. ``Say'' is what to speak,
+in plain words; read it once or twice beforehand and then say it in your own way
+rather than reading it out. ``If asked'' lists the questions most likely to follow
+that slide. The talk runs about \textbf{17--19 minutes}.
+
+\medskip
+\noindent\textbf{Suggested split} (change it freely):
+Priyanshu --- slides 1--7 (the problem and the approach);
+Raj --- slides 8--13 (the two levers and their results);
+Atul --- slides 14--19 (tile context and the conclusion).
+Hand over with one sentence, for example ``Raj will now explain the first lever.''
+
+\medskip
+\noindent\textbf{The one idea to keep returning to:} the model is not wrong about
+\emph{what} it sees; the final decision rule is wrong about \emph{when to commit}.
+We fix the decision rule and the input, and we never retrain the model.
+
+% ----------------------------------------------------------------------- 1
+\section{Title}
+\meta{Priyanshu}{30 s}
+\say{Good morning. Our project is ``Recovering Discarded Land Cover in Training-Free
+Segmentation of Remote Sensing Images''. I am Priyanshu, with Raj and Atul, and our
+guide is Prof.\ Alapan Kuila. In one sentence: we improve an existing segmentation
+pipeline for aerial images without training any network weights.}
+
+% ----------------------------------------------------------------------- 2
+\section{Introduction}
+\meta{Priyanshu}{1 min 15 s}
+\say{Semantic segmentation means giving every pixel of an image a class. Here the
+images are aerial and satellite tiles, and the classes are land cover: building,
+road, water, trees and so on. On the left is a Potsdam tile and on the right the
+answer we want.}
+\say{Three terms. \emph{Open vocabulary}: the classes are not fixed in advance; we
+type them as words when we run the model. \emph{Training-free}: we never update the
+network's weights. That matters in remote sensing, because labelling has to be
+redone for every new region and every new sensor. \emph{SAM~3} is Meta's recent
+model that, for each class word, gives a presence score, a pixel map and object
+masks. SegEarth-OV3 adapts it to remote sensing, and it is our base pipeline.}
+\say{Our idea is in the blue box: keep the model frozen, and change only the final
+decision rule and the input the model is shown.}
+
+% ----------------------------------------------------------------------- 3
+\section{Motivation}
+\meta{Priyanshu}{1 min 15 s}
+\say{Every such pipeline ends the same way. The class with the highest score wins
+the pixel; if that score is below one fixed threshold, the pixel is sent to a
+catch-all class called ``background'', which means ``unknown''.}
+\say{We measured what this costs on LoveDA, at the threshold the authors published.
+Almost 30\% of all real land-cover pixels end up in background, 323 million pixels.
+That is three times more than the pixels given a wrong real class. So the main
+error is not a wrong answer; it is silence.}
+\say{Water is the clearest case. When the model says ``water'' it is right almost
+nine times in ten, yet it finds only about half the water. The picture shows one
+tile: whole lakes are declared unknown.}
+\ask{Why not simply lower the threshold?}{We tried. Lowering it from 0.5 to 0.1
+recovers two thirds of those pixels but costs 5.5 mIoU, because it lets in 1.7 wrong
+pixels for every correct one. One knob for all classes cannot tell good recoveries
+from bad ones. Slide 13 shows our rule does far better.}
+
+% ----------------------------------------------------------------------- 4
+\section{Literature survey}
+\meta{Priyanshu}{1 min}
+\say{The table lists the main lines of work. The CLIP-based methods, from MaskCLIP to
+NACLIP, change CLIP's attention so every patch gets a class score. SegEarth-OV adds
+upsampling for remote sensing. ConInfer adds visual context from DINOv3.
+SegEarth-OV3 is our base, built on SAM~3. ProC-SAM3 and CoCo-SAM3 improve the
+prompts.}
+\say{Read the last column: almost every one still ends with one global threshold.
+We also list calibration work, which assumes the scores are already probabilities,
+and context work, which either needs training or takes context only from inside
+the same benchmark image.}
+\ask{Isn't predicting on a bigger window and keeping the centre an old idea?}{Yes,
+it is U-Net's overlap-tile strategy from 2015, and we do not claim it as new. What we
+add is the measurement of what that context is worth for training-free pipelines on
+these benchmarks.}
+
+% ----------------------------------------------------------------------- 5
+\section{Research gap}
+\meta{Priyanshu}{50 s}
+\say{The common thread: all prior work makes the scores better, and leaves the last
+step --- the argmax and one threshold --- untouched. Each benchmark tile is also judged
+on its own, without its surroundings.}
+\say{The table on the right maps each gap to our answer. One threshold for classes
+that behave oppositely: lever~1. Pixels lost when another class wins: lever~2. How
+much land cover is lost and recovered: we measure it on five datasets. And the
+neighbourhood that tiling removes: tile context.}
+
+% ----------------------------------------------------------------------- 6
+\section{Problem statement}
+\meta{Priyanshu}{1 min}
+\say{Stated in words: these pipelines label each pixel with its highest-scoring class
+and discard it when that score is below one dataset-wide threshold. Each class's
+scores are off by a different amount, so one rule throws away real land cover for
+some classes and lets others over-predict. Our goal is to recover that land cover
+without retraining, by changing only the final decision and the context.}
+\say{Our four objectives: measure the loss; replace the single threshold with
+per-class decisions fitted on a small labelled set; verify on five datasets and a
+second, CLIP-based pipeline; and measure the value of the tile's real
+neighbourhood.}
+\ask{If you use labels, is it still training-free?}{No network weight changes and
+no gradients are computed; what we fit is two numbers per class. The published
+pipelines already choose their threshold per dataset; we use the same kind of
+supervision, about 200 labelled tiles, for one threshold per class instead of one in
+total.}
+
+% ----------------------------------------------------------------------- 7
+\section{Base pipeline, reproduced}
+\meta{Priyanshu}{1 min}
+\say{This is SegEarth-OV3. SAM~3 gives three outputs per class word: a presence score
+for the whole image, a semantic map, and instance masks. The two maps are combined
+by taking the maximum, multiplied by presence, and then comes the argmax and the
+single threshold, marked in red.}
+\say{Before changing anything we reproduced the published numbers. LoveDA 47.38
+against 47.4, Potsdam 57.83 against 57.8, Vaihingen 60.76 against 60.8: within 0.04.
+UAVid comes out 2.16 higher than published, which we could not explain and report
+as it is. DLRSD has no published row, and it has no catch-all class at all, which
+makes it a useful check.}
+\ask{Why reproduce first?}{Every gain we report is measured against this baseline.
+If our baseline were off, nobody could tell whether a gain was ours or a setup error.}
+
+% ----------------------------------------------------------------------- 8
+\section{Proposed approach}
+\meta{Priyanshu}{1 min}
+\say{Our changes on one diagram, left to right. First, \emph{tile context}: instead
+of the tile alone, SAM~3 sees the tile inside its real neighbourhood, and we keep
+only the tile's part of the prediction. Second, \emph{lever~2}: before choosing the
+winner, each class's score is multiplied by its own weight. Third, \emph{lever~1}:
+the winner is kept only if its score clears that class's own threshold.}
+\say{The weights and thresholds are fitted once on about 200 labelled tiles, in
+seconds on a CPU. Throughout the results we compare three settings: A is the
+published rule, B adds lever~1, C adds lever~2 as well.}
+\care{Hand over to Raj here.}
+
+% ----------------------------------------------------------------------- 9
+\section{Lever 1 --- a separate threshold for every class}
+\meta{Raj}{1 min 30 s}
+\say{Today one bar decides for every class: keep the winning class only if its
+score is at least 0.5. That is the red dashed line.}
+\say{But classes score differently. Water gets low scores that are almost always
+right, so a bar at 0.5 throws good water away. Road gets high scores that are often
+wrong. Lever~1 gives each class its own bar, the green lines. We choose each bar on
+about 200 labelled tiles by trying 201 values from 0 to 1 and keeping the best. On
+LoveDA water's bar comes down to 0.175 and road's goes up to 0.675.}
+\say{The box at the bottom is the key result. The best possible \emph{single}
+threshold gains only 0.04 mIoU. One threshold per class gains 1.46. So the level of
+the bar was fine; its shape was wrong.}
+\ask{How can trying 201 values per class be enough?}{Because the classes do not
+interact under this rule. Once the winner is fixed, raising one class's bar only
+sends that class's pixels to background; it never turns them into another class. So
+each class can be tuned on its own, and one pass per class finds the exact best
+setting. We store a histogram of true class, predicted class and score once, so each
+trial is a sum over a table, not a new run of the model.}
+\ask{Is there a formula for the best threshold?}{Yes: at the best threshold, the
+share of correct pixels right at the threshold equals IoU/(1+IoU). It is the IoU form
+of Lipton et al.\ (2014). It explains why the bar always sits where fewer than half
+of the marginal pixels are correct.}
+
+% ----------------------------------------------------------------------- 10
+\section{Lever 1 --- what the fit finds}
+\meta{Raj}{1 min}
+\say{Three panels from LoveDA. Panel (a): the fitted bars against the published 0.5.
+Four classes want a lower bar, two want a higher one. One global value is wrong in
+both directions at once.}
+\say{Panel (b): the gain is land cover. Water alone gains 6.8 IoU, and the catch-all
+class does not move. Panel (c): how many labelled tiles we need. From about 200 tiles
+every draw is positive; with fewer than 50 it can make things worse, which we say
+openly.}
+
+% ----------------------------------------------------------------------- 11
+\section{Lever 2 --- a weight for every class}
+\meta{Raj}{1 min 30 s}
+\say{Some pixels are not lost to the bar at all: another class wins them. On Potsdam,
+tree is right 93\% of the time it fires, but finds only 39\% of the trees; most of
+the rest are labelled grass.}
+\say{A threshold can only keep or discard the winner. It can never make tree win.
+So lever~2 multiplies each class's score by its own weight \emph{before} the winner
+is chosen. In the chart, a pixel that is truly tree: before, grass scores higher and
+wins, wrongly; after weighting, tree wins.}
+\say{Potsdam's fit gives tree about four times the weight, and tree IoU goes from
+37.9 to 59.1, measured with the official evaluator. The size of this lever depends
+on the dataset, from almost nothing on Vaihingen to 5.9 on UAVid.}
+\ask{How are the weights found?}{Eleven candidate values per class between 0.4 and
+2.5 on a log scale; for every candidate we refit all thresholds and keep the best.
+Only the ratios between weights matter, so we normalise them. Unlike lever~1 this
+search is a heuristic, because weights do move pixels between classes.}
+\ask{Isn't this just re-weighting a classifier?}{The arithmetic is like prior
+correction in long-tail learning. What is new is that it reaches exactly the errors
+a threshold cannot, and that it pays on top of lever~1 with the same 200 tiles.}
+
+% ----------------------------------------------------------------------- 12
+\section{Results --- five-fold cross-validation}
+\meta{Raj}{1 min}
+\say{Each lever's gain, averaged over five folds; calibration and evaluation tiles
+never overlap. Bold means the gain minus two standard deviations is still positive.}
+\say{Lever~1 is positive on every dataset and on the CLIP pipeline, ConInfer. Lever~2
+is large on Potsdam, UAVid and DLRSD, small on LoveDA and Vaihingen. On ConInfer it
+helps on Potsdam but not on LoveDA. So the threshold is the reliable lever and the
+weight is the high-payoff one.}
+\ask{Why does lever~2 vary so much?}{It depends on how many of a class's missing
+pixels were won by another class. On Potsdam, tree loses almost everything that way;
+on Vaihingen, grass loses more to the threshold, which lever~1 already fixes.}
+
+% ----------------------------------------------------------------------- 13
+\section{Results --- checked with the official evaluator}
+\meta{Raj}{1 min 15 s}
+\say{Here the fitted settings are run through the unmodified official evaluation
+script on held-out tiles. A is the published rule, B adds lever~1, C adds lever~2.
+Every row improves: LoveDA by 1.4, Potsdam 5.7, Vaihingen 2.3, UAVid 6.7, DLRSD 7.2
+mIoU. Each number is within 0.07 of what our cached calculation predicted.}
+\say{The last two columns are \emph{pixel accuracy}: of all labelled pixels, the
+share that are correct, under the published rule (A) and with both levers (C). mIoU
+averages over classes, so a rare class can move it; pixel accuracy weighs every pixel
+equally, so it tells us whether the whole picture got better. It rises on four
+datasets. On LoveDA it falls by 0.37 because the background class gives up pixels;
+counting only real land-cover pixels, it rises from 60.9 to 66.1.}
+\care{On UAVid say it openly: part of lever~2 there was repairing a weak prompt.
+``Vegetation'' also matches trees; with the dataset's own word ``low vegetation''
+lever~2 adds 2.0 instead of 5.6.}
+
+% ----------------------------------------------------------------------- 14
+\section{Results --- the recovered pixels are mostly right}
+\meta{Raj}{1 min}
+\say{This connects the motivation to the method. On LoveDA, the share of real pixels
+in background falls from 29.3\% to 25.0\%. And the quality of what comes back: 79\%
+of the recovered pixels are correct, 0.26 wrong per right. Lowering the global
+threshold, the obvious alternative, recovers at 37\% correct, 1.7 wrong per right.}
+\say{It also splits by direction: classes whose bar moved down recover at 88--95\%
+correct; road and agricultural, whose bar moved up, recover almost nothing, because
+there the rule is buying precision instead.}
+\care{Hand over to Atul here.}
+
+% ----------------------------------------------------------------------- 15
+\section{Tile context --- the idea}
+\meta{Atul}{1 min 15 s}
+\say{Potsdam and Vaihingen tiles are 512-pixel crops cut from larger orthophotos.
+SAM~3 resizes every input to 1008 pixels, so a tile is blown up about twice and the
+model never sees past its edge.}
+\say{Our change: give the model the real 1024-pixel window around the tile, then
+keep only the tile's part of the prediction. Every version is scored on exactly the
+same pixels, and no labels are used at all.}
+\say{To show it is the neighbourhood and not something else, we built controls with
+the tile at the same position and size: mirror padding, a flat colour, and a
+\emph{wrong} neighbourhood taken from a different image.}
+
+% ----------------------------------------------------------------------- 16
+\section{Tile context --- it is the neighbourhood, not the scale}
+\meta{Atul}{1 min 15 s}
+\say{With the true neighbourhood, Potsdam goes from 57.9 to 62.1 and Vaihingen from
+60.8 to 63.5, with no labels; the official evaluator agrees, 62.08 and 63.58. Every
+Potsdam image improves and 15 of 17 on Vaihingen. On Vaihingen this is more than our
+two labelled levers give.}
+\say{The controls explain why. The flat colour --- same size, no content --- gains
+nothing, so it is not the scale. A wrong neighbourhood helps a little; the true one
+adds about 2.7 to 2.9 more. Vegetation only needs \emph{a} realistic scene, but
+buildings and roads need \emph{their own} neighbourhood: they are the objects that
+tile borders cut in half. Mirror padding hurts, because mirrored roads make shapes
+that do not exist.}
+\ask{Is this a fair comparison with published numbers?}{It is a different inference
+protocol, so we report it beside the published numbers, not in place of them. It
+uses only unlabelled pixels, and in a real deployment the full orthophoto exists
+before anyone tiles it.}
+
+% ----------------------------------------------------------------------- 17
+\section{Tile context --- together with the levers}
+\meta{Atul}{1 min}
+\say{The picture: the same tile scored alone, and inside its real neighbourhood;
+fewer errors at the edges.}
+\say{Left box: SAM~3's score has two parts, a presence score for the whole image and
+a per-pixel map. Giving context to only one part does not work; giving it to both
+does. Both parts must see the same scene.}
+\say{Right box: context and the levers add up. On the same held-out Potsdam tiles:
+57.6 with the published pipeline, 62.0 with context, 65.8 with context and both
+levers, against 63.3 for the levers alone. On Vaihingen 64.9 against 63.0.}
+
+% ----------------------------------------------------------------------- 18
+\section{Conclusion and limitations}
+\meta{Atul}{1 min 15 s}
+\say{To conclude. One global threshold is the wrong shape: a better single value is
+worth almost nothing, one per class is worth 1.5 on LoveDA. Two per-class levers,
+fitted in seconds on about 200 labelled tiles with no weights trained, give 1.4 to
+7.2 mIoU on five datasets, checked with the official evaluator, and the recovered
+pixels are 79\% correct. Lever~1 also works on a CLIP pipeline. And giving the model
+the tile's real neighbourhood adds 4.3 and 2.8 with no labels at all.}
+\say{The limitations, which we state ourselves. The labels must come from the same
+kind of images we evaluate on; thresholds from another region or split do not
+transfer. Lever~2's size depends on the dataset. Averages hide some per-class
+losses, for example DLRSD water. Context needs the original orthophoto and was
+measured on two datasets from one sensor family.}
+
+% ----------------------------------------------------------------------- 19
+\section{Thank you}
+\meta{Atul}{10 s}
+\say{Thank you. We are happy to take questions.}
+
+% -----------------------------------------------------------------------
+\section*{Backup answers for the open discussion}
+\ask{What is mIoU?}{For each class, the overlap between predicted and true pixels
+divided by their union; then the average over classes. It is the standard
+segmentation metric.}
+\ask{What does SAM~3 contribute compared with CLIP?}{Much sharper masks and an
+explicit presence score. On the same tiles SAM~3's pipeline is about 10 mIoU above
+the CLIP pipelines, which is the backbone, not our method; our method is the gain on
+top.}
+\ask{What is the hardware?}{One 16 GB RTX 2000 Ada. A full LoveDA pass is about 24
+minutes; all fitting runs on cached outputs on a CPU.}
+\ask{Could you avoid labels entirely?}{We tried eleven label-free rules for choosing
+the thresholds and none reached the labelled result. The best-threshold formula
+needs the local precision curve to within about $\pm0.05$; the best label-free
+estimate we found was off by 0.11 or more. So about 200 labelled tiles remain the
+cost.}
+\ask{What is next?}{Writing the results up, and testing whether the same price in
+labelled tiles explains published method improvements on these benchmarks.}
+
+\end{document}
