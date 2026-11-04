@@ -33,7 +33,40 @@ def summarise(recs, base):
                 raise SystemExit(f'⛔ {k}: evaluation draws differ from the SegEarth-OV record')
             gap[k] = mean([x['C_land'] - y['C_land'] for x, y in zip(r['seeds'], base['seeds'])])
         out['gapC'] = gap
+    # amendment A2: every random order found at batch 50 (k = 1..23), on top of the k = 1..3 statistics above
+    ks = sorted(int(o[4:]) for b, o in A if b == 50 and o.startswith('perm'))
+    if len(ks) > 3:
+        v = [A[(50, f'perm{k}')] for k in ks]
+        m = mean(v)
+        sd = (sum((x - m) ** 2 for x in v) / (len(v) - 1)) ** 0.5
+        out['A2'] = dict(n=len(v), mean=m, sd=sd, min=min(v), max=max(v))
+        if (50, 'sorted') in A:
+            out['A2']['sorted_above'] = sum(A[(50, 'sorted')] > x for x in v)
+            out['A2']['O_all'] = A[(50, 'sorted')] - m
+        if 'gapC' in out:
+            g = [out['gapC'][(50, f'perm{k}')] for k in ks]
+            out['A2'].update(gap_min=min(g), gap_max=max(g), gap_neg=sum(x < 0 for x in g), gap_pos=sum(x > 0 for x in g))
     return out
+
+
+def score_a2(S):
+    """prereg amendment A2 (written before any order k >= 4 ran)."""
+    rows = []
+    a2 = {d: s['A2'] for d, s in S.items() if 'A2' in s}
+    if len(a2) < 2:
+        return rows
+    L, P = a2.get('loveda', {}), a2.get('potsdam', {})
+    rows.append(('O6', 'LoveDA: sorted batch 50 above every random order', L.get('sorted_above') == L.get('n'),
+                 f"{L.get('sorted_above')} of {L.get('n')}"))
+    rows.append(('O7', 'Potsdam: sorted above at least 95% of random orders',
+                 P.get('n') and P.get('sorted_above', 0) >= 0.95 * P['n'], f"{P.get('sorted_above')} of {P.get('n')}"))
+    rows.append(('O8', 'sd of full mIoU over random orders < 0.5, both', all(x['sd'] < 0.5 for x in a2.values()),
+                 ', '.join(f"{d} {x['sd']:.2f}" for d, x in a2.items())))
+    rows.append(('O9', 'LoveDA: C_land gap over SegEarth-OV < 0 in every random order', L.get('gap_neg') == L.get('n'),
+                 f"{L.get('gap_neg')} of {L.get('n')} (range {L.get('gap_min', float('nan')):+.2f} to {L.get('gap_max', float('nan')):+.2f})"))
+    rows.append(('O10', 'Potsdam: C_land gap > 0 in every random order', P.get('gap_pos') == P.get('n'),
+                 f"{P.get('gap_pos')} of {P.get('n')} (range {P.get('gap_min', float('nan')):+.2f} to {P.get('gap_max', float('nan')):+.2f})"))
+    return rows
 
 
 def score(S):
@@ -71,6 +104,11 @@ def main():
         s = summarise(recs, mk(0, 59))
         assert abs(s['S'] - (39.7 - 37.0333333)) < 1e-6 and abs(s['R50'] - 0.2) < 1e-9 and abs(s['O'] - 0.3) < 1e-9
         assert abs(s['gapC'][(50, 'perm1')] - 1.5) < 1e-9
+        for k in range(4, 24):
+            recs[(50, f'perm{k}')] = mk(39.5 + 0.01 * k, 58.0)
+        s = summarise(recs, mk(0, 59))
+        assert s['A2']['n'] == 23 and s['A2']['sorted_above'] == 23 and s['A2']['gap_neg'] == 20
+        assert abs(s['O'] - 0.3) < 1e-9      # the pre-registered k = 1..3 statistics are unchanged by more orders
         print('BATCHPERM-SELFTEST PASS')
         return
     D = Path(a.dir)
@@ -100,11 +138,24 @@ def main():
           ('Q1 ⛔, Q2 ✅ → size not separable from composition; keep "batch-context sensitivity"' if q['Q2'] else
            'Q2 ⛔ → batch composition itself moves the score; report as a protocol finding'))
     L += ['', f'**Branch: {br}.**']
+    a2 = score_a2(S)
+    if a2:
+        L += ['', '## Amendment A2: all random orders at batch 50', '',
+              '| dataset | orders | mean | sd | min | max | sorted | sorted above | O (sorted − mean) |', '|---|---|---|---|---|---|---|---|---|']
+        for d, s in S.items():
+            x = s.get('A2')
+            if x:
+                L.append(f"| {d} | {x['n']} | {x['mean']:.2f} | {x['sd']:.2f} | {x['min']:.2f} | {x['max']:.2f} | "
+                         f"{s['full'].get((50, 'sorted'), float('nan')):.2f} | {x.get('sorted_above')} of {x['n']} | {x.get('O_all', float('nan')):+.2f} |")
+        L += ['', '| | prediction | measured | |', '|---|---|---|---|']
+        L += [f'| {k} | {t} | {m} | {"✅" if ok else "⛔"} |' for k, t, m, ok in a2]
+        rows = rows + a2
     txt = '\n'.join(L) + '\n'
     print(txt)
     if a.md:
         Path(a.md).write_text(txt)
-        js = {ds: {k: (v if not isinstance(v, dict) else {f'{kk[0]}-{kk[1]}': vv for kk, vv in v.items()}) for k, v in s.items()}
+        key = lambda kk: f'{kk[0]}-{kk[1]}' if isinstance(kk, tuple) else kk   # noqa: E731
+        js = {ds: {k: (v if not isinstance(v, dict) else {key(kk): vv for kk, vv in v.items()}) for k, v in s.items()}
               for ds, s in S.items()}
         (Path(a.md).parent / 'summary.json').write_text(json.dumps(dict(summary=js, predictions=[
             dict(k=k, text=t, measured=m, ok=ok) for k, t, m, ok in rows], branch=br), indent=1))

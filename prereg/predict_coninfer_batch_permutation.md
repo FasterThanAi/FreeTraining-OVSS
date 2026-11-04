@@ -59,3 +59,26 @@ C_land and Q3) and so needs full score stacks. Caches are written with `--cache-
 `run_b50_trainsplit.sh` Part A did for the recorded batch-50 run. Nothing else changes: same arms, seeds, draws,
 statistics and bars. G0 had already passed on the first attempt (eval.py 39.79 vs 39.79 on LoveDA; eval.py's mIoU
 does not depend on the cache mode); fair_eval then stopped on the histogram cache, so no arm was scored.
+
+## Amendment A2 (5 Nov 2026, before any order k ≥ 4 ran): twenty more random orders at batch 50
+
+**Why.** The fifth external review asked for 20–30 permutations: three random orders bound the order variability
+only roughly, and the order effect O (+1.78 LoveDA, +0.69 Potsdam) rests on them. Q1–Q5 above stay scored on
+k = 1, 2, 3 exactly as registered; this amendment adds new predictions on a larger set and changes nothing else.
+
+**Design.** k = 4, …, 23 (numpy `default_rng(1000·k + 7)`, i.e. seeds 4007, …, 23007; k = 1, 2, 3 were 1007, 2007,
+3007), batch 50 only, both datasets, the same configs, cache mode (A1), draws and scoring. With k = 1–3 this gives 23
+random orders per dataset. The runner checks that the sorted tile list equals the recorded one before writing any
+order. `PERMS="4 … 23" SIZES=50 bash scripts/run_coninfer_batchperm.sh`; scored by `scripts/batchperm_score.py`.
+
+| | prediction (on all 23 random orders at batch 50) | bar |
+|---|---|---|
+| O6 | LoveDA: the sorted order beats every random order | sorted full mIoU > all 23 |
+| O7 | Potsdam: the sorted order beats nearly every random order | sorted > at least 95% of the 23 (≥ 22) |
+| O8 | the order spread is small next to the size effect | sd of full mIoU over the 23 orders < 0.5, both datasets |
+| O9 | LoveDA's reversal of the equal-calibration land-cover lead holds in every random order | C_land gap over SegEarth-OV < 0 in all 23 |
+| O10 | Potsdam's lead holds in every random order | C_land gap > 0 in all 23 |
+
+**Branches.** O6 ✅ → the paper states the sorted-order effect without the "three orders" qualifier, as the sorted
+order's rank among 23. O6 ⛔ → it reports the rank and calls the sorted order one draw from the order distribution.
+O9 or O10 ⛔ → the challenger sentence gives the share of orders in which the lead holds. No other change follows.

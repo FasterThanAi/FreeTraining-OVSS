@@ -8,6 +8,9 @@
 #   tail -f ~/logs/batchperm.log            # ends with DONE (or STOPPED and a !! line)
 #
 # Resumable: an arm whose JSON exists in results/batchperm/ is skipped. Nothing recorded is touched.
+#
+# Amendment A2 (20 more random orders at batch 50, numpy seeds 1000k+7 for k = 4..23; ~40 passes, ~6-8 h):
+#   nohup env PERMS="$(seq -s ' ' 4 23)" SIZES=50 bash scripts/run_coninfer_batchperm.sh > ~/logs/batchperm_a2.log 2>&1 &
 set -u -o pipefail
 cd "$(dirname "$0")/.." || exit 1
 die() { echo "!! $*"; echo "STOPPED — not done (see the !! line above)"; exit 1; }
@@ -21,6 +24,8 @@ python scripts/batchperm_score.py --selftest | grep -q PASS || die "scorer self-
 declare -A TAU=([loveda]=0.8 [potsdam]=0.1)
 declare -A SPLIT=([loveda]="--group-block 100" [potsdam]="--group-re ^(\d+_\d+)_")
 declare -A G0=([loveda]=39.79 [potsdam]=50.52)
+PERMS=${PERMS:-1 2 3}; SIZES=${SIZES:-8 50}
+echo "   orders k = $PERMS, batch sizes $SIZES" 
 pick() {
   local c=( $(cd "$CONINFER/configs_ConInfer" && ls "cfg_$1"*.py 2>/dev/null) )
   local p=( $(printf '%s\n' "${c[@]}" | grep -- 1gpu) )
@@ -28,13 +33,14 @@ pick() {
   [ ${#c[@]} -eq 1 ] && { echo "configs_ConInfer/${c[0]}"; return; }
   die "cannot pick a ConInfer config for $1 (${c[*]})"
 }
-orders() {   # write the sorted list and the three permutations (prereg seeds 1000k+7), stems without suffix
+orders() {   # write the sorted list and the permutations k in $PERMS (prereg seeds 1000k+7), stems without suffix
   local ds=$1 cfg=$2
-  (cd "$CONINFER" && python - "$cfg" "$RES/orders" "$ds" <<'PY'
+  (cd "$CONINFER" && python - "$cfg" "$RES/orders" "$ds" $PERMS <<'PY'
 import os, sys
 import numpy as np
 from mmengine.config import Config
 cfg, out, ds = sys.argv[1:4]
+ks = [int(k) for k in sys.argv[4:]] or [1, 2, 3]
 d = Config.fromfile(cfg).test_dataloader.dataset
 root = d.get('data_root', '') or ''
 img = os.path.join(root, d.data_prefix['img_path'])
@@ -45,8 +51,11 @@ stems = sorted(f[:-len(suf)] for f in files if f.endswith(suf))
 assert stems, f'no images with suffix {suf} in {img}'
 other = [f for f in files if not f.endswith(suf)]
 assert not other, f'{len(other)} files in {img} without suffix {suf}, e.g. {other[:3]}'
-open(os.path.join(out, f'{ds}_sorted.txt'), 'w').write('\n'.join(stems) + '\n')
-for k in (1, 2, 3):
+sp = os.path.join(out, f'{ds}_sorted.txt')
+if os.path.isfile(sp):   # a later amendment must see the same tiles in the same sorted order
+    assert open(sp).read().split() == stems, f'{ds}: tile list differs from the recorded sorted order'
+open(sp, 'w').write('\n'.join(stems) + '\n')
+for k in ks:
     p = np.random.default_rng(1000 * k + 7).permutation(len(stems))
     open(os.path.join(out, f'{ds}_perm{k}.txt'), 'w').write('\n'.join(stems[i] for i in p) + '\n')
 print(f'   {ds}: {len(stems)} tiles, suffix {suf}')
@@ -89,11 +98,11 @@ for ds in loveda potsdam; do
   CFG=$(pick "$ds") || exit 1
   orders "$ds" "$CFG"
   arm "$ds" sorted 50
-  for k in 1 2 3; do arm "$ds" "perm$k" 8; arm "$ds" "perm$k" 50; done
+  for k in $PERMS; do for bs in $SIZES; do arm "$ds" "perm$k" "$bs"; done; done
 done
 echo; echo "######## score  $(date)"
 python scripts/batchperm_score.py --dir "$RES" --md "$RES/SCORECARD.md" || die "scorer failed"
-git add "$RES" && git commit -q -m "ConInfer batch-order permutations: results (prereg/predict_coninfer_batch_permutation.md)
+git add "$RES" && git commit -q -m "ConInfer batch-order permutations: results, orders $PERMS at batch $SIZES (prereg/predict_coninfer_batch_permutation.md)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01PYy3rmgiCsd9oohzBGhGhR" || echo "  nothing new to commit"
