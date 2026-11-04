@@ -2428,3 +2428,9 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   97.5th 21–30 (bar 50). Supplement gains Tables S-mc and S-holm; float16 wording now "unverified".
 - Pre-registered, not run (workstation): `prereg/predict_coninfer_batch_permutation.md` + `scripts/run_coninfer_batchperm.sh`
   (GPU ~2–3 h); `prereg/predict_calibration_draws.md` A3 + `scripts/run_boot2000.sh` (CPU, hours).
+
+- **4 Nov — review v3 follow-ups scored.** Batch permutations (prereg + A1, full caches): size effect real (Q1 ✅),
+  LoveDA sorted-order effect +1.78 not predicted (Q4 ⛔); LoveDA's equal-calibration ConInfer gap reverses under random
+  orders, Potsdam's lead holds. A3: 2000 resamples change no price. Two runner bugs on the way (image suffix, cache
+  mode), both mine, neither touched a scored arm. Paper `sec:batch`, abstract and MC paragraph updated from
+  `scripts/make_batchperm_macros.py`. Seminar deck `slides/seminar.tex` (18 slides) for 4 Nov.

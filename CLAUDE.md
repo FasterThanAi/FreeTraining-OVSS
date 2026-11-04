@@ -213,9 +213,15 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
 - Holm within the three confirmatory families: equal-budget gaps 19 of 22 stay ahead, context c − a 4 of 4, challenger
   leads 0 resolved. MC error of B = 400: 3 of 22 endpoints could cross the budget; pooled-median 97.5th 21–30 (bar 50).
 - Per-dataset reachable medians: LoveDA 9, Potsdam 62, Vaihingen 2.5, UAVid 4, DLRSD 42 tiles; a tile is not a unit
-  of effort (Mpx and ha in `tab:perds`). ConInfer b8 → b50 is **batch-context** sensitivity (size and composition
-  confounded) until `prereg/predict_coninfer_batch_permutation.md` runs (`scripts/run_coninfer_batchperm.sh`, GPU).
-- ⏳ `prereg/predict_calibration_draws.md` A3: arm N at 2000 resamples, `scripts/run_boot2000.sh` (CPU, hours).
+  of effort (Mpx and ha in `tab:perds`).
+- ✅ **BATCH PERMUTATIONS SCORED 4 Nov (`33fcbca`): Q1 ✅ Q2 ✅ Q3 ✅ Q4 ⛔ Q5 ✅.** `results/batchperm/SCORECARD.md`.
+  ConInfer's batch **size** matters beyond composition (random orders, b50 − b8: LoveDA +2.86, Potsdam +2.38;
+  orders differ ≤ 0.75 / 0.13). ⛔ **The sorted order is special on LoveDA too: +1.78** (Potsdam +0.69), so random
+  batches of 50 read 37.69–38.44 on LoveDA (below the published 39.33). Potsdam's equal-calibration lead holds in every
+  order (+1.13 to +1.71); **LoveDA's reverses in random orders (−2.36 to −1.71 vs +0.13 sorted)**. Untested reading:
+  sorted LoveDA batches stay within one domain. Macros `paper_audit/numbers_batchperm.tex` (`\bq`, `\bx`).
+- ✅ **A3 (2000 resamples) SCORED: B1–B3 ✅** — 22/22 point prices unchanged, 42/44 endpoints inside the MC range,
+  pooled 97.5th 24. Intervals stay at 400. `results/calib_draws_b2000/SCORECARD.md`.
 - Macros: `paper_audit/numbers_stat.tex` (generated, prefix `\sx`). Title word "unreported" kept and defined in the intro.
 
 ### ⛔⭐ GSD AS A HIDDEN CHOICE — SCORED 27 Oct: G1 ⛔ (LoveDA only) G2 ⛔ G3 ⛔ G4 ✅ G1v ⛔. `prereg/predict_gsd.md` §6

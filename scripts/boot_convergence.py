@@ -28,6 +28,7 @@ def main():
     ap.add_argument('--new', required=True)
     ap.add_argument('--checks', default=str(ROOT / 'results/stat_checks/checks.json'))
     ap.add_argument('--md', default=None)
+    ap.add_argument('--json', default=None)
     a = ap.parse_args()
     mc = {(c['dataset'], c['older'], c['newer']): c for c in json.loads(Path(a.checks).read_text())['mc']['cells']}
     rows, same, inside, n_end, ahead, boots = [], 0, 0, 0, 0, []
@@ -79,6 +80,10 @@ def main():
     print(txt)
     if a.md:
         Path(a.md).write_text(txt)
+    if a.json:
+        Path(a.json).write_text(json.dumps(dict(n=n, same=same, inside=inside, n_end=n_end, pool_hi=p975, ahead=ahead,
+                                                predictions=[dict(k=k, ok=ok, measured=m) for k, _, ok, m in preds],
+                                                branch=br), indent=1))
 
 
 if __name__ == '__main__':
