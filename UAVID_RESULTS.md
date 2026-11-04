@@ -23,6 +23,11 @@ thresholds, same class definition. The only free variable left is *which frames*
 labels**, so they must have placed labelled frames under a directory named `test`.
 Whether those are these 70 is not determinable from the released config.
 
+⭐ **A candidate cause, found 5 Nov (not tested).** ConInfer's CVPR Findings 2026 supplement (Sec. A.1) states the
+UAVid protocol of the SegEarth-OV family: *"We use its test set for evaluation, which is cropped to 1020 images (patch
+height=1280, patch width=1080, no overlap)."* That matches SegEarth-OV3's `img_dir/test` prefix. We evaluate the 70
+full val frames, so split and cropping both differ; the test labels are not in our data, so this cannot be checked here.
+
 ⭐ **This does not block the work.** Everything the method claims is a **delta** measured
 on our own run, which is robust to a constant offset -- the same argument that made
 ConInfer usable at a −2.34 reproduction gap (@CONINFER_RESULTS.md). Report both numbers.

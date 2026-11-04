@@ -305,7 +305,9 @@ LoveDA~\cite{loveda} validation, \loveTiles{} tiles at 0.3\,m and \(\tau=0.5\), 
 from \potImgs{} source images, reproduces at \potsBase{} against \potsPub{}; Vaihingen, \vaiTiles{}
 near-infrared tiles from \vaiImgs{} areas with Potsdam's six prompts, at \vaiBase{} against \vaiPub{}.
 UAVid~\cite{uavid} (drone video, seven classes) reproduces \uavGap{} \emph{above} the published
-\uavPub{} under identical code and configuration, which we cannot explain and report. DLRSD~\cite{dlrsd}
+\uavPub{} under identical code and configuration. A candidate cause, not tested: the protocol that ConInfer's supplement
+states for this benchmark family evaluates UAVid's \emph{test} split, cropped into \uavPubPatches{} patches of
+\uavPubPatch{}~\cite{coninfer}, whose labels we do not have; we evaluate the 70 full validation frames, and report both. DLRSD~\cite{dlrsd}
 (\dlrTiles{} tiles, \dlrClasses{} classes) has no published row and no catch-all class; its vocabulary,
 threshold and folds were registered before any inference. OpenEarthMap~\cite{openearthmap} uses
 \oemTiles{} of 500 validation tiles (\oemBase{} against \oemPub{}) and serves as a sanity anchor. Potsdam
