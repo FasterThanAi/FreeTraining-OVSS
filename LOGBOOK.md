@@ -2439,3 +2439,10 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   SegFormer numbers although the text cited it for five datasets; Table VIII said "CLIP" for ConInfer-b8; Guo cited
   twice; ProC-SAM3 cited as "ProC-SAM3 authors"). Title changed (reason in CLAUDE.md). No new experiment run: the batch
   orders are qualified as preliminary and shown per order; region-disjoint calibration stated as prices-only.
+- **5 Nov — review v5 (ChatGPT, "minor revision") assessed and fixed.** Five of six points real; one (a script name in
+  the wrong paragraph) is a column break. Real ones I missed last round: Table IX vs Sec. V-E SegFormer numbers came
+  from different runs and nothing said so; the [0, 5] interpolation rule was in the code but not the paper; the
+  abstract dropped the three-order qualifier; the supplement had a dangling S-XI heading and a main-paper pointer to
+  the wrong supplement section (S-X for S-XI). Fixed in text plus a sensitivity script (prices barely move) and a
+  doubled-se Holm check (19 of 22 unchanged). ConInfer DOI left out: unverifiable from here. 20 more batch orders
+  pre-registered (A2), to run on the workstation.

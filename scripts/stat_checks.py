@@ -157,6 +157,19 @@ def main():
         C=dict(n=len(ch), raw=sum(r['sig_raw'] for r in ch), holm=sum(r['sig_holm'] for r in ch),
                lead_raw=sum(r['sig_raw'] and r['est'] > 0 for r in ch),
                lead_holm=sum(r['sig_holm'] and r['est'] > 0 for r in ch), rows=ch))
+    # the P-family p-values are approximate (normal approximation to a percentile interval). How much would a
+    # miscalibration have to be to change the count? Recompute with the implied se inflated by 1.5x and 2x.
+    sens = {}
+    for f in (1.5, 2.0):
+        ps = []
+        for r in pa:
+            se = (r['ci'][1] - r['ci'][0]) / 3.92 * f
+            ps.append(2 * stats.norm.sf(abs(r['est']) / se) if se > 0 else 0.0)
+        adj = holm(ps)
+        sens[str(f)] = int(sum(bool(a_ < 0.05) and r["est"] > 0 for r, a_ in zip(pa, adj)))
+    out['holm']['P']['ahead_holm_se_inflated'] = sens
+    md += [f'Sensitivity of the approximate P-family p-values: with every implied standard error inflated 1.5× / 2×, '
+           f'{sens["1.5"]} / {sens["2.0"]} of {len(pa)} gaps stay ahead after Holm.', '']
     md += [f'Equal budget: newer ahead {out["holm"]["P"]["ahead_raw"]} of {len(pa)} unadjusted, '
            f'**{out["holm"]["P"]["ahead_holm"]} of {len(pa)} after Holm**; behind {out["holm"]["P"]["behind_raw"]} / '
            f'{out["holm"]["P"]["behind_holm"]}. Context: {out["holm"]["X"]["raw"]} of 4 / **{out["holm"]["X"]["holm"]} of 4**. '
@@ -207,6 +220,8 @@ def write_macros(o):
     m('stHolmN', str(h['P']['n']))
     m('stHolmAheadRaw', str(h['P']['ahead_raw']))
     m('stHolmAhead', str(h['P']['ahead_holm']))
+    m('stHolmAheadSeA', str(h['P']['ahead_holm_se_inflated']['1.5']))
+    m('stHolmAheadSeB', str(h['P']['ahead_holm_se_inflated']['2.0']))
     m('stHolmCtx', str(h['X']['holm']))
     m('stHolmCtxN', str(h['X']['n']))
     m('stHolmCtxMaxP', f"{max(r['p_holm'] for r in h['X']['rows']):.3f}")

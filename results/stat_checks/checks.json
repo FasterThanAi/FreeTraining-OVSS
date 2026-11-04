@@ -949,7 +949,11 @@
      "p_holm": 0.0,
      "sig_holm": true
     }
-   ]
+   ],
+   "ahead_holm_se_inflated": {
+    "1.5": 19,
+    "2.0": 19
+   }
   },
   "X": {
    "n": 4,

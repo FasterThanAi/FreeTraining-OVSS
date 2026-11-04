@@ -235,6 +235,18 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
   only "Song, Yanghui and others" — fill the full list and the GRSL DOI from arXiv 2606.21863 (the reviewer's DOI
   10.1109/LGRS.2026.3713378 is UNVERIFIED).
 
+- ⭐ **REVIEW v5 (5 Nov, ChatGPT, "minor revision"): fixed.** SegFormer numbers reconciled (Table IX = 3 draws × 2
+  seeds of cross-fitted students beside the fair-eval C; Sec. V-E = draw 0 with C refitted in the same runs; S-XIV
+  table gives every split and both C). Interpolation stated: linear on [0, 5], log-linear after, in the code since
+  `fbf5d12`; `scripts/lev_interp_sensitivity.py` → median 4.6 / 4.6 / 4.2 / 5.0 under four rules, 17 of 22 always.
+  Holm p-values called approximate; 19 of 22 survive even with every se doubled. Abstract qualifies the order effect
+  as a three-order check. ProC-SAM3 bib = GRSL 23, art. 6015205, doi 10.1109/LGRS.2026.3713378 (from the authors'
+  repo BibTeX). ⛔ ConInfer DOI 10.1109/CVPRF71909.2026.00711 NOT added: could not be verified (doi.org blocked).
+  Supplement S-XI pointer, seeds 1007/2007/3007, reproduction table S-XVII; a main-paper pointer to S-X (sliding
+  window) corrected to S-XI. ⛔ The reviewer's "patch_coninfer_paths.sh in the ProC-SAM3 paragraph" is a column break,
+  not an error. ⏳ **Amendment A2 pre-registered (`f6b53b7`): 20 more ConInfer orders at batch 50**, O6–O10:
+  `nohup env PERMS="$(seq -s ' ' 4 23)" SIZES=50 bash scripts/run_coninfer_batchperm.sh > ~/logs/batchperm_a2.log 2>&1 &`
+
 ### ⛔⭐ GSD AS A HIDDEN CHOICE — SCORED 27 Oct: G1 ⛔ (LoveDA only) G2 ⛔ G3 ⛔ G4 ✅ G1v ⛔. `prereg/predict_gsd.md` §6
 
 Same scenes at coarser GSD (area-average down by k, bilinear back; native GT); SAM 3, SegEarth-OV, ConInfer. Gates all ✅

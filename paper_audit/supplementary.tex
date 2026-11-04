@@ -17,6 +17,7 @@
 \input{numbers_audit}
 \input{numbers_price}
 \input{numbers_batchperm}
+\input{numbers_stat}
 \input{supp_tables}
 \providecommand{\best}[1]{\textbf{#1}}
 \renewcommand{\thesection}{S-\Roman{section}}
@@ -127,9 +128,13 @@ both residual settings were run: the SegEarth-OV reimplementation (residual remo
 \section{How many resamples, and how many tests}
 Table~\ref{tab:s_mc} bounds the Monte Carlo error of every price interval from its stored resamples, and
 Table~\ref{tab:s_holm} lists the three families of confirmatory interval claims with Holm-adjusted \(p\)-values
-(\texttt{scripts/stat\_checks.py}). The equal-budget \(p\)-values use a normal approximation to the nested interval;
-they show which claims survive correction and are not exact tail probabilities. No conclusion in the paper
-changes under the correction.
+(\texttt{scripts/stat\_checks.py}). The equal-budget \(p\)-values are \emph{approximate}: each is a normal approximation to its nested-bootstrap
+percentile interval (standard error = width/3.92), not an exact bootstrap tail probability, so the Holm-adjusted
+values inherit that approximation. The conclusions rest on the intervals; the adjusted values only show which
+claims survive correction. As a check on the approximation, inflating every implied standard error by 1.5\(\times\)
+or 2\(\times\) leaves \sxHolmAheadSeA{} and \sxHolmAheadSeB{} of \sxHolmN{} gaps ahead after Holm (against \sxHolmAhead{}
+as computed). The context and challenger families use jackknife-\(t\) intervals over source images or scenes. No
+conclusion in the paper changes under the correction.
 
 \suppStat
 
@@ -158,6 +163,8 @@ Comparison is refused unless tiles, labels and draws are identical.
 
 \section{Directions that closed}
 \label{sec:s_closed}
+Table~\ref{tab:s_closed} lists the pre-registered directions that closed, the outcome of each, and the repository
+document that reports it in full; none is used in the main paper's claims.
 \begin{table*}[!htbp]\centering\footnotesize
 \caption{Pre-registered directions that closed, and why. Each is reported in full in the repository's results
 document \texttt{<NAME>\_RESULTS.md}.}
@@ -184,12 +191,13 @@ sliding-window inference & costs mIoU; the per-crop gate suppresses false positi
 
 \section{ConInfer's batch orders}
 \label{sec:s_batchorder}
-Every arm of \texttt{prereg/predict\_coninfer\_batch\_permutation.md} (amendment A1: full score caches), scored on
+Every arm of the pre-registration \texttt{predict\_coninfer\_batch\_\allowbreak permutation.md} (amendment A1: full score caches), scored on
 the recorded three equal-calibration draws. The recorded batch-8 runs in the dataloader's sorted order read 36.99
 (LoveDA) and 47.32 (Potsdam). Scorecard: \bqQ{}.
 
 \begin{table}[!htbp]\centering\footnotesize
-\caption{ConInfer at batch 8 and 50 in the sorted order and three random orders (numpy seeds \(1000k+7\)). Full:
+\caption{ConInfer at batch 8 and 50 in the sorted order and three random orders (\texttt{numpy.random.default\_rng} seeds 1007, 2007 and 3007, i.e.\ \(1000k+7\) for
+\(k=1,2,3\); the same permutation at both batch sizes). Full:
 full mIoU on all tiles at the published setting; A, C: land-cover mIoU at the published setting and after both
 levers, mean of three draws; gap: C minus SegEarth-OV's C on the same draws.}
 \label{tab:s_batchorder}
@@ -210,13 +218,45 @@ and mmsegmentation 1.2.2 with its mmcv upper bound raised to 2.3.0; ConInfer and
 environment with the same torch, mmcv and mmsegmentation versions. ConInfer pins torch 2.7.1, for which no prebuilt
 mmcv exists; we report this deviation and reproduce its published numbers at its published batch (main paper,
 Sec.~VIII). The exact commit and any locally modified file of every external repository, and the package list of
-each environment, are written by \texttt{scripts/record\_env.sh} to \texttt{results/env/}.
+each environment, are written by \texttt{scripts/record\_env.sh} to \texttt{results/env/}; Table~\ref{tab:s_repro}
+gives the commits and sorts every local change into one of three kinds.
+
+\begin{table*}[!htbp]\centering\footnotesize
+\caption{External code as run (\texttt{results/env/record.md}, 4 Nov 2026). Model changes: none in any repository.
+Repairs: edits that only make released code run here (paths, missing files, dependencies), each with an
+\texttt{.orig} backup. Local implementations: code of ours that runs inside or beside a repository; each is checked
+against the unmodified pipeline as stated.}
+\label{tab:s_repro}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\toprule
+repository & commit & repairs & local implementations, and their check \\
+\midrule
+SegEarth-OV3 & \texttt{87e5cc1} & none &
+  the segmentor is instrumented: optional per-class threshold vector and class scale, an input-size cap, presence
+  modes, student fusion and score caching, all off by default (a copy is in \texttt{reference/}); with defaults it
+  reproduces the published LoveDA, Potsdam and Vaihingen numbers (\loveBase{}, \potsBase{}, \vaiBase{} against
+  \lovePub{}, \potsPub{}, \vaiPub{}). A DLRSD dataset class is
+  appended to \texttt{custom\_datasets.py}, and configurations of ours are added. \\
+SegEarth-OV & \texttt{3e22a96} & none &
+  FeatUp's \texttt{AdaptiveConv} replaced by a pure-PyTorch sum (max.\ difference \(2.5\times10^{-6}\)); DLRSD and
+  GID configurations added. \\
+ConInfer & \texttt{ebaddcc} & DINOv3 code and weight paths; \texttt{segearth\_segmentor.py} copied unchanged from
+  SegEarth-OV; three undeclared dependencies; torch 2.4.1 instead of the pinned 2.7.1 &
+  scores are cached by wrapping \texttt{predict()} without editing it; single-GPU configurations at batch 8 and 50;
+  reproduces its published numbers at batch 50. \\
+ProC-SAM3 & \texttt{742ce17} & checkpoint and BPE paths; \texttt{data\_root} &
+  prompt-pool regeneration disabled so the shipped pool runs, and configurations pointed at the shipped pool file;
+  reproduces its published numbers. \\
+SAM~3 & \texttt{96914d2} & none & none \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \paragraph*{ProC-SAM3: the five repairs} None changes the model, the inference or the metric. (1)~Its
 \texttt{eval.py} regenerates the prompt pool with Qwen3-VL under conditions that depend on file names and
 timestamps; we disable regeneration so the \emph{shipped} pool is evaluated, and print its sha256
 (\texttt{scripts/procsam3\_run.py}). (2)~The released configurations name a pool file
-(\texttt{\dots\_pgrf\_max\_expanded\_prompt\_pool\_hybrid\_strict.pkl}) that the repository does not ship; the
+(\texttt{\dots\_pgrf\_max\_expanded\_\allowbreak prompt\_pool\_\allowbreak hybrid\_strict.pkl}) that the repository does not ship; the
 shipped file differs by that infix, and we point each configuration at it, changing nothing else
 (\texttt{scripts/make\_procsam3\_local\_cfg.sh}). (3)~The SAM~3 checkpoint and (4)~the BPE vocabulary are
 hard-coded to the authors' file system and are repointed, with \texttt{.orig} backups and a printed diff
@@ -240,5 +280,43 @@ gate; its prices are marked in the main paper's Table~V.
 \paragraph*{ConInfer} Its repository omits \texttt{segearth\_segmentor.py}, which its \texttt{eval.py} imports;
 it is copied unchanged from SegEarth-OV. Hard-coded paths to the DINOv3 code and weights are repointed
 (\texttt{scripts/patch\_coninfer\_paths.sh}, paths only), and three undeclared dependencies are installed.
+
+\section{The SegFormer-B2 numbers}
+\label{sec:s_segformer}
+The main paper reports a SegFormer-B2 trained on the same \calibTiles{} labelled tiles in two places, and the numbers
+differ slightly because the protocols do. In both, the student is supervised on labels only (SUP) and cross-fitted:
+two students, each trained on half of the labelled tiles with one fixed recipe, averaged on evaluation tiles. Every
+student is scored at full resolution by \texttt{scripts/student\_distill.py}, which also refits calibrated SAM~3 (C)
+on the same tiles.
+
+\begin{table*}[!htbp]\centering\footnotesize
+\caption{Where each SegFormer-B2 number comes from. Land-cover mIoU. ``C, student runs'': SAM~3 with both levers,
+refitted inside the student runs on the same tiles; ``C, Table IX'': the equal-calibration value of main Table~IX on
+the fair-evaluation grid.}
+\label{tab:s_segformer}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}rrrr}
+\toprule
+dataset & labelled tiles and split & runs & \shortstack{C, student\\runs} & \shortstack{C,\\Table IX} & SegFormer & \shortstack{draw 0:\\C / gain} \\
+\midrule
+LoveDA & 200 of val, other identifier blocks (in effect random); evaluated on the rest of val & 3 draws \(\times\) 2 seeds
+  & \sgCLoveAll{} & \auSamCLove{} & \auSfLove{} & \sgCLoveZero{} / \sfLoveSS{} \\
+Potsdam & 200, other source images held out & 3 draws \(\times\) 2 seeds & \sgCPotsAll{} & \auSamCPots{} & \auSfPots{}
+  & \sgCPotsZero{} / \sfPotsSS{} \\
+Vaihingen & 200 of the 344 train tiles; evaluated on all 398 val tiles & 3 draws \(\times\) 2 seeds & \sgCVaiAll{}
+  & \auSamCVai{} & \auSfVai{} & \sgCVaiZero{} / \sfVaiSS{} \\
+DLRSD & 200, stratified by scene category (not scene-disjoint); evaluated on the remaining tiles & 3 draws \(\times\) 2 seeds
+  & \sgCDlrAll{} & \auSamCDlr{} & \auSfDlr{} & -- \\
+UAVid & the 200 real train frames (20 flights, augmented copies excluded); evaluated on all 70 val frames (7 other
+  flights) & 1 set \(\times\) 2 seeds & \sgCUav{}\(^\ast\) & \auSamCUav{} & \auSfUav{} & -- \\
+\bottomrule
+\multicolumn{7}{>{\raggedright\arraybackslash}p{0.9\textwidth}}{\(^\ast\)with the corrected prompt \texttt{low vegetation}; Table IX uses the published vocabulary.
+The student uses no prompt, so its own score does not depend on it.}
+\end{tabular}
+\end{table*}
+
+The ``draw 0'' column is the pre-registered SegFormer experiment of the main paper's Sec.~V-E (gains over C refitted in
+the same runs); Table~IX averages all three draws and places the student beside the equal-calibration C. The two
+values of C agree within a few tenths, and every SegFormer score is above its C in every run.
 
 \end{document}

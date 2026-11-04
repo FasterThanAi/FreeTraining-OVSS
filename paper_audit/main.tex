@@ -37,6 +37,7 @@
 \input{numbers_audit}
 \input{numbers_price}           % generated: scripts/make_price_macros.py
 \input{numbers_stat}            % generated: scripts/stat_checks.py
+\input{numbers_interp}          % generated: scripts/lev_interp_sensitivity.py
 \input{numbers_batchperm}       % generated: scripts/make_batchperm_macros.py
 
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
@@ -74,7 +75,8 @@ benchmarks and ten pipelines, with GID as an external check. Under equal calibra
 has an interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}]); the same prompt rule moves full mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
 misleading surround paints absent classes onto SAM~3's tiles and erases present ones from ConInfer's; a
 transductive method's per-tile result depends on its batch context by \bpAbA{} and its benchmark score moves by
-\bfPotsdamBatch{} between batch sizes and by \bqOrderL{} between tile orders at the same size; \auStepsFlipPct{} of tile-significant
+\bfPotsdamBatch{} between batch sizes and, in a preliminary three-order check, by \bqOrderL{} between the sorted
+tile order and random ones at the same size; \auStepsFlipPct{} of tile-significant
 steps lose significance once scenes are the unit; and an apparent effect of simulated resolution on SAM~3's lead
 is a threshold effect, while on real 4\,m satellite imagery (GID) SAM~3 still trails CLIP after equal calibration
 (\gidLandC{} land cover). Every experiment was pre-registered, every failed prediction is reported, and the tool that
@@ -412,7 +414,9 @@ source image (paired bootstrap, or delete-one-image jackknife~\cite{efron1981} w
 Three families of claims rest on intervals and were pre-registered as tests: the equal-budget gaps of the price list
 (Sec.~\ref{sec:price}), the context gain of four pipelines on Potsdam (Sec.~\ref{sec:crop}), and the challengers'
 leads after equal calibration (Sec.~\ref{sec:audit}). Within each family we apply Holm's step-down
-correction~\cite{holm1979}: \sxHolmAhead{} of \sxHolmN{} gaps stay ahead (\sxHolmAheadRaw{} unadjusted),
+correction~\cite{holm1979}, on approximate \(p\)-values (for the gaps, a normal approximation to the nested
+percentile interval; the intervals remain the basis of every conclusion): \sxHolmAhead{} of \sxHolmN{} gaps stay ahead
+(\sxHolmAheadRaw{} unadjusted, and \sxHolmAheadSeB{} with every implied standard error doubled),
 \sxHolmCtx{} of \sxHolmCtxN{} context gains stay positive (largest adjusted \(p\) \sxHolmCtxMaxP{}), and no
 challenger lead is resolved before or after correction, which can only make that statement more conservative.
 Every other interval is per comparison and descriptive, including the counts we quote of them (such as the steps
@@ -486,7 +490,12 @@ raise each curve, so every price here is an upper bound.
 The expectation in Eq.~(\ref{eq:lev}) is the mean over \prDraws{} calibration draws (the \auDraws{} recorded
 equal-calibration draws of Sec.~\ref{sec:audit} and seven more drawn by the same rule) and 20 random subsets of
 each draw's \calibTiles{} calibration tiles at \(n\in\{0,5,10,25,50,100,200\}\), always scored on the draw's full
-evaluation tiles; LEV is interpolated log-linearly between the two grid points that bracket \(m_\mathrm{new}\).
+evaluation tiles; LEV is interpolated log-linearly in \(n\) between the two grid points that bracket \(m_\mathrm{new}\),
+and linearly on the first interval \([0,5]\), where \(\log n\) is undefined (the rule of the released code since its
+first version, before any price was computed). The rule matters little: \ipFirst{} prices lie in \([0,5)\), and
+interpolating linearly in \(n\) everywhere, or linearly in \(\log(1+n)\), leaves \ipReachLin{} steps within the budget
+and moves the median of the reachable prices from \ipMedRec{} to \ipMedLin{} and \ipMedLog{} tiles (\ipMedUp{} with no
+interpolation at all, the upper bracket; \texttt{scripts/lev\_interp\_sensitivity.py}).
 Two gates are exact on every method and recorded draw: \(n=0\) reproduces the recorded published-setting score
 and \(n=200\) the recorded lever-1 score. The
 budget of \calibTiles{} tiles was fixed before any price was computed: it is the budget of the equal-calibration
@@ -797,8 +806,10 @@ pipelines' published \(\tau=0.1\) cannot fire, because a softmax over six classe
 \begin{table*}[t]\centering\small
 \caption{Equal calibration across the CLIP lineage (SegEarth-OV's reimplementations, land-cover mIoU,
 \auDraws{} draws of \calibTiles{} tiles). Kendall \(\tau\) of the A and C rankings; spread best minus
-worst excluding vanilla CLIP. In parentheses: the faithful published settings. Last column: SAM~3 at C against a
-SegFormer-B2 trained on the same \calibTiles{} labelled tiles of each draw (Sec.~\ref{sec:student}).}
+worst excluding vanilla CLIP. In parentheses: the faithful published settings. Last column: SAM~3 at C (this table's draws) against a
+SegFormer-B2 trained on the same \calibTiles{} labelled tiles: two cross-fitted students of half the tiles each, averaged;
+mean of the three draws \(\times\) two seeds (UAVid: its one train calibration set \(\times\) two seeds), scored at full
+resolution by the student code (Sec.~\ref{sec:student}; \supp{S-XIV}).}
 \label{tab:rank}
 \footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lccccc}
@@ -975,7 +986,10 @@ fused chain on held-out tiles, \eeStPotsA{}~\(\to\)~\eeStPotsC{}~\(\to\)~\eeStPo
 \eeStVaiA{}~\(\to\)~\eeStVaiC{}~\(\to\)~\eeStVaiF{} on Vaihingen and
 \eeStLoveA{}~\(\to\)~\eeStLoveC{}~\(\to\)~\eeStLoveF{} on LoveDA. The same 200 labels train a SegFormer
 that beats calibrated SAM~3 on all five datasets (last column of Table~\ref{tab:rank}; e.g. \auSfPots{} against
-\auSamCPots{} on Potsdam). On LoveDA the curve is monotone in scenes, not tiles, so label budgets in
+\auSamCPots{} on Potsdam). The two sets of numbers differ slightly by design: the student gains above (\sfPotsSS{},
+\sfVaiSS{}, \sfLoveSS{}) are the pre-registered experiment on the first calibration draw, against C refitted in the same
+runs; Table~\ref{tab:rank} averages all three draws and puts the student beside the equal-calibration C. The
+\supp{S-XIV} gives every split and both values of C. On LoveDA the curve is monotone in scenes, not tiles, so label budgets in
 remote sensing are better counted in scenes. \best{The training-free pipeline's value is as a prior that
 pays most when labels are scarce, not as a substitute for them}, and a paper reporting a training-free
 number should say how many labelled tiles set its threshold.
@@ -1064,7 +1078,7 @@ about native scale; both CLIP pipelines resize every input to \ccClipRes{}\,px, 
 changes the tile's scale as well as its surroundings, which the controls below must separate. Within a
 tile, crops hurt too: the sliding-window inference common elsewhere costs SAM~3 \swDelta{}~mIoU on LoveDA,
 and loosening the per-crop presence gate to rescue it makes things worse (\swMax{}, \swGlobal{}), because
-that gate suppresses classes outside the field of view (\supp{S-X}).
+that gate suppresses classes outside the field of view (\supp{S-XI}).
 
 \subsection{The value of the tile's neighbourhood}
 \label{sec:context}
@@ -1543,7 +1557,7 @@ survive calibration, and did not vanish. On real GID it was predicted to lead af
 a calibration tile, and they are not (\lbWithin\% of adjacent tiles share a block; \lbBorder\% of evaluation tiles touch a
 calibration tile). Calibration from whole other LoveDA regions was predicted to keep three of five steps within
 the budget and keeps \cdScompReach{}. ConInfer's sorted LoveDA order was predicted not to matter
-and scores \bqOrderL{} above random orders. Our GSD levels are simulated by resampling, and the GSD tile-identity
+and scores \bqOrderL{} above the mean of three random orders. Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
 no number changed). All are recorded in the pre-registration files.
 

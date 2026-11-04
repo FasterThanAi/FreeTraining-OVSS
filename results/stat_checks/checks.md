@@ -83,6 +83,8 @@ Pooled median, 97.5th percentile: 22.0, could be 20.8–29.5 (against the pre-re
 | potsdam RSCLIP - SegEarth-OV (C, land) | +0.11 | [-0.05, +0.27] | 0.1761 | 0.5283 | no / no |
 | vaihingen RSCLIP - SegEarth-OV (C, land) | -0.64 | [-0.90, -0.39] | 0.0001 | 0.0003 | yes / yes |
 
+Sensitivity of the approximate P-family p-values: with every implied standard error inflated 1.5× / 2×, 19 / 19 of 22 gaps stay ahead after Holm.
+
 Equal budget: newer ahead 19 of 22 unadjusted, **19 of 22 after Holm**; behind 0 / 0. Context: 4 of 4 / **4 of 4**. Challenger leads resolved: 0 of 6 / **0** (resolved in either direction 2 / 2: the challenger behind).
 
 ## 3. Prices per dataset, in tiles and on a second scale
