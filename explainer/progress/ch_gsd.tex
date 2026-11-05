@@ -1,0 +1,104 @@
+%==================================================================================================
+\section{Ground sampling distance, and the one dataset where SAM~3 loses}\label{sec:gsd}
+
+\subsection{Motivation}
+SegEarth-OV3's published table has one dataset where SAM~3 loses to the older CLIP pipeline: GID
+(4~m Gaofen-2 imagery), with 42.2 against SegEarth-OV's 46.3. Every other benchmark is 0.05--0.3~m.
+The obvious explanation is resolution. Two experiments test it:
+\begin{itemize}
+\item a controlled simulation on the same scenes;
+\item a run on real GID imagery.
+\end{itemize}
+
+\subsection{GSD as a hidden choice: the same scenes at coarser resolution}
+\meta{25--27 October}{prereg/predict\_gsd.md}{results/gsd/gsd.md}
+
+\hd{Design.} The scenes are kept fixed and only the resolution changes:
+\begin{itemize}
+\item each image is area-averaged down by a factor $k$, then resized back with bilinear
+  interpolation, so the ground truth stays native;
+\item factors $k$ = 1 to 16 on LoveDA (0.3 to 4.8~m), 1 to 8 on Potsdam, and 1 to 4 on Vaihingen;
+\item three pipelines: SAM~3, SegEarth-OV and ConInfer;
+\item each scored at rung A (published threshold) and rung C (equal calibration).
+\end{itemize}
+Gate G0 held exactly on all three datasets; gate G-cache held in all 36 runs.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+G1 & SAM~3's lead over SegEarth-OV shrinks with GSD, LoveDA \emph{and} Potsdam & LoveDA +9.33 $\rightarrow$ +2.81; Potsdam +12.37 $\rightarrow$ \textbf{+22.20} & \no\\
+G2 & lead gone at 4.8~m on LoveDA & +2.81 [+1.19, +4.43] & \no\\
+G3 & the shrinkage holds under equal calibration & LoveDA gap C +5.78 $\rightarrow$ +5.96 (flat) & \no\\
+G4 & SAM~3's lever~1 is positive at every GSD & +1.28 \ldots +6.15 & \ok\\
+G1v & Vaihingen gap falls & +39.20 $\rightarrow$ +38.79, n.s. & \no\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}\toprule
+LoveDA $k$ & GSD (m) & SAM~3 A & SegEarth-OV A & gap at A & gap at C\\\midrule
+1 & 0.3 & 47.27 & 37.93 & +9.33 & +5.78\\
+2 & 0.6 & 47.43 & 37.91 & +9.52 & +6.04\\
+4 & 1.2 & 45.83 & 37.07 & +8.76 & +5.34\\
+8 & 2.4 & 39.64 & 31.88 & +7.76 & +5.98\\
+16 & 4.8 & 24.17 & 21.36 & +2.81 & +5.96\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{fig14_gsd}
+\caption{SAM~3's land-cover lead over SegEarth-OV on the same scenes at coarser GSD (from the
+paper). Dashed: published thresholds, with a scene-jackknife band. Solid: both calibrated on the
+same 200 tiles. The cross is the published GID gap.}\label{fig:gsd}
+\end{figure}
+
+\hd{Reading (Figure~\ref{fig:gsd}).}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Calibrated, resolution does not erode SAM~3's lead.} Once both pipelines are
+  calibrated equally, the lead is flat on LoveDA (+5.78 to +5.96) and grows on Potsdam (+13.90 to
+  +21.47) and Vaihingen (+28.95 to +33.95).
+\item \textbf{The apparent LoveDA shrinkage is the threshold.} At the published thresholds the
+  LoveDA gap does shrink ($-6.52$, interval below zero). The cause is SAM~3's threshold going
+  off-level: its lever-1 gain grows from +1.28 to +6.15 with GSD. A comparison at published
+  operating points across resolutions confounds resolution with how mis-set each threshold becomes.
+\item \textbf{GID's reversal is not resolution alone} (G2 failed).
+\end{enumerate}
+
+\begin{caveat}{A scorer correction made after the outcome was seen (amendment A2)}
+The first scoring printed a failed tile gate on Potsdam and Vaihingen. The cause was cosmetic:
+SAM~3's cache records its prompt words, while the CLIP caches record the dataset's class names,
+for the same six labels in the same order. The gate now compares class count and catch-all index;
+the ground-truth hash pins the labels. No number changed. The correction is recorded as made with
+outcomes known.
+\end{caveat}
+
+\subsection{GID: real 4~m imagery}
+\meta{2 November}{prereg/predict\_gid.md}{results/gid/SCORECARD.md, GID\_RESULTS.md}
+
+\hd{Design.} The GID tiles were produced by SegEarth-OV3's own converter (gate P0). Calibration used
+30 \emph{other} GID images. Both gates held: SegEarth-OV3 32.81 and SegEarth-OV 42.48, against
+32.81 and 42.45 in the caching runs. There was no reproduction gate against the published numbers,
+because SegEarth-OV3 ships no GID vocabulary file and ours is different.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+H1 & SegEarth-OV beats SegEarth-OV3 at the published setting & +9.67 & \ok\\
+H2 & SegEarth-OV3 leads after equal calibration (interval $>$ 0) & $-5.82$ [$-9.21$, $-2.43$] & \no\\
+H3 & lever~1 helps SAM~3 more than CLIP & +6.69 vs +3.58 & \ok\\
+H4 & CLIP's published $\tau=0.1$ discards $<$ 1\% & 0.00\% & \ok\\\bottomrule
+\end{tabularx}\end{center}
+
+\hd{Reading.}
+\begin{itemize}
+\item \textbf{The reversal survives equal calibration.} The land-cover gap moves from $-15.12$ to
+  $-5.82$, so 62\% is absorbed.
+\item \textbf{The absorbed part is one class.} \emph{Built-up} goes from 7.88 to 59.58 IoU under
+  SAM~3: a pure threshold effect.
+\item \textbf{The surviving part is two classes:} farmland ($-14.5$, unmoved) and meadow ($-12.9$).
+\item \textbf{Vocabulary caveat.} With our words, SAM~3 sits 9.4 below its published 42.2 and CLIP
+  3.8 below its 46.3, so vocabulary may explain part of the gap.
+\item Sensor, region and labels remain confounded.
+\end{itemize}
+
+\begin{finding}{Conclusion}
+The simulated resolution effect is a threshold effect. The real 4~m reversal is partly threshold
+and partly evidence. The paper reports GSD as one of the six evaluation choices, with this narrow
+claim.
+\end{finding}

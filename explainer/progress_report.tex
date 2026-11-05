@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,xcolor,tabularx,longtable,multirow}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{progress_figs/}{../docs/}}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{tocdepth}{2}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{cgreen}{HTML}{1b7f3b}
+\definecolor{cred}{HTML}{b3261e}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Research progress report, 10 October -- 5 November 2026}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{finding}[1]{colback=cblue!4,colframe=cblue!70!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{caveat}[1]{colback=corange!5,colframe=corange!80!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{summarybox}[1]{colback=cpale,colframe=cink,fonttitle=\bfseries,title={#1},boxrule=0.6pt,
+  arc=2pt,breakable}
+
+\newcommand{\ok}{\textcolor{cgreen}{\textbf{held}}}
+\newcommand{\no}{\textcolor{cred}{\textbf{failed}}}
+\newcommand{\na}{\textcolor{cink}{\textbf{n/a}}}
+\newcommand{\up}[1]{\textcolor{cgreen}{\textbf{#1}}}
+\newcommand{\down}[1]{\textcolor{cred}{\textbf{#1}}}
+\newcommand{\meta}[3]{\par\noindent{\small\textsf{\textbf{Run:} #1}\\
+  \textsf{\textbf{Pre-registration:} \texttt{#2}}\\ \textsf{\textbf{Results:} \texttt{#3}}}\par\smallskip}
+\newcommand{\hd}[1]{\paragraph{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newenvironment{preds}{\begin{center}\small\tabularx{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule}{\endtabularx\end{center}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large Indian Institute of Information Technology Design and Manufacturing Kurnool\\
+Department of Computer Science and Engineering\par}
+\vspace{2.2cm}
+{\LARGE\bfseries Training-Free Open-Vocabulary Segmentation\\[4pt] of Remote-Sensing Imagery\par}
+\vspace{0.6cm}
+{\Large Research Progress Report:\\ the experiments of 10 October to 5 November 2026\par}
+\vspace{1.6cm}
+{\large Priyanshu Kumar (123CS0045)\quad Raj Gautam (123AD0059)\quad Atul Prakash (123AD0025)\par}
+\vspace{0.5cm}
+{\large Guide: Prof.\ Alapan Kuila\par}
+\vspace{2.0cm}
+\begin{minipage}{0.82\linewidth}\small
+\textbf{Scope.} This report documents every experiment carried out after the teacher--student
+progress report of 10 October 2026. For each experiment it states the motivation, the
+predictions fixed in advance, the design and its validation gates, the measured result, and how
+the conclusion follows from the measurement. All numbers are taken from the result files of the
+project repository; Appendix~\ref{app:sources} lists the file behind each section.
+\end{minipage}
+\vfill
+{\large 5 November 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\section{Overview}\label{sec:overview}
+
+\subsection{Position on 10 October}
+At the previous review the project had three established results:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Two calibration levers.} With about 200 labelled tiles, a per-class threshold
+  (lever~1) and a per-class score scale applied before the argmax (lever~2) improved
+  SegEarth-OV3 on five datasets. No network weights are trained. Every result was verified end to
+  end with the unmodified evaluation program.
+\item \textbf{An audit of two 2026 methods.} ProC-SAM3 and ConInfer lost their land-cover lead in
+  four of four dataset pairs once both sides received the same calibration.
+\item \textbf{A teacher--student result.} A SegFormer-B2 student trained on the same 200 labelled
+  tiles beats calibrated SAM~3, and fusing the two beats both. This showed that the labels are
+  worth more as training data than as calibration data.
+\end{enumerate}
+Two experiments were still running: an adaptive fusion rule, and a student trained on other
+datasets.
+
+\subsection{What changed in the four weeks since}
+The student result made a ``better method'' paper hard to defend: a supervised model on the same
+labels wins. The question of the project therefore changed from \emph{what improves SAM~3} to
+\emph{what the published comparisons of training-free methods actually measure}. The experiments
+below test, one at a time, the choices a training-free benchmark result depends on but does not
+report, and put a price on each:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}\toprule
+choice & question asked & section\\\midrule
+threshold and label budget & does the published ranking survive equal calibration? & \ref{sec:fair}, \ref{sec:audit}\\
+the crop & what does isolating each tile from its surroundings cost? & \ref{sec:context}\\
+the batch & does a transductive method's score depend on its dataloader? & \ref{sec:audit}, \ref{sec:batch}\\
+the statistical unit & is a published step significant for new scenes, or only for new tiles? & \ref{sec:dirs}, \ref{sec:blocks}\\
+ground sampling distance & does resolution explain the one dataset where SAM~3 loses? & \ref{sec:gsd}\\
+all of the above & how many labelled tiles is a published method step worth? & \ref{sec:price}\\\bottomrule
+\end{tabularx}\end{center}
+Figure~\ref{fig:timeline} shows the order in which the work streams ran.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p00_timeline}
+\caption{Work streams between 10 October and 5 November 2026.}\label{fig:timeline}
+\end{figure}
+
+\subsection{Conventions used throughout}
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[Rungs A, B, C.] A is a method exactly as published (its own threshold, prompts and
+  settings). B adds lever~1 fitted on the calibration tiles. C adds lever~2 on top of B.
+  ``Equal calibration'' means every method is fitted on the same calibration tiles and scored on
+  the same held-out tiles.
+\item[Land-cover mIoU.] The mean IoU over the real classes, excluding the catch-all class
+  (\emph{background} or \emph{clutter}). The catch-all owns $1/N$ of the full metric whatever its
+  size. Both metrics are reported where they disagree.
+\item[Pre-registration.] Before each run, a file in \texttt{prereg/} records the predictions,
+  their pass marks and the reading attached to each outcome (the ``branches''), and is committed
+  to git, so the commit timestamp precedes the result. A failed prediction is reported as failed;
+  bars are not moved afterwards.
+\item[Gates.] Each run first checks that it reproduces a recorded number (for example, the
+  published-setting score of every method to 0.01 mIoU) and that all compared methods see
+  identical tiles and labels. A run whose gate fails is not interpreted.
+\item[Intervals.] 95\% intervals are computed over \emph{scenes} (source images, flights, areas
+  or spatial blocks), not tiles, by jackknife or bootstrap, because tiles of one scene are not
+  independent (Section~\ref{sec:resolve}).
+\end{description}
+
+\subsection{Summary of outcomes}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{4.1cm} Y p{2.0cm}@{}}\toprule
+experiment & principal result & status\\\midrule
+Adaptive fusion & a per-tile rule reaches none of the measured room & closed\\
+Cross-dataset student & labels from four other datasets add nothing on LoveDA & closed\\
+Equal-calibration evaluation & CLIP-lineage ranking survives on 5 of 5 datasets (Kendall $\ge$ +0.81) & in the paper\\
+Residual check & the published baseline table reproduces in 12 of 12 cells once ClearCLIP's residual removal is withheld & in the paper\\
+ConInfer at batch 50 & reproduces its published numbers; batch alone is worth +2.8 / +3.2 mIoU & in the paper\\
+RSCLIP audit & no surviving lead on 4 datasets & in the paper\\
+Certified precision maps & no remote-sensing-specific novelty & closed\\
+Benchmark resolvability & 7 of 26 tile-significant steps lose significance at the scene unit & in the paper\\
+Geographic disparity & no detectable region effect & closed\\
+Tile context & the real neighbourhood adds +2.8 to +5.3 mIoU, label-free; misleading context paints absent classes & in the paper\\
+GSD and GID & resolution does not erode SAM~3's lead once calibrated; GID's reversal survives & in the paper\\
+Label value of a step & 17 of 22 published steps cost $\le$ 200 tiles, median 5 & paper headline\\
+Price list of free choices & context and one prompt word each worth $>$ 200 tiles & paper headline\\
+LoveDA id blocks & not spatial; every LoveDA split is effectively random & in the paper\\
+Calibration draws & headline survives ten draws and nested bootstrap & in the paper\\
+Batch-order permutations & released sorted order beats all 23 random orders & in the paper\\\bottomrule
+\end{tabularx}\end{center}
+
+\input{progress/ch_student}
+\input{progress/ch_fair}
+\input{progress/ch_dirs}
+\input{progress/ch_context}
+\input{progress/ch_gsd}
+\input{progress/ch_price}
+\input{progress/ch_rest}
+
+\end{document}
