@@ -260,9 +260,12 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
 After review v6 the 200-label calibration line stops being the contribution. New hypothesis: a small class-agnostic
 module learns, from UNLABELLED orthophotos only, to bring each tile its neighbours' context at native resolution
 (cross-tile attention + local presence field), trained by cross-view self-distillation and selective counterfactual
-neighbour swaps. Zero target labels; one SAM 3 pass per tile at test. ⏳ Phase 0 pre-registered
-(`prereg/predict_mapctx_phase0.md`, `scripts/mapctx_phase0.py`, CPU on existing Potsdam/Vaihingen caches): P1 per-pixel
-view-oracle − c ≥ +3.0 land, P3 disagreement locates c's errors (≥ 3×, ≥ 40%). Verified prior art to position against:
+neighbour swaps. Zero target labels; one SAM 3 pass per tile at test. ✅ **PHASE 0 SCORED 5 Nov (`results/mapctx/SCORECARD.md`): P1 ✅ P2 ✅ P3 ⛔ (Potsdam) P4 ⛔ P5 ✅.** Room: per-pixel
+view oracle − c **+4.58** Potsdam / **+4.92** Vaihingen land; every fixed label-free fusion is BELOW c (G −1.59 / −0.13);
+disagreement 14% of px, c wrong 49–53% there (3.19× / 4.90× the agree rate) but holds only 34.5% of Potsdam c's errors
+(bar 40%) → branch: the training signal is re-planned. ⏳ **Phase 0b pre-registered** (`prereg/predict_mapctx_phase0b.md`,
+`scripts/mapctx_arbiter.py`): a view arbiter trained on one dataset's labels, applied with ZERO target labels to the other
+(Potsdam ↔ Vaihingen, identical prompts); B1 X-agn − c ≥ +1.0 both directions. Verified prior art to position against:
 Lim et al. 2026, OV-Stitcher (CVPRF 2026, arXiv 2604.08110), ConInfer, Remote SAMsing (2026), GeoAgent (ICCV 2023);
 label-using competitor: few-shot OV-RS textual inversion (alphaxiv 2607.25563). "PEP-SAM" from a ChatGPT review was NOT found.
 
