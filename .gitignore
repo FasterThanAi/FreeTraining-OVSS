@@ -58,3 +58,5 @@ paper/*.out
 slides/*.pdf
 ._*
 .DS_Store
+explainer/*.fdb_latexmk
+explainer/*.fls
