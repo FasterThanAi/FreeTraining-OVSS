@@ -193,10 +193,12 @@ sliding-window inference & costs mIoU; the per-crop gate suppresses false positi
 \label{sec:s_batchorder}
 Every arm of the pre-registration \texttt{predict\_coninfer\_batch\_\allowbreak permutation.md} (amendment A1: full score caches), scored on
 the recorded three equal-calibration draws. The recorded batch-8 runs in the dataloader's sorted order read 36.99
-(LoveDA) and 47.32 (Potsdam). Scorecard: \bqQ{}.
+(LoveDA) and 47.32 (Potsdam). Scorecard: \bqQ{}; amendment A2 (twenty more random orders at batch 50, seeds
+\(1000k+7\) for \(k=4,\dots,23\)): \bqQa{}. The last rows summarise all 23 random orders at batch 50; each order's
+score is in \texttt{results/batchperm/}.
 
 \begin{table}[!htbp]\centering\footnotesize
-\caption{ConInfer at batch 8 and 50 in the sorted order and three random orders (\texttt{numpy.random.default\_rng} seeds 1007, 2007 and 3007, i.e.\ \(1000k+7\) for
+\caption{ConInfer at batch 8 and 50 in the sorted order and the first three random orders (\texttt{numpy.random.default\_rng} seeds 1007, 2007 and 3007, i.e.\ \(1000k+7\) for
 \(k=1,2,3\); the same permutation at both batch sizes). Full:
 full mIoU on all tiles at the published setting; A, C: land-cover mIoU at the published setting and after both
 levers, mean of three draws; gap: C minus SegEarth-OV's C on the same draws.}

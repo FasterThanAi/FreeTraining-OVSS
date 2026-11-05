@@ -2446,3 +2446,7 @@ Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
   the wrong supplement section (S-X for S-XI). Fixed in text plus a sensitivity script (prices barely move) and a
   doubled-se Holm check (19 of 22 unchanged). ConInfer DOI left out: unverifiable from here. 20 more batch orders
   pre-registered (A2), to run on the workstation.
+- **5 Nov — batch-order amendment A2 scored: O6–O10 all ✅.** 23 random orders at batch 50; the sorted order beats
+  all of them (+1.60 LoveDA, +0.75 Potsdam over their mean; sd 0.26 / 0.20). LoveDA's equal-calibration reversal and
+  Potsdam's lead hold in all 23 orders. Paper drops "preliminary three-order check". Scorer bug (measured column
+  printed `True`) fixed. ConInfer DOI still not found; kept as a to-do.

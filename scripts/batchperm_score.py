@@ -33,6 +33,8 @@ def summarise(recs, base):
                 raise SystemExit(f'⛔ {k}: evaluation draws differ from the SegEarth-OV record')
             gap[k] = mean([x['C_land'] - y['C_land'] for x, y in zip(r['seeds'], base['seeds'])])
         out['gapC'] = gap
+        out['gapA'] = {k: mean([x['A_land'] - y['A_land'] for x, y in zip(r['seeds'], base['seeds'])])
+                       for k, r in recs.items()}
     # amendment A2: every random order found at batch 50 (k = 1..23), on top of the k = 1..3 statistics above
     ks = sorted(int(o[4:]) for b, o in A if b == 50 and o.startswith('perm'))
     if len(ks) > 3:
@@ -46,26 +48,31 @@ def summarise(recs, base):
         if 'gapC' in out:
             g = [out['gapC'][(50, f'perm{k}')] for k in ks]
             out['A2'].update(gap_min=min(g), gap_max=max(g), gap_neg=sum(x < 0 for x in g), gap_pos=sum(x > 0 for x in g))
+            ga = [out['gapA'][(50, f'perm{k}')] for k in ks]
+            out['A2'].update(gapA_min=min(ga), gapA_max=max(ga))
     return out
 
 
 def score_a2(S):
-    """prereg amendment A2 (written before any order k >= 4 ran)."""
+    """prereg amendment A2 (written before any order k >= 4 ran). Rows are (key, text, measured, ok)."""
     rows = []
     a2 = {d: s['A2'] for d, s in S.items() if 'A2' in s}
     if len(a2) < 2:
         return rows
     L, P = a2.get('loveda', {}), a2.get('potsdam', {})
-    rows.append(('O6', 'LoveDA: sorted batch 50 above every random order', L.get('sorted_above') == L.get('n'),
-                 f"{L.get('sorted_above')} of {L.get('n')}"))
+    nan = float('nan')
+    rows.append(('O6', 'LoveDA: sorted batch 50 above every random order',
+                 f"{L.get('sorted_above')} of {L.get('n')}", L.get('sorted_above') == L.get('n')))
     rows.append(('O7', 'Potsdam: sorted above at least 95% of random orders',
-                 P.get('n') and P.get('sorted_above', 0) >= 0.95 * P['n'], f"{P.get('sorted_above')} of {P.get('n')}"))
-    rows.append(('O8', 'sd of full mIoU over random orders < 0.5, both', all(x['sd'] < 0.5 for x in a2.values()),
-                 ', '.join(f"{d} {x['sd']:.2f}" for d, x in a2.items())))
-    rows.append(('O9', 'LoveDA: C_land gap over SegEarth-OV < 0 in every random order', L.get('gap_neg') == L.get('n'),
-                 f"{L.get('gap_neg')} of {L.get('n')} (range {L.get('gap_min', float('nan')):+.2f} to {L.get('gap_max', float('nan')):+.2f})"))
-    rows.append(('O10', 'Potsdam: C_land gap > 0 in every random order', P.get('gap_pos') == P.get('n'),
-                 f"{P.get('gap_pos')} of {P.get('n')} (range {P.get('gap_min', float('nan')):+.2f} to {P.get('gap_max', float('nan')):+.2f})"))
+                 f"{P.get('sorted_above')} of {P.get('n')}", bool(P.get('n')) and P.get('sorted_above', 0) >= 0.95 * P['n']))
+    rows.append(('O8', 'sd of full mIoU over random orders < 0.5, both',
+                 ', '.join(f"{d} {x['sd']:.2f}" for d, x in a2.items()), all(x['sd'] < 0.5 for x in a2.values())))
+    rows.append(('O9', 'LoveDA: C_land gap over SegEarth-OV < 0 in every random order',
+                 f"{L.get('gap_neg')} of {L.get('n')} (range {L.get('gap_min', nan):+.2f} to {L.get('gap_max', nan):+.2f})",
+                 L.get('gap_neg') == L.get('n')))
+    rows.append(('O10', 'Potsdam: C_land gap > 0 in every random order',
+                 f"{P.get('gap_pos')} of {P.get('n')} (range {P.get('gap_min', nan):+.2f} to {P.get('gap_max', nan):+.2f})",
+                 P.get('gap_pos') == P.get('n')))
     return rows
 
 
@@ -97,7 +104,7 @@ def main():
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     if a.selftest:
-        mk = lambda v, c: dict(full_A_all_tiles=v, seeds=[dict(ev_digest=i, C_land=c) for i in range(3)])  # noqa: E731
+        mk = lambda v, c: dict(full_A_all_tiles=v, seeds=[dict(ev_digest=i, C_land=c, A_land=c - 2) for i in range(3)])  # noqa: E731
         recs = {(50, 'sorted'): mk(40.0, 61), (8, 'perm1'): mk(37.0, 59), (8, 'perm2'): mk(37.2, 59),
                 (8, 'perm3'): mk(36.9, 59), (50, 'perm1'): mk(39.6, 60.5), (50, 'perm2'): mk(39.8, 60.5),
                 (50, 'perm3'): mk(39.7, 60.5)}

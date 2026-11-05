@@ -89,8 +89,8 @@
 
 | | prediction | measured | |
 |---|---|---|---|
-| O6 | LoveDA: sorted batch 50 above every random order | True | ✅ |
-| O7 | Potsdam: sorted above at least 95% of random orders | True | ✅ |
-| O8 | sd of full mIoU over random orders < 0.5, both | True | ✅ |
-| O9 | LoveDA: C_land gap over SegEarth-OV < 0 in every random order | True | ✅ |
-| O10 | Potsdam: C_land gap > 0 in every random order | True | ✅ |
+| O6 | LoveDA: sorted batch 50 above every random order | 23 of 23 | ✅ |
+| O7 | Potsdam: sorted above at least 95% of random orders | 23 of 23 | ✅ |
+| O8 | sd of full mIoU over random orders < 0.5, both | loveda 0.26, potsdam 0.20 | ✅ |
+| O9 | LoveDA: C_land gap over SegEarth-OV < 0 in every random order | 23 of 23 (range -2.45 to -1.54) | ✅ |
+| O10 | Potsdam: C_land gap > 0 in every random order | 23 of 23 (range +0.75 to +1.77) | ✅ |

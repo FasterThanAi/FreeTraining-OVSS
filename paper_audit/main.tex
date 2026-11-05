@@ -75,8 +75,8 @@ benchmarks and ten pipelines, with GID as an external check. Under equal calibra
 has an interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}]); the same prompt rule moves full mIoU by \vocUavGain{} on one dataset and \vocPotsGain{} on another; a
 misleading surround paints absent classes onto SAM~3's tiles and erases present ones from ConInfer's; a
 transductive method's per-tile result depends on its batch context by \bpAbA{} and its benchmark score moves by
-\bfPotsdamBatch{} between batch sizes and, in a preliminary three-order check, by \bqOrderL{} between the sorted
-tile order and random ones at the same size; \auStepsFlipPct{} of tile-significant
+\bfPotsdamBatch{} between batch sizes and by \bqOrderAllL{} between the sorted tile order and the mean of
+\bqNordL{} random ones at the same size; \auStepsFlipPct{} of tile-significant
 steps lose significance once scenes are the unit; and an apparent effect of simulated resolution on SAM~3's lead
 is a threshold effect, while on real 4\,m satellite imagery (GID) SAM~3 still trails CLIP after equal calibration
 (\gidLandC{} land cover). Every experiment was pre-registered, every failed prediction is reported, and the tool that
@@ -1296,23 +1296,24 @@ where our batch of \cnBatch{} read \bfLoveDAFullEight{} and \bfPotsdamFullEight{
 \bfLoveDABatch{} and \bfPotsdamBatch{} full mIoU}, more than most published method steps, and in the dataloader's
 sorted order it explains our whole reproduction gap. Going from \cnBatch{} to \cnBatchPub{} in that order changes both
 the batch size and which tiles share a fit, so we separated the two (pre-registered,
-\texttt{predict\_coninfer\_batch\_permutation.md}): three random orders of the tiles, each run at both sizes
-(every order's score is in \supp{S-XII}).
+\texttt{predict\_coninfer\_batch\_permutation.md}): three random orders of the tiles, each run at both sizes,
+and, in an amendment registered after an external review and before its runs, twenty more at batch \cnBatchPub{}
+(\supp{S-XII}).
 \best{The size matters beyond the composition}: at random orders batch \cnBatchPub{} beats batch \cnBatch{} by
 \bqSizeL{} (LoveDA) and \bqSizeP{} (Potsdam) full mIoU, while the three orders differ by at most \bqRfiftyL{} and
-\bqRfiftyP{}. \best{The order matters too}, and on LoveDA more than we predicted: the sorted order scores
-\bqOrderL{} above the mean of the random ones there (\bqOrderP{} on Potsdam), so at random orders ConInfer reads
-\bqFullLoL{}--\bqFullHiL{} on LoveDA, below its published \cnPub{}, and \bqFullLoP{}--\bqFullHiP{} on Potsdam. We
-had predicted the opposite for LoveDA, whose identifiers are not spatial; a reading we did not test is that sorted
-batches stay within one of its two domains (rural and urban occupy separate identifier ranges). Three random
-orders bound the spread between orders only roughly, so we read the order result as a preliminary robustness check:
-it shows that the order can move the score by more than our pre-registered bar, not how large the order effect is
-in general. It also changes a
+\bqRfiftyP{}. \best{The order matters too}, and on LoveDA more than we predicted: over all \bqNordL{} random orders
+at batch \cnBatchPub{} the sorted order beats every one, by \bqOrderAllL{} on average on LoveDA (standard deviation
+across orders \bqSdL{}) and \bqOrderAllP{} on Potsdam (\bqSdP{}), so at random orders ConInfer reads
+\bqAllLoL{}--\bqAllHiL{} on LoveDA, below its published \cnPub{}, and \bqAllLoP{}--\bqAllHiP{} on Potsdam (all five
+amendment predictions held, \bqQa{}). We had predicted the opposite for LoveDA, whose identifiers are not spatial;
+a reading we did not test is that sorted batches stay within one of its two domains (rural and urban occupy
+separate identifier ranges). The \bqNordL{} orders measure the spread between random orders; they do not say why
+the sorted one is better. It also changes a
 comparison: under equal calibration ConInfer at batch \cnBatch{} is behind SegEarth-OV on Potsdam, at \cnBatchPub{}
 ahead in every draw (\bfPotsdamLandC{}, scene interval [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}],
-Sec.~\ref{sec:threshold}) and in every random order (\bqGapCLoP{} to \bqGapCHiP{}); on LoveDA its equal-calibration
-gap is \bfLoveDALandC{} in sorted batches and \bqGapCLoL{} to \bqGapCHiL{} in random ones, and its step at the
-published setting shrinks from \bfLoveDALandA{} to \bqGapALoL{}--\bqGapAHiL{}. The price of its LoveDA step, measured
+Sec.~\ref{sec:threshold}) and in every one of the \bqNordP{} random orders (\bqGapAllLoP{} to \bqGapAllHiP{}); on LoveDA
+its equal-calibration gap is \bfLoveDALandC{} in sorted batches and \bqGapAllLoL{} to \bqGapAllHiL{} in every random
+one, and its step at the published setting shrinks from \bfLoveDALandA{} to \bqGapAAllLoL{}--\bqGapAAllHiL{}. The price of its LoveDA step, measured
 in sorted batches, rises from \lvLoveCnEight{} to \lvLoveCn{} tiles.
 This is the dense-prediction form of the batch dependence that TTAB~\cite{zhao2023ttab} and
 StatA~\cite{zanella2025stata} report for transductive classification: \best{a method that fits statistics
@@ -1559,7 +1560,7 @@ survive calibration, and did not vanish. On real GID it was predicted to lead af
 a calibration tile, and they are not (\lbWithin\% of adjacent tiles share a block; \lbBorder\% of evaluation tiles touch a
 calibration tile). Calibration from whole other LoveDA regions was predicted to keep three of five steps within
 the budget and keeps \cdScompReach{}. ConInfer's sorted LoveDA order was predicted not to matter
-and scores \bqOrderL{} above the mean of three random orders. Our GSD levels are simulated by resampling, and the GSD tile-identity
+and beats all \bqNordL{} random orders, by \bqOrderAllL{} on average. Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
 no number changed). All are recorded in the pre-registration files.
 

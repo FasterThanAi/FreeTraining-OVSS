@@ -58,10 +58,31 @@ def main():
                 g = mean([x['C_land'] - y['C_land'] for x, y in zip(r['seeds'], base['seeds'])])
                 rows.append(f"{ds.replace('loveda', 'LoveDA').replace('potsdam', 'Potsdam')} & {bs} & {o.replace('perm', 'random ')} & "
                             f"{r['full_A_all_tiles']:.2f} & {A:.2f} & {C:.2f} & {sg(g)} \\\\")
+    # amendment A2: all random orders at batch 50 (k = 1..23), summarised in one row per dataset
+    for ds, t in DS.items():
+        a = S['summary'][ds].get('A2')
+        if not a:
+            continue
+        m(f'bqNord{t}', str(a['n']), f'{ds} A2: random orders at batch 50')
+        m(f'bqOrderAll{t}', sg(a['O_all']), f'{ds} A2: sorted b50 minus mean of all random orders')
+        m(f'bqSd{t}', f"{a['sd']:.2f}", f'{ds} A2: sd of full mIoU over random orders')
+        m(f'bqAllLo{t}', f"{a['min']:.2f}", f'{ds} A2: min full mIoU over random orders')
+        m(f'bqAllHi{t}', f"{a['max']:.2f}", f'{ds} A2: max full mIoU over random orders')
+        m(f'bqAbove{t}', str(a['sorted_above']), f'{ds} A2: random orders the sorted order beats')
+        m(f'bqGapAllLo{t}', sg(a['gap_min']), f'{ds} A2: C_land gap over SegEarth-OV, min over orders')
+        m(f'bqGapAllHi{t}', sg(a['gap_max']), f'{ds} A2: ... max')
+        m(f'bqGapAAllLo{t}', sg(a['gapA_min']), f'{ds} A2: land gap at A over SegEarth-OV, min over orders')
+        m(f'bqGapAAllHi{t}', sg(a['gapA_max']), f'{ds} A2: ... max')
+        name = {'loveda': 'LoveDA', 'potsdam': 'Potsdam'}[ds]
+        rows.append(f"{name} & 50 & all {a['n']} & {a['mean']:.2f}\\,$\\pm$\\,{a['sd']:.2f} & & & "
+                    f"[{sg(a['gap_min'])}, {sg(a['gap_max'])}] \\\\")
     L.append('\\newcommand{\\bqOrderRows}{%\n' + '\n'.join(rows) + '}')
-    q = {p['k']: p['ok'] for p in S['predictions']}
+    q = {p['k']: p['ok'] for p in S['predictions'] if not p['k'].startswith('O') or p['k'] in ('O',)}
+    qa = {p['k']: p['ok'] for p in S['predictions'] if p['k'][0] == 'O'}
     YES, NO = '$\\checkmark$', '$\\times$'
     m('bqQ', ' '.join(k + '~' + (YES if v else NO) for k, v in q.items()), 'scorecard')
+    if qa:
+        m('bqQa', ' '.join(k + '~' + (YES if v else NO) for k, v in qa.items()), 'scorecard, amendment A2')
     B = json.loads((ROOT / 'results/calib_draws_b2000/summary.json').read_text())
     m('bxSame', f"{B['same']}", 'A3: point prices identical at 2000 resamples')
     m('bxN', f"{B['n']}", 'A3: positive steps')

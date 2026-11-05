@@ -246,6 +246,14 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
   window) corrected to S-XI. ⛔ The reviewer's "patch_coninfer_paths.sh in the ProC-SAM3 paragraph" is a column break,
   not an error. ⏳ **Amendment A2 pre-registered (`f6b53b7`): 20 more ConInfer orders at batch 50**, O6–O10:
   `nohup env PERMS="$(seq -s ' ' 4 23)" SIZES=50 bash scripts/run_coninfer_batchperm.sh > ~/logs/batchperm_a2.log 2>&1 &`
+- ✅ **A2 SCORED 5 Nov (`5958a7d`): O6–O10 all ✅.** 23 random orders at batch 50: the sorted order beats **every**
+  one, by **+1.60** on LoveDA (sd 0.26, random 37.69–38.67) and **+0.75** on Potsdam (sd 0.20, 49.25–50.18).
+  Equal-calibration land gap over SegEarth-OV: LoveDA **−2.45 to −1.54 in all 23**, Potsdam **+0.75 to +1.77 in all 23**.
+  The "preliminary three-order" qualifier is gone from the paper (branch O6 ✅); Q1–Q5 stay scored on k = 1–3.
+  ⚠️ The first A2 scorecard printed `True` in its measured column (fields swapped in `score_a2`); fixed, verdicts unchanged.
+- ⏳ **TODO for the user, remind them: ConInfer's CVPR Findings 2026 DOI.** Not on arXiv (only 10.48550/arXiv.2603.29271)
+  or in the CVF supplement; needs the IEEE Xplore page. The reviewer's 10.1109/CVPRF71909.2026.00711 stays out until
+  seen there. The reference is complete without it (authors, venue, pp. 7408–7418, arXiv id).
 
 ### ⛔⭐ GSD AS A HIDDEN CHOICE — SCORED 27 Oct: G1 ⛔ (LoveDA only) G2 ⛔ G3 ⛔ G4 ✅ G1v ⛔. `prereg/predict_gsd.md` §6
 
