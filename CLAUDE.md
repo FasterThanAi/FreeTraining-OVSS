@@ -268,6 +268,13 @@ disagreement 14% of px, c wrong 49–53% there (3.19× / 4.90× the agree rate) 
 (Potsdam ↔ Vaihingen, identical prompts); B1 X-agn − c ≥ +1.0 both directions. Verified prior art to position against:
 Lim et al. 2026, OV-Stitcher (CVPRF 2026, arXiv 2604.08110), ConInfer, Remote SAMsing (2026), GeoAgent (ICCV 2023);
 label-using competitor: few-shot OV-RS textual inversion (alphaxiv 2607.25563). "PEP-SAM" from a ChatGPT review was NOT found.
+⛔ **PHASE 0b SCORED 5 Nov (`2639ba2`, `results/mapctx/SCORECARD.md`): B1 ⛔ B2 ⛔ B3 ✅ B4 ✅ B5 ✅.** Zero-target-label
+arbiter X-agn − c **+0.58** Potsdam / **+0.96** Vaihingen land (bar +1.0). With target labels (W-agn) only **+0.75 of a
++4.58 room (16%)**: score/presence features do not locate the right view. Transfer is not the problem (X ≥ 50% of W);
+class identity helps within a dataset (W-cls +2.17 Potsdam) and hurts across (B4). Branch: **phase 1 needs image
+features, gated on ≥ 40% of the room within a dataset first.** ⚠️ MapCtx is still a proposal: no architecture built,
+two datasets (same prompts), no novelty established; needs orthophoto neighbours, so it cannot apply to DLRSD-type
+isolated-image datasets.
 
 ### ⛔⭐ REVIEW v6 (5 Nov): THREE HUMAN PEER REVIEWS of the October short draft — 4 / 3 / 3. Lessons are PERMANENT.
 
