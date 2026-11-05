@@ -255,6 +255,17 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
   or in the CVF supplement; needs the IEEE Xplore page. The reviewer's 10.1109/CVPRF71909.2026.00711 stays out until
   seen there. The reference is complete without it (authors, venue, pp. 7408–7418, arXiv id).
 
+### ⭐ NEW DIRECTION (5 Nov): MapCtx — label-free map-context adaptation of frozen SAM 3. @RESEARCH_DIRECTION_MAPCTX.md
+
+After review v6 the 200-label calibration line stops being the contribution. New hypothesis: a small class-agnostic
+module learns, from UNLABELLED orthophotos only, to bring each tile its neighbours' context at native resolution
+(cross-tile attention + local presence field), trained by cross-view self-distillation and selective counterfactual
+neighbour swaps. Zero target labels; one SAM 3 pass per tile at test. ⏳ Phase 0 pre-registered
+(`prereg/predict_mapctx_phase0.md`, `scripts/mapctx_phase0.py`, CPU on existing Potsdam/Vaihingen caches): P1 per-pixel
+view-oracle − c ≥ +3.0 land, P3 disagreement locates c's errors (≥ 3×, ≥ 40%). Verified prior art to position against:
+Lim et al. 2026, OV-Stitcher (CVPRF 2026, arXiv 2604.08110), ConInfer, Remote SAMsing (2026), GeoAgent (ICCV 2023);
+label-using competitor: few-shot OV-RS textual inversion (alphaxiv 2607.25563). "PEP-SAM" from a ChatGPT review was NOT found.
+
 ### ⛔⭐ REVIEW v6 (5 Nov): THREE HUMAN PEER REVIEWS of the October short draft — 4 / 3 / 3. Lessons are PERMANENT.
 
 The draft was the calibration-and-context paper ("one threshold is the wrong shape": levers 1–2 + tile context, 7 pp).
