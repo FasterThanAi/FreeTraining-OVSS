@@ -255,6 +255,35 @@ beside CONTEXT_PADDING, not a standalone paper. ✅ **CLIP CONTRAST SCORED 19 Oc
   or in the CVF supplement; needs the IEEE Xplore page. The reviewer's 10.1109/CVPRF71909.2026.00711 stays out until
   seen there. The reference is complete without it (authors, venue, pp. 7408–7418, arXiv id).
 
+### ⛔⭐ REVIEW v6 (5 Nov): THREE HUMAN PEER REVIEWS of the October short draft — 4 / 3 / 3. Lessons are PERMANENT.
+
+The draft was the calibration-and-context paper ("one threshold is the wrong shape": levers 1–2 + tile context, 7 pp).
+Scores: Borderline Accept (conf 3), Borderline Reject (conf 4), Borderline Reject (conf 3). ⛔ Do not name the venue in
+repo docs. Every future draft and experiment plan must answer each point below BEFORE it is written up.
+
+| # | weakness raised | by | our mistake behind it | status in `paper_audit/` |
+|---|---|---|---|---|
+| R1 | novelty limited: per-class thresholds, score scaling, logit adjustment, overlap-tile all exist | 3/3 | the contribution was a METHOD built from known parts, and we said so ("we do not claim these families as new") without a new claim in their place | reframed as an evaluation paper (prices, audit, hidden choices); still exposed at a methods venue |
+| R2 | needs ~200 in-domain labelled tiles; contradicts the training-free / open-vocabulary setting | 3/3 | title said "training-free" while the method needs target labels; no deployment story for label-scarce regions | reframed (labels are the unit of the price); ⛔ still needs an explicit label-scarce deployment paragraph and the 25-tile results up front |
+| R3 | calibration does not transfer across domains | 2/3 | our own limitation, stated with no analysis or mitigation | ⛔ not fixed (S2: other-region calibration → 3 of 5 steps > 200) |
+| R4 | lever 2 inconsistent (−0.10 to +5.89), hyperparameter-sensitive heuristic; say WHEN and WHY it works | 3/3 | reported the spread without an explanation; search-range sensitivity not shown; the opportunity rule later FAILED (`OPPORTUNITY_RULE_RESULTS.md`) | ⛔ not fixed |
+| R5 | missing baseline: additive class bias / post-hoc logit adjustment (Menon et al., ICLR 2021) | 1/3 | cited [15] but never compared. ⭐ Note: argmax w_c·s_c = argmax (log s_c + log w_c), so lever 2 IS an additive logit adjustment in log-score space; Menon fixes the offsets to τ·log π_c from priors (1 parameter), we fit N | ⛔ not run; cheap CPU job on the caches |
+| R6 | computational / memory overhead of the larger context window | 2/3 | "same compute per forward pass" was one buried clause; no s/tile or GPU-memory table | ⛔ not reported |
+| R7 | context generality: other resolutions / sensors | 1/3 | context shown on two ISPRS datasets of one sensor family | partly fixed: LoveDA context (c − a n.s.), GSD study, 4 pipelines |
+| R8 | more failure-case discussion | 1/3 | one failure tile only | fixed: failed-predictions section, spillover hazard |
+| R9 | writing fragmented, abrupt transitions, jargon ("levers", "rungs", "catch-all"), weak motivation, figures unclear | 3/3 | too many results packed into 7 pages; project vocabulary used as if standard | ⛔ not fixed; `paper_audit/` is denser still |
+
+**Rules from now on:**
+1. Never call a method "training-free" if it needs target-domain labels; say "few-label" and show the label-budget curve (5/25/50/100/200) in the main text.
+2. A contribution sentence must name something NEW; listing known parts plus "we do not claim them" reads as no novelty.
+3. Every reported limitation needs an analysis or a mitigation next to it, or it becomes the reviewer's weakness.
+4. Any per-class score adjustment must be compared against post-hoc logit adjustment (prior-based, Menon 2021) and an additive bias, on the same labels and objective.
+5. Every input-side change (context window, TTA, extra model) needs a cost table: s/tile, GPU memory, forward passes.
+6. A component whose gain varies by dataset needs a stated, tested rule for when it helps, or it is presented as a sensitivity, not as a contribution.
+7. Show generality across sensors/resolutions for every inference-protocol claim.
+8. Write for a reader who has never seen this repo: define each term once, one story per section, fewer numbers per paragraph.
+9. ⭐ The proposed map-context architecture (`explainer/progress_figs/arch_proposal.pdf`) inherits R2 and R3: it also needs target labels. It must report a cross-domain arm, unseen-class mIoU, and the label curve, or it will draw the same reviews.
+
 ### ⛔⭐ GSD AS A HIDDEN CHOICE — SCORED 27 Oct: G1 ⛔ (LoveDA only) G2 ⛔ G3 ⛔ G4 ✅ G1v ⛔. `prereg/predict_gsd.md` §6
 
 Same scenes at coarser GSD (area-average down by k, bilinear back; native GT); SAM 3, SegEarth-OV, ConInfer. Gates all ✅
