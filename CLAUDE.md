@@ -304,6 +304,14 @@ repo docs. Every future draft and experiment plan must answer each point below B
 | R8 | more failure-case discussion | 1/3 | one failure tile only | fixed: failed-predictions section, spillover hazard |
 | R9 | writing fragmented, abrupt transitions, jargon ("levers", "rungs", "catch-all"), weak motivation, figures unclear | 3/3 | too many results packed into 7 pages; project vocabulary used as if standard | ⛔ not fixed; `paper_audit/` is denser still |
 
+⏳ **AUDIT PAPER BEING FINISHED (6 Nov, user's choice over a new architecture).** Pre-registered `prereg/predict_audit_finish.md`
+(`b3eb0ae`): part A R5 logit adjustment (Menon, t=1 and fitted t, plus label-free prior) vs the per-class scale on the
+recorded equal-calibration draws, `bash scripts/run_audit_finish.sh` (CPU, gate: A/B/C reproduce the record); part B R6
+cost table, `scripts/cost_table.py` (GPU, SAM 3 tile vs 1024 window, Potsdam + Vaihingen). Writing pass `2822871`:
+abstract 245 words (was ~415, IEEE cap 250), lever/rung jargon gone, catch-all defined, few-label deployment paragraph,
+scale stated as instrument + failed opportunity rule. Still open: insert LA row + cost table after the runs; venue/length.
+The user is NOT satisfied with the context-distillation architecture idea; a new proposal is owed after the paper.
+
 **Rules from now on:**
 1. Never call a method "training-free" if it needs target-domain labels; say "few-label" and show the label-budget curve (5/25/50/100/200) in the main text.
 2. A contribution sentence must name something NEW; listing known parts plus "we do not claim them" reads as no novelty.
