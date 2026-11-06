@@ -48,8 +48,8 @@ def axial_freqs(head_dim, theta, px, py, scale, device):
     positions px, py (1-D tensors), each multiplied by `scale` as the released code does."""
     import torch
     fr = 1.0 / (theta ** (torch.arange(0, head_dim, 4, device=device)[: head_dim // 4].float() / head_dim))
-    ax = torch.outer(px.float() * scale, fr)
-    ay = torch.outer(py.float() * scale, fr)
+    ax = torch.outer(px.to(fr.device).float() * scale, fr)        # positions follow the frequencies' device
+    ay = torch.outer(py.to(fr.device).float() * scale, fr)
     return torch.cat([torch.polar(torch.ones_like(ax), ax), torch.polar(torch.ones_like(ay), ay)], dim=-1)
 
 
