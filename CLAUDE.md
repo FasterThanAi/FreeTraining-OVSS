@@ -311,6 +311,14 @@ cost table, `scripts/cost_table.py` (GPU, SAM 3 tile vs 1024 window, Potsdam + V
 abstract 245 words (was ~415, IEEE cap 250), lever/rung jargon gone, catch-all defined, few-label deployment paragraph,
 scale stated as instrument + failed opportunity rule. Still open: insert LA row + cost table after the runs; venue/length.
 The user is NOT satisfied with the context-distillation architecture idea; a new proposal is owed after the paper.
+✅ **AUDIT FINISH SCORED 6 Nov (`a2fb3d9`, `598c1f6`, `results/logit_adjust/SCORECARD.md`): LA1 ✅ LA2 ✅ LA3 ⛔ LA4 ✅.**
+Scale − fitted-t Menon LA: +0.21 (Vaihingen) to +6.65 (UAVid), ≥ +0.5 in every draw on 4 of 5 → **the scale is mostly NOT
+class-prior correction**; fitted-t LA adds −0.47 to +0.14 over thresholds; Menon t=1 is BELOW thresholds on 5/5 (−10.16 to
+−0.24; UAVid `tree`, 25% of pixels, collapses — it demotes frequent classes). ⭐ Descriptive, not a prediction: LA with the
+prior from the published PREDICTIONS (label-free prior, 1 fitted t) reaches 64.27 vs scale 64.82 on UAVid, part of it on
+Potsdam/DLRSD. Cost (R6): window c/a ×1.09 / ×1.10 s/tile, 5.4 → 5.7–5.8 GB, 1 encoder pass either way; lever-1 fit ≤ 1 s,
+lever-2 fit 1–14 min CPU per draw. Both in `paper_audit/` (Table la, cost sentence in sec:context), macros
+`numbers_finish.tex` from `scripts/make_finish_macros.py`; Menon bib added. 21 pp.
 
 **Rules from now on:**
 1. Never call a method "training-free" if it needs target-domain labels; say "few-label" and show the label-budget curve (5/25/50/100/200) in the main text.

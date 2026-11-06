@@ -39,6 +39,7 @@
 \input{numbers_stat}            % generated: scripts/stat_checks.py
 \input{numbers_interp}          % generated: scripts/lev_interp_sensitivity.py
 \input{numbers_batchperm}       % generated: scripts/make_batchperm_macros.py
+\input{numbers_finish}          % generated: scripts/make_finish_macros.py
 
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\best}[1]{\textbf{#1}}
@@ -749,7 +750,37 @@ rule. The one rule we pre-registered for when the scale pays (how much of the st
 holds, times that competitor's error rate) did not order \oppCells{} SAM~3 cells (Spearman \oppRho{} against a
 bar of 0.80; \supp{S-XI}). The scale therefore enters this paper as part of the instrument, applied
 identically to every pipeline, and its size on each dataset is a measured sensitivity, not a claimed
-contribution. Applied to ConInfer at its own threshold, the threshold fit gains \cnCV{} on
+contribution.
+
+\paragraph*{Is the scale just logit adjustment?}
+Because \(\arg\max_c w_c s_c=\arg\max_c(\log s_c+\log w_c)\), the scale is an additive per-class bias on log
+scores, and post-hoc logit adjustment~\cite{menon2021} fixes those biases to \(-t\log\pi_c\) from the class prior
+\(\pi\). We compared the two on the same three draws, refitting the thresholds under every argmax rule
+(Table~\ref{tab:la}; \texttt{predict\_audit\_finish.md}). Menon's rule with \(t=1\) falls below the thresholds alone on all
+five datasets (\laLAoneBLo{} to \laLAoneBHi{}): it demotes whichever classes are frequent, and on UAVid that
+collapses \texttt{tree}, a quarter of the labelled pixels. With \(t\) chosen on the calibration tiles, logit adjustment adds \laLAtBLo{} to \laLAtBHi{} over the
+thresholds, and the free scale beats it by \laCminusLAtLo{} to \laCminusLAtHi{} (\(\ge\)0.5 in every draw on \laNbeat{} of
+five datasets, as pre-registered). \best{The scale is mostly not class-prior correction}: on Potsdam it demotes the rare
+\texttt{car} and promotes \texttt{tree}, which no prior ordering expresses. Descriptive and not pre-registered as a
+prediction: the same one-parameter rule with the prior taken from the published \emph{predictions} instead of the labels
+comes close to the scale on UAVid (\laUavLAp{} against \laUavC{}) and recovers part of it on Potsdam and DLRSD, which
+suggests that much of what the scale corrects is classes the model over-predicts.
+
+\begin{table}[t]\centering\small
+\caption{Post-hoc logit adjustment against the per-class scale (SegEarth-OV3, land-cover mIoU, mean of the three
+equal-calibration draws; every arm refits the per-class thresholds on the same tiles). LA\(_1\): Menon's rule, \(t=1\);
+LA\(_t\): \(t\) fitted on the calibration tiles (per draw in parentheses); LA\(_p\): as LA\(_t\) with the prior from the
+published predictions (no labels in the prior).}
+\label{tab:la}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrlrr}
+\toprule
+dataset & thresholds & LA\(_1\) & LA\(_t\) (\(t\)) & LA\(_p\) & scale \\
+\midrule
+\laRows
+\bottomrule
+\end{tabular}
+\end{table} Applied to ConInfer at its own threshold, the threshold fit gains \cnCV{} on
 LoveDA with every class improving, so the correction composes with the nearest competitor. Held out on
 LoveDA, \raCorrect{} of the pixels the two fits recover land on the correct class (\raWPR{} wrong per
 right, against \tauRatio{} for the global sweep). Thresholds do not transfer across LoveDA's domains
@@ -1088,6 +1119,12 @@ tile alone (the published protocol); \arm{b}, the tile mirror-padded to \(1024^2
 the true tile at \arm{c}'s position and change only what surrounds it: \arm{f}, one flat colour (the
 apparent size of \arm{c}, no content), and \arm{e}, real imagery from a \emph{different} source image of
 the same city (realistic, wrong neighbourhood).
+\emph{Cost.} SAM~3 resizes every input to \(1008^2\), so the window costs no extra encoder pass: on
+\costPotsN{} timed tiles per dataset (RTX 2000 Ada, 70\,W), \arm{c} takes \costPotsC{}\,s against \costPotsA{}\,s per tile on
+Potsdam (\(\times\)\costPotsRatio{}) and \costVaiC{} against \costVaiA{} on Vaihingen (\(\times\)\costVaiRatio{}), with peak GPU memory
+\costPotsMemC{} against \costPotsMemA{}\,GB and \costVaiMemC{} against \costVaiMemA{}\,GB; the extra time is the larger output map.
+It requires the source orthophoto, which these benchmarks do not ship. Fitting the per-class thresholds takes at most
+\costFitBmax{}\,s of CPU per draw and the scale \costFitClo{}--\costFitChi{} minutes.
 
 \begin{table}[t]
 \centering
