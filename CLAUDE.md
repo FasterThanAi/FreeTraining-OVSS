@@ -179,33 +179,36 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   - writing pass (abstract 245 words, jargon removed, few-label paragraph).
 - Still open: R3 (cross-domain transfer), R4 (when lever 2 helps), venue and page length.
 
-**Running now on the workstation (started 6 Nov 18:46). Do not pull or restart until both logs end `ALL_DONE`.**
+**Running now on the workstation (started 6 Nov 18:46).** Do not restart it, and do not pull a changed runner, until
+`~/logs/xtile.log` ends `ALL_DONE`.
+- Cross-tile attention, training-free (GPU, ~5 h). Pre-registration `prereg/predict_xtile_attn.md`, results
+  `results/xtile/SCORECARD.md`.
+- Mechanism: SAM 3's 4 global blocks also attend to neighbour tiles' keys/values at the tile's own scale.
+  Arms: a, k, k12, kf, ke, c.
+- Key predictions: K1 LoveDA k − a > 0; K2 k − kf > 0 on ≥ 2 of 3. K2 ⛔ closes it.
+- The mechanism itself is prior art (GLA-CLIP, OV-Stitcher, amendment A1).
 
-| run | pre-registration | log | results |
-|---|---|---|---|
-| cross-tile attention, training-free (GPU, ~5 h) | `prereg/predict_xtile_attn.md` | `~/logs/xtile.log` | `results/xtile/SCORECARD.md` |
-| learned zero-target-label calibration, "idea 1" (CPU) | `prereg/predict_amortcal.md` | `~/logs/amortcal.log` | `results/amortcal/SCORECARD.md` |
-
-- **Cross-tile attention:**
-  - Mechanism: SAM 3's 4 global blocks also attend to neighbour tiles' keys/values at the tile's own scale.
-    Arms: a, k, k12, kf, ke, c.
-  - Key predictions: K1 LoveDA k − a > 0; K2 k − kf > 0 on ≥ 2 of 3. K2 ⛔ closes it.
-  - The mechanism itself is prior art (GLA-CLIP, OV-Stitcher, amendment A1).
-- **Idea 1:**
-  - Mechanism: kNN maps a class's unlabelled score histogram to its local-precision curve, trained leave one
-    dataset out; τ comes from the threshold law.
-  - Key predictions: P1 curve error ≤ 0.05 on ≥ 3 of 5; P2 beats the published τ on ≥ 2/3 of cells. P1 ⛔ and P2 ⛔
-    close it.
-  - LoveDA ConInfer (batch 8) is absent, as expected.
-- When they finish: score each against its pre-registration, then update this section and the paper if a
-  prediction holds.
+⛔ **IDEA 1 SCORED 6 Nov (`5f4ce36`, `results/amortcal/SCORECARD.md`): P1 ⛔ P2 ⛔ P3 ⛔ P4 ⛔ P5 ✅. CLOSED.**
+- Setup: learned zero-target-label calibration. kNN maps a class's unlabelled score histogram to its
+  local-precision curve, trained leave one dataset out.
+- Data: 49 cells (11 absent); gate VA exact on all 147 draws.
+- Held-out curve error 0.18–0.22 on all 5 datasets (bar 0.05). The identity null is as good (0.18–0.24), so the
+  learned model does not beat it reliably (P3 3 of 5).
+- Gains: published-τ gain is positive on 41 of 49 cells but small (median +0.64 vs the bar of +1.60, half of
+  lever 1's median). Only 1 cell loses more than 1.0 (P5 ✅). Across backbones, 3 of 7 SAM 3 cells gain
+  (Potsdam SegEarth-OV3 −3.30).
+- Descriptive: the true curve under the pre-registered approximations (20 bins, K = N(0)) reaches only ~70–85% of
+  lever 1 (oracle-curve column). The curve is the failure, not the threshold rule.
+- **Reading:** unlabelled score histograms do not determine a class's precision curve across datasets. This adds a
+  learned estimator to the four hand-made ones of the threshold law; label-free calibration stays closed.
+- Do not try a second model, feature set or k (pre-registered).
+- Not affected: TMPA/UGDMoE are now prior-art questions only for any future zero-label calibration claim.
 
 **Owed to the user.**
-- Read in full before any novelty claim for idea 1:
-  - TMPA (CVPR 2026, prompt test-time adaptation);
-  - UGDMoE (Remote Sensing 2026, "annotation-free logit calibration").
-  - The cloud sessions' default network blocks MDPI/CVF/arXiv; environment `FreeTraining-OVSS` allows them, and
-    the workstation has open internet.
+- TMPA (CVPR 2026, prompt test-time adaptation) and UGDMoE (Remote Sensing 2026, "annotation-free logit
+  calibration") are unread in full. Idea 1 is closed, so they matter only for a future zero-label claim. The cloud
+  sessions' default network blocks MDPI/CVF/arXiv; environment `FreeTraining-OVSS` allows them, and the
+  workstation has open internet.
 - A trainable-architecture proposal: the user is not satisfied with context distillation.
 - **Remind the user:** ConInfer's CVPR Findings 2026 DOI needs the IEEE Xplore page; `10.1109/CVPRF71909.2026.00711`
   stays out until seen there.
