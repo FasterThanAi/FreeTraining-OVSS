@@ -1,0 +1,36 @@
+{
+ "config": "configs/cfg_potsdam.py",
+ "tiles_timed": 60,
+ "warmup": 3,
+ "window": 1024,
+ "seed": 0,
+ "tile_hw": [
+  512,
+  512
+ ],
+ "window_hw": [
+  1024,
+  1024
+ ],
+ "s_per_tile": {
+  "a": 0.5800313003283615,
+  "c": 0.6298874135672425
+ },
+ "s_per_tile_median": {
+  "a": 0.5800167164998129,
+  "c": 0.630297474010149
+ },
+ "ratio_c_over_a": 1.085954177318805,
+ "ratio_paired_median": 1.086684185958312,
+ "peak_mem_mb": {
+  "a": 5548.23046875,
+  "c": 5812.72265625
+ },
+ "encoder_passes_per_tile": {
+  "a": 1,
+  "c": 1
+ },
+ "prompt_passes_per_tile": 6,
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "nvidia_smi": "NVIDIA RTX 2000 Ada Generation, 70.00 W"
+}

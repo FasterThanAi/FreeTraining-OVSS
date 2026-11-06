@@ -1,0 +1,36 @@
+{
+ "config": "configs/cfg_vaihingen.py",
+ "tiles_timed": 60,
+ "warmup": 3,
+ "window": 1024,
+ "seed": 0,
+ "tile_hw": [
+  512,
+  512
+ ],
+ "window_hw": [
+  1024,
+  1024
+ ],
+ "s_per_tile": {
+  "a": 0.5835563741449732,
+  "c": 0.6392100300862997
+ },
+ "s_per_tile_median": {
+  "a": 0.583483416994568,
+  "c": 0.6386254054959863
+ },
+ "ratio_c_over_a": 1.0953698021427154,
+ "ratio_paired_median": 1.0933512475107068,
+ "peak_mem_mb": {
+  "a": 5567.57421875,
+  "c": 5918.970703125
+ },
+ "encoder_passes_per_tile": {
+  "a": 1,
+  "c": 1
+ },
+ "prompt_passes_per_tile": 6,
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "nvidia_smi": "NVIDIA RTX 2000 Ada Generation, 70.00 W"
+}

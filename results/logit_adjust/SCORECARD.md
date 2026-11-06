@@ -24,3 +24,10 @@ Primary cells with a passing gate: 5 of 5 (loveda, potsdam, vaihingen, uavid, dl
 | LA4 | LA1 − B < 0 on ≥ 3 of 5 | 5 of 5: loveda, potsdam, vaihingen, uavid, dlrsd | ✅ |
 
 **Branch:** LA1 ✅: logit adjustment is a baseline row; the scale is mostly not prior correction; prices and verdicts unchanged.
+
+## Part B: cost of the context window (SegEarth-OV3)
+
+| dataset | tiles | s/tile a | s/tile c | c / a (paired median) | peak MB a | peak MB c | encoder passes a / c | prompt passes | GPU |
+|---|---|---|---|---|---|---|---|---|---|
+| potsdam_sam3 | 60 | 0.580 | 0.630 | 1.09 (1.09) | 5548 | 5813 | 1 / 1 | 6 | NVIDIA RTX 2000 Ada Generation NVIDIA RTX 2000 Ada Generation, 70.00 W |
+| vaihingen_sam3 | 60 | 0.584 | 0.639 | 1.10 (1.09) | 5568 | 5919 | 1 / 1 | 6 | NVIDIA RTX 2000 Ada Generation NVIDIA RTX 2000 Ada Generation, 70.00 W |
