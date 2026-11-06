@@ -324,6 +324,12 @@ global ViT blocks the tile also attends to its neighbours' keys/values (true RoP
 own scale. Arms a, k, k12, kf (flat), ke (wrong place), c (window). ⭐ K1 LoveDA k − a > 0; ⭐ K2 k − kf > 0 on ≥ 2 of 3
 (K2 ⛔ closes it). CPU self-test passes on the vendored sam3. ⚠️ The SAM 3 model lives in `model.processor.model` (not a
 registered submodule) and `set_image` runs under `inference_mode`. `nohup bash scripts/run_xtile_attn.sh > ~/logs/xtile.log 2>&1 &`
+⏳ **IDEA 1 PRE-REGISTERED 6 Nov (`prereg/predict_amortcal.md`, `scripts/amortcal.py`):** learned ZERO-target-label
+calibration. kNN (k 10) maps a class's unlabelled score histogram to its local-precision curve, trained on the other
+datasets' labelled cells (leave one dataset out); τ from the threshold law with K = N(0). ⭐ P1 curve err ≤ 0.05 on ≥ 3
+of 5; ⭐ P2 beats published τ on ≥ 2/3 cells with median ≥ ½ of lever 1's. P1 ⛔ + P2 ⛔ closes it. CPU, recorded caches:
+`nohup bash scripts/run_amortcal.sh > ~/logs/amortcal.log 2>&1 &`. ⚠️ UGDMoE and TMPA (CVPR 2026, prompt TTA) NOT read
+in full: this session's network blocks MDPI/CVF/arXiv; environment `FreeTraining-OVSS` now allows them for new sessions.
 
 **Rules from now on:**
 1. Never call a method "training-free" if it needs target-domain labels; say "few-label" and show the label-budget curve (5/25/50/100/200) in the main text.

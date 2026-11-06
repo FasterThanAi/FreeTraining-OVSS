@@ -80,5 +80,6 @@ done
 ls "$RES"/{loveda,potsdam,vaihingen}.json 2>/dev/null | xargs python "$X" scorecard --md "$RES/SCORECARD.md" --json \
   || die "scorecard failed"
 cp ~/logs/xtile.log "$RES/run_log.txt" 2>/dev/null || true
-git add "$RES" && git commit -m "Cross-tile attention: results ($ONLY)" && git push || echo "!! commit/push failed: push by hand"
+git add "$RES" && git commit -q -m "Cross-tile attention: results ($ONLY)" \
+  && git pull -q --rebase --autostash && git push -q && echo "pushed" || echo "!! commit/pull/push failed: run  git pull --rebase && git push"
 echo ALL_DONE
