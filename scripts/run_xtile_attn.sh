@@ -9,7 +9,7 @@
 # Resumable: finished tiles are skipped. ONLY="vaihingen loveda" runs a subset; KEEP=48 sets the GPU state cache.
 #
 #   cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs && nohup bash scripts/run_xtile_attn.sh > ~/logs/xtile.log 2>&1 &
-#   tail -f ~/logs/xtile.log
+#   sleep 3; tail -F ~/logs/xtile.log        # -F waits for the file; plain -f can race the background start
 set -u -o pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 SEG3=~/SegEarth-OV-3

@@ -111,6 +111,17 @@ use cross-window context **inside** one CLIP benchmark image. What would be ours
 benchmark image (the orthophoto), injected into SAM 3's global blocks at the tile's own scale, with controls (kf, ke)
 separating content from extra keys and from wrong context. Never write "first to use context across tiles".
 
+**Amendment A1 (6 Nov, before any GPU run; prior art only, no setting, arm or bar changed).** A literature search
+found the mechanism itself already published, training-free, for CLIP **inside one image**:
+- GLA-CLIP (CVPR 2026, arXiv 2603.23030) uses a "Key-Value Extension": each sliding-window query attends to keys and
+  values across the entire image. It also reports that attention stays locally biased even with extended keys.
+- OV-Stitcher (CVPR Findings 2026, arXiv 2604.08110) uses "Stitch Attention", which joins sub-image features inside
+  the encoder before attention.
+
+So extending keys and values across windows is **not** a contribution here. What remains untested by them: SAM 3's
+presence-gated pipeline; neighbours from **outside** the benchmark image; and the kf/ke controls. A result here is an
+empirical finding at most, and the paper must cite both.
+
 No setting, arm, band, gate or bar is changed after the run; a failed prediction is reported as failed.
 
 ## 9. Run (workstation)
@@ -118,5 +129,5 @@ No setting, arm, band, gate or bar is changed after the run; a failed prediction
 ```bash
 cd ~/FreeTraining-OVSS && git pull && mkdir -p ~/logs
 nohup bash scripts/run_xtile_attn.sh > ~/logs/xtile.log 2>&1 &
-tail -f ~/logs/xtile.log
+sleep 3; tail -F ~/logs/xtile.log
 ```
