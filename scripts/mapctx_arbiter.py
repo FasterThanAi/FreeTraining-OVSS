@@ -29,7 +29,7 @@ MAX_ROWS = 1500
 
 
 # ------------------------------------------------------------------ data
-def iter_aligned(tile_dir, ctx_dir, W=1024, order='xy', limit=0):
+def iter_aligned(tile_dir, ctx_dir, W=1024, order='xy', limit=0, geom=False):
     import context_pad as cp
     stems = sorted(p.stem for p in tile_dir.glob('*.npz'))
     cst = {p.stem for p in ctx_dir.glob('*.npz')}
@@ -58,9 +58,11 @@ def iter_aligned(tile_dir, ctx_dir, W=1024, order='xy', limit=0):
         gt_t, gt_c = sub(zt['gt']), crop(zc['gt'])
         if gt_t.shape != gt_c.shape or (gt_t != gt_c).any():
             raise SystemExit(f'⛔ {s}: tile and context ground truth disagree')
-        yield (s, a, sub(Lt).astype(np.float32), crop(Lc).astype(np.float32),
+        row = (s, a, sub(Lt).astype(np.float32), crop(Lc).astype(np.float32),
                zt['spres'].reshape(-1, nc)[0].astype(np.float32),
                zc['spres'].reshape(-1, nc)[0].astype(np.float32), gt_t)
+        # geom (phase 1 only): window (wx0, wy0, ww, wh, ox, oy), grid step sc in tile pixels, tile size
+        yield row + ((cp.window(b, dims[a], W), sc, th, tw),) if geom else row
 
 
 def box_mean(x, r=4):

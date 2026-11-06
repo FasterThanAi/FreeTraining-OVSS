@@ -275,6 +275,11 @@ class identity helps within a dataset (W-cls +2.17 Potsdam) and hurts across (B4
 features, gated on ≥ 40% of the room within a dataset first.** ⚠️ MapCtx is still a proposal: no architecture built,
 two datasets (same prompts), no novelty established; needs orthophoto neighbours, so it cannot apply to DLRSD-type
 isolated-image datasets.
+⏳ **PHASE 1 PRE-REGISTERED 6 Nov (`prereg/predict_mapctx_phase1.md`):** same arbiter task, + SAM 3 `vision_features` of
+both views at the pixel (PCA 32, label-free, source-only), MLP primary. ⭐ I1 gate W-SI-mlp ≥ 40% of the room on
+Potsdam; ⭐ I4 X-SI-mlp − c ≥ +1.0 both. My stated expectation: I1 fails narrowly (+1.3 vs +1.83). I1 ⛔ → per-pixel view
+arbitration CLOSED, decision back to the user. GPU: `scripts/mapctx_features.py` (`--dry-run 3` first for disk), CPU:
+`scripts/mapctx_phase1.py`.
 
 ### ⛔⭐ REVIEW v6 (5 Nov): THREE HUMAN PEER REVIEWS of the October short draft — 4 / 3 / 3. Lessons are PERMANENT.
 
