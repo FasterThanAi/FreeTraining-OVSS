@@ -319,6 +319,11 @@ prior from the published PREDICTIONS (label-free prior, 1 fitted t) reaches 64.2
 Potsdam/DLRSD. Cost (R6): window c/a ×1.09 / ×1.10 s/tile, 5.4 → 5.7–5.8 GB, 1 encoder pass either way; lever-1 fit ≤ 1 s,
 lever-2 fit 1–14 min CPU per draw. Both in `paper_audit/` (Table la, cost sentence in sec:context), macros
 `numbers_finish.tex` from `scripts/make_finish_macros.py`; Menon bib added. 21 pp.
+⏳ **CROSS-TILE ATTENTION PRE-REGISTERED 6 Nov (`8daad3c`, `prereg/predict_xtile_attn.md`):** training-free; in SAM 3's 4
+global ViT blocks the tile also attends to its neighbours' keys/values (true RoPE offsets, band 36/12 tokens) at the tile's
+own scale. Arms a, k, k12, kf (flat), ke (wrong place), c (window). ⭐ K1 LoveDA k − a > 0; ⭐ K2 k − kf > 0 on ≥ 2 of 3
+(K2 ⛔ closes it). CPU self-test passes on the vendored sam3. ⚠️ The SAM 3 model lives in `model.processor.model` (not a
+registered submodule) and `set_image` runs under `inference_mode`. `nohup bash scripts/run_xtile_attn.sh > ~/logs/xtile.log 2>&1 &`
 
 **Rules from now on:**
 1. Never call a method "training-free" if it needs target-domain labels; say "few-label" and show the label-budget curve (5/25/50/100/200) in the main text.
