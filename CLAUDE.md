@@ -188,6 +188,21 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 - Key predictions: K1 LoveDA k − a > 0; K2 k − kf > 0 on ≥ 2 of 3. K2 ⛔ closes it.
 - The mechanism itself is prior art (GLA-CLIP, OV-Stitcher, amendment A1).
 
+**Queued next (CPU, ~1–2 h), only after `xtile.log` ends `ALL_DONE`: Stage 0 ceiling checks.**
+- Pre-registration `prereg/predict_stage0_ceiling.md`; runner `scripts/run_stage0.sh`; results
+  `results/stage0/SCORECARD.md`.
+- It gates the trainable proposal, a **decision-and-context head** on frozen SAM 3:
+  - Stage 1: a learned per-pixel keep/abstain layer, trained on other datasets.
+  - Stage 2: a learned cross-tile context adapter. It is judged by xtile K2.
+- What Stage 0 measures:
+  - S1: does the class concept carry the precision curve across datasets (with a shuffle control)?
+  - C1/C2: is there ≥ 1.0 mIoU above the peeking per-class τ, for an in-domain or a leave-one-dataset-out
+    per-pixel probe?
+  - S2: ΔAUC. Z: zero-label τ.
+- C1 ⛔ closes Stage 1 on score maps.
+- Whatever the result, the trainable work is **not "major" by default**: trained cross-dataset OVRS methods exist
+  (GeoSeg-OV, RSKT-Seg, OVRSISBench). Read them in full before any novelty sentence.
+
 ⛔ **IDEA 1 SCORED 6 Nov (`5f4ce36`, `results/amortcal/SCORECARD.md`): P1 ⛔ P2 ⛔ P3 ⛔ P4 ⛔ P5 ✅. CLOSED.**
 - Setup: learned zero-target-label calibration. kNN maps a class's unlabelled score histogram to its
   local-precision curve, trained leave one dataset out.
@@ -205,11 +220,15 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 - Not affected: TMPA/UGDMoE are now prior-art questions only for any future zero-label calibration claim.
 
 **Owed to the user.**
-- TMPA (CVPR 2026, prompt test-time adaptation) and UGDMoE (Remote Sensing 2026, "annotation-free logit
-  calibration") are unread in full. Idea 1 is closed, so they matter only for a future zero-label claim. The cloud
-  sessions' default network blocks MDPI/CVF/arXiv; environment `FreeTraining-OVSS` allows them, and the
+- TMPA and UGDMoE were read in full on the workstation (6 Nov). Neither learns per-class thresholds or precision
+  curves across datasets.
+  - TMPA adapts prompts at test time. Its released code sets `prob_thd` per dataset (nine values, 0.00–0.42) and
+    the learning rate per dataset (1e-5 to 2e-2). This is now one sentence in `paper_audit/main.tex`, macros in
+    `numbers_audit.tex`: "their selection is not reported".
+  - UGDMoE trains its decoder.
+- The trainable proposal is the decision-and-context head above. It waits on Stage 0 and xtile.
+- The cloud sessions' default network blocks MDPI/CVF/arXiv; environment `FreeTraining-OVSS` allows them, and the
   workstation has open internet.
-- A trainable-architecture proposal: the user is not satisfied with context distillation.
 - **Remind the user:** ConInfer's CVPR Findings 2026 DOI needs the IEEE Xplore page; `10.1109/CVPRF71909.2026.00711`
   stays out until seen there.
 
