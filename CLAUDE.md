@@ -280,6 +280,11 @@ both views at the pixel (PCA 32, label-free, source-only), MLP primary. ⭐ I1 g
 Potsdam; ⭐ I4 X-SI-mlp − c ≥ +1.0 both. My stated expectation: I1 fails narrowly (+1.3 vs +1.83). I1 ⛔ → per-pixel view
 arbitration CLOSED, decision back to the user. GPU: `scripts/mapctx_features.py` (`--dry-run 3` first for disk), CPU:
 `scripts/mapctx_phase1.py`.
+⛔ **PHASE 1 SCORED 6 Nov (`30a3013`): I1–I6 ALL ⛔.** W-SI-mlp **+0.97 of +4.58** (21%) Potsdam, **+1.21 of +4.92**
+Vaihingen; image features add **+0.10 / +0.02** over scores; image features alone are BELOW c (W-I −0.25 / −0.57);
+X-SI-mlp −0.52 / +0.80. ⛔ **Per-pixel view arbitration is CLOSED** (branch as written). The room is a measured,
+unreached ceiling. Cost measured: 2 encoder passes 0.81 s/tile, 4.5 GB peak. ⚠️ G-img not run (no window dir given).
+Next step is the user's decision: a new mechanism under a new prereg, or the backup direction.
 
 ### ⛔⭐ REVIEW v6 (5 Nov): THREE HUMAN PEER REVIEWS of the October short draft — 4 / 3 / 3. Lessons are PERMANENT.
 

@@ -52,3 +52,34 @@ Reading, not a new claim:
 5. The gain lands on road (+3.44 / +3.36) and Vaihingen grass (+3.69); building loses on both (−0.84 / −1.66).
 6. Scope: two datasets with identical prompts; arm c needs a 1024 window pass, so every arm here costs two SAM 3
    passes per tile, not one.
+
+# Map-context phase 1 — scorecard (`prereg/predict_mapctx_phase1.md`, results `30a3013`)
+
+Gates: G-c ✅ G-o ✅ G-land ✅ (71.10 / 75.08) on both; G-feat ✅ (every scored tile's stored window equals the context
+cache's); the score-only check reproduces phase 0b (W-S-lr +0.74 / +1.13 vs +0.75 / +1.14). ⚠️ G-img not run: no
+materialized window directory was passed (`windows checked 0`). The window geometry check (G-feat) did pass.
+
+| | prediction | Potsdam | Vaihingen | |
+|---|---|---|---|---|
+| ⭐ I1 | W-SI-mlp ≥ 40% of the room (Potsdam) | +0.97 of +4.58 = 21% | | ⛔ |
+| I2 | the same on Vaihingen | | +1.21 of +4.92 = 25% | ⛔ |
+| I3 | W-SI-mlp − W-S-mlp ≥ +0.5, both | +0.10 | +0.02 | ⛔ |
+| ⭐ I4 | X-SI-mlp − c ≥ +1.0, both | −0.52 | +0.80 | ⛔ |
+| I5 | X-SI-mlp ≥ 50% of W-SI-mlp, both | −0.52 / +0.97 | +0.80 / +1.21 | ⛔ |
+| I6 | no class loses > 2.0 IoU under X-SI-mlp | worst −2.90 (tree) | worst −1.16 | ⛔ |
+
+**Branch fired (as written): I1 ⛔ → neither SAM 3's scores nor its image features locate the right view, even with
+target labels. Per-pixel view arbitration is CLOSED. The phase-0 room (+4.58 / +4.92) is reported as a measured,
+unreached ceiling. MapCtx continues only under a new pre-registration of a different mechanism, else the backup
+direction; the decision is the user's.**
+
+Reading, not a new claim:
+1. My stated expectation (+1.3) was too optimistic. The image features add **+0.10 / +0.02** over scores alone.
+2. Image features ALONE are below c within a dataset (W-I −0.25 / −0.57 MLP, −0.14 / −0.08 LR), although the share
+   "a right" is 0.43 and a model with no information would never switch. A possible reading, not tested: what an MLP
+   learns from appearance on one half of the source images does not hold on the other half.
+3. Across datasets the image features hurt (X-SI-mlp −0.52 on Potsdam, below X-S-lr +0.61); Potsdam `tree` −2.90.
+4. Cost, measured: the two encoder passes take 0.81 s/tile on the RTX 2000 Ada, with a peak of 4.5 GB.
+5. What stands from phases 0–1: on Potsdam and Vaihingen, per-pixel choice between the tile view and the context view
+   is worth +4.6 to +4.9 land-cover mIoU, and no label-free fusion, score-feature arbiter or image-feature arbiter
+   (even with target labels) recovers more than a quarter of it.
