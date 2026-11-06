@@ -109,7 +109,9 @@ Each of these pipelines nevertheless ends in a confidence threshold below which 
 \emph{catch-all} class (the benchmark's label for everything outside the named classes, such as
 LoveDA's \texttt{background} or Potsdam's \texttt{clutter}), and the threshold is set per dataset: SegEarth-OV3's released configurations use
 \tauCfgVals{} values from \tauCfgLo{} to \tauCfgHi{} across \tauCfgN{} datasets, and the papers do not
-report how they were chosen. Setting that same parameter per class on a few labelled tiles is a textbook
+report how they were chosen. The same holds for a 2026 method that adapts at test time without labels: TMPA's released
+configuration~\cite{tmpa} sets the threshold per dataset to one of \tmpaThrN{} values from \tmpaThrLo{} to
+\tmpaThrHi{}, and its test-time learning rate from \tmpaLrLo{} to \tmpaLrHi{}; their selection is not reported. Setting that same parameter per class on a few labelled tiles is a textbook
 operation~\cite{lipton2014}. This gives a common currency. \textbf{We price a published method step by the
 number of labelled tiles with which its predecessor's per-class thresholds must be fitted to match it}, and we
 price the unreported choices around a pipeline in the same unit (Fig.~\ref{fig:price}). The answer is

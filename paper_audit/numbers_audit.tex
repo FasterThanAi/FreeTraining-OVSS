@@ -129,6 +129,12 @@
 
 % ---- published thresholds (SegEarth-OV3 repository configs/cfg_*.py, checked 31 Oct 2026 at a fresh clone)
 \newcommand{\tauCfgN}{26} \newcommand{\tauCfgVals}{six} \newcommand{\tauCfgLo}{0.1} \newcommand{\tauCfgHi}{0.6}
+% TMPA's released code (github.com/TiY68/TMPA, commit ed9afdd, checked 6 Nov 2026): model/dataset_config.py holds
+% 25 per-dataset/resolution entries whose prob_thd takes 9 distinct values (0.00, 0.05, 0.10, 0.15, 0.19, 0.20, 0.30,
+% 0.39, 0.42); TMPA.sh passes --lr from 1e-5 (chn6-cug) to 2e-2 (vaihingen). Paper and supplement read in full on the
+% workstation: neither reports how these values were chosen.
+\newcommand{\tmpaThrN}{nine} \newcommand{\tmpaThrLo}{0.00} \newcommand{\tmpaThrHi}{0.42}
+\newcommand{\tmpaLrLo}{$10^{-5}$} \newcommand{\tmpaLrHi}{$2\times10^{-2}$}
 
 % ---- tile sizes and ground area per calibration tile (dataset specs, Sec. III; area = side x GSD, squared)
 % LoveDA 1024 px @ 0.3 m = 307 m side; Potsdam 512 @ 0.05 = 25.6 m; Vaihingen 512 @ 0.09 = 46.1 m;
