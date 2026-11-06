@@ -182,3 +182,15 @@
 \newcommand{\sgCLoveZero}{50.08} \newcommand{\sgCPotsZero}{71.94} \newcommand{\sgCVaiZero}{73.73}
 % ConInfer supplementary material (CVPR Findings 2026), Sec. A.1: the UAVid protocol of the SegEarth-OV family
 \newcommand{\uavPubPatches}{1020} \newcommand{\uavPubPatch}{\(1280\times1080\)}
+
+% ---- review v6 (R3, R4): transfer warning and the failed rule for when the scale pays -----------
+% UAVID_RESULTS.md §14: label-free discard-rate ratio of source and target split, against the transfer
+% gain of per-class thresholds. Four split pairs, two datasets, mixed protocols: an ordering, not a law.
+\newcommand{\trUavRatio}{1.01}       % UAVid train -> val, discard 6.73% / 6.81%
+\newcommand{\trLoveRatio}{2.04}      % LoveDA train -> val, 14.54% / 29.68% (gain \trainToVal)
+\newcommand{\trDomRatio}{2.1}        % LoveDA urban <-> rural, 18.5% / 39.3% (gains \DOMxr, \DOMxu)
+\newcommand{\trPairs}{four}
+% OPPORTUNITY_RULE_RESULTS.md: pre-registered rule for when the per-class scale pays, six SAM 3 cells
+\newcommand{\oppRho}{$-$0.14}        % Spearman, primary statistic (O1, bar 0.80)
+\newcommand{\oppRhoW}{+0.54}         % class-free variant (O3)
+\newcommand{\oppCells}{six}

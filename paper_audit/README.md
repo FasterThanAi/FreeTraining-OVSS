@@ -54,17 +54,15 @@ python ../scripts/make_supp_tables.py && pdflatex supplementary && pdflatex supp
 Needs `IEEEtran.cls` / `IEEEtran.bst` on the TeX path. Figures come from `../docs/`.
 State on 1 Nov: 14 pages, 0 errors, 0 undefined references, 0 overfull boxes.
 
-## Open before submission
+## Open before submission (updated 6 Nov 2026)
 
-- Label value on Vaihingen and UAVid (`prereg/predict_label_value_v2.md`) awaits its GPU run
-  (`scripts/run_label_value_v2.sh`); afterwards re-run `make_price_macros.py` and `fig_price_list.py`, and the
-  scope macros (`\lvNds`, `\lvDsList`) update by themselves.
-
-- `refs.bib` merges the two papers' bibliographies (18 shared keys, identical). Ten entries were added
-  for the evaluation genre and spatial validation (Oliver 2018, Musgrave 2020, Gulrajani 2021, TTAB,
-  Silva-Rodríguez 2024, StatA, Bouthillier 2021, Kattenborn 2022, Ploton 2020, Roberts 2017); they were
-  checked at abstract level only. Verify authors, venues and pages.
-- The supplementary is still `../paper_tgrs/supplementary.tex`; `\supp{...}` cites its printed section
-  numbers. It has no context material yet.
-- The report's pre-submission checks (`reports/Novel direction for RS OVSS paper.md`, last section).
-- Length and venue: the draft is ~10k words; the venue sets what moves to the supplementary.
+- ⏳ **R5, logit adjustment** (`prereg/predict_audit_finish.md` part A): `bash scripts/run_audit_finish.sh` on the
+  workstation, then a baseline row and one paragraph in Sec. V (threshold), numbers via a generated macro file.
+- ⏳ **R6, cost table** (part B): `scripts/cost_table.py` on Potsdam and Vaihingen (GPU), then a cost table in the
+  crop section, with the calibration fit's CPU seconds from part A.
+- ✅ Writing pass, 6 Nov: abstract cut to under 250 words (IEEE limit); "lever"/"rung" replaced by plain names;
+  catch-all defined at first use; a paragraph for users with few or no target labels (Recommendations); the
+  scale stated as part of the instrument with its failed pre-registered rule (Sec. V).
+- ⏳ Venue and page limit: 20 pages now; the venue decides what moves to the supplementary.
+- ⚠️ The ten genre / spatial-validation bib entries were checked at abstract level only; verify authors, venues
+  and pages. ConInfer's CVPR Findings DOI is still not verified (IEEE Xplore page needed).
