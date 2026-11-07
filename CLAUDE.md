@@ -257,17 +257,24 @@ CLOSED.**
   seen/unseen classes by the strict concept map.
 - T1 ⭐ SAM 3 A beats RSKT-Seg A on ≥ 3 of 4; T2 ⭐ also on unseen classes.
 
-**Queued (GPU, ~6–10 h): Stage A, learned concept prompts on frozen SAM 3 (the user's trainable direction).**
-- Pre-registration `prereg/predict_prompt_ceiling.md`; script `scripts/prompt_ceiling.py`; runner
-  `scripts/run_prompt_ceiling.sh`; results `results/prompt/SCORECARD.md`.
-- A residual on SAM 3's text-token features (`language_features`, real tokens only), per query word plus one shared
-  vector. Trained with SAM 3 frozen; scored by the published segmentor end to end, with `forward_text` wrapped.
-- ⭐ A1: hindsight ceiling L_O − P_O ≥ +2.0 on ≥ 3 of 5. ⭐ A2: with the same 200 tiles, beats lever 1 by ≥ 1.0 and
-  levers 1 + 2 on ≥ 3 of 5. A1 ⛔ closes learned prompts.
-- The real-SAM 3 self-test (random weights, CPU, torch 2.4.1) passed: the wrapper is bit-identical at zero, the
-  training copy matches the published score (mean |Δ| 0.0001), gradients reach the residual.
-- RSKT-Seg pricing is blocked: its weights are only on Baidu, and an Indian number cannot register; an issue was
-  raised on its GitHub.
+✅ **STAGE A SCORED 7 Nov (`6b0d945`, `results/prompt/SCORECARD.md`): A1 ✅ A2 ✅. Learned concept prompts on frozen SAM 3
+have room, and with the same 200 tiles they beat both levers.**
+- Gates exact on all 5 datasets: the cache path reproduces the record's A, B and C exactly; G-init 1.00000 / 0.0000;
+  G-surr 0.985–1.000.
+- A1 (hindsight, L_O − P_O, land-cover): LoveDA +4.66, Potsdam +10.79, Vaihingen +4.47, UAVid +9.54, DLRSD +16.26.
+- A2, learned prompts + τ vs published + τ: +0.66 / +8.68 / +3.40 / +8.83 / +13.89. Vs published + τ + scale:
+  +0.19 / +3.17 / +3.45 / +2.18 / +9.76.
+- Split-half (trained on PEEK, scored on other tiles): +0.78 / +6.74 / +3.75 / — / +13.10.
+- **Caveats:**
+  - one draw (seed 0), 300 evaluation tiles, no intervals;
+  - LoveDA, the primary benchmark, gains almost nothing at 200 tiles (+0.19 over the levers);
+  - it is a few-label method (about 8k parameters per query word);
+  - at 200 tiles a supervised SegFormer-B2 student is still stronger (STUDENT_RESULTS.md, land-cover vs C: LoveDA
+    +10.78, Potsdam +7.12, Vaihingen +5.94, on other evaluation tiles), but the student loses badly at 25 tiles
+    (LoveDA −21.28).
+- Branch: Stage B under its own pre-registration (label curve 5/25/50/100/200 over 3 draws with scene intervals,
+  unseen classes, cross-domain arm, student at equal labels, prompts + student fusion, cost).
+- Cost: 0.9–2.1 s per training step, 4.6–4.9 GB peak; scoring is the published pipeline (0.6–1.2 s/tile).
 
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
