@@ -60,3 +60,6 @@ slides/*.pdf
 .DS_Store
 explainer/*.fdb_latexmk
 explainer/*.fls
+
+# GIF frames of the workflow figure: regenerable with scripts/fig_workflow_tiles.py (explainer/README.md)
+explainer/real_frames/
