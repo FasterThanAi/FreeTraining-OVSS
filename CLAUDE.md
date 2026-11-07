@@ -205,7 +205,7 @@ CLOSED.**
 - Gates: our A equals the recorded A on all 15 draws.
 - **C1 ⛔:** even an in-domain probe, thresholded with peeking, adds +0.51 / +1.03 / −0.13 / +1.92 / +0.05 over the
   peeking per-class τ (LoveDA / Potsdam / Vaihingen / UAVid / DLRSD). That is 2 of 5 at ≥ 1.0.
-  - Perfect abstention (W) would reach 72–85 real-class (LoveDA 72.3 vs 49.2), so the room exists in principle.
+  - Perfect abstention (W) would reach 54–85 real-class (LoveDA 72.3 vs 49.2; DLRSD 53.8 vs 41.0), so the room exists in principle.
   - The score-map features cannot find it.
 - C2 ⛔: leave one dataset out loses on LoveDA (−2.18) and DLRSD (−3.22).
 - Z ⛔: median −0.17 vs +0.55 needed.
