@@ -253,8 +253,12 @@ def run(a):
     if not recs:
         raise SystemExit(f'no fair_eval records for {a.dataset}')
     names = set(recs)
+    # --steps 'old:new,...' prices only these pairs (prereg/predict_rskt_price.md); default: the recorded STEPS
+    step_list = [tuple(x.split(':')) for x in a.steps.split(',')] if getattr(a, 'steps', None) else None
+    if step_list and any(len(x) != 2 for x in step_list):
+        raise SystemExit(f'--steps must be old:new pairs, got {a.steps!r}')
     want = set()
-    for o, n in STEPS + [CONTROL, LINEAGE]:
+    for o, n in (step_list if step_list else STEPS + [CONTROL, LINEAGE]):
         for m in (pick(o, names), pick(n, names)):
             if m:
                 want.add(m)
@@ -368,7 +372,8 @@ def run(a):
         del d
     have = set(loaded)
     cells = []
-    for kind, lst in (('step', STEPS), ('control', [CONTROL]), ('lineage', [LINEAGE])):
+    kinds = (('step', step_list),) if step_list else (('step', STEPS), ('control', [CONTROL]), ('lineage', [LINEAGE]))
+    for kind, lst in kinds:
         for o, n in lst:
             po, pn = pick(o, have), pick(n, have)
             if not (po and pn):
@@ -540,6 +545,8 @@ def main():
                    help='JSON {"map": {stem: group}}: NEW group-disjoint calibration draws over these groups')
     r.add_argument('--draws', type=int, default=0,
                    help='number of calibration draws (recorded seeds first, then new seeds); default: recorded')
+    r.add_argument('--steps', default=None,
+                   help="price only these pairs, 'old:new,old:new' (default: the recorded method steps)")
     r.add_argument('--nested', action='store_true',
                    help='prereg/predict_calibration_draws.md: also resample the calibration draws in the bootstrap')
     s = sub.add_parser('score')

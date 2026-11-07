@@ -249,6 +249,14 @@ CLOSED.**
 - Do not try a second model, feature set or k (pre-registered).
 - Not affected: TMPA/UGDMoE are now prior-art questions only for any future zero-label calibration claim.
 
+**Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
+- Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
+  never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
+- RSKT-Seg uses the released DLRSD ViT-L weights on the SAM 3 records' tiles (LoveDA, Potsdam, Vaihingen, UAVid; DLRSD
+  excluded because it is the training set). It gets the same draws, both prices via `label_value.py --steps`, and
+  seen/unseen classes by the strict concept map.
+- T1 ⭐ SAM 3 A beats RSKT-Seg A on ≥ 3 of 4; T2 ⭐ also on unseen classes.
+
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
   learns per-class thresholds or precision curves across datasets.
