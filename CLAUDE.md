@@ -172,12 +172,21 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 
 ## 6. Current state (7 Nov 2026)
 
-**The paper.** `paper_audit/main.tex` is the audit paper, 21 pp, compiling clean.
+**The paper.** `paper_audit/main.tex` is the audit paper, 22 pp, compiling clean (abstract 249 words).
 - Review v6 items done:
   - R5: logit-adjustment table `tab:la`;
   - R6: cost sentence (window ×1.09–1.10 s/tile, 5.4 → 5.7–5.8 GB);
-  - writing pass (abstract 245 words, jargon removed, few-label paragraph).
-- Still open: R3 (cross-domain transfer), R4 (when lever 2 helps), venue and page length.
+  - writing pass (abstract, jargon removed, few-label paragraph);
+  - R3 (7 Nov): `sec:bound` has four routes without target labels, including learning from other benchmarks
+    (amortcal, Stage 0 concept test). It shows the per-class τ is near all that the scores give (Stage 0 probe), and
+    has a paragraph "Why calibration does not travel, and what to do" (cause plus three mitigations);
+  - R4 (7 Nov): paragraph "When the scale pays, and how sensitive it is" (where it acts, the failed size rule, the
+    four-dataset search-range sensitivity);
+  - cross-tile attention is one paragraph in `sec:loveda` ("Neighbours inside the encoder"), with cost and the
+    wrong-place control; it cites GLA-CLIP and OV-Stitcher (OV-Stitcher as an arXiv preprint: its CVPR Findings
+    venue is unconfirmed).
+- New macros come from `scripts/make_transfer_macros.py` → `numbers_transfer.tex`.
+- Still open: venue and page length.
 
 ⚠️ **CROSS-TILE ATTENTION SCORED 7 Nov (`df22578`, `results/xtile/SCORECARD.md`): K1 ✅ K2 ✅ K3 ⛔ K4 ✅ K5 ⛔ K6 ✅.**
 - All gates pass: arm a equals the record on all three datasets, G-dup ≥ 0.9986.

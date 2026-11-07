@@ -40,6 +40,7 @@
 \input{numbers_interp}          % generated: scripts/lev_interp_sensitivity.py
 \input{numbers_batchperm}       % generated: scripts/make_batchperm_macros.py
 \input{numbers_finish}          % generated: scripts/make_finish_macros.py
+\input{numbers_transfer}        % generated: scripts/make_transfer_macros.py
 
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\best}[1]{\textbf{#1}}
@@ -60,14 +61,14 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 
 \begin{abstract}
 Training-free open-vocabulary segmenters for remote sensing are ranked by mIoU on tiled benchmarks, and each new
-method reports a gain of a few points without labels. Each of these pipelines nevertheless ends in a confidence
+method reports a gain of a few points without labels. Each of these pipelines ends in a confidence
 threshold that is set per dataset by a procedure its paper does not report. We turn that threshold into a common
 unit: the number of labelled tiles that, spent on fitting one threshold per class, give the older method the newer
 method's land-cover mIoU. On \lvNds{} benchmarks, \lvReach{} of \lvPos{} published steps are matched in this way,
 at a median of \lvMedian{} tiles, while the change of backbone to SAM~3 is not matched by 200 tiles on any.
 Three label-free choices that papers do not report each cost more than 200 tiles: the tile's real orthophoto
 neighbourhood on Potsdam and Vaihingen, and one prompt word on UAVid. The prices hold only for labels from the evaluated
-distribution. Behind the prices is a pre-registered audit of
+distribution; four ways around this fail for measured reasons. Behind the prices is a pre-registered audit of
 six unreported evaluation choices (threshold, vocabulary, crop, batch, statistical unit and ground
 sampling distance) on six benchmarks and ten pipelines. Under equal calibration the order of the CLIP lineage
 survives and no 2026 challenger keeps a land-cover lead resolved at the scene unit; a misleading
@@ -209,7 +210,7 @@ benchmarks they are reported on.
 \item \textbf{The price list.} Three label-free, unreported choices priced in the same unit, each above the
   200-tile budget, against a median of \lvMedian{} for a method step (Fig.~\ref{fig:price}).
 \item \textbf{The evidence behind each price}: a testbed of six benchmarks and ten pipelines that reproduces the
-  published baselines (SegEarth-OV3 within 0.04 on LoveDA, Potsdam and Vaihingen; four CLIP baselines within
+  published baselines (SegEarth-OV3 within \reproGapMax{} on LoveDA, Potsdam and Vaihingen; four CLIP baselines within
   \auResGap{} in \auResCells{} cells once their residual setting is identified), and measured budgets for six
   unreported choices (Table~\ref{tab:budget}), each from a pre-registered experiment with controls.
 \item \textbf{A reporting protocol} (Sec.~\ref{sec:recommend}) at no extra GPU cost, and \texttt{eqcal}, a
@@ -748,11 +749,22 @@ Potsdam's \texttt{tree} has the largest precision--recall gap we measure (\treeG
 \treeTau{} and the scale \treeScale{}~IoU, because its missing pixels are lost to another class at the
 argmax. On Vaihingen, with byte-identical prompts, the two fits swap roles: \best{which fit pays is set
 by where a dataset's deficit sits.} This describes two datasets with identical prompts; it is not a
-rule. The one rule we pre-registered for when the scale pays (how much of the starved class one competitor
-holds, times that competitor's error rate) did not order \oppCells{} SAM~3 cells (Spearman \oppRho{} against a
-bar of 0.80; \supp{S-XI}). The scale therefore enters this paper as part of the instrument, applied
-identically to every pipeline, and its size on each dataset is a measured sensitivity, not a claimed
-contribution.
+rule.
+
+\paragraph*{When the scale pays, and how sensitive it is}
+The scale acts only at the argmax, so it can pay only where a class loses true pixels to another class there:
+it is large where that happens (Potsdam's \texttt{tree}, above) and near zero on Vaihingen, where the thresholds
+pay instead. We can say where it acts but not predict how much it gains. The one rule we pre-registered for its
+size (how much of the starved class one competitor holds, times that competitor's error rate) did not order
+\oppCells{} SAM~3 cells (Spearman \oppRho{} against a bar of 0.80; \supp{S-XI}). The gain also depends on the
+search range, a hyperparameter that any such fit has and that papers do not report: widening
+\([\rangeLo{},\rangeHi{}]\) to \([\rangeWideLo{},\rangeWideHi{}]\) changes the five-fold gain by \rangeDlr{} on DLRSD,
+\rangePots{} on Potsdam, \rangeUav{} on UAVid and \rangeLove{} on LoveDA, where the fold spread grows from
+\rangeLoveSDa{} to \rangeLoveSDb{}. Widening pays only where a class's scale was held at the bound (DLRSD's
+\texttt{mobile home}, Potsdam's \texttt{tree}) and elsewhere adds variance, so we keep the narrower range, the only
+one whose gain clears its fold gate on all four datasets. The scale therefore enters this paper as part of the
+instrument, applied identically to every pipeline, and its size on each dataset is a measured sensitivity, not
+a claimed contribution.
 
 \paragraph*{Is the scale just logit adjustment?}
 Because \(\arg\max_c w_c s_c=\arg\max_c(\log s_c+\log w_c)\), the scale is an additive per-class bias on log
@@ -787,7 +799,7 @@ LoveDA with every class improving, so the correction composes with the nearest c
 LoveDA, \raCorrect{} of the pixels the two fits recover land on the correct class (\raWPR{} wrong per
 right, against \tauRatio{} for the global sweep). Thresholds do not transfer across LoveDA's domains
 (\DOMxr{}, \DOMxu{}) or from its train to its val split (\trainToVal{}): \best{calibration must match
-the deployment distribution.}
+the deployment distribution} (why, and what to do about it: Sec.~\ref{sec:bound}).
 
 \subsection{What sets the threshold}
 \label{sec:law}
@@ -916,7 +928,7 @@ challenger & dataset & A & C & draws & A & C \\
 
 \subsection{The labels cannot be removed}
 \label{sec:bound}
-A labelled budget is a cost, so we tried to eliminate it three ways, each pre-registered with an oracle
+A labelled budget is a cost, so we tried to eliminate it four ways, each pre-registered with an oracle
 arm (Table~\ref{tab:bound}). From the model's own scores: Eq.~(\ref{eq:law}) reduces each threshold to
 one object, the local precision curve, which must be accurate to \(\pm\lawTol{}\); the best of
 \lawProxies{} label-free estimators (the raw score itself, cross-head agreement in two forms, and a
@@ -929,10 +941,26 @@ class-prior reweighting~\cite{saerens2002,lipton2018bbse} beats copying the sour
 class-mix shift.} By agreement between SAM~3, SegEarth-OV and ConInfer under a Dawid--Skene
 model~\cite{dawidskene}: even the labelled ceiling misses the specification, because the pipelines'
 errors are positively correlated given the true class on every pair (\agPhiLo{} to \agPhiHi{}).
+By learning from other benchmarks' labels, with none from the target (\texttt{predict\_amortcal.md}): a
+nearest-neighbour map from a class's unlabelled score histogram to its precision curve, trained on four datasets
+and tested on the fifth, misses the curve by \trAmErrLo{}--\trAmErrHi{} on every held-out dataset and does not
+reliably beat reading the score as its own precision; it improves on the published threshold in \trAmPos{} of
+\trAmCells{} dataset--pipeline cells, by a median \trAmMed{} against \trAmLabMed{} from labelled thresholds.
+Naming the class does not rescue it (\texttt{predict\_stage0\_ceiling.md}): the same class's curve on the other
+datasets is closer than an average curve (median error \trCcConcept{} against \trCcPooled{} over \trCcTargets{}
+targets; shuffled class names, \(p=\trCcP{}\)) but far outside the \(\pm\)\lawTol{} tolerance.
+\best{A class's precision curve belongs to the dataset as much as to the class.}
+
+The per-class threshold is also close to all that the scores themselves can give. A per-pixel probe on SAM~3's
+scores (top two scores, margin, entropy, presence and their \(9\times9\) neighbourhood), trained on the
+evaluation dataset itself and thresholded with hindsight, adds \trPrInLo{} to \trPrInHi{} land-cover mIoU over
+per-class thresholds fitted with the same hindsight (at least one point on \trPrInN{} of five datasets); trained
+on the other four it adds \trPrLodoLo{} to \trPrLodoHi{}. Keeping exactly the correct winning pixels would reach
+\trPrWLove{} on LoveDA against \trPrOLove{}, so the room exists, but the scores do not locate it.
 \best{For these pipelines the labelled budget is irreducible}, so it should be counted and reported.
 
 \begin{table}[t]\centering\small
-\caption{Three label-free routes to the per-class threshold, and the measured reason each fails.}
+\caption{Four routes to the per-class threshold without target labels, and the measured reason each fails.}
 \label{tab:bound}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{p{0.24\columnwidth}p{0.30\columnwidth}p{0.36\columnwidth}}
@@ -942,9 +970,22 @@ route & result & measured reason \\
 the model's own scores & curve error \lawBestErr{} vs.\ \(\pm\)\lawTol{} needed & a score is not its local precision \\
 transfer from a labelled region & beats copying on \lsBeatsCopy{} pairs & appearance shift, \lsShiftLo{}--\lsShiftHi{}\(\times\) noise \\
 agreement of three pipelines & \agCells{} cells; labelled ceiling \agCeilLo{}--\agCeilHi{} & errors correlated given the class \\
+learning from other benchmarks & curve error \trAmErrLo{}--\trAmErrHi{}; with the class name \trCcConcept{} & the curve is dataset-specific \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph*{Why calibration does not travel, and what to do}
+Calibration fitted in one place fails in another at every distance we measured: across LoveDA's urban and rural
+domains (\DOMxr{}, \DOMxu{}), from its train split to its val split (\trainToVal{}), from other regions of the
+same split (three of five priced steps leave the budget, Sec.~\ref{sec:price}) and from other benchmarks
+(above). The measurements point to one cause: what a score says about correctness changes with the imagery, not
+only with how often each class occurs (Table~\ref{tab:bound}), and the class name carries only part of it. Three
+mitigations come from the same measurements. Labels from the deployment region pay from about 25 tiles on some
+benchmarks (Sec.~\ref{sec:recommend}); the ratio of the two regions' discard rates, which needs no labels,
+ordered all \trPairs{} transfers we measured and can warn before thresholds are copied; and the label-free protocol choices of
+Table~\ref{tab:pricelist} need no calibration at all, although their gain varies by benchmark
+(Sec.~\ref{sec:crop}). We found no zero-label way to set the threshold itself.
 
 \subsection{The same labels are worth more as training data}
 \label{sec:student}
@@ -1255,6 +1296,20 @@ metric the window is worse (\ldCAfull{}), because the catch-all falls from \ldBg
 \best{Tile isolation understates SAM~3 where benchmark tiles are smaller than its input, and not where they
 already fill it.}
 
+\paragraph*{Neighbours inside the encoder}
+Letting each window's queries attend to keys and values beyond the window is known for CLIP inside one
+image~\cite{glaclip,ovstitcher}. We tried the analogue across benchmark tiles, which keeps the tile's scale
+(\texttt{predict\_xtile\_attn.md}): in SAM~3's four global-attention blocks the tile also attends to keys and
+values computed from its neighbours' own tokens. It raises real-class mIoU by \xtKALove{} [\xtKALoveLo{},
+\xtKALoveHi{}] on LoveDA, \xtKAPots{} [\xtKAPotsLo{}, \xtKAPotsHi{}] on Potsdam and \xtKAVai{} [\xtKAVaiLo{},
+\xtKAVaiHi{}] on Vaihingen, at \xtSa{} \(\to\) \xtSk{}\,s per tile on Potsdam plus \xtEnc{}\,s for each
+neighbour's own encoding, done once and shared (peak \xtPeak{}\,GB with 48 neighbour states held on the GPU).
+Its controls say this is not context. Neighbours borrowed from a tile elsewhere (another source image; on LoveDA,
+another reassembled region) do as well as the true neighbours on all three datasets (true minus wrong place \xtKELove{}, \xtKEPots{}, \xtKEVai{}, every interval spanning zero), and on
+LoveDA flat grey neighbours do as well too (flat minus tile alone \xtFALove{} [\xtFALoveLo{}, \xtFALoveHi{}]).
+\best{Extra keys from any real image move SAM~3 by a point or more, so a context claim for key--value extension
+needs a wrong-place control.}
+
 \subsection{The hazard: a misleading surround}
 \label{sec:spill}
 If the frame changes what a pipeline says about the tile, a misleading frame should change it wrongly. For
@@ -1485,7 +1540,7 @@ calibration recovers part of SAM~3's loss (\gsdLoveSamC{}). The degradation is s
 sensors also differ in blur, noise and spectral response.
 
 \paragraph*{On real 4\,m imagery the reversal survives calibration}
-GID's released configuration names a vocabulary file that is not in the repository, so its 42.2 cannot be
+GID's released configuration names a vocabulary file that is not in the repository, so its \gidPubSeg{} cannot be
 reproduced. We pre-registered a run with the dataset's own five class names and \texttt{background} for the
 unlabelled catch-all, the same words for both pipelines, before downloading the data. The tiles are cut exactly
 as SegEarth-OV3's own converter cuts them (\gidImgs{} test images, \gidTiles{} tiles of $1024^2$; checked
@@ -1592,7 +1647,8 @@ from the evaluation split (scene-disjoint from the evaluation tiles on Potsdam a
 LoveDA), which is the protocol the published
 thresholds imply; with calibration tiles from LoveDA's train split instead, every step costs \tsDearMin{} to
 \tsDearMax{} tiles more and none leaves the budget, but a user whose labels come from another region or sensor may
-pay more, since thresholds do not transfer across domains (Sec.~\ref{sec:threshold}); calibration from other
+pay more, since thresholds do not transfer across domains (Sec.~\ref{sec:threshold}; causes and mitigations in
+Sec.~\ref{sec:bound}); calibration from other
 regions of LoveDA itself already does (Sec.~\ref{sec:price}). Of the pre-registered predictions about the prices,
 one failed: that region-disjoint calibration would keep at least three of LoveDA's five steps within the budget.
 Region-disjoint calibration was run for the prices only; the equal-calibration comparisons and the students on
@@ -1616,7 +1672,12 @@ survive calibration, and did not vanish. On real GID it was predicted to lead af
 a calibration tile, and they are not (\lbWithin\% of adjacent tiles share a block; \lbBorder\% of evaluation tiles touch a
 calibration tile). Calibration from whole other LoveDA regions was predicted to keep three of five steps within
 the budget and keeps \cdScompReach{}. ConInfer's sorted LoveDA order was predicted not to matter
-and beats all \bqNordL{} random orders, by \bqOrderAllL{} on average. Our GSD levels are simulated by resampling, and the GSD tile-identity
+and beats all \bqNordL{} random orders, by \bqOrderAllL{} on average. A precision curve learned from other
+benchmarks was predicted to meet the tolerance on three of five held-out datasets and to gain half of what
+labelled thresholds gain; it met neither. A per-pixel decision layer on the scores was predicted to have a point
+of room above the hindsight thresholds on three of five datasets and has it on \trPrInN{}; the class name was
+predicted to carry the curve across benchmarks and does not. Attention to neighbouring tiles was predicted to
+need the true neighbours and does not on any dataset. Our GSD levels are simulated by resampling, and the GSD tile-identity
 check was corrected after scoring (it compared class names, which differ between pipelines for the same labels;
 no number changed). All are recorded in the pre-registration files.
 
