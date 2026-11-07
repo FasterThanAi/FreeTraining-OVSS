@@ -39,8 +39,13 @@ different kind of pipeline that the audit has not priced.
 - Its own test resize (shorter side 640, longer side at most 2560) and its own class-name files.
 - It runs through its own `train_net.setup`, `Trainer.build_model`, `Trainer.build_test_loader` and detectron2's
   `inference_on_dataset`. We only add an evaluator that saves its output.
-- **Deviation:** detectron2 is built with CPU-only C++ ops, because the system nvcc cannot target torch's CUDA 11.8. The
-  model runs on the GPU through PyTorch. G-env stops if this changed its numbers.
+- **Deviations, all install-only, recorded before any run (7 Nov):**
+  - detectron2 is built with CPU-only C++ ops, because the system nvcc cannot target torch's CUDA 11.8. The model runs
+    on the GPU through PyTorch. G-env stops if this changed its numbers.
+  - torch 2.3.0 (CUDA 11.8) comes from PyTorch's pip index, because conda's solver installed a CPU-only build. The
+    versions are the README's.
+  - The code loads `./pretrained/` (`third_party/clip.py`, the configs), although the README says `./pretrain`. The
+    README's DINO Google Drive file is saved as `pretrained/RSIB.pth`, the name the configs load.
 
 **Scores.**
 - RSKT-Seg returns per-class sigmoid maps at the original image size. No threshold is published, so its published τ is
