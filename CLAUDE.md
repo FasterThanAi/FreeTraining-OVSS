@@ -257,6 +257,18 @@ CLOSED.**
   seen/unseen classes by the strict concept map.
 - T1 ⭐ SAM 3 A beats RSKT-Seg A on ≥ 3 of 4; T2 ⭐ also on unseen classes.
 
+**Queued (GPU, ~6–10 h): Stage A, learned concept prompts on frozen SAM 3 (the user's trainable direction).**
+- Pre-registration `prereg/predict_prompt_ceiling.md`; script `scripts/prompt_ceiling.py`; runner
+  `scripts/run_prompt_ceiling.sh`; results `results/prompt/SCORECARD.md`.
+- A residual on SAM 3's text-token features (`language_features`, real tokens only), per query word plus one shared
+  vector. Trained with SAM 3 frozen; scored by the published segmentor end to end, with `forward_text` wrapped.
+- ⭐ A1: hindsight ceiling L_O − P_O ≥ +2.0 on ≥ 3 of 5. ⭐ A2: with the same 200 tiles, beats lever 1 by ≥ 1.0 and
+  levers 1 + 2 on ≥ 3 of 5. A1 ⛔ closes learned prompts.
+- The real-SAM 3 self-test (random weights, CPU, torch 2.4.1) passed: the wrapper is bit-identical at zero, the
+  training copy matches the published score (mean |Δ| 0.0001), gradients reach the residual.
+- RSKT-Seg pricing is blocked: its weights are only on Baidu, and an Indian number cannot register; an issue was
+  raised on its GitHub.
+
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
   learns per-class thresholds or precision curves across datasets.
