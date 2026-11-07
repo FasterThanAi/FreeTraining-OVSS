@@ -170,7 +170,7 @@ it. PMI facts that stand:
 height prior (label-free refuted); joint grounding; self-exemplars; geographic disparity; certified precision;
 benchmark resolvability (reporting recommendation only); MapCtx per-pixel view arbitration (phase 1, I1–I6 ⛔).
 
-## 6. Current state (6 Nov 2026)
+## 6. Current state (7 Nov 2026)
 
 **The paper.** `paper_audit/main.tex` is the audit paper, 21 pp, compiling clean.
 - Review v6 items done:
@@ -179,29 +179,46 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   - writing pass (abstract 245 words, jargon removed, few-label paragraph).
 - Still open: R3 (cross-domain transfer), R4 (when lever 2 helps), venue and page length.
 
-**Running now on the workstation (started 6 Nov 18:46).** Do not restart it, and do not pull a changed runner, until
-`~/logs/xtile.log` ends `ALL_DONE`.
-- Cross-tile attention, training-free (GPU, ~5 h). Pre-registration `prereg/predict_xtile_attn.md`, results
-  `results/xtile/SCORECARD.md`.
-- Mechanism: SAM 3's 4 global blocks also attend to neighbour tiles' keys/values at the tile's own scale.
-  Arms: a, k, k12, kf, ke, c.
-- Key predictions: K1 LoveDA k − a > 0; K2 k − kf > 0 on ≥ 2 of 3. K2 ⛔ closes it.
-- The mechanism itself is prior art (GLA-CLIP, OV-Stitcher, amendment A1).
+⚠️ **CROSS-TILE ATTENTION SCORED 7 Nov (`df22578`, `results/xtile/SCORECARD.md`): K1 ✅ K2 ✅ K3 ⛔ K4 ✅ K5 ⛔ K6 ✅.**
+- All gates pass: arm a equals the record on all three datasets, G-dup ≥ 0.9986.
+- k − a, real-class: LoveDA +1.15 [+0.45, +1.84] (full +0.68, CI touches 0); Potsdam +1.52; Vaihingen +1.29.
+- It stays far below the window where the window helps (k − c: Potsdam −3.53, Vaihingen −2.22). On LoveDA it avoids
+  the window's full-mIoU loss (k − c full +2.94).
+- **Reading (the generated branch sentence overstates it):**
+  - **K3 ⛔ on 0 of 3:** another image's tiles (ke) do as well as the true neighbours. Nothing shows that
+    location-specific context carries the gain.
+  - **K2 passes by its 2-of-3 rule only.** On LoveDA, flat neighbours do as well: k − kf −0.26, kf − a +1.41, and
+    kf has the best full mIoU. The LoveDA gain is extra keys, not content.
+  - On LoveDA, ke raises real-class mIoU +2.09 but full only +0.10: the catch-all falls 47.5 → 35.7 and water rises
+    +10 (spillover). k shows the same trade, smaller (catch-all −2.1).
+  - k12 ≤ k everywhere: RoPE range is not the limit.
+- Cost: Potsdam 0.58 → 0.64 s/tile (+10%), plus 0.27 s per neighbour encode; peak 8.8 GB. LoveDA 0.88 → 0.94 s.
+- **Consequence:** this is an empirical observation (extra real-image keys in the global blocks give about +1.2 to
+  +1.5, training-free), not a context method. The mechanism is prior art (GLA-CLIP, OV-Stitcher).
+- Stage 2 (a learned context adapter) is not justified: its premise, that the right neighbourhood carries the gain,
+  is what K3 failed to show.
+- Any follow-up needs its own pre-registration: do generic extra keys explain the gain (constant tokens, random real
+  tiles, shuffled tokens)?
 
-**Queued next (CPU, ~1–2 h), only after `xtile.log` ends `ALL_DONE`: Stage 0 ceiling checks.**
-- Pre-registration `prereg/predict_stage0_ceiling.md`; runner `scripts/run_stage0.sh`; results
-  `results/stage0/SCORECARD.md`.
-- It gates the trainable proposal, a **decision-and-context head** on frozen SAM 3:
-  - Stage 1: a learned per-pixel keep/abstain layer, trained on other datasets.
-  - Stage 2: a learned cross-tile context adapter. It is judged by xtile K2.
-- What Stage 0 measures:
-  - S1: does the class concept carry the precision curve across datasets (with a shuffle control)?
-  - C1/C2: is there ≥ 1.0 mIoU above the peeking per-class τ, for an in-domain or a leave-one-dataset-out
-    per-pixel probe?
-  - S2: ΔAUC. Z: zero-label τ.
-- C1 ⛔ closes Stage 1 on score maps.
-- Whatever the result, the trainable work is **not "major" by default**: trained cross-dataset OVRS methods exist
-  (GeoSeg-OV, RSKT-Seg, OVRSISBench). Read them in full before any novelty sentence.
+⛔ **STAGE 0 SCORED 7 Nov (`b839ae1`, `results/stage0/SCORECARD.md`): S1 ⛔ C1 ⛔ C2 ⛔ S2 ⛔ Z ⛔. Stage 1 on score maps is
+CLOSED.**
+- Gates: our A equals the recorded A on all 15 draws.
+- **C1 ⛔:** even an in-domain probe, thresholded with peeking, adds +0.51 / +1.03 / −0.13 / +1.92 / +0.05 over the
+  peeking per-class τ (LoveDA / Potsdam / Vaihingen / UAVid / DLRSD). That is 2 of 5 at ≥ 1.0.
+  - Perfect abstention (W) would reach 72–85 real-class (LoveDA 72.3 vs 49.2), so the room exists in principle.
+  - The score-map features cannot find it.
+- C2 ⛔: leave one dataset out loses on LoveDA (−2.18) and DLRSD (−3.22).
+- Z ⛔: median −0.17 vs +0.55 needed.
+- S2 ⛔ (2 of 5 at ΔAUC ≥ 0.03). It moves single classes both ways, e.g. UAVid vegetation 0.62 → 0.86, DLRSD court
+  0.98 → 0.71.
+- **S1 ⛔:** the concept curve is closer than the pooled one (0.156 vs 0.198; shuffle p 0.005), so the class name
+  carries some signal. It misses ≤ 0.10 and the 0.75 ratio.
+  - For SegEarth-OV3 alone, the identity curve is best (0.125).
+  - Thresholds from concept curves: median gain +0.60 vs labelled +3.20 on 48 cells.
+- **Consequence:**
+  - the decision-and-context head is closed on both stages as proposed;
+  - label-free calibration stays closed, now also for per-pixel probes and class-name transfer;
+  - a revival needs image features and its own pre-registered ceiling (W is the absolute bound).
 
 ⛔ **IDEA 1 SCORED 6 Nov (`5f4ce36`, `results/amortcal/SCORECARD.md`): P1 ⛔ P2 ⛔ P3 ⛔ P4 ⛔ P5 ✅. CLOSED.**
 - Setup: learned zero-target-label calibration. kNN maps a class's unlabelled score histogram to its
@@ -220,13 +237,18 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 - Not affected: TMPA/UGDMoE are now prior-art questions only for any future zero-label calibration claim.
 
 **Owed to the user.**
-- TMPA and UGDMoE were read in full on the workstation (6 Nov). Neither learns per-class thresholds or precision
-  curves across datasets.
-  - TMPA adapts prompts at test time. Its released code sets `prob_thd` per dataset (nine values, 0.00–0.42) and
-    the learning rate per dataset (1e-5 to 2e-2). This is now one sentence in `paper_audit/main.tex`, macros in
-    `numbers_audit.tex`: "their selection is not reported".
-  - UGDMoE trains its decoder.
-- The trainable proposal is the decision-and-context head above. It waits on Stage 0 and xtile.
+- TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
+  learns per-class thresholds or precision curves across datasets.
+  - TMPA trains nothing: it fits text-prompt weights per image (3 Adam steps, entropy minimisation).
+    - Its paper says "without relying on labeled data". Its released code sets per dataset: `prob_thd` (nine values,
+      0.00–0.42), the learning rate (1e-5 to 2e-2) and further weights. The paper does not report these values.
+    - This is one sentence in `paper_audit/main.tex`, macros in `numbers_audit.tex`: "their selection is not
+      reported".
+    - Its LoveDA τ is 0.1 against the recorded SegEarth-OV's 0.3. That may mix into its +2.8 (untested).
+  - UGDMoE (Remote Sens. 18:1349) is a decoder supervised on one source. Its "annotation-free" covers only the `U0`
+    cue, and its PELC is per-pixel, shared across classes. MDPI's page gives 403; its PDF is on `mdpi-res.com`.
+- The trainable proposal (decision-and-context head) is closed by Stage 0 and xtile K3; see above. The user still
+  wants a trainable direction.
 - The cloud sessions' default network blocks MDPI/CVF/arXiv; environment `FreeTraining-OVSS` allows them, and the
   workstation has open internet.
 - **Remind the user:** ConInfer's CVPR Findings 2026 DOI needs the IEEE Xplore page; `10.1109/CVPRF71909.2026.00711`
