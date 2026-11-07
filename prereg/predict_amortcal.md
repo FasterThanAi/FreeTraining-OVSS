@@ -123,3 +123,37 @@ python scripts/amortcal.py selftest | tail -n 1                     # must print
 nohup bash scripts/run_amortcal.sh > ~/logs/amortcal.log 2>&1 &
 sleep 3; tail -F ~/logs/amortcal.log
 ```
+
+## 8. Amendment A1 (6 Nov, after scoring; prior art only)
+
+**Added after the run (`5f4ce36`).** Literature only: no setting, feature, k, λ, gate, bar, verdict or branch changes,
+and §1–§7 stand as written before the run. It discharges the warning in §1 that two papers were unread.
+
+Both were read in full: TMPA with its supplement, UGDMoE from the MDPI PDF (text and tables; figures not viewed).
+
+| | TMPA (Yang et al., CVPR 2026) | UGDMoE (Qu et al., Remote Sens. 18:1349, doi 10.3390/rs18091349) |
+|---|---|---|
+| learns per-class thresholds or precision curves | no | no |
+| learns anything across datasets | no; `α` is fitted per image (3 Adam steps, entropy minimisation) | a decoder, supervised on one source (DLRSD or iSAID) |
+| unseen dataset, no target labels | yes, because nothing is trained | yes, evaluated with no fine-tuning |
+
+**Corrections to §1.**
+- TMPA's description in §1 is confirmed: test-time prompt optimisation by entropy minimisation.
+- UGDMoE's "annotation-free … logit calibration" overstated it. "Annotation-free" describes only the alignment-risk
+  cue `U0`; the model is fully supervised on the source (its Sec. 3.7).
+- PELC is per-pixel, not per-class: by default `a(x)` and `b(x)` are scalars shared across channels. By our reading it
+  cannot change the argmax of `S(x)`, unlike a per-class scale. This is an inference from its Eqs. 17–19, not a
+  statement in the paper.
+
+**Consequence.** Neither paper is prior art for §3. This covers these two papers only, not the literature. No novelty
+sentence follows, because the method is closed by §6's branch (P1 ⛔, P2 ⛔).
+
+**Separate observation for the audit paper.** TMPA states it works "without relying on labeled data", yet its released
+code sets per-dataset values that neither the paper nor the supplement reports:
+- `prob_thd`: 9 distinct values, 0.00–0.42 (`model/dataset_config.py`);
+- learning rate: 1e-5 to 2e-2, with 2e-2 on Vaihingen, its largest gain, +14.3 (`TMPA.sh`);
+- `cls_token_lambda`, `logit_scale`, `logit_weight`.
+
+LoveDA uses τ 0.1 there against the recorded SegEarth-OV's 0.3, whose lever 1 alone is +4.41, so TMPA's +2.8 may mix a
+threshold change with its method (untested). Code read, not run; whether these exact values produced the published
+numbers is unknown. ⛔ Word it as "selection is not reported", never "tuned on labels".
