@@ -1,0 +1,196 @@
+nohup: ignoring input
+######## 0 self-test, check  Sat Nov  7 12:47:49 AM IST 2026
+  ✅ box_mean equals the brute-force 9x9 mean at the edges and inside
+  ✅ features: top-2, entropy, winner presence (max over views), max real presence, same-argmax share
+  ✅ quadratic expansion: 56 columns for the 9-feature set
+  ✅ IRLS recovers known coefficients ([1.51, -1.98, 0.51] vs [1.5, -2.0, 0.5])
+  ✅ histogram AUC 0.8358 vs exact 0.8358
+  ✅ perfect abstention 24.80 ≥ best global threshold 14.18
+  ✅ concept transfer finds a concept-carried curve (concept 0.002, pooled 0.205; ratio 0.01 < shuffle p5 0.89)
+  ✅ Potsdam↔Vaihingen pairs are excluded in the primary run
+  ✅ sources: the same method on the other datasets (4, or 3 for an ISPRS target), 40 targets
+  ✅ no false signal when curves are per cell (concept / pooled error 0.95 over 5 draws; one draw 0.95 is not below its shuffle p5 0.89)
+  ✅ gate VA: our histogram path reproduces a brute-force per-pixel A on every draw (incl. a sink dataset)
+  ✅ presence-linked correctness: LODO ΔAUC > 0.03 on all 5 ([0.309, 0.298, 0.279, 0.298, 0.326])
+  ✅ null (s1 carries everything): |ΔAUC| < 0.01 ([-0.0, -0.0, -0.0, -0.0, -0.0])
+  ✅ oracle-threshold room: linked [11.15, 10.32, 9.3, 8.17, 10.38] > 1.0, null [0.02, -0.02, 0.04, -0.01, 0.01] < 0.5
+  ✅ perfect abstention bounds every probe on every dataset
+| S1 | ⭐ | the class concept carries the curve across sensors: median concept-curve error ≤ 0.10 AND ≤ 0.75 × the pooled-curve error AND the ratio below the 5th percentile of 200 within-cell concept shuffles (same method, Potsdam↔Vaihingen pairs excluded) | 40 targets; concept 0.002, pooled 0.205 (0.75 × = 0.154), identity 0.315; ratio 0.01 vs shuffle p5 0.86 (p = 0.005) | ✅ |
+| C1 | ⭐ | there is room above the peeking per-class threshold: in-domain probe O_in − O_s1 ≥ +1.0 on ≥ 3 of 5 | d1 +11.19, d2 +10.33, d3 +9.34, d4 +8.14, d5 +10.38 | ✅ |
+| C2 |  | the room transfers: leave-one-dataset-out probe O_lodo − O_s1 ≥ +1.0 on ≥ 3 of 5 | d1 +11.15, d2 +10.32, d3 +9.30, d4 +8.17, d5 +10.38 | ✅ |
+| S2 |  | the features separate right from wrong beyond the top score: within-class ΔAUC (LODO probe − s1) ≥ +0.03 on ≥ 3 of 5 | d1 +0.309, d2 +0.298, d3 +0.279, d4 +0.298, d5 +0.326 | ✅ |
+| Z |  | zero target labels beat the published τ: Z − A > 0 on ≥ 4 of 5 AND median ≥ 0.5 × median(B − A) | d1 +11.74, d2 +10.66, d3 +9.87, d4 +9.36, d5 +11.62; median +10.66 vs +0.50 | ✅ |
+- C1 ✅ C2 ✅: next, the Stage 1 pre-registration: a small trained layer on the score maps, leave one dataset out, unseen-class hold-out, label curve, cost row.
+- S1 ✅: the class-name embedding goes into Stage 1.
+- Z ✅: a zero-label candidate; it gets its own pre-registration with the logit-adjustment comparison.
+  ✅ concept + score run end to end; on the linked synthetic data every prediction reads ✅
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ✅ loveda: /home/priyanshu/outputs/loveda_full_all/cache, 1669 tiles, grid k=2, ev [1469, 1469, 1469], logits (7, 512, 512), spres (1, 7) finite
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ✅ potsdam: /home/priyanshu/outputs/potsdam_full/cache, 2016 tiles, grid k=2, ev [1728, 1728, 1728], logits (6, 256, 256), spres (1, 6) finite
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ✅ vaihingen: /home/priyanshu/outputs/vaihingen_full/cache, 398 tiles, grid k=2, ev [398, 398, 398], logits (6, 256, 256), spres (1, 6) finite
+  ✅ uavid: /home/priyanshu/outputs/uavid_val_full/cache, 70 tiles, grid k=1, ev [70, 70, 70], logits (7, 540, 1024), spres (1, 7) finite
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ✅ dlrsd: /home/priyanshu/outputs/dlrsd_full/cache, 2100 tiles, grid k=2, ev [1900, 1900, 1900], logits (17, 128, 128), spres (1, 17) finite
+  ✅ 49 amortcal cells under /home/priyanshu/outputs/amortcal/cells (49 recorded)
+STAGE0-CHECK PASS
+######## 1 concept  Sat Nov  7 12:48:09 AM IST 2026
+  primary: 190 targets; median curve error concept 0.156 / pooled 0.198 / identity 0.179
+  with_pv: 196 targets; median curve error concept 0.162 / pooled 0.188 / identity 0.174
+  extended: 250 targets; median curve error concept 0.177 / pooled 0.191 / identity 0.172
+CONCEPT DONE
+######## 2 probe  Sat Nov  7 12:48:11 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda: 1669 tiles, grid k=2, ev [1469, 1469, 1469] (V0 ok)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam: 2016 tiles, grid k=2, ev [1728, 1728, 1728] (V0 ok)
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen: 398 tiles, grid k=2, ev [398, 398, 398] (V0 ok)
+  uavid: 70 tiles, grid k=1, ev [70, 70, 70] (V0 ok)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd: 2100 tiles, grid k=2, ev [1900, 1900, 1900] (V0 ok)
+    sample loveda: 500/1669
+    sample loveda: 1000/1669
+    sample loveda: 1500/1669
+  sampled loveda: 296516 pixels, 0.480 correct
+    sample potsdam: 500/2016
+    sample potsdam: 1000/2016
+    sample potsdam: 1500/2016
+    sample potsdam: 2000/2016
+  sampled potsdam: 300384 pixels, 0.784 correct
+  sampled vaihingen: 300092 pixels, 0.846 correct
+  sampled uavid: 300020 pixels, 0.712 correct
+    sample dlrsd: 500/2100
+    sample dlrsd: 1000/2100
+    sample dlrsd: 1500/2100
+    sample dlrsd: 2000/2100
+  sampled dlrsd: 300300 pixels, 0.617 correct
+    eval loveda: 500/1669
+    eval loveda: 1000/1669
+    eval loveda: 1500/1669
+  loveda: A 47.68 | O_s1 49.23 | O_in 49.74 | O_lodo 47.05 | Z 44.73 | W 72.29
+    eval potsdam: 500/2016
+    eval potsdam: 1000/2016
+    eval potsdam: 1500/2016
+    eval potsdam: 2000/2016
+  potsdam: A 65.98 | O_s1 67.27 | O_in 68.30 | O_lodo 67.62 | Z 67.02 | W 81.45
+  vaihingen: A 71.62 | O_s1 74.26 | O_in 74.13 | O_lodo 74.54 | Z 72.90 | W 84.86
+  uavid: A 57.15 | O_s1 58.46 | O_in 60.38 | O_lodo 59.74 | Z 55.10 | W 73.37
+    eval dlrsd: 500/2100
+    eval dlrsd: 1000/2100
+    eval dlrsd: 1500/2100
+    eval dlrsd: 2000/2100
+  dlrsd: A 37.90 | O_s1 40.95 | O_in 41.00 | O_lodo 37.73 | Z 37.73 | W 53.82
+PROBE DONE
+######## 3 score, commit, push  Sat Nov  7 01:22:43 AM IST 2026
+# Stage 0 ceiling checks: scorecard (prereg/predict_stage0_ceiling.md)
+
+Generated by `scripts/stage0_ceiling.py score` from the prediction list. SegEarth-OV3 caches for the probe; all amortcal cells for the concept test. mIoU is land-cover (real-class) unless marked full.
+
+| | | prediction | measured | |
+|---|---|---|---|---|
+| S1 | ⭐ | the class concept carries the curve across sensors: median concept-curve error ≤ 0.10 AND ≤ 0.75 × the pooled-curve error AND the ratio below the 5th percentile of 200 within-cell concept shuffles (same method, Potsdam↔Vaihingen pairs excluded) | 190 targets; concept 0.156, pooled 0.198 (0.75 × = 0.148), identity 0.179; ratio 0.79 vs shuffle p5 0.94 (p = 0.005) | ⛔ |
+| C1 | ⭐ | there is room above the peeking per-class threshold: in-domain probe O_in − O_s1 ≥ +1.0 on ≥ 3 of 5 | loveda +0.51, potsdam +1.03, vaihingen -0.13, uavid +1.92, dlrsd +0.05 | ⛔ |
+| C2 |  | the room transfers: leave-one-dataset-out probe O_lodo − O_s1 ≥ +1.0 on ≥ 3 of 5 | loveda -2.18, potsdam +0.35, vaihingen +0.28, uavid +1.29, dlrsd -3.22 | ⛔ |
+| S2 |  | the features separate right from wrong beyond the top score: within-class ΔAUC (LODO probe − s1) ≥ +0.03 on ≥ 3 of 5 | loveda -0.017, potsdam +0.028, vaihingen +0.039, uavid +0.023, dlrsd +0.010 | ⛔ |
+| Z |  | zero target labels beat the published τ: Z − A > 0 on ≥ 4 of 5 AND median ≥ 0.5 × median(B − A) | loveda -2.95, potsdam +1.03, vaihingen +1.28, uavid -2.05, dlrsd -0.17; median -0.17 vs +0.55 | ⛔ |
+
+**Branches:**
+
+- C1 ⛔: a decision layer on SAM 3's score maps has no room even in-domain with peeking thresholds. Stage 1 on score maps is CLOSED. A revival needs image features and its own pre-registered ceiling.
+- S1 ⛔: the class concept does not carry calibration across sensors; Stage 1 cannot rely on the class name for it.
+- Z ⛔: label-free calibration stays closed, now also for per-pixel probes.
+
+## Probe, per dataset (mean of the three recorded draws)
+
+| dataset | A rec | A ours | B rec | O_s1 | O_in | O_lodo | O_lodo (P only) | Z_s1 | Z_lodo | W (perfect abstention) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| loveda | 47.68 | 47.68 | 48.79 | 49.23 | 49.74 | 47.05 | 46.75 | 47.72 | 44.73 | 72.29 |
+| potsdam | 65.98 | 65.98 | 66.71 | 67.27 | 68.30 | 67.62 | 67.47 | 61.64 | 67.02 | 81.45 |
+| vaihingen | 71.62 | 71.62 | 73.79 | 74.26 | 74.13 | 74.54 | 74.38 | 67.99 | 72.90 | 84.86 |
+| uavid | 57.15 | 57.15 | 58.17 | 58.46 | 60.38 | 59.74 | 59.87 | 56.99 | 55.10 | 73.37 |
+| dlrsd | 37.90 | 37.90 | 39.50 | 40.95 | 41.00 | 37.73 | 38.65 | 38.06 | 37.73 | 53.82 |
+
+Full mIoU (catch-all included; DLRSD has none, so full = real-class there):
+
+| dataset | A | O_s1 | O_in | O_lodo | Z_lodo | W |
+|---|---|---|---|---|---|---|
+| loveda | 47.39 | 48.71 | 49.25 | 45.42 | 42.06 | 71.56 |
+| potsdam | 57.81 | 58.59 | 58.71 | 58.27 | 57.64 | 71.42 |
+| vaihingen | 60.75 | 62.99 | 62.73 | 62.98 | 61.47 | 71.67 |
+| uavid | 56.87 | 58.33 | 57.87 | 57.22 | 51.25 | 70.70 |
+| dlrsd | 37.90 | 40.95 | 41.00 | 37.73 | 37.73 | 53.82 |
+
+## Within-class AUC (winning pixels, correct vs wrong; all tiles of the held-out dataset)
+
+| dataset | class | s1 | LODO probe | LODO probe (P only) | in-domain probe |
+|---|---|---|---|---|---|
+| loveda | building | 0.785 | 0.809 | 0.777 | 0.833 |
+| loveda | road | 0.824 | 0.847 | 0.822 | 0.855 |
+| loveda | water | 0.801 | 0.804 | 0.770 | 0.850 |
+| loveda | barren | 0.877 | 0.824 | 0.824 | 0.886 |
+| loveda | forest | 0.710 | 0.679 | 0.659 | 0.748 |
+| loveda | agricultural | 0.815 | 0.745 | 0.738 | 0.836 |
+| potsdam | road | 0.754 | 0.795 | 0.785 | 0.832 |
+| potsdam | building | 0.844 | 0.876 | 0.857 | 0.904 |
+| potsdam | grass | 0.657 | 0.713 | 0.714 | 0.739 |
+| potsdam | tree | 0.819 | 0.808 | 0.791 | 0.794 |
+| potsdam | car | 0.839 | 0.862 | 0.894 | 0.908 |
+| vaihingen | road | 0.883 | 0.880 | 0.882 | 0.902 |
+| vaihingen | building | 0.928 | 0.947 | 0.940 | 0.952 |
+| vaihingen | grass | 0.635 | 0.751 | 0.741 | 0.746 |
+| vaihingen | tree | 0.782 | 0.849 | 0.822 | 0.862 |
+| vaihingen | car | 0.863 | 0.858 | 0.871 | 0.832 |
+| uavid | building | 0.898 | 0.941 | 0.937 | 0.913 |
+| uavid | road | 0.908 | 0.885 | 0.886 | 0.912 |
+| uavid | car | 0.830 | 0.845 | 0.852 | 0.828 |
+| uavid | tree | 0.699 | 0.670 | 0.660 | 0.730 |
+| uavid | vegetation | 0.624 | 0.861 | 0.865 | 0.855 |
+| uavid | human | 0.702 | 0.598 | 0.635 | 0.475 |
+| dlrsd | airplane | 0.864 | 0.845 | 0.864 | 0.858 |
+| dlrsd | bare soil | 0.669 | 0.597 | 0.556 | 0.600 |
+| dlrsd | buildings | 0.600 | 0.723 | 0.666 | 0.816 |
+| dlrsd | cars | 0.766 | 0.844 | 0.788 | 0.744 |
+| dlrsd | court | 0.975 | 0.713 | 0.736 | 0.905 |
+| dlrsd | dock | 0.846 | 0.680 | 0.808 | 0.809 |
+| dlrsd | field | 0.341 | 0.575 | 0.551 | 0.735 |
+| dlrsd | grass | 0.867 | 0.838 | 0.803 | 0.626 |
+| dlrsd | pavement | 0.731 | 0.822 | 0.803 | 0.857 |
+| dlrsd | sand | 0.901 | 0.875 | 0.847 | 0.909 |
+| dlrsd | sea | 0.698 | 0.695 | 0.669 | 0.672 |
+| dlrsd | ship | 0.518 | 0.589 | 0.596 | 0.508 |
+| dlrsd | tanks | 0.812 | 0.773 | 0.782 | 0.836 |
+| dlrsd | trees | 0.463 | 0.591 | 0.538 | 0.768 |
+| dlrsd | water | 0.723 | 0.764 | 0.796 | 0.801 |
+
+## Concept transfer of the curve (S1)
+
+| run | targets | concept | pooled | identity | concept better |
+|---|---|---|---|---|---|
+| primary | 190 | 0.156 | 0.198 | 0.179 | 59% |
+| with_pv | 196 | 0.162 | 0.188 | 0.174 | 61% |
+| extended | 250 | 0.177 | 0.191 | 0.172 | 52% |
+| primary, SegEarth-OV3 only | 22 | 0.168 | 0.148 | 0.125 | 45% |
+
+Per concept (primary, medians):
+
+| concept | targets | concept | pooled |
+|---|---|---|---|
+| building | 48 | 0.186 | 0.248 |
+| car | 33 | 0.128 | 0.206 |
+| grass | 20 | 0.122 | 0.093 |
+| road | 40 | 0.234 | 0.186 |
+| tree | 33 | 0.147 | 0.201 |
+| water | 16 | 0.150 | 0.283 |
+
+Descriptive: thresholds from the transferred concept curve on 48 cells: gain over A median +0.60 (positive on 30), pooled curve +0.09, labelled lever 1 +3.20.
+
