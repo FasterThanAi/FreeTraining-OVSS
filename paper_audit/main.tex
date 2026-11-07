@@ -229,7 +229,8 @@ Sec.~\ref{sec:limitations}. The extended analysis is in the supplementary materi
 CLIP~\cite{clip} carries usable dense information once the pooling that destroys it is
 removed~\cite{maskclip}; later work corrects its attention~\cite{sclip,clearclip} and the features
 guiding it~\cite{proxyclip}, or learns grouping from text alone~\cite{groupvit}. For remote sensing,
-SegEarth-OV~\cite{segearthov} adds a feature upsampler and global bias subtraction, and
+SegEarth-OV~\cite{segearthov} adds a feature upsampler trained on unlabelled images (SimFeatUp) and global bias
+subtraction, so \emph{training-free} in this literature means free of annotations, the sense we use; and
 SegEarth-OV3~\cite{segearthov3} moves to SAM~3, whose instance head inherits DETR~\cite{detr} and
 MaskFormer~\cite{maskformer} and whose semantic head is FCN-style~\cite{fcn}; it fuses the two heads
 and gates each class by a presence score. ConInfer~\cite{coninfer} fits a Gaussian mixture over
