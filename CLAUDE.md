@@ -17,6 +17,10 @@ before re-opening any direction. File references below are plain paths: open the
 - **Gates are hard stops.** A run first reproduces a recorded number (e.g. SegEarth-OV3 LoveDA 47.38 / 29.68% discard).
   If it does not, the code changed behaviour.
 - **Compute the peeking-oracle ceiling before building anything.** If perfect knowledge buys little, stop.
+- **Before pre-registering, list the closed results that predict this experiment's failure** (search §5 and
+  `docs/PROJECT_HISTORY.md`). If two or more already predict it, do not run it, unless the pre-registration names
+  what is different this time. Idea 1 and Stage 0 both failed in ways that closed results had predicted (levers 3–5
+  null, Week 3 detection near chance, MapCtx phase 1 image features +0.10 / +0.02).
 - **Scorecards are generated from the prediction list.** Hand-written verdict prose was wrong 8+ times. Read every
   verdict against its own table.
 - **Report both metrics, always:** full mIoU and real-class (catch-all-excluded) mIoU. Label which one a number is.
