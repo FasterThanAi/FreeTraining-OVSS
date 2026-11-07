@@ -13,7 +13,7 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 SEG3=~/SegEarth-OV-3
 RROOT=${RSKT_ROOT:-$HOME/RSKT-Seg}
 W=${RSKT_WEIGHTS:-}
-O=~/outputs/rskt
+O=${RSKT_OUT:-$HOME/outputs/rskt}      # RSKT_OUT=/mnt/bigdisk/rskt puts the caches (~10 GB) elsewhere
 RES=$REPO/results/rskt
 ONLY=${ONLY:-loveda potsdam vaihingen uavid}
 UAVID_ROOT=${UAVID_ROOT:-$HOME/data/uavid}
@@ -56,8 +56,8 @@ for ds in $ONLY; do
   if [ "${REF_TR[$ds]}" != "-" ]; then for p in "${IMG_TR[$ds]}" "${REF_TR[$ds]}"; do [ -d "$p" ] || die "$ds: $p missing"; done; fi
   echo "  $ds: tiles ${IMG_EV[$ds]} (reference ${REF_EV[$ds]}); calibration ${IMG_TR[$ds]} (reference ${REF_TR[$ds]})"
 done
-free_gb=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9)
-echo "  free disk ${free_gb} GB"; [ "$free_gb" -ge 15 ] || die "need >= 15 GB free for the caches"
+free_gb=$(df -BG --output=avail "$O" | tail -1 | tr -dc 0-9)
+echo "  free disk at $O: ${free_gb} GB"; [ "$free_gb" -ge 15 ] || die "need >= 15 GB free at $O for the caches (set RSKT_OUT=... to a bigger disk)"
 
 echo "######## 1 G-env  $(date)"
 act rsktseg || die "no rsktseg env (bash scripts/setup_rsktseg.sh)"
