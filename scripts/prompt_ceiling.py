@@ -155,7 +155,7 @@ def resolve(path, alt_root, ds, train=False):
     return p
 
 
-def selection(ds, fair_dir=FAIR, alt_root='~/outputs/resolve_hist'):
+def selection(ds, fair_dir=FAIR, alt_root='~/outputs/resolve_hist', draw=0):
     from fair_eval import cache_stride, digest, draw_split, stems_of
     import labels
     rec = json.loads((Path(fair_dir) / ('%s_%s.json' % (ds, METHOD))).read_text())
@@ -167,17 +167,18 @@ def selection(ds, fair_dir=FAIR, alt_root='~/outputs/resolve_hist'):
     fc = fc if sep else fe
     sp = SimpleNamespace(calib=rec['calib'], **{k: rec['split'].get(k) for k in ('stratify_re', 'group_re', 'group_block')})
     sp.group_block = sp.group_block or 0
-    s0 = rec['seeds'][0]
+    s0 = rec['seeds'][draw]
     cal, ev, _ = draw_split({s: None for s in fc}, {s: None for s in fe}, not sep, sp, s0['seed'])
     if digest(cal) != s0['cal_digest'] or digest(ev) != s0['ev_digest']:
         raise SystemExit('⛔ V0: %s seed %d does not reproduce the recorded draw' % (ds, s0['seed']))
-    perm = [str(x) for x in np.random.default_rng(SEED).permutation(sorted(ev))]
+    rng = np.random.default_rng(SEED) if draw == 0 else np.random.default_rng([SEED, draw])   # draw 0 = Stage A
+    perm = [str(x) for x in rng.permutation(sorted(ev))]
     LB = labels.from_cache(str(ev_cache))
     cs = cache_stride(str(ev_cache))
     return dict(ds=ds, rec=rec, nc=LB.n, bg=LB.bg - 1, real=list(rec['real']), tau=float(rec['tau']),
                 cs=cs, k=rec['grid_stride'] // cs, grid=int(rec['grid_stride']), cal=list(cal), ev=list(ev),
                 ev300=sorted(perm[:N_EV]), peek=sorted(perm[:N_PEEK]), files_ev=fe, files_cal=fc, sep=sep,
-                s0=s0)
+                s0=s0, draw=draw, ev_cache=str(ev_cache), cal_cache=str(cal_cache))
 
 
 def hist_of(L, gt, w=None):

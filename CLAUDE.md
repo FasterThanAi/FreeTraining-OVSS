@@ -276,6 +276,19 @@ have room, and with the same 200 tiles they beat both levers.**
   unseen classes, cross-domain arm, student at equal labels, prompts + student fusion, cost).
 - Cost: 0.9–2.1 s per training step, 4.6–4.9 GB peak; scoring is the published pipeline (0.6–1.2 s/tile).
 
+**Queued (GPU, ~32 h): Stage B, `prereg/predict_prompt_stageb.md`.**
+- Script `scripts/prompt_stageb.py` (it reuses Stage A's code); runner `scripts/run_prompt_stageb.sh`; results in
+  `results/promptb/SCORECARD.md`.
+- Design:
+  - three recorded draws, label curve n = 5/25/50/100/200 (nested subsets);
+  - scene-bootstrap intervals;
+  - an unseen-class unit (every third real class is never labelled);
+  - a cross-domain arm Potsdam ↔ Vaihingen (expected to fail).
+- Predictions: B1 ⭐ at n = 25, L_B − P_C > 0 with interval > 0 on ≥ 3 of 5; B2 n = 5 no harm; B3 ⭐ unseen classes
+  ≥ −0.5 on ≥ 4 of 5; B4 Stage A replicates at 200; X.
+- Gate G-lev: the published arms at n = 200 reproduce the record's τ_b, w and τ_c exactly, on every draw.
+- The student and student fusion at equal labels are Stage C, only if B1 passes.
+
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
   learns per-class thresholds or precision curves across datasets.
