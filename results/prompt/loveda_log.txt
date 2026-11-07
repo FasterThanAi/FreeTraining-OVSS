@@ -1,0 +1,20 @@
+  loveda cache vs record (all 1469 evaluation tiles of seed 0): A 47.876/47.876  B 49.238/49.238  C 50.101/50.101
+  loveda: 7 classes, 11 query words, conf_thr 0.50, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9991 (bar >= 0.95)
+    peek epoch 1/10: mean BCE 0.28216 (225 s)
+    peek epoch 2/10: mean BCE 0.24374 (449 s)
+    peek epoch 3/10: mean BCE 0.23108 (676 s)
+    peek epoch 4/10: mean BCE 0.22397 (900 s)
+    peek epoch 5/10: mean BCE 0.21866 (1127 s)
+    peek epoch 6/10: mean BCE 0.21418 (1352 s)
+    peek epoch 7/10: mean BCE 0.21062 (1576 s)
+    peek epoch 8/10: mean BCE 0.20740 (1801 s)
+    peek epoch 9/10: mean BCE 0.20450 (2026 s)
+    peek epoch 10/10: mean BCE 0.20176 (2253 s)
+    few epoch 1/5: mean BCE 0.28015 (300 s)
+    few epoch 2/5: mean BCE 0.23950 (597 s)
+    few epoch 3/5: mean BCE 0.23034 (899 s)
+    few epoch 4/5: mean BCE 0.22409 (1197 s)
+    few epoch 5/5: mean BCE 0.22003 (1495 s)
+PROMPT-CEILING loveda DONE

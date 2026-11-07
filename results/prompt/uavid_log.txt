@@ -1,0 +1,20 @@
+  uavid cache vs record (all 70 evaluation tiles of seed 0): A 57.149/57.149  B 58.170/58.170  C 64.823/64.823
+  uavid: 7 classes, 7 query words, conf_thr 0.30, max_side 1008, grid 4, CAL 200, EV300 70, PEEK 70
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9850 (bar >= 0.95)
+    peek epoch 1/10: mean BCE 0.25140 (88 s)
+    peek epoch 2/10: mean BCE 0.19916 (175 s)
+    peek epoch 3/10: mean BCE 0.17662 (262 s)
+    peek epoch 4/10: mean BCE 0.16987 (349 s)
+    peek epoch 5/10: mean BCE 0.16535 (435 s)
+    peek epoch 6/10: mean BCE 0.16123 (521 s)
+    peek epoch 7/10: mean BCE 0.15767 (608 s)
+    peek epoch 8/10: mean BCE 0.15444 (695 s)
+    peek epoch 9/10: mean BCE 0.15178 (782 s)
+    peek epoch 10/10: mean BCE 0.14928 (869 s)
+    few epoch 1/5: mean BCE 0.21865 (251 s)
+    few epoch 2/5: mean BCE 0.17373 (499 s)
+    few epoch 3/5: mean BCE 0.16343 (747 s)
+    few epoch 4/5: mean BCE 0.15531 (992 s)
+    few epoch 5/5: mean BCE 0.14911 (1238 s)
+PROMPT-CEILING uavid DONE

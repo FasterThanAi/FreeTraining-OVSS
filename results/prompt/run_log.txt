@@ -1,0 +1,242 @@
+nohup: ignoring input
+######## 0 self-tests, paths  Sat Nov  7 10:31:28 AM IST 2026
+  ✅ real SAM 3: the patched pipeline at zero residual is bit-identical to the published one
+  ✅ real SAM 3: a nonzero residual changes the published output
+  ✅ real SAM 3, "building": the training copy matches the published score at image size (mean |delta| 0.0001; it applies the sigmoid before, not after, the upsample)
+  ✅ real SAM 3, "low vegetation": the training copy matches the published score at image size (mean |delta| 0.0001; it applies the sigmoid before, not after, the upsample)
+  ✅ real SAM 3: gradients reach the residual through encoder, decoder and heads (real tokens only), 8 s
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; calibration images /home/priyanshu/data/uavid_train_real/img
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+######## 1 smoke: LoveDA, 3 tiles, 1 epoch  Sat Nov  7 10:31:43 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda cache vs record (all 1469 evaluation tiles of seed 0): A 47.876/47.876  B 49.238/49.238  C 50.101/50.101
+  loveda: 7 classes, 11 query words, conf_thr 0.50, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9991 (bar >= 0.95)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+    peek epoch 1/1: mean BCE 0.28216 (5 s)
+    few epoch 1/1: mean BCE 0.35834 (4 s)
+  smoke (3 tiles): {"P_A": 49.57611253881686, "P_B": 50.47850282782233, "P_C": 50.94986712293664, "P_O": 50.07231404576509, "P_split": 51.95791669473698, "L_O": 41.056034416154375, "L_B": 25.1858627404531, "L_A": 36.592973126133906}
+  s/step peek 1.50, peak 4707 MB
+  ETA for loveda: 2500 training steps x 1.50 s + 800 scoring passes x 0.93 s = 1.3 h (other datasets scale with their number of query words)
+######## 2 datasets  Sat Nov  7 10:34:56 AM IST 2026
+######## loveda  Sat Nov  7 10:34:56 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda cache vs record (all 1469 evaluation tiles of seed 0): A 47.876/47.876  B 49.238/49.238  C 50.101/50.101
+  loveda: 7 classes, 11 query words, conf_thr 0.50, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9991 (bar >= 0.95)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+    peek epoch 1/10: mean BCE 0.28216 (225 s)
+    peek epoch 2/10: mean BCE 0.24374 (449 s)
+    peek epoch 3/10: mean BCE 0.23108 (676 s)
+    peek epoch 4/10: mean BCE 0.22397 (900 s)
+    peek epoch 5/10: mean BCE 0.21866 (1127 s)
+    peek epoch 6/10: mean BCE 0.21418 (1352 s)
+    peek epoch 7/10: mean BCE 0.21062 (1576 s)
+    peek epoch 8/10: mean BCE 0.20740 (1801 s)
+    peek epoch 9/10: mean BCE 0.20450 (2026 s)
+    peek epoch 10/10: mean BCE 0.20176 (2253 s)
+    few epoch 1/5: mean BCE 0.28015 (300 s)
+    few epoch 2/5: mean BCE 0.23950 (597 s)
+    few epoch 3/5: mean BCE 0.23034 (899 s)
+    few epoch 4/5: mean BCE 0.22409 (1197 s)
+    few epoch 5/5: mean BCE 0.22003 (1495 s)
+PROMPT-CEILING loveda DONE
+######## potsdam  Sat Nov  7 11:54:05 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam cache vs record (all 1728 evaluation tiles of seed 0): A 66.003/66.003  B 66.582/66.582  C 71.939/71.939
+  potsdam: 6 classes, 6 query words, conf_thr 0.20, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9967 (bar >= 0.95)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+    peek epoch 1/10: mean BCE 0.24030 (141 s)
+    peek epoch 2/10: mean BCE 0.19666 (283 s)
+    peek epoch 3/10: mean BCE 0.18291 (425 s)
+    peek epoch 4/10: mean BCE 0.17504 (567 s)
+    peek epoch 5/10: mean BCE 0.16914 (709 s)
+    peek epoch 6/10: mean BCE 0.16537 (850 s)
+    peek epoch 7/10: mean BCE 0.16083 (992 s)
+    peek epoch 8/10: mean BCE 0.15755 (1134 s)
+    peek epoch 9/10: mean BCE 0.15475 (1276 s)
+    peek epoch 10/10: mean BCE 0.15238 (1417 s)
+    few epoch 1/5: mean BCE 0.21702 (189 s)
+    few epoch 2/5: mean BCE 0.17585 (377 s)
+    few epoch 3/5: mean BCE 0.16330 (566 s)
+    few epoch 4/5: mean BCE 0.15595 (754 s)
+    few epoch 5/5: mean BCE 0.15183 (943 s)
+PROMPT-CEILING potsdam DONE
+######## vaihingen  Sat Nov  7 12:43:00 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen cache vs record (all 398 evaluation tiles of seed 0): A 71.625/71.625  B 73.738/73.738  C 73.726/73.726
+  vaihingen: 6 classes, 6 query words, conf_thr 0.40, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9966 (bar >= 0.95)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+    peek epoch 1/10: mean BCE 0.17374 (142 s)
+    peek epoch 2/10: mean BCE 0.14804 (285 s)
+    peek epoch 3/10: mean BCE 0.13937 (427 s)
+    peek epoch 4/10: mean BCE 0.13410 (569 s)
+    peek epoch 5/10: mean BCE 0.12933 (711 s)
+    peek epoch 6/10: mean BCE 0.12488 (852 s)
+    peek epoch 7/10: mean BCE 0.12181 (994 s)
+    peek epoch 8/10: mean BCE 0.11834 (1134 s)
+    peek epoch 9/10: mean BCE 0.11651 (1275 s)
+    peek epoch 10/10: mean BCE 0.11385 (1417 s)
+    few epoch 1/5: mean BCE 0.16030 (191 s)
+    few epoch 2/5: mean BCE 0.14012 (378 s)
+    few epoch 3/5: mean BCE 0.13340 (567 s)
+    few epoch 4/5: mean BCE 0.12790 (755 s)
+    few epoch 5/5: mean BCE 0.12373 (945 s)
+PROMPT-CEILING vaihingen DONE
+######## uavid  Sat Nov  7 01:31:23 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  uavid cache vs record (all 70 evaluation tiles of seed 0): A 57.149/57.149  B 58.170/58.170  C 64.823/64.823
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid: 7 classes, 7 query words, conf_thr 0.30, max_side 1008, grid 4, CAL 200, EV300 70, PEEK 70
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9850 (bar >= 0.95)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+    peek epoch 1/10: mean BCE 0.25140 (88 s)
+    peek epoch 2/10: mean BCE 0.19916 (175 s)
+    peek epoch 3/10: mean BCE 0.17662 (262 s)
+    peek epoch 4/10: mean BCE 0.16987 (349 s)
+    peek epoch 5/10: mean BCE 0.16535 (435 s)
+    peek epoch 6/10: mean BCE 0.16123 (521 s)
+    peek epoch 7/10: mean BCE 0.15767 (608 s)
+    peek epoch 8/10: mean BCE 0.15444 (695 s)
+    peek epoch 9/10: mean BCE 0.15178 (782 s)
+    peek epoch 10/10: mean BCE 0.14928 (869 s)
+    few epoch 1/5: mean BCE 0.21865 (251 s)
+    few epoch 2/5: mean BCE 0.17373 (499 s)
+    few epoch 3/5: mean BCE 0.16343 (747 s)
+    few epoch 4/5: mean BCE 0.15531 (992 s)
+    few epoch 5/5: mean BCE 0.14911 (1238 s)
+PROMPT-CEILING uavid DONE
+######## dlrsd  Sat Nov  7 02:13:27 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd cache vs record (all 1900 evaluation tiles of seed 0): A 37.630/37.630  B 39.050/39.050  C 43.598/43.598
+  dlrsd: 17 classes, 17 query words, conf_thr 0.50, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 1.0000 (bar >= 0.95)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+    peek epoch 1/10: mean BCE 0.13045 (320 s)
+    peek epoch 2/10: mean BCE 0.11243 (635 s)
+    peek epoch 3/10: mean BCE 0.10169 (951 s)
+    peek epoch 4/10: mean BCE 0.09703 (1269 s)
+    peek epoch 5/10: mean BCE 0.09346 (1585 s)
+    peek epoch 6/10: mean BCE 0.09064 (1899 s)
+    peek epoch 7/10: mean BCE 0.08826 (2215 s)
+    peek epoch 8/10: mean BCE 0.08625 (2532 s)
+    peek epoch 9/10: mean BCE 0.08439 (2847 s)
+    peek epoch 10/10: mean BCE 0.08271 (3162 s)
+    few epoch 1/5: mean BCE 0.11916 (424 s)
+    few epoch 2/5: mean BCE 0.10093 (844 s)
+    few epoch 3/5: mean BCE 0.09259 (1267 s)
+    few epoch 4/5: mean BCE 0.08713 (1687 s)
+    few epoch 5/5: mean BCE 0.08270 (2107 s)
+PROMPT-CEILING dlrsd DONE
+######## 3 score, commit, push  Sat Nov  7 03:58:42 PM IST 2026
+# Learned concept prompts on frozen SAM 3, Stage A: scorecard (prereg/predict_prompt_ceiling.md)
+
+Generated by `scripts/prompt_ceiling.py score`. Land-cover (real-class) mIoU; full mIoU in the second table. P = published prompts, L = learned prompts. _O: thresholds fitted with hindsight on the 150 PEEK tiles, scored there; _A/_B/_C: on 300 evaluation tiles with the published tau / lever 1 / levers 1 + 2, all fitted on the draw's 200 calibration tiles. Datasets present: loveda, potsdam, vaihingen, uavid, dlrsd.
+
+| | | prediction | measured | |
+|---|---|---|---|---|
+| A1 | ⭐ | room for learned prompts: hindsight ceiling L_O − P_O ≥ +2.0 on ≥ 3 of 5 | loveda +4.66, potsdam +10.79, vaihingen +4.47, uavid +9.54, dlrsd +16.26 | ✅ |
+| A2 | ⭐ | with the same 200 labelled tiles, learned prompts + thresholds beat published prompts + thresholds by ≥ +1.0 on ≥ 3 of 5, AND beat published prompts + thresholds + scale on ≥ 3 of 5 | vs thresholds: loveda +0.66, potsdam +8.68, vaihingen +3.40, uavid +8.83, dlrsd +13.89; vs thresholds + scale: loveda +0.19, potsdam +3.17, vaihingen +3.45, uavid +2.18, dlrsd +9.76 | ✅ |
+
+**Branch:** A1 ✅ A2 ✅: Stage B under its own pre-registration: label curve (5/25/50/100/200), unseen classes, cross-domain arm, a student at equal labels, cost.
+
+| dataset | P_O | L_O | P_A | L_A | P_B | P_C | L_B | P split-half | L split-half |
+|---|---|---|---|---|---|---|---|---|---|
+| loveda | 50.07 | 54.73 | 49.58 | 49.52 | 50.48 | 50.95 | 51.14 | 51.96 | 52.74 |
+| potsdam | 66.35 | 77.14 | 64.79 | 73.47 | 64.85 | 70.36 | 73.53 | 65.47 | 72.21 |
+| vaihingen | 74.90 | 79.37 | 71.77 | 76.82 | 73.88 | 73.83 | 77.27 | 74.08 | 77.83 |
+| uavid | 58.46 | 68.00 | 57.15 | 66.64 | 58.17 | 64.82 | 67.00 | — | — |
+| dlrsd | 40.11 | 56.37 | 34.27 | 49.96 | 36.42 | 40.56 | 50.31 | 36.13 | 49.23 |
+
+Full mIoU (catch-all included):
+
+| dataset | P_O | L_O | P_B | P_C | L_B |
+|---|---|---|---|---|---|
+| loveda | 49.01 | 53.08 | 50.02 | 49.54 | 50.41 |
+| potsdam | 57.47 | 72.13 | 55.74 | 60.26 | 64.85 |
+| vaihingen | 63.41 | 68.08 | 62.89 | 62.54 | 66.42 |
+| uavid | 58.33 | 66.54 | 57.92 | 63.57 | 65.54 |
+| dlrsd | 40.11 | 56.37 | 36.42 | 40.56 | 50.31 |
+
+| dataset | class | P_O | L_O | P_B | L_B |
+|---|---|---|---|---|---|
+| loveda | building | 64.36 | 64.53 | 65.34 | 65.53 |
+| loveda | road | 50.68 | 53.60 | 52.78 | 54.14 |
+| loveda | water | 62.42 | 64.88 | 64.37 | 61.56 |
+| loveda | barren | 38.59 | 45.73 | 37.73 | 37.07 |
+| loveda | forest | 33.91 | 46.54 | 32.18 | 36.61 |
+| loveda | agricultural | 50.48 | 53.09 | 50.47 | 51.92 |
+| potsdam | road | 72.65 | 83.96 | 73.03 | 77.85 |
+| potsdam | building | 87.76 | 89.67 | 79.83 | 84.89 |
+| potsdam | grass | 52.70 | 63.31 | 54.30 | 60.71 |
+| potsdam | tree | 32.52 | 60.82 | 36.13 | 60.23 |
+| potsdam | car | 86.13 | 87.95 | 80.95 | 83.97 |
+| vaihingen | road | 77.95 | 84.71 | 78.77 | 82.21 |
+| vaihingen | building | 88.63 | 89.88 | 88.02 | 88.54 |
+| vaihingen | grass | 57.04 | 67.86 | 56.50 | 64.50 |
+| vaihingen | tree | 75.12 | 77.40 | 74.21 | 77.10 |
+| vaihingen | car | 75.77 | 77.03 | 71.88 | 74.02 |
+| uavid | building | 91.52 | 91.56 | 91.38 | 91.32 |
+| uavid | road | 68.41 | 70.20 | 67.25 | 69.35 |
+| uavid | car | 63.43 | 73.51 | 63.40 | 73.54 |
+| uavid | tree | 53.27 | 74.59 | 53.25 | 73.70 |
+| uavid | vegetation | 50.25 | 65.70 | 49.92 | 64.69 |
+| uavid | human | 23.89 | 32.43 | 23.83 | 29.42 |
+| dlrsd | airplane | 70.38 | 66.99 | 70.83 | 74.24 |
+| dlrsd | bare soil | 24.74 | 40.32 | 18.71 | 41.80 |
+| dlrsd | buildings | 64.72 | 68.22 | 61.13 | 61.46 |
+| dlrsd | cars | 68.11 | 75.86 | 62.88 | 70.14 |
+| dlrsd | chaparral | 0.00 | 0.00 | 0.00 | 0.00 |
+| dlrsd | court | 38.14 | 79.64 | 36.14 | 59.82 |
+| dlrsd | dock | 58.46 | 64.48 | 44.09 | 52.00 |
+| dlrsd | field | 11.02 | 0.00 | 9.48 | 30.80 |
+| dlrsd | grass | 25.51 | 55.25 | 23.35 | 51.16 |
+| dlrsd | mobile home | 0.00 | 12.79 | 0.00 | 3.95 |
+| dlrsd | pavement | 68.98 | 75.60 | 71.12 | 76.57 |
+| dlrsd | sand | 52.61 | 54.69 | 43.13 | 49.41 |
+| dlrsd | sea | 53.36 | 88.14 | 36.20 | 45.02 |
+| dlrsd | ship | 1.01 | 79.62 | 4.51 | 66.15 |
+| dlrsd | tanks | 14.61 | 52.68 | 22.36 | 53.13 |
+| dlrsd | trees | 67.28 | 67.02 | 65.64 | 63.97 |
+| dlrsd | water | 62.90 | 76.89 | 49.56 | 55.71 |
+
+| dataset | gates (A/B/C cache vs record, init, surr) | train loss peek (first → last) | few | s/step | exact s/tile | peak MB |
+|---|---|---|---|---|---|---|
+| loveda | A 47.876/47.876 B 49.238/49.238 C 50.101/50.101; init 1.00000 / 0.0000; surr 0.9991 | 0.2822 → 0.2018 | 0.2802 → 0.2200 | 1.50 | 0.95 | 4710 |
+| potsdam | A 66.003/66.003 B 66.582/66.582 C 71.939/71.939; init 1.00000 / 0.0000; surr 0.9967 | 0.2403 → 0.1524 | 0.2170 → 0.1518 | 0.94 | 0.62 | 4570 |
+| vaihingen | A 71.625/71.625 B 73.738/73.738 C 73.726/73.726; init 1.00000 / 0.0000; surr 0.9966 | 0.1737 → 0.1139 | 0.1603 → 0.1237 | 0.94 | 0.62 | 4570 |
+| uavid | A 57.149/57.149 B 58.170/58.170 C 64.823/64.823; init 1.00000 / 0.0000; surr 0.9850 | 0.2514 → 0.1493 | 0.2187 → 0.1491 | 1.24 | 1.04 | 4872 |
+| dlrsd | A 37.630/37.630 B 39.050/39.050 C 43.598/43.598; init 1.00000 / 0.0000; surr 1.0000 | 0.1305 → 0.0827 | 0.1192 → 0.0827 | 2.11 | 1.22 | 4565 |
+
