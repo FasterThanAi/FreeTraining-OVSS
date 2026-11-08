@@ -47,3 +47,10 @@ python scripts/fig_workflow_tiles.py --pred-json ~/outputs/student_segformer/pot
     --cache ~/outputs/potsdam_full/cache \
     --tau 0.1 --auto 3 --scan 80 --out explainer/real_frames
 ```
+
+## `learned_prompts.pdf` — learned concept prompts, Stages A and B (8 Nov 2026)
+
+What Stage B (`prereg/predict_prompt_stageb.md`) tests and how, Stage A's results, how to follow the run on the
+workstation, what each outcome means, why it is few-label (not label-free), and what could be new if it succeeds.
+Rebuild: `cd explainer && latexmk -pdf learned_prompts.tex`. Numbers are copied from `results/prompt/SCORECARD.md`;
+it holds no Stage B result.
