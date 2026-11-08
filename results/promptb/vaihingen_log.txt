@@ -1,0 +1,148 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000
+  vaihingen draw 0 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.27019 (47 s)
+      step 100/250: mean BCE 0.19862 (94 s)
+      step 150/250: mean BCE 0.17330 (141 s)
+      step 200/250: mean BCE 0.16133 (188 s)
+      step 250/250: mean BCE 0.15354 (235 s)
+    vaihingen draw 0 n5: L_B 72.90, L_A 75.10 (EV 300 tiles)
+  vaihingen draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.19015 (47 s)
+      step 100/250: mean BCE 0.16111 (94 s)
+      step 150/250: mean BCE 0.15002 (141 s)
+      step 200/250: mean BCE 0.14462 (187 s)
+      step 250/250: mean BCE 0.14052 (234 s)
+    vaihingen draw 0 n25: L_B 75.19, L_A 74.88 (EV 300 tiles)
+  vaihingen draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.16665 (93 s)
+      step 200/500: mean BCE 0.14188 (187 s)
+      step 300/500: mean BCE 0.13358 (281 s)
+      step 400/500: mean BCE 0.12766 (377 s)
+      step 500/500: mean BCE 0.12378 (472 s)
+    vaihingen draw 0 n50: L_B 75.51, L_A 74.96 (EV 300 tiles)
+  vaihingen draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15819 (189 s)
+      step 400/1000: mean BCE 0.13726 (377 s)
+      step 600/1000: mean BCE 0.13003 (566 s)
+      step 800/1000: mean BCE 0.12492 (755 s)
+      step 1000/1000: mean BCE 0.12083 (944 s)
+    vaihingen draw 0 n100: L_B 76.76, L_A 76.28 (EV 300 tiles)
+  vaihingen draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.16306 (189 s)
+      step 400/1000: mean BCE 0.14092 (378 s)
+      step 600/1000: mean BCE 0.13364 (566 s)
+      step 800/1000: mean BCE 0.12848 (753 s)
+      step 1000/1000: mean BCE 0.12419 (942 s)
+    vaihingen draw 0 n200: L_B 77.39, L_A 77.02 (EV 300 tiles)
+  vaihingen draw 0 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.29003 (144 s)
+      step 400/1000: mean BCE 0.23964 (287 s)
+      step 600/1000: mean BCE 0.22611 (431 s)
+      step 800/1000: mean BCE 0.21713 (575 s)
+      step 1000/1000: mean BCE 0.20961 (718 s)
+    vaihingen draw 0 U: L_B 75.38, L_A 75.26 (EV 300 tiles)
+  vaihingen draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.20444 (47 s)
+      step 100/250: mean BCE 0.17056 (94 s)
+      step 150/250: mean BCE 0.15282 (141 s)
+      step 200/250: mean BCE 0.14309 (188 s)
+      step 250/250: mean BCE 0.13549 (235 s)
+    vaihingen draw 1 n5: L_B 76.02, L_A 75.36 (EV 300 tiles)
+  vaihingen draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.18186 (47 s)
+      step 100/250: mean BCE 0.16149 (95 s)
+      step 150/250: mean BCE 0.15219 (142 s)
+      step 200/250: mean BCE 0.14689 (189 s)
+      step 250/250: mean BCE 0.14275 (236 s)
+    vaihingen draw 1 n25: L_B 75.35, L_A 74.31 (EV 300 tiles)
+  vaihingen draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.16506 (95 s)
+      step 200/500: mean BCE 0.14349 (189 s)
+      step 300/500: mean BCE 0.13614 (283 s)
+      step 400/500: mean BCE 0.13103 (377 s)
+      step 500/500: mean BCE 0.12685 (472 s)
+    vaihingen draw 1 n50: L_B 75.82, L_A 75.30 (EV 300 tiles)
+  vaihingen draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15719 (189 s)
+      step 400/1000: mean BCE 0.13587 (377 s)
+      step 600/1000: mean BCE 0.12811 (566 s)
+      step 800/1000: mean BCE 0.12190 (754 s)
+      step 1000/1000: mean BCE 0.11704 (943 s)
+    vaihingen draw 1 n100: L_B 76.80, L_A 76.46 (EV 300 tiles)
+  vaihingen draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.16059 (189 s)
+      step 400/1000: mean BCE 0.13887 (377 s)
+      step 600/1000: mean BCE 0.13261 (566 s)
+      step 800/1000: mean BCE 0.12708 (756 s)
+      step 1000/1000: mean BCE 0.12268 (945 s)
+    vaihingen draw 1 n200: L_B 77.02, L_A 76.71 (EV 300 tiles)
+  vaihingen draw 1 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.28237 (144 s)
+      step 400/1000: mean BCE 0.23735 (288 s)
+      step 600/1000: mean BCE 0.22452 (431 s)
+      step 800/1000: mean BCE 0.21542 (575 s)
+      step 1000/1000: mean BCE 0.20767 (718 s)
+    vaihingen draw 1 U: L_B 75.43, L_A 75.39 (EV 300 tiles)
+  vaihingen draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.19825 (47 s)
+      step 100/250: mean BCE 0.15453 (95 s)
+      step 150/250: mean BCE 0.13888 (142 s)
+      step 200/250: mean BCE 0.12899 (189 s)
+      step 250/250: mean BCE 0.12195 (237 s)
+    vaihingen draw 2 n5: L_B 74.94, L_A 74.40 (EV 300 tiles)
+  vaihingen draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.18905 (47 s)
+      step 100/250: mean BCE 0.16224 (94 s)
+      step 150/250: mean BCE 0.14785 (142 s)
+      step 200/250: mean BCE 0.13987 (188 s)
+      step 250/250: mean BCE 0.13495 (235 s)
+    vaihingen draw 2 n25: L_B 75.63, L_A 74.63 (EV 300 tiles)
+  vaihingen draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.16667 (94 s)
+      step 200/500: mean BCE 0.14211 (189 s)
+      step 300/500: mean BCE 0.13305 (283 s)
+      step 400/500: mean BCE 0.12776 (378 s)
+      step 500/500: mean BCE 0.12361 (472 s)
+    vaihingen draw 2 n50: L_B 75.36, L_A 74.85 (EV 300 tiles)
+  vaihingen draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15167 (191 s)
+      step 400/1000: mean BCE 0.12785 (379 s)
+      step 600/1000: mean BCE 0.12070 (569 s)
+      step 800/1000: mean BCE 0.11548 (758 s)
+      step 1000/1000: mean BCE 0.11111 (946 s)
+    vaihingen draw 2 n100: L_B 76.66, L_A 76.47 (EV 300 tiles)
+  vaihingen draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15998 (189 s)
+      step 400/1000: mean BCE 0.13777 (379 s)
+      step 600/1000: mean BCE 0.13121 (566 s)
+      step 800/1000: mean BCE 0.12639 (754 s)
+      step 1000/1000: mean BCE 0.12219 (943 s)
+    vaihingen draw 2 n200: L_B 76.61, L_A 76.36 (EV 300 tiles)
+  vaihingen draw 2 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.28433 (144 s)
+      step 400/1000: mean BCE 0.23647 (288 s)
+      step 600/1000: mean BCE 0.22372 (432 s)
+      step 800/1000: mean BCE 0.21514 (576 s)
+      step 1000/1000: mean BCE 0.20793 (721 s)
+    vaihingen draw 2 U: L_B 75.63, L_A 75.61 (EV 300 tiles)
+TRAIN vaihingen DONE
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000
+  vaihingen draw 0 n5: done before
+  vaihingen draw 0 n25: done before
+  vaihingen draw 0 n50: done before
+  vaihingen draw 0 n100: done before
+  vaihingen draw 0 n200: done before
+  vaihingen draw 0 U: done before
+  vaihingen draw 1 n5: done before
+  vaihingen draw 1 n25: done before
+  vaihingen draw 1 n50: done before
+  vaihingen draw 1 n100: done before
+  vaihingen draw 1 n200: done before
+  vaihingen draw 1 U: done before
+  vaihingen draw 2 n5: done before
+  vaihingen draw 2 n25: done before
+  vaihingen draw 2 n50: done before
+  vaihingen draw 2 n100: done before
+  vaihingen draw 2 n200: done before
+  vaihingen draw 2 U: done before
+TRAIN vaihingen DONE

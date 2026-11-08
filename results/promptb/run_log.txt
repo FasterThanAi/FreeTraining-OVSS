@@ -1,0 +1,1097 @@
+nohup: ignoring input
+######## 0 self-tests, paths  Sat Nov  7 05:52:07 PM IST 2026
+    ✅ unseen classes: every third real class from the second (LoveDA road, forest; ISPRS building, car)
+    ✅ per-tile confusions add up to the confusion of the summed histogram; batched IoU = per_class_iou
+    ✅ scene bootstrap: identity first, tiles of one scene move together
+    ✅ fair_eval.py runs on the fake caches (it writes the record)
+    ✅ nested calibration subsets (5 inside 25), disjoint from EV300
+    ✅ draws 0 and 1 give different subsets and evaluation tiles
+    ✅ G-lev: published_draw reproduces fair_eval's tau_b, w and tau_c exactly on all three draws (w [[0.97, 1.67, 0.92, 0.67], [0.96, 1.68, 0.93, 0.67], [0.96, 1.68, 0.93, 0.67]])
+    ✅ G-lev stops a draw whose recorded scale differs
+    ✅ unseen query: its residual stays exactly zero while the others learn
+    ✅ training lowers the loss (0.966 -> 0.752)
+    ✅ training is deterministic for a fixed seed (CPU)
+  | B1 | ⭐ | with 25 labelled tiles, learned prompts + τ beat both levers fitted on the same 25: L_B − P_C > 0 with its scene interval > 0 on ≥ 3 of 5 | loveda +4.66 [+4.62, +4.68], potsdam +4.66 [+4.62, +4.68], vaihingen +4.66 [+4.62, +4.68], uavid +4.66 [+4.62, +4.68], dlrsd +4.66 [+4.62, +4.68] | ✅ |
+  | B2 |  | with 5 tiles they do no harm: L_B − P_B ≥ 0 on ≥ 3 of 5 | loveda -0.40 [-0.40, -0.40], potsdam -0.40 [-0.40, -0.40], vaihingen -0.40 [-0.40, -0.40], uavid -0.40 [-0.40, -0.40], dlrsd -0.40 [-0.40, -0.40] | ⛔ |
+  | B3 | ⭐ | the open vocabulary survives: on classes never labelled, L − P ≥ -0.5 on ≥ 4 of 5 | loveda +0.21 [+0.21, +0.21], potsdam +0.21 [+0.21, +0.21], vaihingen +0.21 [+0.21, +0.21], uavid +0.21 [+0.21, +0.21], dlrsd +0.21 [+0.21, +0.21] | ✅ |
+  | B4 |  | Stage A replicates over three draws: at 200 tiles L_B − P_C > 0 with interval > 0 on ≥ 3 of 5 | loveda +4.66 [+4.62, +4.68], potsdam +4.66 [+4.62, +4.68], vaihingen +4.66 [+4.62, +4.68], uavid +4.66 [+4.62, +4.68], dlrsd +4.66 [+4.62, +4.68] | ✅ |
+  | X |  | zero target labels across domains (Potsdam ↔ Vaihingen): prompts learned on one beat the published prompts on the other at the published τ, both directions | potsdam→vaihingen -8.04 [-8.06, -7.99], vaihingen→potsdam +1.61 [+1.60, +1.61] | ⛔ |
+  - B1 ✅: learned prompts pay with 25 labelled tiles, beyond both levers. Next (Stage C, its own pre-registration): a supervised student and student fusion at equal labels on the same tiles, then the method write-up.
+  - B3 ✅: classes never labelled are not harmed; the method keeps its open vocabulary.
+  - X ⛔: prompts must be learned on the target domain (as S2 and the word rule predicted); reported as the cross-domain arm, with no transfer claim.
+    ✅ scorer: B1 ✅ (learned > scale at 25), B2 ⛔ (below lever 1 at 5), B3 ✅ (unseen +), X ⛔ (one direction loses)
+    ✅ scorer: per-class table, cost line and the generated branch
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; calibration images /home/priyanshu/data/uavid_train_real/img
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+######## 1 published arms (CPU, caches)  Sat Nov  7 05:54:25 PM IST 2026
+    ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    loveda draw 0: 200 calibration tiles, 300 evaluation tiles (EV300) in 128 scenes
+    loveda draw 0 n=5: P_B 47.89  P_C 47.49
+    loveda draw 0 n=25: P_B 48.67  P_C 49.52
+    loveda draw 0 n=50: P_B 49.72  P_C 50.78
+    loveda draw 0 n=100: P_B 50.20  P_C 51.07
+    loveda draw 0 n=200: P_B 50.48  P_C 50.95
+    loveda draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    loveda draw 1: 200 calibration tiles, 300 evaluation tiles (EV300) in 125 scenes
+    loveda draw 1 n=5: P_B 42.83  P_C 39.97
+    loveda draw 1 n=25: P_B 48.81  P_C 46.19
+    loveda draw 1 n=50: P_B 48.63  P_C 49.77
+    loveda draw 1 n=100: P_B 48.83  P_C 49.69
+    loveda draw 1 n=200: P_B 48.71  P_C 49.87
+    loveda draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    loveda draw 2: 200 calibration tiles, 300 evaluation tiles (EV300) in 125 scenes
+    loveda draw 2 n=5: P_B 45.46  P_C 46.45
+    loveda draw 2 n=25: P_B 44.53  P_C 45.07
+    loveda draw 2 n=50: P_B 44.68  P_C 45.67
+    loveda draw 2 n=100: P_B 45.11  P_C 46.04
+    loveda draw 2 n=200: P_B 45.92  P_C 46.88
+    loveda draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  PUBLISHED loveda DONE
+    note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+    ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    potsdam draw 0: 200 calibration tiles, 300 evaluation tiles (EV300) in 12 scenes
+    potsdam draw 0 n=5: P_B 64.16  P_C 70.09
+    potsdam draw 0 n=25: P_B 65.64  P_C 70.49
+    potsdam draw 0 n=50: P_B 65.96  P_C 70.70
+    potsdam draw 0 n=100: P_B 65.92  P_C 71.37
+    potsdam draw 0 n=200: P_B 64.85  P_C 70.36
+    potsdam draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+    ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    potsdam draw 1: 200 calibration tiles, 300 evaluation tiles (EV300) in 12 scenes
+    potsdam draw 1 n=5: P_B 67.05  P_C 72.47
+    potsdam draw 1 n=25: P_B 63.59  P_C 71.32
+    potsdam draw 1 n=50: P_B 64.39  P_C 71.05
+    potsdam draw 1 n=100: P_B 66.88  P_C 73.21
+    potsdam draw 1 n=200: P_B 66.45  P_C 72.30
+    potsdam draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+    ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    potsdam draw 2: 200 calibration tiles, 300 evaluation tiles (EV300) in 12 scenes
+    potsdam draw 2 n=5: P_B 62.64  P_C 67.62
+    potsdam draw 2 n=25: P_B 66.32  P_C 71.74
+    potsdam draw 2 n=50: P_B 66.71  P_C 72.34
+    potsdam draw 2 n=100: P_B 67.88  P_C 73.19
+    potsdam draw 2 n=200: P_B 67.97  P_C 73.40
+    potsdam draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  PUBLISHED potsdam DONE
+    ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    vaihingen draw 0: 200 calibration tiles, 300 evaluation tiles (EV300) in 17 scenes
+    ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    vaihingen draw 0 n=5: P_B 71.62  P_C 72.07
+    vaihingen draw 0 n=25: P_B 73.77  P_C 73.03
+    vaihingen draw 0 n=50: P_B 73.87  P_C 73.24
+    vaihingen draw 0 n=100: P_B 73.87  P_C 73.46
+    vaihingen draw 0 n=200: P_B 73.88  P_C 73.83
+    vaihingen draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    vaihingen draw 1: 200 calibration tiles, 300 evaluation tiles (EV300) in 17 scenes
+    ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    vaihingen draw 1 n=5: P_B 72.39  P_C 73.31
+    vaihingen draw 1 n=25: P_B 73.51  P_C 73.91
+    vaihingen draw 1 n=50: P_B 73.68  P_C 73.81
+    vaihingen draw 1 n=100: P_B 73.70  P_C 73.92
+    vaihingen draw 1 n=200: P_B 73.32  P_C 74.00
+    vaihingen draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    vaihingen draw 2: 200 calibration tiles, 300 evaluation tiles (EV300) in 17 scenes
+    ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    vaihingen draw 2 n=5: P_B 72.71  P_C 71.90
+    vaihingen draw 2 n=25: P_B 73.43  P_C 73.40
+    vaihingen draw 2 n=50: P_B 73.16  P_C 72.88
+    vaihingen draw 2 n=100: P_B 73.40  P_C 73.62
+    vaihingen draw 2 n=200: P_B 73.40  P_C 74.11
+    vaihingen draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  PUBLISHED vaihingen DONE
+    uavid draw 0: 200 calibration tiles, 70 evaluation tiles (EV300) in 7 scenes
+    uavid draw 0 n=5: P_B 58.19  P_C 64.57
+    uavid draw 0 n=25: P_B 58.13  P_C 64.42
+    uavid draw 0 n=50: P_B 58.12  P_C 64.73
+    uavid draw 0 n=100: P_B 58.13  P_C 64.73
+    uavid draw 0 n=200: P_B 58.17  P_C 64.82
+    uavid draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    uavid draw 1: 200 calibration tiles, 70 evaluation tiles (EV300) in 7 scenes
+    uavid draw 1 n=5: P_B 56.81  P_C 62.25
+    uavid draw 1 n=25: P_B 58.18  P_C 64.91
+    uavid draw 1 n=50: P_B 58.29  P_C 65.01
+    uavid draw 1 n=100: P_B 58.22  P_C 64.92
+    uavid draw 1 n=200: P_B 58.17  P_C 64.82
+    uavid draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    uavid draw 2: 200 calibration tiles, 70 evaluation tiles (EV300) in 7 scenes
+    uavid draw 2 n=5: P_B 55.74  P_C 64.00
+    uavid draw 2 n=25: P_B 58.03  P_C 64.64
+    uavid draw 2 n=50: P_B 58.15  P_C 64.74
+    uavid draw 2 n=100: P_B 58.16  P_C 64.88
+    uavid draw 2 n=200: P_B 58.17  P_C 64.82
+    uavid draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  PUBLISHED uavid DONE
+    ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+    ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    dlrsd draw 0: 200 calibration tiles, 300 evaluation tiles (EV300) in 300 scenes
+    dlrsd draw 0 n=5: P_B 30.81  P_C 33.82
+    dlrsd draw 0 n=25: P_B 31.21  P_C 33.45
+    dlrsd draw 0 n=50: P_B 35.05  P_C 38.62
+    dlrsd draw 0 n=100: P_B 34.89  P_C 38.87
+    dlrsd draw 0 n=200: P_B 36.42  P_C 40.56
+    dlrsd draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+    ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    dlrsd draw 1: 200 calibration tiles, 300 evaluation tiles (EV300) in 300 scenes
+    dlrsd draw 1 n=5: P_B 31.57  P_C 32.02
+    dlrsd draw 1 n=25: P_B 35.25  P_C 38.51
+    dlrsd draw 1 n=50: P_B 34.68  P_C 40.02
+    dlrsd draw 1 n=100: P_B 39.61  P_C 42.60
+    dlrsd draw 1 n=200: P_B 39.88  P_C 43.00
+    dlrsd draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+    ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+    ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+    dlrsd draw 2: 200 calibration tiles, 300 evaluation tiles (EV300) in 300 scenes
+    dlrsd draw 2 n=5: P_B 34.15  P_C 30.21
+    dlrsd draw 2 n=25: P_B 40.19  P_C 42.95
+    dlrsd draw 2 n=50: P_B 42.14  P_C 46.75
+    dlrsd draw 2 n=100: P_B 43.31  P_C 47.43
+    dlrsd draw 2 n=200: P_B 43.16  P_C 48.18
+    dlrsd draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  PUBLISHED dlrsd DONE
+######## 2 smoke: first dataset, draw 0, 3 tiles  Sat Nov  7 09:38:16 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  loveda draw 0 n5: 3 tiles, 3 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 1/3: mean BCE 0.28895 (2 s)
+      step 2/3: mean BCE 0.28571 (3 s)
+      step 3/3: mean BCE 0.11167 (5 s)
+    loveda draw 0 n5: L_B 28.17, L_A 36.46 (EV 3 tiles)
+  smoke: s/step 1.50, exact s/tile 0.93, peak 4671 MB
+  ETA for loveda: per draw 4000 training steps x 1.50 s + 2380 scoring passes x 0.93 s = 2.3 h; x 3 draws = 6.8 h (other datasets scale with their number of query words)
+######## 3 datasets  Sat Nov  7 09:38:43 PM IST 2026
+######## loveda  Sat Nov  7 09:38:43 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  loveda draw 0 n5: 5 tiles, 250 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 50/250: mean BCE 0.21866 (75 s)
+      step 100/250: mean BCE 0.18879 (150 s)
+      step 150/250: mean BCE 0.17153 (226 s)
+      step 200/250: mean BCE 0.16243 (300 s)
+      step 250/250: mean BCE 0.15840 (375 s)
+    loveda draw 0 n5: L_B 48.89, L_A 48.71 (EV 300 tiles)
+  loveda draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.31770 (75 s)
+      step 100/250: mean BCE 0.27952 (150 s)
+      step 150/250: mean BCE 0.25131 (225 s)
+      step 200/250: mean BCE 0.23428 (300 s)
+      step 250/250: mean BCE 0.22554 (375 s)
+    loveda draw 0 n25: L_B 47.67, L_A 47.20 (EV 300 tiles)
+  loveda draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.28420 (149 s)
+      step 200/500: mean BCE 0.24041 (298 s)
+      step 300/500: mean BCE 0.22620 (447 s)
+      step 400/500: mean BCE 0.22059 (596 s)
+      step 500/500: mean BCE 0.21640 (744 s)
+    loveda draw 0 n50: L_B 49.87, L_A 48.34 (EV 300 tiles)
+  loveda draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.27433 (299 s)
+      step 400/1000: mean BCE 0.23246 (598 s)
+      step 600/1000: mean BCE 0.22242 (896 s)
+      step 800/1000: mean BCE 0.21609 (1196 s)
+      step 1000/1000: mean BCE 0.21126 (1495 s)
+    loveda draw 0 n100: L_B 49.88, L_A 48.40 (EV 300 tiles)
+  loveda draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.28498 (297 s)
+      step 400/1000: mean BCE 0.24083 (597 s)
+      step 600/1000: mean BCE 0.23075 (894 s)
+      step 800/1000: mean BCE 0.22472 (1191 s)
+      step 1000/1000: mean BCE 0.22012 (1489 s)
+    loveda draw 0 n200: L_B 50.81, L_A 48.98 (EV 300 tiles)
+  loveda draw 0 U: 200 tiles, 1000 steps, unseen ['road', 'forest']
+      step 200/1000: mean BCE 0.36394 (233 s)
+      step 400/1000: mean BCE 0.29868 (467 s)
+      step 600/1000: mean BCE 0.28522 (702 s)
+      step 800/1000: mean BCE 0.27752 (934 s)
+      step 1000/1000: mean BCE 0.27257 (1167 s)
+    loveda draw 0 U: L_B 50.37, L_A 49.04 (EV 300 tiles)
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.32200 (75 s)
+      step 100/250: mean BCE 0.27229 (149 s)
+      step 150/250: mean BCE 0.24102 (225 s)
+      step 200/250: mean BCE 0.22893 (300 s)
+      step 250/250: mean BCE 0.22052 (375 s)
+    loveda draw 1 n5: L_B 41.94, L_A 46.23 (EV 300 tiles)
+  loveda draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.32057 (74 s)
+      step 100/250: mean BCE 0.28541 (149 s)
+      step 150/250: mean BCE 0.26176 (223 s)
+      step 200/250: mean BCE 0.24692 (298 s)
+      step 250/250: mean BCE 0.23738 (373 s)
+    loveda draw 1 n25: L_B 49.89, L_A 49.38 (EV 300 tiles)
+  loveda draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.31206 (150 s)
+      step 200/500: mean BCE 0.26841 (300 s)
+      step 300/500: mean BCE 0.25039 (451 s)
+      step 400/500: mean BCE 0.24214 (601 s)
+      step 500/500: mean BCE 0.23783 (750 s)
+    loveda draw 1 n50: L_B 48.73, L_A 47.89 (EV 300 tiles)
+  loveda draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.27934 (300 s)
+      step 400/1000: mean BCE 0.23917 (601 s)
+      step 600/1000: mean BCE 0.22982 (900 s)
+      step 800/1000: mean BCE 0.22353 (1200 s)
+      step 1000/1000: mean BCE 0.21868 (1500 s)
+    loveda draw 1 n100: L_B 51.07, L_A 49.71 (EV 300 tiles)
+  loveda draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.28293 (300 s)
+      step 400/1000: mean BCE 0.23968 (599 s)
+      step 600/1000: mean BCE 0.23039 (896 s)
+      step 800/1000: mean BCE 0.22414 (1196 s)
+      step 1000/1000: mean BCE 0.21989 (1493 s)
+    loveda draw 1 n200: L_B 50.24, L_A 48.09 (EV 300 tiles)
+  loveda draw 1 U: 200 tiles, 1000 steps, unseen ['road', 'forest']
+      step 200/1000: mean BCE 0.35979 (233 s)
+      step 400/1000: mean BCE 0.29457 (468 s)
+      step 600/1000: mean BCE 0.28224 (701 s)
+      step 800/1000: mean BCE 0.27581 (934 s)
+      step 1000/1000: mean BCE 0.27055 (1168 s)
+    loveda draw 1 U: L_B 49.85, L_A 48.62 (EV 300 tiles)
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.27145 (75 s)
+      step 100/250: mean BCE 0.22961 (152 s)
+      step 150/250: mean BCE 0.20538 (228 s)
+      step 200/250: mean BCE 0.19596 (303 s)
+      step 250/250: mean BCE 0.19083 (377 s)
+    loveda draw 2 n5: L_B 44.97, L_A 46.17 (EV 300 tiles)
+  loveda draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.37415 (75 s)
+      step 100/250: mean BCE 0.32073 (150 s)
+      step 150/250: mean BCE 0.29213 (226 s)
+      step 200/250: mean BCE 0.27703 (301 s)
+      step 250/250: mean BCE 0.26721 (376 s)
+    loveda draw 2 n25: L_B 46.95, L_A 46.70 (EV 300 tiles)
+  loveda draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.32185 (150 s)
+      step 200/500: mean BCE 0.27355 (300 s)
+      step 300/500: mean BCE 0.25519 (449 s)
+      step 400/500: mean BCE 0.24714 (599 s)
+      step 500/500: mean BCE 0.24122 (749 s)
+    loveda draw 2 n50: L_B 46.04, L_A 46.02 (EV 300 tiles)
+  loveda draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.27307 (298 s)
+      step 400/1000: mean BCE 0.23705 (598 s)
+      step 600/1000: mean BCE 0.22827 (896 s)
+      step 800/1000: mean BCE 0.22242 (1195 s)
+      step 1000/1000: mean BCE 0.21773 (1494 s)
+    loveda draw 2 n100: L_B 47.36, L_A 46.57 (EV 300 tiles)
+  loveda draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.26763 (298 s)
+      step 400/1000: mean BCE 0.23224 (598 s)
+      step 600/1000: mean BCE 0.22371 (895 s)
+      step 800/1000: mean BCE 0.21873 (1195 s)
+      step 1000/1000: mean BCE 0.21487 (1492 s)
+    loveda draw 2 n200: L_B 48.02, L_A 46.40 (EV 300 tiles)
+  loveda draw 2 U: 200 tiles, 1000 steps, unseen ['road', 'forest']
+      step 200/1000: mean BCE 0.34261 (236 s)
+      step 400/1000: mean BCE 0.28802 (470 s)
+      step 600/1000: mean BCE 0.27740 (706 s)
+      step 800/1000: mean BCE 0.27093 (939 s)
+      step 1000/1000: mean BCE 0.26652 (1172 s)
+    loveda draw 2 U: L_B 46.60, L_A 46.13 (EV 300 tiles)
+TRAIN loveda DONE
+######## potsdam  Sun Nov  8 04:24:47 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000
+  potsdam draw 0 n5: 5 tiles, 250 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 50/250: mean BCE 0.17350 (47 s)
+      step 100/250: mean BCE 0.14611 (95 s)
+      step 150/250: mean BCE 0.13447 (142 s)
+      step 200/250: mean BCE 0.12570 (190 s)
+      step 250/250: mean BCE 0.11824 (237 s)
+    potsdam draw 0 n5: L_B 69.36, L_A 69.58 (EV 300 tiles)
+  potsdam draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.21066 (47 s)
+      step 100/250: mean BCE 0.17602 (95 s)
+      step 150/250: mean BCE 0.16251 (142 s)
+      step 200/250: mean BCE 0.15501 (189 s)
+      step 250/250: mean BCE 0.14932 (236 s)
+    potsdam draw 0 n25: L_B 69.64, L_A 69.51 (EV 300 tiles)
+  potsdam draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.24184 (94 s)
+      step 200/500: mean BCE 0.19678 (188 s)
+      step 300/500: mean BCE 0.17434 (283 s)
+      step 400/500: mean BCE 0.16081 (377 s)
+      step 500/500: mean BCE 0.15522 (472 s)
+    potsdam draw 0 n50: L_B 72.53, L_A 72.45 (EV 300 tiles)
+  potsdam draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21359 (189 s)
+      step 400/1000: mean BCE 0.17424 (378 s)
+      step 600/1000: mean BCE 0.16092 (566 s)
+      step 800/1000: mean BCE 0.15295 (754 s)
+      step 1000/1000: mean BCE 0.14654 (944 s)
+    potsdam draw 0 n100: L_B 72.86, L_A 73.67 (EV 300 tiles)
+  potsdam draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.22072 (188 s)
+      step 400/1000: mean BCE 0.17605 (377 s)
+      step 600/1000: mean BCE 0.16334 (565 s)
+      step 800/1000: mean BCE 0.15616 (753 s)
+      step 1000/1000: mean BCE 0.15072 (942 s)
+    potsdam draw 0 n200: L_B 73.87, L_A 73.88 (EV 300 tiles)
+  potsdam draw 0 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.38823 (144 s)
+      step 400/1000: mean BCE 0.30411 (288 s)
+      step 600/1000: mean BCE 0.28306 (433 s)
+      step 800/1000: mean BCE 0.27100 (577 s)
+      step 1000/1000: mean BCE 0.26171 (722 s)
+    potsdam draw 0 U: L_B 72.21, L_A 72.18 (EV 300 tiles)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.20066 (47 s)
+      step 100/250: mean BCE 0.16945 (93 s)
+      step 150/250: mean BCE 0.15533 (140 s)
+      step 200/250: mean BCE 0.14672 (187 s)
+      step 250/250: mean BCE 0.13933 (235 s)
+    potsdam draw 1 n5: L_B 73.00, L_A 72.66 (EV 300 tiles)
+  potsdam draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.28282 (47 s)
+      step 100/250: mean BCE 0.25002 (93 s)
+      step 150/250: mean BCE 0.23169 (140 s)
+      step 200/250: mean BCE 0.19332 (186 s)
+      step 250/250: mean BCE 0.18528 (233 s)
+    potsdam draw 1 n25: L_B 68.36, L_A 71.09 (EV 300 tiles)
+  potsdam draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.25126 (94 s)
+      step 200/500: mean BCE 0.21518 (187 s)
+      step 300/500: mean BCE 0.19961 (281 s)
+      step 400/500: mean BCE 0.17710 (375 s)
+      step 500/500: mean BCE 0.16970 (468 s)
+    potsdam draw 1 n50: L_B 71.69, L_A 73.87 (EV 300 tiles)
+  potsdam draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.23547 (188 s)
+      step 400/1000: mean BCE 0.20018 (375 s)
+      step 600/1000: mean BCE 0.18192 (562 s)
+      step 800/1000: mean BCE 0.17067 (748 s)
+      step 1000/1000: mean BCE 0.16253 (936 s)
+    potsdam draw 1 n100: L_B 74.37, L_A 74.69 (EV 300 tiles)
+  potsdam draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.24428 (188 s)
+      step 400/1000: mean BCE 0.19812 (377 s)
+      step 600/1000: mean BCE 0.18380 (564 s)
+      step 800/1000: mean BCE 0.17387 (752 s)
+      step 1000/1000: mean BCE 0.16720 (939 s)
+    potsdam draw 1 n200: L_B 74.61, L_A 74.40 (EV 300 tiles)
+  potsdam draw 1 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.37967 (144 s)
+      step 400/1000: mean BCE 0.30576 (288 s)
+      step 600/1000: mean BCE 0.28366 (432 s)
+      step 800/1000: mean BCE 0.26881 (575 s)
+      step 1000/1000: mean BCE 0.25704 (719 s)
+    potsdam draw 1 U: L_B 74.20, L_A 74.14 (EV 300 tiles)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.19737 (47 s)
+      step 100/250: mean BCE 0.16429 (95 s)
+      step 150/250: mean BCE 0.15241 (142 s)
+      step 200/250: mean BCE 0.14504 (190 s)
+      step 250/250: mean BCE 0.13997 (237 s)
+    potsdam draw 2 n5: L_B 64.71, L_A 69.91 (EV 300 tiles)
+  potsdam draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.22347 (47 s)
+      step 100/250: mean BCE 0.18075 (94 s)
+      step 150/250: mean BCE 0.16163 (141 s)
+      step 200/250: mean BCE 0.15504 (188 s)
+      step 250/250: mean BCE 0.15107 (236 s)
+    potsdam draw 2 n25: L_B 71.02, L_A 70.95 (EV 300 tiles)
+  potsdam draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.21731 (94 s)
+      step 200/500: mean BCE 0.17586 (188 s)
+      step 300/500: mean BCE 0.16096 (282 s)
+      step 400/500: mean BCE 0.15330 (377 s)
+      step 500/500: mean BCE 0.14968 (470 s)
+    potsdam draw 2 n50: L_B 72.29, L_A 72.33 (EV 300 tiles)
+  potsdam draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.20249 (189 s)
+      step 400/1000: mean BCE 0.15950 (378 s)
+      step 600/1000: mean BCE 0.14671 (568 s)
+      step 800/1000: mean BCE 0.14117 (757 s)
+      step 1000/1000: mean BCE 0.13641 (947 s)
+    potsdam draw 2 n100: L_B 74.55, L_A 74.40 (EV 300 tiles)
+  potsdam draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.19609 (189 s)
+      step 400/1000: mean BCE 0.16154 (379 s)
+      step 600/1000: mean BCE 0.15168 (567 s)
+      step 800/1000: mean BCE 0.14624 (756 s)
+      step 1000/1000: mean BCE 0.14148 (945 s)
+    potsdam draw 2 n200: L_B 74.96, L_A 74.77 (EV 300 tiles)
+  potsdam draw 2 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.34747 (144 s)
+      step 400/1000: mean BCE 0.27280 (289 s)
+      step 600/1000: mean BCE 0.25619 (434 s)
+      step 800/1000: mean BCE 0.24650 (579 s)
+      step 1000/1000: mean BCE 0.23720 (724 s)
+    potsdam draw 2 U: L_B 72.25, L_A 72.29 (EV 300 tiles)
+TRAIN potsdam DONE
+######## vaihingen  Sun Nov  8 08:38:37 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000
+  vaihingen draw 0 n5: 5 tiles, 250 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 50/250: mean BCE 0.27019 (47 s)
+      step 100/250: mean BCE 0.19862 (94 s)
+      step 150/250: mean BCE 0.17330 (141 s)
+      step 200/250: mean BCE 0.16133 (188 s)
+      step 250/250: mean BCE 0.15354 (235 s)
+    vaihingen draw 0 n5: L_B 72.90, L_A 75.10 (EV 300 tiles)
+  vaihingen draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.19015 (47 s)
+      step 100/250: mean BCE 0.16111 (94 s)
+      step 150/250: mean BCE 0.15002 (141 s)
+      step 200/250: mean BCE 0.14462 (187 s)
+      step 250/250: mean BCE 0.14052 (234 s)
+    vaihingen draw 0 n25: L_B 75.19, L_A 74.88 (EV 300 tiles)
+  vaihingen draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.16665 (93 s)
+      step 200/500: mean BCE 0.14188 (187 s)
+      step 300/500: mean BCE 0.13358 (281 s)
+      step 400/500: mean BCE 0.12766 (377 s)
+      step 500/500: mean BCE 0.12378 (472 s)
+    vaihingen draw 0 n50: L_B 75.51, L_A 74.96 (EV 300 tiles)
+  vaihingen draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15819 (189 s)
+      step 400/1000: mean BCE 0.13726 (377 s)
+      step 600/1000: mean BCE 0.13003 (566 s)
+      step 800/1000: mean BCE 0.12492 (755 s)
+      step 1000/1000: mean BCE 0.12083 (944 s)
+    vaihingen draw 0 n100: L_B 76.76, L_A 76.28 (EV 300 tiles)
+  vaihingen draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.16306 (189 s)
+      step 400/1000: mean BCE 0.14092 (378 s)
+      step 600/1000: mean BCE 0.13364 (566 s)
+      step 800/1000: mean BCE 0.12848 (753 s)
+      step 1000/1000: mean BCE 0.12419 (942 s)
+    vaihingen draw 0 n200: L_B 77.39, L_A 77.02 (EV 300 tiles)
+  vaihingen draw 0 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.29003 (144 s)
+      step 400/1000: mean BCE 0.23964 (287 s)
+      step 600/1000: mean BCE 0.22611 (431 s)
+      step 800/1000: mean BCE 0.21713 (575 s)
+      step 1000/1000: mean BCE 0.20961 (718 s)
+    vaihingen draw 0 U: L_B 75.38, L_A 75.26 (EV 300 tiles)
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.20444 (47 s)
+      step 100/250: mean BCE 0.17056 (94 s)
+      step 150/250: mean BCE 0.15282 (141 s)
+      step 200/250: mean BCE 0.14309 (188 s)
+      step 250/250: mean BCE 0.13549 (235 s)
+    vaihingen draw 1 n5: L_B 76.02, L_A 75.36 (EV 300 tiles)
+  vaihingen draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.18186 (47 s)
+      step 100/250: mean BCE 0.16149 (95 s)
+      step 150/250: mean BCE 0.15219 (142 s)
+      step 200/250: mean BCE 0.14689 (189 s)
+      step 250/250: mean BCE 0.14275 (236 s)
+    vaihingen draw 1 n25: L_B 75.35, L_A 74.31 (EV 300 tiles)
+  vaihingen draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.16506 (95 s)
+      step 200/500: mean BCE 0.14349 (189 s)
+      step 300/500: mean BCE 0.13614 (283 s)
+      step 400/500: mean BCE 0.13103 (377 s)
+      step 500/500: mean BCE 0.12685 (472 s)
+    vaihingen draw 1 n50: L_B 75.82, L_A 75.30 (EV 300 tiles)
+  vaihingen draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15719 (189 s)
+      step 400/1000: mean BCE 0.13587 (377 s)
+      step 600/1000: mean BCE 0.12811 (566 s)
+      step 800/1000: mean BCE 0.12190 (754 s)
+      step 1000/1000: mean BCE 0.11704 (943 s)
+    vaihingen draw 1 n100: L_B 76.80, L_A 76.46 (EV 300 tiles)
+  vaihingen draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.16059 (189 s)
+      step 400/1000: mean BCE 0.13887 (377 s)
+      step 600/1000: mean BCE 0.13261 (566 s)
+      step 800/1000: mean BCE 0.12708 (756 s)
+      step 1000/1000: mean BCE 0.12268 (945 s)
+    vaihingen draw 1 n200: L_B 77.02, L_A 76.71 (EV 300 tiles)
+  vaihingen draw 1 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.28237 (144 s)
+      step 400/1000: mean BCE 0.23735 (288 s)
+      step 600/1000: mean BCE 0.22452 (431 s)
+      step 800/1000: mean BCE 0.21542 (575 s)
+      step 1000/1000: mean BCE 0.20767 (718 s)
+    vaihingen draw 1 U: L_B 75.43, L_A 75.39 (EV 300 tiles)
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.19825 (47 s)
+      step 100/250: mean BCE 0.15453 (95 s)
+      step 150/250: mean BCE 0.13888 (142 s)
+      step 200/250: mean BCE 0.12899 (189 s)
+      step 250/250: mean BCE 0.12195 (237 s)
+    vaihingen draw 2 n5: L_B 74.94, L_A 74.40 (EV 300 tiles)
+  vaihingen draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.18905 (47 s)
+      step 100/250: mean BCE 0.16224 (94 s)
+      step 150/250: mean BCE 0.14785 (142 s)
+      step 200/250: mean BCE 0.13987 (188 s)
+      step 250/250: mean BCE 0.13495 (235 s)
+    vaihingen draw 2 n25: L_B 75.63, L_A 74.63 (EV 300 tiles)
+  vaihingen draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.16667 (94 s)
+      step 200/500: mean BCE 0.14211 (189 s)
+      step 300/500: mean BCE 0.13305 (283 s)
+      step 400/500: mean BCE 0.12776 (378 s)
+      step 500/500: mean BCE 0.12361 (472 s)
+    vaihingen draw 2 n50: L_B 75.36, L_A 74.85 (EV 300 tiles)
+  vaihingen draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15167 (191 s)
+      step 400/1000: mean BCE 0.12785 (379 s)
+      step 600/1000: mean BCE 0.12070 (569 s)
+      step 800/1000: mean BCE 0.11548 (758 s)
+      step 1000/1000: mean BCE 0.11111 (946 s)
+    vaihingen draw 2 n100: L_B 76.66, L_A 76.47 (EV 300 tiles)
+  vaihingen draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.15998 (189 s)
+      step 400/1000: mean BCE 0.13777 (379 s)
+      step 600/1000: mean BCE 0.13121 (566 s)
+      step 800/1000: mean BCE 0.12639 (754 s)
+      step 1000/1000: mean BCE 0.12219 (943 s)
+    vaihingen draw 2 n200: L_B 76.61, L_A 76.36 (EV 300 tiles)
+  vaihingen draw 2 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.28433 (144 s)
+      step 400/1000: mean BCE 0.23647 (288 s)
+      step 600/1000: mean BCE 0.22372 (432 s)
+      step 800/1000: mean BCE 0.21514 (576 s)
+      step 1000/1000: mean BCE 0.20793 (721 s)
+    vaihingen draw 2 U: L_B 75.63, L_A 75.61 (EV 300 tiles)
+TRAIN vaihingen DONE
+######## uavid  Sun Nov  8 12:52:49 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000
+  uavid draw 0 n5: 5 tiles, 250 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 50/250: mean BCE 0.25033 (63 s)
+      step 100/250: mean BCE 0.20765 (126 s)
+      step 150/250: mean BCE 0.18424 (189 s)
+      step 200/250: mean BCE 0.17059 (252 s)
+      step 250/250: mean BCE 0.15951 (315 s)
+    uavid draw 0 n5: L_B 64.17, L_A 65.16 (EV 70 tiles)
+  uavid draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.26818 (63 s)
+      step 100/250: mean BCE 0.21418 (125 s)
+      step 150/250: mean BCE 0.17902 (187 s)
+      step 200/250: mean BCE 0.16633 (248 s)
+      step 250/250: mean BCE 0.16147 (310 s)
+    uavid draw 0 n25: L_B 65.56, L_A 61.44 (EV 70 tiles)
+  uavid draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.25051 (125 s)
+      step 200/500: mean BCE 0.18934 (249 s)
+      step 300/500: mean BCE 0.17243 (373 s)
+      step 400/500: mean BCE 0.16749 (497 s)
+      step 500/500: mean BCE 0.16395 (620 s)
+    uavid draw 0 n50: L_B 66.30, L_A 65.45 (EV 70 tiles)
+  uavid draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21858 (249 s)
+      step 400/1000: mean BCE 0.17478 (495 s)
+      step 600/1000: mean BCE 0.16587 (743 s)
+      step 800/1000: mean BCE 0.15871 (989 s)
+      step 1000/1000: mean BCE 0.15312 (1236 s)
+    uavid draw 0 n100: L_B 67.33, L_A 67.07 (EV 70 tiles)
+  uavid draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21446 (252 s)
+      step 400/1000: mean BCE 0.17259 (503 s)
+      step 600/1000: mean BCE 0.16351 (755 s)
+      step 800/1000: mean BCE 0.15584 (1006 s)
+      step 1000/1000: mean BCE 0.14952 (1258 s)
+    uavid draw 0 n200: L_B 67.31, L_A 66.76 (EV 70 tiles)
+  uavid draw 0 U: 200 tiles, 1000 steps, unseen ['road', 'vegetation']
+      step 200/1000: mean BCE 0.25317 (207 s)
+      step 400/1000: mean BCE 0.18277 (414 s)
+      step 600/1000: mean BCE 0.15760 (622 s)
+      step 800/1000: mean BCE 0.13942 (829 s)
+      step 1000/1000: mean BCE 0.12742 (1035 s)
+    uavid draw 0 U: L_B 64.50, L_A 64.45 (EV 70 tiles)
+  uavid draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.28018 (62 s)
+      step 100/250: mean BCE 0.22437 (125 s)
+      step 150/250: mean BCE 0.19858 (187 s)
+      step 200/250: mean BCE 0.18510 (249 s)
+      step 250/250: mean BCE 0.17711 (311 s)
+    uavid draw 1 n5: L_B 64.70, L_A 65.19 (EV 70 tiles)
+  uavid draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.27935 (62 s)
+      step 100/250: mean BCE 0.23160 (124 s)
+      step 150/250: mean BCE 0.19434 (187 s)
+      step 200/250: mean BCE 0.17728 (248 s)
+      step 250/250: mean BCE 0.17224 (309 s)
+    uavid draw 1 n25: L_B 65.18, L_A 62.43 (EV 70 tiles)
+  uavid draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.24271 (125 s)
+      step 200/500: mean BCE 0.18503 (252 s)
+      step 300/500: mean BCE 0.17390 (375 s)
+      step 400/500: mean BCE 0.16740 (500 s)
+      step 500/500: mean BCE 0.16195 (624 s)
+    uavid draw 1 n50: L_B 65.79, L_A 65.31 (EV 70 tiles)
+  uavid draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21769 (252 s)
+      step 400/1000: mean BCE 0.17439 (505 s)
+      step 600/1000: mean BCE 0.16601 (757 s)
+      step 800/1000: mean BCE 0.15860 (1008 s)
+      step 1000/1000: mean BCE 0.15169 (1261 s)
+    uavid draw 1 n100: L_B 66.76, L_A 66.36 (EV 70 tiles)
+  uavid draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21613 (249 s)
+      step 400/1000: mean BCE 0.17340 (496 s)
+      step 600/1000: mean BCE 0.16394 (744 s)
+      step 800/1000: mean BCE 0.15620 (993 s)
+      step 1000/1000: mean BCE 0.14986 (1239 s)
+    uavid draw 1 n200: L_B 66.87, L_A 66.34 (EV 70 tiles)
+  uavid draw 1 U: 200 tiles, 1000 steps, unseen ['road', 'vegetation']
+      step 200/1000: mean BCE 0.27626 (207 s)
+      step 400/1000: mean BCE 0.19082 (415 s)
+      step 600/1000: mean BCE 0.17087 (623 s)
+      step 800/1000: mean BCE 0.15118 (830 s)
+      step 1000/1000: mean BCE 0.13676 (1037 s)
+    uavid draw 1 U: L_B 63.67, L_A 63.68 (EV 70 tiles)
+  uavid draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.23140 (63 s)
+      step 100/250: mean BCE 0.19593 (126 s)
+      step 150/250: mean BCE 0.17202 (188 s)
+      step 200/250: mean BCE 0.16391 (251 s)
+      step 250/250: mean BCE 0.15746 (314 s)
+    uavid draw 2 n5: L_B 65.32, L_A 65.14 (EV 70 tiles)
+  uavid draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.25102 (62 s)
+      step 100/250: mean BCE 0.21456 (124 s)
+      step 150/250: mean BCE 0.19019 (186 s)
+      step 200/250: mean BCE 0.17582 (248 s)
+      step 250/250: mean BCE 0.16860 (310 s)
+    uavid draw 2 n25: L_B 64.76, L_A 64.25 (EV 70 tiles)
+  uavid draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.24677 (126 s)
+      step 200/500: mean BCE 0.19028 (252 s)
+      step 300/500: mean BCE 0.17113 (377 s)
+      step 400/500: mean BCE 0.16456 (503 s)
+      step 500/500: mean BCE 0.15984 (628 s)
+    uavid draw 2 n50: L_B 66.16, L_A 65.62 (EV 70 tiles)
+  uavid draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21802 (246 s)
+      step 400/1000: mean BCE 0.17141 (493 s)
+      step 600/1000: mean BCE 0.16270 (740 s)
+      step 800/1000: mean BCE 0.15582 (987 s)
+      step 1000/1000: mean BCE 0.15014 (1234 s)
+    uavid draw 2 n100: L_B 66.31, L_A 65.83 (EV 70 tiles)
+  uavid draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.22265 (248 s)
+      step 400/1000: mean BCE 0.17466 (496 s)
+      step 600/1000: mean BCE 0.16517 (744 s)
+      step 800/1000: mean BCE 0.15787 (992 s)
+      step 1000/1000: mean BCE 0.15171 (1240 s)
+    uavid draw 2 n200: L_B 67.05, L_A 66.46 (EV 70 tiles)
+  uavid draw 2 U: 200 tiles, 1000 steps, unseen ['road', 'vegetation']
+      step 200/1000: mean BCE 0.24496 (204 s)
+      step 400/1000: mean BCE 0.17640 (409 s)
+      step 600/1000: mean BCE 0.14975 (613 s)
+      step 800/1000: mean BCE 0.13343 (815 s)
+      step 1000/1000: mean BCE 0.12329 (1018 s)
+    uavid draw 2 U: L_B 63.88, L_A 63.72 (EV 70 tiles)
+TRAIN uavid DONE
+######## dlrsd  Sun Nov  8 05:49:37 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000
+  dlrsd draw 0 n5: 5 tiles, 250 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 50/250: mean BCE 0.09464 (106 s)
+      step 100/250: mean BCE 0.07442 (211 s)
+      step 150/250: mean BCE 0.06220 (315 s)
+      step 200/250: mean BCE 0.05491 (421 s)
+      step 250/250: mean BCE 0.05012 (527 s)
+    dlrsd draw 0 n5: L_B 32.59, L_A 32.82 (EV 300 tiles)
+  dlrsd draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.12284 (106 s)
+      step 100/250: mean BCE 0.10848 (211 s)
+      step 150/250: mean BCE 0.10014 (317 s)
+      step 200/250: mean BCE 0.09328 (422 s)
+      step 250/250: mean BCE 0.08792 (528 s)
+nohup: ignoring input
+######## 0 self-tests, paths  Sun Nov  8 06:34:15 PM IST 2026
+    ✅ unseen classes: every third real class from the second (LoveDA road, forest; ISPRS building, car)
+    ✅ per-tile confusions add up to the confusion of the summed histogram; batched IoU = per_class_iou
+    ✅ scene bootstrap: identity first, tiles of one scene move together
+    ✅ fair_eval.py runs on the fake caches (it writes the record)
+    ✅ nested calibration subsets (5 inside 25), disjoint from EV300
+    ✅ draws 0 and 1 give different subsets and evaluation tiles
+    ✅ G-lev: published_draw reproduces fair_eval's tau_b, w and tau_c exactly on all three draws (w [[0.97, 1.67, 0.92, 0.67], [0.96, 1.68, 0.93, 0.67], [0.96, 1.68, 0.93, 0.67]])
+    ✅ G-lev stops a draw whose recorded scale differs
+    ✅ unseen query: its residual stays exactly zero while the others learn
+    ✅ training lowers the loss (0.875 -> 0.706)
+    ✅ training is deterministic for a fixed seed (CPU)
+  | B1 | ⭐ | with 25 labelled tiles, learned prompts + τ beat both levers fitted on the same 25: L_B − P_C > 0 with its scene interval > 0 on ≥ 3 of 5 | loveda +4.66 [+4.62, +4.68], potsdam +4.66 [+4.62, +4.68], vaihingen +4.66 [+4.62, +4.68], uavid +4.66 [+4.62, +4.68], dlrsd +4.66 [+4.62, +4.68] | ✅ |
+  | B2 |  | with 5 tiles they do no harm: L_B − P_B ≥ 0 on ≥ 3 of 5 | loveda -0.40 [-0.40, -0.40], potsdam -0.40 [-0.40, -0.40], vaihingen -0.40 [-0.40, -0.40], uavid -0.40 [-0.40, -0.40], dlrsd -0.40 [-0.40, -0.40] | ⛔ |
+  | B3 | ⭐ | the open vocabulary survives: on classes never labelled, L − P ≥ -0.5 on ≥ 4 of 5 | loveda +0.21 [+0.21, +0.21], potsdam +0.21 [+0.21, +0.21], vaihingen +0.21 [+0.21, +0.21], uavid +0.21 [+0.21, +0.21], dlrsd +0.21 [+0.21, +0.21] | ✅ |
+  | B4 |  | Stage A replicates over three draws: at 200 tiles L_B − P_C > 0 with interval > 0 on ≥ 3 of 5 | loveda +4.66 [+4.62, +4.68], potsdam +4.66 [+4.62, +4.68], vaihingen +4.66 [+4.62, +4.68], uavid +4.66 [+4.62, +4.68], dlrsd +4.66 [+4.62, +4.68] | ✅ |
+  | X |  | zero target labels across domains (Potsdam ↔ Vaihingen): prompts learned on one beat the published prompts on the other at the published τ, both directions | potsdam→vaihingen -8.04 [-8.06, -7.99], vaihingen→potsdam +1.61 [+1.60, +1.61] | ⛔ |
+  - B1 ✅: learned prompts pay with 25 labelled tiles, beyond both levers. Next (Stage C, its own pre-registration): a supervised student and student fusion at equal labels on the same tiles, then the method write-up.
+  - B3 ✅: classes never labelled are not harmed; the method keeps its open vocabulary.
+  - X ⛔: prompts must be learned on the target domain (as S2 and the word rule predicted); reported as the cross-domain arm, with no transfer claim.
+    ✅ scorer: B1 ✅ (learned > scale at 25), B2 ⛔ (below lever 1 at 5), B3 ✅ (unseen +), X ⛔ (one direction loses)
+    ✅ scorer: per-class table, cost line and the generated branch
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; calibration images /home/priyanshu/data/uavid_train_real/img
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+######## 1 published arms (CPU, caches)  Sun Nov  8 06:36:36 PM IST 2026
+    loveda draw 0: published arms done before
+    loveda draw 1: published arms done before
+    loveda draw 2: published arms done before
+  PUBLISHED loveda DONE
+    potsdam draw 0: published arms done before
+    potsdam draw 1: published arms done before
+    potsdam draw 2: published arms done before
+  PUBLISHED potsdam DONE
+    vaihingen draw 0: published arms done before
+    vaihingen draw 1: published arms done before
+    vaihingen draw 2: published arms done before
+  PUBLISHED vaihingen DONE
+    uavid draw 0: published arms done before
+    uavid draw 1: published arms done before
+    uavid draw 2: published arms done before
+  PUBLISHED uavid DONE
+    dlrsd draw 0: published arms done before
+    dlrsd draw 1: published arms done before
+    dlrsd draw 2: published arms done before
+  PUBLISHED dlrsd DONE
+######## 2 smoke: first dataset, draw 0, 3 tiles  Sun Nov  8 06:36:37 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  loveda draw 0 n5: 3 tiles, 3 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 1/3: mean BCE 0.28895 (2 s)
+      step 2/3: mean BCE 0.28572 (3 s)
+      step 3/3: mean BCE 0.11171 (5 s)
+    loveda draw 0 n5: L_B 28.16, L_A 36.45 (EV 3 tiles)
+  smoke: s/step 1.51, exact s/tile 0.92, peak 4671 MB
+  ETA for loveda: per draw 4000 training steps x 1.51 s + 2380 scoring passes x 0.92 s = 2.3 h; x 3 draws = 6.9 h (other datasets scale with their number of query words)
+######## 3 datasets  Sun Nov  8 06:37:05 PM IST 2026
+######## loveda  Sun Nov  8 06:37:05 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  loveda draw 0 n5: done before
+  loveda draw 0 n25: done before
+  loveda draw 0 n50: done before
+  loveda draw 0 n100: done before
+  loveda draw 0 n200: done before
+  loveda draw 0 U: done before
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 1 n5: done before
+  loveda draw 1 n25: done before
+  loveda draw 1 n50: done before
+  loveda draw 1 n100: done before
+  loveda draw 1 n200: done before
+  loveda draw 1 U: done before
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 2 n5: done before
+  loveda draw 2 n25: done before
+  loveda draw 2 n50: done before
+  loveda draw 2 n100: done before
+  loveda draw 2 n200: done before
+  loveda draw 2 U: done before
+TRAIN loveda DONE
+######## potsdam  Sun Nov  8 06:37:21 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000
+  potsdam draw 0 n5: done before
+  potsdam draw 0 n25: done before
+  potsdam draw 0 n50: done before
+  potsdam draw 0 n100: done before
+  potsdam draw 0 n200: done before
+  potsdam draw 0 U: done before
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 1 n5: done before
+  potsdam draw 1 n25: done before
+  potsdam draw 1 n50: done before
+  potsdam draw 1 n100: done before
+  potsdam draw 1 n200: done before
+  potsdam draw 1 U: done before
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 2 n5: done before
+  potsdam draw 2 n25: done before
+  potsdam draw 2 n50: done before
+  potsdam draw 2 n100: done before
+  potsdam draw 2 n200: done before
+  potsdam draw 2 U: done before
+TRAIN potsdam DONE
+######## vaihingen  Sun Nov  8 06:37:34 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000
+  vaihingen draw 0 n5: done before
+  vaihingen draw 0 n25: done before
+  vaihingen draw 0 n50: done before
+  vaihingen draw 0 n100: done before
+  vaihingen draw 0 n200: done before
+  vaihingen draw 0 U: done before
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 1 n5: done before
+  vaihingen draw 1 n25: done before
+  vaihingen draw 1 n50: done before
+  vaihingen draw 1 n100: done before
+  vaihingen draw 1 n200: done before
+  vaihingen draw 1 U: done before
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 2 n5: done before
+  vaihingen draw 2 n25: done before
+  vaihingen draw 2 n50: done before
+  vaihingen draw 2 n100: done before
+  vaihingen draw 2 n200: done before
+  vaihingen draw 2 U: done before
+TRAIN vaihingen DONE
+######## uavid  Sun Nov  8 06:37:48 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000
+  uavid draw 0 n5: done before
+  uavid draw 0 n25: done before
+  uavid draw 0 n50: done before
+  uavid draw 0 n100: done before
+  uavid draw 0 n200: done before
+  uavid draw 0 U: done before
+  uavid draw 1 n5: done before
+  uavid draw 1 n25: done before
+  uavid draw 1 n50: done before
+  uavid draw 1 n100: done before
+  uavid draw 1 n200: done before
+  uavid draw 1 U: done before
+  uavid draw 2 n5: done before
+  uavid draw 2 n25: done before
+  uavid draw 2 n50: done before
+  uavid draw 2 n100: done before
+  uavid draw 2 n200: done before
+  uavid draw 2 U: done before
+TRAIN uavid DONE
+######## dlrsd  Sun Nov  8 06:38:04 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000
+  dlrsd draw 0 n5: done before
+  dlrsd draw 0 n25: 25 tiles, 250 steps
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/utils/checkpoint.py:1399: FutureWarning: `torch.cpu.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cpu', args...)` instead.
+  with device_autocast_ctx, torch.cpu.amp.autocast(**cpu_autocast_kwargs), recompute_context:  # type: ignore[attr-defined]
+      step 50/250: mean BCE 0.12282 (106 s)
+      step 100/250: mean BCE 0.10846 (212 s)
+      step 150/250: mean BCE 0.10011 (319 s)
+      step 200/250: mean BCE 0.09321 (426 s)
+      step 250/250: mean BCE 0.08784 (533 s)
+    dlrsd draw 0 n25: L_B 35.57, L_A 38.89 (EV 300 tiles)
+  dlrsd draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.12428 (211 s)
+      step 200/500: mean BCE 0.11207 (424 s)
+      step 300/500: mean BCE 0.10394 (637 s)
+      step 400/500: mean BCE 0.09701 (853 s)
+      step 500/500: mean BCE 0.09149 (1066 s)
+    dlrsd draw 0 n50: L_B 43.36, L_A 46.76 (EV 300 tiles)
+  dlrsd draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.12108 (426 s)
+      step 400/1000: mean BCE 0.10419 (851 s)
+      step 600/1000: mean BCE 0.09484 (1277 s)
+      step 800/1000: mean BCE 0.08847 (1696 s)
+      step 1000/1000: mean BCE 0.08366 (2115 s)
+    dlrsd draw 0 n100: L_B 50.74, L_A 50.83 (EV 300 tiles)
+  dlrsd draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.11754 (427 s)
+      step 400/1000: mean BCE 0.10079 (852 s)
+      step 600/1000: mean BCE 0.09282 (1278 s)
+      step 800/1000: mean BCE 0.08744 (1700 s)
+      step 1000/1000: mean BCE 0.08310 (2125 s)
+    dlrsd draw 0 n200: L_B 49.80, L_A 49.78 (EV 300 tiles)
+  dlrsd draw 0 U: 200 tiles, 1000 steps, unseen ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']
+      step 200/1000: mean BCE 0.12817 (281 s)
+      step 400/1000: mean BCE 0.10710 (560 s)
+      step 600/1000: mean BCE 0.09682 (841 s)
+      step 800/1000: mean BCE 0.09019 (1124 s)
+      step 1000/1000: mean BCE 0.08615 (1403 s)
+    dlrsd draw 0 U: L_B 36.94, L_A 35.21 (EV 300 tiles)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.12303 (107 s)
+      step 100/250: mean BCE 0.10654 (214 s)
+      step 150/250: mean BCE 0.09574 (321 s)
+      step 200/250: mean BCE 0.08734 (426 s)
+      step 250/250: mean BCE 0.08079 (534 s)
+    dlrsd draw 1 n5: L_B 37.09, L_A 40.29 (EV 300 tiles)
+  dlrsd draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.13182 (106 s)
+      step 100/250: mean BCE 0.12172 (212 s)
+      step 150/250: mean BCE 0.11359 (318 s)
+      step 200/250: mean BCE 0.10628 (424 s)
+      step 250/250: mean BCE 0.09951 (530 s)
+    dlrsd draw 1 n25: L_B 39.15, L_A 39.40 (EV 300 tiles)
+  dlrsd draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.12528 (214 s)
+      step 200/500: mean BCE 0.11119 (425 s)
+      step 300/500: mean BCE 0.10135 (636 s)
+      step 400/500: mean BCE 0.09446 (848 s)
+      step 500/500: mean BCE 0.08970 (1057 s)
+    dlrsd draw 1 n50: L_B 41.01, L_A 44.54 (EV 300 tiles)
+  dlrsd draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.12107 (423 s)
+      step 400/1000: mean BCE 0.10260 (849 s)
+      step 600/1000: mean BCE 0.09371 (1270 s)
+      step 800/1000: mean BCE 0.08811 (1692 s)
+      step 1000/1000: mean BCE 0.08377 (2119 s)
+    dlrsd draw 1 n100: L_B 48.65, L_A 49.94 (EV 300 tiles)
+  dlrsd draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.12066 (428 s)
+      step 400/1000: mean BCE 0.10443 (852 s)
+      step 600/1000: mean BCE 0.09679 (1274 s)
+      step 800/1000: mean BCE 0.09174 (1699 s)
+      step 1000/1000: mean BCE 0.08764 (2122 s)
+    dlrsd draw 1 n200: L_B 52.39, L_A 50.92 (EV 300 tiles)
+  dlrsd draw 1 U: 200 tiles, 1000 steps, unseen ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']
+      step 200/1000: mean BCE 0.12608 (281 s)
+      step 400/1000: mean BCE 0.10465 (563 s)
+      step 600/1000: mean BCE 0.09564 (843 s)
+      step 800/1000: mean BCE 0.09029 (1120 s)
+      step 1000/1000: mean BCE 0.08648 (1400 s)
+    dlrsd draw 1 U: L_B 40.53, L_A 40.51 (EV 300 tiles)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.12438 (104 s)
+      step 100/250: mean BCE 0.09670 (210 s)
+      step 150/250: mean BCE 0.07750 (314 s)
+      step 200/250: mean BCE 0.06483 (418 s)
+      step 250/250: mean BCE 0.05533 (524 s)
+    dlrsd draw 2 n5: L_B 43.24, L_A 43.26 (EV 300 tiles)
+  dlrsd draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.14484 (106 s)
+      step 100/250: mean BCE 0.13090 (213 s)
+      step 150/250: mean BCE 0.12149 (320 s)
+      step 200/250: mean BCE 0.11386 (426 s)
+      step 250/250: mean BCE 0.10778 (532 s)
+    dlrsd draw 2 n25: L_B 44.60, L_A 46.95 (EV 300 tiles)
+  dlrsd draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.12961 (213 s)
+      step 200/500: mean BCE 0.11522 (423 s)
+      step 300/500: mean BCE 0.10651 (632 s)
+      step 400/500: mean BCE 0.10019 (842 s)
+      step 500/500: mean BCE 0.09509 (1054 s)
+    dlrsd draw 2 n50: L_B 47.26, L_A 48.79 (EV 300 tiles)
+  dlrsd draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.12457 (424 s)
+      step 400/1000: mean BCE 0.10677 (846 s)
+      step 600/1000: mean BCE 0.09650 (1273 s)
+      step 800/1000: mean BCE 0.08981 (1695 s)
+      step 1000/1000: mean BCE 0.08533 (2115 s)
+    dlrsd draw 2 n100: L_B 53.59, L_A 55.85 (EV 300 tiles)
+  dlrsd draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.12261 (425 s)
+      step 400/1000: mean BCE 0.10459 (847 s)
+      step 600/1000: mean BCE 0.09606 (1273 s)
+      step 800/1000: mean BCE 0.08967 (1695 s)
+      step 1000/1000: mean BCE 0.08543 (2118 s)
+    dlrsd draw 2 n200: L_B 59.57, L_A 59.80 (EV 300 tiles)
+  dlrsd draw 2 U: 200 tiles, 1000 steps, unseen ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']
+      step 200/1000: mean BCE 0.13861 (280 s)
+      step 400/1000: mean BCE 0.11541 (561 s)
+      step 600/1000: mean BCE 0.10383 (840 s)
+      step 800/1000: mean BCE 0.09713 (1121 s)
+      step 1000/1000: mean BCE 0.09287 (1402 s)
+    dlrsd draw 2 U: L_B 45.87, L_A 45.00 (EV 300 tiles)
+TRAIN dlrsd DONE
+######## 4 cross-domain  Mon Nov  9 03:19:03 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stageb.py:461: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(out / ('R_%s_d%d_n200.pt' % (a.src, d)), map_location=G.dev))
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam -> vaihingen draw 0: L_X 70.21
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam -> vaihingen draw 1: L_X 70.75
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam -> vaihingen draw 2: L_X 70.52
+CROSS potsdam -> vaihingen DONE
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stageb.py:461: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(out / ('R_%s_d%d_n200.pt' % (a.src, d)), map_location=G.dev))
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen -> potsdam draw 0: L_X 67.10
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen -> potsdam draw 1: L_X 68.94
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen -> potsdam draw 2: L_X 69.18
+CROSS vaihingen -> potsdam DONE
+######## 5 score, commit, push  Mon Nov  9 03:38:51 AM IST 2026
+| B1 | ⭐ | with 25 labelled tiles, learned prompts + τ beat both levers fitted on the same 25: L_B − P_C > 0 with its scene interval > 0 on ≥ 3 of 5 | loveda +1.25 [+0.17, +2.33], potsdam -1.51 [-2.28, -0.67], vaihingen +1.94 [+1.46, +2.41], uavid +0.51 [-0.97, +0.88], dlrsd +1.47 [+0.20, +2.79] | ✅ |
+| B2 |  | with 5 tiles they do no harm: L_B − P_B ≥ 0 on ≥ 3 of 5 | loveda -0.13 [-1.27, +0.91], potsdam +4.41 [+3.60, +5.27], vaihingen +2.38 [+2.00, +2.88], uavid +7.82 [+5.10, +9.49], dlrsd +5.47 [+4.11, +6.82] | ✅ |
+| B3 | ⭐ | the open vocabulary survives: on classes never labelled, L − P ≥ -0.5 on ≥ 4 of 5 | loveda +1.31 [+0.45, +2.18], potsdam -0.01 [-1.34, +1.23], vaihingen -0.44 [-1.11, +0.08], uavid +3.46 [+1.47, +5.40], dlrsd +4.00 [+2.64, +5.74] | ✅ |
+| B4 |  | Stage A replicates over three draws: at 200 tiles L_B − P_C > 0 with interval > 0 on ≥ 3 of 5 | loveda +0.46 [-0.73, +1.55], potsdam +2.46 [+1.61, +3.19], vaihingen +3.03 [+2.44, +3.64], uavid +2.26 [-0.72, +2.96], dlrsd +10.00 [+8.35, +11.58] | ✅ |
+| X |  | zero target labels across domains (Potsdam ↔ Vaihingen): prompts learned on one beat the published prompts on the other at the published τ, both directions | potsdam→vaihingen -1.03 [-2.02, -0.11], vaihingen→potsdam +2.37 [+1.79, +2.97] | ⛔ |

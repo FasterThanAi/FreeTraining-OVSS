@@ -1,0 +1,148 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000
+  uavid draw 0 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.25033 (63 s)
+      step 100/250: mean BCE 0.20765 (126 s)
+      step 150/250: mean BCE 0.18424 (189 s)
+      step 200/250: mean BCE 0.17059 (252 s)
+      step 250/250: mean BCE 0.15951 (315 s)
+    uavid draw 0 n5: L_B 64.17, L_A 65.16 (EV 70 tiles)
+  uavid draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.26818 (63 s)
+      step 100/250: mean BCE 0.21418 (125 s)
+      step 150/250: mean BCE 0.17902 (187 s)
+      step 200/250: mean BCE 0.16633 (248 s)
+      step 250/250: mean BCE 0.16147 (310 s)
+    uavid draw 0 n25: L_B 65.56, L_A 61.44 (EV 70 tiles)
+  uavid draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.25051 (125 s)
+      step 200/500: mean BCE 0.18934 (249 s)
+      step 300/500: mean BCE 0.17243 (373 s)
+      step 400/500: mean BCE 0.16749 (497 s)
+      step 500/500: mean BCE 0.16395 (620 s)
+    uavid draw 0 n50: L_B 66.30, L_A 65.45 (EV 70 tiles)
+  uavid draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21858 (249 s)
+      step 400/1000: mean BCE 0.17478 (495 s)
+      step 600/1000: mean BCE 0.16587 (743 s)
+      step 800/1000: mean BCE 0.15871 (989 s)
+      step 1000/1000: mean BCE 0.15312 (1236 s)
+    uavid draw 0 n100: L_B 67.33, L_A 67.07 (EV 70 tiles)
+  uavid draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21446 (252 s)
+      step 400/1000: mean BCE 0.17259 (503 s)
+      step 600/1000: mean BCE 0.16351 (755 s)
+      step 800/1000: mean BCE 0.15584 (1006 s)
+      step 1000/1000: mean BCE 0.14952 (1258 s)
+    uavid draw 0 n200: L_B 67.31, L_A 66.76 (EV 70 tiles)
+  uavid draw 0 U: 200 tiles, 1000 steps, unseen ['road', 'vegetation']
+      step 200/1000: mean BCE 0.25317 (207 s)
+      step 400/1000: mean BCE 0.18277 (414 s)
+      step 600/1000: mean BCE 0.15760 (622 s)
+      step 800/1000: mean BCE 0.13942 (829 s)
+      step 1000/1000: mean BCE 0.12742 (1035 s)
+    uavid draw 0 U: L_B 64.50, L_A 64.45 (EV 70 tiles)
+  uavid draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.28018 (62 s)
+      step 100/250: mean BCE 0.22437 (125 s)
+      step 150/250: mean BCE 0.19858 (187 s)
+      step 200/250: mean BCE 0.18510 (249 s)
+      step 250/250: mean BCE 0.17711 (311 s)
+    uavid draw 1 n5: L_B 64.70, L_A 65.19 (EV 70 tiles)
+  uavid draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.27935 (62 s)
+      step 100/250: mean BCE 0.23160 (124 s)
+      step 150/250: mean BCE 0.19434 (187 s)
+      step 200/250: mean BCE 0.17728 (248 s)
+      step 250/250: mean BCE 0.17224 (309 s)
+    uavid draw 1 n25: L_B 65.18, L_A 62.43 (EV 70 tiles)
+  uavid draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.24271 (125 s)
+      step 200/500: mean BCE 0.18503 (252 s)
+      step 300/500: mean BCE 0.17390 (375 s)
+      step 400/500: mean BCE 0.16740 (500 s)
+      step 500/500: mean BCE 0.16195 (624 s)
+    uavid draw 1 n50: L_B 65.79, L_A 65.31 (EV 70 tiles)
+  uavid draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21769 (252 s)
+      step 400/1000: mean BCE 0.17439 (505 s)
+      step 600/1000: mean BCE 0.16601 (757 s)
+      step 800/1000: mean BCE 0.15860 (1008 s)
+      step 1000/1000: mean BCE 0.15169 (1261 s)
+    uavid draw 1 n100: L_B 66.76, L_A 66.36 (EV 70 tiles)
+  uavid draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21613 (249 s)
+      step 400/1000: mean BCE 0.17340 (496 s)
+      step 600/1000: mean BCE 0.16394 (744 s)
+      step 800/1000: mean BCE 0.15620 (993 s)
+      step 1000/1000: mean BCE 0.14986 (1239 s)
+    uavid draw 1 n200: L_B 66.87, L_A 66.34 (EV 70 tiles)
+  uavid draw 1 U: 200 tiles, 1000 steps, unseen ['road', 'vegetation']
+      step 200/1000: mean BCE 0.27626 (207 s)
+      step 400/1000: mean BCE 0.19082 (415 s)
+      step 600/1000: mean BCE 0.17087 (623 s)
+      step 800/1000: mean BCE 0.15118 (830 s)
+      step 1000/1000: mean BCE 0.13676 (1037 s)
+    uavid draw 1 U: L_B 63.67, L_A 63.68 (EV 70 tiles)
+  uavid draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.23140 (63 s)
+      step 100/250: mean BCE 0.19593 (126 s)
+      step 150/250: mean BCE 0.17202 (188 s)
+      step 200/250: mean BCE 0.16391 (251 s)
+      step 250/250: mean BCE 0.15746 (314 s)
+    uavid draw 2 n5: L_B 65.32, L_A 65.14 (EV 70 tiles)
+  uavid draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.25102 (62 s)
+      step 100/250: mean BCE 0.21456 (124 s)
+      step 150/250: mean BCE 0.19019 (186 s)
+      step 200/250: mean BCE 0.17582 (248 s)
+      step 250/250: mean BCE 0.16860 (310 s)
+    uavid draw 2 n25: L_B 64.76, L_A 64.25 (EV 70 tiles)
+  uavid draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.24677 (126 s)
+      step 200/500: mean BCE 0.19028 (252 s)
+      step 300/500: mean BCE 0.17113 (377 s)
+      step 400/500: mean BCE 0.16456 (503 s)
+      step 500/500: mean BCE 0.15984 (628 s)
+    uavid draw 2 n50: L_B 66.16, L_A 65.62 (EV 70 tiles)
+  uavid draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21802 (246 s)
+      step 400/1000: mean BCE 0.17141 (493 s)
+      step 600/1000: mean BCE 0.16270 (740 s)
+      step 800/1000: mean BCE 0.15582 (987 s)
+      step 1000/1000: mean BCE 0.15014 (1234 s)
+    uavid draw 2 n100: L_B 66.31, L_A 65.83 (EV 70 tiles)
+  uavid draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.22265 (248 s)
+      step 400/1000: mean BCE 0.17466 (496 s)
+      step 600/1000: mean BCE 0.16517 (744 s)
+      step 800/1000: mean BCE 0.15787 (992 s)
+      step 1000/1000: mean BCE 0.15171 (1240 s)
+    uavid draw 2 n200: L_B 67.05, L_A 66.46 (EV 70 tiles)
+  uavid draw 2 U: 200 tiles, 1000 steps, unseen ['road', 'vegetation']
+      step 200/1000: mean BCE 0.24496 (204 s)
+      step 400/1000: mean BCE 0.17640 (409 s)
+      step 600/1000: mean BCE 0.14975 (613 s)
+      step 800/1000: mean BCE 0.13343 (815 s)
+      step 1000/1000: mean BCE 0.12329 (1018 s)
+    uavid draw 2 U: L_B 63.88, L_A 63.72 (EV 70 tiles)
+TRAIN uavid DONE
+  uavid G-init: agreement 1.00000, max |delta| 0.0000
+  uavid draw 0 n5: done before
+  uavid draw 0 n25: done before
+  uavid draw 0 n50: done before
+  uavid draw 0 n100: done before
+  uavid draw 0 n200: done before
+  uavid draw 0 U: done before
+  uavid draw 1 n5: done before
+  uavid draw 1 n25: done before
+  uavid draw 1 n50: done before
+  uavid draw 1 n100: done before
+  uavid draw 1 n200: done before
+  uavid draw 1 U: done before
+  uavid draw 2 n5: done before
+  uavid draw 2 n25: done before
+  uavid draw 2 n50: done before
+  uavid draw 2 n100: done before
+  uavid draw 2 n200: done before
+  uavid draw 2 U: done before
+TRAIN uavid DONE
