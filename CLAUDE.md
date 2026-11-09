@@ -276,18 +276,40 @@ have room, and with the same 200 tiles they beat both levers.**
   unseen classes, cross-domain arm, student at equal labels, prompts + student fusion, cost).
 - Cost: 0.9–2.1 s per training step, 4.6–4.9 GB peak; scoring is the published pipeline (0.6–1.2 s/tile).
 
-**Queued (GPU, ~32 h): Stage B, `prereg/predict_prompt_stageb.md`.**
-- Script `scripts/prompt_stageb.py` (it reuses Stage A's code); runner `scripts/run_prompt_stageb.sh`; results in
-  `results/promptb/SCORECARD.md`.
-- Design:
-  - three recorded draws, label curve n = 5/25/50/100/200 (nested subsets);
-  - scene-bootstrap intervals;
-  - an unseen-class unit (every third real class is never labelled);
-  - a cross-domain arm Potsdam ↔ Vaihingen (expected to fail).
-- Predictions: B1 ⭐ at n = 25, L_B − P_C > 0 with interval > 0 on ≥ 3 of 5; B2 n = 5 no harm; B3 ⭐ unseen classes
-  ≥ −0.5 on ≥ 4 of 5; B4 Stage A replicates at 200; X.
-- Gate G-lev: the published arms at n = 200 reproduce the record's τ_b, w and τ_c exactly, on every draw.
-- The student and student fusion at equal labels are Stage C, only if B1 passes.
+✅ **STAGE B SCORED 9 Nov (`822da2c`, `results/promptb/SCORECARD.md`): B1 ✅ B2 ✅ B3 ✅ B4 ✅ X ⛔ (X expected).**
+- Gates exact: G-lev 15 of 15 draws; G-init 1.00000 / 0.0000 on all 5 datasets; draw-0 P_B/P_C at 200 equal Stage A's.
+  Draw-0 L_B(200) is within 0.5 of Stage A's (same budget, other tile order): training randomness ~±0.5, not in the
+  intervals.
+- **B1 passes by the narrowest margin (3 of 5).** n = 25, L_B − P_C (land-cover, mean of 3 draws, scene CI):
+  - pass: LoveDA +1.25 [+0.17, +2.33], Vaihingen +1.94 [+1.46, +2.41], DLRSD +1.47 [+0.20, +2.79];
+  - fail: UAVid +0.51 (CI spans 0); Potsdam −1.51 [−2.28, −0.67], significantly worse (tree −9.14).
+- B2 4 of 5 (LoveDA −0.13). B4 3 of 5: Potsdam +2.46, Vaihingen +3.03, DLRSD +10.00; LoveDA +0.46 and UAVid +2.26
+  have CIs spanning 0.
+- B3 5 of 5, unseen classes L − P: LoveDA +1.31, Potsdam −0.01, Vaihingen −0.44 (bar −0.5), UAVid +3.46, DLRSD +4.00.
+- X ⛔: Potsdam→Vaihingen −1.03 [−2.02, −0.11]; Vaihingen→Potsdam +2.37 [+1.79, +2.97].
+- **Reading (the generated branch sentence overstates it):**
+  - LoveDA's B1 pass is isolated. n = 50 −0.53, n = 100 +0.50 n.s., n = 200 +0.46 n.s.
+  - At 25 tiles the levers are below the base on LoveDA (P_B − P_A −0.38), so L_B − P_A is only +0.45 there.
+  - Potsdam: the scale beats prompts at 5–25 tiles; prompts lead from 50 (+0.81, +1.34, +2.46).
+  - Consistent wins:
+    - Vaihingen at every budget (+1.94 to +3.08);
+    - DLRSD, rising to +10.00;
+    - LoveDA water loses at every budget (n = 200 −6.19), as in Stage A.
+  - **Descriptive, post hoc:** with 5 tiles, refitting τ hurts (P_B − P_A: LoveDA −2.33, Potsdam −1.42, DLRSD −5.83).
+    Learned prompts at the published τ (L_A − P_A) give Potsdam +4.68, Vaihingen +3.43, UAVid +8.02, DLRSD +0.78,
+    LoveDA −0.68.
+  - **Unseen classes are mostly an argmax-competition effect.** The unseen classes that were stealing pixels lose
+    about 1 IoU each: LoveDA road −1.07, Potsdam building −0.92, Vaihingen car −0.89, UAVid road −1.00, DLRSD bare
+    soil −0.89. Unseen classes that were being starved gain (UAVid vegetation +7.91, DLRSD ship +13.48), because the
+    improved seen classes stop taking their pixels. DLRSD seen `dock` −14.18 in that unit.
+  - X: one direction gains with zero target labels, the other loses, so there is no transfer rule (as with words).
+- Cost: 0.91–2.00 s per training step, 0.62–1.22 s per tile scored, peak 4.6–5.1 GB.
+- Scenes: Potsdam 12, Vaihingen 17 and UAVid 7, so their intervals are wide.
+- Branch: Stage C, under its own pre-registration (student and student fusion at equal labels, on the same tiles).
+  - Warning from `STUDENT_RESULTS.md` (other tiles, ResNet-18, vs C at 25 tiles): student fusion gives Potsdam
+    +6.25, Vaihingen +2.89 and LoveDA +0.00, against prompts' −1.51 / +1.94 / +1.25.
+  - Stage C may therefore favour fusion over prompts. A prior-art search (SAM 3 prompt tuning) is owed before any
+    contribution sentence.
 
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
