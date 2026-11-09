@@ -311,6 +311,22 @@ have room, and with the same 200 tiles they beat both levers.**
   - Stage C may therefore favour fusion over prompts. A prior-art search (SAM 3 prompt tuning) is owed before any
     contribution sentence.
 
+**Queued (GPU, H0 ~4–5 h, then ~30–35 h): Stage C, `prereg/predict_prompt_stagec.md`.**
+- Script `scripts/prompt_stagec.py` (it reuses Stage B and `student_distill.py`); runner `scripts/run_prompt_stagec.sh`;
+  results in `results/promptc/`.
+- Design: SegFormer-B2 students (the recorded recipe) on Stage B's exact tiles, n = 5 / 25 / 200, three draws.
+- Arms:
+  - SS: a student on all n tiles, alone;
+  - FS / LFS: published / learned SAM 3 scores fused with cross-fitted students (`student_distill`'s rule, α
+    refitted).
+- Gates: G-B (P_A, P_C exact vs Stage B), G-L (L_B within 0.05), G-sub, G-pix, G-gt.
+- H0 first (draw 0, n = 25, α with hindsight): LFS − FS ≥ +0.5 on ≥ 3 of 5, else the run stops.
+- Predictions:
+  - C1 ⭐ L_B − SS > 0 at 25 (interval > 0, ≥ 3 of 5);
+  - C2 ⭐ LFS − FS > 0 at 25;
+  - C3 the same at 200;
+  - C4 SS − L_B > 0 at 200.
+
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
   learns per-class thresholds or precision curves across datasets.
