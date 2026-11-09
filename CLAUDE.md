@@ -334,8 +334,13 @@ have room, and with the same 200 tiles they beat both levers.**
 - Learned SAM 3 prompts are therefore NOT a new method. Student fusion is not new either (FoMA).
 - What remains new is the equal-label analysis (thresholds / scales / prompts / student / fusion, same tiles, label
   curve, scene intervals, unseen classes). It belongs in the audit line.
-- Owed: read 2607.25563 in full on the workstation; if its frozen model is SAM 3 / SegEarth-OV3, compare on our tiles
-  under a pre-registration.
+- **Full texts read 10 Nov.**
+  - Heo & Park use a **frozen SegEarth-OV3** (our model) on LoveDA, Potsdam, Vaihingen and UAVid (plus four more).
+    They learn 2 pseudo-word input tokens per class from 1 / 5 / 10 support masks, at the published τ. LoveDA 5-shot
+    gives 42.9 vs 47.4 zero-shot. They fit no τ or scale on the same labels and train no student on the same shots.
+  - M2C adds E to SAM 3's text-encoder output, the same form as our residual.
+- Next (needs a pre-registration): audit Heo & Park with their released code on our tiles at equal labels, against
+  the levers and a student (the audit's absorption test).
 
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
