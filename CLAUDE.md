@@ -327,6 +327,16 @@ have room, and with the same 200 tiles they beat both levers.**
   - C3 the same at 200;
   - C4 SS − L_B > 0 at 200.
 
+⛔ **PRIOR ART FOR LEARNED PROMPTS (search 9 Nov, `docs/PRIOR_ART_PROMPTS.md`; abstracts only, full texts owed).**
+- M2C (MICCAI 2026) learns a vector added to SAM 3's text concept embedding from a few labels (medical).
+- Heo & Park, arXiv 2607.25563 (Jul 2026), learn the text query by textual inversion on a frozen model, few-shot, on
+  eight remote-sensing datasets, with our own motivation.
+- Learned SAM 3 prompts are therefore NOT a new method. Student fusion is not new either (FoMA).
+- What remains new is the equal-label analysis (thresholds / scales / prompts / student / fusion, same tiles, label
+  curve, scene intervals, unseen classes). It belongs in the audit line.
+- Owed: read 2607.25563 in full on the workstation; if its frozen model is SAM 3 / SegEarth-OV3, compare on our tiles
+  under a pre-registration.
+
 **Owed to the user.**
 - TMPA and UGDMoE were read in full on the workstation (6 Nov; amendment A1 in `prereg/predict_amortcal.md`). Neither
   learns per-class thresholds or precision curves across datasets.
