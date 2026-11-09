@@ -72,8 +72,10 @@ fi
 [ -f "$W" ] || die "MiT-B2 weights not found at $W"
 echo "  MiT-B2 weights: $W"
 free_gb=$(df -BG --output=avail "$O" | tail -1 | tr -dc 0-9)
-echo "  free disk at $O: ${free_gb} GB (135 student checkpoints need ~15 GB)"
-[ "$free_gb" -ge 20 ] || die "need >= 20 GB free at $O (set PROMPTC_OUT=... to a bigger disk)"
+have=$(ls "$O"/stu_*.pt 2>/dev/null | wc -l)
+need_gb=$(( (135 - have) * 120 / 1000 + 3 ))          # ~110 MB per remaining student, plus 3 GB margin
+echo "  free disk at $O: ${free_gb} GB; $have of 135 students saved; need about ${need_gb} GB more"
+[ "$free_gb" -ge "$need_gb" ] || die "need >= ${need_gb} GB free at $O (free space, or set PROMPTC_OUT=... to a bigger disk)"
 first=$(echo $ONLY | awk '{print $1}')
 
 stu() { python "$X" students --dataset "$1" --img-cal "${CAL[$1]}" --out "$O" --student-weights "$W" "${@:2}"; }
