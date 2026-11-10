@@ -21,6 +21,8 @@ UAVID_REAL=${UAVID_REAL:-$HOME/data/uavid_train_real}
 die() { echo "!! $*" >&2; exit 1; }
 act() { set +u; conda activate "$1"; local r=$?; set -u; return $r; }
 set +u; source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not found"; set -u
+pgrep -f "run_prompt_stagec.sh|run_prompt_stageb.sh|run_prompt_ceiling.sh|run_xtile_attn.sh|run_stage0.sh" > /dev/null \
+  && die "another GPU runner is running (wait for it to finish)"
 [ -n "$W" ] && [ -f "$W" ] || die "set RSKT_WEIGHTS to the downloaded RSKT-Seg DLRSD ViT-L checkpoint (.pth)"
 [ -d "$RROOT/RSKT_Seg" ] || die "no RSKT-Seg clone at $RROOT (bash scripts/setup_rsktseg.sh)"
 declare -A SPLIT=([loveda]="--group-block 100" [potsdam]="--group-re ^(\d+_\d+)_" [vaihingen]="" [uavid]="--exclude-re _(flipped|shifted)")
