@@ -273,6 +273,30 @@ P2 ✅ P3 ✅ P4 ✅ P5 ✅ P6 ✅. Direction B is CLOSED as a method (no B1).**
 - Limits: points are simulated from dense masks; no annotation-time claim; one pipeline; UAVid's three draws are
   one calibration set (separate calibration cache), so its mean is one draw.
 
+**SPECIALIST ROOM SCORED 11 Nov (branch `fable/research`, `75c0732`, `results/specialist/SCORECARD.md`): O1 ✅ O2 ⛔
+O3 ⛔ O4 ✅. A ceiling only: no specialist model was run.**
+- Setup: CPU, recorded caches, three draws. One class is decided by a specialist *simulated from the ground truth*
+  (IoU q on our tiles; misses plus an equal number of uniformly placed false positives); SAM 3 decides the rest with
+  that class removed from its argmax. Base C = the record's scale + thresholds. Gates exact on all 15 draws.
+- **O1 ✅ (4 of 5), mostly arithmetic** (specialist IoU − SAM 3 IoU, over the number of classes). At q = 0.80 over C,
+  land-cover: LoveDA `forest` +7.27, Potsdam `tree` +7.35, UAVid `road` +3.05, DLRSD `water` +3.81; Vaihingen best
+  is `tree` +1.72 (fails).
+- O2 ⛔: on LoveDA `forest` (+7.27) has more room than `agricultural` (+6.14); the assessment said fields.
+- O3 ⛔ (predicted to hold): building passes "below +1.0" on 3 of 5, road on 2 of 4. LoveDA road +4.38 and building
+  +2.53, UAVid road +3.05: "little room for building and road specialists" is wrong on LoveDA and UAVid.
+- O4 ✅ (18 of 18): a perfect specialist never lowers the other classes. An imperfect one does: at q = 0.80 the other
+  classes lose on Potsdam road (−1.77), Vaihingen building (−2.33), UAVid building (−4.06 total).
+- **Specialist IoU needed for +2.0 over C** (on our tiles, our label definition): LoveDA forest 0.53, road 0.67,
+  agricultural 0.67, water 0.76, building 0.78; Potsdam tree 0.65, road 0.87, building 0.93; Vaihingen tree 0.81,
+  road 0.84, building 0.96; UAVid road 0.76, tree 0.84, building not reachable; DLRSD field 0.57, water 0.59.
+  A specialist below SAM 3's own IoU for the class loses (break-even sits just above it).
+- Classes with the most room have no obvious specialist: LoveDA `barren`, UAVid `human`, DLRSD `chaparral`,
+  `mobile home`.
+- Scorecard labelling: "IoU needed 0.50" means ≤ 0.50 (the grid's lower end).
+- Branch: A1 may be pre-registered (public specialists as released, on our tiles, GPU after Stage C, separate
+  environments). Open risks, untested: whether a released model reaches these IoUs under *our* label definitions,
+  and results 1–4 of the pre-registration's §3.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
