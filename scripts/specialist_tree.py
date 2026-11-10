@@ -137,16 +137,18 @@ def cmd_predict(a):
             k, tiles = m['k'], m['tiles']
             if a.limit:
                 tiles = tiles[:a.limit]
-            P = None
+            P = []                                  # per tile (n_pol, gh, gw): frame sizes can differ (UAVid)
             sec, fw = {p: 0.0 for p in POLICIES}, {p: 0 for p in POLICIES}
             torch.cuda.reset_peak_memory_stats() if dev == 'cuda' else None
             for i, (stem, img, npz) in enumerate(tiles):
                 rgb = np.asarray(Image.open(img).convert('RGB'))
                 raw = np.load(npz)['gt'].shape
+                want = (len(range(0, raw[0], k)), len(range(0, raw[1], k)))
+                cur = np.zeros((len(POLICIES),) + want, np.uint8)
                 for j, pol in enumerate(POLICIES):
                     sc = SCALE_R[ds] if pol == 'R' else 1.0
                     if pol == 'R' and sc == 1.0:
-                        P[i, 1] = P[i, 0]
+                        cur[1] = cur[0]
                         continue
                     t0 = time.time()
                     p, n = predict_tile(model, rgb, sc, raw, k, torch)
@@ -154,14 +156,13 @@ def cmd_predict(a):
                         torch.cuda.synchronize()
                     sec[pol] += time.time() - t0
                     fw[pol] += n
-                    if P is None:
-                        P = np.zeros((len(tiles), len(POLICIES)) + p.shape, np.uint8)
-                    if p.shape != P.shape[2:]:
-                        raise SystemExit('⛔ G-grid: %s %s: map %s, expected %s' % (ds, stem, p.shape, P.shape[2:]))
-                    P[i, j] = p
+                    if p.shape != want:
+                        raise SystemExit('⛔ G-grid: %s %s: map %s, the cache grid is %s' % (ds, stem, p.shape, want))
+                    cur[j] = p
+                P.append(cur)
                 if i == 0:                                                         # G-det
                     p2, _ = predict_tile(model, rgb, 1.0, raw, k, torch)
-                    if not np.array_equal(p2, P[0, 0]):
+                    if not np.array_equal(p2, P[0][0]):
                         raise SystemExit('⛔ G-det: %s: the same tile gave two different maps' % ds)
                 if (i + 1) % 200 == 0:
                     print('    %s %d / %d  (%.2f s/tile N, %.2f s/tile R)' % (ds, i + 1, len(tiles), sec['N'] / (i + 1),
@@ -169,7 +170,8 @@ def cmd_predict(a):
             peak = torch.cuda.max_memory_allocated() / 2 ** 30 if dev == 'cuda' else 0.0
             cost = dict(n=len(tiles), peak_gb=peak, **{'s_' + p: sec[p] / len(tiles) for p in POLICIES},
                         **{'fw_' + p: fw[p] / len(tiles) for p in POLICIES})
-            np.savez_compressed(f, stems=np.array([t[0] for t in tiles]), P=P, cost=json.dumps(cost))
+            np.savez_compressed(f, stems=np.array([t[0] for t in tiles]), cost=json.dumps(cost),
+                                **{'p%d' % i: x for i, x in enumerate(P)})
             print('PREDICT %s DONE: %d tiles, N %.2f s/tile (%.1f passes), R %.2f s/tile (%.1f passes), peak %.1f GB'
                   % (ds, len(tiles), cost['s_N'], cost['fw_N'], cost['s_R'], cost['fw_R'], peak), flush=True)
 
@@ -324,7 +326,8 @@ def cmd_score(a):
         if [str(s) for s in z['stems']] != [str(s) for s in ev]:
             raise SystemExit('⛔ %s: the predicted tiles are not the recorded evaluation tiles of draw 0' % ds)
         tree = rec['classes'].index(TREE[ds])
-        _G.update(nc=nc, bg=bg, tree=tree, k=S['k'], P=z['P'], tiles=[(s, S['files_ev'][s]) for s in ev],
+        Pm = z['P'] if 'P' in z.files else [z['p%d' % i] for i in range(len(ev))]   # stacked (first run) or per tile
+        _G.update(nc=nc, bg=bg, tree=tree, k=S['k'], P=Pm, tiles=[(s, S['files_ev'][s]) for s in ev],
                   bases=[(np.ones(nc, np.float32), edges_of(np.full(nc, S['tau']))),
                          (np.asarray(s0['w'], np.float32), edges_of(s0['tau_c']))])
         ncp = max(nc, bg + 1)
