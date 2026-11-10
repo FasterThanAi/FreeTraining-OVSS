@@ -1,4 +1,4 @@
-######## 0 self-test  Wed Nov 11 12:33:22 AM IST 2026
+######## 0 self-test  Wed Nov 11 12:35:58 AM IST 2026
   ✅ nc 5 bg 0: base confusion equals the direct rule
   ✅ nc 5 bg 0: exclusion confusion equals the direct rule without class c
   ✅ perfect specialist equals the explicit composition
@@ -24,49 +24,15 @@
   ✅ analyse: interval contains the point
   ✅ render: one row per real class and base, no missing fields
   ✅ branch sentences differ
-######## 1 run  Wed Nov 11 12:33:23 AM IST 2026
-  cache meta: bg_idx=5
-  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 0 gates: A 71.625 vs 71.625 | C 73.726 vs 73.726  (398 tiles, 2 s)
-  cache meta: bg_idx=5
-  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 1 gates: A 71.625 vs 71.625 | C 74.266 vs 74.266  (398 tiles, 3 s)
-  cache meta: bg_idx=5
-  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 2 gates: A 71.625 vs 71.625 | C 74.446 vs 74.446  (398 tiles, 5 s)
-RUN vaihingen DONE (5 s)
-  draw 0 gates: A 57.149 vs 57.149 | C 64.823 vs 64.823  (70 tiles, 2 s)
-  draw 1 gates: A 57.149 vs 57.149 | C 64.823 vs 64.823  (70 tiles, 4 s)
-  draw 2 gates: A 57.149 vs 57.149 | C 64.823 vs 64.823  (70 tiles, 6 s)
-RUN uavid DONE (6 s)
-  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
-  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 0 gates: A 66.003 vs 66.003 | C 71.939 vs 71.939  (1728 tiles, 6 s)
-  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
-  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 1 gates: A 66.287 vs 66.287 | C 72.296 vs 72.296  (1728 tiles, 11 s)
-  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
-  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 2 gates: A 65.658 vs 65.658 | C 72.649 vs 72.649  (1728 tiles, 16 s)
-RUN potsdam DONE (16 s)
-  cache meta: bg_idx=17
-  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
-  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 0 gates: A 37.630 vs 37.630 | C 43.598 vs 43.598  (1900 tiles, 4 s)
-  cache meta: bg_idx=17
-  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
-  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 1 gates: A 37.859 vs 37.859 | C 43.784 vs 43.784  (1900 tiles, 8 s)
-  cache meta: bg_idx=17
-  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
-  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 2 gates: A 38.204 vs 38.204 | C 43.852 vs 43.852  (1900 tiles, 13 s)
-RUN dlrsd DONE (13 s)
-  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 0 gates: A 47.876 vs 47.876 | C 50.101 vs 50.101  (1469 tiles, 22 s)
-  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 1 gates: A 47.844 vs 47.844 | C 49.953 vs 49.953  (1469 tiles, 45 s)
-  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
-  draw 2 gates: A 47.329 vs 47.329 | C 49.608 vs 49.608  (1469 tiles, 67 s)
-RUN loveda DONE (67 s)
-######## 2 score, commit, push  Wed Nov 11 12:35:11 AM IST 2026
+######## 1 run  Wed Nov 11 12:35:58 AM IST 2026
+  vaihingen: done before
+  uavid: done before
+  potsdam: done before
+  dlrsd: done before
+  loveda: done before
+######## 2 score, commit, push  Wed Nov 11 12:35:58 AM IST 2026
+| O1 | kill line: a specialist of IoU 0.80 for one class adds ≥ +2.0 land-cov | loveda forest +7.27 [+6.85, +7.81], potsdam tree +7.35 [+6.53, +8.02], vaihingen tree +1.72 [+1.13, +2.40], uavid road +3.05 [+2.42, +3.77], dlrsd water +3.81 [ | ✅ |
+| O2 | on LoveDA the field class (`agricultural`) has the largest gain at IoU | forest +7.27, agricultural +6.14, road +4.38, water +2.92, building +2.53 | ⛔ |
+| O3 | little room for building and road specialists: gain at IoU 0.80 below  | loveda building +2.53, potsdam building -1.78, vaihingen building -3.41, uavid building -4.06, dlrsd buildings +1.10, loveda road +4.38, potsdam road -0.43, vai | ⛔ |
+| O4 | a perfect specialist does not harm the other land-cover classes (their | 18 of 18 cells; worst +0.16 | ✅ |
+- O1 ✅: the room exists on paper. Step A1 may be pre-registered (public specialists as released, on our evaluation tiles); a specialist only matters where its measured IoU on our tiles can exceed the "IoU needed" column. This is a ceiling, not a result.
