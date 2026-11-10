@@ -1,0 +1,38 @@
+######## 0 self-tests  Wed Nov 11 04:01:53 AM IST 2026
+  both self-tests pass
+######## 1 prep  Wed Nov 11 04:01:55 AM IST 2026
+  loveda: 1469 evaluation tiles, images in /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: 1728 evaluation tiles, images in /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: 398 evaluation tiles, images in /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val
+  uavid: 70 evaluation tiles, images in /home/priyanshu/SegEarth-OV-3/data/UAVid/img_dir/val
+  dlrsd: 1900 evaluation tiles, images in /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+######## 2 waiting for the GPU (one GPU job at a time)  Wed Nov 11 04:01:55 AM IST 2026
+  GPU free  Wed Nov 11 04:01:55 AM IST 2026
+model restor/tcd-segformer-mit-b5: 2 labels {0: '__background__', 1: 'tree'}
+  loveda: done before
+  potsdam: done before
+  vaihingen: done before
+PREDICT uavid DONE: 70 tiles, N 4.73 s/tile (12.0 passes), R 0.00 s/tile (0.0 passes), peak 2.2 GB
+    dlrsd 200 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 400 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 600 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 800 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 1000 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 1200 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 1400 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 1600 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+    dlrsd 1800 / 1900  (0.02 s/tile N, 0.18 s/tile R)
+PREDICT dlrsd DONE: 1900 tiles, N 0.02 s/tile (1.0 passes), R 0.18 s/tile (1.0 passes), peak 1.3 GB
+######## 3 score, commit, push  Wed Nov 11 04:14:18 AM IST 2026
+  loveda gates: A 47.876 vs 47.876 | C 50.101 vs 50.101
+  potsdam gates: A 66.003 vs 66.003 | C 71.939 vs 71.939
+  vaihingen gates: A 71.625 vs 71.625 | C 73.726 vs 73.726
+  uavid gates: A 57.149 vs 57.149 | C 64.823 vs 64.823
+  dlrsd gates: A 37.630 vs 37.630 | C 43.598 vs 43.598
+| T1 | kill line: with the specialist's threshold chosen with hinds | loveda -0.15 [-0.42, +0.15], potsdam +2.83 [+1.36, +3.91], vaihingen -2.12 [-3.24, -0.97], uavid -3.41 [-4.58, -2.25], dlrsd -0.02 [-0.15, +0.12] | ⛔ |
+| T2 | zero target labels (threshold 0.5): the composition adds ≥ + | loveda -0.19 [-0.45, +0.10], potsdam +1.71 [+0.26, +2.82], vaihingen -4.55 [-6.26, -2.63], uavid -3.45 [-4.55, -2.34], dlrsd -0.19 [-0.32, -0.04] | ⛔ |
+| T3 | the published premise: the specialist's tree IoU (threshold  | loveda 36.4 vs 36.5, potsdam 62.8 vs 57.6, vaihingen 56.1 vs 74.1, uavid 67.1 vs 74.1, dlrsd 66.1 vs 68.4 | ⛔ |
+| T4 | resolution matters: specialist IoU at 10 cm/px exceeds nativ | potsdam -3.4, loveda +2.7, dlrsd +3.1 | ⛔ |
+| T5 | A0's error model is usable: the measured zero-label gain is  | loveda -0.19 vs -1.22, potsdam +1.71 vs +1.47, vaihingen -4.55 vs -7.45, uavid -3.45 vs -3.57, dlrsd -0.19 vs -0.90 | ⛔ |
+| T6 | safety: the zero-label composition never loses more than 1.0 | loveda -0.19, potsdam +1.71, vaihingen -4.55, uavid -3.45, dlrsd -0.19 | ⛔ |
+- T1 ⛔: direction A is CLOSED for the only specialist with room. The paper reports the measured answer to the published premise (T3, T6).
