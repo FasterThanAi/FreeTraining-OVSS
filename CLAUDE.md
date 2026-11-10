@@ -321,6 +321,19 @@ T4 ⛔ T5 ⛔ T6 ⛔. Direction A (integrating released specialists) is CLOSED f
 - **Reading:** "route a known class to its specialist" is not safe against a strong open-vocabulary model. This is a
   measured negative for the audit paper (one paragraph), not a method. One specialist, one class, one draw.
 
+⛔ **STAGE C SCORED 11 Nov (branch `claude/sam3-eccv2026`, `1511db7`, `results/promptc/SCORECARD.md` there): C1 ⛔ C2 ⛔
+C3 ⛔ C4 ✅. Learned prompts are CLOSED as a method (pre-registered branch); they stay in the audit.**
+- C1 ⛔ (1 of 5), 25 tiles, L_B − SS: LoveDA −5.11, Potsdam −2.05, DLRSD −3.64 (all intervals below 0); UAVid +2.75;
+  Vaihingen +1.33 (interval touches 0). A SegFormer-B2 student trained on the same 25 tiles matches or beats prompts.
+- C2 ⛔ (2 of 5), 25 tiles, LFS − FS: Potsdam +0.79, Vaihingen +0.73; LoveDA −1.78. C3 ⛔ (2 of 5) at 200 tiles.
+- C4 ✅ (4 of 5): at 200 tiles the student alone beats prompts (LoveDA +10.96, DLRSD +18.29).
+- **Read from its tables, not a prediction:** published SAM 3 fused with the cross-fitted student beats both levers
+  at 25 tiles on 5 of 5 (FS − P_C: +5.53 / +5.42 / +4.46 / +1.96 / +3.36, intervals above 0), and is never clearly
+  below at 5 tiles (−0.10 / +0.76 / +1.97 / −0.21 / +0.49). At 200: +12.09 / +8.59 / +7.36 / +4.17 / +25.47.
+- The fusion fit still cannot choose "student alone" when that is better: DLRSD 200, SS 72.21 vs FS 69.38.
+- The earlier "student loses badly at 25 tiles (LoveDA −21.28)" was a ResNet-18; SegFormer-B2 at 25 tiles is 53.28
+  against P_C 46.93 on LoveDA.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
