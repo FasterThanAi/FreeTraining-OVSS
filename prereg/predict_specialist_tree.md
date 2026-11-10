@@ -93,3 +93,11 @@ imagery that is partly CC BY-NC; this is research use.
 
 `scripts/specialist_tree.py` · `scripts/run_specialist_tree.sh` · outputs `~/fable_outputs/a1_tree` ·
 scorecard `results/specialist_tree/SCORECARD.md`.
+
+## Amendment A1 (11 Nov 2026, before the specialist is downloaded or any tile is predicted)
+
+- Environment: `procsam3` (torch 2.4.1, transformers 4.46.3), not `rs`. `rs` has transformers 5.15, which refuses its
+  own torch 2.3.1. Nothing is installed in either. No design change.
+- Arm H's hindsight threshold is searched on 0.05, 0.10, …, 0.95, by the point estimate of land-cover mIoU.
+- The probability map is stored as one byte; "≥ 0.5" is byte ≥ 128.
+- Self-tests: `specialist_tree.py selftest` (segov3) and `selftest-predict` (procsam3, fake model). Both pass.
