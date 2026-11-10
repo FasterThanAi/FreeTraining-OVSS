@@ -249,6 +249,30 @@ CLOSED.**
 - Do not try a second model, feature set or k (pre-registered).
 - Not affected: TMPA/UGDMoE are now prior-art questions only for any future zero-label calibration claim.
 
+⛔ **POINT BUDGET SCORED 11 Nov (branch `fable/research`, `f6bdd94`, `results/pointbudget/SCORECARD.md`): P1 ⛔ P1b ✅
+P2 ✅ P3 ✅ P4 ✅ P5 ✅ P6 ✅. Direction B is CLOSED as a method (no B1).**
+- Setup: CPU only, SegEarth-OV3 recorded caches, three fair-eval draws; labelled points sampled from the 200
+  calibration tiles replace the dense fit of τ (rung B) and scale + τ (rung C). 10 repetitions per draw.
+- Gates exact on all 15 draws: the dense fit reproduces the recorded τ and scale, and A, B, C equal the record.
+- **P1 ⛔ (1 of 5):** 1000 stratified points reach 50% / 92% / 78% / 84% / 81% of the dense rung-C land-cover gain
+  (LoveDA / Potsdam / Vaihingen / UAVid / DLRSD); the bar was 90%. Dense − points: +0.49 to +1.25, every scene
+  interval above 0.
+- P1b ✅: 90% is reached at 1000 (Potsdam), 3000 (DLRSD) and 10,000 points (LoveDA, Vaihingen, UAVid).
+- P2 ✅ (4 of 5): 1000 points vs 25 dense tiles: LoveDA +1.60, Potsdam +0.52, Vaihingen +0.13, DLRSD +4.56;
+  UAVid −1.08. On LoveDA and DLRSD this is mostly because 25 dense tiles are bad (rung C − A: −0.49, +0.16).
+- P3 ✅ (4 of 5): stratifying by predicted class beats uniform at 1000 points (+0.70 to +1.43), not on LoveDA (−0.35);
+  the difference is gone by 10,000 points.
+- P4 ✅ (4 of 5; predicted to fail): at 1000 points, 200 tiles × 5 points beat 25 tiles × 40 by +0.93 to +3.82
+  (UAVid +0.13 n.s.). Spreading labels over tiles matters more than their count.
+- P5 ✅ (4 of 5): the worst 1000-point fit stays above the published setting, except LoveDA (−0.30).
+- **P6 passes by its rule, but the generated branch sentence overstates it.** The exact K helps on LoveDA (85% vs
+  43%) and UAVid (99% vs 83%); on Potsdam it is worse than K = N(0) (60% vs 107%).
+- **Reading:** the calibration fit needs about 3000–10,000 labelled points spread over many tiles, not 1000.
+  Points are a usable label unit (one paragraph in the audit paper, no method claim). Small budgets are unsafe:
+  100 points lose on 3 of 5.
+- Limits: points are simulated from dense masks; no annotation-time claim; one pipeline; UAVid's three draws are
+  one calibration set (separate calibration cache), so its mean is one draw.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
