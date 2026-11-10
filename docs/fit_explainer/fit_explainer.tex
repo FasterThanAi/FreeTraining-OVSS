@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,parskip,xcolor,float}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\input{numbers.tex}
+\newcommand{\toy}{\textcolor{orange!60!black}{\textbf{Toy example (invented numbers).}}}
+\newcommand{\real}{\textcolor{green!40!black}{\textbf{Real data.}}}
+\title{How the per-class threshold and the per-class scale are calculated\\[4pt]
+\large from the basics to the details, with one worked example}
+\author{FreeTraining-OVSS project note}
+\date{11 November 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{In one paragraph.} The model (SAM~3 inside SegEarth-OV3) is never changed. For every pixel it gives a
+score to every class name. Two small sets of numbers decide how those scores become a map: one \emph{threshold} per
+class and one \emph{scale} (a multiplier) per class. We choose these numbers by trying many values on images whose
+correct answer we know, and keeping the values that give the best marks. That is all. The cost is that we need
+images with correct answers; Section~\ref{sec:labels} says how many, honestly.
+
+\tableofcontents
+
+\section{What the model gives us}
+Give the model an aerial image and a list of class names, for example \emph{road, building, grass, tree, car}. For
+each pixel it returns one \textbf{score} per class, a number between 0 and 1. A high score means ``I am confident
+this pixel is that class''.
+
+The published method turns scores into a map with two steps:
+\begin{enumerate}
+\item \textbf{Winner.} For each pixel, the class with the highest score wins.
+\item \textbf{Threshold.} If the winner's score is below a fixed number (the threshold, written $\tau$), the model is
+not confident enough. The pixel is then given to the catch-all class (``background'' or ``clutter'').
+\end{enumerate}
+The published threshold is one number for all classes. On Potsdam it is \fxTauPub.
+
+\section{How an answer is marked: IoU}
+For one class, compare the pixels the model painted with the pixels that are truly that class:
+\[
+\text{IoU} \;=\; \frac{\text{correctly painted pixels}}
+{\text{correctly painted} \;+\; \text{wrongly painted} \;+\; \text{missed}} .
+\]
+IoU is 1 (or 100\%) for a perfect answer and 0 for a useless one. Painting too much is punished (wrongly painted),
+and painting too little is punished (missed). The final mark, \textbf{mIoU}, is the average IoU over the classes. We
+report it over the real land-cover classes, leaving the catch-all out.
+
+\section{Lever 1: one threshold per class}
+\subsection{The idea}
+A threshold is a trade. A low threshold keeps many pixels: few are missed, but more are wrong. A high threshold keeps
+few pixels: they are mostly right, but many are missed. The best trade is different for each class, because the model
+is confident about some classes and shy about others. So we give each class its own threshold.
+
+\subsection{\toy}
+Ten pixels where \emph{water} has the highest score. We know the truth for each.
+
+\begin{center}\small
+\begin{tabular}{l*{10}{c}}
+\toprule
+score & \fxToyPixels \\
+truly water? & \fxToyTruth \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Now try five thresholds. A pixel is painted water when its score is at least the threshold.
+
+\begin{center}\small
+\begin{tabular}{cccccc}
+\toprule
+threshold & painted & correct & wrong & missed & IoU \\
+\midrule
+\fxToyRows
+\bottomrule
+\end{tabular}
+\end{center}
+
+The best threshold here is \fxToyBest. Lower than that paints wrong pixels; higher misses real water. \textbf{Fitting
+the threshold means exactly this: make the table, pick the best row.}
+
+\subsection{What the real procedure does}
+\begin{enumerate}
+\item Run the model once on the labelled \emph{calibration} tiles (here \fxNcal{} tiles). For each pixel store three
+things: the true class, the winning class and the winner's score.
+\item Count them into a table: how many pixels have (true class, winning class, score range). The score is cut into
+200 ranges, so the threshold can take \fxGridSteps{} values: 0, 0.005, 0.010, \dots, 1.
+\item From this table the IoU of a class at any threshold is a sum. No image is needed again.
+\item \textbf{Start:} find the single threshold, shared by all classes, with the best mIoU.
+\item \textbf{Improve one class at a time:} for the first class, try all \fxGridSteps{} thresholds while the others
+stay fixed; keep the best one if it improves mIoU. Do the same for the second class, and so on.
+\item Repeat step 5 up to three times, or stop when nothing changes.
+\end{enumerate}
+The IoU of a class depends only on that class's own threshold, so step 5 already finds the best answer.
+
+\subsection{\real{} Potsdam}
+Figure~\ref{fig:tau} is the real version of the toy table, drawn as curves: one curve per class, IoU on the vertical
+axis, threshold on the horizontal axis. The dot on each curve is the fitted threshold. The dashed line is the
+published threshold.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{fig_tau.pdf}
+\caption{Potsdam, \fxNcal{} calibration tiles (draw 0 of the record). IoU of each class as its own threshold changes.
+Dots: the fitted thresholds. The best threshold differs a lot between classes.}\label{fig:tau}
+\end{figure}
+
+\section{Lever 2: one scale per class}
+\subsection{The idea}
+The threshold acts \emph{after} the winner is chosen. It cannot help a class that never wins. Suppose \emph{tree}
+always scores a little below \emph{grass} on real trees. Then grass wins those pixels, and no threshold brings them
+back. The fix is to multiply the tree score by a number larger than 1 \emph{before} choosing the winner. That
+multiplier is the scale $w$:
+\[
+\text{winner} \;=\; \text{the class with the largest } (w_{\text{class}} \times \text{score}_{\text{class}}) .
+\]
+The threshold is still compared with the original score, not the multiplied one.
+
+\subsection{\toy}
+Six pixels, two classes. First with no scale ($w=1$), then with the tree score multiplied by 1.3.
+
+\begin{center}\small
+\begin{tabular}{ccccccc}
+\toprule
+pixel & tree score & grass score & truth & winner, $w=1$ & $1.3\times$ tree & winner, $w=1.3$ \\
+\midrule
+\fxToyScaleRows
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & tree IoU & grass IoU & mean \\
+\midrule
+$w_{\text{tree}}=1$ & \fxToyTreeOne & \fxToyGrassOne & \fxToyMeanOne \\
+$w_{\text{tree}}=1.3$ & \fxToyTreeUp & \fxToyGrassUp & \fxToyMeanUp \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The scale gives the trees back. It also takes one grass pixel wrongly (pixel 6). The mean still goes up, so the
+scale is kept. A scale is often such a trade between two classes.
+
+\subsection{What the real procedure does}
+\begin{enumerate}
+\item Each class may take one of \fxWsteps{} scales: \fxWgridList. They run from \fxWmin{} to \fxWmax{} in equal
+ratio steps.
+\item Start with every scale at 1.
+\item \textbf{One class at a time:} try each of the \fxWsteps{} scales for that class. For every trial, recompute
+the winners, \emph{refit all thresholds} as in Section~3, and read the mIoU. Keep the scale if mIoU improves.
+\item After all classes, divide the scales by their geometric mean, so that they average to 1. Only the ratios
+between classes matter.
+\item Repeat up to three times, or stop when nothing changes.
+\end{enumerate}
+The thresholds are refitted inside every trial because a new scale changes which class wins, and so changes the best
+thresholds. For speed this fit uses a fixed random sample of labelled pixels from each calibration tile.
+
+\subsection{\real{} Potsdam, the tree class}
+Figure~\ref{fig:scale} shows step 3 for one class. Only the tree scale changes; the others stay at 1. With the
+scale at 1 the tree IoU is \fxTreeOneIoU{} and the mean is \fxTreeOneObj. At \fxTreeBestW{} the tree IoU is
+\fxTreeBestIoU{} and the mean is \fxTreeBestObj. Grass gains as well: the tree pixels it used to take wrongly no longer count against it. The best value in this
+one-class scan is the largest on the list; in the full fit the other classes move too, and after normalisation the
+tree scale ends at the value in Table~\ref{tab:params}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.8\linewidth]{fig_scale.pdf}
+\caption{Potsdam calibration tiles. Changing only the tree scale. The model was giving trees to grass; a larger
+tree scale takes them back, and both classes improve.}\label{fig:scale}
+\end{figure}
+
+\subsection{The fitted numbers and what they buy}
+Table~\ref{tab:params} lists all fitted numbers for this draw: \fxNclasses{} thresholds and \fxNclasses{} scales, so
+\fxNparams{} numbers in total. The marks are measured on \fxNev{} \emph{other} tiles (Section~\ref{sec:fair}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccccccc}
+\toprule
+ & published & lever 1 & \multicolumn{2}{c}{levers 1 + 2} & \multicolumn{3}{c}{IoU on the evaluation tiles (\%)} \\
+class & $\tau$ & $\tau$ & $w$ & $\tau$ & published & lever 1 & levers 1 + 2 \\
+\midrule
+\fxParamRows
+\midrule
+land-cover mIoU & & & & & \fxLandA & \fxLandB & \fxLandC \\
+\bottomrule
+\end{tabular}
+\caption{Potsdam, draw 0 of the fair-evaluation record. The fit maximises the \emph{mean}: one class can lose
+(building does) while the mean rises.}\label{tab:params}
+\end{table}
+
+\section{A fair test}\label{sec:fair}
+If we chose the numbers and measured the marks on the same tiles, we would be marking our own homework with the
+answer sheet open. So the labelled tiles are split:
+\begin{itemize}
+\item \textbf{calibration tiles} (\fxNcal): used only to choose thresholds and scales;
+\item \textbf{evaluation tiles} (all the others): used only to measure IoU.
+\end{itemize}
+The split is repeated with three different random draws, and every result is reported with an interval.
+
+\section{Is this training? And is 200 labelled tiles ``few''?}\label{sec:labels}
+\textbf{Is it training?} No weight of the network changes; the model stays frozen. But the \fxNparams{} numbers are
+chosen with labelled images of the same dataset. So the method is \textbf{not} ``training-free'' in the sense of
+``no labels''. The honest name is \emph{few-label calibration}.
+
+\textbf{Is 200 few?} No. In the literature ``few-shot'' means about 1 to 10 labelled examples per class. Table
+\ref{tab:labels} shows what happens with fewer tiles.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{lever 1: gain with} & \multicolumn{3}{c}{levers 1 + 2: gain with} \\
+dataset & 5 tiles & 25 tiles & 200 tiles & 5 tiles & 25 tiles & 200 tiles \\
+\midrule
+\fxLabelRows
+\bottomrule
+\end{tabular}
+\caption{Gain in land-cover mIoU over the published setting, mean of three draws
+(from \texttt{results/pointbudget/SCORECARD.md}).}\label{tab:labels}
+\end{table}
+
+What the table says, plainly:
+\begin{itemize}
+\item With 5 tiles the fit is often \emph{worse} than doing nothing. Too few pixels of the rare classes are seen, so
+the ``best row of the table'' is luck.
+\item With 25 tiles the result depends on the dataset.
+\item With 200 tiles the gain is positive on all five datasets.
+\end{itemize}
+So the claim that can be defended is: \emph{with about 200 labelled tiles of the target dataset, ten or so numbers
+can be fitted that improve a frozen model}. It is not a few-shot claim, and it must not be written as one.
+
+\section{Going deeper}
+\textbf{Why a class gets a low or a high threshold.} At the best threshold, look only at the pixels whose score is
+right at the threshold. The fraction of them that is correct equals $\text{IoU}/(1+\text{IoU})$. A class with a low
+IoU should therefore accept pixels even when fewer than half are correct. This condition is the IoU form of a known
+result for the F1 score (Lipton et al., 2014). We did not invent it; we use it to explain the thresholds.
+
+\textbf{What the scale is, mathematically.} Multiplying a score by $w$ is the same as adding $\log w$ to the
+logarithm of the score. So the scale is a per-class additive bias. Per-class bias correction is known (logit
+adjustment, Menon et al., 2021). The difference is how the bias is chosen: here it is chosen to maximise mIoU on the
+calibration tiles.
+
+\textbf{What does not work.} The fitted numbers do not carry over to another dataset: they must be fitted on images
+like the ones evaluated. Choosing them with no labels at all has failed in every attempt in this project.
+
+\section{Short answers for a viva}
+\begin{description}
+\item[How is $\tau$ computed?] Run the model once on labelled tiles, count (true class, winner, score). For each
+class try \fxGridSteps{} thresholds and keep the one with the best mIoU, one class at a time, up to three rounds.
+\item[How is $w$ computed?] The same search over \fxWsteps{} multipliers per class, refitting the thresholds inside
+every trial, then normalising the multipliers.
+\item[How many numbers are fitted?] Two per class. On Potsdam, \fxNparams.
+\item[Is the model trained?] No. Its weights are frozen. But labels are used, so it is few-label calibration.
+\item[Is 200 tiles few?] No. Table~\ref{tab:labels} shows the gain at 5, 25 and 200 tiles.
+\item[Can a class get worse?] Yes. The mean is maximised; Table~\ref{tab:params} shows building losing.
+\item[Why not tune on the test tiles?] That would be marking with the answer sheet open. Calibration and evaluation
+tiles are disjoint, and the split is redrawn three times.
+\end{description}
+\end{document}
