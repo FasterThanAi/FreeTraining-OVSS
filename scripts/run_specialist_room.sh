@@ -36,6 +36,7 @@ done
 echo "######## 2 score, commit, push  $(date)"
 python scripts/specialist_room.py score --dir "$OUT" --md "$RES/SCORECARD.md" --json "$RES/specialist.json" \
   || die "score failed"
+[ -s "$RES/SCORECARD.md" ] || die "score wrote no scorecard"
 cp "$OUT"/sp_*.json "$RES/" 2>/dev/null || true
 cp ~/logs/specialist.log "$RES/run_log.txt" 2>/dev/null || true
 git add "$RES" && git commit -q -m "Specialist room (direction A, step A0): results

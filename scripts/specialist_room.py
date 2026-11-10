@@ -300,7 +300,14 @@ def cmd_score(a):
     if not res:
         raise SystemExit('no results in %s' % d_)
     rows, L = render(res, metas)
-    return rows, L
+    Path(a.md).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.md).write_text('\n'.join(L) + '\n')
+    Path(a.json).write_text(json.dumps(dict(
+        predictions=[dict(key=k, text=t, measured=m, ok=bool(o)) for k, _, t, m, o in rows], branch=branch(rows),
+        results={ds: {b: {str(c): v for c, v in res[ds][b].items()} for b in 'AC'} for ds in res}), indent=1))
+    for r in rows:
+        print('| %s | %s | %s | %s |' % (r[0], r[2][:70], r[3][:160], '✅' if r[4] else '⛔'))
+    print('- ' + branch(rows))
 
 
 def render(res, metas):
