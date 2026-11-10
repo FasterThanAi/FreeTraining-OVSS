@@ -1,0 +1,41 @@
+  dlrsd draw 0 n25 FS: alpha 0.25, calibration objective 59.63 64.97 58.45 45.81 37.79 33.21
+  dlrsd draw 0 n25 LFS: alpha 0.25, calibration objective 64.10 67.66 60.36 47.39 37.53 33.38
+  dlrsd draw 0 n25 gates: P_A True P_C True (exact); L_B 35.571 vs Stage B 35.571 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 0 n25: P_C 33.45  L_B 35.57  SS 46.75  FS 37.68  LFS 39.40  ORC 61.63
+SCORE dlrsd DONE
+  dlrsd draw 0 n25: done before
+SCORE dlrsd DONE
+  dlrsd draw 0 n5 FS: alpha 0.0, calibration objective 72.38 70.82 66.70 29.92 7.06 3.27
+  dlrsd draw 0 n5 LFS: alpha 0.0, calibration objective 75.83 72.02 68.36 31.25 6.73 3.16
+  dlrsd draw 0 n5 gates: P_A True P_C True (exact); L_B 32.588 vs Stage B 32.588 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 0 n5: P_C 33.82  L_B 32.59  SS 17.33  FS 33.28  LFS 32.01  ORC 41.39
+  dlrsd draw 0 n25: done before
+  dlrsd draw 0 n200 FS: alpha 1.0, calibration objective 50.01 62.20 68.47 69.56 68.91 67.64
+  dlrsd draw 0 n200 LFS: alpha 0.25, calibration objective 64.99 72.49 72.46 71.53 69.91 68.14
+  dlrsd draw 0 n200 gates: P_A True P_C True (exact); L_B 49.798 vs Stage B 49.798 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 0 n200: P_C 40.56  L_B 49.80  SS 71.74  FS 67.58  LFS 65.16  ORC 83.50
+  dlrsd draw 1 n5 FS: alpha 0.0, calibration objective 55.37 54.13 45.65 24.13 16.47 13.32
+  dlrsd draw 1 n5 LFS: alpha 0.0, calibration objective 63.54 62.38 46.18 25.97 17.31 13.66
+  dlrsd draw 1 n5 gates: P_A True P_C True (exact); L_B 37.092 vs Stage B 37.092 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 1 n5: P_C 32.02  L_B 37.09  SS 14.05  FS 33.91  LFS 36.45  ORC 45.80
+  dlrsd draw 1 n25 FS: alpha 0.25, calibration objective 50.94 54.39 44.85 40.40 36.97 34.69
+  dlrsd draw 1 n25 LFS: alpha 0.0, calibration objective 53.23 50.80 43.40 40.06 36.62 34.82
+  dlrsd draw 1 n25 gates: P_A True P_C True (exact); L_B 39.153 vs Stage B 39.153 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 1 n25: P_C 38.51  L_B 39.15  SS 37.24  FS 40.22  LFS 39.37  ORC 58.18
+  dlrsd draw 1 n200 FS: alpha 1.0, calibration objective 50.15 63.83 68.81 69.81 69.11 67.82
+  dlrsd draw 1 n200 LFS: alpha 0.25, calibration objective 65.44 73.89 73.22 71.58 69.71 68.13
+  dlrsd draw 1 n200 gates: P_A True P_C True (exact); L_B 52.389 vs Stage B 52.389 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 1 n200: P_C 43.00  L_B 52.39  SS 70.69  FS 68.17  LFS 69.80  ORC 82.93
+  dlrsd draw 2 n5 FS: alpha 0.0, calibration objective 49.17 43.86 36.06 21.13 5.11 3.73
+  dlrsd draw 2 n5 LFS: alpha 0.0, calibration objective 65.97 62.63 52.77 26.67 5.12 3.77
+  dlrsd draw 2 n5 gates: P_A True P_C True (exact); L_B 43.244 vs Stage B 43.244 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 2 n5: P_C 30.21  L_B 43.24  SS 11.78  FS 30.32  LFS 41.80  ORC 48.24
+  dlrsd draw 2 n25 FS: alpha 0.25, calibration objective 45.13 46.25 44.68 36.75 29.88 27.53
+  dlrsd draw 2 n25 LFS: alpha 0.0, calibration objective 56.62 51.65 45.43 36.56 29.42 27.77
+  dlrsd draw 2 n25 gates: P_A True P_C True (exact); L_B 44.600 vs Stage B 44.600 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 2 n25: P_C 42.95  L_B 44.60  SS 46.25  FS 47.08  LFS 48.22  ORC 69.30
+  dlrsd draw 2 n200 FS: alpha 1.0, calibration objective 48.49 60.17 61.44 62.42 62.14 61.03
+  dlrsd draw 2 n200 LFS: alpha 0.25, calibration objective 64.83 71.05 68.45 66.12 64.11 62.34
+  dlrsd draw 2 n200 gates: P_A True P_C True (exact); L_B 59.568 vs Stage B 59.568 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 2 n200: P_C 48.18  L_B 59.57  SS 74.20  FS 72.41  LFS 71.16  ORC 86.04
+SCORE dlrsd DONE

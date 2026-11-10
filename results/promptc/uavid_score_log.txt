@@ -1,0 +1,41 @@
+  uavid draw 0 n25 FS: alpha 1.0, calibration objective 64.38 66.34 66.65 66.82 65.42 63.22
+  uavid draw 0 n25 LFS: alpha 0.5, calibration objective 66.44 67.59 68.19 67.27 65.01 62.36
+  uavid draw 0 n25 gates: P_A True P_C True (exact); L_B 65.559 vs Stage B 65.559 (100% of tiles identical); per-pixel L_B True
+    uavid draw 0 n25: P_C 64.42  L_B 65.56  SS 61.51  FS 66.39  LFS 67.93  ORC 77.26
+SCORE uavid DONE
+  uavid draw 0 n25: done before
+SCORE uavid DONE
+  uavid draw 0 n5 FS: alpha 0.25, calibration objective 67.98 68.45 67.59 63.87 62.34 55.15
+  uavid draw 0 n5 LFS: alpha 0.0, calibration objective 68.97 68.96 68.08 65.49 61.40 54.35
+  uavid draw 0 n5 gates: P_A True P_C True (exact); L_B 64.169 vs Stage B 64.169 (100% of tiles identical); per-pixel L_B True
+    uavid draw 0 n5: P_C 64.57  L_B 64.17  SS 52.53  FS 64.91  LFS 63.81  ORC 74.57
+  uavid draw 0 n25: done before
+  uavid draw 0 n200 FS: alpha 2.0, calibration objective 64.76 66.99 68.62 70.19 70.78 70.35
+  uavid draw 0 n200 LFS: alpha 1.0, calibration objective 69.12 71.82 72.81 73.16 72.46 71.28
+  uavid draw 0 n200 gates: P_A True P_C True (exact); L_B 67.309 vs Stage B 67.309 (100% of tiles identical); per-pixel L_B True
+    uavid draw 0 n200: P_C 64.82  L_B 67.31  SS 66.30  FS 69.02  LFS 71.50  ORC 79.29
+  uavid draw 1 n5 FS: alpha 0.5, calibration objective 57.92 58.45 59.42 58.29 52.92 47.77
+  uavid draw 1 n5 LFS: alpha 0.0, calibration objective 62.12 61.80 61.07 55.49 48.99 45.94
+  uavid draw 1 n5 gates: P_A True P_C True (exact); L_B 64.700 vs Stage B 64.700 (100% of tiles identical); per-pixel L_B True
+    uavid draw 1 n5: P_C 62.25  L_B 64.70  SS 52.77  FS 62.02  LFS 64.44  ORC 75.34
+  uavid draw 1 n25 FS: alpha 1.0, calibration objective 64.50 65.76 66.79 67.08 66.75 65.73
+  uavid draw 1 n25 LFS: alpha 0.5, calibration objective 67.21 68.74 69.20 68.63 67.41 65.95
+  uavid draw 1 n25 gates: P_A True P_C True (exact); L_B 65.180 vs Stage B 65.180 (100% of tiles identical); per-pixel L_B True
+    uavid draw 1 n25: P_C 64.91  L_B 65.18  SS 63.56  FS 66.80  LFS 67.94  ORC 77.55
+  uavid draw 1 n200 FS: alpha 2.0, calibration objective 64.72 66.75 68.28 69.76 70.41 70.30
+  uavid draw 1 n200 LFS: alpha 1.0, calibration objective 68.79 71.27 72.16 72.38 71.99 70.85
+  uavid draw 1 n200 gates: P_A True P_C True (exact); L_B 66.872 vs Stage B 66.872 (100% of tiles identical); per-pixel L_B True
+    uavid draw 1 n200: P_C 64.82  L_B 66.87  SS 66.47  FS 69.05  LFS 71.43  ORC 79.02
+  uavid draw 2 n5 FS: alpha 0.0, calibration objective 70.25 69.94 67.34 60.77 54.43 50.66
+  uavid draw 2 n5 LFS: alpha 0.0, calibration objective 71.07 69.23 62.58 57.35 52.84 49.94
+  uavid draw 2 n5 gates: P_A True P_C True (exact); L_B 65.316 vs Stage B 65.316 (100% of tiles identical); per-pixel L_B True
+    uavid draw 2 n5: P_C 64.00  L_B 65.32  SS 52.10  FS 63.27  LFS 65.01  ORC 74.39
+  uavid draw 2 n25 FS: alpha 1.0, calibration objective 66.06 67.06 67.55 67.71 66.56 64.05
+  uavid draw 2 n25 LFS: alpha 0.25, calibration objective 67.68 68.60 68.56 67.73 65.83 63.50
+  uavid draw 2 n25 gates: P_A True P_C True (exact); L_B 64.764 vs Stage B 64.764 (100% of tiles identical); per-pixel L_B True
+    uavid draw 2 n25: P_C 64.64  L_B 64.76  SS 62.17  FS 66.65  LFS 66.90  ORC 76.71
+  uavid draw 2 n200 FS: alpha 2.0, calibration objective 64.56 66.85 68.59 69.97 70.37 69.85
+  uavid draw 2 n200 LFS: alpha 1.0, calibration objective 68.79 71.38 72.32 72.38 71.52 70.08
+  uavid draw 2 n200 gates: P_A True P_C True (exact); L_B 67.053 vs Stage B 67.053 (100% of tiles identical); per-pixel L_B True
+    uavid draw 2 n200: P_C 64.82  L_B 67.05  SS 66.43  FS 68.93  LFS 71.32  ORC 79.23
+SCORE uavid DONE
