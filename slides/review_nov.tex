@@ -1,0 +1,885 @@
+% ============================================================================
+%  Project review deck, November 2026, revised after the supervisor's comments
+%  on the PowerPoint version (handwritten review, 10 Nov 2026):
+%    title  "Format it. Such generated PPTs will not give marks."
+%           -> same Beamer theme as the mid-project review (midreview.tex)
+%    s.2    "Follow the chain: Intro, lit survey, etc."
+%           -> Introduction, Motivation, Literature survey, Research gaps,
+%              Problem statement and objectives, Methodology, Experimental setup,
+%              Results, Contributions, Conclusion and future work, References
+%    s.5    "elaborate" (the threshold law) -> frames 6.2 and 6.3 (derivation)
+%    s.13   "But is 200 labeled images few?" -> frame 8 (answer: no; label budget)
+%    s.14   "(Building SAM, Road SAM, Field SAM) Can you integrate models?"
+%           -> frames 9.1 and 9.2
+%
+%  Every number is copied from a results file or the previous (checked) deck;
+%  macros come from ../paper/numbers.tex as in midreview.tex.
+%  Build:  cd slides && latexmk -pdf review_nov.tex
+% ============================================================================
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{default}
+\usefonttheme{serif}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,bookmark,amsmath,amssymb,graphicx,booktabs,colortbl,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\graphicspath{{midreview_assets/}{../docs/}{./}}
+
+\setbeamercolor{block title}{bg=blue!70!black, fg=white}
+\setbeamercolor{block body}{bg=blue!5}
+\setbeamercolor{block title alerted}{bg=red!60!black, fg=white}
+\setbeamercolor{block body alerted}{bg=red!4}
+\setbeamercolor{block title example}{bg=green!40!black, fg=white}
+\setbeamercolor{block body example}{bg=green!4}
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{block title}{size=\small}
+\setbeamerfont{title}{size=\large}
+\definecolor{acc}{HTML}{1F3F8B}
+\definecolor{warn}{HTML}{B02418}
+\definecolor{good}{HTML}{1E6B3A}
+\definecolor{levT}{HTML}{0F7C77}   % lever 1: class thresholds tau_c
+\definecolor{levW}{HTML}{C8651B}   % lever 2: class scales w_c
+\definecolor{cA}{HTML}{2A6FDB}
+\definecolor{cB}{HTML}{E0A33A}
+\definecolor{cC}{HTML}{1E8A5A}
+\definecolor{cD}{HTML}{B4483B}
+\definecolor{cE}{HTML}{7B5EA7}
+\newcommand{\best}[1]{\textcolor{acc}{\textbf{#1}}}
+\newcommand{\bad}[1]{\textcolor{warn}{#1}}
+\newcommand{\ok}[1]{\textcolor{good}{#1}}
+\newcommand{\bg}{\texttt{background}}
+\input{../paper/numbers}
+
+\pgfplotsset{rev/.style={
+  width=\linewidth, height=5.2cm, axis lines*=left, ymajorgrids, grid style={gray!25},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={font=\scriptsize, draw=none, fill=none}, title style={font=\scriptsize}}}
+
+\title[\textsc{Project Review}]
+{\textsc{A Handful of Labelled Tiles:\\
+Pricing Method Progress in Open-Vocabulary\\
+Remote-Sensing Segmentation}}
+\subtitle{\textsc{Project Review --- revised after the supervisor's comments}}
+\author[\textsc{P. Kumar, R. Gautam}]
+{ \textsc{\textbf{Priyanshu Kumar}} \quad \textsc{\textbf{Raj Gautam}} \\
+  \small{under the supervision of} \\
+  \small{Dr.\ Shounak Chakraborty} }
+\institute[]
+{
+  \includegraphics[height=1.2cm]{iiitdm_logo.png}\\[0.2em]
+  \textsc{Department of Computer Science and Engineering,\\
+  Indian Institute of Information Technology Design and Manufacturing Kurnool}
+}
+\date{November 2026}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ===================================================================== outline
+\begin{frame}{\textsc{Presentation Outline}}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{enumerate}\setlength\itemsep{3pt}
+  \item Introduction
+  \item Motivation
+  \item Literature survey
+  \item Research gaps
+  \item Problem statement and objectives
+  \item Methodology
+\end{enumerate}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{enumerate}\setcounter{enumi}{6}\setlength\itemsep{3pt}
+  \item Experimental setup and results
+  \item How many labels? (``is 200 few?'')
+  \item Integrating models
+  \item Contributions
+  \item Conclusion and future work
+  \item References
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 1
+\begin{frame}{\textsc{1. Introduction --- the task}}
+\begin{columns}[c]
+\begin{column}{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0] (in) {\includegraphics[width=0.43\linewidth]{potsdam_input.png}};
+  \node[inner sep=0, right=0.55cm of in] (gt) {\includegraphics[width=0.43\linewidth]{potsdam_gt.png}};
+  \draw[-{Latex[length=2.2mm]}, line width=1pt, acc] (in.east) -- (gt.west);
+  \node[above=1pt of in, font=\scriptsize] {aerial image tile};
+  \node[above=1pt of gt, font=\scriptsize] {a class for every pixel};
+\end{tikzpicture}\\[2pt]
+{\tiny
+\colorbox[HTML]{000000}{\strut\,} road\;
+\colorbox[HTML]{E6194B}{\strut\,} building\;
+\colorbox[HTML]{3CB44B}{\strut\,} grass\;
+\colorbox[HTML]{FFE119}{\strut\,} tree\;
+\colorbox[HTML]{0082C8}{\strut\,} car\;
+\colorbox[HTML]{F58230}{\strut\,} clutter}\\[2pt]
+{\tiny ISPRS Potsdam~\cite{potsdam}, 5\,cm per pixel}
+\end{column}
+\begin{column}{0.51\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \textbf{Semantic segmentation} of remote-sensing images: one class for every
+        pixel of an aerial or satellite tile.
+  \item \textbf{Open vocabulary}: the classes are typed as words at test time
+        (``building'', ``road'', ``water''), so no fixed label set is trained in.
+  \item \textbf{Training-free} pipelines use a frozen model and train no weights:
+        CLIP-based~\cite{clip,segearthov} and, since 2025, SAM~3~\cite{sam3}.
+  \item \textbf{Baseline:} SegEarth-OV3~\cite{segearthov3} (frozen SAM~3).
+        We reproduce it at \ok{\loveBase{}} mIoU on LoveDA~\cite{loveda}
+        (published \lovePub{}), Potsdam 57.83 (57.8), Vaihingen 60.76 (60.8).
+  \item \textbf{Our question:} every new paper reports +1 to +3 mIoU ``without labels''.
+        \emph{How much is each gain worth, compared with labelling a few tiles?}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 1b
+\begin{frame}{\textsc{1. Introduction --- how the model labels a pixel}}
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >={Latex[length=2mm]},
+  arr/.style={->, line width=0.7pt},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, line width=0.6pt}]
+  \node[inner sep=0] (in) at (0,0) {\includegraphics[width=1.7cm]{potsdam_input.png}};
+  \node[below=1pt of in, font=\scriptsize] {image tile};
+  \filldraw[fill=teal!25, draw=teal!60!black, line width=0.7pt]
+      (1.35,-0.95) -- (1.35,0.95) -- (3.05,0.55) -- (3.05,-0.55) -- cycle;
+  \node at (2.2,0.1) {\textbf{SAM 3}};
+  \node[font=\scriptsize] at (2.2,-0.3) {frozen};
+  \draw[arr] (in.east) -- (1.35,0);
+  \node[box, fill=gray!12, font=\scriptsize] (words) at (2.2,-1.8)
+       {class words: \texttt{road, building,}\\\texttt{grass, tree, car, clutter}};
+  \draw[arr] (words.north) -- (2.2,-0.78);
+  \foreach \d/\c in {0.24/red!30, 0.12/green!30, 0/blue!25}
+     \filldraw[fill=\c, draw=black!60] (4.2+\d,-0.5+\d) rectangle (5.2+\d,0.5+\d);
+  \node[font=\scriptsize] at (4.82,0.12) {$s_c(p)$};
+  \node[font=\scriptsize, align=center] at (4.82,-0.95) {one score map\\per class};
+  \draw[arr] (3.05,0) -- (4.2,0);
+  \node[box, fill=white] (am) at (7.0,0.12) {$c^\star=\arg\max_c s_c(p)$};
+  \draw[arr] (5.44,0.12) -- (am.west);
+  \node[box, draw=levT, fill=levT!12, line width=1pt] (th) at (9.9,0.12) {$s_{c^\star}(p)\ge\tau$\,?};
+  \draw[arr] (am.east) -- (th.west);
+  \node[inner sep=0] (out) at (12.6,0.12) {\includegraphics[width=1.7cm]{potsdam_segearthov3.png}};
+  \node[below=1pt of out, font=\scriptsize] {label map};
+  \draw[arr] (th.east) -- (out.west) node[midway, above, font=\scriptsize] {yes: $c^\star$};
+  \draw[arr, warn] (th.south) -- ++(0,-0.6) node[below, font=\scriptsize] {no $\Rightarrow$ \bg{} (``catch-all'')};
+\end{tikzpicture}}
+
+\vspace{6pt}
+\begin{block}{The decision rule used by every pipeline we study}
+\centering
+$\displaystyle \hat{y}(p)=\begin{cases} \arg\max_c s_c(p), & \text{if } \max_c s_c(p)\ge \tau\\[2pt]
+\text{\bg}, & \text{otherwise}\end{cases}$
+\qquad one $\tau$ for all classes
+\end{block}
+\footnotesize
+\vspace{2pt}
+$\tau$ is 0.5 on LoveDA, 0.3 on UAVid, 0.1 on Potsdam and Vaihingen. The papers do not report how
+these values were selected, yet $\tau$ decides the label of millions of pixels.
+\end{frame}
+
+% ===================================================================== 2
+\begin{frame}{\textsc{2. Motivation --- the baseline stays silent on land cover}}
+\small
+On LoveDA val at the published $\tau=0.5$:
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{itemize}\setlength\itemsep{4pt}
+  \item \best{\discardPct{}} of all real land-cover pixels are sent to \bg{}
+  \item thrown-away pixels outnumber wrongly labelled pixels \best{\discardRatio{}}
+  \item \texttt{water}: precision \best{\waterPrec\%} but recall only \best{\waterRec\%}
+  \item the best single threshold differs by class: about \best{0.17} for water,
+        about \best{0.6} for agricultural land
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{alertblock}{Global fixes cost more than they return}
+\footnotesize
+\begin{itemize}
+  \item lower $\tau$ to 0.1 for every class: \bad{\tauCost{}} mIoU
+  \item switch off presence gating: \bad{\presCost{}} mIoU
+  \item lowering one global $\tau$ brings back 1.73 wrong pixels for every right one
+\end{itemize}
+\end{alertblock}
+\end{column}
+\end{columns}
+\vspace{6pt}
+\begin{block}{So the main error is silence, not confusion}
+\footnotesize
+A per-class setting can recover these pixels, but setting it needs a few labelled tiles.
+This raises our research question: \textbf{how many labels, and what are they worth
+compared with the gains new methods publish?}
+\end{block}
+\end{frame}
+
+% ===================================================================== 3
+\begin{frame}{\textsc{3. Literature survey --- by theme}}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{2.6cm}p{5.4cm}p{6.1cm}}
+\toprule
+\textbf{Theme} & \textbf{Works} & \textbf{What they do / what is missing} \\
+\midrule
+Training-free CLIP segmentation & MaskCLIP~\cite{maskclip}, SCLIP~\cite{sclip}, ClearCLIP~\cite{clearclip},
+  ProxyCLIP~\cite{proxyclip}, SegEarth-OV~\cite{segearthov} &
+  modify CLIP's last layers for dense prediction; each step is +1 to +5 mIoU at a hand-set $\tau$ \\
+SAM~3 for remote sensing & SAM~3~\cite{sam3}, SegEarth-OV3~\cite{segearthov3}, ProC-SAM3~\cite{procsam3} &
+  concept prompts give a large jump over CLIP; $\tau$ per dataset, selection not reported \\
+Context and test-time adaptation & ConInfer~\cite{coninfer}, Lim et al.~\cite{lim2026dual},
+  GLA-CLIP~\cite{glaclip}, TMPA~\cite{tmpa} &
+  use other tiles or adapt prompts per image; results depend on batch size, order, per-dataset settings \\
+Trained open-vocabulary models & RSKT-Seg / OVRSISBench~\cite{ovrsisbench}, AerOSeg~\cite{aeroseg2025} &
+  trained on one remote-sensing dataset, tested on unseen classes; not compared with label-tuned SAM~3 \\
+Few-shot prompt learning on SAM~3 & Heo \& Park~\cite{heo2026textinv}, M2C~\cite{m2c2026} &
+  learn the class word from 1--10 masks on a frozen model; no comparison with threshold tuning or a trained network \\
+Thresholds and calibration & Lipton et al.~\cite{lipton2014}, Menon et al.~\cite{menon2021} &
+  optimal F1 threshold; logit adjustment for class priors \\
+Foundation model + small network & FoMA~\cite{foma2024}, SegFormer~\cite{segformer} &
+  fuse a foundation model with a supervised network \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ===================================================================== 3b
+\begin{frame}{\textsc{3. Literature survey --- closest recent papers}}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{2.7cm}p{4.6cm}p{6.8cm}}
+\toprule
+\textbf{Paper} & \textbf{What it does} & \textbf{What it leaves open $\rightarrow$ what we measure} \\
+\midrule
+SegEarth-OV3 (2025)~\cite{segearthov3} & frozen SAM~3 for aerial images & one hand-set $\tau$ $\rightarrow$ cost of that choice; per-class fix \\
+ProC-SAM3 (2026)~\cite{procsam3} & calibrated prompts for SAM~3 & its lead disappears when the baseline gets the same labels \\
+ConInfer (2026)~\cite{coninfer} & context across a batch of images & results change with batch size (+2.8 to +3.2) and image order \\
+TMPA (2026)~\cite{tmpa} & per-image prompt adaptation & per-dataset settings in the code, selection not reported \\
+Lim et al.\ (2026)~\cite{lim2026dual} & context inside the same image & we add the real surroundings and show when they mislead \\
+Heo \& Park (2026)~\cite{heo2026textinv} & learned class words, frozen SegEarth-OV3, 1/5/10 masks & no per-class $\tau$ or scale on the same labels, no trained network; LoveDA 5-shot \bad{42.9} vs zero-shot 47.4 \\
+M2C (2026)~\cite{m2c2026} & learned vector added to SAM~3's text embedding & medical, one class at a time; no multi-class decision \\
+AerOSeg (2025)~\cite{aeroseg2025} & trained CLIP + SAM features, seen/unseen splits & trained on one benchmark; no label-budget comparison \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ===================================================================== 4
+\begin{frame}{\textsc{4. Research gaps}}
+\small
+\begin{enumerate}\setlength\itemsep{6pt}
+  \item \textbf{No common currency for progress.} Papers report +1 to +3 mIoU, but nobody says
+        how that compares with simply labelling a few tiles and tuning the older method.
+  \item \textbf{Unreported settings.} The threshold $\tau$, the class words, the area around a
+        tile, the batch size, and the unit of the significance test change results as much as
+        a new method does, and are not reported.
+  \item \textbf{Unequal comparisons.} A new method is compared with an old method at the old
+        method's untuned setting, not with the old method given the same labels.
+  \item \textbf{No label-budget analysis for few-label methods.} Learned prompts are reported
+        at a few shots without the simpler uses of the same labels (thresholds, scales,
+        a small trained network, fusion) and without a label curve.
+  \item \textbf{Why label-free threshold rules fail} is not explained.
+\end{enumerate}
+\end{frame}
+
+% ===================================================================== 5
+\begin{frame}{\textsc{5. Problem statement and objectives}}
+\begin{block}{Problem statement}
+\small
+Given a frozen open-vocabulary segmenter and a budget of $n$ labelled tiles
+($n = 5, 25, 50, 100, 200$) from the target dataset, measure (i) what each published method
+improvement is worth in labelled tiles, (ii) which use of the $n$ labels gives the most, and
+(iii) why the decision threshold cannot be set without labels.
+\end{block}
+\vspace{4pt}
+\begin{block}{Objectives}
+\small
+\begin{enumerate}\setlength\itemsep{2pt}
+  \item Fit a per-class threshold $\tau_c$ and a per-class scale $w_c$ from $n$ labelled tiles; no weights trained.
+  \item Derive and test the rule that fixes the best threshold of a class.
+  \item Price 22 published method steps in labelled tiles on 5 datasets (equal labels, same tiles).
+  \item Measure the effect of unreported settings and of the statistical unit (tile vs scene).
+  \item Compare the uses of $n$ labels: thresholds, scales, learned class words, a small trained
+        network, and model integration; report the label curve with scene-level intervals.
+\end{enumerate}
+\end{block}
+\end{frame}
+
+% ===================================================================== 6
+\begin{frame}{\textsc{6. Methodology --- two per-class settings}}
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >={Latex[length=2mm]},
+  arr/.style={->, line width=0.7pt},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, line width=0.6pt}]
+  \foreach \d/\c in {0.24/red!30, 0.12/green!30, 0/blue!25}
+     \filldraw[fill=\c, draw=black!60] (0+\d,-0.5+\d) rectangle (1+\d,0.5+\d);
+  \node[font=\scriptsize] at (0.62,0.12) {$s_c(p)$};
+  \node[font=\scriptsize, align=center] at (0.62,-0.95) {SAM 3 score\\per class};
+  \node[circle, draw=levW, fill=levW!15, line width=1pt, inner sep=1pt] (sc) at (2.4,0.12) {$\times\,w_c$};
+  \draw[arr] (1.24,0.12) -- (sc.west);
+  \node[box, fill=white] (am) at (4.0,0.12) {$\arg\max_c$};
+  \draw[arr] (sc.east) -- (am.west);
+  \node[box, draw=levT, fill=levT!12, line width=1pt] (th) at (6.2,0.12) {$s_{c^\star}(p)\ge\tau_{c^\star}$\,?};
+  \draw[arr] (am.east) -- (th.west);
+  \node[inner sep=0] (out) at (8.9,0.12) {\includegraphics[width=1.7cm]{potsdam_ours.png}};
+  \draw[arr] (th.east) -- (out.west) node[midway, above, font=\scriptsize] {yes};
+  \draw[arr, warn] ([xshift=0.45cm]th.south) -- ++(0,-0.55) node[below, font=\scriptsize] {no $\Rightarrow$ \bg{}};
+  \node[box, dashed, fill=yellow!10, font=\scriptsize] (cal) at (3.6,-1.6)
+       {$n$ labelled tiles $\rightarrow$ fit $w_c$ and $\tau_c$ by coordinate ascent on mIoU};
+  \draw[arr, levW, dashed] (cal.north -| sc) -- (sc.south);
+  \node[font=\scriptsize\bfseries, text=levW] at (2.4,0.78) {lever 2};
+  \node[font=\scriptsize\bfseries, text=levT] at (6.2,0.72) {lever 1};
+\end{tikzpicture}}
+
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Lever 1 --- threshold $\tau_c$ per class}
+\footnotesize
+Decides \emph{whether} the winning class is kept. Any monotone per-class recalibration
+$g_c$ reduces to it: $g_c(s)\ge\tau \iff s\ge g_c^{-1}(\tau)=\tau_c$.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Lever 2 --- scale $w_c$ per class}
+\footnotesize
+Decides \emph{which} class wins. It is an additive bias on the log score, the form of
+prior correction~\cite{menon2021}; fitted logit adjustment does not reproduce it
+(it trails by +0.21 to +6.65).
+\end{block}
+\end{column}
+\end{columns}
+\vspace{2pt}
+\centering\scriptsize
+Baseline: every $w_c=1$, every $\tau_c=\tau$. Fitting takes seconds to minutes on a CPU, on cached score maps.
+\end{frame}
+
+% ===================================================================== 6.2 (elaborated, comment on slide 5)
+\begin{frame}{\textsc{6. Threshold law --- derivation}}
+\small
+Fix one class $c$. Lowering its threshold $\tau$ adds pixels to its prediction.
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\footnotesize
+\textbf{Notation}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item $G$: ground-truth pixels of $c$; \ $P$: predicted pixels of $c$
+  \item $T$: true positives; \ $I=\dfrac{T}{G+P-T}$ (IoU)
+  \item \textbf{local precision} $q(\tau)$: the share of pixels \emph{whose score is right at
+        $\tau$} that truly belong to $c$
+\end{itemize}
+\vspace{2pt}
+\textbf{Step.} Lower $\tau$ a little: $dP$ new pixels enter, of which $q\,dP$ are correct,
+so $dT=q\,dP$.
+\end{column}
+\begin{column}{0.48\textwidth}
+\footnotesize
+\textbf{At the best threshold the IoU stops rising:}
+\begin{align*}
+dI=0 \;&\iff\; dT\,(G{+}P{-}T)=T\,(dP-dT)\\
+&\iff\; q\,(G{+}P{-}T)=T\,(1-q)\\
+&\iff\; q\,(G{+}P)=T .
+\end{align*}
+From the IoU definition, $T(1+I)=I(G+P)$, so
+\[
+\boxed{\;q(\tau^\star)=\frac{T}{G+P}=\frac{I}{1+I}\;}
+\]
+\end{column}
+\end{columns}
+\vspace{4pt}
+\begin{block}{What it says in words}
+\footnotesize
+Keep lowering a class's threshold while the newly admitted pixels are correct more often than
+$I/(1+I)$. A class at IoU 0.5 should accept pixels that are right only \textbf{1 time in 3};
+at IoU 0.8, 44\%. The target is never above 50\%. Since $F_1=2I/(1+I)$, this is $F_1^\star/2$,
+the known optimal-$F_1$ threshold of Lipton et al.~\cite{lipton2014} written for IoU
+(assuming local precision falls as $\tau$ falls).
+\end{block}
+\end{frame}
+
+% ===================================================================== 6.3
+\begin{frame}{\textsc{6. Threshold law --- evidence; why labels}}
+\centering
+\includegraphics[width=0.74\textwidth]{fig13_threshold_law.png}\\[-1pt]
+{\scriptsize LoveDA, three classes. The IoU-best threshold (dotted) sits where local precision
+(red) crosses the target $I/(1+I)$ (green).}
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Holds on \best{6 of 7} cached score sets, on both backbones (SAM~3 and CLIP).
+  \item Explains the per-class gap: water's target is reached at $\tau\approx0.17$,
+        agricultural land's near 0.6.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item $q$ is precision \emph{at the threshold}; only labels measure it.
+        Average precision from scores misses it by \bad{5.2--29.8$\times$}.
+  \item Hence \bad{12} label-free threshold rules failed: the curve must be within
+        $\pm$0.05; the best hand-made estimate was off by 0.111.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 6.4
+\begin{frame}{\textsc{6. Methodology --- pricing a gain in tiles}}
+\begin{block}{Definition}
+\small
+Method B beats method A by $\Delta$ mIoU. Fit A's per-class $\tau_c$ on $n$ labelled tiles of
+the same dataset. The \textbf{price} of B is the smallest $n$ at which tuned A gains $\Delta$.
+\end{block}
+\vspace{2pt}
+\centering
+\footnotesize
+\textbf{Real examples from our price list} (land-cover mIoU)\\[3pt]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llrr}
+\toprule
+\textbf{Dataset} & \textbf{Step A $\rightarrow$ B} & \textbf{published gain $\Delta$} & \textbf{price} \\
+\midrule
+LoveDA & SCLIP $\rightarrow$ GEM & +2.26 & 5 tiles \\
+Vaihingen & ClearCLIP $\rightarrow$ NACLIP & +1.96 & 2 tiles \\
+Potsdam & SegEarth-OV3 $\rightarrow$ ProC-SAM3 & +0.60 & 62 tiles \\
+Potsdam & SegEarth-OV $\rightarrow$ SegEarth-OV3 (backbone) & +12.56 & $>$ 200 tiles \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\vspace{2pt}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\footnotesize
+\textbf{Protocol rules}: same tiles, three calibration draws, the result reported at
+$n=5,25,50,100,200$, both full and real-class mIoU.
+\end{column}
+\begin{column}{0.49\textwidth}
+\footnotesize
+\textbf{Statistics}: intervals by bootstrap over \emph{scenes}, not tiles (tiles from one scene
+are correlated: design effect 3.23--8.24).
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 7
+\begin{frame}{\textsc{7. Experimental setup}}
+\small
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lllr}
+\toprule
+\textbf{Dataset} & \textbf{Scene} & \textbf{Evaluated} & \textbf{Baseline} \\
+\midrule
+LoveDA~\cite{loveda} & urban + rural, 0.3\,m & 1669 val tiles & 47.38 \\
+Potsdam~\cite{potsdam} & urban, 5\,cm & 2016 tiles & 57.83 \\
+Vaihingen & urban, 9\,cm & val split & 60.76 \\
+UAVid~\cite{uavid} & oblique drone video & 70 val frames & 56.86 \\
+DLRSD~\cite{dlrsd} & 17 classes, 256$\times$256 & 2100 images & 37.89 \\
+\bottomrule
+\end{tabular}\\[4pt]
+Baseline = SegEarth-OV3 reproduced, published $\tau$. DLRSD has no published row, so it has
+no reproduction gate.
+\end{column}
+\begin{column}{0.42\textwidth}
+\footnotesize
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{Pre-registration}: predictions, bars and stop rules are committed before each run;
+        a failed prediction is reported as failed.
+  \item \textbf{Gates}: each run first reproduces a recorded number exactly
+        (e.g.\ LoveDA 47.38).
+  \item \textbf{Methods}: CLIP pipelines (MaskCLIP, SCLIP, GEM, ClearCLIP, NACLIP, SegEarth-OV, RSCLIP), ConInfer, and SAM~3 pipelines (SegEarth-OV3, ProC-SAM3).
+  \item \textbf{Hardware}: one RTX 2000 Ada, 16\,GB; a LoveDA val pass $\approx$ 24\,min.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 7.1
+\begin{frame}{\textsc{7. Results --- per-class settings (200 tiles)}}
+\begin{columns}[c]
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[rev, ybar, bar width=7pt, height=4.9cm, ymin=-0.5, ymax=7.8,
+    symbolic x coords={LoveDA,Potsdam,Vaihingen,UAVid,DLRSD}, xtick=data,
+    xticklabels={LoveDA,Pots.,Vaih.,UAVid,DLRSD},
+    ylabel={mIoU gain over published setting},
+    nodes near coords, every node near coord/.append style={font=\tiny, /pgf/number format/.cd, fixed, precision=1, showpos},
+    legend style={at={(0.5,-0.2)}, anchor=north, legend columns=2}, enlarge x limits=0.15]
+  \addplot[fill=levT, draw=levT] coordinates {(LoveDA,1.36) (Potsdam,0.58) (Vaihingen,2.11) (UAVid,1.02) (DLRSD,1.42)};
+  \addplot[fill=levW, draw=levW] coordinates {(LoveDA,0.86) (Potsdam,5.36) (Vaihingen,-0.01) (UAVid,6.65) (DLRSD,4.55)};
+  \legend{per-class $\tau_c$, $+$ per-class $w_c$ (added gain)}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\scriptsize
+\textbf{Are the recovered pixels correct?} (share of pixels sent to \bg{})\\[2pt]
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lrrr}
+\toprule
+ & published & per-class & $+$ network \\
+\midrule
+LoveDA & 29.23\% & 21.12\% & 13.52\% \\
+Potsdam & 4.78\% & \bad{6.34\%} & 1.01\% \\
+Vaihingen & 7.71\% & 3.21\% & 0.81\% \\
+DLRSD & 6.29\% & \bad{13.49\%} & 2.46\% \\
+\midrule
+returned correct & --- & 63--72\% & 79--90\% \\
+\bottomrule
+\end{tabular}\\[4pt]
+Lowering LoveDA's single $\tau$ returns pixels only 37\% correct.
+On Potsdam and DLRSD the per-class rule discards \emph{more} (it trades recall for precision).
+\end{column}
+\end{columns}
+\vspace{2pt}
+\footnotesize Verified end to end with the official evaluator on 5 datasets. Vaihingen's scale
+gain is zero and fails its permutation control; we report it as such.
+\end{frame}
+
+% ===================================================================== 7.2
+\begin{frame}{\textsc{7. Results --- published gains, priced}}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\centering
+\begin{block}{Price list (22 steps)}
+\centering
+{\Large\best{17 of 22}}\\[-1pt]
+{\scriptsize published steps are worth $\le$ 200 tiles}\\[5pt]
+{\Large\best{5 tiles}}\\[-1pt]
+{\scriptsize median price of those steps}\\[5pt]
+{\Large\ok{$>$ 200}}\\[-1pt]
+{\scriptsize the SAM~3 backbone, on every dataset}
+\end{block}
+\end{column}
+\begin{column}{0.62\textwidth}
+\scriptsize
+\textbf{Settings papers do not report}\\[2pt]
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{2.3cm}p{5.6cm}}
+\toprule
+Threshold & per-class instead of one: up to +2.1; with scales up to +6.7 \\
+Class words & one word: UAVid +3.53, Potsdam $-$2.71 under the same rule \\
+Area around tile & real surroundings: Potsdam +4.25, Vaihingen +2.82, no labels \\
+Batch size & ConInfer batch 50 vs 8: +2.8 to +3.2; sorted order beats 23 random orders \\
+Test unit & 7 of 26 tile-significant steps lose significance at the scene unit \\
+\bottomrule
+\end{tabular}\\[5pt]
+\footnotesize
+Most method steps are worth a handful of labelled tiles; the backbone change and two
+unreported label-free choices (context, one word) are worth more than 200.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 7.3
+\begin{frame}{\textsc{7. Results --- equal labels}}
+\small
+Each pair gets the same labelled tiles to fit its per-class settings:\\[4pt]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Comparison} & \textbf{gap, as published} & \textbf{gap, equal labels} \\
+\midrule
+ProC-SAM3 vs SegEarth-OV3, LoveDA & $-$1.27 & $-$0.42 \\
+ProC-SAM3 vs SegEarth-OV3, Potsdam & +0.95 & \bad{$-$0.27} \\
+ConInfer vs SegEarth-OV, Potsdam & $-$0.08 & \bad{$-$1.92} \\
+ConInfer vs SegEarth-OV, LoveDA & +0.95 & \bad{$-$3.41} \\
+six older CLIP methods: ranking & --- & same order (Kendall 0.81--1.00) \\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{block}{Reading}
+\footnotesize
+Progress among older CLIP methods is real: their order survives equal labels. None of the 2026
+methods we tested keeps a lead in land-cover mIoU once the older method gets the same few labels.
+\end{block}
+\end{frame}
+
+% ===================================================================== 7.4
+\begin{frame}{\textsc{7. Results --- can the labels be avoided? (26 attempts)}}
+\scriptsize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{4.4cm}p{3.3cm}p{5.8cm}}
+\toprule
+\textbf{Idea} & \textbf{Result} & \textbf{Why it failed} \\
+\midrule
+12 rules on the model's own scores & curve error $\ge$ 0.111 (need 0.05) & they see average precision, the law needs precision at $\tau$ \\
+Three different models vote & LoveDA $-$3.13, Potsdam $-$1.46 & the models fail on the same pixels \\
+Settings from another region or dataset & never better than copying & images look different across regions \\
+Learn the curve from other datasets & error 0.18--0.22 (need 0.05) & unlabelled scores do not reveal a class's precision \\
+Per-pixel probe, class-name transfer & $-$0.13 to +1.92, even with peeking & the score maps do not contain the missing signal \\
+Real surroundings of a tile & Potsdam +4.25, Vaihingen +2.82 & works on 2 datasets, not on LoveDA \\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{block}{Consequence}
+\footnotesize
+No label-free rule works on most datasets, and the threshold law explains why. We therefore
+describe the setting honestly as \textbf{label-efficient} (a stated label budget), never as
+``training-free'' or ``unsupervised''.
+\end{block}
+\end{frame}
+
+% ===================================================================== 8 (comment on slide 13)
+\begin{frame}{\textsc{8. Are 200 labelled tiles ``few''? --- No}}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[rev, height=5.0cm, xmode=log, log basis x=10, xtick={5,25,50,100,200},
+    xticklabels={5,25,50,100,200}, xmin=4, xmax=240, ymin=-6.5, ymax=2.8,
+    xlabel={labelled tiles $n$}, ylabel={gain of per-class $\tau_c$ (mIoU)},
+    title={per-class threshold, mean of 3 draws}, height=4.4cm,
+    legend style={at={(0.5,-0.32)}, anchor=north, legend columns=3, font=\tiny}]
+  \addplot[thick, cA, mark=*, mark size=1.3pt] coordinates {(5,-2.33) (25,-0.38) (50,-0.05) (100,0.32) (200,0.65)};
+  \addplot[thick, cB, mark=square*, mark size=1.3pt] coordinates {(5,-1.42) (25,-0.86) (50,-0.35) (100,0.86) (200,0.38)};
+  \addplot[thick, cC, mark=triangle*, mark size=1.6pt] coordinates {(5,0.72) (25,2.05) (50,2.05) (100,2.14) (200,2.01)};
+  \addplot[thick, cD, mark=diamond*, mark size=1.6pt] coordinates {(5,-0.24) (25,0.96) (50,1.03) (100,1.02) (200,1.02)};
+  \addplot[thick, cE, mark=pentagon*, mark size=1.5pt] coordinates {(5,-5.83) (25,-2.46) (50,-0.72) (100,1.26) (200,1.81)};
+  \addplot[gray, dashed, domain=4:240] {0};
+  \legend{LoveDA, Potsdam, Vaihingen, UAVid, DLRSD}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\footnotesize
+\begin{alertblock}{Honest answer}
+\scriptsize
+In few-shot terms, \textbf{200 is not few}: few-shot papers use 1--10 masks per
+class~\cite{heo2026textinv,m2c2026}. 200 tiles are 7.9\% of LoveDA's 2522 training tiles.
+We drop the word ``few'' for 200.
+\end{alertblock}
+\vspace{2pt}
+\scriptsize
+\textbf{What the curve shows}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item per-class $\tau_c$ needs about 100 tiles; with 5 it \bad{hurts} (rare classes have too few pixels)
+  \item the median published step costs only \best{5 tiles}
+  \item at \best{25 tiles}, learned class words beat both settings on 3 of 5 datasets
+        (LoveDA +1.25, Vaihingen +1.94, DLRSD +1.47)
+  \item a small network alone \bad{collapses} at 25 (LoveDA $-$21.28); fused with SAM~3 it does not
+\end{itemize}
+\textbf{Change:} every result is a curve over $n = 5$--200, and the paper's claims are made at
+5--25 tiles.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 9.1 (comment on slide 14)
+\begin{frame}{\textsc{9. Integrating models --- SAM~3 + a network}}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[rev, ybar, bar width=7pt, height=4.6cm, ymin=0, ymax=31,
+    symbolic x coords={LoveDA,Potsdam,Vaihingen,UAVid,DLRSD}, xtick=data,
+    xticklabels={LoveDA,Pots.,Vaih.,UAVid,DLRSD},
+    ylabel={gain over tuned SAM~3 (mIoU)}, title={200 labelled tiles, same tiles for both},
+    nodes near coords, every node near coord/.append style={font=\tiny, rotate=90, anchor=west, /pgf/number format/.cd, fixed, precision=1},
+    legend style={at={(0.5,-0.2)}, anchor=north, legend columns=2}, enlarge x limits=0.15]
+  \addplot[fill=gray!60, draw=gray!70] coordinates {(LoveDA,10.78) (Potsdam,7.12) (Vaihingen,5.94) (UAVid,1.69) (DLRSD,25.57)};
+  \addplot[fill=levT, draw=levT] coordinates {(LoveDA,11.59) (Potsdam,9.18) (Vaihingen,7.80) (UAVid,4.20) (DLRSD,23.18)};
+  \legend{network alone (SegFormer-B2), network $+$ SAM~3}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{block}{How the two models are integrated}
+\centering
+$\displaystyle \hat{y}=\arg\max_c\big[\log s_c+\log w_c+\alpha\log p_c\big]$\\[2pt]
+\raggedright\scriptsize
+$s_c$: SAM~3 score; $p_c$: the network's probability (SegFormer-B2~\cite{segformer});
+$\alpha$ fitted on labelled tiles ($\alpha=0$ is SAM~3 alone).
+\end{block}
+\scriptsize
+\textbf{Official evaluator}: Potsdam 57.9 $\rightarrow$ 69.6, Vaihingen 60.8 $\rightarrow$ 72.5,
+LoveDA 47.6 $\rightarrow$ 60.6.\\[3pt]
+On LoveDA the fused model returns pixels from \bg{} that are \best{90.3\%} correct.\\[3pt]
+With 25 tiles the network alone collapses, while the fused model stays above tuned SAM~3
+(UAVid +0.71 with a ResNet-18). SAM~3 matters most where labels are fewest.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 9.2
+\begin{frame}{\textsc{9. Integrating models --- one expert per class}}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >={Latex[length=2mm]},
+  arr/.style={->, line width=0.6pt},
+  m/.style={draw, rounded corners=2pt, align=center, minimum width=2.2cm, minimum height=0.6cm, line width=0.6pt},
+  c/.style={draw, rounded corners=2pt, align=center, minimum width=1.7cm, minimum height=0.55cm, fill=gray!8}]
+  \node[m, fill=teal!20] (s) at (0,1.3) {SAM~3\\(class word)};
+  \node[m, fill=gray!25] (n) at (0,0) {trained network\\(SegFormer-B2)};
+  \node[m, fill=orange!20] (e) at (0,-1.3) {specialist model\\(e.g.\ roads only)};
+  \node[c] (b) at (3.6,1.3) {building};
+  \node[c] (r) at (3.6,0) {road};
+  \node[c] (f) at (3.6,-1.3) {agriculture};
+  \draw[arr, teal!70!black] (s.east) -- (b.west) node[midway, above, font=\tiny] {$\alpha_{\text{bld}}$};
+  \draw[arr, gray] (n.east) -- (b.west);
+  \draw[arr, gray] (n.east) -- (r.west) node[midway, above, font=\tiny] {$\alpha_{\text{road}}$};
+  \draw[arr, orange!80!black] (e.east) -- (r.west);
+  \draw[arr, teal!70!black] (s.east) -- (f.west);
+  \draw[arr, gray] (n.east) -- (f.west) node[pos=0.6, below, font=\tiny] {$\alpha_{\text{agr}}$};
+  \node[draw, rounded corners=2pt, fill=white] (am) at (5.6,0) {$\arg\max_c$};
+  \draw[arr] (b.east) -- (am); \draw[arr] (r.east) -- (am); \draw[arr] (f.east) -- (am);
+\end{tikzpicture}}\\[4pt]
+\scriptsize
+$\hat{y}=\arg\max_c\big[\log s_c+\log w_c+\alpha_c\log p_c+\beta_c\log e_c\big]$\\
+one weight \emph{per class} instead of one per dataset
+\end{column}
+\begin{column}{0.51\textwidth}
+\scriptsize
+\textbf{Yes, and part of it already exists.}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item SAM~3 already runs one prompt per class word, so each class has its own ``expert''
+        on a shared frozen backbone, with its own $\tau_c$ and $w_c$.
+  \item We integrated a second model (previous slide), with \emph{one} $\alpha$ per dataset.
+\end{itemize}
+\textbf{Why per class:} one $\alpha$ helps most classes but hurts some. UAVid fused:
+road +8.98, car +9.69, but \bad{human $-$3.03} (the network cannot see people at its input size).
+On DLRSD the network alone beat the fusion (68.53 vs 68.01).\\[3pt]
+\textbf{Already tested and closed:} switching models per \emph{tile} (the rule lost 0.18--1.84);
+per-class fusion of SAM~3's own heads (+0.04).\\[3pt]
+\textbf{Next (to be pre-registered):} per-class $\alpha_c$ and, where they exist, specialist
+building or road models as extra experts. First compute the ceiling (best model per class,
+chosen with hindsight); build only if it is large enough.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 9.3
+\begin{frame}{\textsc{9. Integrating models --- learned class words}}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[rev, height=5.0cm, xmode=log, log basis x=10, xtick={5,25,50,100,200},
+    xticklabels={5,25,50,100,200}, xmin=4, xmax=240, ymin=-2.5, ymax=10.8,
+    xlabel={labelled tiles $n$}, ylabel={learned words $-$ tuned $\tau_c,w_c$ (mIoU)},
+    title={same labelled tiles, mean of 3 draws}, height=4.4cm,
+    legend style={at={(0.5,-0.32)}, anchor=north, legend columns=3, font=\tiny}]
+  \addplot[thick, cA, mark=*, mark size=1.3pt] coordinates {(5,0.63) (25,1.25) (50,-0.53) (100,0.50) (200,0.46)};
+  \addplot[thick, cB, mark=square*, mark size=1.3pt] coordinates {(5,-1.04) (25,-1.51) (50,0.81) (100,1.34) (200,2.46)};
+  \addplot[thick, cC, mark=triangle*, mark size=1.6pt] coordinates {(5,2.19) (25,1.94) (50,2.26) (100,3.08) (200,3.03)};
+  \addplot[thick, cD, mark=diamond*, mark size=1.6pt] coordinates {(5,1.12) (25,0.51) (50,1.26) (100,1.95) (200,2.26)};
+  \addplot[thick, cE, mark=pentagon*, mark size=1.5pt] coordinates {(5,5.62) (25,1.47) (50,2.08) (100,8.03) (200,10.00)};
+  \addplot[gray, dashed, domain=4:240] {0};
+  \legend{LoveDA, Potsdam, Vaihingen, UAVid, DLRSD}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{A learned correction to each class word}
+\centering
+$\ell'_q=\ell_q+\delta_q+s$\\[1pt]
+\raggedright\scriptsize
+SAM~3 stays frozen; only $\delta_q$ (and a shared $s$) is learned from the $n$ tiles.
+The same form as M2C~\cite{m2c2026}; textual inversion on SegEarth-OV3 is Heo \&
+Park~\cite{heo2026textinv}. \textbf{Not a new method}; our part is the equal-label comparison.
+\end{block}
+\scriptsize
+\begin{itemize}\setlength\itemsep{1pt}
+  \item beats both per-class settings at 25 tiles on 3 of 5; Vaihingen at every budget
+  \item classes never labelled are not harmed (5 of 5 within the bar)
+  \item weak on LoveDA, as Heo \& Park also found (5-shot 42.9 vs 47.4)
+  \item \textbf{running now:} the same words fused with the trained network, at equal labels.
+        Its ceiling check passed on 4 of 5 datasets; no result yet.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== 10
+\begin{frame}{\textsc{10. Contributions}}
+\small
+\begin{block}{What is new in this work}
+\footnotesize
+\begin{enumerate}\setlength\itemsep{3pt}
+  \item \textbf{A price list:} 22 published method steps priced in labelled tiles on 5 datasets,
+        with scene-level intervals; median 5 tiles, while the SAM~3 backbone is worth $>$ 200.
+  \item \textbf{The threshold law} $q(\tau^\star)=I/(1+I)$ tested on 6 of 7 score sets, and its use
+        to explain why every label-free threshold rule we tried (26 attempts) failed.
+  \item \textbf{An equal-label comparison} of the uses of $n$ labels: per-class thresholds and scales,
+        learned class words, a small trained network and model integration, on the same tiles,
+        with a label curve and the effect on classes never labelled.
+  \item \textbf{An audit of unreported settings} (threshold, class words, surroundings, batch size,
+        test unit), each shown to move results as much as a new method.
+\end{enumerate}
+\end{block}
+\vspace{2pt}
+\begin{block}{What we do not claim}
+\footnotesize
+Per-class thresholds (Lipton~\cite{lipton2014}), logit adjustment (Menon~\cite{menon2021}),
+learned prompts (M2C, Heo \& Park) and model fusion (FoMA~\cite{foma2024}) are prior work.
+We use them as instruments of the measurement.
+\end{block}
+\end{frame}
+
+% ===================================================================== 11
+\begin{frame}{\textsc{11. Conclusion and future work}}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Conclusion}
+\scriptsize
+\begin{itemize}\setlength\itemsep{3pt}
+  \item The baseline's main error is silence (\discardPct{} of LoveDA land cover discarded),
+        and one global threshold cannot fix it.
+  \item The best threshold of a class follows $I/(1+I)$; labels are needed to find it.
+  \item Most recent method gains are worth a handful of labelled tiles; with equal labels, the
+        2026 methods we tested lose their lead.
+  \item With 200 labels a small network fused with SAM~3 is best; with 25 labels SAM~3 is
+        essential and learned class words help on 3 of 5 datasets.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Future work}
+\scriptsize
+\begin{enumerate}\setlength\itemsep{3pt}
+  \item Finish the running comparison: learned words vs a trained network and their fusion (about 1 day).
+  \item \textbf{Per-class model integration} (supervisor's suggestion): per-class $\alpha_c$ and
+        specialist experts; ceiling first.
+  \item Price a trained open-vocabulary model (RSKT-Seg) on the same tiles.
+  \item Re-run Heo \& Park's released code at equal labels against the per-class settings and a network.
+  \item Write the paper around the label curve at 5--25 tiles.
+\end{enumerate}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===================================================================== refs
+\begin{frame}[allowframebreaks]{\textsc{12. References}}
+\scriptsize
+\bibliographystyle{ieeetr}
+\bibliography{../paper_audit/refs,review_nov}
+\end{frame}
+
+\begin{frame}{\textsc{}}
+    \centering
+    \vspace{2cm}
+    \Huge
+    \textbf{Thank You}
+\end{frame}
+
+\end{document}
