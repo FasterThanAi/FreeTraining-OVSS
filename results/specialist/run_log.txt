@@ -1,0 +1,72 @@
+######## 0 self-test  Wed Nov 11 12:33:22 AM IST 2026
+  ✅ nc 5 bg 0: base confusion equals the direct rule
+  ✅ nc 5 bg 0: exclusion confusion equals the direct rule without class c
+  ✅ perfect specialist equals the explicit composition
+  ✅ perfect specialist has IoU 100 for its class
+  ✅ simulated specialist has IoU q for its class (0.7000)
+  ✅ every labelled pixel is counted
+  ✅ expected confusion matches 300 sampled specialists (max dev 1.89 px)
+  ✅ recall-only fixes only the row of c
+  ✅ precision-only removes c from other rows only
+  ✅ nc 4 bg 4: base confusion equals the direct rule
+  ✅ nc 4 bg 4: exclusion confusion equals the direct rule without class c
+  ✅ perfect specialist equals the explicit composition
+  ✅ perfect specialist has IoU 100 for its class
+  ✅ simulated specialist has IoU q for its class (0.7000)
+  ✅ every labelled pixel is counted
+  ✅ expected confusion matches 300 sampled specialists (max dev 1.24 px)
+  ✅ recall-only fixes only the row of c
+  ✅ precision-only removes c from other rows only
+  ✅ evaluator: planted pass (O1, O2, O3, O4)
+  ✅ evaluator: planted fail (O1, O2, O3, O4)
+  ✅ analyse: perfect-specialist gain equals the direct computation
+  ✅ analyse: gain rises with specialist quality
+  ✅ analyse: interval contains the point
+  ✅ render: one row per real class and base, no missing fields
+  ✅ branch sentences differ
+######## 1 run  Wed Nov 11 12:33:23 AM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 0 gates: A 71.625 vs 71.625 | C 73.726 vs 73.726  (398 tiles, 2 s)
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 1 gates: A 71.625 vs 71.625 | C 74.266 vs 74.266  (398 tiles, 3 s)
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 2 gates: A 71.625 vs 71.625 | C 74.446 vs 74.446  (398 tiles, 5 s)
+RUN vaihingen DONE (5 s)
+  draw 0 gates: A 57.149 vs 57.149 | C 64.823 vs 64.823  (70 tiles, 2 s)
+  draw 1 gates: A 57.149 vs 57.149 | C 64.823 vs 64.823  (70 tiles, 4 s)
+  draw 2 gates: A 57.149 vs 57.149 | C 64.823 vs 64.823  (70 tiles, 6 s)
+RUN uavid DONE (6 s)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 0 gates: A 66.003 vs 66.003 | C 71.939 vs 71.939  (1728 tiles, 6 s)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 1 gates: A 66.287 vs 66.287 | C 72.296 vs 72.296  (1728 tiles, 11 s)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 2 gates: A 65.658 vs 65.658 | C 72.649 vs 72.649  (1728 tiles, 16 s)
+RUN potsdam DONE (16 s)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 0 gates: A 37.630 vs 37.630 | C 43.598 vs 43.598  (1900 tiles, 4 s)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 1 gates: A 37.859 vs 37.859 | C 43.784 vs 43.784  (1900 tiles, 8 s)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 2 gates: A 38.204 vs 38.204 | C 43.852 vs 43.852  (1900 tiles, 13 s)
+RUN dlrsd DONE (13 s)
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 0 gates: A 47.876 vs 47.876 | C 50.101 vs 50.101  (1469 tiles, 22 s)
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 1 gates: A 47.844 vs 47.844 | C 49.953 vs 49.953  (1469 tiles, 45 s)
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  draw 2 gates: A 47.329 vs 47.329 | C 49.608 vs 49.608  (1469 tiles, 67 s)
+RUN loveda DONE (67 s)
+######## 2 score, commit, push  Wed Nov 11 12:35:11 AM IST 2026
