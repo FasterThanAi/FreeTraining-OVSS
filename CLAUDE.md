@@ -285,7 +285,7 @@ O3 ⛔ O4 ✅. A ceiling only: no specialist model was run.**
 - O3 ⛔ (predicted to hold): building passes "below +1.0" on 3 of 5, road on 2 of 4. LoveDA road +4.38 and building
   +2.53, UAVid road +3.05: "little room for building and road specialists" is wrong on LoveDA and UAVid.
 - O4 ✅ (18 of 18): a perfect specialist never lowers the other classes. An imperfect one does: at q = 0.80 the other
-  classes lose on Potsdam road (−1.77), Vaihingen building (−2.33), UAVid building (−4.06 total).
+  classes lose on Potsdam road (−1.77), Vaihingen building (−2.33), UAVid building (−2.55).
 - **Specialist IoU needed for +2.0 over C** (on our tiles, our label definition): LoveDA forest 0.53, road 0.67,
   agricultural 0.67, water 0.76, building 0.78; Potsdam tree 0.65, road 0.87, building 0.93; Vaihingen tree 0.81,
   road 0.84, building 0.96; UAVid road 0.76, tree 0.84, building not reachable; DLRSD field 0.57, water 0.59.
