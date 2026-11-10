@@ -293,3 +293,43 @@ cannot be trained" is a clear, new statement.
 - https://aclanthology.org/2021.naacl-main.208 (Le Scao and Rush)
 - https://proceedings.mlr.press/v37/narasimhanb15.html (Narasimhan et al.)
 - https://arxiv.org/abs/1506.02106 (Bearman et al.)
+
+---
+
+## Addendum, 11 Nov 2026: Das and Saha read in full; what it changes for direction A
+
+**Read in full (PDF supplied by the user, 5 pages):** R. K. Das and S. Saha, "Bridging Fixed and Open-Vocabulary
+Segmentation in Remote Sensing via AI Orchestration", ICML 2026 GlobalSouthML Workshop.
+
+What the paper does:
+- A language model (LLaMA 2, in-context) parses a prompt to a class. If the class is one of three known ones
+  (landslide, building, water) the image goes to a ResNet U-Net trained for that class; otherwise to OWLv2; an
+  irrelevant prompt returns nothing. Routing is by class name only.
+- Evidence: one table. Each U-Net is tested on samples of its own training dataset (Bijie Landslide 70, WHU Building
+  120, GLH-Water 300 samples): IoU 0.797 / 0.858 / 0.901, against OWLv2 0.101 / 0.236 / 0.496. Parser and routing are
+  described qualitatively.
+
+What it does not do:
+- no multi-class map (one binary mask per prompt), no standard open-vocabulary benchmark;
+- no strong open-vocabulary baseline (OWLv2 is a detector; no SAM 3, no SegEarth-OV3);
+- no test of a specialist outside its training dataset;
+- no test of its premise that a specialist wins for every known class, and no rule other than the class name;
+- no labels-used accounting.
+
+Consequences:
+- **"Integrate specialists with an open-vocabulary model, routed by class" is published. It cannot be our
+  contribution sentence.**
+- The paper's premise is untested where it matters. Step A0 (`results/specialist/SCORECARD.md`) shows that inside a
+  multi-class map a specialist loses unless its IoU on our tiles exceeds SAM 3's own (building: 0.64–0.92 across our
+  five datasets), and that an imperfect specialist lowers the other classes. Whether released specialists clear
+  that bar out of their training domain is the open, testable question (step A1).
+- O2 ⛔ corrects this document: on LoveDA `forest`, not `agricultural`, has the most room.
+
+Specialist availability (search 11 Nov; model cards read, papers NOT yet read, so nothing here is citable yet):
+- tree cover: Restor TCD SegFormer models (OAM-TCD, arXiv 2407.11743; 10 cm/px aerial, binary tree / no tree). They
+  load with `transformers`, which conda env `rs` already has, so no installation. The model cards give no accuracy
+  numbers in text and warn that other resolutions "may not be reliable".
+- field: the Fields of The World models found take Sentinel-2 or PlanetScope input (search snippets only). They do
+  not apply to our 0.3 m RGB tiles. No field specialist is available for A1 as things stand.
+- building, road, water: no released model with an out-of-domain evaluation identified yet.
+- New lead, unread: arXiv 2607.09583 (SAM 3 zero-shot and one-shot evaluation in remote sensing).
