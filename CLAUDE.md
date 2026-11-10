@@ -297,6 +297,30 @@ O3 ⛔ O4 ✅. A ceiling only: no specialist model was run.**
   environments). Open risks, untested: whether a released model reaches these IoUs under *our* label definitions,
   and results 1–4 of the pre-registration's §3.
 
+⛔ **TREE SPECIALIST SCORED 11 Nov (branch `fable/research`, `results/specialist_tree/SCORECARD.md`): T1 ⛔ T2 ⛔ T3 ⛔
+T4 ⛔ T5 ⛔ T6 ⛔. Direction A (integrating released specialists) is CLOSED for the only specialist with room.**
+- Setup: `restor/tcd-segformer-mit-b5` (OAM-TCD, arXiv 2407.11743, main text read) as released, on the draw-0
+  evaluation tiles of five datasets; composed with SegEarth-OV3 by A0's rule. R = resampled to 10 cm/px (primary),
+  N = native pixels. Z = threshold 0.5, nothing fitted; H = hindsight threshold. Gates exact (A, C; ground truth as
+  specialist equals A0). The first run stopped at G-grid (one UAVid frame is wider); fixed before any scoring.
+- **T1 ⛔ (1 of 5):** hindsight ceiling over base C, land-cover: LoveDA −0.15, Potsdam +2.83 [+1.36, +3.91],
+  Vaihingen −2.12, UAVid −3.41, DLRSD −0.02.
+- **T3 ⛔ (1 of 5), the published premise (Das and Saha):** specialist tree IoU vs SAM 3's at C: LoveDA 36.4 vs 36.5,
+  Potsdam 62.8 vs 57.6, Vaihingen 56.1 vs 74.1, UAVid 67.1 vs 74.1, DLRSD 66.1 vs 68.4. Out of its training domain a
+  released specialist beats calibrated SAM 3 on one dataset of five.
+- **T6 ⛔:** deferring by class name with zero labels loses −4.55 on Vaihingen (infrared bands; tree 74.1 → 56.1) and
+  −3.45 on UAVid (`vegetation` 63.0 → 49.3: the specialist paints low vegetation as tree).
+- T2 ⛔: zero-label gain over C only on Potsdam (+1.71 [+0.26, +2.82]).
+- T4 ⛔ (predicted to hold): resampling to 10 cm/px gives −3.4 / +2.7 / +3.1 IoU points (Potsdam / LoveDA / DLRSD);
+  on Potsdam native pixels are better.
+- T5 ⛔ (3 of 5 within 1.0): A0's uniform-error model is close on Potsdam, UAVid, DLRSD and too pessimistic on
+  LoveDA and Vaihingen.
+- **Descriptive, not a prediction:** against the *published* setting A on Potsdam the zero-label composition gives
+  +7.21 [+5.45, +8.75] land-cover (full +5.92); the fitted scale already recovers most of that (tree 37.0 → 57.6).
+- Cost: 0.02–0.40 s/tile native; LoveDA at 10 cm/px 3.48 s/tile (9 passes); peak 0.8–2.2 GB.
+- **Reading:** "route a known class to its specialist" is not safe against a strong open-vocabulary model. This is a
+  measured negative for the audit paper (one paragraph), not a method. One specialist, one class, one draw.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
