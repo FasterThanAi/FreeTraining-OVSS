@@ -334,6 +334,26 @@ C3 ⛔ C4 ✅. Learned prompts are CLOSED as a method (pre-registered branch); t
 - The earlier "student loses badly at 25 tiles (LoveDA −21.28)" was a ResNet-18; SegFormer-B2 at 25 tiles is 53.28
   against P_C 46.93 on LoveDA.
 
+⛔ **ZERO TARGET LABELS SCORED 11 Nov (branch `fable/research`, `results/zero_label/SCORECARD.md`): Z1 ⛔ Z2 ✅ Z3 ✅
+Z4 ⛔ Z5 ⛔ Z6 ✅ Z7 ✅. No zero-label claim; the pipeline's claims start at 25 labelled tiles.**
+- Setup: published SegEarth-OV3 pseudo-labels every unlabelled tile; SegFormer-B2 students (Stage C's recipe; T =
+  all tiles of the evaluated split, 2 seeds; I = only tiles not evaluated); fused rule argmax of log s + log p
+  (alpha 1, nothing fitted), published threshold. Draw-0 evaluation tiles. Gates exact on 5 of 5.
+- **Z1 ⛔ (1 of 5; bar +1.0 with interval above 0):** fused − published, land-cover: LoveDA +0.98 [+0.63, +1.35],
+  Potsdam +0.99 [+0.73, +1.33], Vaihingen +0.80 [+0.57, +1.08], UAVid −0.31 [−0.65, +0.11], DLRSD +1.02
+  [+0.62, +1.44]. Two datasets miss the bar by 0.01–0.02; it is still a failed kill line.
+- **What is true:** a small, consistent zero-label gain on 4 of 5 (intervals above 0), about +0.8 to +1.0, also in
+  full mIoU (Z2 ✅: +0.87 / +0.79 / +0.62 / −0.33 / +1.02) and without seeing the evaluated images (Z3 ✅, 4 of 5).
+- **Z5 ⛔ (0 of 5):** it is far below 200 labelled calibration tiles: −1.25 / −4.94 / −1.30 / −7.98 / −4.95.
+- Z4 ⛔ (3 of 5): on Potsdam and Vaihingen the student alone is as good as the fused rule.
+- Z6 ✅: alpha 1 is within 0.23 of the hindsight-best alpha everywhere. Z7 ✅: seeds agree in sign.
+- The student inherits the teacher's errors: Potsdam `tree` 37.0 → 36.3 (the class the scale fixes with labels).
+  Pseudo-label accuracy 63–88%; LoveDA coverage 59.9%.
+- Cost: 3–20 min per student, peak 7.1 GB, 0.02–0.20 s per tile per student.
+- Pre-registered: no second teacher, student or alpha is tried on these tiles.
+- **Reading:** propagation without a specification adds about one point. The information that 200 tiles carry is
+  not recoverable from the unlabelled images; this is the same finding as label-free calibration, by another route.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
