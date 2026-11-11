@@ -63,3 +63,7 @@ explainer/*.fls
 
 # GIF frames of the workflow figure: regenerable with scripts/fig_workflow_tiles.py (explainer/README.md)
 explainer/real_frames/
+
+# LaTeX build files
+*.fls
+*.fdb_latexmk
