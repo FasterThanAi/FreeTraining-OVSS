@@ -354,6 +354,28 @@ Z4 ⛔ Z5 ⛔ Z6 ✅ Z7 ✅. No zero-label claim; the pipeline's claims start at
 - **Reading:** propagation without a specification adds about one point. The information that 200 tiles carry is
   not recoverable from the unlabelled images; this is the same finding as label-free calibration, by another route.
 
+**CONFLICT RULES SCORED 12 Nov (branch `fable/research`, `results/conflict/SCORECARD.md`): F1 ⛔ F2 ✅ F3 ✅ F4 ✅ F5 ⛔.
+The guide's question (11 Nov): SAM 3 with NO labelled tile and a specialist disagree; who wins, with no labels?**
+- Setup: CPU, the tree-cover maps of A1 against *published* SegEarth-OV3 (base A). Five zero-label rules. Gates exact
+  (A; override reproduces A1 on 5 of 5).
+- **F1 ⛔ by its bar** (≥ +2.0 with interval above 0 on ≥ 2 datasets): add-only and quantile reach it on Potsdam only;
+  UAVid is +3.36 [−0.25, +6.46] (7 scenes).
+- **What the tables show (descriptive; the rule was not fixed in advance as primary):** land-cover gain over A,
+  LoveDA / Potsdam / Vaihingen / UAVid / DLRSD:
+  - override (A1): +0.34 / +7.21 / **−3.52** / +2.26 / +0.15;
+  - add-only (specialist may add tree, never remove SAM 3's tree): +0.42 / +8.44 / −0.04 / +3.36 / +0.48;
+  - quantile arbitration: +0.44 / +7.98 / +0.46 / +3.13 / +0.46 (intervals above 0 on 4 of 5);
+  - fill (only catch-all pixels): +0.02 to +0.22, safe and nearly useless; veto-only: −0.16 to −3.52.
+- **The asymmetry:** the specialist's "yes" is reliable, its "no" is not. Where SAM 3 says tree and the specialist
+  says no, the truth is tree on 64–78% of pixels (Potsdam, Vaihingen, UAVid). Where the specialist says tree against
+  another SAM 3 class, it is right 81% / 65% / 73% (Potsdam / UAVid / DLRSD), 47% vs 47% on Vaihingen, 36% vs 39% on
+  LoveDA. Vaihingen's whole loss under override came from the veto.
+- On Potsdam zero-label add-only (+8.44) exceeds what 200 labelled tiles buy (C − A +5.94, draw 0).
+- F5 ⛔: the label-free agreement statistic does not predict where the specialist helps (rho −0.10).
+- **Next (needs a pre-registration with add-only fixed as the primary rule):** released specialists for other
+  classes (building, road, water) on untuned SAM 3; conflicts between two specialists. Until confirmed on a class
+  not used here, add-only is a rule chosen on one specialist.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
