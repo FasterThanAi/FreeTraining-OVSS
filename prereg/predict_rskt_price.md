@@ -150,3 +150,12 @@ python scripts/rskt_price.py selftest | tail -n 1                       # RSKT-P
 RSKT_WEIGHTS=/path/to/model_final.pth nohup bash scripts/run_rskt_price.sh > ~/logs/rskt.log 2>&1 &
 sleep 3; tail -F ~/logs/rskt.log
 ```
+
+## Amendment (12 Nov 2026, before any RSKT-Seg score on our tiles)
+
+Setup only; no prediction, bar or gate is changed.
+- The released OVRSISBench LoveDA archive ships labels in `masks_png2` with values 0–6 (Background … Agriculture);
+  RSKT-Seg's `register_LoveDA.py` reads `masks_png` and lists eight classes with `no-data` first. A first G-env run
+  with `masks_png` linked to `masks_png2` gave mIoU 5.01 (gate ≥ 28.43) and stopped: the labels were off by one.
+- `datasets/LoveDA/masks_png` is now written from `masks_png2` with every value + 1, so that Background … Agriculture
+  land on the loader's ids. G-env decides whether this is right: the run proceeds only if it reaches the gate.
