@@ -420,6 +420,25 @@ S4 ⛔ S5 ⛔ S6 ⛔ S7 ⛔. Which 25 calibration tiles are labelled matters on 
   that names what is different (image features; the active-learning literature is unread). One paragraph in the
   paper: the risk of small random calibration sets.
 
+⛔ **JOINT-QUERY CONSISTENCY, STAGE 1 SCORED 12 Nov (branch `fable/research`, `results/joint_fill/CEILING.md`): K1 ⛔ K2 ✅
+K3 ✅. The guide's zero-label combination question (12 Nov notes) stops at its ceiling; the joint query is NOT run.**
+- The guide's frame: SAM 3 per class word gives M_B, M_S, M_R; SegEarth-OV3's argmax + threshold already is the
+  combination M̄_C; its gaps are the below-threshold pixels; a joint prompt (all class names) can only say "something
+  is here". Tested form: fill the gaps where a selector fires. No labelled tile anywhere.
+- Setup: CPU, recorded caches, draw-0 evaluation tiles, gates exact on 5 of 5.
+- **K1 ⛔ (2 of 5; bar +3.0):** filling exactly the right gaps (peeking oracle) gains LoveDA +9.00, UAVid +4.19,
+  Vaihingen +2.66, Potsdam +1.52, DLRSD +0.83 land-cover.
+- Why: gaps are 38.9% of labelled pixels on LoveDA and 16.5% on UAVid, but only 5.7–7.8% on Potsdam, Vaihingen and
+  DLRSD, and the best class is right on only 19–45% of gap pixels. Outside LoveDA and UAVid the baseline's errors
+  are wrong classes, not gaps.
+- K2 ✅: filling every gap loses (LoveDA −6.32, UAVid −2.80; others ≈ 0). K3 ✅ (4 of 5): a selector that finds half
+  the right gaps breaks even at 22% / 48% / 54% / 25% / 40% wrongly filled gaps.
+- Pre-registered: stage 2 (GPU joint prompt, fill / veto / both, matched-amount control) is not run. A revival
+  restricted to LoveDA and UAVid would need a new pre-registration.
+- CrossEarth (TPAMI 48(5), 2026; main text read 12 Nov, tables not extracted): a domain-generalisation model trained
+  on source labels (frozen DINOv2 + adapters + Mask2Former, style injection, masked-image task), tested on unseen
+  domains; closed-set, not open-vocabulary. Relevant as a source-trained baseline that could be priced like RSKT-Seg.
+
 **RSKT-SEG PRICED 12 Nov (branch `claude/sam3-eccv2026`, `results/rskt/SCORECARD.md` there): T1 ✅ T2 ✅ T3 ⛔ T4 ✅.**
 - G-env: RSKT-Seg (released DLRSD ViT-L weights) scores 33.68 on its own LoveDA test set (README 31.43). Three
   setup stops before any score (label values, a missing cache metadata file, a full disk); no design change.
