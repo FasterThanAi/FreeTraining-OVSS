@@ -780,6 +780,140 @@ name alone~\cite{das2026orch} is not safe. A network trained on the target's own
 \end{frame}
 
 
+\begin{frame}{\textsc{9. Who wins a conflict, with no labels?}}
+\small
+SAM~3 with \textbf{no labelled tile} and the tree specialist disagree on a pixel. Five rules that need no label.
+Change in land-cover mIoU over SAM~3 alone.\\[4pt]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Rule} & LoveDA & Potsdam & Vaihingen & UAVid & DLRSD \\
+\midrule
+specialist decides the class (override) & +0.34 & \ok{+7.21} & \bad{$-$3.52} & +2.26 & +0.15 \\
+\textbf{specialist may add, never remove} & +0.42 & \best{+8.44} & $-$0.04 & +3.36 & +0.48 \\
+quantile arbitration & +0.44 & \ok{+7.98} & +0.46 & +3.13 & +0.46 \\
+fill only empty pixels & \multicolumn{5}{c}{+0.02 to +0.22} \\
+specialist may only remove (veto) & \multicolumn{5}{c}{\bad{$-$0.16 to $-$3.52}} \\
+\bottomrule
+\end{tabular}
+\vspace{5pt}
+\raggedright\small
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{The specialist's ``yes'' is reliable, its ``no'' is not.} Where SAM~3 says tree and the specialist
+        says no, the truth is tree on 64--78\% of pixels.
+  \item On Potsdam, adding with no labels (+8.44) is more than 200 labelled tiles buy there (+5.94).
+  \item Our pre-set bar (+2.0 on two datasets) was met on Potsdam only. Next slide: the rule on other classes.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{\textsc{9. Integrating models --- a panel of specialists}}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\small
+\textbf{What we tested}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Released models for building, water, field, grass, bare soil and road, added to SAM~3 with
+        \textbf{no labelled tile} (``add, never remove'').
+\end{itemize}
+\vspace{2pt}
+\textbf{What we found}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Every dataset gets \bad{worse}.
+  \item Sending each class to its specialist loses \bad{20 to 28} mIoU on four datasets.
+  \item They are weaker than SAM~3 here: building 32--73 vs 62--91 IoU, road 8--31 vs 54--76.
+\end{itemize}
+\end{column}
+\begin{column}{0.51\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{change in mIoU}} \\
+\textbf{Dataset} & add only & route by class \\
+\midrule
+LoveDA    & \bad{$-$10.55} & \bad{$-$22.36} \\
+Potsdam   & \bad{$-$6.16}  & \bad{$-$20.11} \\
+Vaihingen & \bad{$-$5.07}  & \bad{$-$27.91} \\
+UAVid     & \bad{$-$1.71}  & \bad{$-$20.01} \\
+DLRSD     & \bad{$-$5.32}  & \bad{$-$2.75} \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\scriptsize New classes only (without the tree model).}\\[2pt]
+\raggedright\scriptsize
+Exceptions: DLRSD \texttt{field} (79.3 vs 13.2 IoU), tree on Potsdam and UAVid.
+\end{column}
+\end{columns}
+\vspace{3pt}
+\begin{block}{Conclusion for specialists}
+\footnotesize
+A specialist helps only on a class where it beats SAM~3 on our images, and no label-free signal tells us
+where. One good specialist works; a panel hurts.
+\end{block}
+\end{frame}
+
+
+\begin{frame}{\textsc{9. A trained open-vocabulary model on the same tiles}}
+\small
+RSKT-Seg~\cite{ovrsisbench} with its released weights (trained on DLRSD labels), on the tiles SAM~3 was scored on.
+Land-cover mIoU, mean of 3 draws.\\[4pt]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|rr|rr|r}
+\toprule
+ & \multicolumn{2}{c|}{\textbf{no target labels}} & \multicolumn{2}{c|}{\textbf{tuned on 200 tiles}} & \textbf{SAM~3 lead} \\
+\textbf{Dataset} & SAM~3 & RSKT-Seg & SAM~3 & RSKT-Seg & \textbf{(no labels)} \\
+\midrule
+LoveDA    & \best{47.68} & 34.88 & \best{49.89} & 35.91 & +12.80 \\
+Potsdam   & \best{65.98} & 45.41 & \best{72.29} & 51.40 & +20.57 \\
+Vaihingen & \best{71.62} & 46.47 & \best{74.15} & 50.74 & +25.16 \\
+UAVid     & \best{57.15} & 28.51 & \best{64.82} & 29.54 & +28.64 \\
+\bottomrule
+\end{tabular}
+\vspace{5pt}
+\raggedright\small
+\begin{itemize}\setlength\itemsep{3pt}
+  \item Check first: RSKT-Seg reproduces its own reported score on its own test set (33.7 vs 31.4).
+  \item SAM~3 leads also on classes RSKT-Seg never trained on (8 of 9 class cells, mean +20.3).
+  \item 200 tiles of tuning do not close the gap. RSKT-Seg wins two single classes (LoveDA fields, Potsdam trees).
+  \item One trained model, one set of weights.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{\textsc{9. Which 25 tiles should be labelled?}}
+\small
+200 random sets of 25 tiles per draw; SAM~3 tuned on each. Land-cover mIoU.\\[4pt]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|rrr|r|rr}
+\toprule
+ & \multicolumn{3}{c|}{\textbf{25 random tiles}} & \textbf{200} & \textbf{best set} & \textbf{balance by} \\
+\textbf{Dataset} & mean & worst & below untuned & \textbf{tiles} & \textbf{$-$ mean} & \textbf{predicted class} \\
+\midrule
+LoveDA    & 48.17 & 43.87 & \bad{27\%} & 49.89 & \ok{+1.81} & \bad{$-$4.99} \\
+Potsdam   & 71.30 & 66.45 & 0\%  & 72.29 & \ok{+1.17} & +0.71 \\
+Vaihingen & 73.62 & 71.77 & 0\%  & 74.15 & +0.82 & +0.29 \\
+UAVid     & 64.64 & 63.83 & 0\%  & 64.82 & $-$0.25 & $-$0.10 \\
+DLRSD     & 38.52 & 31.14 & \bad{38\%} & 43.74 & \ok{+4.51} & +1.61 \\
+\bottomrule
+\end{tabular}
+\vspace{5pt}
+\raggedright\small
+\begin{itemize}\setlength\itemsep{3pt}
+  \item \textbf{The choice matters} on 3 of 5: the best 25 tiles are worth about as much as all 200.
+  \item \textbf{Small random sets are a risk}: on LoveDA and DLRSD about a third end below the untuned model.
+  \item \textbf{No simple label-free rule finds the good set} (scene spread, class balance, matching the class mix).
+  \item ``Best set'' is chosen on half the test scenes and scored on the other half.
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{\textsc{9. Integrating models --- learned class words}}
 \begin{columns}[T]
 \begin{column}{0.50\textwidth}
@@ -833,8 +967,8 @@ Park~\cite{heo2026textinv}. \textbf{Not a new method}; our part is the equal-lab
   \item \textbf{An equal-label comparison} of the uses of $n$ labels. Result: from 25 tiles, SAM~3 fused with a
         small network beats per-class tuning on all 5 datasets.
   \item \textbf{An audit of unreported settings}: threshold, class words, surroundings, batch size, test unit.
-  \item \textbf{Two shortcuts tested}: a ready-made specialist per class (helps on 1 of 5) and no labels
-        at all (about +1 mIoU).
+  \item \textbf{Shortcuts tested}: ready-made specialists (one good one helps, a panel hurts), no labels
+        at all (about +1 mIoU), and a trained open-vocabulary model (13 to 29 below SAM~3).
 \end{enumerate}
 \end{block}
 \vspace{1pt}
@@ -856,7 +990,7 @@ Per-class thresholds~\cite{lipton2014}, logit adjustment~\cite{menon2021}, learn
   \item Most recent gains are worth a handful of labelled tiles. With equal labels, the 2026 methods
         we tested lose their lead.
   \item From 25 labelled tiles, SAM~3 fused with a small network beats per-class tuning on all 5 datasets.
-  \item A ready-made specialist, and using no labels, do not replace labelled tiles.
+  \item Ready-made specialists, a trained open-vocabulary model, and using no labels do not replace labelled tiles.
 \end{itemize}
 \end{block}
 \end{column}
@@ -864,8 +998,8 @@ Per-class thresholds~\cite{lipton2014}, logit adjustment~\cite{menon2021}, learn
 \begin{block}{Future work}
 \footnotesize
 \begin{enumerate}\setlength\itemsep{3pt}
-  \item Price a trained open-vocabulary model (RSKT-Seg) on the same tiles.
-  \item Run Heo \& Park's released code at equal labels.
+  \item Run Heo \& Park's released code at equal labels (next).
+  \item Test the 25-tile fused model on a CLIP pipeline.
   \item Check that classes never labelled are kept by the fused model.
   \item Explain when the per-class scale helps.
   \item Write the paper around the label curve.
