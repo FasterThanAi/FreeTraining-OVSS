@@ -376,6 +376,30 @@ The guide's question (11 Nov): SAM 3 with NO labelled tile and a specialist disa
   classes (building, road, water) on untuned SAM 3; conflicts between two specialists. Until confirmed on a class
   not used here, add-only is a rule chosen on one specialist.
 
+⛔ **SPECIALIST PANEL SCORED 12 Nov (branch `fable/research`, `results/specialist_panel/SCORECARD.md`): M1 ⛔ M2 ⛔ M3 ✅
+M4 ⛔ M5 ⛔ M6 ⛔. "Specialists add, never veto" does NOT carry over to other classes and models. Closed as a method.**
+- Setup: published SegEarth-OV3 (no labelled tile) plus released specialists: IGN FLAIR-INC ResNet-34 U-Net (building,
+  water, field, grass, bare soil; one model, five channels), the fAIr road U-Net, and A1's tree maps. Gates exact
+  (A, C, tree alone = conflict scorecard; FLAIR class order confirmed by the switched-off classes carrying ~0 mass).
+  The scoring stage crashed once before any result (forked workers shared one archive); fixed, no design change.
+- **M1 ⛔ (0 of 5; every dataset loses):** new classes, add-only, land-cover: LoveDA −10.55, Potsdam −6.16,
+  Vaihingen −5.07, UAVid −1.71, DLRSD −5.32 (all intervals below 0).
+- **M2 ⛔ (6 of 23 cells):** the specialist's "yes" is usually wrong against SAM 3 (LoveDA building 1% vs 88%,
+  Potsdam road 3% vs 84%). The six cells where it is right: Potsdam, UAVid, DLRSD and LoveDA second-tree channel,
+  DLRSD field (81% vs 15%) and DLRSD grass.
+- M3 ✅: adding is far safer than overriding on 4 of 5. **Routing a class to its specialist (override) loses
+  −22.36 / −20.11 / −27.91 / −20.01 / −2.75.** A specialist's "no" is wrong wherever SAM 3 says the class (51–94%
+  of those pixels are the class on 24 of 27 cells).
+- M4 ⛔, M5 ⛔: the whole panel with the tree model: Potsdam +1.88 n.s. (quantile +5.92), UAVid +1.68 n.s.; LoveDA,
+  Vaihingen and DLRSD lose 4–10. M6 ⛔ (0 of 5 reach 200 labelled tiles).
+- **Reading:** the specialists are simply weaker than SAM 3 on our images (specialist vs SAM 3 IoU: building 32–73
+  vs 62–91; road 8–31 vs 54–76; LoveDA barren 0.6 vs 35.9). The exceptions are the cells where the specialist is
+  truly better: DLRSD field 79.3 vs 13.2 (+0.91 alone, one class of 17), the tree model on Potsdam and UAVid.
+  This is A0's condition again: a specialist helps only where it beats SAM 3 on that class, and nothing label-free
+  tells us where that is (conflict scorecard F5).
+- Pre-registered: no further rule is tried on these tiles. One land-cover model stood in for five specialists.
+- Cost: FLAIR 0.01–0.62 s/tile, road ≤ 0.50 s/tile, peak 0.2–3.0 GB.
+
 **Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
