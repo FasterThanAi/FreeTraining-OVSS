@@ -91,3 +91,12 @@ not yet read, so no novelty is claimed.
 python scripts/tile_select.py selftest
 nohup bash scripts/run_tile_select.sh > ~/logs/tile_select.log 2>&1 &
 ```
+
+## Amendment A1 (12 Nov, before any scoring)
+
+The run stopped on UAVid before any fit: the calibration tiles come from the train cache, whose file names
+(`seq1_file12-7`) the scene rule for evaluation tiles does not match. For UAVid calibration tiles the scene is now
+the name without its trailing frame index (21 groups of about 10 frames). This grouping is read from the file
+names, not checked against the dataset's sequence list. It affects only the scene-spread selector and the
+"number of scenes" statistic on UAVid. Potsdam, Vaihingen and LoveDA had finished their runs (gates exact); no
+scorecard had been generated. Nothing else changes.

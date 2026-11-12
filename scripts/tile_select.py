@@ -114,6 +114,16 @@ def sel_repr(tiles, PH, n):
     return sorted(out)
 
 
+def cal_scene_keys(ds, tiles):
+    """Scene of each calibration tile. UAVid's calibration tiles come from the train cache, whose names
+    (seq1_file12-7, seq1_000300) do not carry the evaluation naming; there the scene is the name without its
+    trailing frame index (prereg amendment A1)."""
+    import re
+    if ds == 'uavid':
+        return [re.sub(r'[-_]?[0-9]+$', '', t) for t in tiles]
+    return pb.scene_keys_of(ds, tiles)
+
+
 # ============================================================================ the dense fit on a subset
 def _fit(job):
     name, tiles = job
@@ -155,7 +165,7 @@ def run_dataset(ds, fair_dir, alt_root, pb_dir, out, workers, log=print):
         td = time.time()
         cals = sorted(S['cal'])
         ncal = len(cals)
-        scenes = pb.scene_keys_of(ds, cals)
+        scenes = cal_scene_keys(ds, cals)
         has_scenes = len(set(scenes)) < len(cals)
         full = 'D%d' % ncal
         sets = {full: cals, 'D%d' % N_SEL: sb.cal_subset(S, N_SEL)}
@@ -494,6 +504,8 @@ def selftest(a):
     check(l1_to_pool(p, PH, pool) <= l1_to_pool(r, PH, pool) and l1_to_pool(p, PH, pool) < 0.1,
           'the representative subset is closer to the pool mix than a random subset')
     check(len(set(b)) == 25 and len(set(p)) == 25, 'greedy selectors return 25 distinct tiles')
+    k = cal_scene_keys('uavid', ['seq1_file12-7', 'seq1_file12-10', 'seq1_file-1', 'seq1_000300', 'seq1_file1-2'])
+    check(k == ['seq1_file12', 'seq1_file12', 'seq1_file', 'seq1', 'seq1_file1'], 'UAVid calibration scenes are read from the train-cache names')
     L = rng.random((3, 8, 8)).astype(np.float32)
     h = pred_hist(L, 0.5, 2, 3)
     check(h.sum() == 64 and h[2] >= ((L.argmax(0) == 2).sum()), 'predicted-class counts cover every pixel, below-threshold to catch-all')
