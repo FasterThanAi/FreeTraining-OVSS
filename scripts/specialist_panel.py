@@ -359,10 +359,12 @@ def cmd_score(a):
         cls = np.array([channels_for(rec['classes'])[q][3] for q in range(len(names) - 1)]
                        + [rec['classes'].index([c for c in TREE_NAMES if c in rec['classes']][0])])
         tree_stack = zt['P'] if 'P' in zt.files else None
+        # read every map before the worker pool starts: forked workers must not share one open archive
+        mem = [np.concatenate([z['p%d' % i], (tree_stack[i][1] if tree_stack is not None else zt['p%d' % i][1])[None]], 0)
+               for i in range(len(ev))]                                                  # tree: policy R
 
-        def maps(i, z=z, zt=zt, tree_stack=tree_stack):
-            t = tree_stack[i][1] if tree_stack is not None else zt['p%d' % i][1]         # policy R
-            return np.concatenate([z['p%d' % i], t[None]], 0)
+        def maps(i, mem=mem):
+            return mem[i]
         arms = ['A', 'C'] + [p + '_' + r for p in ('NEW', 'ALL') for r in RULES] + ['one_' + n for n in names]
         _G.update(nc=nc, bg=bg, k=S['k'], tiles=[(s, S['files_ev'][s]) for s in ev], maps=maps, names=names, cls=cls,
                   arms=arms, edges=edges_of(np.full(nc, S['tau'])), w_c=np.asarray(s0['w'], np.float32),
