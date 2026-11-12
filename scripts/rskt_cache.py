@@ -106,9 +106,18 @@ def write_tile(out_dir, stem, L, ref_npz, classes, stride):
     np.savez_compressed(Path(out_dir) / ('%s.npz' % stem), classes=np.array(classes), **arr)
 
 
+def read_ref_meta(ref_cache):
+    """The reference cache's _meta.json; the oldest caches (LoveDA, Potsdam) were written before that file existed.
+    fair_eval.cache_stride treats a missing file as stride 1, and so do we."""
+    m = Path(ref_cache) / '_meta.json'
+    if m.is_file():
+        return json.loads(m.read_text())
+    print('  note: %s has no _meta.json (an old cache); stride 1 assumed, as fair_eval does' % ref_cache)
+    return {}
+
+
 def write_meta(out_dir, ref_cache, ds, extra):
-    ref = json.loads((Path(ref_cache) / '_meta.json').read_text())
-    meta = dict(ref)
+    meta = read_ref_meta(ref_cache)
     meta.update(dict(prob_thd=0.0, tau=0.0, method='RSKT-Seg', ref_cache=str(ref_cache),
                      rskt_prompts=MAPS[ds]['prompts'], rskt_to=MAPS[ds]['to']))
     meta.update(extra)
@@ -197,7 +206,7 @@ def cmd_run(a):
     ref = Path(a.ref_cache).expanduser().resolve()
     out = Path(a.out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
-    ref_meta = json.loads((ref / '_meta.json').read_text())
+    ref_meta = read_ref_meta(ref)
     stride = int(ref_meta.get('stride', 1) or 1)
     with np.load(next(iter(sorted(ref.glob('*.npz'))))) as z:
         classes = [str(c) for c in z['classes']]
