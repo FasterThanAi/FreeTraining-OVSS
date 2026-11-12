@@ -1,0 +1,638 @@
+#!/usr/bin/env python3
+"""Stage D: Heo & Park's textual inversion (released code, unmodified) on Stage B's tiles, at equal labels.
+
+Pre-registration: prereg/predict_heo_audit.md. Three stages, two environments:
+
+  plan   (our Python)   the recorded draws, Stage B's nested n-tile subsets and evaluation tiles -> plan.json
+  run    (their venv)   their TextualInversion fitted on our n labelled tiles; zero-shot and learned-token score
+                        volumes on our tiles through their scorer; per-tile (gt, pred, bin) histograms on our grid
+  score  (our Python)   their pipeline (Z = zero-shot, H = learned tokens) against the levers of the record (P) on the
+                        same evaluation tiles, paired by tile; Stage B/C means for learned prompts and the student
+
+  python scripts/heo_audit.py selftest
+  python scripts/heo_audit.py plan --out ~/fable_outputs/heo/plan.json
+  (cd ~/fable_ext/FewShot-OVRS-TI && .venv/bin/python ~/fable-ovss/scripts/heo_audit.py run --plan ... --dataset potsdam)
+  python scripts/heo_audit.py score --dir ~/fable_outputs/heo --md results/heo/SCORECARD.md --json results/heo/heo.json
+
+The `run` stage imports nothing from this repository (numpy 2 / torch 2.10 there); it reads ground truth from the
+recorded caches so the labelled pixels are the record's.
+"""
+import argparse
+import json
+import math
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parent.parent
+NB = 200
+SEED = 2026
+DRAWS = [0, 1, 2]
+DATASETS = ['loveda', 'potsdam', 'vaihingen']
+NS = [5, 25]
+K_MAX = 5                        # their five-mask setting (ten do not fit a 16 GB card: smoke test)
+MIN_PX, MIN_REL = 50, 0.01       # their support filter (configs/fewshot/base.yaml)
+IMG = {'loveda': ('~/data/loveda/img_dir/val', '~/data/loveda/ann_dir/val', None, None),
+       'potsdam': ('~/data/potsdam/img_dir/val', '~/data/potsdam/ann_dir/val', None, None),
+       'vaihingen': ('~/data/vaihingen/img_dir/val', '~/data/vaihingen/ann_dir/val',
+                     '~/data/vaihingen/img_dir/train', '~/data/vaihingen/ann_dir/train')}
+B_BOOT = 1000
+TOL_REC = 0.005
+# bars (prereg section 5)
+D1_MARGIN, D2_MARGIN, D6_BAND = 1.0, -1.0, 1.5
+
+
+# ============================================================================ shared numpy helpers (no repo imports)
+def tile_hist_np(vol, gt):
+    """(gt, pred, bin) histogram, the rule of resolve_test.tile_hist: scores rounded to float16, argmax, raw
+    confidence binned. vol (C, H, W) float; gt (H, W) with 0 = ignore and i + 1 = class i."""
+    L = np.asarray(vol).astype(np.float16).astype(np.float32)
+    nc = L.shape[0]
+    g = np.asarray(gt).astype(np.int64)
+    m = g > 0
+    H = np.zeros((nc, nc, NB), np.int64)
+    if not m.any():
+        return H
+    S = L[:, m].T
+    pred = S.argmax(1)
+    conf = S[np.arange(len(pred)), pred]
+    b = np.clip((conf * NB).astype(np.int64), 0, NB - 1)
+    np.add.at(H, (g[m] - 1, pred, b), 1)
+    return H
+
+
+def pick_support(areas, n_px, seed, k_max=K_MAX, min_px=MIN_PX, min_rel=MIN_REL):
+    """areas: tile -> labelled pixels of the class. Their filter (>= min_px; prefer >= min_rel of the tile), then a
+    seeded sample of at most k_max tiles."""
+    cands = sorted(t for t, a in areas.items() if a >= min_px)
+    big = [t for t in cands if areas[t] >= min_rel * n_px[t]]
+    if big:
+        cands = big
+    if len(cands) > k_max:
+        cands = sorted(random.Random(seed).sample(cands, k_max))
+    return cands
+
+
+# ============================================================================ plan
+def cmd_plan(a):
+    sys.path.insert(0, str(REPO / 'scripts'))
+    import prompt_ceiling as pc
+    import prompt_stageb as sb
+    from fair_eval import cache_stride
+    plan = {}
+    for ds in DATASETS:
+        Ss = [pc.selection(ds, a.fair_dir, a.alt_root, draw=d) for d in DRAWS]
+        S0 = Ss[0]
+        rec = S0['rec']
+        kc = S0['k'] if not S0['sep'] else int(rec['grid_stride']) // cache_stride(S0['cal_cache'])
+        img_ev, ann_ev, img_cal, ann_cal = [None if x is None else str(Path(x).expanduser()) for x in IMG[ds]]
+        if not S0['sep']:
+            img_cal, ann_cal = img_ev, ann_ev
+        draws = []
+        for S in Ss:
+            draws.append(dict(draw=S['draw'], ev=sorted(S['ev']),
+                              cal={str(n): sb.cal_subset(S, n) for n in NS}))
+        files = {}
+        for S in Ss:
+            for s in S['ev']:
+                files[s] = dict(cache=str(S['files_ev'][s]), k=int(S['k']), img=img_ev, ann=ann_ev)
+            for n in NS:
+                for s in sb.cal_subset(S, n):
+                    files['cal:' + s] = dict(cache=str(S['files_cal'][s]), k=int(kc), img=img_cal, ann=ann_cal)
+        for key, f in files.items():
+            stem = key.split(':', 1)[-1]
+            for d_ in (f['img'], f['ann']):
+                if not (Path(d_) / (stem + '.png')).is_file():
+                    raise SystemExit('⛔ plan: %s has no %s.png' % (d_, stem))
+        plan[ds] = dict(classes=rec['classes'], bg=int(S0['bg']), real=list(S0['real']), tau=float(S0['tau']),
+                        grid=int(S0['grid']), draws=draws, files=files)
+        print('%s: %d evaluation tiles in the union, %d calibration tiles, grid stride %d, tau %.2f'
+              % (ds, sum(1 for k_ in files if not k_.startswith('cal:')),
+                 sum(1 for k_ in files if k_.startswith('cal:')), S0['grid'], S0['tau']))
+    out = Path(a.out).expanduser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(plan))
+    print('wrote', out)
+
+
+# ============================================================================ run (their venv, cwd = their repo)
+def cmd_run(a):
+    import torch
+    from PIL import Image
+    root = Path.cwd()
+    if not (root / 'fewshot_ti').is_dir():
+        raise SystemExit('⛔ run this stage from the FewShot-OVRS-TI checkout')
+    sys.path[:0] = [str(root / 'fewshot_ti' / 'mmseg_shim'), str(root)]
+    from fewshot_ti import datasets as gd
+    from fewshot_ti.base import SupportExample
+    from fewshot_ti.config import get, load_config
+    from fewshot_ti.methods import build_method
+    from fewshot_ti.protocol import SegEarthScorer
+    from fewshot_ti.runner_generic import _primary, _text_spec
+
+    ds = a.dataset
+    P = json.loads(Path(a.plan).expanduser().read_text())[ds]
+    out = Path(a.out).expanduser() / ds
+    out.mkdir(parents=True, exist_ok=True)
+    R = gd.REGISTRY[ds]
+    names, prompts = list(R['display']), [list(p) for p in R['prompts']]
+    nc = len(names)
+    if nc != len(P['classes']):
+        raise SystemExit('⛔ G-cls: %d classes in their registry, %d in the record' % (nc, len(P['classes'])))
+    gt_loader = gd.make_gt_loader(R['reduce_zero'])
+    cfg = load_config('configs/fewshot/ti.yaml', [])
+    k_grid = P['grid']
+
+    def build():
+        sc = SegEarthScorer(confidence_threshold=R['conf_thd'], device='cuda',
+                            use_sem_seg=get(cfg, 'eval.use_sem_seg', True),
+                            use_presence_score=get(cfg, 'eval.use_presence_score', True),
+                            use_transformer_decoder=get(cfg, 'eval.use_transformer_decoder', True),
+                            checkpoint_path=None).build()
+        return sc
+
+    # Memory only (16 GB card): their trainer keeps every cached backbone output on the GPU (8 symmetries per support
+    # tile plus the negative pool). We keep those caches on the CPU and move each training batch to the GPU when it
+    # is concatenated. Their files are not edited and no value changes.
+    from fewshot_ti.methods import _textual as _tx
+
+    def _move(x, dev):
+        if torch.is_tensor(x):
+            return x.to(dev)
+        if isinstance(x, list):
+            return [_move(v, dev) for v in x]
+        if isinstance(x, tuple):
+            return tuple(_move(v, dev) for v in x)
+        if isinstance(x, dict):
+            return {k_: _move(v, dev) for k_, v in x.items()}
+        return x
+
+    _enc0, _cat0 = _tx.TextualTrainer.encode_image, _tx.cat_tree
+    _tx.TextualTrainer.encode_image = lambda self, image: _move(_enc0(self, image), 'cpu')
+    _tx.cat_tree = lambda items: _move(_cat0(items), 'cuda')
+
+    scorer = build()
+    gchunk = max(16, get(cfg, 'eval.ground_chunk', 64))
+
+    def paths(key):
+        f = P['files'][key]
+        stem = key.split(':', 1)[-1]
+        return stem, f, os.path.join(f['img'], stem + '.png'), os.path.join(f['ann'], stem + '.png')
+
+    gt_ok = {}
+
+    def gt_of(key):
+        """Ground truth on the record's grid, from the recorded cache; checked once against their loader."""
+        stem, f, _, ann = paths(key)
+        with np.load(f['cache']) as z:
+            g = np.asarray(z['gt'])[::f['k'], ::f['k']].astype(np.int32)
+        if key not in gt_ok:
+            theirs = gt_loader(ann).astype(np.int32)
+            theirs = np.where(theirs == 255, 0, theirs + 1)[::k_grid, ::k_grid]
+            if theirs.shape != g.shape or not np.array_equal(theirs, g):
+                raise SystemExit('⛔ G-gt: %s: their label loader and the recorded cache disagree' % key)
+            gt_ok[key] = True
+        return g
+
+    def volume(key, specs):
+        _, _, img, _ = paths(key)
+        image = Image.open(img).convert('RGB')
+        with torch.no_grad(), torch.autocast(device_type='cuda', dtype=torch.bfloat16):
+            scorer.set_image_batch([image])
+            v = scorer.score_volume_multi(specs, ground_chunk=gchunk)[0]
+        return v[:, ::k_grid, ::k_grid].float().cpu().numpy()
+
+    def hists(keys, specs, path, label):
+        if path.is_file():
+            return
+        t0 = time.time()
+        H = np.zeros((len(keys), nc, nc, NB), np.int32)
+        for i, key in enumerate(keys):
+            g = gt_of(key)
+            v = volume(key, specs)
+            if v.shape[1:] != g.shape:
+                raise SystemExit('⛔ G-shape: %s: scores %s, labels %s' % (key, v.shape, g.shape))
+            H[i] = tile_hist_np(v, g)
+            if int(H[i].sum()) != int((g > 0).sum()):
+                raise SystemExit('⛔ G-count: %s' % key)
+            if (i + 1) % 200 == 0:
+                print('    %s %d/%d (%.2f s/tile)' % (label, i + 1, len(keys), (time.time() - t0) / (i + 1)), flush=True)
+        tmp = path.with_suffix('.tmp.npz')
+        np.savez_compressed(tmp, keys=np.array(keys), H=H, seconds=time.time() - t0)
+        os.replace(tmp, path)
+        print('  %s: %d tiles, %.2f s/tile' % (label, len(keys), (time.time() - t0) / max(1, len(keys))), flush=True)
+
+    zs_specs = [_text_spec(prompts[c]) for c in range(nc)]
+    draws = P['draws'] if a.draws is None else [d for d in P['draws'] if d['draw'] in a.draws]
+    ns = NS if a.ns is None else a.ns
+    all_ev = sorted(set().union(*[set(d['ev']) for d in draws]))
+    all_cal = sorted(set('cal:' + s for d in draws for n in ns for s in d['cal'][str(n)]))
+    if a.limit:
+        all_ev = all_ev[:a.limit]
+    # determinism of their zero-shot path, on the first tile
+    v1, v2 = volume(all_ev[0], zs_specs), volume(all_ev[0], zs_specs)
+    if float(np.abs(v1 - v2).max()) > 1e-3:
+        raise SystemExit('⛔ G-det: the zero-shot volume is not repeatable (max difference %.4f)' % np.abs(v1 - v2).max())
+    hists(all_ev, zs_specs, out / 'zs_ev.npz', 'zero-shot, evaluation tiles')
+    hists(all_cal, zs_specs, out / 'zs_cal.npz', 'zero-shot, calibration tiles')
+    if a.zs_only:
+        return
+
+    for d in draws:
+        for n in ns:
+            tag = 'd%d_n%d' % (d['draw'], n)
+            done = out / ('ti_%s_ev.npz' % tag)
+            if done.is_file() and (out / ('ti_%s.json' % tag)).is_file():
+                print('  %s: done before' % tag)
+                continue
+            cal = ['cal:' + s for s in d['cal'][str(n)]]
+            gts, npx = {}, {}
+            for key in cal:
+                _, _, _, ann = paths(key)
+                gts[key] = gt_loader(ann)
+                npx[key] = gts[key].size
+            support, picked = {}, {}
+            for c in range(1, nc):                               # index 0 stays on its name, as in their runner
+                areas = {key: int((gts[key] == c).sum()) for key in cal}
+                keys = pick_support(areas, npx, seed=SEED * 1000 + d['draw'] * 100 + n * 10 + c)
+                picked[names[c]] = [k_.split(':', 1)[-1] for k_ in keys]
+                if not keys:
+                    print('  %s: %s has no support tile, left on its name' % (tag, names[c]))
+                    continue
+                exs = []
+                for key in keys:
+                    stem, _, img, ann = paths(key)
+                    exs.append(SupportExample(image=Image.open(img).convert('RGB'),
+                                              mask=(gts[key] == c).astype(np.uint8), class_name=names[c],
+                                              patch_id=stem, gt_path=ann))
+                support[names[c]] = exs
+            method = build_method('ti', cfg)
+            method.build(scorer=scorer, device='cuda')
+            method.cls_meta = {names[c]: (c, _primary(prompts[c])) for c in range(nc)}
+            method.gt_loader = gt_loader
+            method.token_cache = str(out / ('tokens_%s.pt' % tag))
+            torch.cuda.reset_peak_memory_stats()
+            t0 = time.time()
+            method.train(support, [names[c] for c in range(1, nc) if names[c] in support])
+            t_train = time.time() - t0
+            missing = [c for c in support if c not in method.tokens]
+            if missing:
+                raise SystemExit('⛔ G-tok: no token for %s' % missing)
+            ti_specs = [method.unseen_spec(names[c], _primary(prompts[c]), c) if names[c] in method.tokens
+                        else _text_spec(prompts[c]) for c in range(nc)]
+            ev = d['ev'][:a.limit] if a.limit else d['ev']
+            hists(cal, ti_specs, out / ('ti_%s_cal.npz' % tag), 'tokens %s, its calibration tiles' % tag)
+            hists(ev, ti_specs, done, 'tokens %s, evaluation tiles' % tag)
+            (out / ('ti_%s.json' % tag)).write_text(json.dumps(dict(
+                draw=d['draw'], n=n, support=picked, fits={k_: float(v) for k_, v in method.fits.items()},
+                train_seconds=t_train, peak_gb=torch.cuda.max_memory_allocated() / 2 ** 30,
+                steps=get(cfg, 'train.steps'), lr=get(cfg, 'train.lr'), k_max=K_MAX)))
+            print('  %s: trained in %.0f s, peak %.1f GB, support fit %s' % (
+                tag, t_train, torch.cuda.max_memory_allocated() / 2 ** 30,
+                ', '.join('%s %.2f' % kv for kv in method.fits.items())), flush=True)
+            del method
+            torch.cuda.empty_cache()
+    print('RUN %s DONE' % ds, flush=True)
+
+
+# ============================================================================ score
+def conf_tiles(H, taus, bg):
+    """Per-tile confusion (T, nc, ncp) from per-tile histograms under per-class thresholds (tau_oracle's rule)."""
+    T, nc = H.shape[0], H.shape[1]
+    ncp = max(nc, bg + 1)
+    e = np.clip(np.rint(np.asarray(taus, float) * NB).astype(int), 0, NB)
+    C = np.zeros((T, nc, ncp), np.float64)
+    for p in range(nc):
+        if p == bg:
+            C[:, :, bg] += H[:, :, p, :].sum(-1)
+            continue
+        keep = H[:, :, p, e[p]:].sum(-1)
+        C[:, :, p] += keep
+        C[:, :, bg] += H[:, :, p, :].sum(-1) - keep
+    return C
+
+
+def land_full(C, real):
+    C = np.asarray(C, np.float64)
+    nc = C.shape[-2]
+    tp = C[..., np.arange(nc), np.arange(nc)]
+    den = C.sum(-1) + C.sum(-2)[..., :nc] - tp
+    with np.errstate(invalid='ignore', divide='ignore'):
+        v = np.where(den > 0, 100.0 * tp / den, np.nan)
+        return np.nanmean(v[..., real], -1), np.nanmean(v, -1), v
+
+
+def score_dataset(d, ds, plan, fair_dir, alt_root, pb_dir, stagec, workers):
+    sys.path.insert(0, str(REPO / 'scripts'))
+    import multiprocessing as mp
+    import point_budget as pb
+    import prompt_ceiling as pc
+    P = plan[ds]
+    bg, real, tau, nc = P['bg'], P['real'], P['tau'], len(P['classes'])
+    ncp = max(nc, bg + 1)
+    z = np.load(d / ds / 'zs_ev.npz')
+    zkeys, ZH = [str(k) for k in z['keys']], z['H']
+    zpos = {k: i for i, k in enumerate(zkeys)}
+    zc = np.load(d / ds / 'zs_cal.npz')
+    zcpos = {str(k): i for i, k in enumerate(zc['keys'])}
+    pbm = json.loads((Path(pb_dir) / ('pb_%s.json' % ds)).read_text())
+    res = dict(dataset=ds, classes=P['classes'], real=real, cells={}, gates=[], cost=[])
+    for dr in P['draws']:
+        draw, ev = dr['draw'], dr['ev']
+        S = pc.selection(ds, fair_dir, alt_root, draw=draw)
+        keys = pb.scene_keys_of(ds, ev)
+        uniq = sorted(set(keys))
+        g = np.array([uniq.index(k) for k in keys])
+        rb = np.random.default_rng([SEED, draw, 77])
+        Wb = np.ones((B_BOOT, len(uniq)))
+        for b in range(1, B_BOOT):
+            Wb[b] = np.bincount(rb.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
+
+        def scenes(C):
+            out = np.zeros((len(uniq),) + C.shape[1:])
+            np.add.at(out, g, C)
+            return out
+
+        def boot(C):                                         # (scenes, nc, ncp) -> land-cover under each bootstrap row
+            return land_full((Wb @ C.reshape(len(uniq), -1)).reshape((B_BOOT,) + C.shape[1:]), real)[0]
+
+        Hz = ZH[[zpos[s] for s in ev]]
+        pub = np.full(nc, tau)
+        arms = {'Z_A': scenes(conf_tiles(Hz, pub, bg))}
+        # the record's pipeline on the same tiles: A, and scale + thresholds fitted on the same n tiles
+        prm = [x for x in pbm['draws'] if x['draw'] == draw][0]['params']
+        Wm = np.stack([np.ones(nc)] + [np.array(prm['D%d' % n]['w']) for n in NS])
+        EC = np.stack([pb.edges_of(pub)] + [pb.edges_of(prm['D%d' % n]['tau_c']) for n in NS])
+        pb._G.update(nc=nc, bg=bg, EB=np.stack([pb.edges_of(pub)]), W=Wm, EC=EC)
+        jobs = [(s, S['files_ev'][s], S['k']) for s in ev]
+        CC = np.zeros((len(ev), len(Wm), nc, ncp))
+        pos = {s: i for i, s in enumerate(ev)}
+        with mp.get_context('fork').Pool(workers) as pool:
+            for s, cb, cc in pool.imap_unordered(pb._eval_tile, jobs, chunksize=4):
+                CC[pos[s]] = cc
+        arms['P_A'] = scenes(CC[:, 0])
+        for j, n in enumerate(NS):
+            arms['P_C%d' % n] = scenes(CC[:, 1 + j])
+        for n in NS:
+            tag = 'd%d_n%d' % (draw, n)
+            t = np.load(d / ds / ('ti_%s_ev.npz' % tag))
+            if [str(k) for k in t['keys']] != ev:
+                raise SystemExit('⛔ G-tiles: %s %s was scored on other tiles' % (ds, tag))
+            Ht = t['H']
+            arms['H_A%d' % n] = scenes(conf_tiles(Ht, pub, bg))
+            tc = np.load(d / ds / ('ti_%s_cal.npz' % tag))
+            tb, _ = pb.fit_tau_fast(tc['H'].astype(np.int64).sum(0), bg)
+            arms['H_B%d' % n] = scenes(conf_tiles(Ht, tb, bg))
+            cal = ['cal:' + s for s in dr['cal'][str(n)]]
+            zb, _ = pb.fit_tau_fast(zc['H'][[zcpos[k] for k in cal]].astype(np.int64).sum(0), bg)
+            arms['Z_B%d' % n] = scenes(conf_tiles(Hz, zb, bg))
+            m = json.loads((d / ds / ('ti_%s.json' % tag)).read_text())
+            res['cost'].append(dict(draw=draw, n=n, train_seconds=m['train_seconds'], peak_gb=m['peak_gb'],
+                                    s_per_tile=float(t['seconds']) / len(ev), fits=m['fits'],
+                                    k={c: len(v) for c, v in m['support'].items()}))
+        res['gates'].append(dict(draw=draw, Z_A=float(land_full(arms['Z_A'].sum(0), real)[0]),
+                                 P_A=float(land_full(arms['P_A'].sum(0), real)[0]), rec_A=S['s0']['A_land']))
+        if abs(res['gates'][-1]['P_A'] - S['s0']['A_land']) > TOL_REC:
+            raise SystemExit('⛔ G-A: %s draw %d: %.3f, the record says %.3f' % (ds, draw, res['gates'][-1]['P_A'],
+                                                                                 S['s0']['A_land']))
+        res['cells'][draw] = {k: dict(land=float(land_full(v.sum(0), real)[0]), full=float(land_full(v.sum(0), real)[1]),
+                                      per_class=[float(x) for x in land_full(v.sum(0), real)[2]], boot=boot(v))
+                              for k, v in arms.items()}
+    sc = stagec['per'][ds]
+    res['stagec'] = {str(n): sc[str(n)]['land'] for n in NS}
+    for n in NS:
+        mine = np.mean([res['cells'][dr['draw']]['P_C%d' % n]['land'] for dr in P['draws']])
+        if abs(mine - sc[str(n)]['land']['P_C']) > 0.02:
+            raise SystemExit('⛔ G-rec: %s n=%d: P_C %.3f here, Stage C recorded %.3f' % (ds, n, mine,
+                                                                                         sc[str(n)]['land']['P_C']))
+    return res
+
+
+def stat(res, expr):
+    """expr: list of (sign, arm). Mean over draws of the signed sum; 95% scene bootstrap, paired across arms."""
+    acc = []
+    for cell in res['cells'].values():
+        acc.append(sum(sg * cell[a]['boot'] for sg, a in expr))
+    v = np.mean(acc, 0)
+    return [float(v[0]), float(np.nanpercentile(v[1:], 2.5)), float(np.nanpercentile(v[1:], 97.5))]
+
+
+def mean_arm(res, arm, key='land'):
+    return float(np.mean([c[arm][key] for c in res['cells'].values()]))
+
+
+def need_of(k, n):
+    return k if n >= 3 else max(1, math.ceil(k * n / 3))
+
+
+def predictions(R):
+    dss = list(R)
+    P = []
+
+    def add(pid, text, cells, k, need, star=False):
+        P.append(dict(id=pid, text=text, cells=cells, passed=int(k), need=int(need), ok=bool(k >= need), star=star))
+
+    fmt = lambda v: '%+.2f [%+.2f, %+.2f]' % tuple(v)
+    # D1: the fused student against textual inversion, each over its own base, 25 tiles
+    c = {}
+    for ds in dss:
+        h = stat(R[ds], [(1, 'H_A25'), (-1, 'Z_A')])[0]
+        fs = R[ds]['stagec']['25']['FS'] - R[ds]['stagec']['25']['P_A']
+        c[ds] = fs - h
+    add('D1', 'with 25 labelled tiles the fused student gains more over its base than textual inversion does over '
+        'its own: (FS − P_A) − (H_A − Z_A) >= %+.1f on >= 2 of 3' % D1_MARGIN,
+        {ds: '%+.2f' % c[ds] for ds in dss}, sum(v >= D1_MARGIN for v in c.values()), need_of(2, len(dss)), star=True)
+    c = {ds: stat(R[ds], [(1, 'P_C25'), (-1, 'P_A'), (-1, 'H_A25'), (1, 'Z_A')]) for ds in dss}
+    add('D2', 'with 25 tiles, scale + thresholds are not clearly behind textual inversion: (P_C − P_A) − (H_A − Z_A), '
+        'interval not wholly below %+.1f, on >= 2 of 3' % D2_MARGIN,
+        {ds: fmt(c[ds]) for ds in dss}, sum(v[2] >= D2_MARGIN for v in c.values()), need_of(2, len(dss)), star=True)
+    c = {ds: stat(R[ds], [(1, 'H_A5'), (-1, 'Z_A')]) for ds in dss if ds == 'loveda'}
+    add('D3', 'on LoveDA with 5 tiles textual inversion is below zero-shot (interval below 0), as its paper reports',
+        {ds: fmt(c[ds]) for ds in c}, sum(v[2] < 0 for v in c.values()), 1 if c else 0)
+    c = {ds: stat(R[ds], [(1, 'H_B25'), (-1, 'H_A25')]) for ds in dss}
+    add('D4', 'refitting the per-class thresholds on the same 25 tiles adds to textual inversion (interval above 0), '
+        'on >= 2 of 3', {ds: fmt(c[ds]) for ds in dss}, sum(v[1] > 0 for v in c.values()), need_of(2, len(dss)))
+    c = {ds: stat(R[ds], [(1, 'H_A5'), (-1, 'Z_A'), (-1, 'P_C5'), (1, 'P_A')]) for ds in dss}
+    add('D5', 'with 5 tiles textual inversion beats scale + thresholds (interval above 0), on >= 2 of 3',
+        {ds: fmt(c[ds]) for ds in dss}, sum(v[1] > 0 for v in c.values()), need_of(2, len(dss)))
+    c = {}
+    for ds in dss:
+        h = stat(R[ds], [(1, 'H_B25'), (-1, 'Z_A')])[0]
+        c[ds] = h - (R[ds]['stagec']['25']['L_B'] - R[ds]['stagec']['25']['P_A'])
+    add('D6', 'input-token inversion and our output-side learned prompts, both with thresholds refitted, gain the '
+        'same within %.1f at 25 tiles: (H_B − Z_A) − (L_B − P_A), on >= 2 of 3' % D6_BAND,
+        {ds: '%+.2f' % c[ds] for ds in dss}, sum(abs(v) <= D6_BAND for v in c.values()), need_of(2, len(dss)))
+    return P
+
+
+def branch(P):
+    ok = {p['id']: p['ok'] for p in P}
+    if ok['D1'] and ok['D2']:
+        return ('D1 and D2 hold: on the same labelled tiles textual inversion is matched by per-class scale and '
+                'thresholds and passed by the fused student. It enters the equal-label comparison as an absorbed step.')
+    if ok['D1']:
+        return ('D1 holds, D2 fails: textual inversion beats scale and thresholds on the same tiles but not the fused '
+                'student. It is the strongest label-only use of a frozen SAM 3 here and is reported as such.')
+    return ('D1 fails: textual inversion keeps up with the fused student at 25 tiles. The paper\'s claim that the '
+            'student is the best use of 25 tiles is withdrawn for these datasets and the result is reported.')
+
+
+def cmd_score(a):
+    d = Path(a.dir).expanduser()
+    plan = json.loads((d / 'plan.json').read_text())
+    stagec = json.loads(Path(a.stagec).expanduser().read_text())
+    R = {}
+    for ds in DATASETS:
+        if (d / ds / ('ti_d%d_n%d_ev.npz' % (DRAWS[-1], NS[-1]))).is_file():
+            R[ds] = score_dataset(d, ds, plan, a.fair_dir, a.alt_root, a.pb_dir, stagec, a.workers)
+    P = predictions(R)
+    L = ['# Stage D: textual inversion (Heo & Park, released code) at equal labels: scorecard', '',
+         'Generated by `scripts/heo_audit.py score`. Pre-registration: `prereg/predict_heo_audit.md`.',
+         'Land-cover mIoU (catch-all excluded) on the record\'s evaluation tiles, mean of %d draws, the record\'s '
+         'scoring rule for every arm. Z = their zero-shot pipeline, H = their learned tokens (A: published '
+         'threshold, B: thresholds refitted on the same tiles). P = the record\'s SegEarth-OV3 (A: published, '
+         'C: scale + thresholds on the same tiles). L_B, SS, FS: Stage B/C records, same tiles.' % len(DRAWS), '',
+         '## Predictions', '', '| | prediction | ' + ' | '.join(R) + ' | passed | verdict |',
+         '|---|---|' + '---|' * (len(R) + 2)]
+    for p in P:
+        L.append('| %s%s | %s | %s | %d (need %d) | %s |' % (
+            p['id'], ' ⭐' if p['star'] else '', p['text'], ' | '.join(p['cells'].get(ds, 'n/a') for ds in R),
+            p['passed'], p['need'], '✅' if p['ok'] else '⛔'))
+    L += ['', '**Branch:** ' + branch(P), '']
+    for n in NS:
+        L += ['## %d labelled tiles' % n, '',
+              '| dataset | Z_A | H_A | H_B | H_A − Z_A [95%%] | H_B − Z_A | P_A | P_C | P_C − P_A [95%%] | '
+              'L_B − P_A | SS − P_A | FS − P_A |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
+        for ds, r in R.items():
+            s = r['stagec'][str(n)]
+            L.append('| %s | %.2f | %.2f | %.2f | %+.2f [%+.2f, %+.2f] | %+.2f | %.2f | %.2f | %+.2f [%+.2f, %+.2f] | '
+                     '%+.2f | %+.2f | %+.2f |' % (
+                         ds, mean_arm(r, 'Z_A'), mean_arm(r, 'H_A%d' % n), mean_arm(r, 'H_B%d' % n),
+                         *stat(r, [(1, 'H_A%d' % n), (-1, 'Z_A')]), stat(r, [(1, 'H_B%d' % n), (-1, 'Z_A')])[0],
+                         mean_arm(r, 'P_A'), mean_arm(r, 'P_C%d' % n), *stat(r, [(1, 'P_C%d' % n), (-1, 'P_A')]),
+                         s['L_B'] - s['P_A'], s['SS'] - s['P_A'], s['FS'] - s['P_A']))
+        L += ['', 'Full mIoU: ' + '; '.join('%s Z_A %.2f, H_A %.2f, P_A %.2f, P_C %.2f' % (
+            ds, mean_arm(r, 'Z_A', 'full'), mean_arm(r, 'H_A%d' % n, 'full'), mean_arm(r, 'P_A', 'full'),
+            mean_arm(r, 'P_C%d' % n, 'full')) for ds, r in R.items()), '']
+    L += ['## Per class, 25 tiles (IoU, mean of draws)', '', '| dataset | class | Z_A | H_A | H_B | P_A | P_C |',
+          '|---|---|---|---|---|---|---|']
+    for ds, r in R.items():
+        for c in r['real']:
+            pc_ = lambda arm: float(np.nanmean([cell[arm]['per_class'][c] for cell in r['cells'].values()]))
+            L.append('| %s | %s | %.1f | %.1f | %.1f | %.1f | %.1f |' % (ds, r['classes'][c], pc_('Z_A'), pc_('H_A25'),
+                                                                        pc_('H_B25'), pc_('P_A'), pc_('P_C25')))
+    L += ['', '## The two pipelines at zero labels (their zero-shot scorer against the record)', '']
+    for ds, r in R.items():
+        L.append('- %s: ' % ds + '; '.join('draw %d Z_A %.2f, record A %.2f' % (g['draw'], g['Z_A'], g['rec_A'])
+                                           for g in r['gates']))
+    L += ['', '## Cost and support', '', '| dataset | draw | n | support tiles per class | support fit IoU | '
+          'training (min) | s/tile | peak GB |', '|---|---|---|---|---|---|---|---|']
+    for ds, r in R.items():
+        for c in r['cost']:
+            L.append('| %s | %d | %d | %s | %s | %.1f | %.2f | %.1f |' % (
+                ds, c['draw'], c['n'], ', '.join('%s %d' % kv for kv in c['k'].items()),
+                ', '.join('%s %.2f' % kv for kv in c['fits'].items()), c['train_seconds'] / 60, c['s_per_tile'],
+                c['peak_gb']))
+    txt = '\n'.join(L) + '\n'
+    print(txt)
+    if a.md:
+        Path(a.md).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.md).write_text(txt)
+    if a.json:
+        for r in R.values():
+            for cell in r['cells'].values():
+                for v in cell.values():
+                    v.pop('boot')
+        Path(a.json).write_text(json.dumps(dict(results=R, predictions=P, branch=branch(P)), indent=1))
+
+
+# ============================================================================ self-test (our Python, CPU)
+def selftest(a):
+    sys.path.insert(0, str(REPO / 'scripts'))
+    from argmax_reorder import hist_at
+    from tau_oracle import confusion_at
+    ok = True
+
+    def check(c, msg):
+        nonlocal ok
+        print('  %s %s' % ('✅' if c else '⛔', msg))
+        ok = ok and bool(c)
+
+    rng = np.random.default_rng(0)
+    nc = 5
+    vol = rng.random((nc, 24, 32)).astype(np.float32)
+    gt = rng.integers(0, nc + 1, (24, 32))
+    H = tile_hist_np(vol, gt)
+    L16 = vol.astype(np.float16).astype(np.float32)
+    m = gt > 0
+    ref = hist_at(L16[:, m].T, gt[m], np.ones(nc), nc, NB)
+    check(np.array_equal(H, np.asarray(ref).reshape(H.shape)), 'the histogram equals argmax_reorder.hist_at')
+    taus = np.array([0.5, 0.3, 0.7, 0.2, 0.6])
+    for bg in (0, 4):
+        mine = conf_tiles(H[None], taus, bg)[0]
+        check(np.array_equal(mine, confusion_at(H, taus, bg, NB)[:, :mine.shape[1]]),
+              'per-tile confusion equals tau_oracle.confusion_at (catch-all %d)' % bg)
+    npx = {t: 10000 for t in 'abcdefghijklmnop'}
+    areas = {t: (i + 1) * 30 for i, t in enumerate('abcdefghijklmnop')}
+    s = pick_support(areas, npx, seed=1)
+    check(len(s) == K_MAX and all(areas[t] >= 100 for t in s) and s == pick_support(areas, npx, seed=1),
+          'support: at most %d tiles, each >= 1%% of the tile, seeded' % K_MAX)
+    check(pick_support({'a': 60, 'b': 10}, {'a': 10000, 'b': 10000}, seed=1) == ['a']
+          and pick_support({'a': 10}, {'a': 10000}, seed=1) == [], 'support: small masks fall back, tiny ones are dropped')
+    T = 12
+
+    def fake(base, gain):
+        cells = {}
+        for d in DRAWS:
+            mk = lambda v: dict(land=v, full=v, per_class=[v] * 3, boot=np.full(B_BOOT, v) + rng.normal(0, 0.01, B_BOOT))
+            cells[d] = {'Z_A': mk(base), 'P_A': mk(base + 1), 'H_A5': mk(base + gain['h5']), 'H_A25': mk(base + gain['h25']),
+                        'H_B25': mk(base + gain['h25'] + gain['hb']), 'H_B5': mk(base), 'Z_B5': mk(base), 'Z_B25': mk(base),
+                        'P_C5': mk(base + 1 + gain['p5']), 'P_C25': mk(base + 1 + gain['p25'])}
+        return dict(cells=cells, stagec={'5': dict(P_A=base + 1, L_B=base + 2, SS=base, FS=base + 2),
+                                         '25': dict(P_A=base + 1, L_B=base + 1 + gain['l'], SS=base + 4, FS=base + 1 + gain['fs'])})
+    g = dict(h5=-2.0, h25=3.0, hb=1.0, p5=-1.0, p25=2.5, l=4.2, fs=6.0)
+    R = {'loveda': fake(47, g), 'potsdam': fake(66, g), 'vaihingen': fake(71, g)}
+    v = {p['id']: p['ok'] for p in predictions(R)}
+    check(v == dict(D1=True, D2=True, D3=True, D4=True, D5=False, D6=True), 'verdicts follow the bars (%s)' % v)
+    g2 = dict(g, fs=3.5, p25=0.5)
+    R2 = {ds: fake(50, g2) for ds in DATASETS}
+    v2 = {p['id']: p['ok'] for p in predictions(R2)}
+    check(not v2['D1'] and not v2['D2'] and 'withdrawn' in branch(predictions(R2)), 'D1 failing withdraws the claim')
+    print('HEO-AUDIT-SELFTEST %s' % ('PASS' if ok else 'FAIL'))
+    sys.exit(0 if ok else 1)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    sp.add_parser('selftest')
+    p = sp.add_parser('plan')
+    r = sp.add_parser('run')
+    s = sp.add_parser('score')
+    for q in (p, s):
+        q.add_argument('--fair-dir', default=str(REPO / 'results' / 'fair'))
+        q.add_argument('--alt-root', default='~/outputs/resolve_hist')
+    p.add_argument('--out', required=True)
+    r.add_argument('--plan', required=True)
+    r.add_argument('--dataset', required=True, choices=DATASETS)
+    r.add_argument('--out', required=True)
+    r.add_argument('--draws', type=int, nargs='*', default=None)
+    r.add_argument('--ns', type=int, nargs='*', default=None)
+    r.add_argument('--limit', type=int, default=0, help='smoke test: only the first N evaluation tiles')
+    r.add_argument('--zs-only', action='store_true')
+    s.add_argument('--dir', required=True)
+    s.add_argument('--pb-dir', default=str(REPO / 'results' / 'pointbudget'))
+    s.add_argument('--stagec', default='~/FreeTraining-OVSS/results/promptc/stagec.json')
+    s.add_argument('--workers', type=int, default=16)
+    s.add_argument('--md', default=None)
+    s.add_argument('--json', default=None)
+    a = ap.parse_args()
+    {'selftest': selftest, 'plan': cmd_plan, 'run': cmd_run, 'score': cmd_score}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    main()
