@@ -400,7 +400,36 @@ M4 ⛔ M5 ⛔ M6 ⛔. "Specialists add, never veto" does NOT carry over to other
 - Pre-registered: no further rule is tried on these tiles. One land-cover model stood in for five specialists.
 - Cost: FLAIR 0.01–0.62 s/tile, road ≤ 0.50 s/tile, peak 0.2–3.0 GB.
 
-**Queued (GPU, needs one-time setup): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
+**TILE SELECTION SCORED 12 Nov (branch `fable/research`, `77ff241`, `results/tile_select/SCORECARD.md`): S1 ✅ S2 ⛔ S3 ✅
+S4 ⛔ S5 ⛔ S6 ⛔ S7 ⛔. Which 25 calibration tiles are labelled matters on 3 of 5; no simple label-free rule finds them.**
+- Setup: CPU, recorded SegEarth-OV3 caches, three draws; 200 random 25-tile subsets of the calibration set per draw,
+  scale + thresholds fitted on each, scored exactly. Gates exact on all 15 draws (and the nested 25 tiles reproduce
+  the point-budget fit). Amendment A1 before scoring: UAVid calibration scenes read from the train-cache names.
+- **S1 ✅ (3 of 5), the ceiling:** the best subset chosen on half the evaluation scenes beats the average random
+  subset on the other half by LoveDA +1.81, Potsdam +1.17, Vaihingen +0.82, UAVid −0.25, DLRSD +4.51. This is about
+  what all 200 tiles buy over random 25 (+1.71 / +1.00 / +0.52 / +0.18 / +5.22).
+- S3 ✅: a good subset is good on other scenes (split-half rank correlation 0.62–0.93; UAVid −0.01).
+- Random 25 tiles are a risk: 27% of subsets on LoveDA and 38% on DLRSD end below the published setting; sd 1.15
+  and 2.43 (S2 ⛔: sd ≥ 1.0 on 2 of 5 only; Potsdam 0.99).
+- **S5 ⛔, S4 ⛔, S7 ⛔:** scene spread: −0.12 / +0.32 / +0.10 / +0.03; predicted-class balance: **LoveDA −4.99**,
+  Potsdam +0.71, DLRSD +1.61; representative mix: Potsdam +0.98, others ≈ 0 or negative. No rule helps on 3 of 5.
+- S6 ⛔: no label-free statistic of a subset predicts its score (|rank correlation| ≤ 0.17 on all five).
+- Potsdam's 200 calibration tiles come from 2 scenes, so scene spread could do little there.
+- **Reading:** the room is real but small against what a student buys at 25 tiles (Stage C: +2 to +5.5), and the
+  simple rules do not find it. Pre-registered: no further selector on these tiles without a new pre-registration
+  that names what is different (image features; the active-learning literature is unread). One paragraph in the
+  paper: the risk of small random calibration sets.
+
+**RSKT-SEG PRICED 12 Nov (branch `claude/sam3-eccv2026`, `results/rskt/SCORECARD.md` there): T1 ✅ T2 ✅ T3 ⛔ T4 ✅.**
+- G-env: RSKT-Seg (released DLRSD ViT-L weights) scores 33.68 on its own LoveDA test set (README 31.43). Three
+  setup stops before any score (label values, a missing cache metadata file, a full disk); no design change.
+- T1: SAM 3 A − RSKT-Seg A, land-cover: LoveDA +12.80, Potsdam +20.57, Vaihingen +25.16, UAVid +28.64.
+- T2: unseen classes, 9 cells, mean +20.34, positive on 8. T3 ⛔: the lead is not smaller on seen classes (+22.63).
+- T4: at equal calibration +13.98 / +20.89 / +23.40 / +35.28; RSKT-Seg → SAM 3 is > 200 tiles everywhere.
+- RSKT-Seg wins two class cells at A: LoveDA `agricultural` (49.83 vs 47.65), Potsdam `tree` (43.68 vs 37.20).
+- One trained model, one set of weights.
+
+**Done (kept for reference): pricing a trained open-vocabulary segmenter, RSKT-Seg (AAAI 2026).**
 - Pre-registration `prereg/predict_rskt_price.md`; setup `scripts/setup_rsktseg.sh` (its own env `rsktseg`, Python 3.8;
   never segov3); runner `scripts/run_rskt_price.sh`; results `results/rskt/SCORECARD.md`.
 - RSKT-Seg uses the released DLRSD ViT-L weights on the SAM 3 records' tiles (LoveDA, Potsdam, Vaihingen, UAVid; DLRSD
