@@ -1,0 +1,8 @@
+{
+ "n": 398,
+ "s_per_tile": 0.8100831981879383,
+ "peak_mb": 3233.794921875,
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "channel0": "Impervious surfaces",
+ "channel0_share": 0.31203093753954947
+}
