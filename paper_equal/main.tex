@@ -266,8 +266,7 @@ of the first draw.
 
 \paragraph*{Metric and intervals}
 We report \emph{land-cover mIoU}: the mean IoU over the real classes, leaving out the catch-all. It is the
-quantity a map user cares about, and it cannot be raised by sending more pixels to the catch-all. Where the record
-also holds the mIoU over all classes we give it and say so. Tiles cut from one scene look alike, so intervals are
+quantity a map user cares about, and it cannot be raised by sending more pixels to the catch-all. We also give the mIoU over all classes (Table~\ref{tab:full}) and say so wherever a number is of that kind. Tiles cut from one scene look alike, so intervals are
 95\% bootstrap intervals over scenes, paired between arms. Potsdam, Vaihingen and UAVid have \eqNscenesPots{}, \eqNscenesVaih{} and
 \eqNscenesUav{} scenes, and their intervals are wide for that reason.
 
@@ -566,6 +565,30 @@ One weakness of the fit is visible in the table. On DLRSD at 200 tiles the netwo
 \eqStudAbsCCDlr{} and the fused model \eqFusedAbsCCDlr{}. A single weight \(\alpha\) for all classes cannot
 express ``trust the network for almost everything''; a per-class weight is the obvious repair, and it is untested.
 
+\paragraph*{The catch-all class does not change the reading}
+Land-cover mIoU leaves the catch-all out. Table~\ref{tab:full} repeats the comparison with mIoU over all classes.
+The fused model is above the tuned model on \eqFullFusedWinsXXV{} of five datasets at 25 tiles
+(\eqFullFSPCloXXV{} to \eqFullFSPChiXXV{}) and on \eqFullFusedWinsCC{} at 200 (\eqFullFSPCloCC{} to
+\eqFullFSPChiCC{}). On LoveDA at 25 tiles both SAM~3-only uses are below the zero-label model in this metric as
+well.
+
+\begin{table}[t]\centering\small
+\caption{The same arms in mIoU over all classes, catch-all included: gain over the zero-label model, mean of three
+draws. Bold: the best use in each block. DLRSD has no catch-all class, so its numbers equal
+Table~\ref{tab:ladder}. Recomputed from the stored per-tile confusion matrices of the label-curve run.}
+\label{tab:full}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lr|rrrr|rrrr}
+\toprule
+ & no & \multicolumn{4}{c|}{25 tiles} & \multicolumn{4}{c}{200 tiles} \\
+dataset & labels & tuned & words & network & fused & tuned & words & network & fused \\
+\midrule
+\eqFullRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \subsection{The closest published method on the same tiles}
 Textual inversion is the strongest SAM~3-only use on the two ISPRS datasets. At 25 tiles it gains
 \eqTIXXVPots{} on Potsdam and \eqTIXXVVaih{} on Vaihingen against \eqTunedXXVPots{} and \eqTunedXXVVaih{} for the
@@ -828,10 +851,10 @@ on Potsdam and Vaihingen it already wins among the SAM~3-only uses. The fused mo
 large on LoveDA (\eqDoneLove{}) and small on Vaihingen (\eqDoneVaih{}); with ten support tiles the Vaihingen margin
 could close, and we do not claim it would not.
 
-\paragraph*{One mIoU for the label curve}
-The record of the label curve holds land-cover mIoU for every arm; mIoU over all classes was stored only for the
-experiments of Sec.~\ref{sec:nolabels}. \emph{Analysis:} the tuned and fused arms keep SAM~3's own threshold test,
-so they cannot gain land-cover mIoU by emptying the catch-all, but the all-class number should be added.
+\paragraph*{Intervals for the all-class metric}
+Table~\ref{tab:full} gives means over three draws without intervals; the intervals in this paper are for
+land-cover mIoU. \emph{Analysis:} the two metrics agree in sign for the fused-against-tuned comparison on every
+dataset and budget from 25 tiles.
 
 \paragraph*{Small scene counts}
 Potsdam, Vaihingen and UAVid have \eqNscenesPots{}, \eqNscenesVaih{} and \eqNscenesUav{} evaluation scenes. Their intervals are honest but wide, and UAVid

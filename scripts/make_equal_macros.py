@@ -140,6 +140,24 @@ def build():
         rows.append(f"{label} & " + ' & '.join(cells) + r' \\')
     put('eqRegretRows', '\n'.join(rows), 'stagec.json land (descriptive)')
 
+    # mIoU over all classes for the recorded arms (fusion_ext.py fullmiou)
+    FM = R('promptc/full_miou.json')
+    rows = []
+    for ds in DS:
+        cells = []
+        for n in ['25', '200']:
+            c = FM[ds][n]
+            g = {k: c[k]['full'] - c['P_A']['full'] for k in ('P_C', 'L_B', 'SS', 'FS')}
+            best = max(g.values())
+            cells += [(r'\textbf{' + sg(v) + '}') if v == best else sg(v) for v in g.values()]
+            put('eqFullFSPC' + NT[n] + TAG[ds], sg(c['FS']['full'] - c['P_C']['full']), 'full_miou.json FS - P_C, all classes')
+        rows.append(f"{NAME[ds]} & {FM[ds]['25']['P_A']['full']:.2f} & " + ' & '.join(cells) + r' \\')
+    put('eqFullRows', '\n'.join(rows), 'promptc/full_miou.json (all-class mIoU, gain over no labels)')
+    for n in ['25', '200']:
+        d = [FM[ds][n]['FS']['full'] - FM[ds][n]['P_C']['full'] for ds in DS]
+        put('eqFullFSPClo' + NT[n], sg(min(d)), 'min over datasets'); put('eqFullFSPChi' + NT[n], sg(max(d)), 'max over datasets')
+        put('eqFullFusedWins' + NT[n], str(sum(x > 0 for x in d)), 'datasets with FS > P_C in all-class mIoU')
+
     # curves for the label-curve figure (gain over P_A); tuned and words have five budgets from Stage B
     for ds in DS:
         base = C[ds]['25']['land']['P_A']

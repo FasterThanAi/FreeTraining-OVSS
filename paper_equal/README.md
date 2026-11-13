@@ -9,6 +9,6 @@
 - Figures 1, 3 and 4 are drawn in the source (TikZ, pgfplots); figure 2 is `docs/fig13_threshold_law.pdf`.
 - Build: `latexmk -pdf main.tex`. `IEEEtran.cls` and `IEEEtran.bst` must be on the TeX path (they are not committed).
 
-Owed before submission: a qualitative figure (needs the fused predictions rendered), mIoU over all classes for the
-label curve, the 25-tile fused arm on a CLIP pipeline, the fused model on unlabelled classes, and the full text
+Owed before submission: a qualitative figure (maps come from the fusion-extension run), the
+25-tile fused arm on a CLIP pipeline and the fused model on unlabelled classes (both in `prereg/predict_fusion_ext.md`, running 14 Nov), and the full text
 of FoMA (cited from its abstract only).
