@@ -439,6 +439,34 @@ K3 ✅. The guide's zero-label combination question (12 Nov notes) stops at its 
   on source labels (frozen DINOv2 + adapters + Mask2Former, style injection, masked-image task), tested on unseen
   domains; closed-set, not open-vocabulary. Relevant as a source-trained baseline that could be priced like RSKT-Seg.
 
+**STAGE D SCORED 13 Nov (branch `fable/research`, `results/heo/SCORECARD.md`): D1 ✅ D2 ⛔ D3 ✅ D4 ⛔ D5 ✅ D6 ⛔.
+Textual inversion (Heo & Park, released code, unmodified) on Stage B's tiles: it beats scale + thresholds on Potsdam
+and Vaihingen, and stays below the fused student at 25 tiles.**
+- Setup: their code at `d542a36` in its own environment; LoveDA, Potsdam, Vaihingen; 3 draws; 5 and 25 labelled
+  tiles; support at most 5 tiles per class (10 does not fit 16 GB); gains compared over each pipeline's own base.
+  Their zero-shot scorer equals the record within 0.04 on all 9 draws.
+- **Amendment A1 (before any score):** the scorer first stopped at G-rec because Stage B/C scored 300 evaluation
+  tiles per draw and Stage D all of them. Predictions are on those 300 tiles; all tiles are a second table
+  (same signs).
+- **D1 ✅ (3 of 3), 25 tiles:** (FS − P_A) − (H_A − Z_A) = LoveDA +6.31, Potsdam +2.32, Vaihingen +1.41.
+- **D2 ⛔ (1 of 3):** scale + thresholds are behind textual inversion on Potsdam (−3.09 [−4.52, −1.72]) and
+  Vaihingen (−3.04 [−3.92, −2.08]); LoveDA +0.78 n.s. Textual inversion over zero-shot at 25 tiles: LoveDA −1.58,
+  Potsdam +8.24, Vaihingen +4.97 (Potsdam tree 38.2 → 67.7).
+- D3 ✅: LoveDA with 5 tiles, −5.53 [−7.01, −4.11] (their paper: 42.9 vs 47.4). On LoveDA it is below zero-shot at
+  25 tiles too.
+- D5 ✅ (2 of 3): at 5 tiles it beats scale + thresholds on Potsdam (+3.19) and Vaihingen (+2.40), loses on LoveDA
+  (−2.44). **Read from the table, not a prediction:** at 5 tiles it is also above the fused student on Potsdam
+  (+7.20 vs +4.77) and Vaihingen (+3.30 vs +2.87).
+- D4 ⛔: refitting thresholds on the same 25 tiles adds only on Vaihingen (+0.80); Potsdam −0.84.
+- D6 ⛔ (0 of 3): input tokens against our output-side prompts, (H_B − Z_A) − (L_B − P_A): LoveDA −2.07, Potsdam
+  +3.77, Vaihingen +1.90. Their method is the better prompt learner on 2 of 3.
+- **Reading (pre-registered branch):** textual inversion is the strongest label-only use of a frozen SAM 3 here,
+  not an absorbed step; the fused student is still the best use of 25 tiles on 3 of 3. "A published step is worth a
+  handful of calibration tiles" does not hold for this one on Potsdam and Vaihingen.
+- Limits: 5 support tiles per class, not their 10; one trainer seed per cell; three datasets; Stage B/C arms enter
+  as recorded means (no paired interval for D1, D6).
+- Cost: 16–33 min training per cell, 0.61–0.72 s/tile, peak 9.0–11.3 GB.
+
 **RSKT-SEG PRICED 12 Nov (branch `claude/sam3-eccv2026`, `results/rskt/SCORECARD.md` there): T1 ✅ T2 ✅ T3 ⛔ T4 ✅.**
 - G-env: RSKT-Seg (released DLRSD ViT-L weights) scores 33.68 on its own LoveDA test set (README 31.43). Three
   setup stops before any score (label values, a missing cache metadata file, a full disk); no design change.
