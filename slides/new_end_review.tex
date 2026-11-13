@@ -856,6 +856,81 @@ where. One good specialist works; a panel hurts.
 \end{frame}
 
 
+\begin{frame}{\textsc{9. Combining the class maps, no labels --- a joint query}}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\small
+\textbf{The question}
+\begin{itemize}\setlength\itemsep{2pt}
+  \item One query per class gives $M_B$, $M_R$, $M_W$, \dots\ SegEarth-OV3 joins them into $\bar M_C$:
+        highest score wins; below the threshold the pixel stays empty.
+  \item One query with \emph{all} class names gives $M_C$. With \textbf{no labelled tile}, can $M_C$ tell us
+        which empty pixels of $\bar M_C$ to fill?
+\end{itemize}
+\vspace{2pt}
+\textbf{Step 1, the ceiling:} fill exactly the empty pixels whose best class is right.
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lrrr}
+\toprule
+ & \textbf{empty} & \textbf{perfect} & \textbf{joint} \\
+\textbf{Dataset} & \textbf{pixels} & \textbf{filling} & \textbf{query} \\
+\midrule
+LoveDA    & 38.9\% & \ok{+9.00} & +0.00 \\
+UAVid     & 16.5\% & \ok{+4.19} & \bad{$-$0.44} \\
+Vaihingen & 5.7--7.8\% & +2.66 & not run \\
+Potsdam   & 5.7--7.8\% & +1.52 & not run \\
+DLRSD     & 5.7--7.8\% & +0.83 & not run \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\scriptsize Change in land-cover mIoU over SAM~3 with no labels.}
+\end{column}
+\end{columns}
+\vspace{3pt}
+\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item Room exists on LoveDA and UAVid only. Elsewhere the errors are wrong classes, not empty pixels.
+  \item \textbf{Step 2: the joint query hardly fires.} On LoveDA it passes the threshold on 0.0\% of pixels. On UAVid
+        it finds 17\% of the right empty pixels and 13\% of the wrong ones.
+  \item \textbf{Reading:} SAM~3 answers one concept per query; a list of names is not read as ``any of these''.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{\textsc{9. Combining the class maps, no labels --- a network}}
+\footnotesize
+A small network (SegFormer-B2) sees the image and SAM~3's score map of one class and answers ``where is this
+class?''. No class list. Trained on four labelled datasets, applied to the fifth with \textbf{no label there}.\\[2pt]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l|r|rr|r}
+\toprule
+ & \textbf{trained on the} & \multicolumn{2}{c|}{\textbf{trained on the other four datasets}} & \textbf{tuned on} \\
+\textbf{Dataset} & \textbf{target's 200 tiles} & with the image & without the image & \textbf{200 tiles} \\
+\midrule
+LoveDA    & \bad{$-$1.57} & \bad{$-$5.72} & \bad{$-$10.71} & +2.22 \\
+Potsdam   & \ok{+9.17}  & \bad{$-$2.13} & +0.41 & +5.94 \\
+Vaihingen & \ok{+5.77}  & \bad{$-$4.08} & \bad{$-$2.95} & +2.10 \\
+UAVid     & \ok{+8.88}  & $-$0.27 & $-$1.48 & +7.67 \\
+DLRSD     & +1.56 & \bad{$-$1.56} & +0.21 & +5.97 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\scriptsize Change in land-cover mIoU over SAM~3 with no labels; one draw; ``with the image'' is the mean of two seeds.}
+\vspace{2pt}
+\raggedright\footnotesize
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{With the target's own labels the network learns the correction} (+5.8 to +9.2 on three datasets).
+  \item \textbf{None of it carries over from other datasets}: every dataset loses.
+  \item On three datasets it is better \emph{without} the image: what it learns from other images hurts.
+  \item Our pre-set bar (+1.0 on three of five) was not met. Combining the maps without target labels is closed.
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{\textsc{9. A trained open-vocabulary model on the same tiles}}
 \small
 RSKT-Seg~\cite{ovrsisbench} with its released weights (trained on DLRSD labels), on the tiles SAM~3 was scored on.
@@ -956,6 +1031,37 @@ Park~\cite{heo2026textinv}. \textbf{Not a new method}; our part is the equal-lab
 \end{frame}
 
 
+\begin{frame}{\textsc{9. Textual inversion at equal labels}}
+\footnotesize
+Heo \& Park~\cite{heo2026textinv} learn two input tokens per class on a frozen SegEarth-OV3. We ran their released
+code, unchanged, on our tiles. Gain in land-cover mIoU over the same model with no labels; mean of 3 draws.\\[2pt]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|rrr|rrr}
+\toprule
+ & \multicolumn{3}{c|}{\textbf{5 labelled tiles}} & \multicolumn{3}{c}{\textbf{25 labelled tiles}} \\
+\textbf{Use of the labels} & LoveDA & Potsdam & Vaih. & LoveDA & Potsdam & Vaih. \\
+\midrule
+tuned $\tau_c, w_c$            & \bad{$-$3.09} & +4.02 & +0.90 & $-$0.79 & +5.14 & +1.93 \\
+our learned class words        & \bad{$-$2.45} & +2.98 & +3.10 & +0.45 & +3.63 & +3.87 \\
+textual inversion (Heo \& Park) & \bad{$-$5.53} & \best{+7.20} & \best{+3.30} & \bad{$-$1.58} & +8.24 & +4.97 \\
+SAM~3 $+$ small network (fused) & \bad{$-$3.19} & +4.77 & +2.87 & \best{+4.73} & \best{+10.56} & \best{+6.38} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\raggedright\footnotesize
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Check first: their scorer reproduces our no-label numbers within 0.04.
+  \item \textbf{Textual inversion is the best label-only use of frozen SAM~3} on Potsdam and Vaihingen
+        (Potsdam \texttt{tree} 38.2 $\rightarrow$ 67.7).
+  \item \textbf{On LoveDA it is below the untuned model} at 5 and at 25 tiles.
+  \item \textbf{With 25 tiles the fused model is still best on all three.} With 5 tiles nothing is safe on LoveDA.
+  \item Limits: 5 support tiles per class (their 10 does not fit 16\,GB); three datasets.
+\end{itemize}
+\end{frame}
+
+
 \begin{frame}{\textsc{10. Contributions}}
 \begin{block}{What is new in this work}
 \footnotesize
@@ -968,7 +1074,8 @@ Park~\cite{heo2026textinv}. \textbf{Not a new method}; our part is the equal-lab
         small network beats per-class tuning on all 5 datasets.
   \item \textbf{An audit of unreported settings}: threshold, class words, surroundings, batch size, test unit.
   \item \textbf{Shortcuts tested}: ready-made specialists (one good one helps, a panel hurts), no labels
-        at all (about +1 mIoU), and a trained open-vocabulary model (13 to 29 below SAM~3).
+        at all (about +1 mIoU), a joint query and a combiner trained on other datasets (both fail), and a
+        trained open-vocabulary model (13 to 29 below SAM~3).
 \end{enumerate}
 \end{block}
 \vspace{1pt}
@@ -990,7 +1097,8 @@ Per-class thresholds~\cite{lipton2014}, logit adjustment~\cite{menon2021}, learn
   \item Most recent gains are worth a handful of labelled tiles. With equal labels, the 2026 methods
         we tested lose their lead.
   \item From 25 labelled tiles, SAM~3 fused with a small network beats per-class tuning on all 5 datasets.
-  \item Ready-made specialists, a trained open-vocabulary model, and using no labels do not replace labelled tiles.
+  \item Ready-made specialists, a combiner trained on other datasets, a trained open-vocabulary model, and
+        using no labels do not replace labelled tiles.
 \end{itemize}
 \end{block}
 \end{column}
@@ -998,8 +1106,8 @@ Per-class thresholds~\cite{lipton2014}, logit adjustment~\cite{menon2021}, learn
 \begin{block}{Future work}
 \footnotesize
 \begin{enumerate}\setlength\itemsep{3pt}
-  \item Run Heo \& Park's released code at equal labels (next).
-  \item Test the 25-tile fused model on a CLIP pipeline.
+  \item Test the 25-tile fused model on a CLIP pipeline (next).
+  \item Fuse textual inversion with the small network.
   \item Check that classes never labelled are kept by the fused model.
   \item Explain when the per-class scale helps.
   \item Write the paper around the label curve.

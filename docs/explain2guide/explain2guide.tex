@@ -7,13 +7,13 @@
 \newcommand{\ifasked}[2]{\par\smallskip\noindent\textbf{If asked: ``#1''}\\ #2\par}
 \title{Explain to the guide\\[3pt]\large a plain-language companion to \texttt{new\_end\_review.pdf}}
 \author{Priyanshu Kumar, Raj Gautam}
-\date{11 November 2026}
+\date{13 November 2026}
 \begin{document}
 \maketitle
 
 \noindent This note is for us, not for the screen. It explains every idea in the deck in simple words: what we
-did, why, and how. Slide numbers are those of \texttt{new\_end\_review.pdf}. The slides that were pages 11--22 of
-the earlier PDF are now slides 11--25. All numbers are copied from the result files of the project.
+did, why, and how. Slide numbers are those of \texttt{new\_end\_review.pdf} as built on 13 November (39 pages). Slides 25--30 and
+32 are new since 11 November; the learned-words slide moved from 25 to 31. All numbers are copied from the result files of the project.
 
 \tableofcontents
 \newpage
@@ -35,7 +35,13 @@ the earlier PDF are now slides 11--25. All numbers are copied from the result fi
 \item We tried many ways to avoid labels. The best one gives about +1 mIoU. So labels are needed.
 \item We compared the ways of using the same labels. From 25 labelled tiles, a small trained network joined with
       SAM~3 beats per-class tuning on all 5 datasets.
-\item We tested the guide's idea of specialist models. A ready-made tree model helped on 1 of 5 datasets.
+\item We tested the guide's idea of specialist models. A ready-made tree model helped on 1 of 5 datasets, and a
+      panel of specialists for other classes made every dataset worse.
+\item We tested the guide's idea of combining SAM~3's per-class maps with no labels, in two ways: a joint query
+      with all class names, and a network trained on other datasets. Both failed. Section~\ref{sec:sir} explains
+      this in detail.
+\item We ran the closest published method (textual inversion, Heo \& Park) on our tiles. It is strong on two
+      datasets, weak on LoveDA, and below our fused model at 25 tiles.
 \end{enumerate}
 
 \section{Words you must know}
@@ -274,7 +280,7 @@ What the curve shows:
 \textbf{Slide 22.} Four ways of using the same tiles:
 \begin{itemize}
 \item \emph{tuned}: SAM~3 with per-class thresholds and scales;
-\item \emph{words}: SAM~3 with learned class words (slide 25);
+\item \emph{words}: SAM~3 with learned class words (slide 31);
 \item \emph{network}: a small network (SegFormer-B2) trained on the tiles, used alone;
 \item \emph{fused}: the network joined with SAM~3 (slide 23).
 \end{itemize}
@@ -288,7 +294,7 @@ sentence is ``fused beats per-class tuning on all 5'', not ``fused is always the
 With 25 tiles a small network plus SAM~3 already beats tuning. With 5 tiles tuning hurts, and SAM~3 alone is the
 safe choice.}
 
-\section{Slides 23--25: integrating models (the guide's question)}
+\section{Slides 23--24 and 31: integrating models (the guide's first question)}
 \subsection{Slide 23: SAM~3 + a trained network}
 The formula $\hat y = \arg\max_c[\log s_c + \log w_c + \alpha \log p_c]$ in words: for each class, add SAM~3's
 opinion ($s_c$) and the network's opinion ($p_c$), then pick the class with the highest total. $\alpha$ says how
@@ -316,15 +322,13 @@ UAVid $-$3.45.
 \textbf{The lesson.} A specialist helps only if it is better than SAM~3 on that class on \emph{our} images. SAM~3
 is already strong (building IoU 63 to 92 on our datasets), so the bar is high.
 
-\ifasked{Why did you not try a building or road model?}{We tested the class with the most room first, and it
-failed on 4 of 5. For buildings a specialist would need to beat SAM~3's 81--92 IoU on Potsdam, Vaihingen and
-UAVid. The field models we found need satellite images, not our aerial photos. We can test one building or road
-model next if you want; the code for the test is ready.}
+\ifasked{Why did you not try a building or road model?}{We did, after this test: slide 26. Released models for
+building, road, water, field, grass and bare soil were added to SAM~3, and every dataset got worse.}
 \ifasked{Then is integration a dead end?}{No. Integration with a network trained on the target's own tiles works
 on all 5 datasets from 25 tiles (slide 22). It is the ready-made specialist, chosen by class name, that does not
 work.}
 
-\subsection{Slide 25: learned class words}
+\subsection{Slide 31: learned class words}
 SAM~3 turns each class word into a list of numbers. We add a small learned correction $\delta$ to that list,
 using the labelled tiles. SAM~3 itself stays frozen.
 
@@ -332,7 +336,199 @@ It is better than tuning at 25 tiles on 3 of 5 datasets. But it is \textbf{not o
 already do this (M2C; Heo \& Park). And a small network trained on the same 25 tiles is better on LoveDA, Potsdam
 and DLRSD. So we keep it as one arm of the comparison.
 
-\section{The guide's five comments and our answers}
+
+\section{Slides 25--28: the work the guide asked for on 11 and 12 November}\label{sec:sir}
+This section is the detailed one. It covers four experiments, in the order of the guide's questions.
+
+\subsection{What the guide asked}
+\textbf{11 November (our summary of the meeting, not his exact words).} The main concern is the 200 labelled
+tiles. Use SAM~3 \emph{without} tuning. Put a specialist model per class next to it. Study what happens when they
+disagree (confidence and conflict).
+
+\textbf{12 November (the handwritten notes).} In our words:
+\begin{itemize}
+\item Ask SAM~3 for one class at a time. We get one map per class: $M_B$ (building), $M_R$ (road), $M_W$ (water),
+      and so on. The guide calls each of these a ``specialist SAM''. It is the same SAM~3 with one class word.
+\item Combine the per-class maps into one final map, $\bar M_C$.
+\item Also ask SAM~3 once with \emph{all} class names together. Call that map $M_C$.
+\item Find a function, or a small network, that makes the combination. Constraint: the combined map should stay
+      close to the joint map, $|\bar M_C - M_C| \approx 0$. It must use \textbf{no labelled tile}, and it should work
+      on any dataset.
+\end{itemize}
+
+\textbf{One fact to say first.} SegEarth-OV3 already combines the per-class maps. Its rule is: at each pixel the
+class with the highest score wins; if that score is below the threshold, the pixel is left empty (background).
+So $\bar M_C$ already exists. The guide's question becomes: \emph{is there a better combination rule than
+``highest score, then threshold'', found without labels?}
+
+\subsection{Slide 25: who wins a conflict, with no labels?}
+\textbf{Set-up.} SAM~3 with no tuning, plus the released tree-cover model. On some pixels they disagree. We tried
+five rules that need no label:
+\begin{itemize}
+\item \emph{override}: the specialist decides the tree class completely;
+\item \emph{add, never remove}: the specialist may turn a pixel into tree, but may not remove a tree that SAM~3 found;
+\item \emph{quantile arbitration}: the one that is more confident, relative to its own usual confidence, wins;
+\item \emph{fill}: the specialist may only label pixels SAM~3 left empty;
+\item \emph{veto}: the specialist may only remove SAM~3's trees.
+\end{itemize}
+\textbf{Result.} ``Add, never remove'' is the best: LoveDA +0.42, Potsdam +8.44, Vaihingen $-$0.04, UAVid +3.36,
+DLRSD +0.48. Override loses 3.52 on Vaihingen.
+
+\textbf{Why.} The specialist's ``yes'' can be trusted; its ``no'' cannot. Where SAM~3 says tree and the specialist
+says no, the pixel really is a tree 64 to 78\% of the time. So removing is harmful, adding is mostly safe.
+
+\textbf{Honest detail.} We had set a bar before the run: +2.0 with a clear margin on two datasets. Only Potsdam
+met it (UAVid has 7 scenes, so its margin is not clear). So this is a finding on one specialist, not a method yet.
+
+\subsection{Slide 26: a panel of specialists}
+\textbf{Set-up.} The same ``add, never remove'' rule, now with released models for building, water, field, grass,
+bare soil (one French land-cover model, FLAIR) and road. Still no labelled tile.
+
+\textbf{Result.} Every dataset gets worse: $-$10.55, $-$6.16, $-$5.07, $-$1.71, $-$5.32. Sending each class fully to
+its specialist loses 20 to 28 on four datasets.
+
+\textbf{Why.} These models are weaker than SAM~3 on our images. Building: 32--73 IoU against SAM~3's 62--91. Road:
+8--31 against 54--76. A weaker model's ``yes'' is usually wrong. The rule from the tree model does not carry over.
+
+\textbf{The exceptions.} DLRSD \texttt{field}: specialist 79.3 against SAM~3's 13.2. Trees on Potsdam and UAVid.
+So a specialist helps exactly where it beats SAM~3 on that class, and we found no label-free signal that tells us
+where that is.
+\say{One good specialist helps. A panel hurts, because SAM~3 is already better than most released specialists on
+our images, and without labels we cannot tell which specialist to trust.}
+
+\subsection{Slide 27: the joint query}
+\textbf{The idea.} A joint query cannot say \emph{which} class a pixel is. It can only say ``something from my list
+is here''. So the usable form of the guide's constraint is: where the joint map $M_C$ fires and the per-class map
+$\bar M_C$ is empty, fill the pixel with its best class.
+
+\textbf{Step 1: the ceiling (no GPU).} Before running anything we asked: if a perfect helper told us exactly which
+empty pixels to fill, how much would we gain?
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+dataset & empty pixels (share of labelled pixels) & gain with perfect filling \\
+\midrule
+LoveDA & 38.9\% & +9.00 \\
+UAVid & 16.5\% & +4.19 \\
+Vaihingen & \multicolumn{1}{r}{} & +2.66 \\
+Potsdam & \multicolumn{1}{r}{5.7--7.8\% on these three} & +1.52 \\
+DLRSD & \multicolumn{1}{r}{} & +0.83 \\
+\bottomrule
+\end{tabular}
+\end{center}
+So there is room only on LoveDA and UAVid. On the other three, SAM~3's mistakes are \emph{wrong classes}, not
+empty pixels, and no filling rule can fix a wrong class. Also, filling \emph{every} empty pixel loses (LoveDA
+$-$6.32): the best class is right on only 19 to 45\% of empty pixels. A selector is needed.
+
+\textbf{Step 2: the real joint query (GPU), on LoveDA and UAVid.} The prompt was the class names joined by commas,
+for example ``building, road, water, barren, forest, agricultural''.
+\begin{itemize}
+\item LoveDA: the joint map is above the threshold on 0.0\% of pixels. Its typical highest score in a tile is
+      0.086. The gain is +0.00.
+\item UAVid: it fires on 29\% of pixels, but it finds 17\% of the right empty pixels and 13\% of the wrong ones. It
+      cannot tell them apart. The gain is $-$0.44.
+\item Writing ``or'' between the names changes nothing.
+\item Using the joint map to \emph{remove} pixels destroys the map ($-$47.9 and $-$41.9).
+\end{itemize}
+\textbf{Why.} SAM~3 was built to answer one concept per query (its paper says so). It does not read a list of names
+as ``any of these''.
+\say{We tested the joint query exactly as in your notes. First the ceiling: there is room only on LoveDA and
+UAVid. Then the query itself: on LoveDA it stays almost silent, on UAVid it cannot separate right from wrong
+pixels. SAM~3 answers one concept at a time.}
+
+\subsection{Slide 28: a network that combines the maps}
+\textbf{The idea.} The guide also allowed ``a network''. A network must be trained on something. With no label in
+the target dataset, the only choice is to train on \emph{other} datasets that have labels and apply it unchanged
+to the new one. This is what the paper the guide gave us (CrossEarth) does.
+
+\textbf{What we built.} A small network (SegFormer-B2). Its input is the image, SAM~3's score map for one class,
+and the best score of the other classes. Its output is ``where is this class?''. It is never told the class name,
+so the same network works for any class list. At the start it outputs exactly SAM~3's own score; training only
+teaches it corrections.
+
+\textbf{Three versions.}
+\begin{itemize}
+\item \emph{Trained on the target's own 200 tiles.} This is the upper bound: can the network learn the correction
+      at all?
+\item \emph{Trained on the other four datasets.} This is the real test, with no target label.
+\item \emph{The same without the image.} A control: does looking at the image help?
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+dataset & own 200 tiles & other four datasets & other four, no image \\
+\midrule
+LoveDA & $-$1.57 & $-$5.72 & $-$10.71 \\
+Potsdam & +9.17 & $-$2.13 & +0.41 \\
+Vaihingen & +5.77 & $-$4.08 & $-$2.95 \\
+UAVid & +8.88 & $-$0.27 & $-$1.48 \\
+DLRSD & +1.56 & $-$1.56 & +0.21 \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Change in land-cover mIoU over SAM~3 with no labels.)
+
+\textbf{How to read it.}
+\begin{itemize}
+\item With the target's own labels the network works on Potsdam, Vaihingen and UAVid. So the design is not broken.
+\item Trained on other datasets it makes every dataset worse. Nothing carries over.
+\item On three datasets it is better without the image. What it learned from other images misleads it on new ones.
+\item Even if we choose its output threshold with hindsight, the best case is +1.28 (UAVid) and LoveDA stays at
+      $-$5.03.
+\end{itemize}
+Our bar, written before the run, was +1.0 on three of five. It was not met on any.
+\say{We built the combiner network and trained it the only label-free way, on other datasets. With the target's own
+labels it gains up to nine points, so the network can learn the job. From other datasets nothing transfers. This
+agrees with four earlier results of ours: what is learned on one remote-sensing dataset does not travel to the
+next.}
+\ifasked{Did you try a bigger network, or another loss?}{No, on purpose. We wrote before the run that a failure
+closes the question, so that we cannot keep trying until something works by luck. The upper bound shows the
+network is able to learn; the failure is in the transfer, not in the size.}
+\ifasked{So is there nothing without labels?}{Three small things work without labels: seeing the real surroundings
+of a tile (Potsdam +4.25, Vaihingen +2.82), a single good specialist added to SAM~3 (Potsdam +8.44), and
+self-training (about +1). None works on every dataset. Everything that works everywhere needs labelled tiles of
+the target, and 25 are enough for the fused model.}
+
+\section{Slides 29--30 and 32: three more comparisons}
+\subsection{Slide 29: a trained open-vocabulary model}
+RSKT-Seg is a recent model trained with labels on one remote-sensing dataset (DLRSD). We ran its released weights
+on our tiles. SAM~3 with no labels is 12.8 to 28.6 mIoU ahead on four datasets, also on classes RSKT-Seg never saw
+(mean +20.3). Tuning both on 200 tiles does not close the gap. First we checked that RSKT-Seg reproduces its own
+reported score (33.7 against 31.4).
+
+\subsection{Slide 30: which 25 tiles should be labelled?}
+We drew 200 random sets of 25 tiles and tuned SAM~3 on each. The choice matters on 3 of 5 datasets: the best set
+is worth about as much as all 200 tiles (LoveDA +1.81, Potsdam +1.17, DLRSD +4.51 over the average set). Small
+random sets are risky: on LoveDA 27\% and on DLRSD 38\% of them end below the untuned model. But no simple
+label-free rule finds the good set. Balancing by predicted class loses 4.99 on LoveDA.
+
+\subsection{Slide 32: textual inversion at equal labels}
+Heo \& Park (July 2026) is the closest paper to ours: the same frozen SegEarth-OV3, a few labelled masks, and two
+learned input tokens per class. We ran their released code unchanged on our tiles and compared it with our uses
+of the same labels. Gain over the model with no labels:
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{5 tiles} & \multicolumn{3}{c}{25 tiles} \\
+ & LoveDA & Potsdam & Vaih. & LoveDA & Potsdam & Vaih. \\
+\midrule
+tuned thresholds and scales & $-$3.09 & +4.02 & +0.90 & $-$0.79 & +5.14 & +1.93 \\
+our learned words & $-$2.45 & +2.98 & +3.10 & +0.45 & +3.63 & +3.87 \\
+textual inversion & $-$5.53 & +7.20 & +3.30 & $-$1.58 & +8.24 & +4.97 \\
+SAM~3 + small network & $-$3.19 & +4.77 & +2.87 & +4.73 & +10.56 & +6.38 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Their method is better than our tuning and our learned words on Potsdam and Vaihingen. We say this plainly.
+\item On LoveDA it is below the untuned model, at 5 and at 25 tiles.
+\item With 25 tiles our fused model is the best on all three datasets.
+\item Limit: we could use 5 support tiles per class, not their 10 (memory of our 16\,GB card).
+\end{itemize}
+\say{The closest published method is strong on two datasets and we report that. With the same 25 tiles, SAM~3 fused
+with a small network is still ahead on all three.}
+
+\section{The guide's comments and our answers}
 \begin{center}\small
 \renewcommand{\arraystretch}{1.3}
 \begin{tabularx}{\linewidth}{p{4.1cm}Xp{1.6cm}}
@@ -344,14 +540,16 @@ and DLRSD. So we keep it as one arm of the comparison.
 ``Elaborate'' (threshold rule) & Full derivation; a slide on how to read the plots; a slide on what it means. & 12--14 \\
 ``But is 200 labeled images few?'' & No, and we say so. Results are a curve from 5 to 200. 100 tiles are about as good as 200. From 25 tiles the network + SAM~3 is better than tuning. & 21--22 \\
 ``Can you integrate models?'' & Yes. A trained network + SAM~3 works on all 5 datasets. A ready-made specialist was tested and helps on 1 of 5; we explain why. & 23--24 \\
+``Untuned SAM~3 with specialists; study confidence and conflict'' (11 Nov) & Five label-free conflict rules. ``Add, never remove'' is best with the tree model; with a panel of six more specialists every dataset loses. & 25--26 \\
+``Combine the per-class maps, stay close to the joint query, no labelled tiles'' (12 Nov) & Ceiling first, then the joint query on LoveDA and UAVid, then a combiner network trained on other datasets. Both fail; we show why. & 27--28 \\
 \bottomrule
 \end{tabularx}
 \end{center}
-\textbf{Note.} The PowerPoint file we have contains no typed comments. These five are the handwritten ones we
-recorded on 10 November. If the guide wrote anything else on the printout, it is not answered here yet.
+\textbf{Note.} The PowerPoint file we have contains no typed comments. The first five are the handwritten ones we
+recorded on 10 November; the last two are from the meetings of 11 and 12 November.
 
 \section{Questions the guide may ask}
-\ifasked{What is new in your work?}{Five things (slide 26): the price list; the threshold law and what it explains;
+\ifasked{What is new in your work?}{Five things (slide 33): the price list; the threshold law and what it explains;
 the equal-label comparison with a label curve; the audit of unreported settings; and tests of two shortcuts
 (specialists, no labels). The individual tools, such as thresholds and fusion, are known, and we say that.}
 \ifasked{Where is your new architecture or pipeline?}{Our pipeline is: frozen SAM~3, a small network trained on
@@ -372,6 +570,11 @@ scenes.}
 \item Do not say 200 tiles is ``few''.
 \item Do not say learned class words or model fusion is our invention.
 \item Do not say the network + SAM~3 is ``always the best''. Say it beats per-class tuning on all 5 datasets.
-\item Do not say the specialist idea is wrong. Say: one specialist, one class, tested; it helped on 1 of 5.
+\item Do not say the specialist idea is wrong. Say: a specialist helps where it beats SAM~3 on that class; one did,
+      a panel did not.
+\item Do not say ``combining the maps is impossible''. Say: the two label-free ways we tested failed, and the same
+      network works when it has the target's own labels.
+\item Do not say we beat Heo \& Park. Say: at 25 tiles the fused model is ahead; their method is ahead of our
+      tuning on two datasets.
 \end{itemize}
 \end{document}
