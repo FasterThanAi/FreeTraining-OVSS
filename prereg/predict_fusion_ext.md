@@ -116,3 +116,20 @@ used every pixel of the tiles.
 python scripts/fusion_ext.py selftest
 nohup bash scripts/run_fusion_ext.sh > ~/logs/fusion_ext.log 2>&1 &
 ```
+
+## Amendment A1 (14 Nov 2026, 01:15; before any tile of this run was scored)
+
+The run stopped at its first scoring step, before any score: `airplane63.npz has no logits`. Cause: the recorded
+SegEarth-OV (CLIP) caches hold full score maps only for Potsdam; for LoveDA, Vaihingen, UAVid and DLRSD the record
+kept per-tile histograms, which the fusion rule cannot use. My check before the run compared tile lists and grids,
+not the cache contents. Section 3's sentence "both pipelines are read from the recorded score caches" is therefore
+false for part K on four datasets.
+
+Changes, fixed now:
+- **Order.** Part U (which needs only SAM 3's caches) runs first. Part K runs after its inputs exist.
+- **Part K inputs.** SegEarth-OV score maps are regenerated, with the recorded configuration, for exactly the tiles
+  part K uses (the 25 calibration and 300 evaluation tiles of each draw). **New gate G-clip:** on every regenerated
+  tile, the histogram computed from the new score map equals the recorded histogram of that tile exactly; if it
+  does not on a dataset, that dataset is dropped from part K and reported as dropped.
+- **K's rule of counts** is unchanged (4 of 5). A dropped dataset counts as not passed.
+- Nothing else changes: predictions, bars, gates, students, fit and branches are as written above.

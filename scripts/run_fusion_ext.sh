@@ -12,6 +12,7 @@ SEG3=~/SegEarth-OV-3
 O=${FUSION_OUT:-$HOME/fable_outputs/fusion_ext}
 RES=$REPO/results/fusion_ext
 ONLY=${ONLY:-dlrsd vaihingen potsdam uavid loveda}
+PARTS=${PARTS:-K U}
 UAVID_ROOT=${UAVID_ROOT:-$HOME/data/uavid}
 UAVID_REAL=${UAVID_REAL:-$HOME/data/uavid_train_real}
 X="$REPO/scripts/fusion_ext.py"
@@ -58,11 +59,11 @@ stu() { python "$X" students --dataset "$1" --part "$2" --img-cal "${CAL[$1]}" -
 sco() { python "$X" score --dataset "$1" --part "$2" --img-ev "${EV[$1]}" --img-cal "${CAL[$1]}" --out "$O" "${@:3}"; }
 
 echo "######## 1 smoke  $(date)"
-for part in K U; do
+for part in $PARTS; do
   stu "$first" $part --draws 0 --limit-iters 20 || die "student smoke failed ($part)"
 done
 
-for part in K U; do
+for part in $PARTS; do
   echo "######## 2 part $part  $(date)"
   for ds in $ONLY; do
     for d in 0 1 2; do
