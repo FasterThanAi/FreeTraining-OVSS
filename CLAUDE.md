@@ -484,6 +484,36 @@ and Vaihingen, and stays below the fused student at 25 tiles.**
   as recorded means (no paired interval for D1, D6).
 - Cost: 16–33 min training per cell, 0.61–0.72 s/tile, peak 9.0–11.3 GB.
 
+⛔ **IMAGE-AWARE COMBINER SCORED 13 Nov (branch `fable/research`, `a7170b6`, `results/combiner/SCORECARD.md`): H0 ✅
+X1 ⛔ X2 ⛔ X3 ⛔ X4 ⛔ X5 ⛔ X6 ⛔ X7 ⛔ X8 ⛔ X9 ⛔. A combiner trained on other labelled datasets makes published SAM 3
+worse on every dataset. Target-label-free combination is CLOSED in both readings (fixed rule; source-trained).**
+- Setup: SegFormer-B2, 5 input channels (image, SAM 3's score of the queried class, best other score), class-agnostic,
+  output = network + a · logit(score) + b; X trained on the four other datasets (2 seeds), N the same without the
+  image, W on the target's own 200 calibration tiles. Decision: argmax, below 0.5 to the catch-all. Draw-0
+  evaluation tiles. Gates exact (A and C equal the record for all 20 models).
+- **H0 ✅ (3 of 5), in-domain bound, W − A land-cover:** LoveDA −1.57, Potsdam +9.17, Vaihingen +5.77, UAVid +8.88,
+  DLRSD +1.56. Against scale + thresholds on the same 200 tiles (W − C): −3.80 / +3.23 / +3.67 / +1.21 n.s. / −4.41.
+- **X1 ⛔ (0 of 5), X − A land-cover:** LoveDA −5.72 [−6.91, −4.35], Potsdam −2.13 [−2.67, −1.58], Vaihingen −4.08
+  [−4.84, −3.35], UAVid −0.27 [−3.85, +3.79], DLRSD −1.56 [−2.22, −0.88]. Full mIoU: −7.86 / −2.80 / −3.98 / −2.95 /
+  −1.56. The matched pair did not help: Potsdam and Vaihingen both lose.
+- X5 ⛔: none of the in-domain gain transfers (X − W: −4.15 / −11.31 / −9.85 / −9.15 / −3.11).
+- X6 ⛔ (1 of 5): below zero-label self-training everywhere but UAVid. X7 ⛔: 6 to 8 below 200 calibration tiles.
+- **X4 ⛔ (1 of 5; predicted to hold):** the image helps only on LoveDA (+5.00); on Potsdam, Vaihingen and DLRSD the
+  network without the image is better (−2.55 / −1.13 / −1.77), and it is near the published setting there (N − A:
+  +0.41 / −2.95 / +0.21). Source-trained image features hurt on the new dataset.
+- X8 ⛔ (predicted to hold): the seeds differ in sign on UAVid (+0.01 / −0.54) and by up to 2.9 (Potsdam).
+- X9 ⛔: the output is miscalibrated on the target; the hindsight-best threshold is 0.2 to 0.6 and even with it the
+  gain is LoveDA −5.03, Potsdam +0.39, Vaihingen −0.47, UAVid +1.28, DLRSD −0.67. Calibration does not travel, again.
+- Classes hit hardest: LoveDA background 45.8 → 25.1, barren 35.9 → 18.6; Vaihingen grass 52.1 → 33.4; DLRSD sea
+  41.0 → 27.0.
+- Cost: 25–32 min per model, peak 7.1 GB, 0.17–1.01 s/tile for all class queries.
+- Pre-registered: no second architecture, input, loss, recipe or threshold on these tiles. One pipeline; one seed
+  for N and W.
+- **Reading:** what a network learns about correcting SAM 3 on four datasets does not carry to a fifth; the same
+  finding as Stage 0 C2, the cross-dataset student and RSKT-Seg, now with a class-agnostic dense network. It predicts
+  that adapting SAM 3 itself on source datasets would fail the same way (untested).
+- Papers on SAM 3's limits read 13 Nov: `docs/SAM3_GAPS.md`.
+
 **RSKT-SEG PRICED 12 Nov (branch `claude/sam3-eccv2026`, `results/rskt/SCORECARD.md` there): T1 ✅ T2 ✅ T3 ⛔ T4 ✅.**
 - G-env: RSKT-Seg (released DLRSD ViT-L weights) scores 33.68 on its own LoveDA test set (README 31.43). Three
   setup stops before any score (label values, a missing cache metadata file, a full disk); no design change.
