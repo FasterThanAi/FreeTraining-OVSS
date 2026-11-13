@@ -439,6 +439,23 @@ K3 ✅. The guide's zero-label combination question (12 Nov notes) stops at its 
   on source labels (frozen DINOv2 + adapters + Mask2Former, style injection, masked-image task), tested on unseen
   domains; closed-set, not open-vocabulary. Relevant as a source-trained baseline that could be priced like RSKT-Seg.
 
+⛔ **JOINT QUERY ON LOVEDA AND UAVID SCORED 13 Nov (branch `fable/research`, `results/joint_query/SCORECARD.md`): Q1 ⛔ Q2 ⛔
+Q3 ⛔ Q4 ⛔ Q5 ✅ Q6 ✅. A prompt of all class names does not find the gaps. The joint-query direction is CLOSED.**
+- Setup: published SegEarth-OV3, no labelled tile, draw-0 evaluation tiles; the joint phrase goes through the same
+  pipeline as a class word. Gates exact (A; a single word reproduces the cache, difference 0.0000). Two setup stops
+  before any joint map (segmentor not registered; UAVid's `max_side=1008` not set); no design change.
+- **Q1 ⛔ (0 of 2):** fill − A, land-cover: LoveDA +0.00, UAVid −0.44 [−0.92, −0.03].
+- **Why:** the joint map hardly fires. LoveDA, comma phrase: above the published threshold on 0.0% of labelled
+  pixels (median per-tile maximum 0.086; 50 of 1469 tiles reach 0.3 anywhere). UAVid: 29.2% of pixels, 17% of the
+  right gaps against 13% of the wrong ones (needed: 50% and under 25%).
+- Q2 ⛔: lowering the threshold by the same number of pixels is better than the joint map (UAVid −1.02).
+- Q5 ✅: veto by the joint map destroys the result (−47.87, −41.90). Q6 ✅: the " or " wording changes nothing
+  (−0.20, +0.43).
+- **Reading:** SAM 3 answers one concept per query; a list of names is not read as "any of these". With the
+  five-dataset ceiling (K1 ⛔) this closes the guide's zero-label combination question in the form "stay close to a
+  joint query". Pre-registered: no other wording, rule or threshold on these tiles.
+- Cost: one extra query, 0.48 s/tile (LoveDA), 0.75 s/tile (UAVid), peak 5.3 GB.
+
 **STAGE D SCORED 13 Nov (branch `fable/research`, `results/heo/SCORECARD.md`): D1 ✅ D2 ⛔ D3 ✅ D4 ⛔ D5 ✅ D6 ⛔.
 Textual inversion (Heo & Park, released code, unmodified) on Stage B's tiles: it beats scale + thresholds on Potsdam
 and Vaihingen, and stays below the fused student at 25 tiles.**
