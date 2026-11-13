@@ -95,3 +95,22 @@ index 0 on its name (LoveDA `background`, Potsdam and Vaihingen `road`); no cost
 python scripts/heo_audit.py selftest
 nohup bash scripts/run_heo_audit.sh > ~/logs/heo_audit.log 2>&1 &
 ```
+
+## Amendment A1 (13 Nov 2026, after the runs, before any score was produced)
+
+The scoring stage stopped at gate G-rec (LoveDA, 5 tiles: P_C 45.037 here, 44.637 in Stage C's record) and wrote no
+scorecard. Cause, checked before this amendment: Stage B and Stage C scored on **300 evaluation tiles per draw**
+(`ev` in `~/outputs/promptb/pub_<dataset>_d<draw>.npz`), a subset of the record's evaluation tiles; §3 above said
+"all of them". The fitted scale and thresholds are identical (maximum difference 0.0 on all 18 cells), and the 300
+tiles are a subset of the tiles scored here on all 9 draws. No Stage D result had been seen: the scorer exits at the
+gate before printing anything.
+
+Change, fixed now:
+- **Predictions D1 to D6 and gate G-rec are computed on Stage B's 300 tiles per draw**, so that every arm
+  (including L_B, SS, FS from the records) is on the same tiles, as §3 intended. G-rec also checks P_A.
+- The arms scored here (Z, H, P) are **also reported on all evaluation tiles** in a second table, with intervals,
+  as a descriptive check. No verdict is read from that table.
+- G-A stays on all evaluation tiles (it is the record's number). Nothing else changes: no arm, bar or margin.
+
+Consequence for the limits: intervals come from the scenes among 300 tiles, so they are wider than the run could
+have given.
