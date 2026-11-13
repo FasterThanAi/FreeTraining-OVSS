@@ -326,7 +326,7 @@ def land_full(C, real):
         return np.nanmean(v[..., real], -1), np.nanmean(v, -1), v
 
 
-def score_dataset(d, ds, plan, fair_dir, alt_root, pb_dir, stagec, workers):
+def score_dataset(d, ds, plan, fair_dir, alt_root, pb_dir, stagec, workers, sb_dir):
     sys.path.insert(0, str(REPO / 'scripts'))
     import multiprocessing as mp
     import point_budget as pb
@@ -340,25 +340,36 @@ def score_dataset(d, ds, plan, fair_dir, alt_root, pb_dir, stagec, workers):
     zc = np.load(d / ds / 'zs_cal.npz')
     zcpos = {str(k): i for i, k in enumerate(zc['keys'])}
     pbm = json.loads((Path(pb_dir) / ('pb_%s.json' % ds)).read_text())
-    res = dict(dataset=ds, classes=P['classes'], real=real, cells={}, gates=[], cost=[])
+    res = dict(dataset=ds, classes=P['classes'], real=real, cells={}, cells_all={}, gates=[], cost=[], n_sub=[])
     for dr in P['draws']:
         draw, ev = dr['draw'], dr['ev']
         S = pc.selection(ds, fair_dir, alt_root, draw=draw)
         keys = pb.scene_keys_of(ds, ev)
-        uniq = sorted(set(keys))
-        g = np.array([uniq.index(k) for k in keys])
-        rb = np.random.default_rng([SEED, draw, 77])
-        Wb = np.ones((B_BOOT, len(uniq)))
-        for b in range(1, B_BOOT):
-            Wb[b] = np.bincount(rb.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
+        sub300 = [str(k) for k in np.load(Path(sb_dir).expanduser() / ('pub_%s_d%d.npz' % (ds, draw)))['ev']]
+        if not set(sub300) <= set(ev):
+            raise SystemExit('⛔ G-sub: %s draw %d: Stage B\'s tiles are not among the evaluation tiles' % (ds, draw))
+        in300 = np.array([s in set(sub300) for s in ev])
+        res['n_sub'].append(int(in300.sum()))
 
-        def scenes(C):
-            out = np.zeros((len(uniq),) + C.shape[1:])
-            np.add.at(out, g, C)
+        def cells_of(arms, mask, salt):                      # amendment A1: the same arms on a subset of the tiles
+            kk = [k for k, m_ in zip(keys, mask) if m_]
+            uniq = sorted(set(kk))
+            g = np.array([uniq.index(k) for k in kk])
+            rb = np.random.default_rng([SEED, draw, salt])
+            Wb = np.ones((B_BOOT, len(uniq)))
+            for b in range(1, B_BOOT):
+                Wb[b] = np.bincount(rb.integers(0, len(uniq), len(uniq)), minlength=len(uniq))
+            out = {}
+            for k, C in arms.items():
+                Cs = np.zeros((len(uniq),) + C.shape[1:])
+                np.add.at(Cs, g, C[mask])
+                lf = land_full(Cs.sum(0), real)
+                out[k] = dict(land=float(lf[0]), full=float(lf[1]), per_class=[float(x) for x in lf[2]],
+                              boot=land_full((Wb @ Cs.reshape(len(uniq), -1)).reshape((B_BOOT,) + Cs.shape[1:]),
+                                             real)[0])
             return out
 
-        def boot(C):                                         # (scenes, nc, ncp) -> land-cover under each bootstrap row
-            return land_full((Wb @ C.reshape(len(uniq), -1)).reshape((B_BOOT,) + C.shape[1:]), real)[0]
+        scenes = lambda C: C                                 # arms are kept per tile; scenes are formed in cells_of
 
         Hz = ZH[[zpos[s] for s in ev]]
         pub = np.full(nc, tau)
@@ -399,30 +410,30 @@ def score_dataset(d, ds, plan, fair_dir, alt_root, pb_dir, stagec, workers):
         if abs(res['gates'][-1]['P_A'] - S['s0']['A_land']) > TOL_REC:
             raise SystemExit('⛔ G-A: %s draw %d: %.3f, the record says %.3f' % (ds, draw, res['gates'][-1]['P_A'],
                                                                                  S['s0']['A_land']))
-        res['cells'][draw] = {k: dict(land=float(land_full(v.sum(0), real)[0]), full=float(land_full(v.sum(0), real)[1]),
-                                      per_class=[float(x) for x in land_full(v.sum(0), real)[2]], boot=boot(v))
-                              for k, v in arms.items()}
+        res['cells'][draw] = cells_of(arms, in300, 77)
+        res['cells_all'][draw] = cells_of(arms, np.ones(len(ev), bool), 78)
     sc = stagec['per'][ds]
     res['stagec'] = {str(n): sc[str(n)]['land'] for n in NS}
     for n in NS:
-        mine = np.mean([res['cells'][dr['draw']]['P_C%d' % n]['land'] for dr in P['draws']])
-        if abs(mine - sc[str(n)]['land']['P_C']) > 0.02:
-            raise SystemExit('⛔ G-rec: %s n=%d: P_C %.3f here, Stage C recorded %.3f' % (ds, n, mine,
-                                                                                         sc[str(n)]['land']['P_C']))
+        for arm, key in (('P_C%d' % n, 'P_C'), ('P_A', 'P_A')):
+            mine = np.mean([res['cells'][dr['draw']][arm]['land'] for dr in P['draws']])
+            if abs(mine - sc[str(n)]['land'][key]) > 0.02:
+                raise SystemExit('⛔ G-rec: %s n=%d: %s %.3f here, Stage C recorded %.3f' % (ds, n, key, mine,
+                                                                                         sc[str(n)]['land'][key]))
     return res
 
 
-def stat(res, expr):
+def stat(res, expr, cells='cells'):
     """expr: list of (sign, arm). Mean over draws of the signed sum; 95% scene bootstrap, paired across arms."""
     acc = []
-    for cell in res['cells'].values():
+    for cell in res[cells].values():
         acc.append(sum(sg * cell[a]['boot'] for sg, a in expr))
     v = np.mean(acc, 0)
     return [float(v[0]), float(np.nanpercentile(v[1:], 2.5)), float(np.nanpercentile(v[1:], 97.5))]
 
 
-def mean_arm(res, arm, key='land'):
-    return float(np.mean([c[arm][key] for c in res['cells'].values()]))
+def mean_arm(res, arm, key='land', cells='cells'):
+    return float(np.mean([c[arm][key] for c in res[cells].values()]))
 
 
 def need_of(k, n):
@@ -488,11 +499,12 @@ def cmd_score(a):
     R = {}
     for ds in DATASETS:
         if (d / ds / ('ti_d%d_n%d_ev.npz' % (DRAWS[-1], NS[-1]))).is_file():
-            R[ds] = score_dataset(d, ds, plan, a.fair_dir, a.alt_root, a.pb_dir, stagec, a.workers)
+            R[ds] = score_dataset(d, ds, plan, a.fair_dir, a.alt_root, a.pb_dir, stagec, a.workers, a.sb_dir)
     P = predictions(R)
     L = ['# Stage D: textual inversion (Heo & Park, released code) at equal labels: scorecard', '',
          'Generated by `scripts/heo_audit.py score`. Pre-registration: `prereg/predict_heo_audit.md`.',
-         'Land-cover mIoU (catch-all excluded) on the record\'s evaluation tiles, mean of %d draws, the record\'s '
+         'Land-cover mIoU (catch-all excluded) on Stage B\'s 300 evaluation tiles per draw (amendment A1; the '
+         'tiles Stage B and C were scored on), mean of %d draws, the record\'s '
          'scoring rule for every arm. Z = their zero-shot pipeline, H = their learned tokens (A: published '
          'threshold, B: thresholds refitted on the same tiles). P = the record\'s SegEarth-OV3 (A: published, '
          'C: scale + thresholds on the same tiles). L_B, SS, FS: Stage B/C records, same tiles.' % len(DRAWS), '',
@@ -505,7 +517,7 @@ def cmd_score(a):
     L += ['', '**Branch:** ' + branch(P), '']
     for n in NS:
         L += ['## %d labelled tiles' % n, '',
-              '| dataset | Z_A | H_A | H_B | H_A − Z_A [95%%] | H_B − Z_A | P_A | P_C | P_C − P_A [95%%] | '
+              '| dataset | Z_A | H_A | H_B | H_A − Z_A [95%] | H_B − Z_A | P_A | P_C | P_C − P_A [95%] | '
               'L_B − P_A | SS − P_A | FS − P_A |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
         for ds, r in R.items():
             s = r['stagec'][str(n)]
@@ -518,7 +530,20 @@ def cmd_score(a):
         L += ['', 'Full mIoU: ' + '; '.join('%s Z_A %.2f, H_A %.2f, P_A %.2f, P_C %.2f' % (
             ds, mean_arm(r, 'Z_A', 'full'), mean_arm(r, 'H_A%d' % n, 'full'), mean_arm(r, 'P_A', 'full'),
             mean_arm(r, 'P_C%d' % n, 'full')) for ds, r in R.items()), '']
-    L += ['## Per class, 25 tiles (IoU, mean of draws)', '', '| dataset | class | Z_A | H_A | H_B | P_A | P_C |',
+    L += ['## All evaluation tiles (descriptive, amendment A1; no verdict is read from this table)', '',
+          '| dataset | tiles | n | Z_A | H_A | H_B | H_A − Z_A [95%] | P_A | P_C | P_C − P_A [95%] | '
+          '(P_C − P_A) − (H_A − Z_A) [95%] |', '|---|---|---|---|---|---|---|---|---|---|---|']
+    for ds, r in R.items():
+        for n in NS:
+            ca = dict(cells='cells_all')
+            L.append('| %s | %d | %d | %.2f | %.2f | %.2f | %+.2f [%+.2f, %+.2f] | %.2f | %.2f | %+.2f [%+.2f, %+.2f] '
+                     '| %+.2f [%+.2f, %+.2f] |' % (
+                         ds, len(plan[ds]['draws'][0]['ev']), n, mean_arm(r, 'Z_A', **ca),
+                         mean_arm(r, 'H_A%d' % n, **ca), mean_arm(r, 'H_B%d' % n, **ca),
+                         *stat(r, [(1, 'H_A%d' % n), (-1, 'Z_A')], **ca), mean_arm(r, 'P_A', **ca),
+                         mean_arm(r, 'P_C%d' % n, **ca), *stat(r, [(1, 'P_C%d' % n), (-1, 'P_A')], **ca),
+                         *stat(r, [(1, 'P_C%d' % n), (-1, 'P_A'), (-1, 'H_A%d' % n), (1, 'Z_A')], **ca)))
+    L += ['', '## Per class, 25 tiles (IoU, mean of draws)', '', '| dataset | class | Z_A | H_A | H_B | P_A | P_C |',
           '|---|---|---|---|---|---|---|']
     for ds, r in R.items():
         for c in r['real']:
@@ -544,7 +569,7 @@ def cmd_score(a):
         Path(a.md).write_text(txt)
     if a.json:
         for r in R.values():
-            for cell in r['cells'].values():
+            for cell in list(r['cells'].values()) + list(r['cells_all'].values()):
                 for v in cell.values():
                     v.pop('boot')
         Path(a.json).write_text(json.dumps(dict(results=R, predictions=P, branch=branch(P)), indent=1))
@@ -627,6 +652,7 @@ def main():
     s.add_argument('--dir', required=True)
     s.add_argument('--pb-dir', default=str(REPO / 'results' / 'pointbudget'))
     s.add_argument('--stagec', default='~/FreeTraining-OVSS/results/promptc/stagec.json')
+    s.add_argument('--sb-dir', default='~/outputs/promptb', help="Stage B's outputs (its 300 evaluation tiles)")
     s.add_argument('--workers', type=int, default=16)
     s.add_argument('--md', default=None)
     s.add_argument('--json', default=None)
