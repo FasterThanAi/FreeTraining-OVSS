@@ -26,7 +26,8 @@ Nothing below from an unread part is used.
 ## What is still open (not measured by us, not found in the papers read)
 
 1. **Adapting SAM 3 itself to overhead images on source datasets and testing on an unseen dataset and unseen
-   classes** (gap 5). Dabaja and Celik name low-rank adaptation as future work; Blushtein-Livnon et al. fine-tune per
+   classes** (gap 5). Dabaja and Celik are reported to name low-rank adaptation as future work (from a search summary; that part of
+   their paper is not read); Blushtein-Livnon et al. fine-tune per
    target, not across datasets. The combiner run (`prereg/predict_combiner.md`) is the cheap test of whether source
    labels transfer at all; if it fails, this is predicted to fail too.
 2. **Image preprocessing before SAM 3** (gap 6). Measured: flips (+0.42 on LoveDA, absorbed by the scale), a larger
