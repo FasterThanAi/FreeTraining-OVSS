@@ -61,7 +61,10 @@ def cmd_run(a):
     cs = cache_stride(S['ev_cache'])
     sys.path.insert(0, os.getcwd())
     import segearthov3_segmentor  # noqa: F401  (registers the model; the runner starts us in the clone)
-    model = init_model(D['config'], device='cuda')
+    ms = pc.MAX_SIDE.get(ds, 0)                              # the recorded UAVid cache was made with max_side 1008
+    model = init_model(D['config'], device='cuda', cfg_options={'model.max_side': ms} if ms else None)
+    if int(getattr(model, 'max_side', 0) or 0) != ms:
+        raise SystemExit('⛔ not the instrumented segmentor, or max_side != %d' % ms)
     from mmengine.config import Config
     cls_path = Config.fromfile(D['config']).model.classname_path
     ph, words = phrases(cls_path, S['bg'])
