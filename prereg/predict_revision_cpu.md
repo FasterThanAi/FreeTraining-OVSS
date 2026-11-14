@@ -115,3 +115,19 @@ python scripts/revision_cpu.py selftest
 python scripts/revision_cpu.py run --out ~/fable_outputs/revision_cpu
 python scripts/revision_cpu.py card --dir ~/fable_outputs/revision_cpu --md results/revision_cpu/SCORECARD.md --json results/revision_cpu/revision_cpu.json
 ```
+
+## Amendment A1 (14 Nov 2026; before any LoveDA, Potsdam, Vaihingen or DLRSD result was written)
+
+The first run stopped at G-map: LoveDA labelled tile `3597` is one of the 5 val tiles the layout could not place
+(`2617, 2872, 3518, 3597, 4108`). UAVid had finished (it has no R1); nothing else was written. Measured before any R1
+number: unplaced labelled tiles occur only at 50, 100 and 200 tiles (draw 0: `3518` at 100, `3518, 3597` at 200;
+draw 1: `3597` at 50 and 100, `2617, 3518, 3597` at 200; draw 2: none). **No labelled tile at 5 or 25 is unplaced,
+so R1a is untouched.** I had checked that evaluation tiles were placed, not labelled tiles.
+
+Changed, fixed now:
+- G-map: every labelled tile at 5 and 25 is placed, and at most 2% of the labelled tiles at any budget are unplaced
+  (else stop); at least 99% of evaluation tiles are placed (unchanged).
+- An unplaced labelled tile has no known neighbours; it is left out of the 8-neighbourhood rule. Each such tile
+  can make at most 8 evaluation tiles wrongly "clean"; the card reports the count per draw and budget. In the
+  block-clean rule an unplaced tile is its own block (`u<id>` in the block map), so that rule is unchanged.
+- Nothing else changes.
