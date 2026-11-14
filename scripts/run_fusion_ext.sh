@@ -56,7 +56,8 @@ echo "  MiT-B2 weights: $W; free disk ${free_gb} GB"
 first=$(echo $ONLY | awk '{print $1}')
 
 stu() { python "$X" students --dataset "$1" --part "$2" --img-cal "${CAL[$1]}" --out "$O" --student-weights "$W" "${@:3}"; }
-sco() { python "$X" score --dataset "$1" --part "$2" --img-ev "${EV[$1]}" --img-cal "${CAL[$1]}" --out "$O" "${@:3}"; }
+CLIP_ALT=${CLIP_ALT:-$HOME/fable_outputs/clip_full}
+sco() { python "$X" score --dataset "$1" --part "$2" --img-ev "${EV[$1]}" --img-cal "${CAL[$1]}" --out "$O" --clip-alt-root "$CLIP_ALT" "${@:3}"; }
 
 echo "######## 1 smoke  $(date)"
 for part in $PARTS; do
@@ -70,7 +71,12 @@ for part in $PARTS; do
       [ -f "$O/${part}_${ds}_d${d}.npz" ] && { echo "  $ds $part draw $d: done before"; continue; }
       echo "#### $ds part $part draw $d  $(date)"
       stu "$ds" $part --draws $d || die "$ds $part draw $d students failed"
-      sco "$ds" $part --draws $d --drop-students || die "$ds $part draw $d scoring failed (a gate?)"
+      if ! sco "$ds" $part --draws $d --drop-students; then
+        if tail -n 5 "$O/score_${part}_${ds}.txt" | grep -q "G-clip"; then
+          echo "  !! $ds DROPPED from part K (G-clip, amendment A1)"; echo "$ds" >> "$O/dropped_K.txt"; continue 2
+        fi
+        die "$ds $part draw $d scoring failed (a gate?)"
+      fi
     done
   done
   python "$X" card --dir "$O" --md "$RES/SCORECARD.md" --json "$RES/fusion_ext.json" > "$O/card.txt" 2>&1 \

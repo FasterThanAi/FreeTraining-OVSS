@@ -189,7 +189,17 @@ def cmd_students(a):
 
 
 # ============================================================================ score (GPU for the students only)
-def cal_pixels(S, SC, cn, ha, stu, img_cal, d, n, torch, limit=0):
+def clip_gate(root, ds, s, B, gt, train=False):
+    """G-clip: the histogram of a regenerated CLIP score map equals the recorded histogram of that tile exactly.
+    Returns None where the record holds no histogram (Potsdam: the recorded full cache itself is used)."""
+    from resolve_test import tile_hist
+    f = Path(root).expanduser() / ('%s_%s%s' % (ds, CLIP, '_train' if train else '')) / 'cache' / (s + '.npz')
+    if not f.is_file():
+        return None
+    return bool(np.array_equal(tile_hist(B, gt)[0], np.load(f)['hist']))
+
+
+def cal_pixels(S, SC, cn, ha, stu, img_cal, d, n, torch, limit=0, gate=None):
     """Stage C's calibration pixels (same seed, same order): scores of both pipelines, cross-fitted student
     log-probabilities, ground truth."""
     from fair_eval import load_tile, cache_stride
@@ -215,6 +225,8 @@ def cal_pixels(S, SC, cn, ha, stu, img_cal, d, n, torch, limit=0):
             B, gt2 = load_tile(SC['files_cal'][s], kc)
             if gt2.shape != gt.shape or not np.array_equal(gt2, gt):
                 raise SystemExit('⛔ G-grid: %s: the two pipelines\' caches hold different ground truth' % s)
+            if gate and gate(s, B, gt, SC['sep']) is False:
+                raise SystemExit('⛔ G-clip: calibration tile %s: regenerated CLIP scores differ from the recorded histogram' % s)
             PC.append(B.reshape(nc, -1)[:, idx].T)
         Lp.append(lp.reshape(nc, -1)[:, idx].T)
         Gs.append(gt.ravel()[idx])
@@ -264,7 +276,9 @@ def cmd_score(a):
             log('  %s part %s draw %d: done before' % (a.dataset, a.part, d))
             continue
         S = select(a.dataset, SAM, d)
-        SC = select(a.dataset, CLIP, d) if a.part == 'K' else None
+        SC = select(a.dataset, CLIP, d, alt_root=a.clip_alt_root) if a.part == 'K' else None
+        gate = lambda s_, B_, g_, tr: clip_gate(a.clip_hist_root, a.dataset, s_, B_, g_, tr)  # noqa: E731
+        n_gate = 0
         nc, bg, real = S['nc'], S['bg'], S['real']
         ncp = sc.ncp_of(nc, bg)
         U = sb.unseen_classes(real) if a.part == 'U' else []
@@ -278,7 +292,7 @@ def cmd_score(a):
             raise SystemExit('⛔ G-sub: calibration subset differs from Stage B')
         ha, hb = sc.halves(cn, d, n)
         stu = {p: sc.load_student(out / ('stu_%s_%s_d%d_%s.pt' % (a.part, a.dataset, d, p)), nc, torch) for p in ('a', 'b')}
-        P3, PC, Lp, Gs = cal_pixels(S, SC, cn, ha, stu, a.img_cal, d, n, torch, a.limit)
+        P3, PC, Lp, Gs = cal_pixels(S, SC, cn, ha, stu, a.img_cal, d, n, torch, a.limit, gate)
         t0 = time.time()
         fits = {}
         if a.part == 'K':
@@ -311,6 +325,10 @@ def cmd_score(a):
                 B, gt2 = load_tile(SC['files_ev'][s], SC['k'])
                 if not np.array_equal(gt2, gt):
                     raise SystemExit('⛔ G-grid: %s' % s)
+                g_ok = gate(s, B, gt, False)
+                if g_ok is False:
+                    raise SystemExit('⛔ G-clip: evaluation tile %s: regenerated CLIP scores differ from the recorded histogram' % s)
+                n_gate += g_ok is True
                 B16 = B.astype(np.float16).astype(np.float32)[:, m].T
                 o['K_A'] = sb.conf_of(pc.hist_of(B, gt), np.full(nc, SC['tau']), bg)
                 for tag, X16 in (('S', A16), ('K', B16)):
@@ -352,6 +370,9 @@ def cmd_score(a):
             arr['S_FS'], arr['K_C'], arr['K_FS'] = arr['S_%d' % bS], arr['K_0'], arr['K_%d' % bK]
             info['alphas'] = dict(S=fits['S'][0][bS][0], K=fits['K'][0][bK][0])
             info['tau_clip'] = SC['tau']
+            info['clip_gate_tiles'] = int(n_gate)
+            log('  %s draw %d G-clip: %d evaluation tiles equal the recorded histograms exactly%s' % (
+                a.dataset, d, n_gate, '' if n_gate else ' (none recorded: the recorded full cache is used)'))
             z = np.load(pcd / ('C_%s_d%d_n%d.npz' % (a.dataset, d, n)))
             if list(z['ev'])[:nev] != ev[:nev]:
                 raise SystemExit('⛔ G-sub: Stage C evaluation tiles differ')
@@ -628,6 +649,8 @@ def main():
             p.add_argument('--img-ev', required=True)
             p.add_argument('--promptb', default='~/outputs/promptb')
             p.add_argument('--promptc', default='~/outputs/promptc')
+            p.add_argument('--clip-alt-root', default='~/outputs/resolve_hist')
+            p.add_argument('--clip-hist-root', default='~/outputs/resolve_hist')
             p.add_argument('--limit', type=int, default=0)
             p.add_argument('--drop-students', action='store_true')
     p = sub.add_parser('card')
