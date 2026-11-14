@@ -65,6 +65,42 @@ def tile_hist_np(vol, gt):
     return H
 
 
+def tree_map(x, fn):
+    import torch
+    if torch.is_tensor(x):
+        return fn(x)
+    if isinstance(x, list):
+        return [tree_map(v, fn) for v in x]
+    if isinstance(x, tuple):
+        return tuple(tree_map(v, fn) for v in x)
+    if isinstance(x, dict):
+        return {k: tree_map(v, fn) for k, v in x.items()}
+    return x
+
+
+_OFFLOADED = []
+
+
+def offload_features():
+    """Memory only (prereg/predict_revision_gpu2.md, part T10): their trainer keeps every encoded support image (eight
+    variants each) and the negative pool on the GPU. Keep them in CPU memory and move each step's batch to the GPU
+    where their code concatenates it (cat_tree). Values are copied exactly; the maths is unchanged. Gate: with five
+    support tiles the result must reproduce the record."""
+    if _OFFLOADED:
+        return
+    import fewshot_ti.methods._textual as TX
+    enc, cat = TX.TextualTrainer.encode_image, TX.cat_tree
+
+    def encode_cpu(self, image):
+        return tree_map(enc(self, image), lambda t: t.to('cpu'))
+
+    def cat_dev(items):
+        return tree_map(cat(items), lambda t: t.to('cuda', non_blocking=False))
+    TX.TextualTrainer.encode_image = encode_cpu
+    TX.cat_tree = cat_dev
+    _OFFLOADED.append(True)
+
+
 def support_seed_of(draw, n, c, support_seed=0):
     """Seed of the support pick. support_seed 0 is the recorded formula (prereg/predict_heo_audit.md); other values
     give further support draws (prereg/predict_revision_gpu.md G2), as their runner's --seed does."""
@@ -250,7 +286,8 @@ def cmd_run(a):
 
     for d in draws:
         for n in ns:
-            tag = 'd%d_n%d' % (d['draw'], n) + ('_s%d' % a.support_seed if a.support_seed else '')
+            tag = ('d%d_n%d' % (d['draw'], n) + ('_s%d' % a.support_seed if a.support_seed else '')
+                   + ('_k%d' % a.k_max if a.k_max != K_MAX else '') + ('_off' if a.offload and a.k_max == K_MAX else ''))
             done = out / ('ti_%s_ev.npz' % tag)
             if done.is_file() and (out / ('ti_%s.json' % tag)).is_file():
                 print('  %s: done before' % tag)
@@ -264,7 +301,7 @@ def cmd_run(a):
             support, picked = {}, {}
             for c in range(1, nc):                               # index 0 stays on its name, as in their runner
                 areas = {key: int((gts[key] == c).sum()) for key in cal}
-                keys = pick_support(areas, npx, seed=support_seed_of(d['draw'], n, c, a.support_seed))
+                keys = pick_support(areas, npx, seed=support_seed_of(d['draw'], n, c, a.support_seed), k_max=a.k_max)
                 picked[names[c]] = [k_.split(':', 1)[-1] for k_ in keys]
                 if not keys:
                     print('  %s: %s has no support tile, left on its name' % (tag, names[c]))
@@ -276,6 +313,8 @@ def cmd_run(a):
                                               mask=(gts[key] == c).astype(np.uint8), class_name=names[c],
                                               patch_id=stem, gt_path=ann))
                 support[names[c]] = exs
+            if a.offload:
+                offload_features()
             method = build_method('ti', cfg)
             method.build(scorer=scorer, device='cuda')
             method.cls_meta = {names[c]: (c, _primary(prompts[c])) for c in range(nc)}
@@ -301,7 +340,8 @@ def cmd_run(a):
             (out / ('ti_%s.json' % tag)).write_text(json.dumps(dict(
                 draw=d['draw'], n=n, support=picked, fits={k_: float(v) for k_, v in method.fits.items()},
                 train_seconds=t_train, peak_gb=torch.cuda.max_memory_allocated() / 2 ** 30,
-                steps=get(cfg, 'train.steps'), lr=get(cfg, 'train.lr'), k_max=K_MAX)))
+                steps=get(cfg, 'train.steps'), lr=get(cfg, 'train.lr'), k_max=a.k_max, offload=bool(a.offload),
+                support_seed=a.support_seed)))
             print('  %s: trained in %.0f s, peak %.1f GB, support fit %s' % (
                 tag, t_train, torch.cuda.max_memory_allocated() / 2 ** 30,
                 ', '.join('%s %.2f' % kv for kv in method.fits.items())), flush=True)
@@ -664,6 +704,8 @@ def main():
     r.add_argument('--limit', type=int, default=0, help='smoke test: only the first N evaluation tiles')
     r.add_argument('--zs-only', action='store_true')
     r.add_argument('--support-seed', type=int, default=0, help='0 = the recorded support pick')
+    r.add_argument('--k-max', type=int, default=K_MAX, help='support tiles per class (recorded: 5)')
+    r.add_argument('--offload', action='store_true', help='keep encoded support features in CPU memory (memory only)')
     r.add_argument('--ev-sub', default=None, help="Stage B's outputs: score only its 300 evaluation tiles per draw")
     s.add_argument('--dir', required=True)
     s.add_argument('--pb-dir', default=str(REPO / 'results' / 'pointbudget'))

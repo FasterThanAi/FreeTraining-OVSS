@@ -34,6 +34,8 @@ CURVE = [5, 10, 15, 25, 50, 100, 200]
 EXT = [5, 25, 200, 10, 15, 50, 100]        # seed index order: Stage C's three budgets keep their seeds
 REGION = [25, 200]
 REG_BASE = 5000
+XDRAWS = [3, 4, 5, 6, 7, 8, 9]              # prereg/predict_revision_gpu2.md part D: the audit's ten-draw rule
+DRW_BASE = 6000
 REP_TOL = 1.0
 TI_SEEDS = [0, 1, 2]
 LAYOUT = REPO / 'results' / 'context_check' / 'loveda_map.json'
@@ -71,8 +73,32 @@ def region_sel(d):
     return S
 
 
+def sel_extra(ds, d):
+    """Draw d >= 3 of the audit's ten calibration draws (results/calib_draws), rebuilt with fair_eval's rule and
+    checked against the recorded digests; evaluation tiles: pc.selection's rule (300 of the draw's evaluation tiles)."""
+    from types import SimpleNamespace
+    from fair_eval import digest, draw_split
+    S = dict(pc.selection(ds, draw=0))
+    rec = S['rec']
+    cd = json.loads((REPO / 'results' / 'calib_draws' / ('%s.json' % ds)).read_text())['draws'][d]
+    if cd['seed'] != d:
+        raise SystemExit('⛔ G-draw: %s draw %d not recorded' % (ds, d))
+    sp = SimpleNamespace(calib=rec['calib'], **{k: rec['split'].get(k) for k in ('stratify_re', 'group_re', 'group_block')})
+    sp.group_block = sp.group_block or 0
+    cal, ev, _ = draw_split({s: None for s in S['files_cal']}, {s: None for s in S['files_ev']}, not S['sep'], sp, d)
+    if digest(cal) != cd['cal_digest'] or digest(ev) != cd['ev_digest']:
+        raise SystemExit('⛔ G-draw: %s draw %d does not reproduce the recorded split' % (ds, d))
+    perm = [str(x) for x in np.random.default_rng([pc.SEED, d]).permutation(sorted(ev))]
+    S.update(cal=list(cal), ev=list(ev), ev300=sorted(perm[:pc.N_EV]), draw=d)
+    return S
+
+
 def sel(unit, ds, d):
-    return region_sel(d) if unit == 'region' else pc.selection(ds, draw=d)
+    if unit == 'region':
+        return region_sel(d)
+    if unit == 'draws':
+        return sel_extra(ds, d)
+    return pc.selection(ds, draw=d)
 
 
 def subset(unit, S, n):
@@ -83,25 +109,28 @@ def subset(unit, S, n):
 
 
 def tag_of(unit):
-    return 'R' if unit == 'region' else 'G'
+    return {'region': 'R', 'draws': 'D', 'curve': 'G'}[unit]
 
 
 # ============================================================================ tuned arm (CPU)
-def fit_levers(S, cal_lists, sub_seed):
-    """Stage B's lever fit (scale on a 40000-pixel subsample per tile, then thresholds) for each labelled list."""
+def fit_levers(S, cal_lists, sub_seed, sub=None):
+    """Stage B's lever fit (scale on a 40000-pixel subsample per tile, then thresholds) for each labelled list.
+    sub: a given subsample (the recorded one, for the gate); else one is drawn with sub_seed."""
     from argmax_reorder import fit_scale, hist_at
-    from fair_eval import load_tile
+    from fair_eval import load_tile, cache_stride
     nc, bg = S['nc'], S['bg']
-    rng = np.random.default_rng(sub_seed)
-    sub = {}
-    for s in sorted(set().union(*cal_lists.values())):
-        L, gt = load_tile(S['files_cal'][s], S['k'])
-        m = gt > 0
-        if not m.any():
-            continue
-        flat, g = L[:, m].T, gt[m]
-        sel_ = rng.choice(len(g), sb.SUBSAMPLE, replace=len(g) < sb.SUBSAMPLE)
-        sub[s] = (flat[sel_], g[sel_])
+    kc = S['k'] if not S['sep'] else int(S['rec']['grid_stride']) // cache_stride(S['cal_cache'])
+    if sub is None:
+        rng = np.random.default_rng(sub_seed)
+        sub = {}
+        for s in sorted(set().union(*cal_lists.values())):
+            L, gt = load_tile(S['files_cal'][s], kc)
+            m = gt > 0
+            if not m.any():
+                continue
+            flat, g = L[:, m].T, gt[m]
+            sel_ = rng.choice(len(g), sb.SUBSAMPLE, replace=len(g) < sb.SUBSAMPLE)
+            sub[s] = (flat[sel_], g[sel_])
     grid = np.exp(np.linspace(np.log(sb.W_MIN), np.log(sb.W_MAX), sb.W_STEPS))
     out = {}
     for n, cn in cal_lists.items():
@@ -119,7 +148,7 @@ def cmd_levers(a):
     old = sb.BUDGETS
     sb.BUDGETS = CURVE
     try:
-        for ds in a.only:
+        for ds in (a.only if 'curve' in a.units else []):
             for d in DRAWS:
                 f = out / ('lev_%s_d%d.npz' % (ds, d))
                 if f.exists():
@@ -143,6 +172,25 @@ def cmd_levers(a):
                 f.write_text(json.dumps(dict(region=S['region'], region_size=S['region_size'], cal=S['cal'],
                                              ev=S['ev300'], params={str(n): v for n, v in par.items()})))
                 print('  loveda region draw %d (region %d, %d tiles): levers fitted' % (d, S['region'], S['region_size']))
+        if 'draws' in a.units:
+            for ds in a.only:
+                g = out / ('levD_gate_%s.json' % ds)
+                if not g.exists():                 # G-fit: this fit, on the recorded subsample, reproduces draw 0's record
+                    S0 = pc.selection(ds, draw=0)
+                    par = fit_levers(S0, {200: list(S0['cal'])}, None, sub=sb.subsamples(S0, S0['rec']))[200]
+                    ok = bool(np.allclose(par['w'], S0['s0']['w']) and np.allclose(par['tau_c'], S0['s0']['tau_c']))
+                    if not ok:
+                        raise SystemExit('⛔ G-fit: %s: the lever fit does not reproduce the record' % ds)
+                    g.write_text(json.dumps(dict(ok=ok)))
+                    print('  %s: G-fit ✅ (lever fit reproduces draw 0 at 200 tiles)' % ds, flush=True)
+                for d in XDRAWS:
+                    f = out / ('levD_%s_d%d.json' % (ds, d))
+                    if f.exists():
+                        continue
+                    S = sel_extra(ds, d)
+                    par = fit_levers(S, {25: subset('draws', S, 25)}, [0, d, 4044])
+                    f.write_text(json.dumps(dict(cal=S['cal'], ev=S['ev300'], params={str(n): v for n, v in par.items()})))
+                    print('  %s draw %d: G-draw ✅, levers fitted at 25' % (ds, d), flush=True)
     finally:
         sb.BUDGETS = old
     print('LEVERS DONE')
@@ -161,7 +209,7 @@ def cmd_students(a):
         print(s, flush=True)
         logf.write(s + '\n')
         logf.flush()
-    base = REG_BASE if a.unit == 'region' else 0
+    base = {'region': REG_BASE, 'draws': DRW_BASE}.get(a.unit, 0)
     for d in [int(x) for x in a.draws.split(',')]:
         S = sel(a.unit, a.dataset, d)
         for n in [int(x) for x in a.budgets.split(',')]:
@@ -219,9 +267,10 @@ def cmd_score(a):
             if [str(e) for e in pub['ev']] != ev or [str(e) for e in lev['ev']] != ev:
                 raise SystemExit('⛔ G-sub: evaluation tiles differ from Stage B')
         else:
-            lmeta = json.loads((out / ('levR_loveda_d%d.json' % d)).read_text())
+            lf_ = ('levR_loveda_d%d.json' % d) if a.unit == 'region' else ('levD_%s_d%d.json' % (a.dataset, d))
+            lmeta = json.loads((out / lf_).read_text())
             if lmeta['ev'] != ev or lmeta['cal'] != S['cal']:
-                raise SystemExit('⛔ G-reg: region tiles differ from the lever fit')
+                raise SystemExit('⛔ G-sub: tiles differ from the lever fit (%s)' % lf_)
         for n in [int(x) for x in a.budgets.split(',')]:
             f = out / ('%s_%s_d%d_n%d.npz' % (T, a.dataset, d, n))
             if f.exists() and not a.limit:
@@ -286,7 +335,7 @@ def cmd_score(a):
                         a.dataset, d, n, now, was, ss_now, ss_was))
                     if abs(now - was) > REP_TOL and not a.limit:
                         raise SystemExit('⛔ G-rep: retrained networks do not reproduce Stage C within %.1f' % REP_TOL)
-            else:
+            elif a.unit == 'region':
                 info.update(region=S['region'], region_size=S['region_size'])
             log('    land-cover: no labels %.2f  tuned %.2f  network %.2f  fused %.2f  full-pool fused %.2f' % tuple(
                 sb.land_of(arr[k_].sum(0), real) for k_ in ('P_A', 'P_C', 'SS', 'FS', 'FD')))
@@ -355,6 +404,62 @@ def units_region(d_out):
                 u['A']['%s_%d' % (k, n)] = z[k]
         U.append(u)
     return U
+
+
+def units_draws(d_out, ds):
+    """Ten annotation draws at 25 tiles: draws 0-2 as recorded by Stage B/C, draws 3-9 from this run."""
+    U = []
+    for d in DRAWS:
+        pub = np.load(PB / ('pub_%s_d%d.npz' % (ds, d)))
+        meta = json.loads(str(pub['meta']))
+        c = np.load(PCD / ('C_%s_d%d_n25.npz' % (ds, d)))
+        U.append(dict(ev=[str(e) for e in pub['ev']], real=list(meta['real']), draw=d,
+                      A={'P_A': pub['P_A'], 'P_C': pub['P_C_25'], 'SS': c['SS'], 'FS': c['FS']}))
+    for d in XDRAWS:
+        g = d_out / ('D_%s_d%d_n25.npz' % (ds, d))
+        if not g.is_file():
+            return None
+        z = np.load(g)
+        mt = json.loads(str(z['meta']))
+        U.append(dict(ev=[str(e) for e in z['ev']], real=mt['real'], draw=d, A={k: z[k] for k in ('P_A', 'P_C', 'SS', 'FS')}))
+    return U
+
+
+def ti_file(d_out_heo, ds, d, k=5, s_=0, off=False):
+    tag = 'd%d_n25' % d + ('_s%d' % s_ if s_ else '') + ('_k%d' % k if k != 5 else '') + ('_off' if off and k == 5 else '')
+    return d_out_heo / ds / ('ti_%s_ev.npz' % tag)
+
+
+def ti_conf(d_out_heo, ds, d, ev, k=5, s_=0, off=False):
+    import revision_cpu as rc
+    plan = json.loads((d_out_heo / 'plan.json').read_text())[ds]
+    f = ti_file(d_out_heo, ds, d, k, s_, off)
+    if not f.is_file():
+        return None
+    t = np.load(f)
+    tpos = {str(x): i for i, x in enumerate(t['keys'])}
+    if not set(ev) <= set(tpos):
+        raise SystemExit('⛔ G-ti: %s was not scored on Stage B\'s tiles' % f.name)
+    return rc.conf_tiles(t['H'][[tpos[x] for x in ev]], np.full(len(plan['classes']), float(plan['tau'])), int(plan['bg']))
+
+
+def cmd_tigate(a):
+    """G-off (prereg/predict_revision_gpu2.md): five support tiles with --offload reproduce the record within 0.5."""
+    import revision_cpu as rc
+    bad = []
+    for ds in ('loveda', 'potsdam', 'vaihingen'):
+        pub = np.load(PB / ('pub_%s_d0.npz' % ds))
+        ev, real = [str(e) for e in pub['ev']], list(json.loads(str(pub['meta']))['real'])
+        rec, off = ti_conf(HEO, ds, 0, ev), ti_conf(HEO, ds, 0, ev, off=True)
+        if off is None:
+            raise SystemExit('⛔ G-off: %s has no offloaded run' % ds)
+        lr, lo = float(rc.land(rec.sum(0), real)), float(rc.land(off.sum(0), real))
+        print('  %s: textual inversion, five support tiles: recorded %.2f, offloaded %.2f' % (ds, lr, lo))
+        if abs(lr - lo) > 0.5:
+            bad.append(ds)
+    if bad:
+        raise SystemExit('⛔ G-off: offloading changes the result on %s' % bad)
+    print('G-OFF PASS')
 
 
 def units_ti(ds, d_out_heo):
@@ -463,6 +568,35 @@ def cmd_card(a):
                   x2[0]['est'] < rnd))
     else:
         P += [(k_, 'regions', 'not run', None) for k_ in ('X1 ⭐', 'X2', 'X3')]
+    R['draws'] = {}
+    old_draws = rc.DRAWS
+    try:
+        rc.DRAWS = DRAWS + XDRAWS                       # boot_weights is seeded per draw index
+        for ds in DATASETS:
+            UD = units_draws(d_out, ds)
+            if not UD:
+                continue
+            r_ = rc.boot_terms(ds, UD, [(1, 'FS'), (-1, 'P_C')], rc.M_LAND)
+            lo, hi = rc.hier(r_['boots'])
+            R['draws'][ds] = dict(est=r_['est'], lo=r_['lo'], hi=r_['hi'], hlo=lo, hhi=hi, sd=r_['sd'],
+                                  per_draw=r_['per_draw'], three=R[ds]['cells'].get('fused - tuned|25'))
+    finally:
+        rc.DRAWS = old_draws
+    if len(R['draws']) == len(DATASETS):
+        Dd = R['draws']
+        P.append(('D1 ⭐', '10 draws, 25 tiles: two-level interval of FS − P_C > 0 on ≥ 4 of 5',
+                  '; '.join('%s %+.2f [%+.2f, %+.2f]' % (ds[:4], v['est'], v['hlo'], v['hhi']) for ds, v in Dd.items()),
+                  sum(v['hlo'] > 0 for v in Dd.values()) >= 4))
+        pos = sum(x > 0 for v in Dd.values() for x in v['per_draw'])
+        P.append(('D2', 'FS > P_C on ≥ 45 of 50 dataset-draws', '%d of %d' % (pos, sum(len(v['per_draw']) for v in Dd.values())),
+                  pos >= 45))
+        rec3 = json.loads((REPO / 'results' / 'revision_cpu' / 'revision_cpu.json').read_text())['results']
+        inside = [rec3[ds]['table']['fused - tuned|25']['land']['lo'] <= v['est'] <= rec3[ds]['table']['fused - tuned|25']['land']['hi']
+                  for ds, v in Dd.items()]
+        P.append(('D3', 'the 10-draw mean lies inside the 3-draw scene interval on ≥ 4 of 5', '%d of 5' % sum(inside),
+                  sum(inside) >= 4))
+    else:
+        P += [(k_, 'extra draws', 'not run', None) for k_ in ('D1 ⭐', 'D2', 'D3')]
     t1, t2, R['ti'] = [], [], {}
     for ds in ('loveda', 'potsdam', 'vaihingen'):
         UT = units_ti(ds, HEO)
@@ -474,6 +608,44 @@ def cmd_card(a):
         R['ti'][ds] = dict(per_seed={s_: rc.strip(v) for s_, v in g.items()}, avg=rc.strip(avg), d1=rc.strip(d2))
         t1.append((ds, avg['est'] - g[0]['est']))
         t2.append((ds, d2))
+    t3, t4, t5 = [], [], []
+    for ds in ('loveda', 'potsdam', 'vaihingen'):
+        UT = []
+        for d in DRAWS:
+            pub = np.load(PB / ('pub_%s_d%d.npz' % (ds, d)))
+            ev = [str(e) for e in pub['ev']]
+            arms = {('H10_s%d' % s_): ti_conf(HEO, ds, d, ev, 10, s_) for s_ in TI_SEEDS}
+            arms['H5'] = ti_conf(HEO, ds, d, ev)
+            if any(v is None for v in arms.values()):
+                UT = None
+                break
+            plan = json.loads((HEO / 'plan.json').read_text())[ds]
+            zs = np.load(HEO / ds / 'zs_ev.npz')
+            zpos = {str(k): i for i, k in enumerate(zs['keys'])}
+            arms['Z_A'] = rc.conf_tiles(zs['H'][[zpos[x] for x in ev]], np.full(len(plan['classes']), float(plan['tau'])),
+                                        int(plan['bg']))
+            arms['P_A'] = pub['P_A']
+            arms['FS_25'] = np.load(PCD / ('C_%s_d%d_n25.npz' % (ds, d)))['FS']
+            UT.append(dict(ev=ev, real=list(plan['real']), draw=d, A=arms))
+        if not UT:
+            continue
+        g10 = ci(ds, UT, [(1, 'H10_s0'), (-1, 'H5')])
+        d4 = ci(ds, UT, [(1, 'FS_25'), (-1, 'P_A'), (1, 'Z_A')] + [(-1.0 / 3, 'H10_s%d' % s_) for s_ in TI_SEEDS])
+        rec3 = json.loads((REPO / 'results' / 'revision_cpu' / 'revision_cpu.json').read_text())['results']
+        r5 = rec3[ds]['table']['fused gain - TI gain|25']['land']['est']
+        R['ti'].setdefault(ds, {}).update(k10_minus_k5=rc.strip(g10), d1_k10=rc.strip(d4), d1_k5_rec=r5)
+        t3.append((ds, g10))
+        t4.append((ds, d4))
+        t5.append((ds, d4['est'], r5))
+    if len(t3) == 3:
+        P.append(('T3', 'TI with 10 support tiles − 5 (seed 0) > 0 on ≥ 2 of 3', '; '.join('%s %s' % (ds[:4], fmt(v)) for ds, v in t3),
+                  sum(v['est'] > 0 for _, v in t3) >= 2))
+        P.append(('T4 ⭐', 'fused gain − TI10 gain (3 support seeds), interval > 0 on ≥ 2 of 3',
+                  '; '.join('%s %s' % (ds[:4], fmt(v)) for ds, v in t4), sum(v['lo'] > 0 for _, v in t4) >= 2))
+        P.append(('T5', 'the margin is smaller with 10 support tiles than with 5, ≥ 2 of 3',
+                  '; '.join('%s %+.2f vs %+.2f' % (ds[:4], a_, b_) for ds, a_, b_ in t5), sum(a_ < b_ for _, a_, b_ in t5) >= 2))
+    else:
+        P += [(k_, 'textual inversion, ten support tiles', 'not run', None) for k_ in ('T3', 'T4 ⭐', 'T5')]
     if len(t1) == 3:
         P.append(('T1', 'TI gain, mean of 3 support draws, within 1.0 of the recorded draw, ≥ 2 of 3',
                   '; '.join('%s %+.2f' % (ds[:4], v) for ds, v in t1), sum(abs(v) <= 1.0 for _, v in t1) >= 2))
@@ -511,6 +683,12 @@ def cmd_card(a):
         for ds, v in R['ti'].items():
             L.append('| %s | %s | %s | %s | %s | %s |' % (ds, *[fmt(v['per_seed'][s_]) for s_ in TI_SEEDS], fmt(v['avg']),
                                                           fmt(v['d1'])))
+    if R['draws']:
+        L += ['', '## Ten annotation draws at 25 tiles (fused − tuned)', '',
+              '| dataset | mean of 10 | scene interval | two-level interval | sd over draws | per draw |', '|---|---|---|---|---|---|']
+        for ds, v in R['draws'].items():
+            L.append('| %s | %+.2f | [%+.2f, %+.2f] | [%+.2f, %+.2f] | %.2f | %s |' % (
+                ds, v['est'], v['lo'], v['hi'], v['hlo'], v['hhi'], v['sd'], ' '.join('%+.1f' % x for x in v['per_draw'])))
     L += ['', '## Cost per budget (minutes per network a / b / f, peak MB, s per tile for three networks)', '']
     for ds in DATASETS:
         for n in CURVE:
@@ -562,10 +740,10 @@ def main():
     v = sp.add_parser('levers')
     v.add_argument('--out', required=True)
     v.add_argument('--only', nargs='+', default=DATASETS)
-    v.add_argument('--units', nargs='+', default=['curve', 'region'])
+    v.add_argument('--units', nargs='+', default=['curve', 'region', 'draws'])
     for name in ('students', 'score'):
         q = sp.add_parser(name)
-        q.add_argument('--unit', choices=['curve', 'region'], required=True)
+        q.add_argument('--unit', choices=['curve', 'region', 'draws'], required=True)
         q.add_argument('--dataset', required=True)
         q.add_argument('--budgets', required=True)
         q.add_argument('--draws', default='0,1,2')
@@ -577,12 +755,14 @@ def main():
         else:
             q.add_argument('--img-ev', required=True)
             q.add_argument('--limit', type=int, default=0)
+    sp.add_parser('tigate')
     c = sp.add_parser('card')
     c.add_argument('--dir', required=True)
     c.add_argument('--md', required=True)
     c.add_argument('--json', required=True)
     a = p.parse_args()
-    {'selftest': selftest, 'levers': cmd_levers, 'students': cmd_students, 'score': cmd_score, 'card': cmd_card}[a.cmd](a)
+    {'selftest': selftest, 'levers': cmd_levers, 'students': cmd_students, 'score': cmd_score, 'card': cmd_card,
+     'tigate': cmd_tigate}[a.cmd](a)
 
 
 if __name__ == '__main__':

@@ -117,3 +117,50 @@ limitation, with the reason).
 
 - The scores in the review (7.4/10 etc.) are the reviewer's own judgement; nothing to answer.
 - Algorithmic novelty: we agree it is limited and say so; the contribution is the controlled comparison.
+
+---
+
+# Second round (review of the revised draft, 14 Nov 2026)
+
+Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the same GPU queue as
+`prereg/predict_revision_gpu.md`.
+
+## 1. Textual inversion below its published configuration — running (T10, G2)
+
+- The qualification "in the configuration we could run" is now in the abstract, the introduction, the results and the
+  conclusion.
+- Why ten support tiles did not fit: the authors' trainer keeps every encoded support image (eight dihedral variants)
+  and the negative pool on the GPU. Part T10 keeps these encoded features in CPU memory and moves each step's batch
+  to the GPU; the values are copied, not changed. Gate first: with five support tiles the offloaded run must
+  reproduce the record (within 0.5). Then ten support tiles at 25 labelled tiles, three support seeds, three
+  datasets. If ten still do not fit, the part stops and is reported as infeasible on this card.
+- G2: five support tiles with two more support seeds.
+- Predictions: ten > five (T3); fused still ahead with ten, averaged over three seeds (T4 ⭐); the margin shrinks (T5).
+
+## 2. Unlabelled classes only at 200 tiles — running (part V)
+
+- Part V repeats the test at 25 tiles (the recommended budget) with part U's unit, and adds a near-synonym unit chosen
+  by a fixed rule before training: on the labelled pools, the class that absorbs most of another class's pixels under
+  the zero-label model is left unlabelled (LoveDA agricultural/barren, Potsdam grass/tree, Vaihingen tree/grass, UAVid
+  vegetation/tree, DLRSD buildings/mobile home).
+- It also tests one new rule, named before the run: an unlabelled class keeps a pixel only where the zero-network
+  reference also gives it that class (gated rule). Part U's 200-tile verdict is not revisited.
+
+## 3. Generalisation beyond SAM 3 — running (part K)
+
+- Part K (the 25-tile comparison on SegEarth-OV, a CLIP pipeline, same tiles) is in its last dataset. The paper
+  reports both pipelines if K1 holds, and restricts its conclusions to SegEarth-OV3 if it fails (pre-registered).
+
+## 4. Three draws — running (part D)
+
+- Part D adds draws 3–9 of the audit's ten calibration draws (rebuilt and checked against the recorded digests),
+  so the 25-tile comparison rests on ten independent annotation draws per dataset. UAVid's pool is the same 200
+  training frames in every draw; its draws differ in which 25 are labelled.
+- Table V's caption now points to the supplement's Table S2, which gives the interval and the spread over draws of
+  every cell in both metrics.
+
+## 5. Supplement and repository — supplement ready; repository needs the authors' decision
+
+- `paper_equal/supplement.tex` (7 pages) is built and must be uploaded with the paper.
+- A permanent link needs a decision by the authors: the repository is the team's; for a double-blind venue an
+  anonymised mirror of a release branch, and for the camera-ready a public release with an archived DOI.

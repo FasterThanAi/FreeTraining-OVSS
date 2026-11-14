@@ -1,0 +1,102 @@
+# Pre-registration: second review round — unlabelled classes at 25 tiles, textual inversion with ten support tiles, ten annotation draws
+
+Written 14 Nov 2026, before any network or token of these parts is trained. Branch `fable/research`. Answers the
+second review of the revised draft (points 1, 2 and 4; point 3 is part K of `predict_fusion_ext.md`). Runs in the
+same GPU queue as `prereg/predict_revision_gpu.md` (one job on the card at a time: a SegFormer-B2 network peaks at
+7.3 GB and the card is already at 100% utilisation under its 70 W cap, so two jobs would not finish sooner).
+
+Scripts: `scripts/unseen25.py` (part V), `scripts/heo_audit.py --k-max 10 --offload` (part T10),
+`scripts/label_curve.py --unit draws` (part D). Results `results/unseen25/`, `results/label_curve/`.
+
+## 1. Closed results that bear on this
+
+- V: part U (200 tiles) U1 ✅ on 4 of 5, UAVid ⛔ through a near-synonym pair (tree labelled, vegetation not; 89% of
+  tree pixels to vegetation). This predicts V4 (the failure is general for near-synonym pairs). Stage B's unseen unit
+  (±1 IoU through argmax competition) predicts V1 holds. For V5 (the gated rule) no closed result applies; it is a
+  second rule, named here, on new units (25 tiles; the near-synonym unit). Part U's 200-tile verdict is not revisited
+  and no second rule is applied to part U's tiles.
+- T10: Heo and Park report better scores with ten support masks than with five; Stage D's LoveDA result matched their
+  paper. Predicts that textual inversion gains with ten (T3).
+- D: the three recorded draws gave 15 of 15 dataset-draws positive; tile selection S1 (which 25 tiles are labelled
+  matters, sd up to 2.43 on DLRSD) predicts larger spread with more draws.
+
+## 2. Part V — classes never labelled at 25 tiles
+
+Same pieces as part U (networks with the unlabelled classes' pixels ignored; the fit never sees them; afterwards
+scale 1 and the published threshold), at 25 labelled tiles, three draws, Stage B's 300 evaluation tiles.
+- Unit *third*: part U's unit (every third real class from the second).
+- Unit *syn* (near-synonym), fixed by a rule computed before any training (`results/unseen25/plan.json`): on the
+  labelled pools of the three draws, the zero-label model's confusion; the ordered pair (a, b) of real classes with
+  the largest share of a's pixels given to b; b is never labelled, a (the *partner*) is. Result of the rule: LoveDA
+  agricultural (partner barren, 20.3%), Potsdam grass (tree, 51.2%), Vaihingen tree (grass, 20.1%), UAVid vegetation
+  (tree, 43.4%), DLRSD buildings (mobile home, 87.0%).
+- Rules: reference (no network), neutral (part U's primary), plain, and **gated** (new, second rule): an unlabelled
+  class keeps a pixel under the neutral rule only where the reference also gives it that class; elsewhere the pixel
+  takes the fused decision over the labelled classes.
+- Networks: seeds of Stage C at 25 tiles + 2000 (third) / + 3000 (syn).
+
+Predictions (IoU differences against the reference):
+- **V1 ⭐** third unit: neutral − reference ≥ −1.0 on the unlabelled classes, on ≥ 4 of 5.
+- **V2** third unit: neutral − reference on the labelled classes ≥ +1.0 with interval above 0, on ≥ 4 of 5.
+- **V3** third unit: land-cover neutral − reference > 0 with interval above 0, on ≥ 4 of 5.
+- **V4 ⭐** syn unit: under the neutral rule the partner loses ≥ 5 IoU, on ≥ 3 of 5.
+- **V5 ⭐** syn unit: under the gated rule both the partner and the held class are ≥ −1.0, on ≥ 4 of 5.
+- **V6** third unit: gated land-cover ≥ neutral − 0.5, on ≥ 4 of 5.
+
+Expectation: V1 ✅ (UAVid ⛔ again), V2 ✅, V3 ✅, V4 ✅, V5 ✅ narrowly, V6 ✅.
+Branches: V1 ⛔ → the paper restricts the open-vocabulary claim at 25 tiles to labelled classes. V5 ✅ → the paper
+recommends the gated rule, as a rule chosen after part U's failure and tested on new units; ⛔ → "label near-synonyms
+together" stays the only recommendation.
+
+## 3. Part T10 — textual inversion with ten support tiles per class
+
+The authors' trainer keeps every encoded support image (eight dihedral variants each) and the negative pool on the
+GPU; with ten support tiles this did not fit 16 GB. `--offload` keeps those encoded features in CPU memory and moves
+each step's batch to the GPU where their code concatenates it (`cat_tree`). Values are copied, not changed.
+- **Gate G-off:** with `--offload` and five support tiles (draw 0, 25 tiles), the land-cover of textual inversion is
+  within 0.5 of the record on each of the three datasets (training is not bit-reproducible on the GPU).
+- **Smoke:** ten support tiles, Vaihingen draw 0. If it does not fit even with offloading, part T10 stops and is
+  reported as infeasible on this card (no other memory change is tried without an amendment).
+- Runs: 25 labelled tiles (at 5 tiles a class has at most five candidates), LoveDA, Potsdam, Vaihingen, three draws,
+  support seeds 0, 1, 2; scored on Stage B's 300 tiles. Part G2 (five support tiles, seeds 1 and 2) runs too.
+
+Predictions (gain over its own zero-label score, land-cover):
+- **T3** ten support tiles gain more than five (seed 0): TI10 − TI5 > 0 on ≥ 2 of 3.
+- **T4 ⭐** fused gain − TI10 gain (three support seeds averaged) has its interval above 0 on ≥ 2 of 3.
+- **T5** the margin of T4 is smaller than with five support tiles (R3d) on ≥ 2 of 3.
+Expectation: T3 ✅, T4 ✅ (Vaihingen may fail), T5 ✅.
+Branches: T4 ⛔ on a dataset → the paper says fusion and textual inversion are not distinguishable there at 25 tiles.
+
+## 4. Part D — ten annotation draws at 25 tiles
+
+Draws 3–9 of the audit's ten calibration draws (`results/calib_draws/*.json`; rebuilt with `fair_eval.draw_split`
+and checked against the recorded digests, gate G-draw), with Stage B's rules for the 25-tile subset and the 300
+evaluation tiles. Arms: published (P_A), tuned (Stage B's lever fit on these 25 tiles, own 40,000-pixel sample per
+tile; gate G-fit: the same fit on the recorded sample reproduces draw 0's record at 200 tiles), network alone and fused
+(Stage C's rule, halves and full network, seeds 6000 + …). UAVid's pool is the same 200 training frames in every
+draw, so its draws differ in which 25 frames are labelled. Draws 0–2 enter as recorded by Stage C.
+
+Predictions:
+- **D1 ⭐** over ten draws, the two-level interval (draws, then scenes) of fused − tuned at 25 is above 0 on ≥ 4 of 5.
+- **D2** fused > tuned on ≥ 45 of 50 dataset-draws.
+- **D3** the ten-draw mean lies inside the three-draw scene interval on ≥ 4 of 5.
+Expectation: D1 ✅, D2 ✅ (a few DLRSD or UAVid draws may be negative), D3 ✅.
+Branch: D1 ⛔ → the 25-tile claim names the datasets where it does not hold over ten draws.
+
+## 5. Gates (hard stops)
+
+Self-tests (`UNSEEN25-SELFTEST PASS`, `LABEL-CURVE-SELFTEST PASS`, `HEO-AUDIT-SELFTEST PASS`); G-A and G-pix (part V);
+G-off (T10); G-draw and G-fit (D). A failed gate stops its part; the queue continues with the next part, and the
+failure is reported.
+
+## 6. Cost and order
+
+Measured training times (part K): 3.2–21.3 min per network. V ≈ 13 h, T10 ≈ 25 h (with gate and smoke), G2 ≈ 9 h,
+D ≈ 22 h. Queue after part K: G3, V, T10 (gate, smoke, seeds 0–2), G2, D, then G1 (`predict_revision_gpu.md`).
+Total with G1 ≈ 145 h.
+
+## 7. Limits
+
+Part V: one near-synonym class per dataset, chosen by a rule on the zero-label model; one network seed per half.
+T10: offloading is a change to where tensors live, verified by the five-support gate, not a run of their code as
+released. D: UAVid draws share one labelled pool; draws 3–9 use a fresh pixel sample for the tuned fit.
