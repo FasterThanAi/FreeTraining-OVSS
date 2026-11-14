@@ -250,11 +250,13 @@ def layout():
 
 
 def clean_masks(ev, labelled, lay, blocks):
-    """(clean 8-neighbourhood, block-clean) boolean masks over ev; unplaced tiles are not clean."""
+    """(clean 8-neighbourhood, block-clean) boolean masks over ev; unplaced evaluation tiles are not clean.
+    Amendment A1: an unplaced labelled tile has no known neighbours and is left out of the 8-neighbourhood rule
+    (the caller gates and reports how many there are)."""
     near = set()
     for s in labelled:
         if s not in lay:
-            raise SystemExit('⛔ G-map: labelled tile %s is not placed' % s)
+            continue
         c, x, y = lay[s]
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
@@ -355,13 +357,20 @@ def cmd_run(a):
                 raise SystemExit('⛔ G-map: only %.3f of evaluation tiles are placed' % placed)
             res['leak'] = dict(placed=float(placed), cells={}, n_clean={})
             for n in NB_ALL:
-                m1, m2 = [], []
+                m1, m2, unp = [], [], []
                 for u in units:
-                    a1, a2 = clean_masks(u['ev'], u['meta']['params'][str(n)]['cal'], lay, blocks)
+                    cal = u['meta']['params'][str(n)]['cal']
+                    miss = [s for s in cal if s not in lay]
+                    if (n in (5, 25) and miss) or len(miss) > 0.02 * len(cal):
+                        raise SystemExit('⛔ G-map (A1): %s draw %d n%d: unplaced labelled tiles %s'
+                                         % (ds, u['draw'], n, miss))
+                    unp.append(miss)
+                    a1, a2 = clean_masks(u['ev'], cal, lay, blocks)
                     m1.append(a1)
                     m2.append(a2)
                 res['leak']['n_clean'][str(n)] = dict(clean=[int(x.sum()) for x in m1],
-                                                      block=[int(x.sum()) for x in m2], total=[len(u['ev']) for u in units])
+                                                      block=[int(x.sum()) for x in m2], total=[len(u['ev']) for u in units],
+                                                      unplaced_labelled=unp)
                 for name, terms in table_terms(ds, n):
                     res['leak']['cells']['%s|%d' % (name, n)] = dict(
                         all=strip(boot_terms(ds, units, terms, M_LAND)),
@@ -536,6 +545,9 @@ def cmd_card(a):
               'Placed share of evaluation tiles: %.3f. Clean tiles per draw (8-neighbourhood / spatial block / all): %s.'
               % (Lk['placed'], '; '.join('n%s %s / %s / %s' % (n, v['clean'], v['block'], v['total'])
                                          for n, v in Lk['n_clean'].items())), '',
+              'Unplaced labelled tiles (amendment A1; each can leave at most 8 evaluation tiles wrongly clean): %s.'
+              % ('; '.join('n%s %s' % (n, [len(x) for x in v['unplaced_labelled']]) for n, v in Lk['n_clean'].items())),
+              '',
               '| cell | all tiles | clean | block-clean | clean, all-class |', '|---|---|---|---|---|']
         for key, c in Lk['cells'].items():
             f = lambda x: '%+.2f [%+.2f, %+.2f]' % (x['est'], x['lo'], x['hi'])   # noqa: E731
@@ -613,6 +625,8 @@ def selftest(_a):
     m1, m2 = clean_masks(['b', 'c', 'd', 'z'], ['a'], lay, blocks)
     check(m1.tolist() == [False, True, True, False] and m2.tolist() == [False, True, True, False],
           'clean masks: neighbour excluded, other component kept, unplaced excluded')
+    m1, m2 = clean_masks(['b'], ['zz'], lay, dict(blocks, zz='uzz'))
+    check(m1.tolist() == [True] and m2.tolist() == [True], 'clean masks: an unplaced labelled tile is left out (A1)')
     print('REVISION-CPU-SELFTEST PASS')
 
 
