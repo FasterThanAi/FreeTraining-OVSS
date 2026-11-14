@@ -192,6 +192,28 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 - New macros come from `scripts/make_transfer_macros.py` → `numbers_transfer.tex`.
 - Still open: venue and page length.
 
+**EXTERNAL REVIEW OF THE EQUAL-LABEL PAPER (14 Nov, branch `fable/research`): plan `docs/REVISION_PLAN.md`, response
+`paper_equal/RESPONSE.md`.**
+- Valid points: the catch-all sentence was wrong (abstention raises land-cover mIoU); LoveDA is a random tile split
+  (36% of evaluation tiles touch a labelled tile); fusion and unlabelled classes; intervals; tiles ≠ effort; 22-step
+  table; visual-support few-shot SAM 3 papers (Tsai et al., Bai and Ni, Dabaja and Celik; read 14 Nov) missing.
+- SAM 3 is ICLR 2026 (proceedings page). M2C: no MICCAI record found; stays arXiv.
+
+✅ **REVISION CPU CHECKS SCORED 14 Nov (`6782fc7`, `results/revision_cpu/SCORECARD.md`): R1a–R1d ✅ R2a–R2d ✅ R3a–R3d ✅.**
+- R1 LoveDA, evaluation tiles touching no labelled tile: fused − tuned at 25 +5.22 [+4.11, +6.36] (all tiles +5.53);
+  200: +11.83 (+12.09). Amendment A1: 5 val tiles unplaced in the layout; none among labelled tiles at 5/25.
+- R2 abstention: fused labels more pixels than tuned at 25 on 5 of 5; at matched coverage fused − tuned +2.08 to
+  +6.40 (all intervals > 0); hindsight-best shift still +1.44 to +4.75 behind.
+- R3: two-level (draws × scenes) interval of fused − tuned at 25 above 0 on 5 of 5 (LoveDA [+0.28, +9.78]); 15 of 15
+  dataset-draws positive; textual-inversion paired interval > 0 on 3 of 3.
+- R4 effort: a LoveDA tile 1.05 M pixels, DLRSD 0.07 M; 25 DLRSD tiles hold 13.7 of 17 classes.
+
+**FUSION EXTENSION PART U SCORED 14 Nov (`f2e86bb`): U1 ✅ U2 ✅ U3 ✅ U4 ✅ (4-of-5 rule).** Neutral rule keeps unlabelled
+classes on 4 of 5; UAVid fails (−9.39): `tree` labelled, `vegetation` not; 89% of tree pixels go to vegetation, tree
+56.4 → 1.6 (`scripts/u_diag.py`, `results/fusion_ext/u_diag.json`, descriptive). DLRSD same, smaller (trees → field).
+Part K (CLIP pipeline) running. Revision GPU runs pre-registered (`prereg/predict_revision_gpu.md`, ~84 h, need the
+user's go-ahead): budgets 10/15/50/100, full-pool network, LoveDA regions, textual-inversion support draws.
+
 ⚠️ **CROSS-TILE ATTENTION SCORED 7 Nov (`df22578`, `results/xtile/SCORECARD.md`): K1 ✅ K2 ✅ K3 ⛔ K4 ✅ K5 ⛔ K6 ✅.**
 - All gates pass: arm a equals the record on all three datasets, G-dup ≥ 0.9986.
 - k − a, real-class: LoveDA +1.15 [+0.45, +1.84] (full +0.68, CI touches 0); Potsdam +1.52; Vaihingen +1.29.

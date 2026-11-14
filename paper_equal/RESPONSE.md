@@ -1,0 +1,119 @@
+# Response to the external review of the 9-page draft (14 Nov 2026)
+
+Each point is answered with what we checked, what we ran (pre-registered), what changed in the paper, and what is
+still open. Numbers are copied from generated files: `results/revision_cpu/SCORECARD.md` (CPU checks, 12 of 12
+predictions held), `results/fusion_ext/SCORECARD.md` (parts U and K), `results/label_curve/SCORECARD.md` (GPU runs,
+when finished). Plan: `docs/REVISION_PLAN.md`.
+
+Status legend: **done** (in the paper and supplement), **running** (pre-registered, GPU), **open** (stated as a
+limitation, with the reason).
+
+---
+
+## W1. Spatial leakage between labelled and evaluation tiles — done (LoveDA region run: running)
+
+- **What we found in our own records.** Potsdam: the labelled pool comes from 2 of the 14 orthophotos, evaluation
+  from the other 12 (scene-disjoint). Vaihingen and UAVid: pool from the official training split, evaluation from the
+  validation split (other areas / other sequences). DLRSD: each image is its own scene. **LoveDA: the reviewer is
+  right.** Its tiles carry no scene identity; our id-based groups are not spatial, and on the reassembled layout 36%
+  of evaluation tiles touch a labelled tile. LoveDA was in effect a random tile split.
+- **What we ran.** (R1, CPU, pre-registered) every LoveDA comparison re-scored on evaluation tiles that touch no
+  labelled tile, and on tiles whose 4×4 spatial block holds no labelled tile. Fused − tuned at 25 tiles:
+  +5.53 [+4.41, +6.60] on all tiles, **+5.22 [+4.11, +6.36] on clean tiles**; at 200: +12.09 → +11.83. No LoveDA
+  gain of size ≥ 1 changes sign. (G3, GPU, running) labels from one connected LoveDA region, evaluation on the
+  others.
+- **Paper.** Sec. III states the split per dataset and that LoveDA is a random tile split; Sec. V-C "Is the 25-tile
+  lead real?"; supplement S1 (split table) and S4 (all LoveDA cells on clean tiles); Limitations "LoveDA's split".
+
+## W2. Open vocabulary under fusion — done
+
+- **What we ran.** (Part U, pre-registered before the review) 200 labelled tiles with a fixed third of the classes
+  never labelled; the networks ignore those pixels and the fit never sees them. The reviewer's B/C/D grid (75%/50%
+  labelled) was not run; our unit is 67% labelled, evaluated on both the labelled and the unlabelled classes.
+- **Result.** The plain fused rule erases unlabelled classes (−19.5 to −76.6 IoU). The pre-registered neutral rule
+  keeps them on 4 of 5 datasets (LoveDA +0.71, Potsdam −0.48, Vaihingen −0.34, DLRSD +2.68) while labelled classes
+  gain +7.2 to +9.9. **UAVid fails** (−9.39). Diagnosis (descriptive): `tree` is labelled, its near-synonym
+  `vegetation` is not; 89% of tree pixels go to vegetation, tree IoU 56.4 → 1.6. DLRSD shows the same, smaller
+  (`trees` → `field`).
+- **Paper.** Sec. V "Classes that were never labelled" (rewritten), supplement S6, Limitations.
+- **Open.** The 50%-labelled split; a label-free rule for near-synonym pairs.
+
+## W3. The catch-all sentence — done (it was wrong)
+
+- The reviewer's argument is correct: moving a wrongly labelled pixel to the catch-all removes a false positive and
+  raises that class's IoU (this is how a threshold helps). Our sentence "cannot be raised by sending more pixels to
+  the catch-all" was false and is removed.
+- **What we ran.** (R2) coverage of every arm; risk–coverage curves; the tuned model shifted to the fused model's
+  coverage. At 25 tiles the fused model labels **more** pixels than the tuned model on all 5 datasets; at matched
+  coverage it leads by +2.08 to +6.40 (all intervals above 0); even the hindsight-best shift leaves tuned +1.44 to
+  +4.75 behind. All-class mIoU with intervals is in S2.
+- **Paper.** Sec. III metric paragraph rewritten (coverage defined); Sec. V-C; supplement S3 (figure and table).
+
+## W4. Statistical robustness — done (more draws: not run)
+
+- **What we ran.** (R3) an interval and the spread over draws for every cell of Table II, both metrics (S2); a
+  two-level bootstrap over draws and scenes (fused − tuned at 25 stays above 0 on 5 of 5; LoveDA widest,
+  [+0.28, +9.78]); fused > tuned at 25 on 15 of 15 dataset-draws; a paired interval for the textual-inversion
+  comparison (it had none).
+- **Open.** More draws of labelled tiles. Three draws with two-level intervals is what we can afford for every arm;
+  the new budgets (W "Experiment C") add three draws each.
+
+## W5. Textual inversion below its published support budget — partly done; running
+
+- Ten support tiles per class do not fit our 16 GB card without changing the authors' code, which we ran unchanged.
+  The paper now says "in the configuration we could run" everywhere the comparison appears (abstract, introduction,
+  results, conclusion) and keeps the limitation.
+- Paired intervals for (fused gain − TI gain) at 25 tiles: LoveDA +6.31 [+4.84, +7.65], Potsdam +2.32
+  [+1.48, +3.19], Vaihingen +1.41 [+0.69, +2.19].
+- **Running (G2).** Two more support draws per cell at 25 tiles (in the authors' protocol a seed selects the
+  support set). At 5 tiles every class has at most 5 candidate tiles, so the support cannot change.
+- **Open.** The 10-tile support setting (hardware).
+
+## W6. Equal tiles ≠ equal effort — done (time: open)
+
+- **What we ran.** (R4) labelled pixels, labelled share, scenes, classes present and classes per tile, per budget.
+  A LoveDA tile is 1.05 M pixels on the label grid, a DLRSD tile 0.07 M; 25 DLRSD tiles contain 13.7 of 17 classes on
+  average. The order of the uses at 25 tiles is the same on the dataset with the most labelled pixels (LoveDA,
+  25.7 M) and the fewest (DLRSD, 1.6 M).
+- **Paper.** Sec. V-C, supplement S5, Limitations "Tiles as the unit of labels".
+- **Open.** Annotation time (we have no annotators); point labels remain simulated.
+
+## W7. Reproducibility — done
+
+- Supplement S9 lists what is released: every pre-registration (committed before its run, amendments dated inside),
+  scripts with CPU self-tests, generated scorecards and records (tile lists and seeds inside), and the macro
+  generators that write every number in the paper. An anonymised copy of the repository goes with the submission.
+
+## W8. One foundation-model pipeline — running
+
+- (Part K, pre-registered before the review) the 25-tile comparison repeated on SegEarth-OV (CLIP), same tiles,
+  networks retrained from Stage C's seeds. The paper will report both pipelines or state "SAM 3 only" by the
+  pre-registered branch.
+
+## W9. The 22-step audit — done
+
+- Supplement S8 is the full table, generated from the same records as the separate audit: every step's older →
+  newer method, the step at published settings on our tiles, the label value (LEV) with its nested interval over
+  10 calibration draws, the bracketing budgets, and the equal-budget difference. 17 of 22 steps within 200 tiles,
+  median 5.
+
+## Extra suggestions
+
+- **Budgets 5, 10, 15, 25, 50, 100, 200 (Experiment C)** — running (G1): network alone, fused and tuned at every
+  budget, three draws.
+- **Full-pool network at deployment** — running (G1): the out-of-fold fit applied to a network trained on all n
+  tiles (FD), at every budget.
+- **Experiment B (unseen scenes)** — Potsdam, Vaihingen and UAVid already evaluate on other scenes; LoveDA region
+  run is G3.
+- **Citations.** SAM 3 is now cited as ICLR 2026 (proceedings page checked). M2C: we found no MICCAI 2026 record, so
+  it stays an arXiv citation until the proceedings page is seen. SegEarth-OV3's author list matches arXiv
+  2512.08730v2. Added (read before citing): Tsai et al. (few-shot SAM 3 with box support, natural images), Bai and
+  Ni (training-free few-shot RS segmentation on SAM 3 entities, includes Potsdam and Vaihingen), Dabaja and Celik
+  (SAM 3 box exemplars on aerial detection and instance segmentation). We did not run them; Limitations says so.
+- **Positioning.** "What we do not claim" now says: an empirical study, no new method, and no claim that fusion
+  beats every few-shot use of SAM 3.
+
+## What we did not change, and why
+
+- The scores in the review (7.4/10 etc.) are the reviewer's own judgement; nothing to answer.
+- Algorithmic novelty: we agree it is limited and say so; the contribution is the controlled comparison.

@@ -631,7 +631,7 @@ evaluation tiles leaves the tuned model \rvHindLo{} to \rvHindHi{} behind.
 \emph{The draws.} The lead is positive on \rvSignPos{} of the \rvSignN{} dataset-draws. Resampling the draws as well
 as the scenes widens the intervals, most on LoveDA (\rvHierLove{}), and keeps all five above zero.
 
-\emph{What a tile is.} A LoveDA tile holds \rvTilePxLove{}\,M labelled-grid pixels, a DLRSD tile \rvTilePxDlr{}\,M, and
+\emph{What a tile is.} A LoveDA tile holds \rvTilePxLove{}\,M pixels on the label grid, a DLRSD tile \rvTilePxDlr{}\,M, and
 25 DLRSD tiles contain on average \rvClassesXXVDlr{} of its \rvNrealDlr{} classes. The order of the uses at 25 tiles
 is the same on the dataset with the most labelled pixels (LoveDA, \rvPxXXVLove{}\,M) and the one with the fewest
 (DLRSD, \rvPxXXVDlr{}\,M). Labelled pixels, scenes and classes per budget are in the supplement; we measured no
@@ -913,7 +913,7 @@ tiles that touch no labelled tile the 25-tile lead changes from \rvLeakAllXXV{} 
 (Sec.~\ref{sec:robust}).
 
 \paragraph*{Tiles as the unit of labels}
-A LoveDA tile holds \rvTilePxLove{}\,M labelled-grid pixels and a DLRSD tile \rvTilePxDlr{}\,M, and the label points
+A LoveDA tile holds \rvTilePxLove{}\,M pixels on the label grid and a DLRSD tile \rvTilePxDlr{}\,M, and the label points
 of Sec.~\ref{sec:which} were simulated from dense masks. \emph{Analysis:} the order of uses at 25 tiles is the same on the datasets with the most
 and the fewest labelled pixels; pixels, scenes and classes per budget are in the supplement. Annotation time was not
 measured.
