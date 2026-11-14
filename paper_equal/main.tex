@@ -69,7 +69,7 @@ segmentation network trained on the tiles, and that network fused with SAM~3. Th
 tiles no use is safe: fitting thresholds lowers the score on \eqTunedNegV{} of five datasets, a network alone
 collapses on all five, and learning the prompt is the best choice only where it helps. Second, from 25 tiles the
 fused model beats per-class tuning on all five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{} land-cover mIoU) and
-textual inversion on all three datasets where both were run, and it is never more than \eqRegretFusedXXV{} below the
+textual inversion, as we could run it, on all three datasets where both were run, and it is never more than \eqRegretFusedXXV{} below the
 best single use. Third, the target labels cannot be replaced: self-training, released specialist models, a joint
 query and a combiner trained on four other labelled datasets change the score by between \eqCombXmLove{} and \eqZmDlr{}, where 25 labelled tiles give \eqFusedLoXXV{} to
 \eqFusedHiXXV{}. A threshold condition
@@ -153,8 +153,8 @@ The answer depends on the budget, and that is the main finding.
       \eqTunedNegV{} of five datasets, a network trained alone falls below it on all five, and the prompt-side
       methods are the best choice on the datasets where anything helps.
 \item \textbf{From 25 tiles, train a small network and fuse it.} The fused model beats per-class tuning on all
-      five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{}, every interval above zero) and textual inversion on all
-      three datasets where it was run. Among the four uses measured on all five datasets it is never more than
+      five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{}, every interval above zero) and textual inversion, in the
+      configuration we could run (Sec.~\ref{sec:limits}), on all three datasets where it was run. Among the four uses measured on all five datasets it is never more than
       \eqRegretFusedXXV{} below the best one; every other use is at least \eqRegretStudXXV{} below the best on some
       dataset.
 \item \textbf{Target labels cannot be replaced.} We tested five ways of improving the zero-label model without
@@ -177,8 +177,10 @@ of how much the choice of labelled tiles matters. The individual tools are prior
 foundation model with a small network \cite{foma2024}. What is new is the comparison and what it shows.
 
 \paragraph*{What we do not claim}
-We do not call any of these uses training-free; they use labels and we count them. We do not claim a new network
-or a new loss. All experiments use one foundation model and one pipeline around it.
+We do not call any of these uses training-free; they use labels and we count them. We do not claim a new network,
+a new loss or a new adaptation method: this is an empirical study, and its contribution is the controlled
+comparison. Nor do we claim that fusion beats every few-shot use of SAM~3; we ask how to spend one budget among the
+uses compared here. All experiments use one foundation model and one pipeline around it.
 
 % =====================================================================
 \section{Related Work}
@@ -212,6 +214,15 @@ or ten support masks (textual inversion). On LoveDA they report \ctHeoLoveShot{}
 medical images. Neither paper fits thresholds or trains a small network on the same labels. Fusing a foundation
 model with a small supervised network for few-shot remote sensing was proposed in FoMA \cite{foma2024}. We use all
 three ideas as arms of one comparison.
+
+\paragraph*{A few labels as visual support}
+A second family gives SAM~3 labelled \emph{images} rather than words. Tsai et al.\ \cite{tsai2026fssam3} place a
+support image and the query on one canvas and prompt the frozen model with the support's boxes (natural images).
+Bai and Ni \cite{bai2026entityfss} build class prototypes from one or five support images per class on SAM~3's
+entity masks, without training, and test on Potsdam and Vaihingen among others. Dabaja and Celik
+\cite{dabaja2026pcsabove} evaluate box exemplars for detection and instance segmentation of aerial images. These
+methods use the few-shot protocol of support episodes; we did not run them at our budgets, and an equal-label
+comparison with them is open (Sec.~\ref{sec:limits}).
 
 \paragraph*{Thresholds and class-wise corrections}
 The threshold that maximises F\(_1\) has a closed-form condition \cite{lipton2014}; we use its IoU form
@@ -266,7 +277,11 @@ of the first draw.
 
 \paragraph*{Metric and intervals}
 We report \emph{land-cover mIoU}: the mean IoU over the real classes, leaving out the catch-all. It is the
-quantity a map user cares about, and it cannot be raised by sending more pixels to the catch-all. We also give the mIoU over all classes (Table~\ref{tab:full}) and say so wherever a number is of that kind. Tiles cut from one scene look alike, so intervals are
+quantity a map user cares about, but it rewards abstention: moving a wrongly labelled pixel to the catch-all
+removes a false positive from the class it was given, and that class's IoU rises. This is how a threshold helps,
+so a rule can gain land-cover mIoU by labelling fewer pixels. We therefore also give the mIoU over all classes,
+catch-all included, which charges every labelled pixel sent to the catch-all (Table~\ref{tab:full}), and say so
+wherever a number is of that kind. Tiles cut from one scene look alike, so intervals are
 95\% bootstrap intervals over scenes, paired between arms. Potsdam, Vaihingen and UAVid have \eqNscenesPots{}, \eqNscenesVaih{} and
 \eqNscenesUav{} scenes, and their intervals are wide for that reason.
 
@@ -880,14 +895,14 @@ direction was closed and no second variant was tried on the same tiles.
 A frozen SAM~3 has made the zero-label map good enough that the old question, whether to label thousands of
 tiles, has given way to a new one: what to do with a few. Our answer is graded by budget. With about five tiles,
 leave the model alone or learn its prompt. From twenty-five, train a small network on them and fuse it with the
-frozen model; this beats tuning the decision rule on every dataset we tested and the closest published few-shot
-method on every dataset where both ran. Below that sits a negative result that we consider equally useful: five
+frozen model; this beats tuning the decision rule on every dataset we tested, and the closest published few-shot
+method, in the configuration we could run, on every dataset where both ran. Below that sits a negative result that we consider equally useful: five
 different ways of doing without target labels, including training on four other labelled datasets, do not come
 close to twenty-five tiles. The information is in the target's own labels. Which tiles to label, how to keep
 unlabelled classes under fusion, and whether the same order holds around other foundation models are the open
 questions we would work on next.
 
 \bibliographystyle{IEEEtran}
-\bibliography{../paper_audit/refs,../slides/review_nov}
+\bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}
 
 \end{document}
