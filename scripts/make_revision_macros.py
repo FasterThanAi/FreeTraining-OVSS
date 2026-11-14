@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Write paper_equal/numbers_revision.tex from the revision records. No number in the paper is typed by hand.
+
+  python scripts/make_revision_macros.py            # writes paper_equal/numbers_revision.tex
+  python scripts/make_revision_macros.py --check    # self-test against cells printed in the generated scorecards
+
+Sources (results/): revision_cpu/revision_cpu.json, fusion_ext/fusion_ext.json, loveda_blocks/check.json,
+fair/potsdam_SegEarth-OV3.json, label_curve/label_curve.json (when present).
+"""
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = lambda p: json.load(open(os.path.join(ROOT, 'results', p)))          # noqa: E731
+HAS = lambda p: os.path.isfile(os.path.join(ROOT, 'results', p))          # noqa: E731
+DS = ['loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd']
+NAME = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
+TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='Dlr')
+NT = {5: 'V', 10: 'X', 15: 'XV', 25: 'XXV', 50: 'L', 100: 'C', 200: 'CC'}
+
+
+def sg(x, d=2):
+    s = f'{abs(x):.{d}f}'
+    return ('+' if x >= 0 else r'\(-\)') + s
+
+
+def cid(r, d=2):
+    return f"{sg(r['est'], d)} [{sg(r['lo'], d)}, {sg(r['hi'], d)}]"
+
+
+def build():
+    M = {}
+
+    def put(k, v, src):
+        if k in M:
+            raise SystemExit('duplicate macro ' + k)
+        M[k] = (v, src)
+    V = R('revision_cpu/revision_cpu.json')
+    P = {p['id'].split()[0]: p for p in V['predictions']}
+    X = V['results']
+    put('rvPassed', str(sum(p['ok'] for p in V['predictions'])), 'revision_cpu predictions passed')
+    put('rvPreds', str(len(V['predictions'])), 'revision_cpu predictions')
+    # ---- splits (W1)
+    chk = R('loveda_blocks/check.json')
+    put('rvLoveTouch', f"{100 * sum(d['border'] for d in chk['draws']) / len(chk['draws']):.0f}", 'loveda_blocks border share, mean of draws')
+    how = R('fair/potsdam_SegEarth-OV3.json')['seeds'][0]['how']          # 'group-disjoint, calibration from 2 of 14 groups'
+    a, b = how.split('from ')[1].split(' groups')[0].split(' of ')
+    put('rvPotsCalScenes', a, 'fair potsdam how'); put('rvPotsScenes', b, 'fair potsdam how')
+    # ---- R1 leakage
+    L = X['loveda']['leak']
+    put('rvPlaced', str(chk['placed']), 'loveda_blocks placed val tiles')
+    put('rvUnplacedMax', str(max(len(x) for v in L['n_clean'].values() for x in v['unplaced_labelled'])),
+        'most unplaced labelled tiles in a draw')
+    put('rvUnplacedFree', ', '.join(n for n, v in L['n_clean'].items() if not any(v['unplaced_labelled'])),
+        'budgets with no unplaced labelled tile')
+    for n in (25, 200):
+        c = L['cells'][f'fused - tuned|{n}']
+        put(f'rvLeakAll{NT[n]}', cid(c['all']), 'R1 all tiles'); put(f'rvLeakClean{NT[n]}', cid(c['clean']), 'R1 clean')
+        put(f'rvLeakBlock{NT[n]}', cid(c['block']), 'R1 block-clean')
+        put(f'rvLeakCleanN{NT[n]}', f"{sum(L['n_clean'][str(n)]['clean']) / 3:.0f}", 'R1 clean tiles per draw (mean)')
+        ss = L['cells'][f'network alone|{n}']
+        put(f'rvLeakSSdrop{NT[n]}', sg(ss['all']['est'] - ss['clean']['est']), 'R1 network alone all - clean')
+        tu = L['cells'][f'tuned|{n}']
+        put(f'rvLeakPCdrop{NT[n]}', sg(tu['all']['est'] - tu['clean']['est']), 'R1 tuned all - clean')
+    # ---- R2 abstention
+    for ds in DS:
+        t, r = TAG[ds], X[ds]
+        cf = sum(r['coverage']['FS_25']) / 3
+        cp = sum(r['coverage']['P_C_25']) / 3
+        ca = sum(r['coverage']['P_A']) / 3
+        put('rvCovFS' + t, f'{cf:.1f}', 'coverage FS_25'); put('rvCovPC' + t, f'{cp:.1f}', 'coverage P_C_25')
+        put('rvCovPA' + t, f'{ca:.1f}', 'coverage P_A')
+        put('rvMatched' + t, cid(r['matched_ci']['25']['land']), 'FS - P_C(delta*) at 25')
+        put('rvMatchedFull' + t, cid(r['matched_ci']['25']['full']), 'all-class FS - P_C(delta*) at 25')
+        put('rvHind' + t, sg(sum(x['fused'] - x['tuned_best'] for x in r['matched']['25']) / 3), 'FS - max_delta P_C at 25')
+        z = r['curves']['zero']
+        import numpy as np
+        lz = np.mean([c_['land'] for c_ in z], 0)
+        put('rvAbstain' + t, sg(float(np.nanmax(lz) - lz[0])), 'zero-label curve max - tau 0')
+    me = [X[ds]['matched_ci']['25']['land'] for ds in DS]
+    put('rvMatchedLo', sg(min(m['est'] for m in me)), 'matched range'); put('rvMatchedHi', sg(max(m['est'] for m in me)), 'matched range')
+    put('rvMatchedAbove', str(sum(m['lo'] > 0 for m in me)), 'matched intervals above 0')
+    hi_ = [sum(x['fused'] - x['tuned_best'] for x in X[ds]['matched']['25']) / 3 for ds in DS]
+    put('rvHindLo', sg(min(hi_)), 'hindsight range'); put('rvHindHi', sg(max(hi_)), 'hindsight range')
+    put('rvCovMore', str(sum(sum(X[ds]['coverage']['FS_25']) > sum(X[ds]['coverage']['P_C_25']) for ds in DS)),
+        'datasets where fused labels more pixels than tuned at 25')
+    import numpy as np
+    for ds in DS:
+        r, t = X[ds], TAG[ds]
+        for key, mac in (('zero', 'rvRCzero'), ('tuned_25', 'rvRCtuned')):
+            cv = np.mean([c_['cov'] for c_ in r['curves'][key]], 0)
+            ld = np.mean([c_['land'] for c_ in r['curves'][key]], 0)
+            keep = [i for i in range(0, len(cv), 2) if np.isfinite(cv[i]) and np.isfinite(ld[i])]
+            put(mac + t, ' '.join(f'({cv[i]:.2f},{ld[i]:.2f})' for i in keep), 'risk-coverage curve, mean of draws')
+        fs = [rc_ for rc_ in r['coverage']['FS_25']]
+        lfs = np.mean([x['fused'] for x in r['matched']['25']])
+        put('rvRCfused' + t, f'({np.mean(fs):.2f},{lfs:.2f})', 'fused at 25 (coverage, land)')
+    # ---- R3 intervals
+    for ds in DS:
+        t, r = TAG[ds], X[ds]
+        h = r['hier']['fused - tuned|25']
+        put('rvHier' + t, f"[{sg(h['lo'])}, {sg(h['hi'])}]", 'two-level interval FS - P_C at 25')
+        put('rvFullCI' + t, cid(r['table']['fused - tuned|25']['full']), 'all-class FS - P_C at 25')
+        put('rvSD' + t, f"{r['table']['fused - tuned|25']['land']['sd']:.2f}", 'sd over draws FS - P_C at 25')
+    signs = [x for ds in DS for x in X[ds]['signs']['25']]
+    put('rvSignPos', str(sum(x > 0 for x in signs)), 'dataset-draws FS > P_C at 25'); put('rvSignN', str(len(signs)), 'dataset-draws')
+    for ds in ('loveda', 'potsdam', 'vaihingen'):
+        put('rvTIpaired' + TAG[ds], cid(X[ds]['table']['fused gain - TI gain|25']['land']), '(FS - P_A) - (H_A - Z_A) at 25')
+    # supplement table: every Table II cell with interval, both metrics
+    rows = []
+    for ds in DS:
+        for key, v in X[ds]['table'].items():
+            name, n = key.split('|')
+            if v['land'] is None:
+                continue
+            rows.append(f"{NAME[ds]} & {n} & {name} & {cid(v['land'])} & {v['land']['sd']:.2f} & {cid(v['full'])} \\\\")
+    put('rvTableRows', '\n'.join(rows), 'revision_cpu table')
+    rows = []
+    for ds in DS:
+        r = X[ds]
+        for n in (5, 25, 200):
+            m = r['matched'][str(n)]
+            rows.append(f"{NAME[ds]} & {n} & {sum(x['cov_fused'] for x in m) / 3:.1f} & {sum(x['cov_tuned'] for x in m) / 3:.1f} & "
+                        f"{sg(r['table'][f'fused - tuned|{n}']['land']['est'])} & {cid(r['matched_ci'][str(n)]['land'])} & "
+                        f"{sg(sum(x['fused'] - x['tuned_best'] for x in m) / 3)} \\\\")
+    put('rvMatchedRows', '\n'.join(rows), 'revision_cpu matched coverage')
+    rows = []
+    for key, c in L['cells'].items():
+        name, n = key.split('|')
+        rows.append(f"{n} & {name} & {cid(c['all'])} & {cid(c['clean'])} & {cid(c['block'])} \\\\")
+    put('rvLeakRows', '\n'.join(rows), 'revision_cpu leak')
+    # ---- R4 effort
+    rows = []
+    for ds in DS:
+        t = TAG[ds]
+        e = X[ds]['effort']
+        g = e['25']['grid']
+        put('rvTilePx' + t, f"{g[0] * g[1] / 1e6:.2f}", 'pixels per tile (millions), label grid')
+        put('rvPxXXV' + t, f"{e['25']['pixels'] / 1e6:.1f}", 'labelled pixels at 25 tiles (millions)')
+        put('rvScenesXXV' + t, f"{e['25']['scenes']:.0f}", 'scenes at 25 tiles')
+        put('rvClassesXXV' + t, f"{e['25']['classes']:.1f}", 'classes present at 25 tiles')
+        put('rvNreal' + t, str(e['25']['n_real']), 'real classes')
+        for n in ('5', '25', '50', '100', '200'):
+            rows.append(f"{NAME[ds]} & {n} & {g[0]}\\(\\times\\){g[1]} & {e[n]['pixels'] / 1e6:.2f} & {100 * e[n]['share']:.1f} & "
+                        f"{e[n]['scenes']:.1f} & {e[n]['classes']:.1f} / {e[n]['n_real']} & {e[n]['per_tile']:.2f} \\\\")
+    put('rvEffortRows', '\n'.join(rows), 'revision_cpu effort')
+    # ---- part U (classes never labelled)
+    F = R('fusion_ext/fusion_ext.json')
+    U = F['results']['U']
+    rows = []
+    for ds in DS:
+        if ds not in U:
+            continue
+        u, t = U[ds], TAG[ds]
+        ci3 = lambda v: f'{sg(v[0])} [{sg(v[1])}, {sg(v[2])}]'          # noqa: E731
+        put('rvUkeep' + t, ci3(u['keep_unseen']), 'U keep - ref, unlabelled'); put('rvUnaive' + t, sg(u['naive_unseen'][0]), 'U naive - ref')
+        put('rvUseen' + t, ci3(u['keep_seen']), 'U keep - ref, labelled'); put('rvUland' + t, ci3(u['keep_land']), 'U keep - ref, land')
+        rows.append(f"{NAME[ds]} & {', '.join(u['classes'])} & {u['ref_unseen']:.1f} & {ci3(u['keep_unseen'])} & "
+                    f"{sg(u['naive_unseen'][0])} & {ci3(u['keep_seen'])} & {ci3(u['keep_land'])} \\\\")
+    put('rvURows', '\n'.join(rows), 'fusion_ext U')
+    sv = [U[ds]['keep_seen'][0] for ds in DS if ds in U and U[ds]['keep_unseen'][0] >= -1.0]
+    put('rvUseenLo', sg(min(sv)), 'U labelled gain, datasets passing U1'); put('rvUseenHi', sg(max(sv)), 'U labelled gain')
+    put('rvUpass', str(sum(U[ds]['keep_unseen'][0] >= -1.0 for ds in DS if ds in U)), 'U1 count')
+    nv = [U[ds]['naive_unseen'][0] for ds in DS if ds in U]
+    put('rvUnaiveLo', sg(min(nv)), 'U naive min'); put('rvUnaiveHi', sg(max(nv)), 'U naive max')
+    Dg = R('fusion_ext/u_diag.json')                                       # descriptive diagnosis (scripts/u_diag.py)
+    for ds in ('uavid', 'dlrsd'):
+        w, t = Dg[ds]['worst'], TAG[ds]
+        put('rvUworstCls' + t, w['cls'], 'u_diag'); put('rvUworstTo' + t, w['to'], 'u_diag')
+        put('rvUworstRef' + t, f"{w['iou_ref']:.1f}", 'u_diag'); put('rvUworstKeep' + t, f"{w['iou_keep']:.1f}", 'u_diag')
+        put('rvUworstShare' + t, f"{w['share_keep']:.0f}", 'u_diag'); put('rvUworstShareRef' + t, f"{w['share_ref']:.0f}", 'u_diag')
+    put('rvUnoLoss', str(sum(Dg[ds]['worst']['drop'] >= 0 for ds in DS)), 'datasets where no labelled class loses')
+    return M
+
+
+def write(M, path):
+    out = ['% GENERATED by scripts/make_revision_macros.py. Do not edit; rerun the script.', '']
+    for k, (v, src) in M.items():
+        if '\n' in v:
+            out.append(f'% {src}\n\\newcommand{{\\{k}}}{{%\n{v}}}')
+        else:
+            out.append(f'\\newcommand{{\\{k}}}{{{v}}}  % {src}')
+    open(path, 'w').write('\n'.join(out) + '\n')
+
+
+def check(M):
+    want = {'rvLeakCleanXXV': r'+5.22 [+4.11, +6.36]', 'rvLeakAllXXV': '+5.53 [+4.41, +6.60]',
+            'rvMatchedLove': '+6.40 [+5.15, +7.52]', 'rvMatchedUav': '+2.08 [+1.23, +2.59]', 'rvHierLove': '[+0.28, +9.78]',
+            'rvTIpairedVaih': '+1.41 [+0.69, +2.19]', 'rvSignPos': '15', 'rvCovFSLove': '79.4', 'rvCovPCLove': '76.6',
+            'rvUkeepUav': r'\(-\)9.39 [\(-\)11.15, \(-\)7.07]', 'rvLoveTouch': '36', 'rvPotsCalScenes': '2', 'rvPotsScenes': '14',
+            'rvAbstainLove': '+7.62', 'rvClassesXXVDlr': '13.7'}
+    bad = [(k, M[k][0], v) for k, v in want.items() if M[k][0] != v]
+    for b in bad:
+        print('MISMATCH', b)
+    print('REVISION-MACROS SELFTEST', 'PASS' if not bad else 'FAIL', f'({len(want)} cells, {len(M)} macros)')
+    return not bad
+
+
+if __name__ == '__main__':
+    M = build()
+    ok = check(M)
+    if '--check' in sys.argv:
+        sys.exit(0 if ok else 1)
+    if not ok:
+        sys.exit(1)
+    p = os.path.join(ROOT, 'paper_equal', 'numbers_revision.tex')
+    write(M, p)
+    print('wrote', p)

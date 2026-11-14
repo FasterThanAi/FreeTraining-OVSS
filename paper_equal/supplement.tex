@@ -1,0 +1,265 @@
+\documentclass[journal,onecolumn,10pt]{IEEEtran}
+% Supplementary material for paper_equal/main.tex. Every number comes from a generated macro file
+% (numbers_revision.tex: scripts/make_revision_macros.py; ../paper_audit/numbers_price.tex: scripts/make_price_macros.py).
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\cls}[1]{\textit{#1}}
+\input{numbers_revision}
+\input{../paper_audit/numbers_price}
+\providecommand{\cnBatchPub}{50}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+\title{Supplementary Material:\\ What Are a Few Labelled Tiles Worth?}
+\author{Priyanshu Kumar, Raj Gautam, Shounak Chakraborty, K. Sathya Babu}
+\maketitle
+
+This supplement gives the material that the main text summarises: how labelled and evaluation tiles are kept apart
+(S1), every cell of the main comparison with its interval (S2), the abstention check (S3), the LoveDA neighbourhood
+check (S4), what a labelled tile contains (S5), classes that were never labelled (S6), the textual-inversion
+configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), and what is
+released (S9). Every analysis here was pre-registered before it was computed; the files are named in S9. Land-cover
+mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included.
+
+% =====================================================================
+\section{Labelled and evaluation tiles}
+\label{sec:s_split}
+Each dataset has three draws. In every draw the labelled pool (200 tiles) and the evaluation tiles are disjoint;
+the budgets 5, 25, 50, 100 and 200 are nested subsets of the pool, drawn by one seeded permutation per draw.
+
+\begin{table}[h]\centering\small
+\caption{How the labelled pool and the evaluation tiles are separated.}
+\label{tab:s_split}
+\begin{tabular}{p{22mm}p{120mm}}
+\toprule
+dataset & separation \\
+\midrule
+Potsdam & by orthophoto: the pool comes from \rvPotsCalScenes{} of the \rvPotsScenes{} orthophotos, the evaluation tiles
+from the others (scene-disjoint). \\
+Vaihingen & by official split: pool from the training areas, evaluation from the validation areas (area-disjoint). \\
+UAVid & by official split: pool from training sequences, evaluation from the 70 validation frames
+(sequence-disjoint). \\
+DLRSD & each image is a separate scene; the pool is stratified over its image categories. \\
+LoveDA & tiles carry no scene identity; the id-based groups we used are not spatial. On the reassembled layout
+\rvLoveTouch\% of the evaluation tiles touch a labelled tile, so the split is in effect random over tiles. S4
+re-scores every LoveDA comparison on tiles that touch no labelled tile. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Every cell of the main comparison, with intervals}
+\label{sec:s_table}
+Table~\ref{tab:s_table} gives each arm's gain over the zero-label model (and the main differences between arms) at
+every budget where the arm was run: mean of three draws, 95\% scene-bootstrap interval paired between arms (1000
+resamples, draws averaged), the standard deviation over the three draws, and the same in all-class mIoU. ``TI'':
+textual inversion; its gain is over its own code's zero-label score. A two-level bootstrap that resamples the draws
+as well as the scenes gives, for fused minus tuned at 25 tiles: LoveDA \rvHierLove{}, Potsdam \rvHierPots{},
+Vaihingen \rvHierVaih{}, UAVid \rvHierUav{}, DLRSD \rvHierDlr{}. Fused beats tuned at 25 tiles on \rvSignPos{} of
+\rvSignN{} dataset-draws.
+
+\begin{small}
+\begin{longtable}{llp{38mm}rrr}
+\caption{Gains and differences with intervals (land-cover and all-class).}\label{tab:s_table}\\
+\toprule
+dataset & \(n\) & cell & land-cover [95\%] & sd & all-class [95\%] \\
+\midrule
+\endfirsthead
+\toprule
+dataset & \(n\) & cell & land-cover [95\%] & sd & all-class [95\%] \\
+\midrule
+\endhead
+\rvTableRows
+\bottomrule
+\end{longtable}
+\end{small}
+
+% =====================================================================
+\section{Abstention: is the fused lead bought by labelling fewer pixels?}
+\label{sec:s_abst}
+Land-cover mIoU rises when a wrongly labelled pixel is sent to the catch-all, because the class it was given loses a
+false positive. Coverage is the share of real-class pixels that receive a real class. Fig.~\ref{fig:s_rc} draws
+land-cover mIoU against coverage for the zero-label model (one global threshold from 0 to 0.99) and for the tuned
+model at 25 tiles (all class thresholds shifted together from \(-0.5\) to \(+0.5\)); the dot is the fused model.
+Table~\ref{tab:s_matched} compares the fused model with the tuned model shifted to the fused model's coverage
+(\(\delta^*\), chosen per draw), and with the shift that is best in hindsight on the evaluation tiles.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=5 by 1, horizontal sep=9mm}, width=40mm, height=40mm,
+  xlabel={coverage (\%)}, ylabel style={font=\scriptsize}, xlabel style={font=\scriptsize},
+  tick label style={font=\tiny}, title style={font=\scriptsize}]
+\nextgroupplot[title=LoveDA, ylabel={land-cover mIoU}]
+\addplot[gray, thick] coordinates {\rvRCzeroLove}; \addplot[blue, thick] coordinates {\rvRCtunedLove};
+\addplot[red, only marks, mark=*] coordinates {\rvRCfusedLove};
+\nextgroupplot[title=Potsdam]
+\addplot[gray, thick] coordinates {\rvRCzeroPots}; \addplot[blue, thick] coordinates {\rvRCtunedPots};
+\addplot[red, only marks, mark=*] coordinates {\rvRCfusedPots};
+\nextgroupplot[title=Vaihingen]
+\addplot[gray, thick] coordinates {\rvRCzeroVaih}; \addplot[blue, thick] coordinates {\rvRCtunedVaih};
+\addplot[red, only marks, mark=*] coordinates {\rvRCfusedVaih};
+\nextgroupplot[title=UAVid]
+\addplot[gray, thick] coordinates {\rvRCzeroUav}; \addplot[blue, thick] coordinates {\rvRCtunedUav};
+\addplot[red, only marks, mark=*] coordinates {\rvRCfusedUav};
+\nextgroupplot[title=DLRSD]
+\addplot[gray, thick] coordinates {\rvRCzeroDlr}; \addplot[blue, thick] coordinates {\rvRCtunedDlr};
+\addplot[red, only marks, mark=*] coordinates {\rvRCfusedDlr};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Land-cover mIoU against coverage, mean of three draws. Grey: zero-label model, one global threshold. Blue:
+tuned model at 25 tiles, thresholds shifted together. Red: fused model at 25 tiles.}
+\label{fig:s_rc}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Fused against tuned at matched coverage. Coverage in \%, mean of draws. Last column: tuned model at the
+threshold shift that is best on the evaluation tiles (hindsight, favours the tuned model).}
+\label{tab:s_matched}
+\begin{tabular}{lrrrrrr}
+\toprule
+dataset & \(n\) & coverage fused & coverage tuned(\(\delta^*\)) & fused \(-\) tuned & fused \(-\) tuned(\(\delta^*\)) [95\%] &
+fused \(-\) best shift \\
+\midrule
+\rvMatchedRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{LoveDA: evaluation tiles that touch no labelled tile}
+\label{sec:s_leak}
+On the reassembled LoveDA layout (\rvPlaced{} validation tiles placed), a tile is \emph{clean} for a budget if no
+labelled tile of that budget lies in its 8-neighbourhood, and \emph{block-clean} if its \(4\times4\) spatial block
+holds no labelled tile. Intervals are over spatial blocks. At most \rvUnplacedMax{} labelled tiles of a draw could
+not be placed; each can leave at most eight evaluation tiles wrongly counted as clean. Budgets \rvUnplacedFree{} have
+none.
+
+\begin{small}
+\begin{longtable}{rp{40mm}rrr}
+\caption{Every LoveDA comparison on all evaluation tiles, clean tiles and block-clean tiles.}\label{tab:s_leak}\\
+\toprule
+\(n\) & cell & all tiles & clean & block-clean \\
+\midrule
+\endfirsthead
+\toprule
+\(n\) & cell & all tiles & clean & block-clean \\
+\midrule
+\endhead
+\rvLeakRows
+\bottomrule
+\end{longtable}
+\end{small}
+
+% =====================================================================
+\section{What a labelled tile contains}
+\label{sec:s_effort}
+Table~\ref{tab:s_effort} gives, per budget (mean of three draws), the labelled pixels on the label grid used for
+evaluation, the labelled share of a tile, the number of distinct scenes, the number of real classes present, and the
+mean number of classes per tile. No annotation time was measured.
+
+\begin{table}[h]\centering\small
+\caption{Label effort per budget.}
+\label{tab:s_effort}
+\begin{tabular}{lrrrrrrr}
+\toprule
+dataset & \(n\) & label grid & labelled pixels (M) & labelled share (\%) & scenes & classes present & classes per tile \\
+\midrule
+\rvEffortRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Classes that were never labelled}
+\label{sec:s_unlab}
+At 200 tiles, every third real class from the second is never labelled. The networks ignore those pixels; the
+fusion fit drops them and zeroes their score columns; afterwards they return with scale 1 and the published
+threshold. Reference: scales and thresholds on the labelled classes only. Neutral rule: the network's term for an
+unlabelled class is its largest labelled-class log-probability at the pixel. Plain rule: the network's own
+near-zero probability.
+
+\begin{table}[h]\centering\small
+\caption{Neutral rule minus reference (and plain rule minus reference) on the unlabelled classes, the labelled
+classes and land-cover mIoU over all real classes.}
+\label{tab:s_unlab}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{30mm}rrrrr}
+\toprule
+dataset & unlabelled classes & reference IoU & neutral, unlabelled & plain, unlabelled & neutral, labelled & neutral, land-cover \\
+\midrule
+\rvURows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{Diagnosis (descriptive, not a prediction).} On UAVid the labelled class \cls{\rvUworstClsUav} loses most: under
+the neutral rule \rvUworstShareUav\% of its pixels are given to the unlabelled \cls{\rvUworstToUav}
+(\rvUworstShareRefUav\% under the reference), and its IoU falls from \rvUworstRefUav{} to \rvUworstKeepUav{}. On
+DLRSD the same happens on a smaller scale (\cls{\rvUworstClsDlr} \(\to\) \cls{\rvUworstToDlr}, IoU
+\rvUworstRefDlr{} \(\to\) \rvUworstKeepDlr{}). On LoveDA, Potsdam and Vaihingen no labelled class loses. Both
+failures pair a labelled class with an unlabelled near-synonym. No second rule was tried.
+
+% =====================================================================
+\section{Textual inversion as run}
+\label{sec:s_ti}
+We ran the authors' released code unchanged in its own environment. From the \(n\) labelled tiles it uses at most
+five support tiles per class (the paper's largest setting, ten, did not fit the 16\,GB card), chosen by a seeded
+pick among tiles where the class covers enough pixels. Thresholds stay at the published value. The comparison with
+the fused model is on Stage~B's 300 evaluation tiles per draw, each method's gain over its own code's zero-label
+score; paired intervals: LoveDA \rvTIpairedLove{}, Potsdam \rvTIpairedPots{}, Vaihingen \rvTIpairedVaih{}.
+
+% =====================================================================
+\section{Label value of published steps}
+\label{sec:s_price}
+Table~\ref{tab:s_price} is the table behind the main text's Sec.~IX (generated from the same records as the
+separate audit). For each step from an older to a newer published method that is positive at their published
+settings on our tiles (``step'', newer minus older, land-cover mIoU), LEV is the number of labelled tiles at which
+the older pipeline, with per-class thresholds fitted on those tiles, matches the newer one at its published setting;
+95\% nested-bootstrap interval over \prDraws{} calibration draws and the evaluation scenes. Equal budget: newer minus older
+when both are calibrated on the same 200 tiles. \(^\dagger\)The older method's threshold fires on under 1\% of
+pixels. \(^\S\)UAVid rows are exploratory (few flights). \(^\P\)DLRSD uses SegEarth-OV's reimplementations.
+\lvReach{} of the \lvPos{} positive steps are matched within 200 tiles, median \lvMedian{}.
+
+\begin{small}
+\begin{longtable}{llrcrr}
+\caption{Label value of published steps.}\label{tab:s_price}\\
+\toprule
+dataset & older \(\to\) newer & step & grid & LEV [95\%] & equal budget [95\%] \\
+\midrule
+\endfirsthead
+\toprule
+dataset & older \(\to\) newer & step & grid & LEV [95\%] & equal budget [95\%] \\
+\midrule
+\endhead
+\lvStepRows
+\bottomrule
+\end{longtable}
+\end{small}
+
+% =====================================================================
+\section{What is released}
+\label{sec:s_release}
+\begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper (an anonymised copy for review). For every
+result: the pre-registration (\texttt{prereg/predict\_*.md}, committed before the run, with any amendment dated
+inside it), the script and its CPU self-test (\texttt{scripts/}), the generated scorecard and record
+(\texttt{results/*/SCORECARD.md} and \texttt{.json}), the per-draw tile lists and seeds (inside the records), and the
+macro generators that write every number of the paper (\texttt{scripts/make\_equal\_macros.py},
+\texttt{scripts/make\_revision\_macros.py}). Datasets, model weights and score caches are not redistributed; the
+scripts rebuild the caches from the public releases. The pre-registrations behind this paper: label curve and
+learned words (\texttt{predict\_prompt\_stageb.md}), networks and fusion (\texttt{predict\_prompt\_stagec.md}),
+textual inversion (\texttt{predict\_heo\_audit.md}), the five label-free substitutes (\texttt{predict\_zero\_label.md},
+\texttt{predict\_specialist\_panel.md}, \texttt{predict\_conflict.md}, \texttt{predict\_joint\_query.md},
+\texttt{predict\_combiner.md}), tile selection (\texttt{predict\_tile\_select.md}), unlabelled classes and the CLIP
+pipeline (\texttt{predict\_fusion\_ext.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
+\texttt{predict\_revision\_gpu.md}).
+\end{sloppypar}
+
+\end{document}

@@ -35,6 +35,7 @@
 \input{../paper_audit/numbers_finish}
 \input{numbers_cited}
 \input{numbers_equal}
+\input{numbers_revision}
 
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\bg}{\texttt{background}}
@@ -273,15 +274,22 @@ For each dataset we draw three random splits. A split gives a pool of 200 calibr
 evaluation set. The budgets are nested: the 5 tiles are among the 25, which are among the 200. Every arm of
 Sec.~\ref{sec:uses} sees exactly these tiles. The label curve is scored on 300 evaluation tiles per draw (all 70
 frames on UAVid), the same tiles for every arm; the experiments of Sec.~\ref{sec:nolabels} use all evaluation tiles
-of the first draw.
+of the first draw. How the two sets are kept apart depends on what each dataset records about where a tile comes
+from. On Potsdam the labelled pool comes from \rvPotsCalScenes{} of the \rvPotsScenes{} orthophotos and the
+evaluation tiles from the others. On Vaihingen and UAVid the pool comes from the official training split and the
+evaluation tiles from the validation split, which covers other areas and other video sequences. Each DLRSD image is
+its own scene. LoveDA tiles carry no scene identity: on its reassembled layout \rvLoveTouch\% of the evaluation tiles
+touch a labelled tile, so on LoveDA the split is in effect random over tiles. Section~\ref{sec:robust} measures what
+this changes.
 
 \paragraph*{Metric and intervals}
 We report \emph{land-cover mIoU}: the mean IoU over the real classes, leaving out the catch-all. It is the
 quantity a map user cares about, but it rewards abstention: moving a wrongly labelled pixel to the catch-all
 removes a false positive from the class it was given, and that class's IoU rises. This is how a threshold helps,
 so a rule can gain land-cover mIoU by labelling fewer pixels. We therefore also give the mIoU over all classes,
-catch-all included, which charges every labelled pixel sent to the catch-all (Table~\ref{tab:full}), and say so
-wherever a number is of that kind. Tiles cut from one scene look alike, so intervals are
+catch-all included, which charges every labelled pixel sent to the catch-all (Table~\ref{tab:full}), and the
+\emph{coverage}, the share of real-class pixels that receive a real class (Sec.~\ref{sec:robust}). We say which
+metric a number is wherever it matters. Tiles cut from one scene look alike, so intervals are
 95\% bootstrap intervals over scenes, paired between arms. Potsdam, Vaihingen and UAVid have \eqNscenesPots{}, \eqNscenesVaih{} and
 \eqNscenesUav{} scenes, and their intervals are wide for that reason.
 
@@ -604,6 +612,31 @@ dataset & labels & tuned & words & network & fused & tuned & words & network & f
 \end{tabular}}
 \end{table}
 
+\subsection{Is the 25-tile lead real?}
+\label{sec:robust}
+Four things could make the fused model's lead at 25 tiles look larger than it is. We tested each on the stored
+results, with predictions fixed in advance; all \rvPreds{} held (supplement, Sec.~S2--S5).
+
+\emph{Abstention.} Land-cover mIoU rewards a rule that labels fewer pixels, and on LoveDA one global threshold can
+raise it by \rvAbstainLove{} over labelling every pixel. The fused model does the opposite: it labels more pixels than
+the tuned model on all \rvCovMore{} datasets (coverage \rvCovFSLove\% against \rvCovPCLove\% on LoveDA). When all of
+the tuned model's thresholds are shifted until it labels exactly as many pixels as the fused model, the fused lead is
+\rvMatchedLo{} to \rvMatchedHi{}, with every interval above zero; even the shift chosen with hindsight on the
+evaluation tiles leaves the tuned model \rvHindLo{} to \rvHindHi{} behind.
+
+\emph{Neighbouring tiles on LoveDA.} Scored only on evaluation tiles that touch no labelled tile (about
+\rvLeakCleanNXXV{} of 300 per draw), the LoveDA lead is \rvLeakCleanXXV{} against \rvLeakAllXXV{} on all tiles, and
+\rvLeakCleanCC{} against \rvLeakAllCC{} at 200 tiles. The network alone loses only \rvLeakSSdropXXV{} on these tiles.
+
+\emph{The draws.} The lead is positive on \rvSignPos{} of the \rvSignN{} dataset-draws. Resampling the draws as well
+as the scenes widens the intervals, most on LoveDA (\rvHierLove{}), and keeps all five above zero.
+
+\emph{What a tile is.} A LoveDA tile holds \rvTilePxLove{}\,M labelled-grid pixels, a DLRSD tile \rvTilePxDlr{}\,M, and
+25 DLRSD tiles contain on average \rvClassesXXVDlr{} of its \rvNrealDlr{} classes. The order of the uses at 25 tiles
+is the same on the dataset with the most labelled pixels (LoveDA, \rvPxXXVLove{}\,M) and the one with the fewest
+(DLRSD, \rvPxXXVDlr{}\,M). Labelled pixels, scenes and classes per budget are in the supplement; we measured no
+annotation time.
+
 \subsection{The closest published method on the same tiles}
 Textual inversion is the strongest SAM~3-only use on the two ISPRS datasets. At 25 tiles it gains
 \eqTIXXVPots{} on Potsdam and \eqTIXXVVaih{} on Vaihingen against \eqTunedXXVPots{} and \eqTunedXXVVaih{} for the
@@ -614,21 +647,36 @@ it, and that prediction failed. It also beats our own learned words there (diffe
 the order reverses and textual inversion stays below zero labels at 25 tiles (\eqTIXXVLove{}).
 
 Against the fused model the result is the same on all three datasets: with 25 tiles the fused model gains more
-over its base than textual inversion gains over its own, by \eqDoneLove{}, \eqDonePots{} and \eqDoneVaih{}. With 5
+over its base than textual inversion gains over its own, by \rvTIpairedLove{}, \rvTIpairedPots{} and
+\rvTIpairedVaih{} (paired scene intervals), in the configuration we could run (Sec.~\ref{sec:limits}). With 5
 tiles it is the other way round on Potsdam and Vaihingen. The two are not rivals in principle. Textual inversion
 changes the scores \(s_c\) that enter Eq.~(\ref{eq:fuse}); fusing a network with inverted prompts is a natural
 next arm that we have not run. For our own learned words we did run it: at 25 tiles they add to the fused model on
 Potsdam (\eqLFSFSXXVPots{}) and Vaihingen (\eqLFSFSXXVVaih{}) and subtract on LoveDA (\eqLFSFSXXVLove{}).
 
 \subsection{Classes that were never labelled}
+\label{sec:unlab}
 An open-vocabulary model should not lose the classes a user did not label. For learned words we tested this
 directly: a fixed third of the classes of each dataset was left unlabelled at 200 tiles. On those classes the
 learned words change the IoU by \eqUnseenLove{}, \eqUnseenPots{}, \eqUnseenVaih{}, \eqUnseenUav{} and
 \eqUnseenDlr{} on the five datasets. These changes are mostly a side effect: when the labelled classes improve,
-they stop taking pixels from the unlabelled ones, or take a few more. The small network is different in kind. It
-has a fixed list of classes and gives no probability to a class it never saw. In Eq.~(\ref{eq:fuse}) such a class
-can be left to SAM~3 alone, but we have not measured how well that works, and until it is measured the fused model
-should be read as a method for the classes that were labelled (Sec.~\ref{sec:limits}).
+they stop taking pixels from the unlabelled ones, or take a few more.
+
+The small network is different in kind: it has a fixed list of classes. We ran the same test for the fused model,
+at 200 tiles with the same third of the classes unlabelled. The networks are trained with those classes' pixels
+ignored, and the fit never sees them. Under Eq.~(\ref{eq:fuse}) as it stands, an unlabelled class gets the
+network's near-zero probability and is erased: its IoU falls by \rvUnaiveHi{} to \rvUnaiveLo{}. We fixed one rule in
+advance: give an unlabelled class the network's largest labelled-class log-probability at that pixel, so that the
+network neither favours nor penalises it and SAM~3's score decides. With this \emph{neutral} rule the unlabelled
+classes keep their IoU on four datasets (LoveDA \rvUkeepLove{}, Potsdam \rvUkeepPots{}, Vaihingen \rvUkeepVaih{},
+DLRSD \rvUkeepDlr{}) while the labelled classes gain \rvUseenLo{} to \rvUseenHi{}. UAVid fails (unlabelled
+classes \rvUkeepUav{}, labelled \rvUseenUav{}). The failure is one pair of near-synonyms: \cls{tree} was labelled
+and \cls{vegetation} was not, and under the neutral rule \rvUworstShareUav\% of the tree pixels are given to
+vegetation (\rvUworstShareRefUav\% without the network), so \cls{tree} falls from \rvUworstRefUav{} to
+\rvUworstKeepUav{} IoU. DLRSD shows the same effect, smaller (\cls{\rvUworstClsDlr} to \cls{\rvUworstToDlr}); on
+the other \rvUnoLoss{} datasets no labelled class loses. The fused model therefore keeps the open vocabulary for
+classes that are distinct from the labelled ones; a class that is a near-synonym of a labelled class should be
+labelled too. We tried no second rule on these tiles.
 
 \subsection{Cost}
 Table~\ref{tab:cost} lists what each use costs on one 16\,GB card. The decision-only arms cost seconds once the
@@ -855,9 +903,24 @@ pipelines, but the network arms were not. \emph{Mitigation:} the fused arm needs
 comparison can be repeated on a CLIP pipeline without new code; it is the next run.
 
 \paragraph*{Unlabelled classes under fusion}
-The small network has a closed class list. We measured the effect on unlabelled classes for learned words, not
-for the fused model. \emph{Mitigation:} Eq.~(\ref{eq:fuse}) can leave an unlabelled class to SAM~3 alone; until
-that is measured we restrict the claim to labelled classes.
+The neutral rule keeps unlabelled classes on four datasets and fails on UAVid. \emph{Analysis:} the loss sits in one
+near-synonym pair (\cls{tree} labelled, \cls{vegetation} not; Sec.~\ref{sec:unlab}). \emph{Mitigation:} label
+both members of such a pair; a rule that detects the pair without labels is untested.
+
+\paragraph*{LoveDA's split}
+LoveDA tiles carry no scene identity, so its labelled and evaluation tiles can be neighbours. \emph{Analysis:} on
+tiles that touch no labelled tile the 25-tile lead changes from \rvLeakAllXXV{} to \rvLeakCleanXXV{}
+(Sec.~\ref{sec:robust}).
+
+\paragraph*{Tiles as the unit of labels}
+A LoveDA tile holds \rvTilePxLove{}\,M labelled-grid pixels and a DLRSD tile \rvTilePxDlr{}\,M, and the label points
+of Sec.~\ref{sec:which} were simulated from dense masks. \emph{Analysis:} the order of uses at 25 tiles is the same on the datasets with the most
+and the fewest labelled pixels; pixels, scenes and classes per budget are in the supplement. Annotation time was not
+measured.
+
+\paragraph*{Few-shot methods with visual support}
+Methods that give SAM~3 support images instead of words \cite{tsai2026fssam3,bai2026entityfss} were not run at our
+budgets. \emph{Mitigation:} any of them can be scored on our released tiles and splits, against the same arms.
 
 \paragraph*{Textual inversion below its published setting}
 We gave it at most five support tiles per class, where its paper uses up to ten, because of memory, and one
@@ -866,10 +929,10 @@ on Potsdam and Vaihingen it already wins among the SAM~3-only uses. The fused mo
 large on LoveDA (\eqDoneLove{}) and small on Vaihingen (\eqDoneVaih{}); with ten support tiles the Vaihingen margin
 could close, and we do not claim it would not.
 
-\paragraph*{Intervals for the all-class metric}
-Table~\ref{tab:full} gives means over three draws without intervals; the intervals in this paper are for
-land-cover mIoU. \emph{Analysis:} the two metrics agree in sign for the fused-against-tuned comparison on every
-dataset and budget from 25 tiles.
+\paragraph*{Three draws}
+Every comparison rests on three draws of labelled tiles. \emph{Analysis:} the supplement gives an interval and the
+spread over draws for every cell of Table~\ref{tab:ladder} in both metrics; resampling draws and scenes together
+keeps the 25-tile lead above zero on all five datasets (Sec.~\ref{sec:robust}).
 
 \paragraph*{Small scene counts}
 Potsdam, Vaihingen and UAVid have \eqNscenesPots{}, \eqNscenesVaih{} and \eqNscenesUav{} evaluation scenes. Their intervals are honest but wide, and UAVid
