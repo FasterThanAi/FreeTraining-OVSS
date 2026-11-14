@@ -32,6 +32,8 @@ NB = pc.NB
 DRAWS = [0, 1, 2]
 SAM, CLIP = 'SegEarth-OV3', 'SegEarth-OV'
 N_K, N_U = 25, 200
+CLIP_TOL = 0.0025            # G-clip (amendment A2): at most 0.25% of a tile's labelled pixels may change score bin
+CLIP_MOVED = []
 REP_TOL = 1.0                 # G-rep: retrained students reproduce Stage C's recorded FS land-cover within this
 U_SEED = 1000                 # offset of the unseen-unit student seeds
 
@@ -190,13 +192,17 @@ def cmd_students(a):
 
 # ============================================================================ score (GPU for the students only)
 def clip_gate(root, ds, s, B, gt, train=False):
-    """G-clip: the histogram of a regenerated CLIP score map equals the recorded histogram of that tile exactly.
-    Returns None where the record holds no histogram (Potsdam: the recorded full cache itself is used)."""
+    """G-clip (amendment A2): the histogram of a regenerated CLIP score map differs from the recorded histogram of that
+    tile on at most CLIP_TOL of its labelled pixels (half the L1 distance). Returns None where the record holds no
+    histogram (Potsdam: the recorded full cache itself is used)."""
     from resolve_test import tile_hist
     f = Path(root).expanduser() / ('%s_%s%s' % (ds, CLIP, '_train' if train else '')) / 'cache' / (s + '.npz')
     if not f.is_file():
         return None
-    return bool(np.array_equal(tile_hist(B, gt)[0], np.load(f)['hist']))
+    h, o = tile_hist(B, gt)[0].astype(np.int64), np.load(f)['hist'].astype(np.int64)
+    moved = np.abs(h - o).sum() / 2 / max(o.sum(), 1)
+    CLIP_MOVED.append(float(moved))
+    return bool(moved <= CLIP_TOL)
 
 
 def cal_pixels(S, SC, cn, ha, stu, img_cal, d, n, torch, limit=0, gate=None):
@@ -226,7 +232,8 @@ def cal_pixels(S, SC, cn, ha, stu, img_cal, d, n, torch, limit=0, gate=None):
             if gt2.shape != gt.shape or not np.array_equal(gt2, gt):
                 raise SystemExit('⛔ G-grid: %s: the two pipelines\' caches hold different ground truth' % s)
             if gate and gate(s, B, gt, SC['sep']) is False:
-                raise SystemExit('⛔ G-clip: calibration tile %s: regenerated CLIP scores differ from the recorded histogram' % s)
+                print('⛔ G-clip: calibration tile %s: regenerated CLIP scores differ from the recorded histogram' % s, file=sys.stderr)
+                raise SystemExit('⛔ G-clip: calibration tile %s' % s)
             PC.append(B.reshape(nc, -1)[:, idx].T)
         Lp.append(lp.reshape(nc, -1)[:, idx].T)
         Gs.append(gt.ravel()[idx])
@@ -327,7 +334,8 @@ def cmd_score(a):
                     raise SystemExit('⛔ G-grid: %s' % s)
                 g_ok = gate(s, B, gt, False)
                 if g_ok is False:
-                    raise SystemExit('⛔ G-clip: evaluation tile %s: regenerated CLIP scores differ from the recorded histogram' % s)
+                    log('⛔ G-clip: evaluation tile %s: regenerated CLIP scores differ from the recorded histogram' % s)
+                    raise SystemExit('⛔ G-clip: evaluation tile %s' % s)
                 n_gate += g_ok is True
                 B16 = B.astype(np.float16).astype(np.float32)[:, m].T
                 o['K_A'] = sb.conf_of(pc.hist_of(B, gt), np.full(nc, SC['tau']), bg)
@@ -371,8 +379,11 @@ def cmd_score(a):
             info['alphas'] = dict(S=fits['S'][0][bS][0], K=fits['K'][0][bK][0])
             info['tau_clip'] = SC['tau']
             info['clip_gate_tiles'] = int(n_gate)
-            log('  %s draw %d G-clip: %d evaluation tiles equal the recorded histograms exactly%s' % (
-                a.dataset, d, n_gate, '' if n_gate else ' (none recorded: the recorded full cache is used)'))
+            info['clip_moved_max'] = max(CLIP_MOVED) if CLIP_MOVED else None
+            info['clip_moved_mean'] = float(np.mean(CLIP_MOVED)) if CLIP_MOVED else None
+            log('  %s draw %d G-clip: %d evaluation tiles within %.2f%% of the recorded histograms (largest %.4f%%)%s' % (
+                a.dataset, d, n_gate, 100 * CLIP_TOL, 100 * (max(CLIP_MOVED) if CLIP_MOVED else 0),
+                '' if n_gate else ' (none recorded: the recorded full cache is used)'))
             z = np.load(pcd / ('C_%s_d%d_n%d.npz' % (a.dataset, d, n)))
             if list(z['ev'])[:nev] != ev[:nev]:
                 raise SystemExit('⛔ G-sub: Stage C evaluation tiles differ')

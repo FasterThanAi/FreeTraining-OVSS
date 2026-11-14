@@ -133,3 +133,27 @@ Changes, fixed now:
   does not on a dataset, that dataset is dropped from part K and reported as dropped.
 - **K's rule of counts** is unchanged (4 of 5). A dropped dataset counts as not passed.
 - Nothing else changes: predictions, bars, gates, students, fit and branches are as written above.
+
+## Amendment A2 (14 Nov 2026, 13:55; before any part-K score)
+
+G-clip as written in A1 ("equals the recorded histogram exactly") stopped part K on its first calibration tile
+(DLRSD `airplane63`). Measured on 40 random tiles per regenerated cache, before any part-K score existed:
+
+| cache | tiles exactly equal | labelled pixels that change score bin | pixels whose predicted class changes | eval.py mIoU, new / record |
+|---|---|---|---|---|
+| Vaihingen val, Vaihingen train, UAVid val | 40 of 40 | 0 | 0 | 29.13 / 29.13, 27.55 / 27.55, 35.40 / 35.40 |
+| DLRSD | 1 of 40 | 0.044% (largest tile 0.092%) | 0 | 30.77 / 30.77 |
+| LoveDA | 1 of 40 | 0.007% (largest 0.015%) | 0.0001% | 36.92 / 36.92 |
+| UAVid train | 0 of 40 | 0.031% (largest 0.053%) | 0.0002% | 35.96 / 35.96 |
+
+The pipeline reproduces the record; the differences are float rounding at score-bin edges (GPU non-determinism).
+An exact gate was stricter than the hardware allows, and I had not checked that before writing it. Applied
+literally it would drop three datasets and fail K1 for a reason unrelated to its question.
+
+**Changed, fixed now:** G-clip passes a tile if at most **0.25%** of its labelled pixels change score bin (about
+three times the largest value measured), and a dataset only if its regenerated cache's eval.py mIoU equals the
+record to two decimals. The largest and mean shares are reported per dataset. A dataset that fails is dropped and
+counts as not passed (A1). Nothing else changes.
+
+The runner's "drop the dataset" branch did not fire on the first stop because the gate message went to stderr
+only; fixed.

@@ -16,7 +16,10 @@ cp -n "$REPO/configs/segearth/cls_dlrsd.txt" "$SEGOV/configs/cls_dlrsd.txt" 2>/d
 mkdir -p "$NEW"
 for name in dlrsd_SegEarth-OV vaihingen_SegEarth-OV vaihingen_SegEarth-OV_train uavid_SegEarth-OV uavid_SegEarth-OV_train loveda_SegEarth-OV; do
   d="$NEW/$name"; log="$d.log"
-  if [ -d "$d/cache" ] && grep -q ALL_DONE "$log" 2>/dev/null; then echo "  $name: cached before"; continue; fi
+  if [ -d "$d/cache" ] && grep -q ALL_DONE "$log" 2>/dev/null; then
+    new=$(grep -aoE 'mIoU: [0-9.]+' "$log" | tail -n 1); old=$(grep -aoE 'mIoU: [0-9.]+' "$OLD/$name.log" | tail -n 1)
+    [ "$new" = "$old" ] || die "G-clip (dataset level): $name gives $new, the record $old"
+    echo "  $name: cached before; eval.py $new equals the record"; continue; fi
   echo "######## caching $name  $(date)"
   mapfile -t M < <(python - "$OLD/$name/cache/_meta.json" <<'PY'
 import json, sys
@@ -30,6 +33,8 @@ PY
       --out "$d/cache" --work-dir "$d/work" "${extra[@]}" --cfg-options ${M[2]}) > "$log" 2>&1
   grep -q ALL_DONE "$log" || { tail -n 15 "$log"; die "$name: caching failed"; }
   echo "  $name: $(ls "$d/cache" | wc -l) files, $(du -sh "$d/cache" | cut -f1), $(grep -aoE 'mIoU: [0-9.]+' "$log" | tail -n 1)"
+  new=$(grep -aoE 'mIoU: [0-9.]+' "$log" | tail -n 1); old=$(grep -aoE 'mIoU: [0-9.]+' "$OLD/$name.log" | tail -n 1)
+  [ "$new" = "$old" ] || die "G-clip (dataset level): $name gives $new, the record $old"
 done
 conda deactivate
 echo "######## part K  $(date)"

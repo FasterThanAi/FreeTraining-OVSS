@@ -71,8 +71,8 @@ for part in $PARTS; do
       [ -f "$O/${part}_${ds}_d${d}.npz" ] && { echo "  $ds $part draw $d: done before"; continue; }
       echo "#### $ds part $part draw $d  $(date)"
       stu "$ds" $part --draws $d || die "$ds $part draw $d students failed"
-      if ! sco "$ds" $part --draws $d --drop-students; then
-        if tail -n 5 "$O/score_${part}_${ds}.txt" | grep -q "G-clip"; then
+      if ! sco "$ds" $part --draws $d --drop-students 2> >(tee -a "$O/stderr_${part}_${ds}.txt" >&2); then
+        if grep -q "G-clip" "$O/stderr_${part}_${ds}.txt" "$O/score_${part}_${ds}.txt" 2>/dev/null; then
           echo "  !! $ds DROPPED from part K (G-clip, amendment A1)"; echo "$ds" >> "$O/dropped_K.txt"; continue 2
         fi
         die "$ds $part draw $d scoring failed (a gate?)"
