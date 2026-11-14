@@ -84,11 +84,19 @@ limitation, with the reason).
   scripts with CPU self-tests, generated scorecards and records (tile lists and seeds inside), and the macro
   generators that write every number in the paper. An anonymised copy of the repository goes with the submission.
 
-## W8. One foundation-model pipeline — running
+## W8. One foundation-model pipeline — done (part K, 14 Nov)
 
 - (Part K, pre-registered before the review) the 25-tile comparison repeated on SegEarth-OV (CLIP), same tiles,
-  networks retrained from Stage C's seeds. The paper will report both pipelines or state "SAM 3 only" by the
-  pre-registered branch.
+  networks retrained from Stage C's seeds (gate: they reproduce Stage C's fused SAM 3 within 0.93). K1–K5 all ✅
+  (`results/fusion_ext/SCORECARD.md`).
+- Fused − tuned on CLIP: LoveDA +10.43, Potsdam +14.73, Vaihingen +28.17, UAVid +20.38, DLRSD +4.46 (all intervals
+  above 0), larger than on SAM 3 on 5 of 5.
+- **What it does not show:** on CLIP the fused model is within about a point of the network alone on four datasets
+  and −8.09 below it on DLRSD; the gain there is the network's. Fused SAM 3 beats fused CLIP on 4 of 5 (+3.49 to
+  +6.21), not on LoveDA (−1.19 [−2.16, −0.15]).
+- **Paper.** Sec. V-C paragraph "Another foundation model"; abstract clause; Limitations "One foundation model for
+  most arms" (learned words and textual inversion were not run on CLIP); supplement S9 (Table S8). Example maps
+  chosen by rule (median and 10th-percentile tile) in supplement S10.
 
 ## W9. The 22-step audit — done
 
@@ -146,10 +154,11 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
 - It also tests one new rule, named before the run: an unlabelled class keeps a pixel only where the zero-network
   reference also gives it that class (gated rule). Part U's 200-tile verdict is not revisited.
 
-## 3. Generalisation beyond SAM 3 — running (part K)
+## 3. Generalisation beyond SAM 3 — done (part K)
 
-- Part K (the 25-tile comparison on SegEarth-OV, a CLIP pipeline, same tiles) is in its last dataset. The paper
-  reports both pipelines if K1 holds, and restricts its conclusions to SegEarth-OV3 if it fails (pre-registered).
+- K1 ✅ on 5 of 5: on the CLIP pipeline fused − tuned at 25 tiles is +4.46 to +28.17, every interval above 0. The
+  paper reports both pipelines (pre-registered branch), and says plainly that on CLIP the network does most of the
+  work and that LoveDA's fused CLIP model is slightly ahead of fused SAM 3. See W8 above.
 
 ## 4. Three draws — running (part D)
 

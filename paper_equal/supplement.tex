@@ -25,8 +25,8 @@
 This supplement gives the material that the main text summarises: how labelled and evaluation tiles are kept apart
 (S1), every cell of the main comparison with its interval (S2), the abstention check (S3), the LoveDA neighbourhood
 check (S4), what a labelled tile contains (S5), classes that were never labelled (S6), the textual-inversion
-configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), and what is
-released (S9). Every analysis here was pre-registered before it was computed; the files are named in S9. Land-cover
+configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), the 25-tile
+comparison on a CLIP pipeline (S9), example maps (S10), and what is released (S11). Every analysis here was pre-registered before it was computed; the files are named in S9. Land-cover
 mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included.
 
 % =====================================================================
@@ -243,6 +243,53 @@ dataset & older \(\to\) newer & step & grid & LEV [95\%] & equal budget [95\%] \
 \bottomrule
 \end{longtable}
 \end{small}
+
+% =====================================================================
+\section{The 25-tile comparison on a CLIP pipeline}
+\label{sec:s_clip}
+Pre-registered as part K of \texttt{predict\_fusion\_ext.md}. SegEarth-OV (CLIP) score maps from the recorded caches
+(a regenerated map must match the recorded histogram within 0.25\%), the same 25 labelled tiles and 300 evaluation
+tiles per draw (UAVid 70), and the same networks, retrained from Stage~C's seeds (gate: they reproduce the recorded
+fused SAM~3 score within 1.0; largest difference \rvKrepMax). Tuned: scales and thresholds fitted on the 25 tiles;
+fused: Eq.~(4) of the main text with \(\alpha\) fitted on the held-out halves. Predictions passed: K1 (fused \(-\)
+tuned \(\ge +1.0\), interval above zero) on \rvKpassOne{} of 5; K2 (larger than on SAM~3) \rvKpassTwo{}; K3 (fused
+SAM~3 above fused CLIP) \rvKpassThree{}; K4 (fused CLIP not more than 1.0 below the network alone) \rvKpassFour{};
+K5 (all-class mIoU agrees) \rvKpassFive{}.
+
+\begin{table}[h]\centering\small
+\caption{Land-cover mIoU on the CLIP pipeline at 25 tiles (mean of three draws) and differences with 95\% scene
+intervals. ``Network'': the network trained on all 25 tiles, alone. Last column: the fused fit's \(\alpha\) per draw.}
+\label{tab:s_clip}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrllllr}
+\toprule
+dataset & no labels & tuned & fused & network & fused \(-\) tuned & SAM~3: fused \(-\) tuned & SAM~3 fused \(-\) CLIP fused & CLIP fused \(-\) network & \(\alpha\) \\
+\midrule
+\rvKRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+All-class mIoU, fused \(-\) tuned on CLIP: LoveDA \rvKfcFullLove{}, Potsdam \rvKfcFullPots{}, Vaihingen
+\rvKfcFullVaih{}, UAVid \rvKfcFullUav{}, DLRSD \rvKfcFullDlr{}. On CLIP the fused model is close to the network
+alone, and below it on DLRSD: the single weight \(\alpha\) cannot select ``network alone'' there, as on SAM~3 at 200
+tiles.
+
+% =====================================================================
+\section{Example maps}
+\label{sec:s_qual}
+Fig.~\ref{fig:s_qual} shows, per dataset, two draw-0 evaluation tiles chosen by rule, not by eye: the tile at the
+median of the per-tile change in pixel accuracy (fused minus tuned, 25 tiles, SAM~3 pipeline) and the tile at its
+10th percentile. On LoveDA draw~0 the fusion fit chose \(\alpha = 0\), so there the fused map is SAM~3 with the
+fused fit's scales and thresholds and no network term; its median tile is one that every arm sends to the catch-all.
+Tile names: \texttt{results/fusion\_ext/qual\_tiles.json}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{fig_qual.png}
+\caption{Zero-label, tuned and fused maps at 25 labelled tiles against the ground truth. Grey: catch-all (DLRSD:
+undecided); black: no label.}
+\label{fig:s_qual}
+\end{figure}
 
 % =====================================================================
 \section{What is released}

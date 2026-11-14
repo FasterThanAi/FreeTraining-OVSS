@@ -171,6 +171,33 @@ def build():
         put('rvUworstRef' + t, f"{w['iou_ref']:.1f}", 'u_diag'); put('rvUworstKeep' + t, f"{w['iou_keep']:.1f}", 'u_diag')
         put('rvUworstShare' + t, f"{w['share_keep']:.0f}", 'u_diag'); put('rvUworstShareRef' + t, f"{w['share_ref']:.0f}", 'u_diag')
     put('rvUnoLoss', str(sum(Dg[ds]['worst']['drop'] >= 0 for ds in DS)), 'datasets where no labelled class loses')
+    # ---- part K (the same comparison on SegEarth-OV, a CLIP pipeline)
+    K = F['results']['K']
+    PK = {p['key']: p for p in F['predictions']}
+    for k, w in (('K1', 'One'), ('K2', 'Two'), ('K3', 'Three'), ('K4', 'Four'), ('K5', 'Five')):
+        put('rvKpass' + w, str(PK[k]['passed']), f'fusion_ext {k} datasets passing')
+    rows = []
+    ci3 = lambda v: f'{sg(v[0])} [{sg(v[1])}, {sg(v[2])}]'              # noqa: E731
+    for ds in DS:
+        k, t = K[ds], TAG[ds]
+        put('rvKfc' + t, ci3(k['K_FS_C']), 'CLIP fused - tuned, land'); put('rvKfcFull' + t, ci3(k['K_FS_C_full']), 'CLIP fused - tuned, all')
+        put('rvKsk' + t, ci3(k['S_K']), 'SAM 3 fused - CLIP fused'); put('rvKss' + t, ci3(k['K_SS']), 'CLIP fused - network alone')
+        put('rvKsam' + t, ci3(k['S_FS_C']), 'SAM 3 fused - tuned, same students')
+        put('rvKzero' + t, f"{k['K_A']:.1f}", 'CLIP no labels'); put('rvKtuned' + t, f"{k['K_C']:.1f}", 'CLIP tuned')
+        put('rvKfused' + t, f"{k['K_FS']:.1f}", 'CLIP fused'); put('rvKnet' + t, f"{k['SS']:.1f}", 'network alone')
+        put('rvKsamFused' + t, f"{k['S_FS']:.1f}", 'SAM 3 fused, retrained students')
+        al = '/'.join(f"{x['K']:g}" for x in k['alphas'])
+        rows.append(f"{NAME[ds]} & {k['K_A']:.1f} & {k['K_C']:.1f} & {k['K_FS']:.1f} & {k['SS']:.1f} & {ci3(k['K_FS_C'])} & "
+                    f"{ci3(k['S_FS_C'])} & {ci3(k['S_K'])} & {ci3(k['K_SS'])} & {al} \\\\")
+    put('rvKRows', '\n'.join(rows), 'fusion_ext K')
+    fc = [K[ds]['K_FS_C'][0] for ds in DS]
+    put('rvKfcLo', sg(min(fc)), 'K fused - tuned min'); put('rvKfcHi', sg(max(fc)), 'K fused - tuned max')
+    sk = [K[ds]['S_K'][0] for ds in DS if K[ds]['S_K'][0] > 0]
+    put('rvKskPosLo', sg(min(sk)), 'SAM 3 fused - CLIP fused, smallest positive'); put('rvKskPosHi', sg(max(sk)), 'largest')
+    put('rvKskPosN', str(len(sk)), 'datasets where SAM 3 fused > CLIP fused')
+    put('rvKskNeg', ', '.join(NAME[ds] for ds in DS if K[ds]['S_K'][0] < 0), 'datasets where CLIP fused > SAM 3 fused')
+    rep = [abs(a_ - b_) for ds in DS for a_, b_ in K[ds]['rep']]
+    put('rvKrepMax', f'{max(rep):.2f}', 'G-rep largest |retrained - recorded|')
     return M
 
 
@@ -189,7 +216,10 @@ def check(M):
             'rvMatchedLove': '+6.40 [+5.15, +7.52]', 'rvMatchedUav': '+2.08 [+1.23, +2.59]', 'rvHierLove': '[+0.28, +9.78]',
             'rvTIpairedVaih': '+1.41 [+0.69, +2.19]', 'rvSignPos': '15', 'rvCovFSLove': '79.4', 'rvCovPCLove': '76.6',
             'rvUkeepUav': r'\(-\)9.39 [\(-\)11.15, \(-\)7.07]', 'rvLoveTouch': '36', 'rvPotsCalScenes': '2', 'rvPotsScenes': '14',
-            'rvAbstainLove': '+7.62', 'rvClassesXXVDlr': '13.7'}
+            'rvAbstainLove': '+7.62', 'rvClassesXXVDlr': '13.7',
+            'rvKfcLove': '+10.43 [+9.65, +11.21]', 'rvKfcDlr': '+4.46 [+3.79, +5.15]',
+            'rvKskLove': r'\(-\)1.19 [\(-\)2.16, \(-\)0.15]', 'rvKssDlr': r'\(-\)8.09 [\(-\)9.57, \(-\)6.59]',
+            'rvKsamUav': '+2.03 [+1.18, +2.55]', 'rvKpassOne': '5'}
     bad = [(k, M[k][0], v) for k, v in want.items() if M[k][0] != v]
     for b in bad:
         print('MISMATCH', b)

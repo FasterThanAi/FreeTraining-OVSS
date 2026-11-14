@@ -208,6 +208,15 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   dataset-draws positive; textual-inversion paired interval > 0 on 3 of 3.
 - R4 effort: a LoveDA tile 1.05 M pixels, DLRSD 0.07 M; 25 DLRSD tiles hold 13.7 of 17 classes.
 
+✅ **FUSION EXTENSION PART K SCORED 14 Nov (`12b850e`, `results/fusion_ext/SCORECARD.md`): K1 ✅ K2 ✅ K3 ✅ K4 ✅ K5 ✅.**
+- 25 tiles, SegEarth-OV (CLIP) scores, Stage C's networks retrained (G-rep within 0.93; G-clip within 0.25%).
+- Fused − tuned on CLIP: LoveDA +10.43, Potsdam +14.73, Vaihingen +28.17, UAVid +20.38, DLRSD +4.46 (intervals > 0).
+- **Reading:** on CLIP the fused model ≈ the network alone (+0.44 / +1.10 / −0.75 / −0.85; DLRSD −8.09: one α cannot
+  pick "network alone"). Fused SAM 3 − fused CLIP +3.49 to +6.21 on 4 of 5, LoveDA −1.19 [−2.16, −0.15].
+- Paper: Sec. V-C "Another foundation model", supplement S9 (Table S8); example maps by rule in S10
+  (`scripts/make_qual_fig.py`; LoveDA draw 0 has α = 0, so its fused map has no network term).
+- Revision GPU queue (`scripts/run_revision_gpu.sh`, parts G3 V T10 G2 D G1, ~145 h) launches after the lever fits.
+
 **FUSION EXTENSION PART U SCORED 14 Nov (`f2e86bb`): U1 ✅ U2 ✅ U3 ✅ U4 ✅ (4-of-5 rule).** Neutral rule keeps unlabelled
 classes on 4 of 5; UAVid fails (−9.39): `tree` labelled, `vegetation` not; 89% of tree pixels go to vegetation, tree
 56.4 → 1.6 (`scripts/u_diag.py`, `results/fusion_ext/u_diag.json`, descriptive). DLRSD same, smaller (trees → field).

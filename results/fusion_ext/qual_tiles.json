@@ -1,0 +1,100 @@
+{
+ "loveda": {
+  "median": "2566",
+  "p10": "3427",
+  "change_median": 0.0,
+  "change_p10": -0.0037807308093271708,
+  "n": 300,
+  "classes": [
+   "background",
+   "building",
+   "road",
+   "water",
+   "barren",
+   "forest",
+   "agricultural"
+  ],
+  "bg": 0,
+  "alpha_draw0": 0.0
+ },
+ "potsdam": {
+  "median": "4_15_4608_2560_5120_3072",
+  "p10": "4_15_3072_1536_3584_2048",
+  "change_median": 0.010923400502069414,
+  "change_p10": -0.01315595940446812,
+  "n": 300,
+  "classes": [
+   "road",
+   "building",
+   "grass",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "bg": 5,
+  "alpha_draw0": 0.25
+ },
+ "vaihingen": {
+  "median": "area35_2293_0_2805_512",
+  "p10": "area16_512_1024_1024_1536",
+  "change_median": 0.028864028681449994,
+  "change_p10": -0.004384417678778396,
+  "n": 300,
+  "classes": [
+   "road",
+   "building",
+   "grass",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "bg": 5,
+  "alpha_draw0": 0.5
+ },
+ "uavid": {
+  "median": "seq16_000800",
+  "p10": "seq16_file22-6",
+  "change_median": 0.008657407407407391,
+  "change_p10": -0.00229673032407407,
+  "n": 70,
+  "classes": [
+   "background",
+   "building",
+   "road",
+   "car",
+   "tree",
+   "vegetation",
+   "human"
+  ],
+  "bg": 0,
+  "alpha_draw0": 1.0
+ },
+ "dlrsd": {
+  "median": "intersection05",
+  "p10": "freeway70",
+  "change_median": 0.00439453125,
+  "change_p10": -0.0096435546875,
+  "n": 300,
+  "classes": [
+   "airplane",
+   "bare soil",
+   "buildings",
+   "cars",
+   "chaparral",
+   "court",
+   "dock",
+   "field",
+   "grass",
+   "mobile home",
+   "pavement",
+   "sand",
+   "sea",
+   "ship",
+   "tanks",
+   "trees",
+   "water"
+  ],
+  "bg": 17,
+  "alpha_draw0": 0.25
+ }
+}

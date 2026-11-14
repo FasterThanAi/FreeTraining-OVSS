@@ -36,10 +36,14 @@ def pick(maps):
     return med, p10, ch
 
 
-def palette(n):
+def palette(n, bg):
+    """One colour per class; the catch-all (or DLRSD's undecided sink) is light grey, unlabelled ground truth black."""
     import matplotlib
     cm = matplotlib.colormaps['tab20']
-    return np.array([cm(i % 20)[:3] for i in range(n)])
+    cols = [cm(i)[:3] for i in range(20) if i not in (14, 15)]
+    pal = np.array([cols[i % len(cols)] for i in range(n)])
+    pal[bg] = (0.85, 0.85, 0.85)
+    return pal
 
 
 def colour(lbl, pal, bg_col=(0, 0, 0)):
@@ -73,14 +77,18 @@ def main():
         maps = {str(t): z['m%d' % i] for i, t in enumerate(z['tiles'])}
         med, p10, ch = pick(maps)
         S = pc.selection(ds, draw=0)
+        k0 = Path(a.maps).expanduser() / ('K_%s_d0.npz' % ds)
+        alpha = json.loads(str(np.load(k0)['meta']))['alphas']['S'] if k0.is_file() else None
         rec[ds] = dict(median=med, p10=p10, change_median=ch[med], change_p10=ch[p10], n=len(ch),
-                       classes=S['rec']['classes'], bg=S['bg'])
+                       classes=S['rec']['classes'], bg=S['bg'], alpha_draw0=alpha)
         for t, kind in ((med, 'median'), (p10, '10th pct.')):
             rows.append((ds, t, kind, maps[t], S))
-    fig, ax = plt.subplots(len(rows), 5, figsize=(10, 2.05 * len(rows)))
+    from matplotlib.patches import Patch
+    fig, ax = plt.subplots(len(rows), 6, figsize=(11.6, 2.05 * len(rows)),
+                           gridspec_kw=dict(width_ratios=[1, 1, 1, 1, 1, 0.62]))
     ax = np.atleast_2d(ax)
     for i, (ds, t, kind, m, S) in enumerate(rows):
-        pal = palette(max(S['nc'], S['bg'] + 1))
+        pal = palette(max(S['nc'], S['bg'] + 1), S['bg'])
         try:
             im = np.asarray(Image.open(sb.img_of(t, imgdir[ds])).convert('RGB'))
             im = np.asarray(Image.fromarray(im).resize((m.shape[2], m.shape[1])))
@@ -92,15 +100,21 @@ def main():
             ax[i, j].set_xticks([])
             ax[i, j].set_yticks([])
         ax[i, 0].set_ylabel('%s\n%s' % (NAME[ds], kind), fontsize=8)
-    for j, tt in enumerate(['image', 'no labels', 'tuned (25)', 'fused (25)', 'ground truth']):
+        ax[i, 5].axis('off')
+        if kind == 'median':
+            names = list(S['rec']['classes']) + (['undecided'] if S['bg'] >= len(S['rec']['classes']) else [])
+            hs = [Patch(color=pal[c], label=nm) for c, nm in enumerate(names)] + [Patch(color='k', label='no label')]
+            ax[i, 5].legend(handles=hs, loc='upper left', fontsize=6, frameon=False, borderaxespad=0,
+                            ncol=2 if len(hs) > 9 else 1, handlelength=1, columnspacing=0.6)
+    for j, tt in enumerate(['image', 'no labels', 'tuned (25)', 'fused (25)', 'ground truth', '']):
         ax[0, j].set_title(tt, fontsize=9)
     plt.tight_layout()
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(a.out, dpi=150)
     Path(a.json).write_text(json.dumps(rec, indent=1))
     for ds, r in rec.items():
-        print('%s: median tile %s (%+.3f), 10th percentile %s (%+.3f), of %d' % (ds, r['median'], r['change_median'],
-                                                                            r['p10'], r['change_p10'], r['n']))
+        print('%s: median tile %s (%+.3f), 10th percentile %s (%+.3f), of %d; alpha on draw 0: %s' % (
+            ds, r['median'], r['change_median'], r['p10'], r['change_p10'], r['n'], r['alpha_draw0']))
 
 
 if __name__ == '__main__':

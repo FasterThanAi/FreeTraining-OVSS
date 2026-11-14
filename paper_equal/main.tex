@@ -71,7 +71,7 @@ tiles no use is safe: fitting thresholds lowers the score on \eqTunedNegV{} of f
 collapses on all five, and learning the prompt is the best choice only where it helps. Second, from 25 tiles the
 fused model beats per-class tuning on all five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{} land-cover mIoU) and
 textual inversion, as we could run it, on all three datasets where both were run, and it is never more than \eqRegretFusedXXV{} below the
-best single use. Third, the target labels cannot be replaced: self-training, released specialist models, a joint
+best single use; the lead over tuning also holds on a CLIP pipeline. Third, the target labels cannot be replaced: self-training, released specialist models, a joint
 query and a combiner trained on four other labelled datasets change the score by between \eqCombXmLove{} and \eqZmDlr{}, where 25 labelled tiles give \eqFusedLoXXV{} to
 \eqFusedHiXXV{}. A threshold condition
 explains why calibration needs labels, and a study of 200 random 25-tile sets shows that which tiles are labelled
@@ -181,7 +181,8 @@ foundation model with a small network \cite{foma2024}. What is new is the compar
 We do not call any of these uses training-free; they use labels and we count them. We do not claim a new network,
 a new loss or a new adaptation method: this is an empirical study, and its contribution is the controlled
 comparison. Nor do we claim that fusion beats every few-shot use of SAM~3; we ask how to spend one budget among the
-uses compared here. All experiments use one foundation model and one pipeline around it.
+uses compared here. All arms are built around SegEarth-OV3; only the 25-tile comparison of the fused and tuned
+models was repeated on a CLIP pipeline.
 
 % =====================================================================
 \section{Related Work}
@@ -638,6 +639,14 @@ is the same on the dataset with the most labelled pixels (LoveDA, \rvPxXXVLove{}
 (DLRSD, \rvPxXXVDlr{}\,M). Labelled pixels, scenes and classes per budget are in the supplement; we measured no
 annotation time.
 
+\emph{Another foundation model.} We repeated the 25-tile comparison on SegEarth-OV \cite{segearthov}, a CLIP
+pipeline, with the same tiles and the same networks (retrained from the same seeds; they reproduce the recorded
+fused SAM~3 scores within \rvKrepMax{}). The fused model beats the tuned one on all five datasets, by \rvKfcLo{} to
+\rvKfcHi{} with every interval above zero, more than on SAM~3. Here the gain comes from the network: the fused CLIP
+model is within about a point of the network alone on four datasets and \rvKssDlr{} below it on DLRSD. The stronger
+model still matters once fused: SAM~3's fused model is ahead of CLIP's by \rvKskPosLo{} to \rvKskPosHi{} on
+\rvKskPosN{} datasets, though not on \rvKskNeg{} (\rvKskLove{}). Supplement, Table~S8.
+
 \subsection{The closest published method on the same tiles}
 Textual inversion is the strongest SAM~3-only use on the two ISPRS datasets. At 25 tiles it gains
 \eqTIXXVPots{} on Potsdam and \eqTIXXVVaih{} on Vaihingen against \eqTunedXXVPots{} and \eqTunedXXVVaih{} for the
@@ -898,10 +907,10 @@ method on some dataset.
 \section{Limitations and Failed Predictions}
 \label{sec:limits}
 
-\paragraph*{One foundation model}
-Every arm is built around SegEarth-OV3. The threshold condition and the tuned arm were also checked on CLIP
-pipelines, but the network arms were not. \emph{Mitigation:} the fused arm needs only score maps, so the 25-tile
-comparison can be repeated on a CLIP pipeline without new code; it is the next run.
+\paragraph*{One foundation model for most arms}
+Every arm is built around SegEarth-OV3. \emph{Analysis:} the 25-tile comparison of the fused and tuned models,
+repeated on a CLIP pipeline, keeps its order on all five datasets (Sec.~\ref{sec:robust}); there the network does
+most of the work. Learned words and textual inversion were not run on CLIP, and no other SAM~3 pipeline was tested.
 
 \paragraph*{Unlabelled classes under fusion}
 The neutral rule keeps unlabelled classes on four datasets and fails on UAVid. \emph{Analysis:} the loss sits in one
@@ -962,9 +971,9 @@ leave the model alone or learn its prompt. From twenty-five, train a small netwo
 frozen model; this beats tuning the decision rule on every dataset we tested, and the closest published few-shot
 method, in the configuration we could run, on every dataset where both ran. Below that sits a negative result that we consider equally useful: five
 different ways of doing without target labels, including training on four other labelled datasets, do not come
-close to twenty-five tiles. The information is in the target's own labels. Which tiles to label, how to keep
-unlabelled classes under fusion, and whether the same order holds around other foundation models are the open
-questions we would work on next.
+close to twenty-five tiles. The information is in the target's own labels. The order of the fused and tuned
+models also holds on a CLIP pipeline. Which tiles to label, and how to keep unlabelled near-synonyms of labelled
+classes under fusion, are the open questions we would work on next.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}
