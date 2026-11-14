@@ -65,6 +65,12 @@ def tile_hist_np(vol, gt):
     return H
 
 
+def support_seed_of(draw, n, c, support_seed=0):
+    """Seed of the support pick. support_seed 0 is the recorded formula (prereg/predict_heo_audit.md); other values
+    give further support draws (prereg/predict_revision_gpu.md G2), as their runner's --seed does."""
+    return SEED * 1000 + draw * 100 + n * 10 + c + 100000 * support_seed
+
+
 def pick_support(areas, n_px, seed, k_max=K_MAX, min_px=MIN_PX, min_rel=MIN_REL):
     """areas: tile -> labelled pixels of the class. Their filter (>= min_px; prefer >= min_rel of the tile), then a
     seeded sample of at most k_max tiles."""
@@ -244,7 +250,7 @@ def cmd_run(a):
 
     for d in draws:
         for n in ns:
-            tag = 'd%d_n%d' % (d['draw'], n)
+            tag = 'd%d_n%d' % (d['draw'], n) + ('_s%d' % a.support_seed if a.support_seed else '')
             done = out / ('ti_%s_ev.npz' % tag)
             if done.is_file() and (out / ('ti_%s.json' % tag)).is_file():
                 print('  %s: done before' % tag)
@@ -258,7 +264,7 @@ def cmd_run(a):
             support, picked = {}, {}
             for c in range(1, nc):                               # index 0 stays on its name, as in their runner
                 areas = {key: int((gts[key] == c).sum()) for key in cal}
-                keys = pick_support(areas, npx, seed=SEED * 1000 + d['draw'] * 100 + n * 10 + c)
+                keys = pick_support(areas, npx, seed=support_seed_of(d['draw'], n, c, a.support_seed))
                 picked[names[c]] = [k_.split(':', 1)[-1] for k_ in keys]
                 if not keys:
                     print('  %s: %s has no support tile, left on its name' % (tag, names[c]))
@@ -285,6 +291,11 @@ def cmd_run(a):
             ti_specs = [method.unseen_spec(names[c], _primary(prompts[c]), c) if names[c] in method.tokens
                         else _text_spec(prompts[c]) for c in range(nc)]
             ev = d['ev'][:a.limit] if a.limit else d['ev']
+            if a.ev_sub:                       # prereg/predict_revision_gpu.md G2: score Stage B's 300 tiles only
+                sub = set(str(x) for x in np.load(Path(a.ev_sub).expanduser() / ('pub_%s_d%d.npz' % (ds, d['draw'])))['ev'])
+                ev = [s for s in ev if s in sub]
+                if len(ev) != len(sub):
+                    raise SystemExit('⛔ G-sub: %d of Stage B\'s %d tiles are among the evaluation tiles' % (len(ev), len(sub)))
             hists(cal, ti_specs, out / ('ti_%s_cal.npz' % tag), 'tokens %s, its calibration tiles' % tag)
             hists(ev, ti_specs, done, 'tokens %s, evaluation tiles' % tag)
             (out / ('ti_%s.json' % tag)).write_text(json.dumps(dict(
@@ -603,6 +614,9 @@ def selftest(a):
               'per-tile confusion equals tau_oracle.confusion_at (catch-all %d)' % bg)
     npx = {t: 10000 for t in 'abcdefghijklmnop'}
     areas = {t: (i + 1) * 30 for i, t in enumerate('abcdefghijklmnop')}
+    check(all(support_seed_of(d_, n_, c_) == SEED * 1000 + d_ * 100 + n_ * 10 + c_ for d_ in (0, 1, 2) for n_ in (5, 25)
+              for c_ in range(1, 8)) and support_seed_of(0, 25, 1, 1) != support_seed_of(0, 25, 1),
+          'support seed 0 is the recorded formula; other support seeds differ')
     s = pick_support(areas, npx, seed=1)
     check(len(s) == K_MAX and all(areas[t] >= 100 for t in s) and s == pick_support(areas, npx, seed=1),
           'support: at most %d tiles, each >= 1%% of the tile, seeded' % K_MAX)
@@ -649,6 +663,8 @@ def main():
     r.add_argument('--ns', type=int, nargs='*', default=None)
     r.add_argument('--limit', type=int, default=0, help='smoke test: only the first N evaluation tiles')
     r.add_argument('--zs-only', action='store_true')
+    r.add_argument('--support-seed', type=int, default=0, help='0 = the recorded support pick')
+    r.add_argument('--ev-sub', default=None, help="Stage B's outputs: score only its 300 evaluation tiles per draw")
     s.add_argument('--dir', required=True)
     s.add_argument('--pb-dir', default=str(REPO / 'results' / 'pointbudget'))
     s.add_argument('--stagec', default='~/FreeTraining-OVSS/results/promptc/stagec.json')
