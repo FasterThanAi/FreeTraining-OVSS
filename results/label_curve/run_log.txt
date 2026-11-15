@@ -348,3 +348,1110 @@ SCORE region loveda DONE
 | T1 | not run | — |
 | T2 | not run | — |
   part G3 done  Sun Nov 15 05:26:30 AM IST 2026
+  committed (part G3)
+######## part V  Sun Nov 15 05:26:30 AM IST 2026
+#### unlabelled (third) dlrsd draw 0  Sun Nov 15 05:26:30 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third dlrsd draw 0 network a: 12 tiles, unlabelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water'], seed 2010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2559 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0726 (40s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0260 (60s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0417 (80s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0372 (100s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0353 (119s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0463 (139s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0533 (159s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0374 (179s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0180 (199s, peak 2.1 GiB)
+    199 s, peak 2146 MB
+  third dlrsd draw 0 network b: 13 tiles, unlabelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water'], seed 2011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0147 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0011 (40s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0115 (60s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0067 (80s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0051 (100s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0193 (120s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0127 (140s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0057 (160s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0139 (179s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0083 (199s, peak 2.1 GiB)
+    199 s, peak 2145 MB
+STUDENTS third dlrsd DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third dlrsd draw 0 fit: alpha 0.5, objective 74.58 79.49 80.63 72.28 60.00 51.04
+  third dlrsd draw 0 unlabelled / labelled IoU: ref 23.62 / 33.11  keep 24.57 / 31.42  naive 21.74 / 38.57  gate 23.63 / 30.58
+SCORE third dlrsd DONE
+#### unlabelled (third) dlrsd draw 1  Sun Nov 15 05:34:26 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third dlrsd draw 1 network a: 12 tiles, unlabelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water'], seed 2110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0696 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0638 (40s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0376 (60s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0323 (80s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0250 (100s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0293 (120s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0188 (140s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0323 (159s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0212 (179s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0221 (199s, peak 2.1 GiB)
+    200 s, peak 2146 MB
+  third dlrsd draw 1 network b: 13 tiles, unlabelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water'], seed 2111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1029 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0073 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0308 (59s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0568 (78s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0406 (98s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0344 (117s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0434 (137s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0292 (157s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0124 (176s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0166 (195s, peak 2.1 GiB)
+    196 s, peak 2145 MB
+STUDENTS third dlrsd DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third dlrsd draw 1 fit: alpha 0.25, objective 69.65 70.47 65.76 57.89 52.25 48.26
+  third dlrsd draw 1 unlabelled / labelled IoU: ref 26.73 / 40.29  keep 27.37 / 36.73  naive 27.92 / 46.50  gate 26.99 / 39.21
+SCORE third dlrsd DONE
+#### unlabelled (third) dlrsd draw 2  Sun Nov 15 05:42:41 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third dlrsd draw 2 network a: 12 tiles, unlabelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water'], seed 2210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0029 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0287 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0020 (59s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0261 (79s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0177 (98s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0207 (118s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0009 (137s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0023 (157s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0124 (177s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0172 (197s, peak 2.1 GiB)
+    198 s, peak 2146 MB
+  third dlrsd draw 2 network b: 13 tiles, unlabelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water'], seed 2211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2131 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0757 (40s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0615 (60s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0716 (80s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0466 (100s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0752 (119s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0093 (139s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0488 (159s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0630 (179s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0616 (199s, peak 2.1 GiB)
+    199 s, peak 2145 MB
+STUDENTS third dlrsd DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third dlrsd draw 2 fit: alpha 0.25, objective 58.56 59.92 57.95 47.70 38.70 34.78
+  third dlrsd draw 2 unlabelled / labelled IoU: ref 32.51 / 51.64  keep 30.51 / 45.80  naive 24.25 / 51.93  gate 31.98 / 52.79
+SCORE third dlrsd DONE
+#### unlabelled (third) vaihingen draw 0  Sun Nov 15 05:50:32 AM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third vaihingen draw 0 network a: 12 tiles, unlabelled ['building', 'car'], seed 2010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1123 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0324 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0170 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0129 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0078 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0059 (437s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0034 (510s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0104 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0042 (655s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0034 (728s, peak 7.1 GiB)
+    728 s, peak 7309 MB
+  third vaihingen draw 0 network b: 13 tiles, unlabelled ['building', 'car'], seed 2011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0596 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0257 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0154 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0150 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0118 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0046 (437s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0056 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0037 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0029 (655s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0045 (728s, peak 7.1 GiB)
+    728 s, peak 7307 MB
+STUDENTS third vaihingen DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third vaihingen draw 0 fit: alpha 1.0, objective 73.16 77.14 78.36 78.41 78.05 77.69
+  third vaihingen draw 0 unlabelled / labelled IoU: ref 78.05 / 69.22  keep 77.84 / 76.13  naive 22.76 / 68.73  gate 78.01 / 76.14
+SCORE third vaihingen DONE
+#### unlabelled (third) vaihingen draw 1  Sun Nov 15 06:15:45 AM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third vaihingen draw 1 network a: 12 tiles, unlabelled ['building', 'car'], seed 2110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0733 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0295 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0145 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0124 (293s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0048 (366s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0080 (439s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0048 (512s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0036 (585s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0025 (658s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0026 (731s, peak 7.1 GiB)
+    732 s, peak 7309 MB
+  third vaihingen draw 1 network b: 13 tiles, unlabelled ['building', 'car'], seed 2111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0657 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0359 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0201 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0105 (292s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0080 (365s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0056 (438s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0027 (511s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0056 (584s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0046 (657s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0045 (730s, peak 7.1 GiB)
+    730 s, peak 7307 MB
+STUDENTS third vaihingen DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third vaihingen draw 1 fit: alpha 0.5, objective 74.88 78.92 79.07 78.20 77.21 76.61
+  third vaihingen draw 1 unlabelled / labelled IoU: ref 77.82 / 70.21  keep 77.57 / 74.13  naive 60.49 / 73.64  gate 77.83 / 74.20
+SCORE third vaihingen DONE
+#### unlabelled (third) vaihingen draw 2  Sun Nov 15 06:41:07 AM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third vaihingen draw 2 network a: 12 tiles, unlabelled ['building', 'car'], seed 2210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0419 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0493 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0140 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0081 (292s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0046 (365s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0057 (438s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0041 (511s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0014 (585s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0020 (658s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0023 (731s, peak 7.1 GiB)
+    731 s, peak 7309 MB
+  third vaihingen draw 2 network b: 13 tiles, unlabelled ['building', 'car'], seed 2211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0772 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0357 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0225 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0135 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0100 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0082 (437s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0067 (510s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0042 (583s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0037 (656s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0036 (729s, peak 7.1 GiB)
+    729 s, peak 7307 MB
+STUDENTS third vaihingen DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third vaihingen draw 2 fit: alpha 0.5, objective 72.73 78.80 79.75 79.18 78.31 77.67
+  third vaihingen draw 2 unlabelled / labelled IoU: ref 77.82 / 68.24  keep 77.61 / 75.44  naive 42.95 / 72.35  gate 77.87 / 75.42
+SCORE third vaihingen DONE
+#### unlabelled (third) potsdam draw 0  Sun Nov 15 07:06:25 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third potsdam draw 0 network a: 12 tiles, unlabelled ['building', 'car'], seed 2010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0644 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0196 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0071 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0072 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0041 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0034 (436s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0022 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0042 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0027 (654s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0024 (727s, peak 7.1 GiB)
+    728 s, peak 7309 MB
+  third potsdam draw 0 network b: 13 tiles, unlabelled ['building', 'car'], seed 2011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0486 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0229 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0178 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0076 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0050 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0029 (436s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0039 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0027 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0023 (655s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0014 (727s, peak 7.1 GiB)
+    727 s, peak 7307 MB
+STUDENTS third potsdam DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third potsdam draw 0 fit: alpha 0.5, objective 75.88 81.20 81.70 81.53 80.72 79.94
+  third potsdam draw 0 unlabelled / labelled IoU: ref 81.09 / 61.88  keep 80.40 / 69.72  naive 81.52 / 69.19  gate 81.23 / 69.93
+SCORE third potsdam DONE
+#### unlabelled (third) potsdam draw 1  Sun Nov 15 07:31:40 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third potsdam draw 1 network a: 12 tiles, unlabelled ['building', 'car'], seed 2110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0423 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0228 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0117 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0098 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0030 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0060 (436s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0023 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0016 (581s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0031 (654s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0029 (726s, peak 7.1 GiB)
+    727 s, peak 7309 MB
+  third potsdam draw 1 network b: 13 tiles, unlabelled ['building', 'car'], seed 2111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0483 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0147 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0104 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0055 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0046 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0074 (436s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0016 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0035 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0017 (654s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0025 (727s, peak 7.1 GiB)
+    727 s, peak 7307 MB
+STUDENTS third potsdam DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third potsdam draw 1 fit: alpha 1.0, objective 65.11 75.28 76.30 82.57 82.25 81.54
+  third potsdam draw 1 unlabelled / labelled IoU: ref 82.31 / 63.53  keep 81.94 / 70.51  naive 44.83 / 64.67  gate 82.47 / 70.59
+SCORE third potsdam DONE
+#### unlabelled (third) potsdam draw 2  Sun Nov 15 07:56:58 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third potsdam draw 2 network a: 12 tiles, unlabelled ['building', 'car'], seed 2210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0482 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0433 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0067 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0061 (290s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0030 (362s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0040 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0043 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0017 (580s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0012 (652s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0028 (725s, peak 7.1 GiB)
+    726 s, peak 7309 MB
+  third potsdam draw 2 network b: 13 tiles, unlabelled ['building', 'car'], seed 2211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0674 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0154 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0098 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0080 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0318 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0026 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0041 (508s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0022 (580s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0020 (653s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0010 (725s, peak 7.1 GiB)
+    725 s, peak 7307 MB
+STUDENTS third potsdam DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third potsdam draw 2 fit: alpha 1.0, objective 70.09 73.67 75.68 76.45 75.32 74.25
+  third potsdam draw 2 unlabelled / labelled IoU: ref 83.12 / 64.27  keep 82.45 / 71.59  naive 47.96 / 67.77  gate 83.24 / 71.64
+SCORE third potsdam DONE
+#### unlabelled (third) uavid draw 0  Sun Nov 15 08:22:04 AM IST 2026
+  third uavid draw 0 network a: 12 tiles, unlabelled ['road', 'vegetation'], seed 2010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1329 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1098 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0865 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0640 (292s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0800 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0606 (437s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0727 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0708 (581s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0584 (654s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0661 (726s, peak 7.1 GiB)
+    727 s, peak 7315 MB
+  third uavid draw 0 network b: 13 tiles, unlabelled ['road', 'vegetation'], seed 2011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1326 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1222 (148s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1191 (220s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1218 (293s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1219 (365s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0545 (437s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0937 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0724 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0732 (654s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.1027 (727s, peak 7.1 GiB)
+    727 s, peak 7315 MB
+STUDENTS third uavid DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third uavid draw 0 fit: alpha 0.5, objective 72.50 73.39 73.64 73.21 72.91 70.35
+  third uavid draw 0 unlabelled / labelled IoU: ref 60.09 / 59.65  keep 51.18 / 46.84  naive 60.50 / 65.31  gate 60.11 / 59.98
+SCORE third uavid DONE
+#### unlabelled (third) uavid draw 1  Sun Nov 15 08:47:37 AM IST 2026
+  third uavid draw 1 network a: 12 tiles, unlabelled ['road', 'vegetation'], seed 2110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1670 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1217 (148s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0945 (221s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0911 (293s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0893 (366s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1034 (439s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0926 (511s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0645 (584s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0856 (657s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0679 (730s, peak 7.1 GiB)
+    730 s, peak 7315 MB
+  third uavid draw 1 network b: 13 tiles, unlabelled ['road', 'vegetation'], seed 2111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1751 (77s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1262 (150s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1056 (224s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1193 (298s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0733 (372s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1065 (445s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0696 (519s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0564 (593s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0518 (667s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0785 (741s, peak 7.1 GiB)
+    741 s, peak 7315 MB
+STUDENTS third uavid DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third uavid draw 1 fit: alpha 1.0, objective 69.81 71.15 72.25 73.30 73.23 72.37
+  third uavid draw 1 unlabelled / labelled IoU: ref 53.56 / 52.26  keep 50.77 / 45.92  naive 33.42 / 64.22  gate 53.56 / 51.96
+SCORE third uavid DONE
+#### unlabelled (third) uavid draw 2  Sun Nov 15 09:13:26 AM IST 2026
+  third uavid draw 2 network a: 12 tiles, unlabelled ['road', 'vegetation'], seed 2210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1354 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1013 (148s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0814 (220s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0859 (293s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0794 (365s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0653 (438s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0591 (511s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0569 (583s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0605 (656s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0652 (729s, peak 7.1 GiB)
+    729 s, peak 7315 MB
+  third uavid draw 2 network b: 13 tiles, unlabelled ['road', 'vegetation'], seed 2211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1530 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1067 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0965 (220s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0836 (292s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0845 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0646 (437s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0708 (509s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0838 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0819 (654s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0587 (727s, peak 7.1 GiB)
+    727 s, peak 7315 MB
+STUDENTS third uavid DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third uavid draw 2 fit: alpha 1.0, objective 71.10 72.18 72.65 73.36 72.76 70.43
+  third uavid draw 2 unlabelled / labelled IoU: ref 63.71 / 62.70  keep 50.79 / 45.08  naive 31.61 / 62.93  gate 63.71 / 61.97
+SCORE third uavid DONE
+#### unlabelled (third) loveda draw 0  Sun Nov 15 09:38:59 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third loveda draw 0 network a: 12 tiles, unlabelled ['road', 'forest'], seed 2010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2651 (131s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1254 (263s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0629 (394s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0844 (525s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0836 (655s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1233 (787s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0757 (917s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0789 (1048s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0319 (1179s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0384 (1309s, peak 7.1 GiB)
+    1310 s, peak 7315 MB
+  third loveda draw 0 network b: 13 tiles, unlabelled ['road', 'forest'], seed 2011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1912 (132s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1325 (264s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1121 (395s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1048 (528s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0876 (660s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0466 (792s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0716 (924s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0554 (1056s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0656 (1187s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0530 (1319s, peak 7.1 GiB)
+    1319 s, peak 7315 MB
+STUDENTS third loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third loveda draw 0 fit: alpha 0.0, objective 57.46 54.73 54.25 53.19 50.63 47.40
+  third loveda draw 0 unlabelled / labelled IoU: ref 43.54 / 53.55  keep 43.54 / 53.55  naive 43.54 / 53.55  gate 43.54 / 53.55
+SCORE third loveda DONE
+#### unlabelled (third) loveda draw 1  Sun Nov 15 10:26:13 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third loveda draw 1 network a: 12 tiles, unlabelled ['road', 'forest'], seed 2110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1404 (129s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0915 (256s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0890 (384s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0597 (511s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0583 (639s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0614 (766s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0611 (894s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0316 (1022s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0288 (1149s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0283 (1277s, peak 7.1 GiB)
+    1277 s, peak 7315 MB
+  third loveda draw 1 network b: 13 tiles, unlabelled ['road', 'forest'], seed 2111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2334 (132s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1247 (264s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1195 (396s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1463 (528s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0783 (660s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1553 (792s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0827 (924s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0560 (1057s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0404 (1188s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0577 (1320s, peak 7.1 GiB)
+    1320 s, peak 7315 MB
+STUDENTS third loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third loveda draw 1 fit: alpha 1.0, objective 56.95 57.61 58.38 58.87 58.06 57.00
+  third loveda draw 1 unlabelled / labelled IoU: ref 38.47 / 50.31  keep 43.76 / 55.21  naive 1.19 / 55.61  gate 38.47 / 55.18
+SCORE third loveda DONE
+#### unlabelled (third) loveda draw 2  Sun Nov 15 11:13:02 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  third loveda draw 2 network a: 12 tiles, unlabelled ['road', 'forest'], seed 2210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1920 (131s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1771 (261s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0919 (391s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1048 (522s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0819 (652s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0504 (782s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0671 (912s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0664 (1043s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0759 (1173s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0593 (1304s, peak 7.1 GiB)
+    1305 s, peak 7315 MB
+  third loveda draw 2 network b: 13 tiles, unlabelled ['road', 'forest'], seed 2211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1601 (131s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1496 (261s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0908 (391s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1389 (521s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1331 (651s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0814 (781s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1222 (911s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0565 (1041s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0590 (1171s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0514 (1301s, peak 7.1 GiB)
+    1301 s, peak 7315 MB
+STUDENTS third loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  third loveda draw 2 fit: alpha 1.0, objective 48.93 49.03 53.95 61.13 58.20 53.57
+  third loveda draw 2 unlabelled / labelled IoU: ref 43.35 / 46.10  keep 43.08 / 56.28  naive 7.84 / 56.86  gate 42.93 / 56.28
+SCORE third loveda DONE
+#### unlabelled (syn) dlrsd draw 0  Sun Nov 15 12:00:00 PM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn dlrsd draw 0 network a: 12 tiles, unlabelled ['buildings'], seed 3010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1146 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.1126 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.1100 (59s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0405 (78s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0559 (98s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0514 (117s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0451 (137s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0525 (156s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0588 (176s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0482 (196s, peak 2.1 GiB)
+    197 s, peak 2146 MB
+  syn dlrsd draw 0 network b: 13 tiles, unlabelled ['buildings'], seed 3011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1128 (19s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0561 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0647 (58s, peak 2.1 GiB)
+    iter 800/2000 loss 0.1114 (77s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0472 (97s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0563 (116s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0599 (136s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0785 (155s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0816 (175s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0550 (194s, peak 2.1 GiB)
+    194 s, peak 2145 MB
+STUDENTS syn dlrsd DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn dlrsd draw 0 fit: alpha 0.25, objective 61.84 66.00 58.33 44.65 37.41 31.52
+  syn dlrsd draw 0 unlabelled / labelled IoU: ref 59.89 / 30.61  keep 57.08 / 36.07  naive 60.31 / 35.98  gate 59.99 / 36.00
+SCORE syn dlrsd DONE
+#### unlabelled (syn) dlrsd draw 1  Sun Nov 15 12:08:55 PM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn dlrsd draw 1 network a: 12 tiles, unlabelled ['buildings'], seed 3110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2835 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.1493 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.1396 (58s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0931 (77s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.1669 (97s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0903 (116s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0965 (136s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0895 (155s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0299 (174s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0547 (194s, peak 2.1 GiB)
+    194 s, peak 2146 MB
+  syn dlrsd draw 1 network b: 13 tiles, unlabelled ['buildings'], seed 3111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0842 (19s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0595 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0555 (58s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0390 (77s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0289 (96s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0406 (116s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0177 (135s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0423 (154s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0140 (174s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0204 (193s, peak 2.1 GiB)
+    193 s, peak 2145 MB
+STUDENTS syn dlrsd DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn dlrsd draw 1 fit: alpha 0.0, objective 56.53 55.80 49.65 39.95 37.31 35.93
+  syn dlrsd draw 1 unlabelled / labelled IoU: ref 63.56 / 40.64  keep 63.56 / 40.64  naive 63.56 / 40.64  gate 63.56 / 40.64
+SCORE syn dlrsd DONE
+#### unlabelled (syn) dlrsd draw 2  Sun Nov 15 12:17:41 PM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn dlrsd draw 2 network a: 12 tiles, unlabelled ['buildings'], seed 3210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1278 (19s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0735 (38s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0808 (57s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0351 (77s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0373 (96s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0345 (115s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0585 (134s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0598 (153s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0551 (172s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0312 (192s, peak 2.1 GiB)
+    193 s, peak 2146 MB
+  syn dlrsd draw 2 network b: 13 tiles, unlabelled ['buildings'], seed 3211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2207 (20s, peak 2.1 GiB)
+    iter 400/2000 loss 0.1999 (39s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0522 (58s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0869 (78s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0776 (97s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0886 (117s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0563 (136s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.1100 (156s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0772 (176s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.1450 (195s, peak 2.1 GiB)
+    195 s, peak 2145 MB
+STUDENTS syn dlrsd DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn dlrsd draw 2 fit: alpha 0.0, objective 48.10 47.61 45.63 36.27 31.32 28.58
+  syn dlrsd draw 2 unlabelled / labelled IoU: ref 60.56 / 39.49  keep 60.56 / 39.49  naive 60.56 / 39.49  gate 60.56 / 39.49
+SCORE syn dlrsd DONE
+#### unlabelled (syn) vaihingen draw 0  Sun Nov 15 12:26:21 PM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn vaihingen draw 0 network a: 12 tiles, unlabelled ['tree'], seed 3010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0459 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0094 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0050 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0056 (288s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0029 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0020 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0013 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0020 (577s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0024 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0013 (721s, peak 7.1 GiB)
+    722 s, peak 7309 MB
+  syn vaihingen draw 0 network b: 13 tiles, unlabelled ['tree'], seed 3011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0339 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0104 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0069 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0058 (288s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0042 (360s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0023 (432s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0032 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0033 (577s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0015 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0015 (721s, peak 7.1 GiB)
+    721 s, peak 7307 MB
+STUDENTS syn vaihingen DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn vaihingen draw 0 fit: alpha 0.25, objective 82.58 85.93 85.91 85.26 83.93 82.58
+  syn vaihingen draw 0 unlabelled / labelled IoU: ref 68.92 / 73.65  keep 70.79 / 76.54  naive 53.30 / 75.43  gate 68.93 / 76.43
+SCORE syn vaihingen DONE
+#### unlabelled (syn) vaihingen draw 1  Sun Nov 15 12:51:25 PM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn vaihingen draw 1 network a: 12 tiles, unlabelled ['tree'], seed 3110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0355 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0187 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0056 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0068 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0137 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0034 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0019 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0020 (577s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0027 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0030 (722s, peak 7.1 GiB)
+    722 s, peak 7309 MB
+  syn vaihingen draw 1 network b: 13 tiles, unlabelled ['tree'], seed 3111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0433 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0149 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0146 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0051 (290s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0049 (362s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0026 (434s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0034 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0011 (579s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0021 (651s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0013 (724s, peak 7.1 GiB)
+    724 s, peak 7307 MB
+STUDENTS syn vaihingen DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn vaihingen draw 1 fit: alpha 0.25, objective 83.36 85.80 85.65 84.80 83.29 81.89
+  syn vaihingen draw 1 unlabelled / labelled IoU: ref 72.06 / 73.96  keep 72.02 / 76.30  naive 60.94 / 75.92  gate 72.07 / 76.32
+SCORE syn vaihingen DONE
+#### unlabelled (syn) vaihingen draw 2  Sun Nov 15 01:16:33 PM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn vaihingen draw 2 network a: 12 tiles, unlabelled ['tree'], seed 3210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0315 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0235 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0035 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0037 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0036 (362s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0026 (434s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0018 (506s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0027 (578s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0019 (650s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0012 (722s, peak 7.1 GiB)
+    723 s, peak 7309 MB
+  syn vaihingen draw 2 network b: 13 tiles, unlabelled ['tree'], seed 3211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0332 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0204 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0045 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0062 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0042 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0023 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0016 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0025 (577s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0022 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0020 (722s, peak 7.1 GiB)
+    722 s, peak 7307 MB
+STUDENTS syn vaihingen DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn vaihingen draw 2 fit: alpha 0.5, objective 85.08 88.81 89.16 88.56 87.56 86.48
+  syn vaihingen draw 2 unlabelled / labelled IoU: ref 72.98 / 74.15  keep 73.65 / 76.01  naive 59.51 / 76.07  gate 72.98 / 76.24
+SCORE syn vaihingen DONE
+#### unlabelled (syn) potsdam draw 0  Sun Nov 15 01:41:39 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn potsdam draw 0 network a: 12 tiles, unlabelled ['grass'], seed 3010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0490 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0034 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0023 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0034 (288s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0017 (360s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0023 (432s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0016 (504s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0009 (576s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0023 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0007 (721s, peak 7.1 GiB)
+    721 s, peak 7309 MB
+  syn potsdam draw 0 network b: 13 tiles, unlabelled ['grass'], seed 3011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0144 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0087 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0045 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0051 (288s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0016 (360s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0018 (432s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0008 (504s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0017 (576s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0013 (648s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0010 (720s, peak 7.1 GiB)
+    721 s, peak 7307 MB
+STUDENTS syn potsdam DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn potsdam draw 0 fit: alpha 0.25, objective 89.66 90.99 90.41 89.43 88.31 86.87
+  syn potsdam draw 0 unlabelled / labelled IoU: ref 56.56 / 73.00  keep 56.36 / 74.93  naive 57.33 / 77.33  gate 56.55 / 75.03
+SCORE syn potsdam DONE
+#### unlabelled (syn) potsdam draw 1  Sun Nov 15 02:06:36 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn potsdam draw 1 network a: 12 tiles, unlabelled ['grass'], seed 3110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0691 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0079 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0020 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0009 (288s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0006 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0011 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0008 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0009 (577s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0006 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0011 (721s, peak 7.1 GiB)
+    722 s, peak 7309 MB
+  syn potsdam draw 1 network b: 13 tiles, unlabelled ['grass'], seed 3111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0180 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0071 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0021 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0010 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0020 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0021 (434s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0006 (506s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0009 (578s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0025 (650s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0007 (722s, peak 7.1 GiB)
+    722 s, peak 7307 MB
+STUDENTS syn potsdam DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn potsdam draw 1 fit: alpha 0.25, objective 88.08 91.80 91.28 90.16 88.56 86.90
+  syn potsdam draw 1 unlabelled / labelled IoU: ref 59.55 / 75.30  keep 59.36 / 75.78  naive 57.40 / 77.23  gate 59.55 / 76.38
+SCORE syn potsdam DONE
+#### unlabelled (syn) potsdam draw 2  Sun Nov 15 02:31:35 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn potsdam draw 2 network a: 12 tiles, unlabelled ['grass'], seed 3210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0278 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0070 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0043 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0034 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0016 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0022 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0011 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0017 (576s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0012 (648s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0007 (720s, peak 7.1 GiB)
+    721 s, peak 7309 MB
+  syn potsdam draw 2 network b: 13 tiles, unlabelled ['grass'], seed 3211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0154 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0150 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0051 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0066 (288s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0043 (360s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0027 (432s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0012 (504s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0019 (576s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0016 (648s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0011 (720s, peak 7.1 GiB)
+    720 s, peak 7307 MB
+STUDENTS syn potsdam DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn potsdam draw 2 fit: alpha 0.5, objective 82.85 85.32 85.92 85.65 84.98 84.28
+  syn potsdam draw 2 unlabelled / labelled IoU: ref 59.67 / 73.63  keep 62.46 / 76.62  naive 45.64 / 76.14  gate 60.50 / 76.31
+SCORE syn potsdam DONE
+#### unlabelled (syn) uavid draw 0  Sun Nov 15 02:56:39 PM IST 2026
+  syn uavid draw 0 network a: 12 tiles, unlabelled ['vegetation'], seed 3010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1798 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1154 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1251 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0934 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0782 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0730 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0599 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0778 (579s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0803 (651s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0762 (724s, peak 7.1 GiB)
+    724 s, peak 7315 MB
+  syn uavid draw 0 network b: 13 tiles, unlabelled ['vegetation'], seed 3011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1881 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1677 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1136 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1139 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1103 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1205 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1034 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0932 (579s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.1124 (651s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0744 (723s, peak 7.1 GiB)
+    723 s, peak 7315 MB
+STUDENTS syn uavid DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn uavid draw 0 fit: alpha 1.0, objective 69.84 70.26 70.43 70.60 69.42 67.27
+  syn uavid draw 0 unlabelled / labelled IoU: ref 33.77 / 50.64  keep 34.03 / 51.82  naive 18.76 / 65.48  gate 34.11 / 51.87
+SCORE syn uavid DONE
+#### unlabelled (syn) uavid draw 1  Sun Nov 15 03:22:12 PM IST 2026
+  syn uavid draw 1 network a: 12 tiles, unlabelled ['vegetation'], seed 3110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2195 (74s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1544 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1209 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1223 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1052 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0905 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1111 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0954 (579s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0857 (651s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0750 (723s, peak 7.1 GiB)
+    724 s, peak 7315 MB
+  syn uavid draw 1 network b: 13 tiles, unlabelled ['vegetation'], seed 3111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1946 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1682 (148s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1462 (220s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1031 (293s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0941 (366s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1231 (438s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1025 (510s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.1081 (583s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0844 (655s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0827 (728s, peak 7.1 GiB)
+    728 s, peak 7315 MB
+STUDENTS syn uavid DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn uavid draw 1 fit: alpha 1.0, objective 68.14 68.77 69.58 69.87 69.37 68.39
+  syn uavid draw 1 unlabelled / labelled IoU: ref 45.74 / 59.39  keep 33.73 / 51.73  naive 21.09 / 64.96  gate 45.79 / 60.23
+SCORE syn uavid DONE
+#### unlabelled (syn) uavid draw 2  Sun Nov 15 03:47:45 PM IST 2026
+  syn uavid draw 2 network a: 12 tiles, unlabelled ['vegetation'], seed 3210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2410 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1112 (146s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1070 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1148 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0970 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0942 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1042 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0893 (579s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0752 (651s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0699 (723s, peak 7.1 GiB)
+    724 s, peak 7315 MB
+  syn uavid draw 2 network b: 13 tiles, unlabelled ['vegetation'], seed 3211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1991 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1533 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1350 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1064 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1179 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0826 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0866 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0913 (579s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.1133 (651s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0788 (723s, peak 7.1 GiB)
+    723 s, peak 7315 MB
+STUDENTS syn uavid DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn uavid draw 2 fit: alpha 1.0, objective 67.85 68.21 69.18 69.77 69.02 66.79
+  syn uavid draw 2 unlabelled / labelled IoU: ref 56.94 / 62.85  keep 33.72 / 51.86  naive 19.53 / 64.64  gate 57.07 / 64.60
+SCORE syn uavid DONE
+#### unlabelled (syn) loveda draw 0  Sun Nov 15 04:13:13 PM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn loveda draw 0 network a: 12 tiles, unlabelled ['agricultural'], seed 3010
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2197 (130s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1786 (260s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1259 (390s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1151 (520s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0809 (650s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1482 (780s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0721 (910s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0671 (1040s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0866 (1170s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0522 (1299s, peak 7.1 GiB)
+    1300 s, peak 7315 MB
+  syn loveda draw 0 network b: 13 tiles, unlabelled ['agricultural'], seed 3011
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2202 (132s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1580 (264s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0915 (395s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1700 (527s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0988 (658s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0633 (791s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0669 (922s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0945 (1055s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0721 (1186s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0453 (1318s, peak 7.1 GiB)
+    1319 s, peak 7315 MB
+STUDENTS syn loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn loveda draw 0 fit: alpha 1.0, objective 57.30 57.32 57.85 57.86 56.15 53.03
+  syn loveda draw 0 unlabelled / labelled IoU: ref 50.81 / 46.45  keep 50.17 / 48.38  naive 2.42 / 52.67  gate 50.92 / 49.99
+SCORE syn loveda DONE
+#### unlabelled (syn) loveda draw 1  Sun Nov 15 05:00:20 PM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn loveda draw 1 network a: 12 tiles, unlabelled ['agricultural'], seed 3110
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1429 (128s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1143 (255s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0348 (382s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1339 (510s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0933 (637s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0769 (764s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0571 (891s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0854 (1019s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0542 (1146s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0831 (1274s, peak 7.1 GiB)
+    1274 s, peak 7315 MB
+  syn loveda draw 1 network b: 13 tiles, unlabelled ['agricultural'], seed 3111
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2152 (132s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1814 (263s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1272 (394s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1227 (525s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1140 (657s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1307 (788s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0977 (919s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0841 (1051s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0793 (1182s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0730 (1314s, peak 7.1 GiB)
+    1314 s, peak 7315 MB
+STUDENTS syn loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn loveda draw 1 fit: alpha 2.0, objective 54.05 54.66 54.68 55.06 55.42 54.94
+  syn loveda draw 1 unlabelled / labelled IoU: ref 47.85 / 43.82  keep 47.49 / 52.05  naive 0.41 / 50.81  gate 47.52 / 52.05
+SCORE syn loveda DONE
+#### unlabelled (syn) loveda draw 2  Sun Nov 15 05:46:57 PM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  syn loveda draw 2 network a: 12 tiles, unlabelled ['agricultural'], seed 3210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2753 (130s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1395 (259s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0862 (389s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1013 (519s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0791 (648s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0827 (778s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0734 (908s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0763 (1038s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0424 (1167s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0439 (1297s, peak 7.1 GiB)
+    1297 s, peak 7315 MB
+  syn loveda draw 2 network b: 13 tiles, unlabelled ['agricultural'], seed 3211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2513 (130s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1877 (260s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1860 (390s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1665 (520s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1094 (651s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1315 (781s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0687 (912s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.1310 (1042s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0878 (1172s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.1004 (1303s, peak 7.1 GiB)
+    1303 s, peak 7315 MB
+STUDENTS syn loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  syn loveda draw 2 fit: alpha 1.0, objective 49.83 49.93 50.72 59.10 57.29 53.77
+  syn loveda draw 2 unlabelled / labelled IoU: ref 43.57 / 42.40  keep 43.25 / 48.94  naive 0.45 / 49.25  gate 40.22 / 49.93
+SCORE syn loveda DONE
+| V1 ⭐ | love +1.67 [+0.94, +2.44]; pots -0.58 [-0.95, -0.24]; vaih -0.22 [-0.41, -0.08]; uavi -8.21 [-9.84, -6.07]; dlrs -0.14 [-1.18, +1.15] | ✅ |
+| V2 | love +5.03 [+3.81, +6.23]; pots +7.38 [+6.31, +8.49]; vaih +6.01 [+5.08, +6.92]; uavi -12.26 [-14.36, -10.32]; dlrs -3.70 [-5.22, -2.36] | ⛔ |
+| V3 | love +3.91 [+3.06, +4.72]; pots +4.20 [+3.52, +4.91]; vaih +3.52 [+2.93, +4.08]; uavi -10.91 [-12.75, -8.97]; dlrs -2.44 [-3.54, -1.39] | ⛔ |
+| V4 ⭐ | love barren +13.57 [+9.79, +17.24]; pots tree +2.39 [+1.47, +3.31]; vaih grass +3.13 [+2.23, +3.91]; uavi tree -35.72 [-41.50, -30.02]; dlrs mobile home +0.00 [+0.00, +0.00] | ⛔ |
+| V5 ⭐ | love +13.02 [+9.28, +16.80] / -1.19 [-1.93, -0.54]; pots +3.07 [+2.32, +3.94] / +0.27 [-0.02, +0.53]; vaih +3.21 [+2.56, +3.78] / +0.01 [+0.01, +0.01]; uavi -0.26 [-1.00, +0.46] / +0.17 [+0.08, +0.29]; dlrs +0.00 [+0.00, +0.00] / +0.03 [-0.03, +0.13] | ✅ |
+| V6 | love -0.61; pots +0.35; vaih +0.11; uavi +10.76; dlrs +1.88 | ✅ |
+  part V done  Sun Nov 15 06:33:49 PM IST 2026
