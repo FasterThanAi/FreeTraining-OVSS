@@ -8,8 +8,11 @@
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.18}
+\usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
+\externaldocument[M-]{main}
 \newcommand{\cls}[1]{\textit{#1}}
+\input{numbers_equal}
 \input{numbers_revision}
 \input{../paper_audit/numbers_price}
 \providecommand{\cnBatchPub}{50}
@@ -26,7 +29,8 @@ This supplement gives the material that the main text summarises: how labelled a
 (S1), every cell of the main comparison with its interval (S2), the abstention check (S3), the LoveDA neighbourhood
 check (S4), what a labelled tile contains (S5), classes that were never labelled, at 200 and at 25 tiles (S6), the textual-inversion
 configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), the 25-tile
-comparison on a CLIP pipeline (S9), example maps (S10), and what is released (S11). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S11. Land-cover
+comparison on a CLIP pipeline (S9), example maps (S10), cost and the cross-dataset combiner (S11), and what is
+released (S12). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S12. Land-cover
 mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included.
 
 % =====================================================================
@@ -81,6 +85,43 @@ dataset & \(n\) & cell & land-cover [95\%] & sd & all-class [95\%] \\
 \bottomrule
 \end{longtable}
 \end{small}
+
+\paragraph{Shortfall and the all-class metric} Two tables that Sec.~\ref{M-sec:results} of the main text summarises: how far each use falls below the best on its worst dataset (Table~\ref{tab:regret}), and the
+main comparison in mIoU over all classes (Table~\ref{tab:full}).
+
+\begin{table}[h]\centering\small
+\caption{How far each use falls below the best of these four uses on its worst dataset (``short''), and on how many
+of the five datasets it is below the zero-label model (``\(<0\)''). Computed from Table~\ref{M-tab:ladder} of the main text;
+descriptive, not a pre-registered prediction.}
+\label{tab:regret}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{l|rr|rr|rr}
+\toprule
+ & \multicolumn{2}{c|}{5 tiles} & \multicolumn{2}{c|}{25 tiles} & \multicolumn{2}{c}{200 tiles} \\
+use & short & \(<0\) & short & \(<0\) & short & \(<0\) \\
+\midrule
+\eqRegretRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{The same arms in mIoU over all classes, catch-all included: gain over the zero-label model, mean of three
+draws. Bold: the best use in each block. DLRSD has no catch-all class, so its numbers equal
+Table~\ref{M-tab:ladder} of the main text. Recomputed from the stored per-tile confusion matrices of the label-curve run. The 95\%
+scene interval and the spread over draws of every cell, in both metrics, are in Table~\ref{tab:s_table}.}
+\label{tab:full}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lr|rrrr|rrrr}
+\toprule
+ & no & \multicolumn{4}{c|}{25 tiles} & \multicolumn{4}{c}{200 tiles} \\
+dataset & labels & tuned & words & network & fused & tuned & words & network & fused \\
+\midrule
+\eqFullRows
+\bottomrule
+\end{tabular}}
+\end{table}
 
 % =====================================================================
 \section{Abstention: is the fused lead bought by labelling fewer pixels?}
@@ -322,6 +363,48 @@ Tile names: \texttt{results/fusion\_ext/qual\_tiles.json}.
 undecided); black: no label.}
 \label{fig:s_qual}
 \end{figure}
+
+% =====================================================================
+\section{Cost, and the combiner trained on other datasets}
+\label{sec:s_cost}
+Table~\ref{tab:cost} lists what each use of the labelled tiles costs on one 16\,GB card; Table~\ref{tab:comb} is
+the combiner network of the main text's Sec.~\ref{M-sec:nolabels}.
+
+\begin{table}[h]\centering\small
+\caption{Cost of each use on one 16\,GB card (ranges over datasets and budgets). SAM~3 inference itself takes
+\eqSamStLo{} to \eqSamStHi{}\,s per tile and is common to all arms.}
+\label{tab:cost}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{p{21mm}p{26mm}p{13mm}p{19mm}}
+\toprule
+use & fitting or training & peak memory & extra per tile at test \\
+\midrule
+tuned & seconds, on cached scores & --- & none \\
+learned words & \eqWordsStepLo{}--\eqWordsStepHi{}\,s per step, 250--1000 steps & \eqWordsGbLo{}--\eqWordsGbHi{}\,GB & none \\
+textual inversion & \eqTImin{}--\eqTImax{}\,min & \eqTIgbLo{}--\eqTIgbHi{}\,GB & none (\eqTIstLo{}--\eqTIstHi{}\,s per tile in total) \\
+network alone & \eqStudMinLo{}--\eqStudMinHi{}\,min & \eqStudGb{}\,GB & \eqStudStLo{}--\eqStudStHi{}\,s, without SAM~3 \\
+fused & three networks, \eqStudMinLo{}--\eqStudMinHi{}\,min each & \eqStudGb{}\,GB & two passes of \eqStudStLo{}--\eqStudStHi{}\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{The combiner network: change in land-cover mIoU over the zero-label model. ``Own tiles'': trained on the
+target's 200 calibration tiles. ``Four others'': trained on the four other datasets, no target label (mean of two
+seeds, with interval). ``No image'': the same with the image blanked. ``Best thr.'': four others, with the output
+threshold chosen with hindsight. ``Tuned'': thresholds and scales on the same 200 tiles.}
+\label{tab:comb}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+ & own & four & no & best & \\
+dataset & tiles & others & image & thr. & tuned \\
+\midrule
+\eqCombRows
+\bottomrule
+\end{tabular}}
+\end{table}
 
 % =====================================================================
 \section{What is released}

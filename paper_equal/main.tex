@@ -61,23 +61,21 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 \maketitle
 
 \begin{abstract}
-A frozen SAM~3 can label every pixel of an aerial image from class names alone, and open-vocabulary
-remote-sensing segmentation is now split in two. One line of work uses no labels and reports gains of a few
-points; the other trains on thousands of labelled images. Almost nothing is known about the ground between
-them: when a user can label a few tiles of the dataset to be mapped, what should those labels be spent on? We
-answer this with one controlled comparison. On five benchmarks, with the same labelled tiles, the same evaluation
-tiles and three random draws, we compare the uses of \(n\) labelled tiles that leave SAM~3 frozen: per-class
-thresholds and scales, learned class words, textual inversion (run from its authors' released code), a small
-segmentation network trained on the tiles, and that network fused with SAM~3. Three results follow. First, with 5
-tiles no use is safe: fitting thresholds lowers the score on \eqTunedNegV{} of five datasets, a network alone
-collapses on all five, and learning the prompt is the best choice only where it helps. Second, from 25 tiles the
-fused model beats per-class tuning on all five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{} land-cover mIoU) and
-textual inversion, as we could run it, on all three datasets where both were run, and it is never more than \eqRegretFusedXXV{} below the
-best single use; the lead over tuning also holds on a CLIP pipeline, but not when all labels come from one region of LoveDA. Third, the target labels cannot be replaced: self-training, released specialist models, a joint
-query and a combiner trained on four other labelled datasets change the score by between \eqCombXmLove{} and \eqZmDlr{}, where 25 labelled tiles give \eqFusedLoXXV{} to
-\eqFusedHiXXV{}. A threshold condition
-explains why calibration needs labels, and a study of 200 random 25-tile sets shows that which tiles are labelled
-matters as much as how many. Every experiment was pre-registered; failed predictions are reported.
+A frozen SAM~3 labels aerial images from class names alone. Open-vocabulary remote-sensing
+segmentation either uses no labels or trains on thousands of labelled images; little is known in
+between: when a user can label a few tiles of the dataset to be mapped, what should those labels be spent on? On
+five benchmarks, on the same tiles and three random draws, we compare the uses of \(n\)
+labelled tiles that leave SAM~3 frozen: per-class thresholds and scales, learned class words, textual inversion,
+a small segmentation network, and that network fused with SAM~3. With 5 tiles no use is
+safe: fitted thresholds lower the score on \eqTunedNegV{} of five datasets and a network alone collapses on all
+five. From 25 tiles the fused model beats per-class tuning on all five (\eqFSPCloXXV{} to \eqFSPChiXXV{}
+land-cover mIoU) and textual inversion, as we could run it, on all three where both ran; it is never more than
+\eqRegretFusedXXV{} below the best use. The lead over tuning holds on a CLIP pipeline, but not when all
+labels come from one region of LoveDA. The target labels cannot be replaced: self-training, released specialist
+models, a joint query and a combiner trained on four other datasets change the score by \eqCombXmLove{}
+to \eqZmDlr{}, where 25 labelled tiles give \eqFusedLoXXV{} to \eqFusedHiXXV{}. A threshold condition explains
+why calibration needs labels; 200 random 25-tile sets show that which tiles are labelled matters as much as
+how many. Every experiment was pre-registered; failed predictions are reported.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -566,56 +564,22 @@ dataset & 5 tiles & 25 tiles & 200 tiles \\
 Is fusion needed, or is the network enough? At 25 tiles the network alone is ahead of the fused model on
 \eqStudBeatsFusedXXV{} datasets (LoveDA and DLRSD) and behind on three; at 200 tiles it is ahead on DLRSD only.
 The fused model is therefore not always the best arm, and we do not claim that. What it offers is protection.
-Table~\ref{tab:regret} gives, for each use and budget, how far it falls below the best of the four uses on its
+Supplement Table~\ref{tab:regret} gives, for each use and budget, how far it falls below the best of the four uses on its
 worst dataset. At 25 tiles the fused model's worst shortfall is \eqRegretFusedXXV{}; the network alone is
 \eqRegretStudXXV{} short on its worst dataset, the tuned model \eqRegretTunedXXV{} and learned words
 \eqRegretWordsXXV{}. At 200 tiles the two network arms are within \eqRegretFusedCC{} of the best everywhere, and the
 SAM~3-only arms are \eqRegretWordsCC{} and \eqRegretTunedCC{} short on DLRSD.
 
-\begin{table}[t]\centering\small
-\caption{How far each use falls below the best of these four uses on its worst dataset (``short''), and on how many
-of the five datasets it is below the zero-label model (``\(<0\)''). Computed from Table~\ref{tab:ladder};
-descriptive, not a pre-registered prediction.}
-\label{tab:regret}
-\setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabular}{l|rr|rr|rr}
-\toprule
- & \multicolumn{2}{c|}{5 tiles} & \multicolumn{2}{c|}{25 tiles} & \multicolumn{2}{c}{200 tiles} \\
-use & short & \(<0\) & short & \(<0\) & short & \(<0\) \\
-\midrule
-\eqRegretRows
-\bottomrule
-\end{tabular}
-\end{table}
-
-One weakness of the fit is visible in the table. On DLRSD at 200 tiles the network alone reaches
+One weakness of the fit is visible in Table~\ref{tab:ladder}. On DLRSD at 200 tiles the network alone reaches
 \eqStudAbsCCDlr{} and the fused model \eqFusedAbsCCDlr{}. A single weight \(\alpha\) for all classes cannot
 express ``trust the network for almost everything''; a per-class weight is the obvious repair, and it is untested.
 
 \paragraph*{The catch-all class does not change the reading}
-Land-cover mIoU leaves the catch-all out. Table~\ref{tab:full} repeats the comparison with mIoU over all classes.
+Land-cover mIoU leaves the catch-all out. Supplement Table~\ref{tab:full} repeats the comparison with mIoU over all classes.
 The fused model is above the tuned model on \eqFullFusedWinsXXV{} of five datasets at 25 tiles
 (\eqFullFSPCloXXV{} to \eqFullFSPChiXXV{}) and on \eqFullFusedWinsCC{} at 200 (\eqFullFSPCloCC{} to
 \eqFullFSPChiCC{}). On LoveDA at 25 tiles both SAM~3-only uses are below the zero-label model in this metric as
 well.
-
-\begin{table}[t]\centering\small
-\caption{The same arms in mIoU over all classes, catch-all included: gain over the zero-label model, mean of three
-draws. Bold: the best use in each block. DLRSD has no catch-all class, so its numbers equal
-Table~\ref{tab:ladder}. Recomputed from the stored per-tile confusion matrices of the label-curve run. The 95\%
-scene interval and the spread over draws of every cell, in both metrics, are in the supplement (Table~\ref{tab:s_table}).}
-\label{tab:full}
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lr|rrrr|rrrr}
-\toprule
- & no & \multicolumn{4}{c|}{25 tiles} & \multicolumn{4}{c}{200 tiles} \\
-dataset & labels & tuned & words & network & fused & tuned & words & network & fused \\
-\midrule
-\eqFullRows
-\bottomrule
-\end{tabular}}
-\end{table}
 
 \subsection{Is the 25-tile lead real?}
 \label{sec:robust}
@@ -724,28 +688,11 @@ contains zero. Two limits apply. DLRSD's partner, \cls{\rvVpartnerDlr}, is never
 \(\alpha=0\), where every rule equals the model without the network.
 
 \subsection{Cost}
-Table~\ref{tab:cost} lists what each use costs on one 16\,GB card. The decision-only arms cost seconds once the
-scores are cached. The fused model trains three small networks (two halves and the full set), a few minutes each,
-and adds two light forward passes per tile at test time. Textual inversion trains longest and needs the most
-memory, because gradients pass through SAM~3.
-
-\begin{table}[t]\centering\small
-\caption{Cost of each use on one 16\,GB card (ranges over datasets and budgets). SAM~3 inference itself takes
-\eqSamStLo{} to \eqSamStHi{}\,s per tile and is common to all arms.}
-\label{tab:cost}
-\setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabular}{p{21mm}p{26mm}p{13mm}p{19mm}}
-\toprule
-use & fitting or training & peak memory & extra per tile at test \\
-\midrule
-tuned & seconds, on cached scores & --- & none \\
-learned words & \eqWordsStepLo{}--\eqWordsStepHi{}\,s per step, 250--1000 steps & \eqWordsGbLo{}--\eqWordsGbHi{}\,GB & none \\
-textual inversion & \eqTImin{}--\eqTImax{}\,min & \eqTIgbLo{}--\eqTIgbHi{}\,GB & none (\eqTIstLo{}--\eqTIstHi{}\,s per tile in total) \\
-network alone & \eqStudMinLo{}--\eqStudMinHi{}\,min & \eqStudGb{}\,GB & \eqStudStLo{}--\eqStudStHi{}\,s, without SAM~3 \\
-fused & three networks, \eqStudMinLo{}--\eqStudMinHi{}\,min each & \eqStudGb{}\,GB & two passes of \eqStudStLo{}--\eqStudStHi{}\,s \\
-\bottomrule
-\end{tabular}
-\end{table}
+The decision-only arms cost seconds once the scores are cached. The fused model trains three small networks (two
+halves and the full set), \eqStudMinLo{}--\eqStudMinHi{}\,min each, and adds two light forward passes per tile at
+test time. Textual inversion trains longest (\eqTImin{}--\eqTImax{}\,min) and needs the most memory
+(\eqTIgbLo{}--\eqTIgbHi{}\,GB), because gradients pass through SAM~3. Supplement Table~\ref{tab:cost} has every
+cost.
 
 % =====================================================================
 \section{Which Tiles, and How Many Pixels}
@@ -863,25 +810,7 @@ The last route uses labels, but none of the target: train a network on other ben
 We built it to transfer as easily as possible. A SegFormer-B2 receives the image, SAM~3's score map for one class
 and the best score among the other classes, and outputs where that class is. It has no class list, so nothing has
 to be mapped between vocabularies, and its output starts exactly at SAM~3's own score. We trained it on four
-datasets and tested on the fifth (Table~\ref{tab:comb}).
-
-\begin{table}[t]\centering\small
-\caption{The combiner network: change in land-cover mIoU over the zero-label model. ``Own tiles'': trained on the
-target's 200 calibration tiles. ``Four others'': trained on the four other datasets, no target label (mean of two
-seeds, with interval). ``No image'': the same with the image blanked. ``Best thr.'': four others, with the output
-threshold chosen with hindsight. ``Tuned'': thresholds and scales on the same 200 tiles.}
-\label{tab:comb}
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrr}
-\toprule
- & own & four & no & best & \\
-dataset & tiles & others & image & thr. & tuned \\
-\midrule
-\eqCombRows
-\bottomrule
-\end{tabular}}
-\end{table}
+datasets and tested on the fifth (supplement Table~\ref{tab:comb}).
 
 With the target's own tiles the network learns the correction: \eqCombWPots{}, \eqCombWVaih{} and \eqCombWUav{} on
 Potsdam, Vaihingen and UAVid. Trained on the other datasets it lowers the score on all \eqCombLose{}
