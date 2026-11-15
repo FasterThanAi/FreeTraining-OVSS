@@ -208,6 +208,16 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   dataset-draws positive; textual-inversion paired interval > 0 on 3 of 3.
 - R4 effort: a LoveDA tile 1.05 M pixels, DLRSD 0.07 M; 25 DLRSD tiles hold 13.7 of 17 classes.
 
+⛔ **REVISION GPU PART G3 (LoveDA regions) SCORED 15 Nov (`d9291f7`, `results/label_curve/SCORECARD.md`): X1 ⛔ X2 ⛔ X3 ✅.**
+- Labels (pool 200, subset 25) from one connected region of the reassembled layout, evaluation on the others.
+- Gains over zero labels at 25: tuned −1.61, network alone −20.32, fused −3.41; fused − tuned −1.80 [−2.72, −0.85]
+  (200: −1.09 [−2.56, +0.20]). Nothing beats zero labels.
+- Descriptive (`scripts/region_domain.py`, `results/label_curve/region_domain.json`): regions are all-rural (2) or
+  all-urban (1); 52–74% of evaluation tiles are the other domain, but on same-domain tiles fused − tuned is still
+  −1.01 (25) / +0.05 (200). The network learns the labelled region's look.
+- Paper (branch applied, `54c11d0`): abstract, intro bullet, Sec. V-C "Labels from one region of LoveDA",
+  recommendation "label tiles of the area to be mapped", limitation, failed predictions, conclusion.
+
 ✅ **FUSION EXTENSION PART K SCORED 14 Nov (`12b850e`, `results/fusion_ext/SCORECARD.md`): K1 ✅ K2 ✅ K3 ✅ K4 ✅ K5 ✅.**
 - 25 tiles, SegEarth-OV (CLIP) scores, Stage C's networks retrained (G-rep within 0.93; G-clip within 0.25%).
 - Fused − tuned on CLIP: LoveDA +10.43, Potsdam +14.73, Vaihingen +28.17, UAVid +20.38, DLRSD +4.46 (intervals > 0).

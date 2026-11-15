@@ -10,7 +10,7 @@ limitation, with the reason).
 
 ---
 
-## W1. Spatial leakage between labelled and evaluation tiles — done (LoveDA region run: running)
+## W1. Spatial leakage between labelled and evaluation tiles — done (LoveDA region run: prediction failed)
 
 - **What we found in our own records.** Potsdam: the labelled pool comes from 2 of the 14 orthophotos, evaluation
   from the other 12 (scene-disjoint). Vaihingen and UAVid: pool from the official training split, evaluation from the
@@ -20,10 +20,17 @@ limitation, with the reason).
 - **What we ran.** (R1, CPU, pre-registered) every LoveDA comparison re-scored on evaluation tiles that touch no
   labelled tile, and on tiles whose 4×4 spatial block holds no labelled tile. Fused − tuned at 25 tiles:
   +5.53 [+4.41, +6.60] on all tiles, **+5.22 [+4.11, +6.36] on clean tiles**; at 200: +12.09 → +11.83. No LoveDA
-  gain of size ≥ 1 changes sign. (G3, GPU, running) labels from one connected LoveDA region, evaluation on the
-  others.
+  gain of size ≥ 1 changes sign.
+- **(G3, GPU, scored 15 Nov) labels from one connected LoveDA region, evaluation on the others: our prediction
+  failed (X1 ⛔, X2 ⛔).** Fused − tuned at 25 tiles −1.80 [−2.72, −0.85] (200: −1.09); no use beats zero labels
+  (tuned −1.61, fused −3.41, network alone −20.32). Each region is entirely rural or urban; on evaluation tiles of the
+  labelled domain fused − tuned is still −1.01 at 25 (descriptive, `scripts/region_domain.py`). The reviewer's concern
+  is therefore right in a stronger form than leakage: on LoveDA the lead needs labels spread over the area being
+  mapped. Potsdam (labels from 2 of 14 orthophotos) keeps its lead.
 - **Paper.** Sec. III states the split per dataset and that LoveDA is a random tile split; Sec. V-C "Is the 25-tile
-  lead real?"; supplement S1 (split table) and S4 (all LoveDA cells on clean tiles); Limitations "LoveDA's split".
+  lead real?" (now also "Labels from one region of LoveDA"); abstract, introduction, recommendation 3 and conclusion
+  qualified ("labelled tiles spread over the area to be mapped"); supplement S1 and S4; Limitations "LoveDA's split";
+  "Predictions that failed".
 
 ## W2. Open vocabulary under fusion — done
 
