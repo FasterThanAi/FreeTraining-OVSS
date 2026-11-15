@@ -1,0 +1,63 @@
+{
+ "logs": {
+  "vaihingen": {
+   "pretraining_identical": true,
+   "n_lines": 10,
+   "final_record": {
+    "building": 0.903,
+    "grass": 0.446,
+    "tree": 0.715,
+    "car": 0.572,
+    "clutter": 0.0
+   },
+   "final_offloaded": {
+    "building": 0.901,
+    "grass": 0.466,
+    "tree": 0.713,
+    "car": 0.581,
+    "clutter": 0.0
+   },
+   "max_final_diff": 0.020000000000000018
+  },
+  "potsdam": {
+   "pretraining_identical": true,
+   "n_lines": 10,
+   "final_record": {
+    "building": 0.892,
+    "grass": 0.78,
+    "tree": 0.678,
+    "car": 0.632,
+    "clutter": 0.031
+   },
+   "final_offloaded": {
+    "building": 0.889,
+    "grass": 0.778,
+    "tree": 0.669,
+    "car": 0.684,
+    "clutter": 0.024
+   },
+   "max_final_diff": 0.052000000000000046
+  },
+  "loveda": {
+   "pretraining_identical": true,
+   "n_lines": 12,
+   "final_record": {
+    "building": 0.658,
+    "road": 0.535,
+    "water": 0.812,
+    "barren": 0.699,
+    "forest": 0.443,
+    "agricultural": 0.676
+   },
+   "final_offloaded": {
+    "building": 0.661,
+    "road": 0.541,
+    "water": 0.82,
+    "barren": 0.664,
+    "forest": 0.459,
+    "agricultural": 0.717
+   },
+   "max_final_diff": 0.040999999999999925
+  }
+ }
+}
