@@ -21,6 +21,9 @@ before re-opening any direction. File references below are plain paths: open the
   `docs/PROJECT_HISTORY.md`). If two or more already predict it, do not run it, unless the pre-registration names
   what is different this time. Idea 1 and Stage 0 both failed in ways that closed results had predicted (levers 3–5
   null, Week 3 detection near chance, MapCtx phase 1 image features +0.10 / +0.02).
+- **Every failure gets a root cause before anything closes (user, 15 Nov 2026).** A failed gate or prediction is
+  checked for a fault in our own code or logic first (code review, logs, an equivalence or rerun test), and the
+  cause is written into the results folder. A stopped part may be re-opened, under a pre-registered amendment.
 - **Scorecards are generated from the prediction list.** Hand-written verdict prose was wrong 8+ times. Read every
   verdict against its own table.
 - **Report both metrics, always:** full mIoU and real-class (catch-all-excluded) mIoU. Label which one a number is.
@@ -211,6 +214,12 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 ⛔ **REVISION GPU PART T10 STOPPED AT GATE G-off 15 Nov (`results/label_curve/T10_GATE.md`).** Offloaded five-support
 textual inversion vs record: LoveDA +0.33, Potsdam +0.71 (limit 0.5), Vaihingen +0.13. T3–T5 not scored; ten
 support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured. Paper Limitations say so.
+- **Re-opened 15 Nov (user's instruction; amendment A1 in `prereg/predict_revision_gpu2.md`).** Cause analysis: the
+  offload patch copies values only; pre-training support fits are identical to the record on 3 of 3 datasets, final
+  fits drift on all three (GPU non-determinism in training). `scripts/run_t10_reopen.sh` (log `~/logs/t10_reopen.log`)
+  waits for the queue, then two plain reruns (noise ν), G-off′ = within max(0.5, ν), then the ten-tile runs whatever
+  G-off′ says; `scripts/t10_diag.py` scores. Root causes of G3 and V2/V3 (descriptive): `results/label_curve/g3_diag.json`,
+  `results/unseen25/v_diag.json`.
 
 **REVISION GPU PART V (classes never labelled at 25 tiles) SCORED 15 Nov (`e90ab84`, `results/unseen25/SCORECARD.md`):
 V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅.**
