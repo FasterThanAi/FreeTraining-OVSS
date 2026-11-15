@@ -198,6 +198,29 @@ def build():
     put('rvKskNeg', ', '.join(NAME[ds] for ds in DS if K[ds]['S_K'][0] < 0), 'datasets where CLIP fused > SAM 3 fused')
     rep = [abs(a_ - b_) for ds in DS for a_, b_ in K[ds]['rep']]
     put('rvKrepMax', f'{max(rep):.2f}', 'G-rep largest |retrained - recorded|')
+    # ---- G3: LoveDA labels from one region (results/label_curve/label_curve.json), split by domain (descriptive)
+    if HAS('label_curve/label_curve.json'):
+        LC = R('label_curve/label_curve.json')
+        PL = {p['id'].split()[0]: p for p in LC['predictions']}
+        cells = LC['results']['region']['cells']
+        if cells:
+            for k in ('X1', 'X2', 'X3'):
+                put('rvPred' + dict(X1='XOne', X2='XTwo', X3='XThree')[k], '\\(\\checkmark\\)' if PL[k].get('ok') else '\\(\\times\\)', f'label_curve {k} verdict')
+            for n in (25, 200):
+                for arm, tag in (('tuned', 'Tuned'), ('network alone', 'Net'), ('fused', 'Fused'),
+                                 ('full-pool fused', 'FD'), ('fused - tuned', 'FT')):
+                    put(f'rvReg{tag}{NT[n]}', cid(cells[f'{arm}|{n}']), f'G3 {arm} at {n}')
+    if HAS('label_curve/region_domain.json'):
+        RD = R('label_curve/region_domain.json')
+        pools = [v['pool'] for k, v in RD['draws'].items() if k.startswith('25|')]
+        put('rvRegRural', str(pools.count('rural')), 'G3 rural regions'); put('rvRegUrban', str(pools.count('urban')), 'urban')
+        for n in (25, 200):
+            m = RD['mean'][str(n)]
+            put(f'rvRegSameFT{NT[n]}', sg(m['same']['fused_tuned']), 'G3 same-domain fused - tuned (descriptive)')
+            put(f'rvRegOtherFT{NT[n]}', sg(m['other']['fused_tuned']), 'G3 other-domain fused - tuned (descriptive)')
+            put(f'rvRegSameNet{NT[n]}', sg(m['same']['network']), 'G3 same-domain network alone (descriptive)')
+        oth = [100 * v['other']['n'] / (v['other']['n'] + v['same']['n']) for k, v in RD['draws'].items() if k.startswith('25|')]
+        put('rvRegOtherLo', f'{min(oth):.0f}', 'share of evaluation tiles from the other domain'); put('rvRegOtherHi', f'{max(oth):.0f}', '')
     return M
 
 
@@ -219,7 +242,9 @@ def check(M):
             'rvAbstainLove': '+7.62', 'rvClassesXXVDlr': '13.7',
             'rvKfcLove': '+10.43 [+9.65, +11.21]', 'rvKfcDlr': '+4.46 [+3.79, +5.15]',
             'rvKskLove': r'\(-\)1.19 [\(-\)2.16, \(-\)0.15]', 'rvKssDlr': r'\(-\)8.09 [\(-\)9.57, \(-\)6.59]',
-            'rvKsamUav': '+2.03 [+1.18, +2.55]', 'rvKpassOne': '5'}
+            'rvKsamUav': '+2.03 [+1.18, +2.55]', 'rvKpassOne': '5',
+            'rvRegFTXXV': r'\(-\)1.80 [\(-\)2.72, \(-\)0.85]', 'rvRegFusedXXV': r'\(-\)3.41 [\(-\)4.53, \(-\)2.30]',
+            'rvRegSameFTXXV': r'\(-\)1.01'}
     bad = [(k, M[k][0], v) for k, v in want.items() if M[k][0] != v]
     for b in bad:
         print('MISMATCH', b)

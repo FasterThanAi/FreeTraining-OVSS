@@ -71,7 +71,7 @@ tiles no use is safe: fitting thresholds lowers the score on \eqTunedNegV{} of f
 collapses on all five, and learning the prompt is the best choice only where it helps. Second, from 25 tiles the
 fused model beats per-class tuning on all five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{} land-cover mIoU) and
 textual inversion, as we could run it, on all three datasets where both were run, and it is never more than \eqRegretFusedXXV{} below the
-best single use; the lead over tuning also holds on a CLIP pipeline. Third, the target labels cannot be replaced: self-training, released specialist models, a joint
+best single use; the lead over tuning also holds on a CLIP pipeline, but not when all labels come from one region of LoveDA. Third, the target labels cannot be replaced: self-training, released specialist models, a joint
 query and a combiner trained on four other labelled datasets change the score by between \eqCombXmLove{} and \eqZmDlr{}, where 25 labelled tiles give \eqFusedLoXXV{} to
 \eqFusedHiXXV{}. A threshold condition
 explains why calibration needs labels, and a study of 200 random 25-tile sets shows that which tiles are labelled
@@ -157,7 +157,8 @@ The answer depends on the budget, and that is the main finding.
       five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{}, every interval above zero) and textual inversion, in the
       configuration we could run (Sec.~\ref{sec:limits}), on all three datasets where it was run. Among the four uses measured on all five datasets it is never more than
       \eqRegretFusedXXV{} below the best one; every other use is at least \eqRegretStudXXV{} below the best on some
-      dataset.
+      dataset. The labelled tiles must come from the area being mapped: on LoveDA, labels from one region gave no
+      gain on the others (Sec.~\ref{sec:robust}).
 \item \textbf{Target labels cannot be replaced.} We tested five ways of improving the zero-label model without
       labels of the target dataset, including a combiner network trained on four other labelled datasets. The
       best general one, self-training, gives at most \eqZmDlr{}. The combiner lowers the score on all five datasets although the same network
@@ -616,8 +617,9 @@ dataset & labels & tuned & words & network & fused & tuned & words & network & f
 
 \subsection{Is the 25-tile lead real?}
 \label{sec:robust}
-Four things could make the fused model's lead at 25 tiles look larger than it is. We tested each on the stored
-results, with predictions fixed in advance; all \rvPreds{} held (supplement, Sec.~S2--S5).
+Five things could make the fused model's lead at 25 tiles look larger than it is. Four were tested on the stored
+results, with predictions fixed in advance, and all \rvPreds{} predictions held (supplement, Sec.~S2--S5). The
+fifth, labels from a single region, needed new networks, and it failed.
 
 \emph{Abstention.} Land-cover mIoU rewards a rule that labels fewer pixels, and on LoveDA one global threshold can
 raise it by \rvAbstainLove{} over labelling every pixel. The fused model does the opposite: it labels more pixels than
@@ -629,6 +631,17 @@ evaluation tiles leaves the tuned model \rvHindLo{} to \rvHindHi{} behind.
 \emph{Neighbouring tiles on LoveDA.} Scored only on evaluation tiles that touch no labelled tile (about
 \rvLeakCleanNXXV{} of 300 per draw), the LoveDA lead is \rvLeakCleanXXV{} against \rvLeakAllXXV{} on all tiles, and
 \rvLeakCleanCC{} against \rvLeakAllCC{} at 200 tiles. The network alone loses only \rvLeakSSdropXXV{} on these tiles.
+
+\emph{Labels from one region of LoveDA.} A harder test takes every labelled tile of a draw from one connected region
+of LoveDA's reassembled layout and evaluates on the other regions. Here the lead is gone, and our pre-registered
+prediction failed: at 25 tiles fused \(-\) tuned is \rvRegFTXXV{} (200 tiles: \rvRegFTCC{}), and no use beats the
+zero-label model (tuned \rvRegTunedXXV{}, fused \rvRegFusedXXV{}, network alone \rvRegNetXXV{}). Each region turned
+out to be entirely rural or entirely urban, and \rvRegOtherLo--\rvRegOtherHi\% of the evaluation tiles come from the
+other domain. Yet on the evaluation tiles of the labelled domain the fused model is not ahead either
+(\rvRegSameFTXXV{} at 25 tiles, \rvRegSameFTCC{} at 200; a descriptive split). On LoveDA the network learns the
+look of the labelled region, so the lead needs labelled tiles spread over the area being mapped. Potsdam, whose
+labels come from \rvPotsCalScenes{} of its \rvPotsScenes{} orthophotos, keeps its lead; the more varied LoveDA does
+not.
 
 \emph{The draws.} The lead is positive on \rvSignPos{} of the \rvSignN{} dataset-draws. Resampling the draws as well
 as the scenes widens the intervals, most on LoveDA (\rvHierLove{}), and keeps all five above zero.
@@ -895,7 +908,8 @@ For a user with a frozen SAM~3 and a new dataset:
 \item \textbf{About 5 tiles.} Do not fit thresholds. If anything, learn the prompt (textual inversion), and check
       the result on a few held-out pixels, because on some datasets it is below zero labels.
 \item \textbf{25 tiles or more.} Train a small network on them and fuse it with SAM~3, fitting the fusion on
-      held-out halves. Spread the labels over many tiles and scenes.
+      held-out halves. Label tiles of the area to be mapped, spread over many tiles and scenes; on LoveDA,
+      labels from one region did not help elsewhere.
 \item \textbf{Report the budget.} State how many labelled tiles of the evaluated dataset were used for anything,
       including thresholds.
 \end{enumerate}
@@ -920,7 +934,9 @@ both members of such a pair; a rule that detects the pair without labels is unte
 \paragraph*{LoveDA's split}
 LoveDA tiles carry no scene identity, so its labelled and evaluation tiles can be neighbours. \emph{Analysis:} on
 tiles that touch no labelled tile the 25-tile lead changes from \rvLeakAllXXV{} to \rvLeakCleanXXV{}
-(Sec.~\ref{sec:robust}).
+(Sec.~\ref{sec:robust}). With all labels taken from one region it disappears (\rvRegFTXXV{}), also on evaluation
+tiles of the labelled domain. \emph{Mitigation:} label tiles spread over the area to be mapped; how far labels
+travel between regions of one dataset is open.
 
 \paragraph*{Tiles as the unit of labels}
 A LoveDA tile holds \rvTilePxLove{}\,M pixels on the label grid and a DLRSD tile \rvTilePxDlr{}\,M, and the label points
@@ -958,7 +974,8 @@ five (\eqLBSSXXVLove{} on LoveDA, \eqLBSSXXVDlr{} on DLRSD). We predicted that s
 clearly behind textual inversion; they are, on Potsdam and Vaihingen. We predicted that self-training would reach
 \(+1.0\) on three datasets; it reached it on one. We predicted that the image would help the cross-dataset
 combiner and that its two seeds would agree in sign; neither held. We predicted that a panel of specialists added
-to SAM~3 would help on most datasets; it hurt on all. In each case the pre-registered consequence was applied: the
+to SAM~3 would help on most datasets; it hurt on all. We predicted that the fused model would still lead with
+labels from one LoveDA region; it did not (Sec.~\ref{sec:robust}). In each case the pre-registered consequence was applied: the
 direction was closed and no second variant was tried on the same tiles.
 
 % =====================================================================
@@ -968,7 +985,8 @@ direction was closed and no second variant was tried on the same tiles.
 A frozen SAM~3 has made the zero-label map good enough that the old question, whether to label thousands of
 tiles, has given way to a new one: what to do with a few. Our answer is graded by budget. With about five tiles,
 leave the model alone or learn its prompt. From twenty-five, train a small network on them and fuse it with the
-frozen model; this beats tuning the decision rule on every dataset we tested, and the closest published few-shot
+frozen model, with the labelled tiles spread over the area to be mapped; this beats tuning the decision rule on
+every dataset we tested, and the closest published few-shot
 method, in the configuration we could run, on every dataset where both ran. Below that sits a negative result that we consider equally useful: five
 different ways of doing without target labels, including training on four other labelled datasets, do not come
 close to twenty-five tiles. The information is in the target's own labels. The order of the fused and tuned
