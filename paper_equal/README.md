@@ -1,14 +1,21 @@
 # paper_equal: the equal-label paper
 
 `main.tex` asks one question: what should n labelled tiles of the target dataset be spent on when SAM 3 is frozen?
+`supplement.tex` holds the tables and checks the main text summarises. `RESPONSE.md` answers the external reviews.
 
 - Every measured number is a macro. `numbers_equal.tex` is generated:
-  `python scripts/make_equal_macros.py` (self-test: `--check`). Numbers quoted from other papers are in
+  `python scripts/make_equal_macros.py` (self-test: `--check`); `numbers_revision.tex` likewise by
+  `python scripts/make_revision_macros.py` (self-test: `--check`). Numbers quoted from other papers are in
   `numbers_cited.tex`, each with the page it was read from. Older macros come from `../paper/numbers.tex`,
   `../paper_context/numbers.tex` and `../paper_audit/numbers_*.tex`.
-- Figures 1, 3 and 4 are drawn in the source (TikZ, pgfplots); figure 2 is `docs/fig13_threshold_law.pdf`.
-- Build: `latexmk -pdf main.tex`. `IEEEtran.cls` and `IEEEtran.bst` must be on the TeX path (they are not committed).
+- Figures 1, 3 and 4 are drawn in the source (TikZ, pgfplots); figure 2 is `docs/fig13_threshold_law.pdf`;
+  supplement figure S2 is `fig_qual.png` (`scripts/make_qual_fig.py`).
+- Build: the two documents reference each other through `xr-hyper` (main → supplement tables, supplement → main
+  sections with prefix `M-`), so compile both, twice: `latexmk -pdf supplement.tex main.tex; latexmk -pdf -g
+  supplement.tex main.tex`. `IEEEtran.cls` and `IEEEtran.bst` must be on the TeX path (they are not committed).
 
-Owed before submission: a qualitative figure (maps come from the fusion-extension run), the
-25-tile fused arm on a CLIP pipeline and the fused model on unlabelled classes (both in `prereg/predict_fusion_ext.md`, running 14 Nov), and the full text
-of FoMA (cited from its abstract only).
+Owed before submission:
+- results of the revision GPU queue still running (T10, G2, D, G1; `prereg/predict_revision_gpu*.md`);
+- main text to 9 pages plus references (11 now; the limitations change with T10/D/G1, so the last cut waits for them);
+- the full text of FoMA (cited from its abstract only); ConInfer's DOI from its IEEE Xplore page;
+- the repository link for the paper (anonymised mirror or public release): the authors' decision.
