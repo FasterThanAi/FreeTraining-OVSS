@@ -608,6 +608,8 @@ near-syn. & DLRSD & buildings & gated & +0.03 [\(-\)0.03, +0.13] & +1.79 [+1.13,
 \newcommand{\rvVsgateHi}{+5.16}  % max
 \newcommand{\rvVazero}{3}  % V draws with alpha 0
 \newcommand{\rvVadraws}{30}  % V unit-dataset-draws
+\newcommand{\rvVlossPairsUav}{\cls{tree} \(\to\) \cls{vegetation}, \cls{human} \(\to\) \cls{background}}  % V third: labelled class -> unlabelled class it loses to (> 3 IoU)
+\newcommand{\rvVlossPairsDlr}{\cls{sea} \(\to\) \cls{water}, \cls{tanks} \(\to\) \cls{pavement}, \cls{grass} \(\to\) \cls{field}, \cls{court} \(\to\) \cls{field}}  % V third: labelled class -> unlabelled class it loses to (> 3 IoU)
 \newcommand{\rvVpartRefLove}{20.7}  % V syn partner IoU ref, mean of draws
 \newcommand{\rvVpartKeepLove}{34.3}  % V syn partner IoU keep, mean of draws
 \newcommand{\rvVpartGateLove}{33.7}  % V syn partner IoU gate, mean of draws
@@ -623,6 +625,15 @@ near-syn. & DLRSD & buildings & gated & +0.03 [\(-\)0.03, +0.13] & +1.79 [+1.13,
 \newcommand{\rvVpartRefDlr}{0.0}  % V syn partner IoU ref, mean of draws
 \newcommand{\rvVpartKeepDlr}{0.0}  % V syn partner IoU keep, mean of draws
 \newcommand{\rvVpartGateDlr}{0.0}  % V syn partner IoU gate, mean of draws
+\newcommand{\rvGthreeBarShare}{0.6}  % G3 draw 0 barren share of labelled pixels, region
+\newcommand{\rvGthreeBarShareRand}{5.7}  % random 25 tiles
+\newcommand{\rvGthreeBarNet}{0.1}  % G3 draw 0 network-alone barren IoU
+\newcommand{\rvGthreeBarNetRand}{37.8}  % Stage C random draw
+\newcommand{\rvGthreeWatNet}{47.3}  % G3 draw 1 water IoU, region network
+\newcommand{\rvGthreeWatNetRand}{69.3}  % random network
+\newcommand{\rvGthreeWatShare}{9.9}  % G3 draw 1 water share, region
+\newcommand{\rvGthreeWatShareRand}{12.0}  % random
+\newcommand{\rvGthreeRho}{0.37}  % rank correlation share vs network IoU
 \newcommand{\rvGoffDiffLove}{+0.33}  % T10 gate: offloaded - recorded, five support tiles
 \newcommand{\rvGoffDiffPots}{+0.71}  % T10 gate: offloaded - recorded, five support tiles
 \newcommand{\rvGoffDiffVaih}{+0.13}  % T10 gate: offloaded - recorded, five support tiles

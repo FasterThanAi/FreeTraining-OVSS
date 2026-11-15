@@ -17,6 +17,10 @@ import numpy as np
 DS = ('loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd')
 
 
+def k_ok(kv):
+    return not isinstance(kv[1], list)
+
+
 def iou(C, k):
     tp = C[k, k]
     den = C[k].sum() + C[:, k].sum() - tp
@@ -47,13 +51,20 @@ def main():
                 z = np.load(d_out / ('V_%s_%s_d%d.npz' % (unit, ds, d)), allow_pickle=True)
                 meta = json.loads(str(z['meta']))
                 r = dict(alpha=meta['alpha'])
+                # root cause (15 Nov): labelled classes that lose > 3 IoU under the neutral rule, and where they go
+                R_, K_ = z['R_U'].sum(0), z['U_keep'].sum(0)
+                cls = meta['classes']
+                r['losses'] = [dict(cls=cls[k], ref=iou(R_, k), keep=iou(K_, k),
+                                    to={(cls[t] if t < len(cls) else 'catch-all'): float(100 * K_[k, t] / K_[k].sum())
+                                        for t in np.argsort(-K_[k])[:2]})
+                               for k in meta['real'] if k not in meta['unseen'] and iou(K_, k) - iou(R_, k) < -3]
                 if unit == 'syn':
                     for arm, k in (('ref', 'R_U'), ('keep', 'U_keep'), ('gate', 'U_gate')):
                         C = z[k].sum(0)
                         r['partner_' + arm] = iou(C, plan[ds]['partner'])
                         r['held_' + arm] = iou(C, plan[ds]['held'])
                 rec['draws']['%s|%s|%d' % (unit, ds, d)] = r
-                print(unit, ds, d, ' '.join('%s %.2f' % kv for kv in r.items()))
+                print(unit, ds, d, ' '.join('%s %.2f' % kv for kv in r.items() if k_ok(kv)), '| losses:', '; '.join('%s %.1f->%.1f to %s' % (x['cls'], x['ref'], x['keep'], max(x['to'], key=x['to'].get)) for x in r['losses']))
     al = [v['alpha'] for v in rec['draws'].values()]
     rec['alpha_zero'] = [k for k, v in rec['draws'].items() if v['alpha'] == 0]
     rec['n_draws'] = len(al)

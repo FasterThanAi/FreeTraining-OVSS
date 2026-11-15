@@ -258,10 +258,33 @@ def build():
         if HAS('unseen25/v_diag.json'):
             VD = R('unseen25/v_diag.json')
             put('rvVazero', str(len(VD['alpha_zero'])), 'V draws with alpha 0'); put('rvVadraws', str(VD['n_draws']), 'V unit-dataset-draws')
+            for ds in ('uavid', 'dlrsd'):                               # root cause of V2/V3 (descriptive)
+                pairs = []
+                for d in range(3):
+                    for x in VD['draws'][f'third|{ds}|{d}'].get('losses', []):
+                        to = max(x['to'], key=x['to'].get)
+                        if to != x['cls'] and (x['cls'], to) not in pairs:
+                            pairs.append((x['cls'], to))
+                put('rvVlossPairs' + TAG[ds], ', '.join(f'\\cls{{{a_}}} \\(\\to\\) \\cls{{{b_}}}' for a_, b_ in pairs),
+                    'V third: labelled class -> unlabelled class it loses to (> 3 IoU)')
             for ds in DS:
                 dd = [VD['draws'][f'syn|{ds}|{d}'] for d in range(3)]
                 for arm in ('ref', 'keep', 'gate'):
                     put(f'rvVpart{arm.capitalize()}{TAG[ds]}', f"{sum(x['partner_' + arm] for x in dd) / 3:.1f}", f'V syn partner IoU {arm}, mean of draws')
+    # ---- G3 root cause (descriptive, scripts/g3_diag.py)
+    if HAS('label_curve/g3_diag.json'):
+        G = R('label_curve/g3_diag.json')
+        d0 = G['draws']['0']
+        put('rvGthreeBarShare', f"{d0['region_share']['barren']:.1f}", 'G3 draw 0 barren share of labelled pixels, region')
+        put('rvGthreeBarShareRand', f"{d0['random_share']['barren']:.1f}", 'random 25 tiles')
+        put('rvGthreeBarNet', f"{d0['region_net']['barren']:.1f}", 'G3 draw 0 network-alone barren IoU')
+        put('rvGthreeBarNetRand', f"{d0['random_net']['barren']:.1f}", 'Stage C random draw')
+        d1 = G['draws']['1']
+        put('rvGthreeWatNet', f"{d1['region_net']['water']:.1f}", 'G3 draw 1 water IoU, region network')
+        put('rvGthreeWatNetRand', f"{d1['random_net']['water']:.1f}", 'random network')
+        put('rvGthreeWatShare', f"{d1['region_share']['water']:.1f}", 'G3 draw 1 water share, region')
+        put('rvGthreeWatShareRand', f"{d1['random_share']['water']:.1f}", 'random')
+        put('rvGthreeRho', f"{G['spearman_share_vs_region_net']:.2f}", 'rank correlation share vs network IoU')
     # ---- T10 gate G-off (stopped the part): lines printed by label_curve.py tigate into the run log
     import re
     if HAS('label_curve/run_log.txt'):

@@ -199,6 +199,18 @@ none.
 \end{longtable}
 \end{small}
 
+\paragraph{Labels from one region: why the network fails (descriptive, \texttt{scripts/g3\_diag.py})}
+We checked that the collapse of the network alone in part G3 is not a fault of our code. The region networks are
+trained by the same code as the random-draw networks; only the choice of tiles differs. They learn every class that
+their labels contain, but they learn less of it. In draw 0 \cls{barren} is \rvGthreeBarShare\% of the labelled
+pixels (\rvGthreeBarShareRand\% in the random draw), and the network's barren IoU is \rvGthreeBarNet{}
+(\rvGthreeBarNetRand{} for the random-draw network). Class scarcity is not the whole cause. In draw 1 \cls{water} has
+\rvGthreeWatShare\% of the labelled pixels (\rvGthreeWatShareRand\% at random), yet its IoU is \rvGthreeWatNet{}
+against \rvGthreeWatNetRand{}. Over the 18 class-draws the rank correlation between a class's labelled share and its
+IoU is \rvGthreeRho{}. Both causes come from the labels, not the code: rare classes in the region, and a regional look
+that does not carry to other regions. (The random-draw IoUs are on Stage C's evaluation tiles, not on the
+other regions.)
+
 % =====================================================================
 \section{What a labelled tile contains}
 \label{sec:s_effort}
@@ -274,7 +286,11 @@ unit & dataset & unlabelled & rule & unlabelled & labelled & land-cover & partne
 \end{table}
 
 \emph{Descriptive, not predictions} (\texttt{scripts/v\_diag.py}). DLRSD's partner \cls{\rvVpartnerDlr} has IoU
-\rvVpartRefDlr{} under the reference in every draw, so V4 and V5 test nothing there for the partner. The fit set
+\rvVpartRefDlr{} under the reference in every draw, so V4 and V5 test nothing there for the partner. Where the neutral rule costs the labelled classes in the third unit (V2, V3),
+the cause is again a near-synonym that is left unlabelled. Labelled classes losing more than 3 IoU, with where most
+of their pixels go: UAVid \rvVlossPairsUav; DLRSD \rvVlossPairsDlr. Where the network favours the labelled name, the neutral rule
+gives the unlabelled name the same network term, so SAM~3's score decides between them, and here it prefers the
+unlabelled name. The fit set
 \(\alpha=0\) in \rvVazero{} of \rvVadraws{} unit-dataset-draws (LoveDA third draw 0; DLRSD near-synonym draws 1 and
 2); every rule then equals the reference, and those draws enter the means as zeros. Partner IoU, reference
 \(\to\) neutral \(\to\) gated, mean of draws: UAVid \rvVpartRefUav{} \(\to\) \rvVpartKeepUav{} \(\to\)
