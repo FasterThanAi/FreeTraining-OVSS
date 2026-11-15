@@ -25,7 +25,9 @@
 \pgfplotsset{compat=1.17}
 \usepgfplotslibrary{groupplots}
 \usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
+\usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
+\externaldocument{supplement}
 
 \graphicspath{{../docs/}}
 \input{../paper/numbers}
@@ -601,7 +603,7 @@ well.
 \caption{The same arms in mIoU over all classes, catch-all included: gain over the zero-label model, mean of three
 draws. Bold: the best use in each block. DLRSD has no catch-all class, so its numbers equal
 Table~\ref{tab:ladder}. Recomputed from the stored per-tile confusion matrices of the label-curve run. The 95\%
-scene interval and the spread over draws of every cell, in both metrics, are in the supplement (Table~S2).}
+scene interval and the spread over draws of every cell, in both metrics, are in the supplement (Table~\ref{tab:s_table}).}
 \label{tab:full}
 \setlength{\tabcolsep}{2.5pt}
 \resizebox{\columnwidth}{!}{%
@@ -658,7 +660,7 @@ fused SAM~3 scores within \rvKrepMax{}). The fused model beats the tuned one on 
 \rvKfcHi{} with every interval above zero, more than on SAM~3. Here the gain comes from the network: the fused CLIP
 model is within about a point of the network alone on four datasets and \rvKssDlr{} below it on DLRSD. The stronger
 model still matters once fused: SAM~3's fused model is ahead of CLIP's by \rvKskPosLo{} to \rvKskPosHi{} on
-\rvKskPosN{} datasets, though not on \rvKskNeg{} (\rvKskLove{}). Supplement, Table~S8.
+\rvKskPosN{} datasets, though not on \rvKskNeg{} (\rvKskLove{}). Supplement, Table~\ref{tab:s_clip}.
 
 \subsection{The closest published method on the same tiles}
 Textual inversion is the strongest SAM~3-only use on the two ISPRS datasets. At 25 tiles it gains
@@ -700,6 +702,26 @@ vegetation (\rvUworstShareRefUav\% without the network), so \cls{tree} falls fro
 the other \rvUnoLoss{} datasets no labelled class loses. The fused model therefore keeps the open vocabulary for
 classes that are distinct from the labelled ones; a class that is a near-synonym of a labelled class should be
 labelled too. We tried no second rule on these tiles.
+
+\paragraph*{At 25 tiles, with a second rule}
+We then repeated the test at 25 tiles, on new units fixed before any network was trained: the same third of the
+classes, and a \emph{near-synonym} unit. For the near-synonym unit, the zero-label model's confusions on the
+labelled pools pick, per dataset, the class \(b\) that receives the largest share of another class \(a\)'s pixels;
+\(b\) is never labelled and its \emph{partner} \(a\) is (UAVid: \cls{\rvVheldUav} with partner \cls{\rvVpartnerUav},
+\rvVshareUav\% of whose pixels it takes). We also named a second rule, chosen after the 200-tile failure:
+\emph{gated}, under which an unlabelled class keeps a pixel only where the model without the network also gives it
+that class. Supplement Table~\ref{tab:s_unlab25} has every cell. With a third of the classes unlabelled, the neutral
+rule again keeps the unlabelled classes on four datasets (UAVid \rvVKeepUnUav{}), but at 25 tiles it costs the
+labelled classes on UAVid (\rvVKeepLabUav{}) and DLRSD (\rvVKeepLabDlr{}). The near-synonym failure is not general,
+against our prediction: under the neutral rule the partner gains on LoveDA (\rvVsKeepPartLove{}), Potsdam and
+Vaihingen, and collapses only on UAVid (\rvVsKeepPartUav{}). Under the gated rule neither the partner nor the
+unlabelled class loses more than one point against the model without the network on four datasets (UAVid partner
+\rvVsGatePartUav{}). The exception is LoveDA's unlabelled class (\rvVsGateUnLove{}). Over all real classes it is
+above that model on all five datasets in the near-synonym unit (\rvVsgateLo{} to \rvVsgateHi{}). In the third unit it
+is above it on \rvVgateAbove{} datasets, and on UAVid (\rvVGateLandUav{}) and DLRSD (\rvVGateLandDlr{}) its interval
+contains zero. Two limits apply. DLRSD's partner, \cls{\rvVpartnerDlr}, is never found even without the network
+(IoU \rvVpartRefDlr{}), so its test there is empty. In \rvVazero{} of the \rvVadraws{} unit-dataset-draws the fit set
+\(\alpha=0\), where every rule equals the model without the network.
 
 \subsection{Cost}
 Table~\ref{tab:cost} lists what each use costs on one 16\,GB card. The decision-only arms cost seconds once the
@@ -909,7 +931,8 @@ For a user with a frozen SAM~3 and a new dataset:
       the result on a few held-out pixels, because on some datasets it is below zero labels.
 \item \textbf{25 tiles or more.} Train a small network on them and fuse it with SAM~3, fitting the fusion on
       held-out halves. Label tiles of the area to be mapped, spread over many tiles and scenes; on LoveDA,
-      labels from one region did not help elsewhere.
+      labels from one region did not help elsewhere. If some classes stay unlabelled, use the gated rule
+      (Sec.~\ref{sec:unlab}), and label a class together with its near-synonyms where you can.
 \item \textbf{Report the budget.} State how many labelled tiles of the evaluated dataset were used for anything,
       including thresholds.
 \end{enumerate}
@@ -928,8 +951,11 @@ most of the work. Learned words and textual inversion were not run on CLIP, and 
 
 \paragraph*{Unlabelled classes under fusion}
 The neutral rule keeps unlabelled classes on four datasets and fails on UAVid. \emph{Analysis:} the loss sits in one
-near-synonym pair (\cls{tree} labelled, \cls{vegetation} not; Sec.~\ref{sec:unlab}). \emph{Mitigation:} label
-both members of such a pair; a rule that detects the pair without labels is untested.
+near-synonym pair (\cls{tree} labelled, \cls{vegetation} not; Sec.~\ref{sec:unlab}); at 25 tiles the same kind of
+pair, picked by a rule on the other datasets, did not fail. \emph{Mitigation:} the gated rule, named after the
+failure and tested on new units at 25 tiles, removes the UAVid loss and never falls clearly below the model without
+the network over all real classes; it loses \rvVsGateUnLove{} on one unlabelled class (LoveDA). Labelling both
+members of a near-synonym pair remains the safe choice.
 
 \paragraph*{LoveDA's split}
 LoveDA tiles carry no scene identity, so its labelled and evaluation tiles can be neighbours. \emph{Analysis:} on
@@ -975,8 +1001,11 @@ clearly behind textual inversion; they are, on Potsdam and Vaihingen. We predict
 \(+1.0\) on three datasets; it reached it on one. We predicted that the image would help the cross-dataset
 combiner and that its two seeds would agree in sign; neither held. We predicted that a panel of specialists added
 to SAM~3 would help on most datasets; it hurt on all. We predicted that the fused model would still lead with
-labels from one LoveDA region; it did not (Sec.~\ref{sec:robust}). In each case the pre-registered consequence was applied: the
-direction was closed and no second variant was tried on the same tiles.
+labels from one LoveDA region; it did not (Sec.~\ref{sec:robust}). We predicted that, with a third of the classes
+unlabelled at 25 tiles, the neutral rule would raise the labelled classes on four datasets, and that a
+near-synonym partner would lose under it on three; the first failed on UAVid and DLRSD, the second held only on
+UAVid (Sec.~\ref{sec:unlab}). In each case the pre-registered consequence was applied, and no second variant was
+tried on the same unit.
 
 % =====================================================================
 \section{Conclusion}
@@ -990,8 +1019,8 @@ every dataset we tested, and the closest published few-shot
 method, in the configuration we could run, on every dataset where both ran. Below that sits a negative result that we consider equally useful: five
 different ways of doing without target labels, including training on four other labelled datasets, do not come
 close to twenty-five tiles. The information is in the target's own labels. The order of the fused and tuned
-models also holds on a CLIP pipeline. Which tiles to label, and how to keep unlabelled near-synonyms of labelled
-classes under fusion, are the open questions we would work on next.
+models also holds on a CLIP pipeline. Which tiles to label is the open question we would work on next; a simple
+gate keeps classes nobody labelled, but it was chosen after a failure and has been tested at one budget.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}

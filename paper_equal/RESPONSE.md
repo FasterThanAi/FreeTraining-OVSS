@@ -43,7 +43,8 @@ limitation, with the reason).
   `vegetation` is not; 89% of tree pixels go to vegetation, tree IoU 56.4 → 1.6. DLRSD shows the same, smaller
   (`trees` → `field`).
 - **Paper.** Sec. V "Classes that were never labelled" (rewritten), supplement S6, Limitations.
-- **Open.** The 50%-labelled split; a label-free rule for near-synonym pairs.
+- **Open.** The 50%-labelled split. At 25 tiles (part V, second round, point 2) the near-synonym failure is UAVid-only
+  and a gated rule, named after it, removes it.
 
 ## W3. The catch-all sentence — done (it was wrong)
 
@@ -102,7 +103,7 @@ limitation, with the reason).
   and −8.09 below it on DLRSD; the gain there is the network's. Fused SAM 3 beats fused CLIP on 4 of 5 (+3.49 to
   +6.21), not on LoveDA (−1.19 [−2.16, −0.15]).
 - **Paper.** Sec. V-C paragraph "Another foundation model"; abstract clause; Limitations "One foundation model for
-  most arms" (learned words and textual inversion were not run on CLIP); supplement S9 (Table S8). Example maps
+  most arms" (learned words and textual inversion were not run on CLIP); supplement S9 (Table S9). Example maps
   chosen by rule (median and 10th-percentile tile) in supplement S10.
 
 ## W9. The 22-step audit — done
@@ -152,14 +153,29 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
 - G2: five support tiles with two more support seeds.
 - Predictions: ten > five (T3); fused still ahead with ten, averaged over three seeds (T4 ⭐); the margin shrinks (T5).
 
-## 2. Unlabelled classes only at 200 tiles — running (part V)
+## 2. Unlabelled classes only at 200 tiles — done (part V; V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅)
 
 - Part V repeats the test at 25 tiles (the recommended budget) with part U's unit, and adds a near-synonym unit chosen
   by a fixed rule before training: on the labelled pools, the class that absorbs most of another class's pixels under
   the zero-label model is left unlabelled (LoveDA agricultural/barren, Potsdam grass/tree, Vaihingen tree/grass, UAVid
-  vegetation/tree, DLRSD buildings/mobile home).
-- It also tests one new rule, named before the run: an unlabelled class keeps a pixel only where the zero-network
-  reference also gives it that class (gated rule). Part U's 200-tile verdict is not revisited.
+  vegetation/tree, DLRSD buildings/mobile home). It also tests one new rule, named before the run: an unlabelled
+  class keeps a pixel only where the zero-network reference also gives it that class (gated rule). Part U's 200-tile
+  verdict is not revisited. Scorecard `results/unseen25/SCORECARD.md`.
+- **Third unit (a third of the classes unlabelled), neutral rule − reference.** Unlabelled classes kept on 4 of 5
+  (LoveDA +1.67, Potsdam −0.58, Vaihingen −0.22, DLRSD −0.14; UAVid −8.21) (V1 ✅). Labelled classes gain on LoveDA,
+  Potsdam, Vaihingen (+5.03 to +7.38) but **lose on UAVid (−12.26) and DLRSD (−3.70)** (V2 ⛔, V3 ⛔).
+- **Near-synonym unit.** The failure is **not** general (V4 ⛔, predicted to hold): under the neutral rule the
+  partner gains on LoveDA (+13.57), Potsdam (+2.39) and Vaihingen (+3.13), and collapses only on UAVid (tree −35.72).
+- **Gated rule.** Partner and held class both ≥ −1.0 on 4 of 5 (V5 ✅; UAVid partner −0.26); LoveDA's held class
+  `agricultural` −1.19 [−1.93, −0.54] fails it. Over all real classes the gated model is above the reference on 5 of 5
+  in the near-synonym unit (+1.09 to +5.16) and on 3 of 5 in the third unit (UAVid −0.15, DLRSD −0.56, intervals
+  contain 0). V6 ✅: gated ≥ neutral − 0.5 on 4 of 5 (LoveDA −0.61).
+- **Limits (descriptive, `scripts/v_diag.py`).** DLRSD's partner `mobile home` has IoU 0.0 under the reference in all
+  draws, so V4/V5 test nothing there for the partner. The fit set α = 0 in 3 of 30 unit-dataset-draws (every rule then
+  equals the reference).
+- **Paper.** Sec. V "Classes that were never labelled" (new paragraph "At 25 tiles, with a second rule"),
+  recommendation 3 (use the gated rule; label near-synonyms together), Limitations, "Predictions that failed",
+  conclusion; supplement S6 (Table S7).
 
 ## 3. Generalisation beyond SAM 3 — done (part K)
 

@@ -208,6 +208,17 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   dataset-draws positive; textual-inversion paired interval > 0 on 3 of 3.
 - R4 effort: a LoveDA tile 1.05 M pixels, DLRSD 0.07 M; 25 DLRSD tiles hold 13.7 of 17 classes.
 
+**REVISION GPU PART V (classes never labelled at 25 tiles) SCORED 15 Nov (`e90ab84`, `results/unseen25/SCORECARD.md`):
+V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅.**
+- Third unit, neutral − reference: unlabelled kept on 4 of 5 (UAVid −8.21); labelled lose on UAVid −12.26, DLRSD −3.70.
+- Near-synonym unit: the partner collapses only on UAVid (tree −35.72); gains on LoveDA +13.57, Potsdam, Vaihingen.
+- Gated rule (pre-registered second rule): partner and held ≥ −1.0 on 4 of 5 (LoveDA held −1.19); land-cover above
+  the reference 5 of 5 (syn) and 3 of 5 (third; UAVid, DLRSD intervals contain 0).
+- Descriptive (`scripts/v_diag.py`, `results/unseen25/v_diag.json`): DLRSD partner `mobile home` IoU 0 under the
+  reference (V4/V5 empty there); α = 0 in 3 of 30 unit-dataset-draws.
+- Paper: Sec. V paragraph "At 25 tiles, with a second rule", recommendation (gated rule), limitation, failed
+  predictions, conclusion; supplement Table S7. Main now references supplement labels through `xr-hyper`.
+
 ⛔ **REVISION GPU PART G3 (LoveDA regions) SCORED 15 Nov (`d9291f7`, `results/label_curve/SCORECARD.md`): X1 ⛔ X2 ⛔ X3 ✅.**
 - Labels (pool 200, subset 25) from one connected region of the reassembled layout, evaluation on the others.
 - Gains over zero labels at 25: tuned −1.61, network alone −20.32, fused −3.41; fused − tuned −1.80 [−2.72, −0.85]
@@ -223,7 +234,7 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 - Fused − tuned on CLIP: LoveDA +10.43, Potsdam +14.73, Vaihingen +28.17, UAVid +20.38, DLRSD +4.46 (intervals > 0).
 - **Reading:** on CLIP the fused model ≈ the network alone (+0.44 / +1.10 / −0.75 / −0.85; DLRSD −8.09: one α cannot
   pick "network alone"). Fused SAM 3 − fused CLIP +3.49 to +6.21 on 4 of 5, LoveDA −1.19 [−2.16, −0.15].
-- Paper: Sec. V-C "Another foundation model", supplement S9 (Table S8); example maps by rule in S10
+- Paper: Sec. V-C "Another foundation model", supplement S9 (Table S9); example maps by rule in S10
   (`scripts/make_qual_fig.py`; LoveDA draw 0 has α = 0, so its fused map has no network term).
 - Revision GPU queue (`scripts/run_revision_gpu.sh`, parts G3 V T10 G2 D G1, ~145 h) launches after the lever fits.
 

@@ -472,3 +472,154 @@ DLRSD & 31.6 & 30.9 & 35.3 & 43.4 & +4.46 [+3.79, +5.15] & +3.23 [+1.97, +4.51] 
 \newcommand{\rvRegSameNetCC}{\(-\)4.85}  % G3 same-domain network alone (descriptive)
 \newcommand{\rvRegOtherLo}{52}  % share of evaluation tiles from the other domain
 \newcommand{\rvRegOtherHi}{74}  % 
+\newcommand{\rvPredVOne}{\(\checkmark\)}  % unseen25 V1 verdict
+\newcommand{\rvPredVTwo}{\(\times\)}  % unseen25 V2 verdict
+\newcommand{\rvPredVThree}{\(\times\)}  % unseen25 V3 verdict
+\newcommand{\rvPredVFour}{\(\times\)}  % unseen25 V4 verdict
+\newcommand{\rvPredVFive}{\(\checkmark\)}  % unseen25 V5 verdict
+\newcommand{\rvPredVSix}{\(\checkmark\)}  % unseen25 V6 verdict
+\newcommand{\rvVKeepUnLove}{+1.67 [+0.94, +2.44]}  % V third U_keep - ref, unlabelled
+\newcommand{\rvVsKeepUnLove}{\(-\)0.44 [\(-\)1.38, +0.64]}  % V syn U_keep - ref, unlabelled
+\newcommand{\rvVKeepLabLove}{+5.03 [+3.81, +6.23]}  % V third U_keep - ref, labelled
+\newcommand{\rvVsKeepLabLove}{+5.57 [+4.19, +6.92]}  % V syn U_keep - ref, labelled
+\newcommand{\rvVKeepLandLove}{+3.91 [+3.06, +4.72]}  % V third U_keep - ref, land
+\newcommand{\rvVsKeepLandLove}{+4.57 [+3.39, +5.75]}  % V syn U_keep - ref, land
+\newcommand{\rvVsKeepPartLove}{+13.57 [+9.79, +17.24]}  % V syn U_keep - ref, partner
+\newcommand{\rvVGateUnLove}{\(-\)0.14 [\(-\)0.25, \(-\)0.05]}  % V third U_gate - ref, unlabelled
+\newcommand{\rvVsGateUnLove}{\(-\)1.19 [\(-\)1.93, \(-\)0.54]}  % V syn U_gate - ref, unlabelled
+\newcommand{\rvVGateLabLove}{+5.02 [+3.82, +6.20]}  % V third U_gate - ref, labelled
+\newcommand{\rvVsGateLabLove}{+6.43 [+5.09, +7.66]}  % V syn U_gate - ref, labelled
+\newcommand{\rvVGateLandLove}{+3.30 [+2.50, +4.09]}  % V third U_gate - ref, land
+\newcommand{\rvVsGateLandLove}{+5.16 [+4.01, +6.24]}  % V syn U_gate - ref, land
+\newcommand{\rvVsGatePartLove}{+13.02 [+9.28, +16.80]}  % V syn U_gate - ref, partner
+\newcommand{\rvVnaiveUnLove}{\(-\)24.27 [\(-\)26.01, \(-\)22.32]}  % V third plain - ref, unlabelled
+\newcommand{\rvVheldLove}{agricultural}  % V syn held class
+\newcommand{\rvVpartnerLove}{barren}  % V syn partner
+\newcommand{\rvVshareLove}{20}  % V syn share of partner pixels given to held (zero labels)
+\newcommand{\rvVKeepUnPots}{\(-\)0.58 [\(-\)0.95, \(-\)0.24]}  % V third U_keep - ref, unlabelled
+\newcommand{\rvVsKeepUnPots}{+0.80 [\(-\)0.38, +1.89]}  % V syn U_keep - ref, unlabelled
+\newcommand{\rvVKeepLabPots}{+7.38 [+6.31, +8.49]}  % V third U_keep - ref, labelled
+\newcommand{\rvVsKeepLabPots}{+1.80 [+1.17, +2.40]}  % V syn U_keep - ref, labelled
+\newcommand{\rvVKeepLandPots}{+4.20 [+3.52, +4.91]}  % V third U_keep - ref, land
+\newcommand{\rvVsKeepLandPots}{+1.60 [+0.98, +2.19]}  % V syn U_keep - ref, land
+\newcommand{\rvVsKeepPartPots}{+2.39 [+1.47, +3.31]}  % V syn U_keep - ref, partner
+\newcommand{\rvVGateUnPots}{+0.14 [+0.08, +0.24]}  % V third U_gate - ref, unlabelled
+\newcommand{\rvVsGateUnPots}{+0.27 [\(-\)0.02, +0.53]}  % V syn U_gate - ref, unlabelled
+\newcommand{\rvVGateLabPots}{+7.49 [+6.39, +8.62]}  % V third U_gate - ref, labelled
+\newcommand{\rvVsGateLabPots}{+1.92 [+1.34, +2.48]}  % V syn U_gate - ref, labelled
+\newcommand{\rvVGateLandPots}{+4.55 [+3.87, +5.23]}  % V third U_gate - ref, land
+\newcommand{\rvVsGateLandPots}{+1.59 [+1.12, +2.04]}  % V syn U_gate - ref, land
+\newcommand{\rvVsGatePartPots}{+3.07 [+2.32, +3.94]}  % V syn U_gate - ref, partner
+\newcommand{\rvVnaiveUnPots}{\(-\)24.07 [\(-\)26.28, \(-\)21.33]}  % V third plain - ref, unlabelled
+\newcommand{\rvVheldPots}{grass}  % V syn held class
+\newcommand{\rvVpartnerPots}{tree}  % V syn partner
+\newcommand{\rvVsharePots}{51}  % V syn share of partner pixels given to held (zero labels)
+\newcommand{\rvVKeepUnVaih}{\(-\)0.22 [\(-\)0.41, \(-\)0.08]}  % V third U_keep - ref, unlabelled
+\newcommand{\rvVsKeepUnVaih}{+0.83 [+0.39, +1.43]}  % V syn U_keep - ref, unlabelled
+\newcommand{\rvVKeepLabVaih}{+6.01 [+5.08, +6.92]}  % V third U_keep - ref, labelled
+\newcommand{\rvVsKeepLabVaih}{+2.36 [+1.99, +2.81]}  % V syn U_keep - ref, labelled
+\newcommand{\rvVKeepLandVaih}{+3.52 [+2.93, +4.08]}  % V third U_keep - ref, land
+\newcommand{\rvVsKeepLandVaih}{+2.06 [+1.72, +2.45]}  % V syn U_keep - ref, land
+\newcommand{\rvVsKeepPartVaih}{+3.13 [+2.23, +3.91]}  % V syn U_keep - ref, partner
+\newcommand{\rvVGateUnVaih}{+0.01 [\(-\)0.16, +0.13]}  % V third U_gate - ref, unlabelled
+\newcommand{\rvVsGateUnVaih}{+0.01 [+0.01, +0.01]}  % V syn U_gate - ref, unlabelled
+\newcommand{\rvVGateLabVaih}{+6.03 [+5.12, +6.92]}  % V third U_gate - ref, labelled
+\newcommand{\rvVsGateLabVaih}{+2.41 [+2.07, +2.80]}  % V syn U_gate - ref, labelled
+\newcommand{\rvVGateLandVaih}{+3.62 [+3.05, +4.18]}  % V third U_gate - ref, land
+\newcommand{\rvVsGateLandVaih}{+1.93 [+1.66, +2.24]}  % V syn U_gate - ref, land
+\newcommand{\rvVsGatePartVaih}{+3.21 [+2.56, +3.78]}  % V syn U_gate - ref, partner
+\newcommand{\rvVnaiveUnVaih}{\(-\)35.83 [\(-\)38.55, \(-\)32.58]}  % V third plain - ref, unlabelled
+\newcommand{\rvVheldVaih}{tree}  % V syn held class
+\newcommand{\rvVpartnerVaih}{grass}  % V syn partner
+\newcommand{\rvVshareVaih}{20}  % V syn share of partner pixels given to held (zero labels)
+\newcommand{\rvVKeepUnUav}{\(-\)8.21 [\(-\)9.84, \(-\)6.07]}  % V third U_keep - ref, unlabelled
+\newcommand{\rvVsKeepUnUav}{\(-\)11.66 [\(-\)14.53, \(-\)8.16]}  % V syn U_keep - ref, unlabelled
+\newcommand{\rvVKeepLabUav}{\(-\)12.26 [\(-\)14.36, \(-\)10.32]}  % V third U_keep - ref, labelled
+\newcommand{\rvVsKeepLabUav}{\(-\)5.82 [\(-\)7.36, \(-\)4.60]}  % V syn U_keep - ref, labelled
+\newcommand{\rvVKeepLandUav}{\(-\)10.91 [\(-\)12.75, \(-\)8.97]}  % V third U_keep - ref, land
+\newcommand{\rvVsKeepLandUav}{\(-\)6.80 [\(-\)8.43, \(-\)5.27]}  % V syn U_keep - ref, land
+\newcommand{\rvVsKeepPartUav}{\(-\)35.72 [\(-\)41.50, \(-\)30.02]}  % V syn U_keep - ref, partner
+\newcommand{\rvVGateUnUav}{+0.01 [+0.00, +0.02]}  % V third U_gate - ref, unlabelled
+\newcommand{\rvVsGateUnUav}{+0.17 [+0.08, +0.29]}  % V syn U_gate - ref, unlabelled
+\newcommand{\rvVGateLabUav}{\(-\)0.23 [\(-\)0.61, +0.20]}  % V third U_gate - ref, labelled
+\newcommand{\rvVsGateLabUav}{+1.28 [+0.42, +1.64]}  % V syn U_gate - ref, labelled
+\newcommand{\rvVGateLandUav}{\(-\)0.15 [\(-\)0.40, +0.13]}  % V third U_gate - ref, land
+\newcommand{\rvVsGateLandUav}{+1.09 [+0.37, +1.40]}  % V syn U_gate - ref, land
+\newcommand{\rvVsGatePartUav}{\(-\)0.26 [\(-\)1.00, +0.46]}  % V syn U_gate - ref, partner
+\newcommand{\rvVnaiveUnUav}{\(-\)17.28 [\(-\)20.72, \(-\)15.30]}  % V third plain - ref, unlabelled
+\newcommand{\rvVheldUav}{vegetation}  % V syn held class
+\newcommand{\rvVpartnerUav}{tree}  % V syn partner
+\newcommand{\rvVshareUav}{43}  % V syn share of partner pixels given to held (zero labels)
+\newcommand{\rvVKeepUnDlr}{\(-\)0.14 [\(-\)1.18, +1.15]}  % V third U_keep - ref, unlabelled
+\newcommand{\rvVsKeepUnDlr}{\(-\)0.94 [\(-\)1.63, \(-\)0.22]}  % V syn U_keep - ref, unlabelled
+\newcommand{\rvVKeepLabDlr}{\(-\)3.70 [\(-\)5.22, \(-\)2.36]}  % V third U_keep - ref, labelled
+\newcommand{\rvVsKeepLabDlr}{+1.82 [+1.17, +2.53]}  % V syn U_keep - ref, labelled
+\newcommand{\rvVKeepLandDlr}{\(-\)2.44 [\(-\)3.54, \(-\)1.39]}  % V third U_keep - ref, land
+\newcommand{\rvVsKeepLandDlr}{+1.66 [+1.04, +2.34]}  % V syn U_keep - ref, land
+\newcommand{\rvVsKeepPartDlr}{+0.00 [+0.00, +0.00]}  % V syn U_keep - ref, partner
+\newcommand{\rvVGateUnDlr}{\(-\)0.09 [\(-\)0.47, +0.28]}  % V third U_gate - ref, unlabelled
+\newcommand{\rvVsGateUnDlr}{+0.03 [\(-\)0.03, +0.13]}  % V syn U_gate - ref, unlabelled
+\newcommand{\rvVGateLabDlr}{\(-\)0.82 [\(-\)2.11, +0.34]}  % V third U_gate - ref, labelled
+\newcommand{\rvVsGateLabDlr}{+1.79 [+1.13, +2.51]}  % V syn U_gate - ref, labelled
+\newcommand{\rvVGateLandDlr}{\(-\)0.56 [\(-\)1.41, +0.19]}  % V third U_gate - ref, land
+\newcommand{\rvVsGateLandDlr}{+1.69 [+1.07, +2.37]}  % V syn U_gate - ref, land
+\newcommand{\rvVsGatePartDlr}{+0.00 [+0.00, +0.00]}  % V syn U_gate - ref, partner
+\newcommand{\rvVnaiveUnDlr}{\(-\)2.99 [\(-\)4.94, \(-\)0.84]}  % V third plain - ref, unlabelled
+\newcommand{\rvVheldDlr}{buildings}  % V syn held class
+\newcommand{\rvVpartnerDlr}{mobile home}  % V syn partner
+\newcommand{\rvVshareDlr}{87}  % V syn share of partner pixels given to held (zero labels)
+% unseen25 tables
+\newcommand{\rvVRows}{%
+third & LoveDA & road, forest & plain & \(-\)24.27 [\(-\)26.01, \(-\)22.32] & +5.36 [+4.00, +6.77] & \(-\)4.52 [\(-\)5.57, \(-\)3.34] & -- \\
+third & LoveDA & road, forest & neutral & +1.67 [+0.94, +2.44] & +5.03 [+3.81, +6.23] & +3.91 [+3.06, +4.72] & -- \\
+third & LoveDA & road, forest & gated & \(-\)0.14 [\(-\)0.25, \(-\)0.05] & +5.02 [+3.82, +6.20] & +3.30 [+2.50, +4.09] & -- \\
+third & Potsdam & building, car & plain & \(-\)24.07 [\(-\)26.28, \(-\)21.33] & +3.99 [+2.60, +5.41] & \(-\)7.24 [\(-\)8.51, \(-\)5.72] & -- \\
+third & Potsdam & building, car & neutral & \(-\)0.58 [\(-\)0.95, \(-\)0.24] & +7.38 [+6.31, +8.49] & +4.20 [+3.52, +4.91] & -- \\
+third & Potsdam & building, car & gated & +0.14 [+0.08, +0.24] & +7.49 [+6.39, +8.62] & +4.55 [+3.87, +5.23] & -- \\
+third & Vaihingen & building, car & plain & \(-\)35.83 [\(-\)38.55, \(-\)32.58] & +2.35 [+1.14, +3.59] & \(-\)12.92 [\(-\)14.52, \(-\)11.16] & -- \\
+third & Vaihingen & building, car & neutral & \(-\)0.22 [\(-\)0.41, \(-\)0.08] & +6.01 [+5.08, +6.92] & +3.52 [+2.93, +4.08] & -- \\
+third & Vaihingen & building, car & gated & +0.01 [\(-\)0.16, +0.13] & +6.03 [+5.12, +6.92] & +3.62 [+3.05, +4.18] & -- \\
+third & UAVid & road, vegetation & plain & \(-\)17.28 [\(-\)20.72, \(-\)15.30] & +5.95 [+3.12, +8.28] & \(-\)1.79 [\(-\)4.45, \(-\)0.14] & -- \\
+third & UAVid & road, vegetation & neutral & \(-\)8.21 [\(-\)9.84, \(-\)6.07] & \(-\)12.26 [\(-\)14.36, \(-\)10.32] & \(-\)10.91 [\(-\)12.75, \(-\)8.97] & -- \\
+third & UAVid & road, vegetation & gated & +0.01 [+0.00, +0.02] & \(-\)0.23 [\(-\)0.61, +0.20] & \(-\)0.15 [\(-\)0.40, +0.13] & -- \\
+third & DLRSD & 6 classes, as in Table~\ref{tab:s_unlab} & plain & \(-\)2.99 [\(-\)4.94, \(-\)0.84] & +3.98 [+2.39, +5.56] & +1.52 [+0.07, +2.97] & -- \\
+third & DLRSD & 6 classes, as in Table~\ref{tab:s_unlab} & neutral & \(-\)0.14 [\(-\)1.18, +1.15] & \(-\)3.70 [\(-\)5.22, \(-\)2.36] & \(-\)2.44 [\(-\)3.54, \(-\)1.39] & -- \\
+third & DLRSD & 6 classes, as in Table~\ref{tab:s_unlab} & gated & \(-\)0.09 [\(-\)0.47, +0.28] & \(-\)0.82 [\(-\)2.11, +0.34] & \(-\)0.56 [\(-\)1.41, +0.19] & -- \\
+near-syn. & LoveDA & agricultural & plain & \(-\)46.32 [\(-\)50.12, \(-\)42.13] & +6.69 [+5.43, +7.92] & \(-\)2.15 [\(-\)3.37, \(-\)0.85] & -- \\
+near-syn. & LoveDA & agricultural & neutral & \(-\)0.44 [\(-\)1.38, +0.64] & +5.57 [+4.19, +6.92] & +4.57 [+3.39, +5.75] & +13.57 [+9.79, +17.24] \\
+near-syn. & LoveDA & agricultural & gated & \(-\)1.19 [\(-\)1.93, \(-\)0.54] & +6.43 [+5.09, +7.66] & +5.16 [+4.01, +6.24] & +13.02 [+9.28, +16.80] \\
+near-syn. & Potsdam & grass & plain & \(-\)5.14 [\(-\)7.08, \(-\)3.11] & +2.92 [+1.98, +3.78] & +1.31 [+0.31, +2.26] & -- \\
+near-syn. & Potsdam & grass & neutral & +0.80 [\(-\)0.38, +1.89] & +1.80 [+1.17, +2.40] & +1.60 [+0.98, +2.19] & +2.39 [+1.47, +3.31] \\
+near-syn. & Potsdam & grass & gated & +0.27 [\(-\)0.02, +0.53] & +1.92 [+1.34, +2.48] & +1.59 [+1.12, +2.04] & +3.07 [+2.32, +3.94] \\
+near-syn. & Vaihingen & tree & plain & \(-\)13.41 [\(-\)15.60, \(-\)11.33] & +1.88 [+1.48, +2.36] & \(-\)1.17 [\(-\)1.83, \(-\)0.48] & -- \\
+near-syn. & Vaihingen & tree & neutral & +0.83 [+0.39, +1.43] & +2.36 [+1.99, +2.81] & +2.06 [+1.72, +2.45] & +3.13 [+2.23, +3.91] \\
+near-syn. & Vaihingen & tree & gated & +0.01 [+0.01, +0.01] & +2.41 [+2.07, +2.80] & +1.93 [+1.66, +2.24] & +3.21 [+2.56, +3.78] \\
+near-syn. & UAVid & vegetation & plain & \(-\)25.69 [\(-\)32.49, \(-\)20.40] & +7.40 [+5.67, +8.77] & +1.88 [\(-\)0.47, +3.64] & -- \\
+near-syn. & UAVid & vegetation & neutral & \(-\)11.66 [\(-\)14.53, \(-\)8.16] & \(-\)5.82 [\(-\)7.36, \(-\)4.60] & \(-\)6.80 [\(-\)8.43, \(-\)5.27] & \(-\)35.72 [\(-\)41.50, \(-\)30.02] \\
+near-syn. & UAVid & vegetation & gated & +0.17 [+0.08, +0.29] & +1.28 [+0.42, +1.64] & +1.09 [+0.37, +1.40] & \(-\)0.26 [\(-\)1.00, +0.46] \\
+near-syn. & DLRSD & buildings & plain & +0.14 [\(-\)0.91, +1.19] & +1.79 [+1.10, +2.50] & +1.69 [+1.04, +2.37] & -- \\
+near-syn. & DLRSD & buildings & neutral & \(-\)0.94 [\(-\)1.63, \(-\)0.22] & +1.82 [+1.17, +2.53] & +1.66 [+1.04, +2.34] & +0.00 [+0.00, +0.00] \\
+near-syn. & DLRSD & buildings & gated & +0.03 [\(-\)0.03, +0.13] & +1.79 [+1.13, +2.51] & +1.69 [+1.07, +2.37] & +0.00 [+0.00, +0.00] \\}
+\newcommand{\rvVgateAbove}{3}  % third: gated land-cover interval above 0
+\newcommand{\rvVgateWithin}{2}  % third: gated land-cover interval contains 0
+\newcommand{\rvVgateBelow}{0}  % third: gated land-cover interval below 0
+\newcommand{\rvVsgateAbove}{5}  % syn: gated land-cover interval above 0
+\newcommand{\rvVsgateLo}{+1.09}  % syn gated land min
+\newcommand{\rvVsgateHi}{+5.16}  % max
+\newcommand{\rvVazero}{3}  % V draws with alpha 0
+\newcommand{\rvVadraws}{30}  % V unit-dataset-draws
+\newcommand{\rvVpartRefLove}{20.7}  % V syn partner IoU ref, mean of draws
+\newcommand{\rvVpartKeepLove}{34.3}  % V syn partner IoU keep, mean of draws
+\newcommand{\rvVpartGateLove}{33.7}  % V syn partner IoU gate, mean of draws
+\newcommand{\rvVpartRefPots}{55.2}  % V syn partner IoU ref, mean of draws
+\newcommand{\rvVpartKeepPots}{57.6}  % V syn partner IoU keep, mean of draws
+\newcommand{\rvVpartGatePots}{58.3}  % V syn partner IoU gate, mean of draws
+\newcommand{\rvVpartRefVaih}{58.2}  % V syn partner IoU ref, mean of draws
+\newcommand{\rvVpartKeepVaih}{61.4}  % V syn partner IoU keep, mean of draws
+\newcommand{\rvVpartGateVaih}{61.5}  % V syn partner IoU gate, mean of draws
+\newcommand{\rvVpartRefUav}{37.3}  % V syn partner IoU ref, mean of draws
+\newcommand{\rvVpartKeepUav}{1.6}  % V syn partner IoU keep, mean of draws
+\newcommand{\rvVpartGateUav}{37.1}  % V syn partner IoU gate, mean of draws
+\newcommand{\rvVpartRefDlr}{0.0}  % V syn partner IoU ref, mean of draws
+\newcommand{\rvVpartKeepDlr}{0.0}  % V syn partner IoU keep, mean of draws
+\newcommand{\rvVpartGateDlr}{0.0}  % V syn partner IoU gate, mean of draws

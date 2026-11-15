@@ -1,0 +1,191 @@
+{
+ "note": "descriptive, not pre-registered; IoU on the 300 evaluation tiles of each draw",
+ "draws": {
+  "third|loveda|0": {
+   "alpha": 0.0
+  },
+  "third|loveda|1": {
+   "alpha": 1.0
+  },
+  "third|loveda|2": {
+   "alpha": 1.0
+  },
+  "third|potsdam|0": {
+   "alpha": 0.5
+  },
+  "third|potsdam|1": {
+   "alpha": 1.0
+  },
+  "third|potsdam|2": {
+   "alpha": 1.0
+  },
+  "third|vaihingen|0": {
+   "alpha": 1.0
+  },
+  "third|vaihingen|1": {
+   "alpha": 0.5
+  },
+  "third|vaihingen|2": {
+   "alpha": 0.5
+  },
+  "third|uavid|0": {
+   "alpha": 0.5
+  },
+  "third|uavid|1": {
+   "alpha": 1.0
+  },
+  "third|uavid|2": {
+   "alpha": 1.0
+  },
+  "third|dlrsd|0": {
+   "alpha": 0.5
+  },
+  "third|dlrsd|1": {
+   "alpha": 0.25
+  },
+  "third|dlrsd|2": {
+   "alpha": 0.25
+  },
+  "syn|loveda|0": {
+   "alpha": 1.0,
+   "partner_ref": 14.522699964728403,
+   "held_ref": 50.805472285672955,
+   "partner_keep": 28.190435159338428,
+   "held_keep": 50.17089069587444,
+   "partner_gate": 28.140307436770915,
+   "held_gate": 50.91938410042092
+  },
+  "syn|loveda|1": {
+   "alpha": 2.0,
+   "partner_ref": 28.46801401138641,
+   "held_ref": 47.852500104907584,
+   "partner_keep": 41.91874967625222,
+   "held_keep": 47.493579037208484,
+   "partner_gate": 41.884623252726634,
+   "held_gate": 47.52346366042261
+  },
+  "syn|loveda|2": {
+   "alpha": 1.0,
+   "partner_ref": 19.188468784790615,
+   "held_ref": 43.57206870715961,
+   "partner_keep": 32.780423116840176,
+   "held_keep": 43.25303779465532,
+   "partner_gate": 31.204853954680857,
+   "held_gate": 40.218771824310515
+  },
+  "syn|potsdam|0": {
+   "alpha": 0.25,
+   "partner_ref": 50.33708942054585,
+   "held_ref": 56.55544962061133,
+   "partner_keep": 51.45468666331014,
+   "held_keep": 56.36435730392312,
+   "partner_gate": 51.7466481570877,
+   "held_gate": 56.55028947653442
+  },
+  "syn|potsdam|1": {
+   "alpha": 0.25,
+   "partner_ref": 61.60664295540978,
+   "held_ref": 59.551927434363506,
+   "partner_keep": 61.172678659257635,
+   "held_keep": 59.363251127574095,
+   "partner_gate": 63.346498842938416,
+   "held_gate": 59.546604815719945
+  },
+  "syn|potsdam|2": {
+   "alpha": 0.5,
+   "partner_ref": 53.80072224628319,
+   "held_ref": 59.67453341019951,
+   "partner_keep": 60.280804102888155,
+   "held_keep": 62.45994890196921,
+   "partner_gate": 59.86947610159008,
+   "held_gate": 60.49618277082795
+  },
+  "syn|vaihingen|0": {
+   "alpha": 0.25,
+   "partner_ref": 58.72798545498776,
+   "held_ref": 68.9182206277885,
+   "partner_keep": 62.03621584993138,
+   "held_keep": 70.7939523589768,
+   "partner_gate": 61.541844941376176,
+   "held_gate": 68.93352935447354
+  },
+  "syn|vaihingen|1": {
+   "alpha": 0.25,
+   "partner_ref": 58.569759766450595,
+   "held_ref": 72.060429476352,
+   "partner_keep": 61.64590533748433,
+   "held_keep": 72.02417747132354,
+   "partner_gate": 61.644290121338315,
+   "held_gate": 72.06941021728287
+  },
+  "syn|vaihingen|2": {
+   "alpha": 0.5,
+   "partner_ref": 57.44689774253068,
+   "held_ref": 72.98364526025065,
+   "partner_keep": 60.44535807286017,
+   "held_keep": 73.64890183102088,
+   "partner_gate": 61.193993609518394,
+   "held_gate": 72.9836587139019
+  },
+  "syn|uavid|0": {
+   "alpha": 1.0,
+   "partner_ref": 1.7346453158025552,
+   "held_ref": 33.774164255788,
+   "partner_keep": 2.5253078136937916,
+   "held_keep": 34.029494693871975,
+   "partner_gate": 2.7328941302305374,
+   "held_gate": 34.107003045689865
+  },
+  "syn|uavid|1": {
+   "alpha": 1.0,
+   "partner_ref": 44.482675799743404,
+   "held_ref": 45.73553759116088,
+   "partner_keep": 1.207737293665898,
+   "held_keep": 33.725753641626945,
+   "partner_gate": 43.715716935205215,
+   "held_gate": 45.78592693851529
+  },
+  "syn|uavid|2": {
+   "alpha": 1.0,
+   "partner_ref": 65.78579835662403,
+   "held_ref": 56.944718394258906,
+   "partner_keep": 1.1018271946798273,
+   "held_keep": 33.72176591967372,
+   "partner_gate": 64.78287610979916,
+   "held_gate": 57.072747833424756
+  },
+  "syn|dlrsd|0": {
+   "alpha": 0.25,
+   "partner_ref": 0.0,
+   "held_ref": 59.886758206528974,
+   "partner_keep": 0.0,
+   "held_keep": 57.07596562034957,
+   "partner_gate": 0.0,
+   "held_gate": 59.988624328787196
+  },
+  "syn|dlrsd|1": {
+   "alpha": 0.0,
+   "partner_ref": 0.0,
+   "held_ref": 63.556293297650704,
+   "partner_keep": 0.0,
+   "held_keep": 63.556293297650704,
+   "partner_gate": 0.0,
+   "held_gate": 63.556293297650704
+  },
+  "syn|dlrsd|2": {
+   "alpha": 0.0,
+   "partner_ref": 0.0,
+   "held_ref": 60.56354692419691,
+   "partner_keep": 0.0,
+   "held_keep": 60.56354692419691,
+   "partner_gate": 0.0,
+   "held_gate": 60.56354692419691
+  }
+ },
+ "alpha_zero": [
+  "third|loveda|0",
+  "syn|dlrsd|1",
+  "syn|dlrsd|2"
+ ],
+ "n_draws": 30
+}

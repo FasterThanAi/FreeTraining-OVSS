@@ -221,6 +221,47 @@ def build():
             put(f'rvRegSameNet{NT[n]}', sg(m['same']['network']), 'G3 same-domain network alone (descriptive)')
         oth = [100 * v['other']['n'] / (v['other']['n'] + v['same']['n']) for k, v in RD['draws'].items() if k.startswith('25|')]
         put('rvRegOtherLo', f'{min(oth):.0f}', 'share of evaluation tiles from the other domain'); put('rvRegOtherHi', f'{max(oth):.0f}', '')
+    # ---- part V: classes never labelled at 25 tiles (results/unseen25/unseen25.json; v_diag.json descriptive)
+    if HAS('unseen25/unseen25.json'):
+        U5 = R('unseen25/unseen25.json')
+        PV = {p['id'].split()[0]: p for p in U5['predictions']}
+        for k, w in (('V1', 'One'), ('V2', 'Two'), ('V3', 'Three'), ('V4', 'Four'), ('V5', 'Five'), ('V6', 'Six')):
+            put('rvPredV' + w, '\\(\\checkmark\\)' if PV[k]['ok'] else '\\(\\times\\)', f'unseen25 {k} verdict')
+        T3, SY, plan = U5['results']['third'], U5['results']['syn'], U5['plan']
+        for ds in DS:
+            t = TAG[ds]
+            for arm, a_ in (('U_keep', 'Keep'), ('U_gate', 'Gate')):
+                for m, m_ in (('unlabelled', 'Un'), ('labelled', 'Lab'), ('land', 'Land')):
+                    put(f'rvV{a_}{m_}{t}', cid(T3[ds][arm][m]), f'V third {arm} - ref, {m}')
+                    put(f'rvVs{a_}{m_}{t}', cid(SY[ds][arm][m]), f'V syn {arm} - ref, {m}')
+                put(f'rvVs{a_}Part{t}', cid(SY[ds][arm]['partner']), f'V syn {arm} - ref, partner')
+            put('rvVnaiveUn' + t, cid(T3[ds]['U_naive']['unlabelled']), 'V third plain - ref, unlabelled')
+            put('rvVheld' + t, plan[ds]['held_name'], 'V syn held class'); put('rvVpartner' + t, plan[ds]['partner_name'], 'V syn partner')
+            put('rvVshare' + t, f"{100 * plan[ds]['share']:.0f}", 'V syn share of partner pixels given to held (zero labels)')
+        rows = []
+        for unit, S_ in (('third', T3), ('syn', SY)):
+            for ds in DS:
+                cls = ', '.join(S_[ds]['classes']) if len(S_[ds]['classes']) <= 3 else '%d classes, as in Table~\\ref{tab:s_unlab}' % len(S_[ds]['classes'])
+                for arm, nm in (('U_naive', 'plain'), ('U_keep', 'neutral'), ('U_gate', 'gated')):
+                    v = S_[ds][arm]
+                    pt = cid(v['partner']) if 'partner' in v else '--'
+                    rows.append(f"{unit if unit == 'third' else 'near-syn.'} & {NAME[ds]} & {cls} & {nm} & {cid(v['unlabelled'])} & "
+                                f"{cid(v['labelled'])} & {cid(v['land'])} & {pt} \\\\")
+        put('rvVRows', '\n'.join(rows), 'unseen25 tables')
+        gl = [T3[ds]['U_gate']['land'] for ds in DS]
+        put('rvVgateAbove', str(sum(g['lo'] > 0 for g in gl)), 'third: gated land-cover interval above 0')
+        put('rvVgateWithin', str(sum(g['lo'] <= 0 <= g['hi'] for g in gl)), 'third: gated land-cover interval contains 0')
+        put('rvVgateBelow', str(sum(g['hi'] < 0 for g in gl)), 'third: gated land-cover interval below 0')
+        sl = [SY[ds]['U_gate']['land'] for ds in DS]
+        put('rvVsgateAbove', str(sum(g['lo'] > 0 for g in sl)), 'syn: gated land-cover interval above 0')
+        put('rvVsgateLo', sg(min(g['est'] for g in sl)), 'syn gated land min'); put('rvVsgateHi', sg(max(g['est'] for g in sl)), 'max')
+        if HAS('unseen25/v_diag.json'):
+            VD = R('unseen25/v_diag.json')
+            put('rvVazero', str(len(VD['alpha_zero'])), 'V draws with alpha 0'); put('rvVadraws', str(VD['n_draws']), 'V unit-dataset-draws')
+            for ds in DS:
+                dd = [VD['draws'][f'syn|{ds}|{d}'] for d in range(3)]
+                for arm in ('ref', 'keep', 'gate'):
+                    put(f'rvVpart{arm.capitalize()}{TAG[ds]}', f"{sum(x['partner_' + arm] for x in dd) / 3:.1f}", f'V syn partner IoU {arm}, mean of draws')
     return M
 
 
@@ -244,7 +285,11 @@ def check(M):
             'rvKskLove': r'\(-\)1.19 [\(-\)2.16, \(-\)0.15]', 'rvKssDlr': r'\(-\)8.09 [\(-\)9.57, \(-\)6.59]',
             'rvKsamUav': '+2.03 [+1.18, +2.55]', 'rvKpassOne': '5',
             'rvRegFTXXV': r'\(-\)1.80 [\(-\)2.72, \(-\)0.85]', 'rvRegFusedXXV': r'\(-\)3.41 [\(-\)4.53, \(-\)2.30]',
-            'rvRegSameFTXXV': r'\(-\)1.01'}
+            'rvRegSameFTXXV': r'\(-\)1.01',
+            'rvVKeepUnLove': '+1.67 [+0.94, +2.44]', 'rvVKeepUnUav': r'\(-\)8.21 [\(-\)9.84, \(-\)6.07]',
+            'rvVsKeepPartUav': r'\(-\)35.72 [\(-\)41.50, \(-\)30.02]', 'rvVsGatePartLove': '+13.02 [+9.28, +16.80]',
+            'rvVsGateUnLove': r'\(-\)1.19 [\(-\)1.93, \(-\)0.54]', 'rvVGateLandUav': r'\(-\)0.15 [\(-\)0.40, +0.13]',
+            'rvPredVOne': r'\(\checkmark\)', 'rvPredVFour': r'\(\times\)'}
     bad = [(k, M[k][0], v) for k, v in want.items() if M[k][0] != v]
     for b in bad:
         print('MISMATCH', b)
