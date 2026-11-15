@@ -100,3 +100,40 @@ Total with G1 ≈ 145 h.
 Part V: one near-synonym class per dataset, chosen by a rule on the zero-label model; one network seed per half.
 T10: offloading is a change to where tensors live, verified by the five-support gate, not a run of their code as
 released. D: UAVid draws share one labelled pool; draws 3–9 use a fresh pixel sample for the tuned fit.
+
+## Amendment A1 — part T10 re-opened (15 Nov 2026, after gate G-off failed; before any rerun or ten-tile run)
+
+**What happened.** G-off: offloaded five-support textual inversion vs record, land-cover on Stage B's 300 tiles,
+draw 0: LoveDA +0.33, Potsdam +0.71, Vaihingen +0.13; Potsdam is over the 0.5 limit, so the part stopped
+(`results/label_curve/T10_GATE.md`). The user asked (15 Nov) to re-open T10 and to establish that a failure is not
+caused by our code.
+
+**Cause analysis done before this amendment (CPU, logs only).**
+- Code: `offload_features()` patches only `TextualTrainer.encode_image` (result `.to('cpu')`) and `cat_tree`
+  (concatenation, then `.to('cuda')`). The authors' trainer draws its randomness from `random.Random(0)` and a CPU
+  `torch.Generator`, so no random stream depends on the tensor device. bfloat16 values are copied exactly. The
+  negative pool (`ti.py`) also goes through `encode_image` and `cat_tree`. Token caches are tagged `_off`, so the
+  offloaded run trained afresh.
+- Logs: on all three datasets the pre-training support-fit lines (same support tiles, same features, same forward
+  pass) are identical between the record and the offloaded run. Every class's final fit differs slightly on all three
+  datasets (e.g. Potsdam `car` 0.632 vs 0.684, LoveDA `agricultural` 0.676 vs 0.717). The divergence starts in
+  training, as GPU non-determinism in the backward pass would cause.
+- Not yet known: how far a plain rerun (no offloading) moves from the record. That is measured first.
+
+**N (noise, new).** Two plain reruns (no `--offload`, same support pick, support seed 0), draw 0, 25 tiles, five
+support tiles, LoveDA, Potsdam and Vaihingen, written to separate output folders. ν = the largest |rerun − record|
+in land-cover over the six reruns.
+
+**G-off′ (revised gate, replaces G-off for T10).** Offloading passes on a dataset if |offloaded − record| ≤ max(0.5,
+ν). The verdict of G-off stays ⛔ in the record; G-off′ is reported beside it.
+
+**T10 runs whatever G-off′ says** (the user's instruction). Ten support tiles, `--offload`, three draws, support
+seeds 0, 1, 2, as in §3. T3, T4 ⭐, T5 are scored as written. If G-off′ fails, every T10 verdict is printed with
+"offloading not shown equivalent". Descriptive, not a prediction: at draw 0, ten offloaded minus five offloaded (the
+same code path).
+
+**If ten support tiles do not fit even with offloading,** the stop is diagnosed (which tensor, which step) before
+anything else is changed; any further memory change needs its own amendment.
+
+**Order.** After the revision queue ends (ALL_DONE): textual inversion peaks at 11.2 GB and cannot share the 16 GB
+card with the queue's jobs. Runner `scripts/run_t10_reopen.sh`; scoring `scripts/t10_diag.py`.
