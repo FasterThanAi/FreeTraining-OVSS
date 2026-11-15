@@ -208,6 +208,10 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   dataset-draws positive; textual-inversion paired interval > 0 on 3 of 3.
 - R4 effort: a LoveDA tile 1.05 M pixels, DLRSD 0.07 M; 25 DLRSD tiles hold 13.7 of 17 classes.
 
+⛔ **REVISION GPU PART T10 STOPPED AT GATE G-off 15 Nov (`results/label_curve/T10_GATE.md`).** Offloaded five-support
+textual inversion vs record: LoveDA +0.33, Potsdam +0.71 (limit 0.5), Vaihingen +0.13. T3–T5 not scored; ten
+support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured. Paper Limitations say so.
+
 **REVISION GPU PART V (classes never labelled at 25 tiles) SCORED 15 Nov (`e90ab84`, `results/unseen25/SCORECARD.md`):
 V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅.**
 - Third unit, neutral − reference: unlabelled kept on 4 of 5 (UAVid −8.21); labelled lose on UAVid −12.26, DLRSD −3.70.

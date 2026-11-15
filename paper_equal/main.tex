@@ -908,7 +908,10 @@ We gave it at most five support tiles per class, where its paper uses up to ten,
 training seed per cell. Its results here may understate it. \emph{Analysis:} its LoveDA result matches its paper's, and
 on Potsdam and Vaihingen it already wins among the SAM~3-only uses. The fused model's 25-tile margin over it is
 large on LoveDA (\eqDoneLove{}) and small on Vaihingen (\eqDoneVaih{}); with ten support tiles the Vaihingen margin
-could close, and we do not claim it would not.
+could close, and we do not claim it would not. We tried to run ten by keeping the encoded support images in CPU
+memory. A pre-registered gate required that this change leave the five-tile result within 0.5. It moved
+\rvGoffWorst{} by \rvGoffDiffPots{} (LoveDA \rvGoffDiffLove{}, Vaihingen \rvGoffDiffVaih{}), so the ten-tile run
+was stopped.
 
 \paragraph*{Three draws}
 Every comparison rests on three draws of labelled tiles. \emph{Analysis:} the supplement gives an interval and the

@@ -141,7 +141,7 @@ limitation, with the reason).
 Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the same GPU queue as
 `prereg/predict_revision_gpu.md`.
 
-## 1. Textual inversion below its published configuration — running (T10, G2)
+## 1. Textual inversion below its published configuration — T10 stopped at its gate; G2 running
 
 - The qualification "in the configuration we could run" is now in the abstract, the introduction, the results and the
   conclusion.
@@ -152,6 +152,11 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
   datasets. If ten still do not fit, the part stops and is reported as infeasible on this card.
 - G2: five support tiles with two more support seeds.
 - Predictions: ten > five (T3); fused still ahead with ten, averaged over three seeds (T4 ⭐); the margin shrinks (T5).
+- **Outcome (15 Nov): the gate failed, so T10 was not run** (`results/label_curve/T10_GATE.md`). With offloading and
+  five support tiles: LoveDA +0.33, Potsdam **+0.71**, Vaihingen +0.13 against the record (limit 0.5). T3–T5 are not
+  scored. We do not know whether Potsdam's +0.71 is offloading or ordinary run-to-run variation (no rerun noise was
+  measured). The paper's Limitations now say that the ten-tile run was attempted and stopped at its gate; the
+  qualification "in the configuration we could run" stays.
 
 ## 2. Unlabelled classes only at 200 tiles — done (part V; V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅)
 

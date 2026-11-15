@@ -262,6 +262,15 @@ def build():
                 dd = [VD['draws'][f'syn|{ds}|{d}'] for d in range(3)]
                 for arm in ('ref', 'keep', 'gate'):
                     put(f'rvVpart{arm.capitalize()}{TAG[ds]}', f"{sum(x['partner_' + arm] for x in dd) / 3:.1f}", f'V syn partner IoU {arm}, mean of draws')
+    # ---- T10 gate G-off (stopped the part): lines printed by label_curve.py tigate into the run log
+    import re
+    if HAS('label_curve/run_log.txt'):
+        g = re.findall(r'(\w+): textual inversion, five support tiles: recorded ([\d.]+), offloaded ([\d.]+)',
+                       open(os.path.join(ROOT, 'results/label_curve/run_log.txt')).read())
+        for ds, r_, o_ in g[-3:]:
+            put('rvGoffDiff' + TAG[ds], sg(float(o_) - float(r_)), 'T10 gate: offloaded - recorded, five support tiles')
+        if g:
+            put('rvGoffWorst', NAME[max(g[-3:], key=lambda x: abs(float(x[2]) - float(x[1])))[0]], 'T10 gate: largest change')
     return M
 
 
