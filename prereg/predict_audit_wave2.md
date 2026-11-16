@@ -145,4 +145,61 @@ CPR-SAM3 in its own env cloned from nothing we use; a one-tile timing smoke test
 
 ## 7. Amendments
 
-(none)
+### A1 (16 Nov 2026): CPR-SAM3 part re-started; its stop diagnosed; OpenEarthMap scope; arm E added
+
+Written before any CPR-SAM3 prediction, map or score exists. Nothing in §1–§6 is changed.
+
+**Status.** RSCLIP (§3) was scored 30–31 Oct (R1–R4 ✅, `results/audit_wave2/SCORECARD.md`). For CPR-SAM3 the
+published-setting prototype banks were built on 31 Oct (64 evaluation images each, no annotation read), and the
+three-tile smoke test then stopped on all three datasets with `ModuleNotFoundError: segearthov3_segmentor`
+before any tile was predicted (`~/outputs/wave2/cpr_*_smoke.log`).
+
+**Root cause: our code, not CPR's.** `scripts/cpr_cache.py` imported
+`cpr_sam3.research.cross_expert_trajectory_consensus.segmentor` *before* calling `setup()`, and it is
+`setup()` → `cpr_sam3.runtime.initialize()` that puts the pinned SegEarth-OV3 checkout on `sys.path`. CPR's
+own `tools/eval.py` imports after `setup()`. Fix: the import moves below `setup()`; a `--check-imports` mode
+(setup and imports, no model built, no GPU memory) joins the self-tests. No design change.
+
+**Version.** CPR-SAM3's remote HEAD is now `906c511` (28 Oct); `git diff --stat 9ab2f54 906c511` is one line
+of `README.md`. The pinned `9ab2f54` is run. SegEarth-OV3 stays at `87e5cc1`.
+
+**Where and when.** Branch `fable/research` (worktree), outputs `~/outputs/wave2`, results
+`results/audit_wave2/`. The runner (`scripts/run_cpr_audit.sh`) waits until the revision GPU queue and the
+T10 re-open have both ended (one GPU job at a time). Smoke test: 10 tiles per dataset. From its s/tile the
+runner estimates the whole part (every CPR pass below); **if the estimate exceeds 24 GPU-hours, or the
+projected cache size exceeds the free disk minus 5 GB, it stops and the user is asked** (CLAUDE.md).
+
+**OpenEarthMap (secondary, §4).** No SegEarth-OV3 cache of OEM with full score stacks exists
+(`~/outputs/oem_tau0.1/cache` holds the top-1 and top-2 scores only), so rung C cannot be computed there.
+OEM gets: G0-C against rung A recomputed from that cache (top-1 class, below τ = 0.1 to the catch-all;
+checked to equal the cache's own final map on every labelled pixel, else OEM stops), G2-C (manuscript
+47.23), G3-C, and under the §2 OEM split (calib 200, region = stem without its trailing `_<n>`, seeds 0–2):
+CPR-pub − A, CPR-cal − A, CPR-cal − CPR-pub, and transduction. OEM enters none of K0–K4 or H (as written:
+primary datasets only). Its rows are descriptive.
+
+**Arm E (new): CPR-SAM3 against the equal-label analysis on the same tiles.** On Stage B's evaluation tiles
+(300 per draw, draws 0–2; Vaihingen, Potsdam, LoveDA), CPR-pub (zero target labels; its bank from evaluation
+images, as published) is compared with the published SegEarth-OV3 (P_A) and with the fused model of the
+equal-label analysis (Stage C `FS`: published SAM 3 fused with a SegFormer-B2 trained on n labelled tiles)
+at every budget of the label curve present when scoring runs (5, 25, 200 from Stage C; 10, 15, 50, 100
+from the revision queue's part G1). Land-cover mIoU; intervals are the equal-label paper's own
+(draw-paired scene bootstrap, draws averaged: `revision_cpu.boot_terms`).
+
+- **Gate G-E.** On every tile, CPR's labelled-pixel count equals the Stage B confusion's (same pixels), and
+  |land(CPR `official`) − land(P_A)| ≤ 0.10 on every draw. Failing it, E is not scored until its cause is found.
+- Records that set the bars (land cover, mean of three draws, these tiles): FS(25) − P_A = Vaihingen +6.38,
+  Potsdam +10.56, LoveDA +4.73; FS(5) − P_A = +2.87, +4.77, −3.19. CPR-SAM3's manuscript claims +2.17 /
+  +2.30 / +2.22 *full* mIoU over SegEarth-OV3 (other tiles, other metric).
+- **E1 ⭐** FS(25) − CPR-pub > 0 with the interval above 0 on ≥ 2 of 3.
+- **E2** FS(5) − CPR-pub > 0 with the interval above 0 on ≥ 2 of 3 (expected on Potsdam and Vaihingen, not
+  LoveDA).
+- **E3 (descriptive)** the price of CPR-SAM3 in labelled tiles: per dataset, the smallest budget n at which
+  FS(n) − CPR-pub has its interval above 0; and CPR-pub − P_A on these tiles.
+
+| outcome | what is written |
+|---|---|
+| E1 holds | a released zero-label method on the same frozen SAM 3 stays below the fused model at 25 labelled tiles; its price in labelled tiles is reported (E3) |
+| E1 fails | CPR-SAM3 matches or beats 25 labelled tiles on that dataset; the equal-label paper reports it beside its own arms with the per-class table and restates its claims against it |
+| G0-C, G-E or G1-C fails | the cause is found first (CLAUDE.md §1); until then CPR rows are "our run of their code" and are not scored against the record |
+
+Every failure of a gate or prediction gets a root cause (our code vs their code vs data) before it is closed.
