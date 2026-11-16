@@ -347,6 +347,187 @@ def cmd_pair(a):
           f"C {cC['d']:+.2f} [{cC['ci'][0]:+.2f}, {cC['ci'][1]:+.2f}] | {GA} scenes")
 
 
+# ---------------------------------------------------------------- arm E (amendment A1)
+GE_TOL = 0.10          # |land(official) - land(P_A)| per draw
+
+
+def equal_core(ds, units, cpr, k, boot, land_fn, full_fn, curve):
+    """Arm E on one dataset. units: equal-label units (ev tiles, real, draw, A = per-tile confusions incl. P_A and
+    FS_<n>); cpr: CprCache of the published bank on the evaluation split; k: CPR grid step to Stage B's grid.
+    boot(ds, units, terms, metric) -> dict(est, lo, hi, per_draw). Adds A['CPR'], A['OFF'] to the units."""
+    pub = cpr.fam.index(cpr.meta['published'])
+    gate = []
+    for u in units:
+        PA = np.asarray(u['A']['P_A'])
+        nc, ncol = PA.shape[1], PA.shape[2]
+        if len(cpr.meta['classes']) != nc or int(cpr.meta['bg_idx']) != int(u['bg']):
+            raise SystemExit(f'{ds}: CPR classes/bg {cpr.meta["classes"]}/{cpr.meta["bg_idx"]} differ from the '
+                             f'equal-label units ({nc} classes, bg {u["bg"]}); fatal')
+        CP = np.zeros((len(u['ev']), nc, ncol), np.int64)
+        OF = np.zeros_like(CP)
+        bad = []
+        for i, n in enumerate(u['ev']):
+            if n not in cpr.files:
+                raise SystemExit(f'{ds}: evaluation tile {n} has no CPR cache; fatal')
+            maps, gt = cpr.load(n, k)
+            c = tile_conf(maps[[0, pub]], gt, nc, ncol)
+            OF[i], CP[i] = c
+            if not np.array_equal(c[0].sum(1), PA[i].sum(1)):      # same labelled pixels, class by class
+                bad.append(n)
+        u['A']['CPR'], u['A']['OFF'] = CP, OF
+        lo_, lp = float(land_fn(OF.sum(0), u)), float(land_fn(PA.sum(0), u))
+        gate.append(dict(draw=u['draw'], tiles_differ=len(bad), first_differ=bad[:3], land_official=lo_,
+                         land_PA=lp, diff=lo_ - lp, ok=bool(not bad and abs(lo_ - lp) <= GE_TOL)))
+    ok = all(g['ok'] for g in gate)
+    o = dict(dataset=ds, published=cpr.meta['published'], gate=gate, gate_ok=ok, n_ev=[len(u['ev']) for u in units])
+    if not ok:
+        return o
+    clean = lambda r: None if r is None else {x: r[x] for x in ('est', 'lo', 'hi', 'per_draw')}  # noqa: E731
+    o['land'] = {key: float(np.mean([land_fn(np.asarray(u['A'][key]).sum(0), u) for u in units]))
+                 for key in ['P_A', 'CPR', 'OFF'] + [f'FS_{n}' for n in curve if all(f'FS_{n}' in u['A'] for u in units)]}
+    o['full'] = {key: float(np.mean([full_fn(np.asarray(u['A'][key]).sum(0), u) for u in units])) for key in o['land']}
+    o['pairs'] = {'CPR-P_A': clean(boot(ds, units, [(1, 'CPR'), (-1, 'P_A')], land_fn)),
+                  'CPR-P_A_full': clean(boot(ds, units, [(1, 'CPR'), (-1, 'P_A')], full_fn))}
+    for n in curve:
+        if all(f'FS_{n}' in u['A'] for u in units):
+            o['pairs'][f'FS{n}-CPR'] = clean(boot(ds, units, [(1, f'FS_{n}'), (-1, 'CPR')], land_fn))
+            o['pairs'][f'FS{n}-CPR_full'] = clean(boot(ds, units, [(1, f'FS_{n}'), (-1, 'CPR')], full_fn))
+    above = [n for n in curve if f'FS{n}-CPR' in o['pairs'] and o['pairs'][f'FS{n}-CPR']['lo'] > 0]
+    o['price'] = min(above) if above else None
+    o['budgets'] = [n for n in curve if f'FS{n}-CPR' in o['pairs']]
+    u0 = units[0]
+    o['iou_draw0'] = {key: core.per_class_iou(np.asarray(u0['A'][key]).sum(0)).tolist()
+                      for key in ('P_A', 'CPR', 'FS_25') if key in u0['A']}
+    return o
+
+
+def cmd_equal(a):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import label_curve as lc
+    import revision_cpu as rc
+    res = {}
+    for ds in a.datasets:
+        cpr = CprCache(a.cpr_tpl.format(ds=ds))
+        if a.grid_stride % cpr.meta['grid']:
+            raise SystemExit('grid stride is not a multiple of the CPR cache grid; fatal')
+        units = lc.units_curve(Path(a.lc_dir).expanduser(), ds)
+        o = equal_core(ds, units, cpr, a.grid_stride // cpr.meta['grid'], rc.boot_terms, rc.M_LAND, rc.M_FULL,
+                       lc.CURVE)
+        c0 = json.loads(str(np.load(lc.PCD / f'C_{ds}_d0_n25.npz', allow_pickle=True)['meta']))
+        o['classes'], o['bg'] = c0['classes'], c0['bg']
+        res[ds] = o
+        g = ', '.join(f"d{x['draw']} {x['diff']:+.3f}/{x['tiles_differ']}" for x in o['gate'])
+        print(f"G-E | {ds} | land(official) - land(P_A) / tiles differing: {g} | {'ok' if o['gate_ok'] else 'FAIL'}")
+        if o['gate_ok']:
+            p = o['pairs']
+            print(f"E | {ds} | CPR-pub {o['land']['CPR']:.2f}, P_A {o['land']['P_A']:.2f} | " + ' | '.join(
+                f"FS{n}-CPR {p[f'FS{n}-CPR']['est']:+.2f} [{p[f'FS{n}-CPR']['lo']:+.2f}, {p[f'FS{n}-CPR']['hi']:+.2f}]"
+                for n in o['budgets']) + f" | price {o['price']}")
+    Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.json).write_text(json.dumps(res, indent=1, default=float))
+
+
+# ---------------------------------------------------------------- OpenEarthMap, rung A only (amendment A1)
+def oem_A(z, tau, bg, g):
+    """Rung A from a top-1/top-2 cache (conf, pred at full resolution): below tau to the catch-all."""
+    pred = z['pred'][::g, ::g].astype(np.int64)
+    return np.where(z['conf'][::g, ::g] < tau, bg, pred)
+
+
+def cmd_oem(a):
+    old = Path(a.old_cache).expanduser()
+    cpr = CprCache(a.cpr)
+    names = sorted(cpr.files)
+    oldn = sorted(p.stem for p in old.glob('*.npz'))
+    if names != oldn:
+        raise SystemExit(f'tile sets differ: CPR {len(names)}, old cache {len(oldn)}; fatal')
+    z0 = np.load(old / f'{names[0]}.npz')
+    classes = [str(c) for c in z0['classes']]
+    nc = len(classes)
+    bg = classes.index(a.catch_all)
+    if len(cpr.meta['classes']) != nc or int(cpr.meta['bg_idx']) != bg:
+        raise SystemExit(f'CPR classes/bg {cpr.meta["classes"]}/{cpr.meta["bg_idx"]} vs {classes}/{bg}; fatal')
+    land, full = stats.land_of(bg), stats.full_of(bg)
+    g, k = a.grid_stride, a.grid_stride // cpr.meta['grid']
+    pub = cpr.fam.index(cpr.meta['published'])
+    CA = np.zeros((len(names), nc, nc), np.int64)
+    CF = np.zeros((len(names), len(cpr.fam), nc, nc), np.int64)
+    CAfull = np.zeros((nc, nc), np.int64)
+    agree = lab = gt_bad = 0
+    for i, n in enumerate(names):
+        z = np.load(old / f'{n}.npz')
+        gt = z['gt'].astype(np.int64)
+        Af = oem_A(z, a.tau, bg, 1)
+        m = gt > 0
+        np.add.at(CAfull, (gt[m] - 1, Af[m]), 1)
+        maps, gtc = cpr.load(n, k)
+        gg = gt[::g, ::g]
+        if gg.shape != gtc.shape or not np.array_equal(gg, gtc):
+            gt_bad += 1
+            continue
+        A = Af[::g, ::g]
+        CA[i] = tile_conf(A[None], gg, nc, nc)[0]
+        CF[i] = tile_conf(maps, gg, nc, nc)
+        mm = gg > 0
+        agree += int((maps[0][mm] == A[mm]).sum())
+        lab += int(mm.sum())
+    if gt_bad:
+        raise SystemExit(f'G3-C FAILED: ground truth differs on {gt_bad} tiles; fatal')
+    a_full_res = full(CAfull)
+    if a.expect_full is not None and abs(a_full_res - a.expect_full) > 0.01:
+        raise SystemExit(f'A-REPRO FAILED: rung A from the old cache gives full mIoU {a_full_res:.2f}, the record '
+                         f'is {a.expect_full:.2f}; fatal')
+    sid, _ = scene_ids(names, a.split_scene_re)
+    off_full, A_full = full(CF[:, 0].sum(0)), full(CA.sum(0))
+    gates = dict(A_repro_full_res=a_full_res, G0C_agree=agree / max(lab, 1), G0C_official_full=off_full,
+                 G0C_baseA_full=A_full, G0C=bool(agree / max(lab, 1) >= 0.995 and abs(off_full - A_full) <= 0.05),
+                 G1C=cpr.meta['g1_mismatch_px'] == 0, G2C_pub_full_all=full(CF[:, pub].sum(0)), G3C=True)
+    e, s, G = paired(CF[:, pub], CA, sid, land)
+    lo, hi = stats.interval(e, s, G)
+    allp = dict(d=e, ci=[lo, hi], scenes=G)
+    rows = {kk: [] for kk in ('pub_A', 'cal_A', 'cal_pub')}
+    draws = []
+    for s_ in a.seeds:
+        cal, evk, how = draw_split(names, names, True, a.calib, s_, a.split_scene_re)
+        ci = [names.index(n) for n in cal]
+        ei = np.array([names.index(n) for n in evk])
+        sc = [land(CF[ci, f].sum(0)) for f in range(len(cpr.fam))]
+        best = int(np.nanargmax(sc[1:])) + 1
+        rows['pub_A'].append(paired(CF[ei, pub], CA[ei], sid[ei], land))
+        rows['cal_A'].append(paired(CF[ei, best], CA[ei], sid[ei], land))
+        rows['cal_pub'].append(paired(CF[ei, best], CF[ei, pub], sid[ei], land))
+        draws.append(dict(seed=s_, how=how, n_cal=len(cal), n_ev=len(evk), chosen=cpr.fam[best],
+                          land=dict(A=land(CA[ei].sum(0)), pub=land(CF[ei, pub].sum(0)), cal=land(CF[ei, best].sum(0))),
+                          full=dict(A=full(CA[ei].sum(0)), pub=full(CF[ei, pub].sum(0)), cal=full(CF[ei, best].sum(0)))))
+    pairs = {kk: combine(v) for kk, v in rows.items()}
+    trans = None
+    if a.cpr_h1 and a.cpr_h2 and a.halves:
+        hv = json.loads(Path(a.halves).read_text())
+        h1, h2 = CprCache(a.cpr_h1), CprCache(a.cpr_h2)
+        half = {n: 1 for n in hv['H1']} | {n: 2 for n in hv['H2']}
+        own = np.zeros((len(names), nc, nc), np.int64)
+        other = np.zeros_like(own)
+        for i, n in enumerate(names):
+            mo, go = (h1 if half[n] == 1 else h2).load(n, k)
+            mx, gx = (h2 if half[n] == 1 else h1).load(n, k)
+            own[i] = tile_conf(mo[[pub]], go, nc, nc)[0]
+            other[i] = tile_conf(mx[[pub]], gx, nc, nc)[0]
+        e, s, G = paired(own, other, sid, land)
+        lo, hi = stats.interval(e, s, G)
+        trans = dict(d=e, ci=[lo, hi], scenes=G, trans_land=land(own.sum(0)), disj_land=land(other.sum(0)))
+    out = dict(dataset='openearthmap', classes=classes, bg=bg, n_tiles=len(names), published=cpr.meta['published'],
+               gates=gates, all_tiles_pub_A=allp, land_all=dict(A=land(CA.sum(0)), pub=land(CF[:, pub].sum(0))),
+               full_all=dict(A=A_full, pub=full(CF[:, pub].sum(0))), draws=draws, pairs=pairs, transduction=trans,
+               iou_all=dict(A=core.per_class_iou(CA.sum(0)).tolist(), pub=core.per_class_iou(CF[:, pub].sum(0)).tolist()))
+    Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.json).write_text(json.dumps(out, indent=1, default=float))
+    print(f"OEM | A from old cache {a_full_res:.2f} full (record {a.expect_full}) | G0-C agree {gates['G0C_agree']:.4f}, "
+          f"official {off_full:.2f} vs A {A_full:.2f} | CPR-pub full (all) {gates['G2C_pub_full_all']:.2f}")
+    print(f"OEM | land: pub-A all tiles {allp['d']:+.2f} [{lo:+.2f}, {hi:+.2f}] | draws: pub-A {pairs['pub_A']['d']:+.2f}, "
+          f"cal-A {pairs['cal_A']['d']:+.2f}, cal-pub {pairs['cal_pub']['d']:+.2f}"
+          + (f" | trans-disj {trans['d']:+.2f}" if trans else ''))
+
+
 # ---------------------------------------------------------------- scorecard
 PRIMARY_CPR = ('vaihingen', 'potsdam', 'loveda')
 PRIMARY_R = ('loveda', 'potsdam', 'vaihingen')
@@ -414,6 +595,53 @@ def cmd_scorecard(a):
           f'| K4 | \\|trans − disj\\| < 0.5 on ≥ 2 of 3 | {k4} of {nc} | {yn(k4 >= 2, 3 if k4 >= 2 else nc)} |',
           f'| H ⭐ | ≤ 2 of 6 primary pairs keep a surviving lead | {surv} of {npairs} | '
           f'{yn(surv <= 2) if npairs == 6 else "⚠️ only " + str(npairs) + " pairs scored"} |']
+    eq = R / 'equal.json'
+    if eq.is_file():
+        E = json.loads(eq.read_text())
+        okE = {d: o for d, o in E.items() if o.get('gate_ok')}
+        L += ['', '## Arm E (amendment A1): CPR-SAM3 against the equal-label fused model, Stage B tiles', '',
+              'Land cover, mean of three draws, 95% draw-paired scene bootstrap interval (the equal-label paper\'s).', '',
+              '| dataset | G-E | P_A | CPR-pub | CPR-pub − P_A | FS(5) − CPR-pub | FS(25) − CPR-pub | price (tiles) |',
+              '|---|---|---|---|---|---|---|---|']
+        cell = lambda r: 'n/a' if r is None else f"{r['est']:+.2f} [{r['lo']:+.2f}, {r['hi']:+.2f}]"  # noqa: E731
+        for d, o in E.items():
+            if not o.get('gate_ok'):
+                L.append(f"| {d} | ⛔ | | | | | | |")
+                continue
+            p = o['pairs']
+            L.append(f"| {d} | ✅ | {o['land']['P_A']:.2f} | {o['land']['CPR']:.2f} | {cell(p['CPR-P_A'])} | "
+                     f"{cell(p.get('FS5-CPR'))} | {cell(p.get('FS25-CPR'))} | "
+                     f"{o['price'] if o['price'] is not None else '> ' + str(max(o['budgets']))} |")
+        L += ['', 'Every budget (land cover, FS(n) − CPR-pub):', '']
+        for d, o in okE.items():
+            L.append(f"- {d}: " + '; '.join(f"n = {n}: {cell(o['pairs'][f'FS{n}-CPR'])}" for n in o['budgets']))
+        e1 = sum(o['pairs'].get('FS25-CPR') is not None and o['pairs']['FS25-CPR']['lo'] > 0 for o in okE.values())
+        e2 = sum(o['pairs'].get('FS5-CPR') is not None and o['pairs']['FS5-CPR']['lo'] > 0 for o in okE.values())
+        ne = len(okE)
+        L += ['', '| | prediction | measured | |', '|---|---|---|---|',
+              f'| E1 ⭐ | FS(25) − CPR-pub > 0, interval above 0, on ≥ 2 of 3 | {e1} of {ne} | '
+              f'{yn(e1 >= 2, 3 if e1 >= 2 else ne)} |',
+              f'| E2 | FS(5) − CPR-pub > 0, interval above 0, on ≥ 2 of 3 | {e2} of {ne} | '
+              f'{yn(e2 >= 2, 3 if e2 >= 2 else ne)} |',
+              f"| E3 | price of CPR-SAM3 in labelled tiles (descriptive) | "
+              + ', '.join(f"{d} {o['price']}" for d, o in okE.items()) + ' | — |']
+    oem = R / 'openearthmap_cprA.json'
+    if oem.is_file():
+        o = json.loads(oem.read_text())
+        g, p = o['gates'], o['pairs']
+        L += ['', '## OpenEarthMap (secondary, rung A only; amendment A1)', '',
+              f"- rung A from the top-2 cache reproduces the record: full mIoU {g['A_repro_full_res']:.2f}",
+              f"- G0-C: official vs A agree on {100 * g['G0C_agree']:.3f}% of labelled px, full {g['G0C_official_full']:.2f} "
+              f"vs {g['G0C_baseA_full']:.2f} → {'✅' if g['G0C'] else '⛔'}; G1-C {'✅' if g['G1C'] else '⛔'}; "
+              f"G2-C CPR-pub full (all tiles) **{g['G2C_pub_full_all']:.2f}** (manuscript 47.23)",
+              f"- CPR-pub − A, all {o['n_tiles']} tiles, land cover: {o['all_tiles_pub_A']['d']:+.2f} "
+              f"[{o['all_tiles_pub_A']['ci'][0]:+.2f}, {o['all_tiles_pub_A']['ci'][1]:+.2f}] over "
+              f"{o['all_tiles_pub_A']['scenes']} regions",
+              f"- draws: CPR-pub − A {p['pub_A']['d']:+.2f}, CPR-cal − A {p['cal_A']['d']:+.2f}, CPR-cal − CPR-pub "
+              f"{p['cal_pub']['d']:+.2f}; families chosen: {', '.join(d['chosen'] for d in o['draws'])}"]
+        if o['transduction']:
+            t = o['transduction']
+            L.append(f"- transduction: own-half − other-half bank {t['d']:+.2f} [{t['ci'][0]:+.2f}, {t['ci'][1]:+.2f}]")
     Path(a.md).write_text('\n'.join(L) + '\n')
     print('\n'.join(L))
 
@@ -460,8 +688,29 @@ def main():
     s = sp.add_parser('scorecard')
     s.add_argument('--dir', default='results/audit_wave2')
     s.add_argument('--md', default='results/audit_wave2/SCORECARD.md')
+    e = sp.add_parser('equal')
+    e.add_argument('--datasets', nargs='+', default=list(PRIMARY_CPR))
+    e.add_argument('--cpr-tpl', default=str(Path('~/outputs/wave2/cpr_{ds}_all_val').expanduser()))
+    e.add_argument('--lc-dir', default='~/fable_outputs/label_curve')
+    e.add_argument('--grid-stride', type=int, default=2)
+    e.add_argument('--json', default='results/audit_wave2/equal.json')
+    o = sp.add_parser('oem')
+    o.add_argument('--old-cache', default='~/outputs/oem_tau0.1/cache')
+    o.add_argument('--cpr', required=True)
+    o.add_argument('--tau', type=float, default=0.1)
+    o.add_argument('--catch-all', default='background')
+    o.add_argument('--expect-full', type=float, default=None, help='recorded full mIoU of rung A (44.16)')
+    o.add_argument('--grid-stride', type=int, default=2)
+    o.add_argument('--calib', type=int, default=200)
+    o.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2])
+    o.add_argument('--split-scene-re', default=r'^(.*)_\d+$')
+    o.add_argument('--cpr-h1', default=None)
+    o.add_argument('--cpr-h2', default=None)
+    o.add_argument('--halves', default=None)
+    o.add_argument('--json', default='results/audit_wave2/openearthmap_cprA.json')
     a = ap.parse_args()
-    {'halves': cmd_halves, 'cpr': cmd_cpr, 'pair': cmd_pair, 'scorecard': cmd_scorecard}[a.cmd](a)
+    {'halves': cmd_halves, 'cpr': cmd_cpr, 'pair': cmd_pair, 'scorecard': cmd_scorecard,
+     'equal': cmd_equal, 'oem': cmd_oem}[a.cmd](a)
 
 
 if __name__ == '__main__':

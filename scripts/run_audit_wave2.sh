@@ -177,11 +177,11 @@ if [ "$RUN_C" = 1 ]; then
       (cd "$CPR" && cpr build_prototypes.py --dataset "$ds" --paths paths.json --images "$EI" \
          --output "$B/${ds}_all.pt") > "$OUT/bank_${ds}_all.log" 2>&1 || { tail -n 8 "$OUT/bank_${ds}_all.log"; echo "!! bank failed"; continue; }
     fi
-    # timing smoke test: 3 tiles
+    # timing smoke test: SMOKE_N tiles (amendment A1: 10)
     sm="$OUT/cpr_${ds}_smoke"
     if ! done_log "$sm.log"; then
       (cd "$CPR" && cpr "$REPO/scripts/cpr_cache.py" --dataset "$ds" --paths paths.json --img-dir "$EI" \
-         --ann-dir "$EA" --bank "$B/${ds}_all.pt" --out "$sm" --limit 3) > "$sm.log" 2>&1
+         --ann-dir "$EA" --bank "$B/${ds}_all.pt" --out "$sm" --limit "${SMOKE_N:-10}") > "$sm.log" 2>&1
     fi
     done_log "$sm.log" || { tail -n 12 "$sm.log"; echo "!! CPR smoke test failed on $ds"; continue; }
     n=$(ls "$EI" | wc -l)
@@ -215,6 +215,12 @@ PY
       grep -aE "mIoU: |G1-C" "$d.log" | tail -n 2 | sed 's/^/     /'
     done
     [ "$ok" = 1 ] || continue
+    if [ "$ds" = openearthmap ]; then   # amendment A1: no full-score SegEarth-OV3 cache of OEM; rung A only
+      python scripts/audit_wave2.py oem --cpr "$OUT/cpr_${ds}_all_val" --cpr-h1 "$OUT/cpr_${ds}_bH1_val" \
+        --cpr-h2 "$OUT/cpr_${ds}_bH2_val" --halves "$hj" --expect-full 44.16 --json "$RES/openearthmap_cprA.json" \
+        || echo "!! scoring failed on $ds"
+      continue
+    fi
     base=$(rec "$ds" SegEarth-OV3 "['cache']"); bcal=$(rec "$ds" SegEarth-OV3 ".get('cal_cache')")
     tau=$(rec "$ds" SegEarth-OV3 "['tau']")
     o=(); mapfile -t o < <(eq_opts "$ds" | sed 's/^--scene-re$/--split-scene-re/; s/^--scene-block$/--split-scene-block/; s/^--stratify-re$/--split-stratify-re/; /^$/d')
@@ -230,12 +236,15 @@ fi
 # ===================================================================== S: scorecard, commit, push
 echo; echo "######## S. scorecard  $(date)"
 python scripts/audit_wave2.py scorecard --dir "$RES" --md "$RES/SCORECARD.md" | tail -n 16
-cp ~/logs/audit_wave2.log "$RES/run.log" 2>/dev/null
-git add "$RES" && git add -f "$RES/run.log" 2>/dev/null
-git commit -q -m "Audit wave 2: results (prereg/predict_audit_wave2.md)" || echo "  nothing new to commit"
-GIT_TERMINAL_PROMPT=0 git push -q 2>/dev/null || { GIT_TERMINAL_PROMPT=0 git pull -q --no-rebase --no-edit && \
-  GIT_TERMINAL_PROMPT=0 git push -q; } && echo "✅ pushed — tell Claude it is pushed." \
-  || echo "⛔ push failed: run  git push  (GitHub token) and tell Claude"
-nf=$(grep -c '^!!' ~/logs/audit_wave2.log 2>/dev/null || true)
+LOG=${LOG:-$HOME/logs/audit_wave2.log}
+if [ "${NO_COMMIT:-0}" != 1 ]; then    # run_cpr_audit.sh sets NO_COMMIT=1 and commits once at its end
+  cp "$LOG" "$RES/run.log" 2>/dev/null
+  git add "$RES" && git add -f "$RES/run.log" 2>/dev/null
+  git commit -q -m "Audit wave 2: results (prereg/predict_audit_wave2.md)" || echo "  nothing new to commit"
+  BR=$(git rev-parse --abbrev-ref HEAD)
+  GIT_TERMINAL_PROMPT=0 git pull -q --rebase --autostash origin "$BR" && GIT_TERMINAL_PROMPT=0 git push -q origin "$BR" \
+    && echo "✅ pushed" || echo "⛔ push failed: run  git push  (GitHub token)"
+fi
+nf=$(grep -c '^!!' "$LOG" 2>/dev/null || true)
 [ "${nf:-0}" -gt 0 ] && echo "⚠️  finished WITH $nf failed or skipped step(s): see the lines starting with !! above"
 echo ALL_DONE

@@ -53,20 +53,33 @@ def main():
     ap.add_argument('--limit', type=int, default=0, help='first N tiles only (timing smoke test)')
     ap.add_argument('--work-dir', default=None)
     ap.add_argument('--allow-upstream-drift', action='store_true')
+    ap.add_argument('--check-imports', action='store_true',
+                    help='CPU check: run CPR setup, import its modules and build the config; no model, no GPU memory')
     a = ap.parse_args()
 
     import torch
     from _common import setup
     from cpr_sam3.runtime import model_config
-    from cpr_sam3.research.cross_expert_trajectory_consensus.segmentor import OUTPUT_MODES, ROUTE_MODES
-    from mmengine.runner import Runner
 
     a.baseline = False
+    # setup() -> cpr_sam3.runtime.initialize() puts the pinned SegEarth-OV3 checkout on sys.path. CPR's research
+    # modules import `segearthov3_segmentor` at module level, so they can only be imported AFTER it (31 Oct stop:
+    # ModuleNotFoundError, prereg/predict_audit_wave2.md amendment A1). CPR's own tools/eval.py has this order.
     paths, profile = setup(a)
+    from cpr_sam3.research.cross_expert_trajectory_consensus.segmentor import OUTPUT_MODES, ROUTE_MODES
+    from mmengine.runner import Runner
     bank = Path(a.bank).expanduser().resolve()
     if not bank.is_file():
         raise SystemExit(f'no prototype bank at {bank}')
     cfg, model = model_config(profile, paths, str(bank))
+    if a.check_imports:
+        fam = ['official'] + [f'evidence_max_{r}' for r in ROUTE_MODES]
+        miss = [f for f in fam if f not in OUTPUT_MODES]
+        if miss or f'evidence_max_{profile["output_family"]}' not in fam:
+            raise SystemExit(f'output families not found in CPR: {miss}; published {profile["output_family"]}')
+        print(f'CPR-IMPORTS OK | {a.dataset} | model {model["type"]} | published evidence_max_'
+              f'{profile["output_family"]} | {len(fam)} families | torch {torch.__version__}')
+        return
     cfg.model = model
     out = Path(a.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
@@ -157,7 +170,9 @@ def main():
         bank_references=json.loads(sidecar.read_text()).get('references') if sidecar.is_file() else None,
         cpr_commit=git_head(Path.cwd()), upstream_commit=git_head(paths.upstream),
         g1_mismatch_px=STATE['mism'], labelled_px=STATE['px'], metrics=metrics,
-        sec_per_tile=wall / max(STATE['n'], 1), names_file=names_file), indent=1, default=str))
+        sec_per_tile=wall / max(STATE['n'], 1), names_file=names_file,
+        peak_gpu_mb=torch.cuda.max_memory_allocated() / 2 ** 20 if torch.cuda.is_available() else None,
+        cache_bytes=sum(p.stat().st_size for p in out.glob('*.npz'))), indent=1, default=str))
     print('ALL_DONE' if STATE['mism'] == 0 else 'G1-C FAILED')
 
 

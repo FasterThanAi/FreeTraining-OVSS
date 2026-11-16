@@ -132,7 +132,97 @@ def main():
                            capture_output=True, text=True)
         assert r.returncode == 0 and 'only 2 pairs scored' in r.stdout, r.stdout[-1500:] + r.stderr[-1500:]
         print('  5. pair of a run with itself is exactly 0; scorecard flags a partial set ✓')
+
+        test_equal(root, tiles)
+        test_oem(root)
     print('AUDIT-WAVE2-SELFTEST PASS')
+
+
+def test_equal(root, tiles):
+    """6. Arm E: CPR = rung A -> CPR - P_A exactly 0, FS - CPR = FS - P_A, the price is the first budget whose
+    interval is above 0; a tile whose labelled pixels differ fails G-E. Uses the real bootstrap (revision_cpu)."""
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import audit_wave2 as aw
+    import revision_cpu as rc
+    cache = cpr_cache(root / 'cprE', tiles, 'A', published='evidence_max_a')
+    names = sorted(tiles)
+    ren = {n: f"area{int(n.split('_')[0]) + 1}_{n.split('_')[1]}" for n in names}   # Vaihingen's scene rule
+    cdir = root / 'cprE_v'
+    cdir.mkdir()
+    for n in names:
+        (cdir / f'{ren[n]}.npz').write_bytes((cache / f'{n}.npz').read_bytes())
+    (cdir / '_meta.json').write_text((cache / '_meta.json').read_text())
+    cpr = aw.CprCache(cdir)
+    edges = core.edges_of(np.full(NC, TAU))
+    units = []
+    for d in range(3):
+        ev = names[d::2][:120]
+        PA, FS5, FS25 = (np.zeros((len(ev), NC, NC), np.int64) for _ in range(3))
+        rng = np.random.default_rng(d)
+        for i, n in enumerate(ev):
+            sc, gt = tiles[n]
+            S = sc.astype(np.float16).astype(np.float32)
+            p1 = S.argmax(0)
+            dA = core.decide(p1.ravel(), np.take_along_axis(S, p1[None], 0)[0].ravel(), edges, BG).reshape(H, H)
+            m = gt != 255
+            np.add.at(PA[i], (gt[m], dA[m]), 1)
+            better = np.where(rng.random((H, H)) < 0.5, gt, dA)           # half the pixels fixed
+            np.add.at(FS25[i], (gt[m], better[m]), 1)
+            FS5[i] = PA[i]                                                 # no better than A
+        units.append(dict(ev=[ren[n] for n in ev], real=[c for c in range(NC) if c != BG], bg=BG, draw=d,
+                          A={'P_A': PA, 'FS_5': FS5, 'FS_25': FS25}))
+    o = aw.equal_core('vaihingen', units, cpr, 1, rc.boot_terms, rc.M_LAND, rc.M_FULL, [5, 10, 25])
+    assert o['gate_ok'], o['gate']
+    assert abs(o['pairs']['CPR-P_A']['est']) < 1e-9 and abs(o['pairs']['FS5-CPR']['est']) < 1e-9
+    assert o['pairs']['FS25-CPR']['lo'] > 0 and o['price'] == 25 and o['budgets'] == [5, 25], (o['price'], o['budgets'])
+    fs25 = o['pairs']['FS25-CPR']['est']
+    units[1]['A']['P_A'][3, 1, 1] += 1                                     # one pixel more than CPR saw
+    o = aw.equal_core('vaihingen', units, cpr, 1, rc.boot_terms, rc.M_LAND, rc.M_FULL, [5, 25])
+    assert not o['gate_ok'] and o['gate'][1]['tiles_differ'] == 1 and 'pairs' not in o
+    print(f"  6. arm E: CPR = A gives CPR − P_A 0 and FS(5) − CPR 0; FS(25) − CPR {fs25:+.2f}, price 25; "
+          f"a changed tile fails G-E ✓")
+
+
+def test_oem(root):
+    """7. OpenEarthMap: rung A rebuilt from a top-2 cache; CPR = A gives 0 everywhere and G0-C agreement 1; a perfect
+    CPR is above A; a wrong expected record stops (A-REPRO)."""
+    rng = np.random.default_rng(5)
+    old = root / 'oem_old'
+    old.mkdir()
+    cls = np.array(['background', 'bareland', 'grass', 'road'])
+    cA, cP = root / 'oemA', root / 'oemP'
+    for d in (cA, cP):
+        d.mkdir()
+    for r in range(8):
+        for t in range(30):
+            n = f'region{r}_{t}'
+            gt = rng.integers(1, 5, (H, H)).astype(np.uint8)
+            gt[rng.random((H, H)) < 0.05] = 0
+            pred = np.where(rng.random((H, H)) < 0.7, gt.astype(np.int64) - 1, rng.integers(0, 4, (H, H)))
+            conf = rng.random((H, H)).astype(np.float32)
+            np.savez_compressed(old / f'{n}.npz', conf=conf, pred=pred.astype(np.uint8), gt=gt, classes=cls)
+            A = np.where(conf < 0.1, 0, pred)
+            perfect = np.where(gt == 0, 0, gt.astype(np.int64) - 1)
+            np.savez_compressed(cA / f'{n}.npz', maps=np.stack([A] * 3).astype(np.uint8), gt=gt)
+            np.savez_compressed(cP / f'{n}.npz', maps=np.stack([A, A, perfect]).astype(np.uint8), gt=gt)
+    for d in (cA, cP):
+        (d / '_meta.json').write_text(json.dumps(dict(classes=list(cls), bg_idx=0, families=['official', 'evidence_max_a',
+                                      'evidence_max_b'], published='evidence_max_b', grid=1, g1_mismatch_px=0)))
+    run = lambda c, *x: subprocess.run([sys.executable, str(ROOT / 'scripts' / 'audit_wave2.py'), 'oem', '--old-cache',  # noqa: E731
+                                        str(old), '--cpr', str(c), '--grid-stride', '1', '--calib', '60',
+                                        '--json', str(root / f'{c.name}.json'), *x], capture_output=True, text=True)
+    r = run(cA)
+    assert r.returncode == 0, r.stderr[-2000:]
+    o = json.loads((root / 'oemA.json').read_text())
+    assert abs(o['gates']['G0C_agree'] - 1) < 1e-12 and o['gates']['G0C'] and o['all_tiles_pub_A']['scenes'] == 8
+    assert all(abs(o['pairs'][k]['d']) < 1e-9 for k in ('pub_A', 'cal_A', 'cal_pub'))
+    r = run(cP, '--expect-full', '%.4f' % o['gates']['A_repro_full_res'])
+    assert r.returncode == 0, r.stderr[-2000:]
+    p = json.loads((root / 'oemP.json').read_text())
+    assert p['all_tiles_pub_A']['d'] > 5 and all(d['chosen'] == 'evidence_max_b' for d in p['draws'])
+    r = run(cP, '--expect-full', '%.4f' % (o['gates']['A_repro_full_res'] + 1))
+    assert r.returncode != 0 and 'A-REPRO FAILED' in r.stdout + r.stderr
+    print(f"  7. OEM rung A: CPR = A gives 0 (8 regions); perfect CPR {p['all_tiles_pub_A']['d']:+.2f}; wrong record refused ✓")
 
 
 if __name__ == '__main__':
