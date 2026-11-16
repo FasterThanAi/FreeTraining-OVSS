@@ -14,9 +14,9 @@ Pre-registration: `prereg/predict_revision_gpu.md`. Land-cover mIoU, mean of thr
 | X1 ⭐ | regions, 25: FS − P_C ≥ +1.0, interval > 0 | -1.80 [-2.72, -0.85] | ⛔ |
 | X2 | regions: FS − P_A interval > 0 at 25 and 200 | -3.41 [-4.53, -2.30]; -1.58 [-2.91, -0.25] | ⛔ |
 | X3 | regions, 25: FS − P_A below the random-split value | -3.41 [-4.53, -2.30] vs +4.73 | ✅ |
-| D1 ⭐ | extra draws | not run | — |
-| D2 | extra draws | not run | — |
-| D3 | extra draws | not run | — |
+| D1 ⭐ | 10 draws, 25 tiles: two-level interval of FS − P_C > 0 on ≥ 4 of 5 | love +4.41 [+2.44, +6.39]; pots +4.98 [+4.06, +5.90]; vaih +4.73 [+4.09, +5.39]; uavi +1.96 [+1.42, +2.29]; dlrs +3.18 [+1.26, +5.22] | ✅ |
+| D2 | FS > P_C on ≥ 45 of 50 dataset-draws | 48 of 50 | ✅ |
+| D3 | the 10-draw mean lies inside the 3-draw scene interval on ≥ 4 of 5 | 5 of 5 | ✅ |
 | T3 | textual inversion, ten support tiles | not run | — |
 | T4 ⭐ | textual inversion, ten support tiles | not run | — |
 | T5 | textual inversion, ten support tiles | not run | — |
@@ -90,6 +90,16 @@ Pre-registration: `prereg/predict_revision_gpu.md`. Land-cover mIoU, mean of thr
 | loveda | -1.58 [-2.82, -0.22] | -1.44 [-2.61, -0.22] | +0.44 [-0.79, +1.70] | -0.86 [-1.79, +0.19] | +5.59 [+4.44, +6.59] |
 | potsdam | +8.24 [+6.70, +9.71] | +8.41 [+6.87, +9.79] | +8.23 [+6.77, +9.62] | +8.29 [+6.85, +9.62] | +2.27 [+1.48, +3.13] |
 | vaihingen | +4.97 [+4.02, +5.94] | +4.82 [+3.56, +5.93] | +4.74 [+3.69, +5.69] | +4.84 [+3.80, +5.77] | +1.54 [+0.87, +2.25] |
+
+## Ten annotation draws at 25 tiles (fused − tuned)
+
+| dataset | mean of 10 | scene interval | two-level interval | sd over draws | per draw |
+|---|---|---|---|---|---|
+| loveda | +4.41 | [+3.84, +4.92] | [+2.44, +6.39] | 3.31 | +0.3 +6.3 +10.0 +5.0 +0.6 +3.9 +5.1 +0.4 +8.2 +4.4 |
+| potsdam | +4.98 | [+4.47, +5.48] | [+4.06, +5.90] | 1.26 | +6.2 +4.3 +5.8 +6.2 +4.6 +2.9 +3.6 +4.5 +5.0 +6.8 |
+| vaihingen | +4.73 | [+4.37, +5.11] | [+4.09, +5.39] | 0.88 | +5.6 +2.9 +4.9 +4.6 +5.1 +5.9 +5.3 +4.8 +4.2 +4.0 |
+| uavid | +1.96 | [+1.52, +2.19] | [+1.42, +2.29] | 0.47 | +2.0 +1.9 +2.0 +2.2 +2.0 +2.5 +2.3 +2.2 +0.8 +1.8 |
+| dlrsd | +3.18 | [+2.52, +3.76] | [+1.26, +5.22] | 3.11 | +4.2 +1.7 +4.1 +3.9 +8.6 -0.6 -0.2 +0.8 +7.6 +1.7 |
 
 ## Cost per budget (minutes per network a / b / f, peak MB, s per tile for three networks)
 
