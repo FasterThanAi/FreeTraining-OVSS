@@ -20,8 +20,8 @@ Pre-registration: `prereg/predict_revision_gpu.md`. Land-cover mIoU, mean of thr
 | T3 | textual inversion, ten support tiles | not run | — |
 | T4 ⭐ | textual inversion, ten support tiles | not run | — |
 | T5 | textual inversion, ten support tiles | not run | — |
-| T1 | textual inversion support draws | not run | — |
-| T2 |  | not run | — |
+| T1 | TI gain, mean of 3 support draws, within 1.0 of the recorded draw, ≥ 2 of 3 | love +0.72; pots +0.05; vaih -0.13 | ✅ |
+| T2 | (FS − P_A) − (H_A − Z_A), 3 support draws, interval > 0, ≥ 2 of 3 | love +5.59 [+4.44, +6.59]; pots +2.27 [+1.48, +3.13]; vaih +1.54 [+0.87, +2.25] | ✅ |
 
 ## Label curve (gain over zero labels)
 
@@ -82,6 +82,14 @@ Pre-registration: `prereg/predict_revision_gpu.md`. Land-cover mIoU, mean of thr
 | full-pool fused at 200 | -4.02 [-5.56, -2.57] |
 | fused - tuned at 200 | -1.09 [-2.56, +0.20] |
 | fused - network at 200 | +10.95 [+9.73, +12.30] |
+
+## Textual inversion, three support draws at 25 tiles
+
+| dataset | seed 0 (recorded) | seed 1 | seed 2 | mean | fused gain − TI gain |
+|---|---|---|---|---|---|
+| loveda | -1.58 [-2.82, -0.22] | -1.44 [-2.61, -0.22] | +0.44 [-0.79, +1.70] | -0.86 [-1.79, +0.19] | +5.59 [+4.44, +6.59] |
+| potsdam | +8.24 [+6.70, +9.71] | +8.41 [+6.87, +9.79] | +8.23 [+6.77, +9.62] | +8.29 [+6.85, +9.62] | +2.27 [+1.48, +3.13] |
+| vaihingen | +4.97 [+4.02, +5.94] | +4.82 [+3.56, +5.93] | +4.74 [+3.69, +5.69] | +4.84 [+3.80, +5.77] | +1.54 [+0.87, +2.25] |
 
 ## Cost per budget (minutes per network a / b / f, peak MB, s per tile for three networks)
 

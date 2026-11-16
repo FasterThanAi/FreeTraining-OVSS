@@ -1529,3 +1529,408 @@ RUN loveda DONE
   vaihingen: textual inversion, five support tiles: recorded 76.82, offloaded 76.95
 ⛔ G-off: offloading changes the result on ['potsdam']
 !! part T10 stopped (see above)  Sun Nov 15 08:11:36 PM IST 2026
+  committed (part T10)
+######## part G2  Sun Nov 15 08:11:36 PM IST 2026
+[ti] negative pool: 14 images
+[ti] fitting building (word='building', k=5, neg=9)
+    [building] text-prompt support fit IoU = 0.860 (0.72, 0.85, 0.90, 0.94, 0.89)
+    [building] final EMA support fit IoU = 0.893 (0.81, 0.91, 0.92, 0.94, 0.89)
+[ti] fitting low_vegetation (word='grass', k=5, neg=9)
+    [grass] text-prompt support fit IoU = 0.171 (0.00, 0.00, 0.20, 0.66, 0.00)
+    [grass] final EMA support fit IoU = 0.649 (0.64, 0.71, 0.57, 0.71, 0.62)
+[ti] fitting tree (word='tree', k=5, neg=9)
+    [tree] text-prompt support fit IoU = 0.592 (0.67, 0.82, 0.00, 0.78, 0.70)
+    [tree] final EMA support fit IoU = 0.784 (0.73, 0.83, 0.79, 0.78, 0.80)
+[ti] fitting car (word='car', k=5, neg=9)
+    [car] text-prompt support fit IoU = 0.536 (0.46, 0.71, 0.63, 0.25, 0.63)
+    [car] final EMA support fit IoU = 0.601 (0.50, 0.80, 0.70, 0.32, 0.68)
+[ti] fitting clutter (word='clutter', k=1, neg=13)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00)
+  tokens d0_n25_s1, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d0_n25_s1, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d0_n25_s1, evaluation tiles: 300 tiles, 0.62 s/tile
+  d0_n25_s1: trained in 1508 s, peak 11.2 GB, support fit building 0.89, low_vegetation 0.65, tree 0.78, car 0.60, clutter 0.00
+[ti] negative pool: 15 images
+[ti] fitting building (word='building', k=5, neg=10)
+    [building] text-prompt support fit IoU = 0.907 (0.93, 0.86, 0.93, 0.88, 0.93)
+    [building] final EMA support fit IoU = 0.915 (0.92, 0.89, 0.94, 0.90, 0.93)
+[ti] fitting low_vegetation (word='grass', k=5, neg=10)
+    [grass] text-prompt support fit IoU = 0.157 (0.25, 0.00, 0.00, 0.54, 0.00)
+    [grass] final EMA support fit IoU = 0.608 (0.67, 0.50, 0.53, 0.74, 0.61)
+[ti] fitting tree (word='tree', k=5, neg=10)
+    [tree] text-prompt support fit IoU = 0.664 (0.31, 0.70, 0.81, 0.68, 0.82)
+    [tree] final EMA support fit IoU = 0.772 (0.62, 0.77, 0.82, 0.82, 0.83)
+[ti] fitting car (word='car', k=5, neg=10)
+    [car] text-prompt support fit IoU = 0.580 (0.52, 0.49, 0.58, 0.59, 0.72)
+    [car] final EMA support fit IoU = 0.671 (0.66, 0.63, 0.63, 0.70, 0.74)
+[ti] fitting clutter (word='clutter', k=2, neg=13)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00, 0.00)
+  tokens d1_n25_s1, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d1_n25_s1, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d1_n25_s1, evaluation tiles: 300 tiles, 0.62 s/tile
+  d1_n25_s1: trained in 1553 s, peak 11.2 GB, support fit building 0.91, low_vegetation 0.61, tree 0.77, car 0.67, clutter 0.00
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.828 (0.82, 0.75, 0.84, 0.82, 0.91)
+    [building] final EMA support fit IoU = 0.862 (0.87, 0.79, 0.84, 0.88, 0.93)
+[ti] fitting low_vegetation (word='grass', k=5, neg=13)
+    [grass] text-prompt support fit IoU = 0.194 (0.30, 0.68, 0.00, 0.00, 0.00)
+    [grass] final EMA support fit IoU = 0.721 (0.77, 0.65, 0.78, 0.55, 0.85)
+[ti] fitting tree (word='tree', k=5, neg=13)
+    [tree] text-prompt support fit IoU = 0.498 (0.71, 0.74, 0.48, 0.00, 0.56)
+    [tree] final EMA support fit IoU = 0.794 (0.84, 0.74, 0.68, 0.86, 0.86)
+[ti] fitting car (word='car', k=5, neg=13)
+    [car] text-prompt support fit IoU = 0.667 (0.57, 0.65, 0.69, 0.73, 0.70)
+    [car] final EMA support fit IoU = 0.702 (0.62, 0.66, 0.73, 0.77, 0.72)
+[ti] fitting clutter (word='clutter', k=4, neg=14)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00)
+  tokens d2_n25_s1, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d2_n25_s1, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d2_n25_s1, evaluation tiles: 300 tiles, 0.61 s/tile
+  d2_n25_s1: trained in 1631 s, peak 11.2 GB, support fit building 0.86, low_vegetation 0.72, tree 0.79, car 0.70, clutter 0.00
+RUN vaihingen DONE
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.427 (0.73, 0.45, 0.00, 0.00, 0.95)
+    [building] final EMA support fit IoU = 0.862 (0.76, 0.76, 0.94, 0.92, 0.93)
+[ti] fitting low_vegetation (word='grass', k=5, neg=13)
+    [grass] text-prompt support fit IoU = 0.410 (0.33, 0.63, 0.60, 0.10, 0.40)
+    [grass] final EMA support fit IoU = 0.690 (0.46, 0.74, 0.70, 0.62, 0.93)
+[ti] fitting tree (word='tree', k=5, neg=13)
+    [tree] text-prompt support fit IoU = 0.289 (0.74, 0.00, 0.00, 0.00, 0.71)
+    [tree] final EMA support fit IoU = 0.784 (0.89, 0.74, 0.71, 0.74, 0.84)
+[ti] fitting car (word='car', k=5, neg=13)
+    [car] text-prompt support fit IoU = 0.705 (0.65, 0.80, 0.83, 0.70, 0.55)
+    [car] final EMA support fit IoU = 0.727 (0.66, 0.84, 0.84, 0.72, 0.57)
+[ti] fitting clutter (word='clutter', k=5, neg=13)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.272 (0.56, 0.10, 0.00, 0.70, 0.00)
+  tokens d0_n25_s1, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d0_n25_s1, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d0_n25_s1, evaluation tiles: 300 tiles, 0.62 s/tile
+  d0_n25_s1: trained in 1668 s, peak 11.2 GB, support fit building 0.86, low_vegetation 0.69, tree 0.78, car 0.73, clutter 0.27
+[ti] negative pool: 14 images
+[ti] fitting building (word='building', k=5, neg=9)
+    [building] text-prompt support fit IoU = 0.952 (0.97, 0.93, 0.96, 0.96, 0.94)
+    [building] final EMA support fit IoU = 0.958 (0.98, 0.92, 0.98, 0.96, 0.95)
+[ti] fitting low_vegetation (word='grass', k=5, neg=9)
+    [grass] text-prompt support fit IoU = 0.385 (0.64, 0.77, 0.06, 0.00, 0.45)
+    [grass] final EMA support fit IoU = 0.636 (0.76, 0.86, 0.58, 0.38, 0.60)
+[ti] fitting tree (word='tree', k=5, neg=9)
+    [tree] text-prompt support fit IoU = 0.095 (0.00, 0.32, 0.00, 0.16, 0.00)
+    [tree] final EMA support fit IoU = 0.818 (0.90, 0.82, 0.65, 0.87, 0.85)
+[ti] fitting car (word='car', k=3, neg=11)
+    [car] text-prompt support fit IoU = 0.507 (0.31, 0.48, 0.73)
+    [car] final EMA support fit IoU = 0.681 (0.77, 0.53, 0.74)
+[ti] fitting clutter (word='clutter', k=2, neg=12)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.395 (0.65, 0.14)
+  tokens d1_n25_s1, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d1_n25_s1, evaluation tiles 200/300 (0.62 s/tile)
+  tokens d1_n25_s1, evaluation tiles: 300 tiles, 0.62 s/tile
+  d1_n25_s1: trained in 1466 s, peak 11.2 GB, support fit building 0.96, low_vegetation 0.64, tree 0.82, car 0.68, clutter 0.39
+[ti] negative pool: 19 images
+[ti] fitting building (word='building', k=5, neg=14)
+    [building] text-prompt support fit IoU = 0.518 (0.73, 0.93, 0.94, 0.00, 0.00)
+    [building] final EMA support fit IoU = 0.892 (0.76, 0.91, 0.95, 0.95, 0.89)
+[ti] fitting low_vegetation (word='grass', k=5, neg=14)
+    [grass] text-prompt support fit IoU = 0.451 (0.18, 0.00, 0.73, 0.53, 0.82)
+    [grass] final EMA support fit IoU = 0.734 (0.62, 0.49, 0.95, 0.82, 0.80)
+[ti] fitting tree (word='tree', k=5, neg=14)
+    [tree] text-prompt support fit IoU = 0.350 (0.48, 0.00, 0.00, 0.62, 0.65)
+    [tree] final EMA support fit IoU = 0.644 (0.78, 0.66, 0.24, 0.75, 0.79)
+[ti] fitting car (word='car', k=5, neg=14)
+    [car] text-prompt support fit IoU = 0.596 (0.60, 0.48, 0.49, 0.62, 0.80)
+    [car] final EMA support fit IoU = 0.709 (0.80, 0.68, 0.61, 0.65, 0.81)
+[ti] fitting clutter (word='clutter', k=5, neg=14)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.220 (0.02, 0.08, 0.48, 0.21, 0.30)
+  tokens d2_n25_s1, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d2_n25_s1, evaluation tiles 200/300 (0.62 s/tile)
+  tokens d2_n25_s1, evaluation tiles: 300 tiles, 0.62 s/tile
+  d2_n25_s1: trained in 1668 s, peak 11.2 GB, support fit building 0.89, low_vegetation 0.73, tree 0.64, car 0.71, clutter 0.22
+RUN potsdam DONE
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.635 (0.68, 0.74, 0.66, 0.62, 0.47)
+    [building] final EMA support fit IoU = 0.689 (0.68, 0.74, 0.66, 0.62, 0.74)
+[ti] fitting road (word='road', k=5, neg=13)
+    [road] text-prompt support fit IoU = 0.525 (0.39, 0.34, 0.69, 0.59, 0.61)
+    [road] final EMA support fit IoU = 0.643 (0.51, 0.36, 0.89, 0.81, 0.64)
+[ti] fitting water (word='water', k=5, neg=13)
+    [water] text-prompt support fit IoU = 0.368 (0.00, 0.97, 0.12, 0.75, 0.00)
+    [water] final EMA support fit IoU = 0.492 (0.44, 0.97, 0.14, 0.83, 0.09)
+[ti] fitting barren (word='barren', k=5, neg=13)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.665 (0.27, 0.45, 0.90, 0.84, 0.87)
+[ti] fitting forest (word='forest', k=5, neg=13)
+    [forest] text-prompt support fit IoU = 0.159 (0.00, 0.28, 0.00, 0.00, 0.51)
+    [forest] final EMA support fit IoU = 0.529 (0.74, 0.61, 0.41, 0.33, 0.56)
+[ti] fitting agricultural (word='agricultural', k=5, neg=13)
+    [agricultural] text-prompt support fit IoU = 0.403 (0.00, 0.00, 0.82, 0.74, 0.46)
+    [agricultural] final EMA support fit IoU = 0.709 (0.74, 0.67, 0.86, 0.73, 0.55)
+  tokens d0_n25_s1, its calibration tiles: 25 tiles, 0.71 s/tile
+    tokens d0_n25_s1, evaluation tiles 200/300 (0.71 s/tile)
+  tokens d0_n25_s1, evaluation tiles: 300 tiles, 0.71 s/tile
+  d0_n25_s1: trained in 2004 s, peak 11.3 GB, support fit building 0.69, road 0.64, water 0.49, barren 0.67, forest 0.53, agricultural 0.71
+[ti] negative pool: 15 images
+[ti] fitting building (word='building', k=5, neg=10)
+    [building] text-prompt support fit IoU = 0.637 (0.78, 0.65, 0.65, 0.50, 0.61)
+    [building] final EMA support fit IoU = 0.644 (0.76, 0.75, 0.68, 0.37, 0.66)
+[ti] fitting road (word='road', k=5, neg=10)
+    [road] text-prompt support fit IoU = 0.620 (0.70, 0.79, 0.68, 0.32, 0.61)
+    [road] final EMA support fit IoU = 0.619 (0.56, 0.79, 0.67, 0.31, 0.77)
+[ti] fitting water (word='water', k=5, neg=10)
+    [water] text-prompt support fit IoU = 0.825 (0.67, 0.81, 0.88, 0.79, 0.97)
+    [water] final EMA support fit IoU = 0.843 (0.75, 0.81, 0.88, 0.80, 0.97)
+[ti] fitting barren (word='barren', k=5, neg=10)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.639 (0.30, 0.69, 0.53, 0.85, 0.83)
+[ti] fitting forest (word='forest', k=5, neg=10)
+    [forest] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [forest] final EMA support fit IoU = 0.197 (0.10, 0.00, 0.52, 0.00, 0.36)
+[ti] fitting agricultural (word='agricultural', k=5, neg=10)
+    [agricultural] text-prompt support fit IoU = 0.211 (0.00, 0.55, 0.00, 0.02, 0.50)
+    [agricultural] final EMA support fit IoU = 0.459 (0.18, 0.55, 0.76, 0.12, 0.69)
+  tokens d1_n25_s1, its calibration tiles: 25 tiles, 0.72 s/tile
+    tokens d1_n25_s1, evaluation tiles 200/300 (0.71 s/tile)
+  tokens d1_n25_s1, evaluation tiles: 300 tiles, 0.72 s/tile
+  d1_n25_s1: trained in 2001 s, peak 11.3 GB, support fit building 0.64, road 0.62, water 0.84, barren 0.64, forest 0.20, agricultural 0.46
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.731 (0.62, 0.78, 0.82, 0.69, 0.75)
+    [building] final EMA support fit IoU = 0.727 (0.62, 0.75, 0.83, 0.69, 0.75)
+[ti] fitting road (word='road', k=5, neg=11)
+    [road] text-prompt support fit IoU = 0.536 (0.27, 0.86, 0.53, 0.49, 0.53)
+    [road] final EMA support fit IoU = 0.567 (0.64, 0.85, 0.52, 0.43, 0.40)
+[ti] fitting water (word='water', k=5, neg=11)
+    [water] text-prompt support fit IoU = 0.546 (0.48, 0.51, 0.79, 0.10, 0.85)
+    [water] final EMA support fit IoU = 0.536 (0.50, 0.55, 0.79, 0.01, 0.83)
+[ti] fitting barren (word='barren', k=5, neg=11)
+    [barren] text-prompt support fit IoU = 0.014 (0.00, 0.07, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.567 (0.27, 0.42, 0.75, 0.49, 0.91)
+[ti] fitting forest (word='forest', k=5, neg=11)
+    [forest] text-prompt support fit IoU = 0.220 (0.00, 0.57, 0.00, 0.00, 0.53)
+    [forest] final EMA support fit IoU = 0.437 (0.12, 0.64, 0.37, 0.46, 0.60)
+[ti] fitting agricultural (word='agricultural', k=5, neg=11)
+    [agricultural] text-prompt support fit IoU = 0.592 (0.00, 0.88, 0.72, 0.53, 0.83)
+    [agricultural] final EMA support fit IoU = 0.800 (0.91, 0.92, 0.65, 0.73, 0.80)
+  tokens d2_n25_s1, its calibration tiles: 25 tiles, 0.71 s/tile
+    tokens d2_n25_s1, evaluation tiles 200/300 (0.71 s/tile)
+  tokens d2_n25_s1, evaluation tiles: 300 tiles, 0.71 s/tile
+  d2_n25_s1: trained in 2005 s, peak 11.3 GB, support fit building 0.73, road 0.57, water 0.54, barren 0.57, forest 0.44, agricultural 0.80
+RUN loveda DONE
+[ti] negative pool: 15 images
+[ti] fitting building (word='building', k=5, neg=10)
+    [building] text-prompt support fit IoU = 0.835 (0.88, 0.79, 0.82, 0.83, 0.86)
+    [building] final EMA support fit IoU = 0.857 (0.89, 0.81, 0.85, 0.81, 0.92)
+[ti] fitting low_vegetation (word='grass', k=5, neg=10)
+    [grass] text-prompt support fit IoU = 0.096 (0.48, 0.00, 0.00, 0.00, 0.00)
+    [grass] final EMA support fit IoU = 0.604 (0.69, 0.52, 0.71, 0.57, 0.54)
+[ti] fitting tree (word='tree', k=5, neg=10)
+    [tree] text-prompt support fit IoU = 0.537 (0.46, 0.05, 0.84, 0.64, 0.70)
+    [tree] final EMA support fit IoU = 0.773 (0.76, 0.76, 0.85, 0.77, 0.73)
+[ti] fitting car (word='car', k=5, neg=10)
+    [car] text-prompt support fit IoU = 0.536 (0.46, 0.71, 0.63, 0.25, 0.63)
+    [car] final EMA support fit IoU = 0.560 (0.47, 0.75, 0.64, 0.30, 0.63)
+[ti] fitting clutter (word='clutter', k=1, neg=14)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00)
+  tokens d0_n25_s2, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d0_n25_s2, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d0_n25_s2, evaluation tiles: 300 tiles, 0.61 s/tile
+  d0_n25_s2: trained in 1489 s, peak 11.2 GB, support fit building 0.86, low_vegetation 0.60, tree 0.77, car 0.56, clutter 0.00
+[ti] negative pool: 19 images
+[ti] fitting building (word='building', k=5, neg=14)
+    [building] text-prompt support fit IoU = 0.838 (0.88, 0.88, 0.84, 0.69, 0.90)
+    [building] final EMA support fit IoU = 0.862 (0.87, 0.89, 0.83, 0.81, 0.90)
+[ti] fitting low_vegetation (word='grass', k=5, neg=14)
+    [grass] text-prompt support fit IoU = 0.073 (0.25, 0.00, 0.00, 0.00, 0.12)
+    [grass] final EMA support fit IoU = 0.597 (0.55, 0.74, 0.51, 0.56, 0.62)
+[ti] fitting tree (word='tree', k=5, neg=14)
+    [tree] text-prompt support fit IoU = 0.495 (0.65, 0.00, 0.56, 0.48, 0.79)
+    [tree] final EMA support fit IoU = 0.745 (0.67, 0.84, 0.73, 0.63, 0.85)
+[ti] fitting car (word='car', k=5, neg=14)
+    [car] text-prompt support fit IoU = 0.521 (0.49, 0.58, 0.33, 0.48, 0.72)
+    [car] final EMA support fit IoU = 0.517 (0.49, 0.58, 0.33, 0.49, 0.69)
+[ti] fitting clutter (word='clutter', k=2, neg=17)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.092 (0.18, 0.00)
+  tokens d1_n25_s2, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d1_n25_s2, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d1_n25_s2, evaluation tiles: 300 tiles, 0.61 s/tile
+  d1_n25_s2: trained in 1534 s, peak 11.2 GB, support fit building 0.86, low_vegetation 0.60, tree 0.74, car 0.52, clutter 0.09
+[ti] negative pool: 17 images
+[ti] fitting building (word='building', k=5, neg=12)
+    [building] text-prompt support fit IoU = 0.902 (0.95, 0.91, 0.83, 0.93, 0.88)
+    [building] final EMA support fit IoU = 0.909 (0.95, 0.91, 0.84, 0.96, 0.88)
+[ti] fitting low_vegetation (word='grass', k=5, neg=12)
+    [grass] text-prompt support fit IoU = 0.227 (0.00, 0.30, 0.00, 0.47, 0.37)
+    [grass] final EMA support fit IoU = 0.679 (0.66, 0.70, 0.48, 0.74, 0.81)
+[ti] fitting tree (word='tree', k=5, neg=12)
+    [tree] text-prompt support fit IoU = 0.630 (0.60, 0.74, 0.64, 0.61, 0.56)
+    [tree] final EMA support fit IoU = 0.733 (0.67, 0.75, 0.77, 0.61, 0.86)
+[ti] fitting car (word='car', k=5, neg=12)
+    [car] text-prompt support fit IoU = 0.673 (0.65, 0.60, 0.69, 0.73, 0.70)
+    [car] final EMA support fit IoU = 0.703 (0.66, 0.64, 0.73, 0.77, 0.72)
+[ti] fitting clutter (word='clutter', k=4, neg=13)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00)
+  tokens d2_n25_s2, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d2_n25_s2, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d2_n25_s2, evaluation tiles: 300 tiles, 0.61 s/tile
+  d2_n25_s2: trained in 1611 s, peak 11.2 GB, support fit building 0.91, low_vegetation 0.68, tree 0.73, car 0.70, clutter 0.00
+RUN vaihingen DONE
+[ti] negative pool: 15 images
+[ti] fitting building (word='building', k=5, neg=10)
+    [building] text-prompt support fit IoU = 0.593 (0.83, 0.92, 0.50, 0.47, 0.25)
+    [building] final EMA support fit IoU = 0.869 (0.86, 0.92, 0.84, 0.88, 0.84)
+[ti] fitting low_vegetation (word='grass', k=5, neg=10)
+    [grass] text-prompt support fit IoU = 0.491 (0.33, 0.01, 0.75, 0.96, 0.40)
+    [grass] final EMA support fit IoU = 0.783 (0.60, 0.48, 0.91, 0.98, 0.94)
+[ti] fitting tree (word='tree', k=5, neg=10)
+    [tree] text-prompt support fit IoU = 0.387 (0.00, 0.83, 0.58, 0.52, 0.00)
+    [tree] final EMA support fit IoU = 0.725 (0.42, 0.84, 0.86, 0.77, 0.74)
+[ti] fitting car (word='car', k=5, neg=10)
+    [car] text-prompt support fit IoU = 0.651 (0.67, 0.83, 0.57, 0.70, 0.48)
+    [car] final EMA support fit IoU = 0.757 (0.81, 0.85, 0.52, 0.80, 0.79)
+[ti] fitting clutter (word='clutter', k=5, neg=10)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.096 (0.08, 0.10, 0.01, 0.26, 0.02)
+  tokens d0_n25_s2, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d0_n25_s2, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d0_n25_s2, evaluation tiles: 300 tiles, 0.61 s/tile
+  d0_n25_s2: trained in 1652 s, peak 11.2 GB, support fit building 0.87, low_vegetation 0.78, tree 0.73, car 0.76, clutter 0.10
+[ti] negative pool: 15 images
+[ti] fitting building (word='building', k=5, neg=10)
+    [building] text-prompt support fit IoU = 0.809 (0.22, 0.96, 0.96, 0.94, 0.96)
+    [building] final EMA support fit IoU = 0.813 (0.24, 0.97, 0.96, 0.94, 0.96)
+[ti] fitting low_vegetation (word='grass', k=5, neg=10)
+    [grass] text-prompt support fit IoU = 0.488 (0.64, 0.12, 0.77, 0.55, 0.35)
+    [grass] final EMA support fit IoU = 0.762 (0.75, 0.48, 0.85, 0.90, 0.83)
+[ti] fitting tree (word='tree', k=5, neg=10)
+    [tree] text-prompt support fit IoU = 0.234 (0.22, 0.30, 0.15, 0.50, 0.00)
+    [tree] final EMA support fit IoU = 0.827 (0.84, 0.83, 0.85, 0.78, 0.83)
+[ti] fitting car (word='car', k=3, neg=12)
+    [car] text-prompt support fit IoU = 0.507 (0.31, 0.48, 0.73)
+    [car] final EMA support fit IoU = 0.721 (0.77, 0.64, 0.75)
+[ti] fitting clutter (word='clutter', k=2, neg=13)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.196 (0.23, 0.16)
+  tokens d1_n25_s2, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d1_n25_s2, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d1_n25_s2, evaluation tiles: 300 tiles, 0.61 s/tile
+  d1_n25_s2: trained in 1452 s, peak 11.2 GB, support fit building 0.81, low_vegetation 0.76, tree 0.83, car 0.72, clutter 0.20
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.371 (0.00, 0.92, 0.93, 0.00, 0.00)
+    [building] final EMA support fit IoU = 0.939 (0.89, 0.94, 0.93, 0.97, 0.97)
+[ti] fitting low_vegetation (word='grass', k=5, neg=13)
+    [grass] text-prompt support fit IoU = 0.339 (0.01, 0.18, 0.57, 0.94, 0.00)
+    [grass] final EMA support fit IoU = 0.759 (0.69, 0.63, 0.71, 0.95, 0.81)
+[ti] fitting tree (word='tree', k=5, neg=13)
+    [tree] text-prompt support fit IoU = 0.130 (0.00, 0.00, 0.62, 0.03, 0.00)
+    [tree] final EMA support fit IoU = 0.680 (0.67, 0.53, 0.78, 0.85, 0.57)
+[ti] fitting car (word='car', k=5, neg=13)
+    [car] text-prompt support fit IoU = 0.605 (0.48, 0.49, 0.62, 0.69, 0.75)
+    [car] final EMA support fit IoU = 0.642 (0.58, 0.50, 0.65, 0.71, 0.77)
+[ti] fitting clutter (word='clutter', k=5, neg=13)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+  tokens d2_n25_s2, its calibration tiles: 25 tiles, 0.61 s/tile
+    tokens d2_n25_s2, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d2_n25_s2, evaluation tiles: 300 tiles, 0.61 s/tile
+  d2_n25_s2: trained in 1654 s, peak 11.2 GB, support fit building 0.94, low_vegetation 0.76, tree 0.68, car 0.64, clutter 0.00
+RUN potsdam DONE
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.637 (0.66, 0.65, 0.68, 0.58, 0.62)
+    [building] final EMA support fit IoU = 0.681 (0.70, 0.70, 0.68, 0.69, 0.63)
+[ti] fitting road (word='road', k=5, neg=11)
+    [road] text-prompt support fit IoU = 0.576 (0.64, 0.68, 0.39, 0.59, 0.58)
+    [road] final EMA support fit IoU = 0.580 (0.63, 0.64, 0.38, 0.64, 0.61)
+[ti] fitting water (word='water', k=5, neg=11)
+    [water] text-prompt support fit IoU = 0.520 (0.94, 0.00, 0.87, 0.79, 0.00)
+    [water] final EMA support fit IoU = 0.776 (0.91, 0.46, 0.86, 0.81, 0.84)
+[ti] fitting barren (word='barren', k=5, neg=11)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.741 (0.78, 0.69, 0.52, 0.85, 0.88)
+[ti] fitting forest (word='forest', k=5, neg=11)
+    [forest] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [forest] final EMA support fit IoU = 0.355 (0.05, 0.30, 0.32, 0.49, 0.62)
+[ti] fitting agricultural (word='agricultural', k=5, neg=11)
+    [agricultural] text-prompt support fit IoU = 0.327 (0.00, 0.18, 0.28, 0.37, 0.80)
+    [agricultural] final EMA support fit IoU = 0.593 (0.83, 0.25, 0.63, 0.42, 0.83)
+  tokens d0_n25_s2, its calibration tiles: 25 tiles, 0.71 s/tile
+    tokens d0_n25_s2, evaluation tiles 200/300 (0.71 s/tile)
+  tokens d0_n25_s2, evaluation tiles: 300 tiles, 0.71 s/tile
+  d0_n25_s2: trained in 1982 s, peak 11.3 GB, support fit building 0.68, road 0.58, water 0.78, barren 0.74, forest 0.36, agricultural 0.59
+[ti] negative pool: 20 images
+[ti] fitting building (word='building', k=5, neg=15)
+    [building] text-prompt support fit IoU = 0.563 (0.00, 0.65, 0.68, 0.72, 0.77)
+    [building] final EMA support fit IoU = 0.690 (0.67, 0.64, 0.65, 0.72, 0.76)
+[ti] fitting road (word='road', k=5, neg=15)
+    [road] text-prompt support fit IoU = 0.459 (0.00, 0.57, 0.72, 0.61, 0.39)
+    [road] final EMA support fit IoU = 0.762 (0.86, 0.60, 0.76, 0.77, 0.82)
+[ti] fitting water (word='water', k=5, neg=15)
+    [water] text-prompt support fit IoU = 0.554 (0.88, 0.00, 0.30, 0.91, 0.69)
+    [water] final EMA support fit IoU = 0.648 (0.88, 0.15, 0.81, 0.90, 0.50)
+[ti] fitting barren (word='barren', k=5, neg=15)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.592 (0.38, 0.50, 0.71, 0.55, 0.82)
+[ti] fitting forest (word='forest', k=5, neg=15)
+    [forest] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [forest] final EMA support fit IoU = 0.449 (0.37, 0.33, 0.50, 0.38, 0.66)
+[ti] fitting agricultural (word='agricultural', k=5, neg=15)
+    [agricultural] text-prompt support fit IoU = 0.580 (0.90, 0.55, 0.00, 0.74, 0.71)
+    [agricultural] final EMA support fit IoU = 0.599 (0.90, 0.56, 0.00, 0.73, 0.80)
+  tokens d1_n25_s2, its calibration tiles: 25 tiles, 0.71 s/tile
+    tokens d1_n25_s2, evaluation tiles 200/300 (0.70 s/tile)
+  tokens d1_n25_s2, evaluation tiles: 300 tiles, 0.71 s/tile
+  d1_n25_s2: trained in 1982 s, peak 11.3 GB, support fit building 0.69, road 0.76, water 0.65, barren 0.59, forest 0.45, agricultural 0.60
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.595 (0.64, 0.64, 0.62, 0.48, 0.60)
+    [building] final EMA support fit IoU = 0.602 (0.65, 0.63, 0.63, 0.51, 0.59)
+[ti] fitting road (word='road', k=5, neg=11)
+    [road] text-prompt support fit IoU = 0.478 (0.27, 0.26, 0.58, 0.59, 0.68)
+    [road] final EMA support fit IoU = 0.641 (0.49, 0.71, 0.64, 0.68, 0.69)
+[ti] fitting water (word='water', k=5, neg=11)
+    [water] text-prompt support fit IoU = 0.470 (0.51, 0.79, 0.10, 0.10, 0.85)
+    [water] final EMA support fit IoU = 0.481 (0.55, 0.79, 0.10, 0.12, 0.84)
+[ti] fitting barren (word='barren', k=5, neg=11)
+    [barren] text-prompt support fit IoU = 0.014 (0.00, 0.07, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.524 (0.57, 0.53, 0.19, 0.71, 0.63)
+[ti] fitting forest (word='forest', k=5, neg=11)
+    [forest] text-prompt support fit IoU = 0.221 (0.00, 0.57, 0.53, 0.00, 0.00)
+    [forest] final EMA support fit IoU = 0.645 (0.60, 0.63, 0.66, 0.50, 0.83)
+[ti] fitting agricultural (word='agricultural', k=5, neg=11)
+    [agricultural] text-prompt support fit IoU = 0.234 (0.00, 0.02, 0.00, 0.62, 0.53)
+    [agricultural] final EMA support fit IoU = 0.607 (0.89, 0.00, 0.93, 0.55, 0.67)
+  tokens d2_n25_s2, its calibration tiles: 25 tiles, 0.72 s/tile
+    tokens d2_n25_s2, evaluation tiles 200/300 (0.70 s/tile)
+  tokens d2_n25_s2, evaluation tiles: 300 tiles, 0.71 s/tile
+  d2_n25_s2: trained in 1980 s, peak 11.3 GB, support fit building 0.60, road 0.64, water 0.48, barren 0.52, forest 0.64, agricultural 0.61
+RUN loveda DONE
+| L1 ⭐ (50) | love n/a; pots n/a; vaih n/a; uavi n/a; dlrs n/a | — |
+| L1 ⭐ (100) | love n/a; pots n/a; vaih n/a; uavi n/a; dlrs n/a | — |
+| L2 | love n/a; pots n/a; vaih n/a; uavi n/a; dlrs n/a | — |
+| L3 |  | — |
+| L4 ⭐ | love n/a; pots n/a; vaih n/a; uavi n/a; dlrs n/a | — |
+| L5 | love n/a; pots n/a; vaih n/a; uavi n/a; dlrs n/a | — |
+| L6 | not all budgets scored | — |
+| X1 ⭐ | -1.80 [-2.72, -0.85] | ⛔ |
+| X2 | -3.41 [-4.53, -2.30]; -1.58 [-2.91, -0.25] | ⛔ |
+| X3 | -3.41 [-4.53, -2.30] vs +4.73 | ✅ |
+| D1 ⭐ | not run | — |
+| D2 | not run | — |
+| D3 | not run | — |
+| T3 | not run | — |
+| T4 ⭐ | not run | — |
+| T5 | not run | — |
+| T1 | love +0.72; pots +0.05; vaih -0.13 | ✅ |
+| T2 | love +5.59 [+4.44, +6.59]; pots +2.27 [+1.48, +3.13]; vaih +1.54 [+0.87, +2.25] | ✅ |
+  part G2 done  Mon Nov 16 05:50:03 AM IST 2026
