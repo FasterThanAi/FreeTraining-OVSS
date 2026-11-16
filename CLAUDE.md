@@ -221,6 +221,19 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   G-off′ says; `scripts/t10_diag.py` scores. Root causes of G3 and V2/V3 (descriptive): `results/label_curve/g3_diag.json`,
   `results/unseen25/v_diag.json`.
 
+⏳ **CPR-SAM3 AUDIT QUEUED 16 Nov (user's go-ahead; `prereg/predict_audit_wave2.md` amendment A1, `d056063`).**
+- CPR-SAM3 (Chen et al., unpublished, `Libai247/CPR-SAM3` pinned `9ab2f54`; upstream `906c511` differs by one README
+  line): frozen SAM 3 heads/decoder layers/rotated view as candidates, DINOv3 prototypes to choose, zero labels;
+  per-dataset output family and a bank from evaluation images (its own docs).
+- The 31 Oct stop was our wrapper (`cpr_cache.py` imported CPR before `setup()` put SegEarth-OV3 on the path); fixed,
+  `--check-imports` passes on 4 of 4 datasets. No CPR output existed before A1.
+- `scripts/run_cpr_audit.sh` (log `~/logs/cpr_audit.log`) waits for the revision queue AND the T10 re-open, then a
+  10-tile smoke test; **> 24 GPU-hours or too little disk prints ASK_USER and stops.** Then K0–K4/H (primary
+  Vaihingen, Potsdam, LoveDA), OEM rung A only (no full-score OEM cache), and arm E: E1 ⭐ FS(25) − CPR-pub > 0 with
+  interval > 0 on ≥ 2 of 3, E2 the same at 5 tiles, E3 the price of CPR in labelled tiles.
+- Do not edit while it runs: `run_cpr_audit.sh`, `run_audit_wave2.sh`, `audit_wave2.py`, `test_audit_wave2.py`,
+  `cpr_cache.py`.
+
 **REVISION GPU PART V (classes never labelled at 25 tiles) SCORED 15 Nov (`e90ab84`, `results/unseen25/SCORECARD.md`):
 V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅.**
 - Third unit, neutral − reference: unlabelled kept on 4 of 5 (UAVid −8.21); labelled lose on UAVid −12.26, DLRSD −3.70.
