@@ -101,3 +101,36 @@ then G1 by budget (10, 15, 50, 100, then FD at 25, 200, 5), so the cheapest deci
 
 One network seed per half; one fusion rule; G3 regions are connected components of a reassembly, not
 georeferenced districts; textual inversion stays at 5 support tiles per class (10 do not fit 16 GB).
+
+## Amendment A2 — part G1 re-opened (19 Nov 2026, after gate G-rep stopped it; before any further G1 score)
+
+**What stopped.** G1 stopped at G-rep on LoveDA draw 1, 25 tiles (19 Nov 05:18): fused 49.66 against Stage C's 52.48
+(tolerance 1.0); network alone 51.59 against 51.56. Budgets 10/15/50/100 and 13 of 15 cells at 25 were scored;
+LoveDA draws 1–2 at 25 and all of 200 and 5 (L4, L5 and G-rep there) were not.
+
+**Cause (`scripts/g1_rep_diag.py`, `results/label_curve/g1_rep_diag.json`; CPU, descriptive, written before this
+amendment).** The gate design, not the networks and not the code:
+- the fusion objective on the calibration pixels reproduces Stage C at every alpha within 0.04 (run 52.91 54.69 54.68
+  54.68 53.70 52.12; Stage C 52.91 54.67 54.70 54.68 53.64 52.13). Alpha 0.25 and 0.5 are tied (margins 0.01–0.03);
+  Stage C chose 0.5, this run 0.25;
+- on the 300 evaluation tiles with this run's networks: fused at alpha 0.25 49.63 (the CPU path reproduces the
+  logged 49.66), at Stage C's alpha 0.5 **52.66 vs Stage C 52.48 (|diff| 0.18)**; network alone 51.60. Fused by
+  alpha: 0: 46.25, 0.25: 49.63, 0.5: 52.66, 1: 52.95, 2: 53.38, 4: 52.93;
+- G-rep compared fused scores, which include the alpha choice; a near-tie flips alpha under the GPU training noise
+  that G-rep tolerates, and the flip alone moved the score by 3.0. Of 74 G1 fits, 4 had a best − runner-up margin
+  ≤ 0.05.
+
+**Change (only this).**
+- **G-rep′** (replaces G-rep at 5, 25, 200): the fused score computed with this run's fit *at Stage C's recorded
+  alpha* is within 1.0 of Stage C's FS, per dataset and draw. This tests what G-rep was meant to test (the retrained
+  networks reproduce Stage C). The original comparison (fused at this run's own alpha vs Stage C) is still logged
+  and reported, with both alphas.
+- Arms, fits and predictions are unchanged: FS and FD use this run's own fitted alpha, as pre-registered (L4, L5).
+- The LoveDA draw-1 networks already trained are reused (the runner skips trained networks); G1 resumes with
+  budgets 25 (LoveDA draws 1, 2), 200, 5.
+- Descriptive, reported with the scorecard: the alpha selection is fragile on LoveDA at 25 tiles (calibration
+  objective flat over 0.25–1, evaluation 49.6–53.0 over the same range). The paper states the fused score's
+  sensitivity to the alpha fit at small budgets.
+- If G-rep′ fails anywhere, the part stops again and the cause is found before anything else changes.
+
+Cost: about 30 GPU-hours (25 cells × 3 networks plus scoring), after the T10 re-open; the CPR-SAM3 audit follows.
