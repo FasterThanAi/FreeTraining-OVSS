@@ -1,0 +1,273 @@
+######## waiting for the revision queue  Sun Nov 15 08:51:11 PM IST 2026
+  queue ended  Thu Nov 19 05:21:52 AM IST 2026
+######## 0 self-tests  Thu Nov 19 05:21:52 AM IST 2026
+T10-DIAG-SELFTEST PASS
+######## 1 N: plain reruns of the five-support record, draw 0  Thu Nov 19 05:21:52 AM IST 2026
+#### rerun 1 vaihingen  Thu Nov 19 05:21:52 AM IST 2026
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.878 (0.88, 0.82, 0.91, 0.90, 0.89)
+    [building] final EMA support fit IoU = 0.902 (0.90, 0.88, 0.95, 0.89, 0.89)
+[ti] fitting low_vegetation (word='grass', k=5, neg=11)
+    [grass] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [grass] final EMA support fit IoU = 0.452 (0.25, 0.48, 0.43, 0.59, 0.51)
+[ti] fitting tree (word='tree', k=5, neg=11)
+    [tree] text-prompt support fit IoU = 0.474 (0.69, 0.46, 0.05, 0.62, 0.56)
+    [tree] final EMA support fit IoU = 0.706 (0.78, 0.69, 0.76, 0.65, 0.65)
+[ti] fitting car (word='car', k=5, neg=11)
+    [car] text-prompt support fit IoU = 0.536 (0.46, 0.71, 0.63, 0.25, 0.63)
+    [car] final EMA support fit IoU = 0.598 (0.63, 0.78, 0.66, 0.32, 0.60)
+[ti] fitting clutter (word='clutter', k=1, neg=15)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00)
+  tokens d0_n25, its calibration tiles: 25 tiles, 0.66 s/tile
+    tokens d0_n25, evaluation tiles 200/300 (0.67 s/tile)
+  tokens d0_n25, evaluation tiles: 300 tiles, 0.67 s/tile
+  d0_n25: trained in 1703 s, peak 11.2 GB, support fit building 0.90, low_vegetation 0.45, tree 0.71, car 0.60, clutter 0.00
+RUN vaihingen DONE
+#### rerun 1 potsdam  Thu Nov 19 05:54:07 AM IST 2026
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.806 (0.83, 0.87, 0.50, 0.87, 0.95)
+    [building] final EMA support fit IoU = 0.863 (0.86, 0.87, 0.75, 0.89, 0.94)
+[ti] fitting low_vegetation (word='grass', k=5, neg=11)
+    [grass] text-prompt support fit IoU = 0.608 (0.62, 0.71, 0.00, 0.74, 0.96)
+    [grass] final EMA support fit IoU = 0.786 (0.75, 0.75, 0.68, 0.77, 0.98)
+[ti] fitting tree (word='tree', k=5, neg=11)
+    [tree] text-prompt support fit IoU = 0.234 (0.26, 0.00, 0.83, 0.08, 0.00)
+    [tree] final EMA support fit IoU = 0.669 (0.66, 0.46, 0.84, 0.64, 0.74)
+[ti] fitting car (word='car', k=5, neg=11)
+    [car] text-prompt support fit IoU = 0.618 (0.66, 0.61, 0.57, 0.70, 0.55)
+    [car] final EMA support fit IoU = 0.664 (0.66, 0.62, 0.75, 0.71, 0.57)
+[ti] fitting clutter (word='clutter', k=5, neg=11)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.022 (0.07, 0.02, 0.02, 0.00, 0.00)
+  tokens d0_n25, its calibration tiles: 25 tiles, 0.65 s/tile
+    tokens d0_n25, evaluation tiles 200/300 (0.66 s/tile)
+  tokens d0_n25, evaluation tiles: 300 tiles, 0.66 s/tile
+  d0_n25: trained in 1887 s, peak 11.2 GB, support fit building 0.86, low_vegetation 0.79, tree 0.67, car 0.66, clutter 0.02
+RUN potsdam DONE
+#### rerun 1 loveda  Thu Nov 19 06:29:23 AM IST 2026
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.652 (0.66, 0.68, 0.65, 0.66, 0.62)
+    [building] final EMA support fit IoU = 0.655 (0.69, 0.68, 0.62, 0.66, 0.63)
+[ti] fitting road (word='road', k=5, neg=13)
+    [road] text-prompt support fit IoU = 0.537 (0.74, 0.37, 0.60, 0.39, 0.59)
+    [road] final EMA support fit IoU = 0.541 (0.74, 0.36, 0.60, 0.39, 0.60)
+[ti] fitting water (word='water', k=5, neg=13)
+    [water] text-prompt support fit IoU = 0.709 (0.85, 0.94, 0.00, 0.89, 0.86)
+    [water] final EMA support fit IoU = 0.783 (0.88, 0.94, 0.34, 0.89, 0.86)
+[ti] fitting barren (word='barren', k=5, neg=13)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.668 (0.59, 0.35, 0.70, 0.84, 0.86)
+[ti] fitting forest (word='forest', k=5, neg=13)
+    [forest] text-prompt support fit IoU = 0.116 (0.00, 0.00, 0.58, 0.00, 0.00)
+    [forest] final EMA support fit IoU = 0.438 (0.48, 0.52, 0.43, 0.26, 0.50)
+[ti] fitting agricultural (word='agricultural', k=5, neg=13)
+    [agricultural] text-prompt support fit IoU = 0.490 (0.51, 0.18, 0.47, 0.74, 0.54)
+    [agricultural] final EMA support fit IoU = 0.733 (0.70, 0.63, 0.79, 0.77, 0.78)
+  tokens d0_n25, its calibration tiles: 25 tiles, 0.74 s/tile
+    tokens d0_n25, evaluation tiles 200/300 (0.74 s/tile)
+  tokens d0_n25, evaluation tiles: 300 tiles, 0.75 s/tile
+  d0_n25: trained in 2065 s, peak 11.3 GB, support fit building 0.65, road 0.54, water 0.78, barren 0.67, forest 0.44, agricultural 0.73
+RUN loveda DONE
+#### rerun 2 vaihingen  Thu Nov 19 07:08:03 AM IST 2026
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.878 (0.88, 0.82, 0.91, 0.90, 0.89)
+    [building] final EMA support fit IoU = 0.902 (0.90, 0.89, 0.95, 0.89, 0.88)
+[ti] fitting low_vegetation (word='grass', k=5, neg=11)
+    [grass] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [grass] final EMA support fit IoU = 0.429 (0.43, 0.49, 0.16, 0.56, 0.52)
+[ti] fitting tree (word='tree', k=5, neg=11)
+    [tree] text-prompt support fit IoU = 0.474 (0.69, 0.46, 0.05, 0.62, 0.56)
+    [tree] final EMA support fit IoU = 0.721 (0.78, 0.75, 0.76, 0.67, 0.64)
+[ti] fitting car (word='car', k=5, neg=11)
+    [car] text-prompt support fit IoU = 0.536 (0.46, 0.71, 0.63, 0.25, 0.63)
+    [car] final EMA support fit IoU = 0.600 (0.51, 0.80, 0.71, 0.31, 0.67)
+[ti] fitting clutter (word='clutter', k=1, neg=15)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00)
+    [clutter] final EMA support fit IoU = 0.000 (0.00)
+  tokens d0_n25, its calibration tiles: 25 tiles, 0.66 s/tile
+    tokens d0_n25, evaluation tiles 200/300 (0.66 s/tile)
+  tokens d0_n25, evaluation tiles: 300 tiles, 0.66 s/tile
+  d0_n25: trained in 1551 s, peak 11.2 GB, support fit building 0.90, low_vegetation 0.43, tree 0.72, car 0.60, clutter 0.00
+RUN vaihingen DONE
+#### rerun 2 potsdam  Thu Nov 19 07:37:39 AM IST 2026
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.806 (0.83, 0.87, 0.50, 0.87, 0.95)
+    [building] final EMA support fit IoU = 0.888 (0.86, 0.93, 0.84, 0.87, 0.94)
+[ti] fitting low_vegetation (word='grass', k=5, neg=11)
+    [grass] text-prompt support fit IoU = 0.608 (0.62, 0.71, 0.00, 0.74, 0.96)
+    [grass] final EMA support fit IoU = 0.783 (0.73, 0.75, 0.68, 0.77, 0.98)
+[ti] fitting tree (word='tree', k=5, neg=11)
+    [tree] text-prompt support fit IoU = 0.234 (0.26, 0.00, 0.83, 0.08, 0.00)
+    [tree] final EMA support fit IoU = 0.672 (0.66, 0.45, 0.84, 0.65, 0.75)
+[ti] fitting car (word='car', k=5, neg=11)
+    [car] text-prompt support fit IoU = 0.618 (0.66, 0.61, 0.57, 0.70, 0.55)
+    [car] final EMA support fit IoU = 0.631 (0.66, 0.62, 0.59, 0.72, 0.57)
+[ti] fitting clutter (word='clutter', k=5, neg=11)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [clutter] final EMA support fit IoU = 0.028 (0.08, 0.04, 0.00, 0.02, 0.00)
+  tokens d0_n25, its calibration tiles: 25 tiles, 0.65 s/tile
+    tokens d0_n25, evaluation tiles 200/300 (0.66 s/tile)
+  tokens d0_n25, evaluation tiles: 300 tiles, 0.66 s/tile
+  d0_n25: trained in 1717 s, peak 11.2 GB, support fit building 0.89, low_vegetation 0.78, tree 0.67, car 0.63, clutter 0.03
+RUN potsdam DONE
+#### rerun 2 loveda  Thu Nov 19 08:10:00 AM IST 2026
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.652 (0.66, 0.68, 0.65, 0.66, 0.62)
+    [building] final EMA support fit IoU = 0.656 (0.69, 0.68, 0.62, 0.66, 0.63)
+[ti] fitting road (word='road', k=5, neg=13)
+    [road] text-prompt support fit IoU = 0.537 (0.74, 0.37, 0.60, 0.39, 0.59)
+    [road] final EMA support fit IoU = 0.532 (0.74, 0.36, 0.60, 0.34, 0.61)
+[ti] fitting water (word='water', k=5, neg=13)
+    [water] text-prompt support fit IoU = 0.709 (0.85, 0.94, 0.00, 0.89, 0.86)
+    [water] final EMA support fit IoU = 0.819 (0.89, 0.94, 0.51, 0.90, 0.86)
+[ti] fitting barren (word='barren', k=5, neg=13)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+    [barren] final EMA support fit IoU = 0.667 (0.59, 0.31, 0.71, 0.84, 0.87)
+[ti] fitting forest (word='forest', k=5, neg=13)
+    [forest] text-prompt support fit IoU = 0.116 (0.00, 0.00, 0.58, 0.00, 0.00)
+    [forest] final EMA support fit IoU = 0.451 (0.32, 0.48, 0.70, 0.32, 0.43)
+[ti] fitting agricultural (word='agricultural', k=5, neg=13)
+    [agricultural] text-prompt support fit IoU = 0.490 (0.51, 0.18, 0.47, 0.74, 0.54)
+    [agricultural] final EMA support fit IoU = 0.707 (0.75, 0.61, 0.76, 0.72, 0.69)
+  tokens d0_n25, its calibration tiles: 25 tiles, 0.74 s/tile
+    tokens d0_n25, evaluation tiles 200/300 (0.74 s/tile)
+  tokens d0_n25, evaluation tiles: 300 tiles, 0.74 s/tile
+  d0_n25: trained in 2063 s, peak 11.3 GB, support fit building 0.66, road 0.53, water 0.82, barren 0.67, forest 0.45, agricultural 0.71
+RUN loveda DONE
+######## 2 G-off'  Thu Nov 19 08:48:37 AM IST 2026
+vaihingen: pre-training lines identical True (10 lines); largest final-fit difference 0.020
+potsdam: pre-training lines identical True (10 lines); largest final-fit difference 0.052
+loveda: pre-training lines identical True (12 lines); largest final-fit difference 0.041
+# Part T10 re-opened: noise reruns and the revised gate G-off′ (generated by `scripts/t10_diag.py`)
+
+Amendment A1 of `prereg/predict_revision_gpu2.md`. Land-cover mIoU of textual inversion, five support tiles,
+draw 0, 25 labelled tiles, Stage B's 300 evaluation tiles.
+
+| dataset | record | offloaded | plain rerun 1 | plain rerun 2 | offloaded − record | G-off′ |
+|---|---|---|---|---|---|---|
+| vaihingen | 76.82 | 76.95 | 76.62 | 76.05 | +0.13 | ✅ |
+| potsdam | 74.48 | 75.19 | 74.78 | 74.78 | +0.71 | ✅ |
+| loveda | 46.81 | 47.14 | 48.47 | 46.22 | +0.34 | ✅ |
+
+ν (largest |plain rerun − record|) = 1.66; tolerance max(0.5, ν) = 1.66. G-off′ passes.
+
+Cause analysis from the logs (amendment A1): pre-training support-fit lines identical: vaihingen True, potsdam True, loveda True; largest final-fit difference record vs offloaded: vaihingen 0.020, potsdam 0.052, loveda 0.041.
+
+######## 3 ten support tiles (offloaded), three draws, support seeds 0 1 2  Thu Nov 19 08:48:38 AM IST 2026
+#### ten support tiles: vaihingen seed 0  Thu Nov 19 08:48:38 AM IST 2026
+[ti] negative pool: 22 images
+[ti] fitting building (word='building', k=10, neg=12)
+    [building] text-prompt support fit IoU = 0.773 (0.88, 0.79, 0.82, 0.86, 0.80, 0.91, 0.00, 0.90, 0.89, 0.89)
+Traceback (most recent call last):
+  File "/home/priyanshu/fable-ovss/scripts/heo_audit.py", line 722, in <module>
+    main()
+  File "/home/priyanshu/fable-ovss/scripts/heo_audit.py", line 718, in main
+    {'selftest': selftest, 'plan': cmd_plan, 'run': cmd_run, 'score': cmd_score}[a.cmd](a)
+  File "/home/priyanshu/fable-ovss/scripts/heo_audit.py", line 325, in cmd_run
+    method.train(support, [names[c] for c in range(1, nc) if names[c] in support])
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/fewshot_ti/methods/ti.py", line 77, in train
+    lf, lm, fit = trainer.train_class(support, word, negatives=negs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/fewshot_ti/methods/_textual.py", line 254, in train_class
+    out = self._ground(cat_tree(bos), lf, lm, len(bos))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/fewshot_ti/methods/_textual.py", line 166, in _ground
+    return self.model.forward_grounding(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/sam3_image.py", line 489, in forward_grounding
+    self._run_segmentation_heads(
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/sam3_image.py", line 411, in _run_segmentation_heads
+    seg_head_outputs = activation_ckpt_wrapper(self.segmentation_head)(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/act_ckpt_utils.py", line 86, in act_ckpt_wrapper
+    ret = module(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/maskformer_segmentation.py", line 308, in forward
+    pixel_embed = self._embed_pixels(
+                  ^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/maskformer_segmentation.py", line 130, in _embed_pixels
+    pixel_embed = checkpoint.checkpoint(
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/utils/checkpoint.py", line 512, in checkpoint
+    ret = function(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/maskformer_segmentation.py", line 217, in forward
+    prev_fpn = F.relu(self.norms[layer_idx](prev_fpn))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/normalization.py", line 327, in forward
+    return F.group_norm(input, self.num_groups, self.weight, self.bias, self.eps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/functional.py", line 2990, in group_norm
+    return torch.group_norm(
+           ^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 972.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 914.75 MiB is free. Including non-PyTorch memory, this process has 13.58 GiB memory in use. Of the allocated memory 13.35 GiB is allocated by PyTorch, and 113.36 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+!! ten support tiles stopped on vaihingen seed 0; last lines:
+    return disable_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/utils/checkpoint.py", line 512, in checkpoint
+    ret = function(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/repos/SegEarth-OV-3/sam3/model/maskformer_segmentation.py", line 217, in forward
+    prev_fpn = F.relu(self.norms[layer_idx](prev_fpn))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/modules/normalization.py", line 327, in forward
+    return F.group_norm(input, self.num_groups, self.weight, self.bias, self.eps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable_ext/FewShot-OVRS-TI/.venv/lib/python3.11/site-packages/torch/nn/functional.py", line 2990, in group_norm
+    return torch.group_norm(
+           ^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 972.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 914.75 MiB is free. Including non-PyTorch memory, this process has 13.58 GiB memory in use. Of the allocated memory 13.35 GiB is allocated by PyTorch, and 113.36 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+memory.used [MiB], memory.total [MiB]
+1111 MiB, 16380 MiB
+######## 4 scorecard  Thu Nov 19 08:49:23 AM IST 2026
+| T3 | textual inversion, ten support tiles | not run | — |
+| T4 ⭐ | textual inversion, ten support tiles | not run | — |
+| T5 | textual inversion, ten support tiles | not run | — |
+| T1 | TI gain, mean of 3 support draws, within 1.0 of the recorded draw, ≥ 2 of 3 | love +0.72; pots +0.05; vaih -0.13 | ✅ |
+| T2 | (FS − P_A) − (H_A − Z_A), 3 support draws, interval > 0, ≥ 2 of 3 | love +5.59 [+4.44, +6.59]; pots +2.27 [+1.48, +3.13]; vaih +1.54 [+0.87, +2.25] | ✅ |
