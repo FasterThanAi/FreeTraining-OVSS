@@ -221,6 +221,16 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   G-off′ says; `scripts/t10_diag.py` scores. Root causes of G3 and V2/V3 (descriptive): `results/label_curve/g3_diag.json`,
   `results/unseen25/v_diag.json`.
 
+⏳ **G1 STOPPED AT G-REP 19 Nov 05:18, RE-OPENED (`prereg/predict_revision_gpu.md` amendment A2, `results/label_curve/G1_GATE.md`).**
+- LoveDA d1 n25 fused 49.66 vs Stage C 52.48. Cause: alpha 0.25 / 0.5 tied on the calibration pixels (margin 0.01),
+  the choice flipped; at Stage C's alpha the retrained networks give 52.66 (`scripts/g1_rep_diag.py`, CPU). Gate design.
+- G-rep′ scores this run's fit at Stage C's recorded alpha. `scripts/run_revision_gpu_g1reopen.sh` (log appended to
+  `~/logs/revision_gpu.log`) waits for T10, then G1 budgets 25 (LoveDA d1, d2), 200, 5 (~30 h); L4, L5 still open.
+  The CPR runner waits for it (name matches `run_revision_gpu`).
+- Paper pass owes: the scorecard's n = 25 row now uses this run's FS (alpha refitted), not Stage C's record; state
+  the alpha-fit fragility at small budgets (LoveDA 25: 49.6–53.0 over alpha 0.25–1).
+- Do not edit while it runs: `label_curve.py`, `run_revision_gpu.sh`, `run_revision_gpu_g1reopen.sh`.
+
 ⏳ **CPR-SAM3 AUDIT QUEUED 16 Nov (user's go-ahead; `prereg/predict_audit_wave2.md` amendment A1, `d056063`).**
 - CPR-SAM3 (Chen et al., unpublished, `Libai247/CPR-SAM3` pinned `9ab2f54`; upstream `906c511` differs by one README
   line): frozen SAM 3 heads/decoder layers/rotated view as candidates, DINOv3 prototypes to choose, zero labels;
