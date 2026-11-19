@@ -7350,3 +7350,131 @@ STUDENTS curve loveda DONE
   loveda d1 n25 G-rep: fused 49.66 (Stage C 52.48); network alone 51.59 (Stage C 51.56)
 ⛔ G-rep: retrained networks do not reproduce Stage C within 1.0
 !! part G1 stopped (see above)  Thu Nov 19 05:18:46 AM IST 2026
+  committed (part G1)
+######## push  Thu Nov 19 05:18:46 AM IST 2026
+pushed
+ALL_DONE Thu Nov 19 05:18:50 AM IST 2026
+######## G1 re-open (amendment A2): waiting for the T10 re-open  Thu Nov 19 06:24:38 AM IST 2026
+  GPU free  Thu Nov 19 08:49:44 AM IST 2026
+######## 0 self-tests, paths, weights, disk, levers  Thu Nov 19 08:49:45 AM IST 2026
+  self-tests passed
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; labelled images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; labelled images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; labelled images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; labelled images /home/priyanshu/data/uavid_train_real/img
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; labelled images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  MiT-B2 weights: /home/priyanshu/.cache/huggingface/hub/models--nvidia--mit-b2/snapshots/3bb39e8739149c3777d0325349b2a6c32c6413db/pytorch_model.bin; free disk 11 GB
+  dlrsd draw 0: levers done before
+  dlrsd draw 1: levers done before
+  dlrsd draw 2: levers done before
+  vaihingen draw 0: levers done before
+  vaihingen draw 1: levers done before
+  vaihingen draw 2: levers done before
+  potsdam draw 0: levers done before
+  potsdam draw 1: levers done before
+  potsdam draw 2: levers done before
+  uavid draw 0: levers done before
+  uavid draw 1: levers done before
+  uavid draw 2: levers done before
+  loveda draw 0: levers done before
+  loveda draw 1: levers done before
+  loveda draw 2: levers done before
+LEVERS DONE
+######## 1 smoke  Thu Nov 19 08:49:47 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  curve dlrsd draw 0 n10 network a: 5 tiles, 20 iters, seed 30
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 2/20 loss 2.1283 (1s, peak 2.1 GiB)
+    iter 4/20 loss 1.2167 (1s, peak 2.1 GiB)
+    iter 6/20 loss 0.6013 (1s, peak 2.1 GiB)
+    iter 8/20 loss 0.7183 (1s, peak 2.1 GiB)
+    iter 10/20 loss 0.6097 (1s, peak 2.1 GiB)
+    iter 12/20 loss 0.8095 (2s, peak 2.1 GiB)
+    iter 14/20 loss 0.5271 (2s, peak 2.1 GiB)
+    iter 16/20 loss 0.5107 (2s, peak 2.1 GiB)
+    iter 18/20 loss 0.5713 (2s, peak 2.1 GiB)
+    iter 20/20 loss 0.4300 (3s, peak 2.1 GiB)
+    3 s, peak 2146 MB
+######## part G1  Thu Nov 19 08:49:52 AM IST 2026
+######## G1 label curve, n = 25  Thu Nov 19 08:49:52 AM IST 2026
+#### loveda draw 1 n25  Thu Nov 19 08:49:52 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+STUDENTS curve loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  curve loveda draw 1 n25 fit: alpha 0.25, objective 52.91 54.69 54.68 54.68 53.70 52.12
+  loveda d1 n25 G-rep: fused 49.66 (Stage C 52.48); network alone 51.59 (Stage C 51.56)
+  loveda d1 n25 G-rep': fused at Stage C's alpha 0.5: 52.61 (Stage C 52.48); this run's alpha 0.25
+    land-cover: no labels 48.46  tuned 46.19  network 51.59  fused 49.66  full-pool fused 49.76
+SCORE curve loveda DONE
+#### loveda draw 2 n25  Thu Nov 19 08:54:19 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  curve loveda draw 2 n25 network a: 12 tiles, 2000 iters, seed 210
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.3304 (124s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1660 (248s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1693 (371s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0808 (495s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0827 (619s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1207 (742s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1117 (866s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0756 (989s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0522 (1113s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0560 (1237s, peak 7.1 GiB)
+    1237 s, peak 7315 MB
+  curve loveda draw 2 n25 network b: 13 tiles, 2000 iters, seed 211
+/home/priyanshu/fable-ovss/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.3192 (124s, peak 7.1 GiB)
+    iter 400/2000 loss 0.2336 (248s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1846 (372s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1632 (497s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1444 (621s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1081 (745s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1221 (869s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0767 (994s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0903 (1118s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0966 (1241s, peak 7.1 GiB)
+    1241 s, peak 7315 MB
+  curve loveda draw 2 n25 network f: 25 tiles, 2000 iters, seed 212
+    iter 200/2000 loss 0.3416 (124s, peak 7.1 GiB)
+    iter 400/2000 loss 0.2175 (248s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1520 (372s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1837 (496s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1784 (620s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1657 (743s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1265 (867s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.1020 (991s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.1348 (1115s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0846 (1239s, peak 7.1 GiB)
+    1239 s, peak 7315 MB
+STUDENTS curve loveda DONE
+/home/priyanshu/fable-ovss/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  curve loveda draw 2 n25 fit: alpha 1.0, objective 47.18 46.71 47.98 56.33 55.22 52.60
+  loveda d2 n25 G-rep: fused 55.01 (Stage C 55.11); network alone 55.08 (Stage C 55.11)
+  loveda d2 n25 G-rep': fused at Stage C's alpha 1.0: 55.01 (Stage C 55.11); this run's alpha 1.0
+    land-cover: no labels 45.13  tuned 45.07  network 55.08  fused 55.01  full-pool fused 56.44
+SCORE curve loveda DONE
+| L1 ⭐ (50) | love +6.93 [+5.86, +8.07]; pots +6.58 [+5.55, +7.65]; vaih +6.18 [+5.35, +7.19]; uavi +3.01 [+2.07, +3.56]; dlrs +4.16 [+2.69, +5.41] | ✅ |
+| L1 ⭐ (100) | love +10.84 [+9.65, +12.04]; pots +6.91 [+5.91, +7.95]; vaih +6.87 [+6.06, +7.89]; uavi +3.38 [+2.33, +3.98]; dlrs +16.77 [+14.97, +18.66] | ✅ |
+| L2 | love +3.41 [+2.64, +4.14]; pots +3.92 [+3.27, +4.56]; vaih +3.89 [+3.12, +4.71]; uavi +1.83 [+1.03, +2.32]; dlrs -0.50 [-1.47, +0.60] | ✅ |
+| L3 | n10 5 of 5; n15 5 of 5; n50 4 of 5; n100 4 of 5 | ✅ |
+| L4 ⭐ | love n/a; pots n/a; vaih n/a; uavi n/a; dlrs n/a | — |
+| L5 | love +0.51 [+0.32, +0.70]; pots +0.34 [+0.02, +0.70]; vaih +0.56 [+0.26, +0.98]; uavi +0.32 [+0.07, +0.51]; dlrs +0.71 [+0.24, +1.26] | ✅ |
+| L6 | 5 of 5 | ✅ |
+| X1 ⭐ | -1.80 [-2.72, -0.85] | ⛔ |
+| X2 | -3.41 [-4.53, -2.30]; -1.58 [-2.91, -0.25] | ⛔ |
+| X3 | -3.41 [-4.53, -2.30] vs +4.73 | ✅ |
+| D1 ⭐ | love +4.41 [+2.44, +6.39]; pots +4.98 [+4.06, +5.90]; vaih +4.73 [+4.09, +5.39]; uavi +1.96 [+1.42, +2.29]; dlrs +3.18 [+1.26, +5.22] | ✅ |
+| D2 | 48 of 50 | ✅ |
+| D3 | 5 of 5 | ✅ |
+| T3 | not run | — |
+| T4 ⭐ | not run | — |
+| T5 | not run | — |
+| T1 | love +0.72; pots +0.05; vaih -0.13 | ✅ |
+| T2 | love +5.59 [+4.44, +6.59]; pots +2.27 [+1.48, +3.13]; vaih +1.54 [+0.87, +2.25] | ✅ |
