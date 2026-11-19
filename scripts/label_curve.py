@@ -290,6 +290,10 @@ def cmd_score(a):
             log('  %s %s draw %d n%d fit: alpha %s, objective %s' % (
                 a.unit, a.dataset, d, n, opts[best][0], ' '.join('%.2f' % x[3] for x in opts)))
             w, tc = np.array(par['w'], float), np.array(par['tau_c'], float)
+            ic = None                                # amendment A2: G-rep' scores this fit at Stage C's recorded alpha
+            if a.unit == 'curve' and n in (5, 25, 200):
+                zc_alpha = json.loads(str(np.load(PCD / ('C_%s_d%d_n%d.npz' % (a.dataset, d, n)))['meta']))['alphas']['FS']
+                ic = [o_[0] for o_ in opts].index(zc_alpha)
             acc, pix_ok, sec = {}, True, []
             for s in (ev[:a.limit] if a.limit else ev):
                 A, gt = load_tile(S['files_ev'][s], S['k'])
@@ -310,6 +314,8 @@ def cmd_score(a):
                          SS=sc.conf_labels(g1, np.argmax(lpf, 1), nc, sc.ncp_of(nc, bg)),
                          FS=sc.fused_conf(A16, lpx, g1, opts[best], bg, nc),
                          FD=sc.fused_conf(A16, lpf, g1, opts[best], bg, nc))
+                if ic is not None:
+                    o['FSc'] = o['FS'] if ic == best else sc.fused_conf(A16, lpx, g1, opts[ic], bg, nc)
                 pix_ok &= bool(np.array_equal(fe.conf_px(A16, lpx, g1, opts[best], bg, nc), o['FS']))
                 for k_, v in o.items():
                     acc.setdefault(k_, []).append(v)
@@ -330,11 +336,16 @@ def cmd_score(a):
                     z = np.load(PCD / ('C_%s_d%d_n%d.npz' % (a.dataset, d, n)))
                     now, was = sb.land_of(arr['FS'].sum(0), real), sb.land_of(z['FS'][:nev].sum(0), real)
                     ss_now, ss_was = sb.land_of(arr['SS'].sum(0), real), sb.land_of(z['SS'][:nev].sum(0), real)
-                    info['rep'] = dict(FS=[now, was], SS=[ss_now, ss_was])
+                    now_c = sb.land_of(arr['FSc'].sum(0), real)
+                    info['rep'] = dict(FS=[now, was], SS=[ss_now, ss_was], FSc=[now_c, was],
+                                       alpha=[opts[best][0], opts[ic][0]])
                     log('  %s d%d n%d G-rep: fused %.2f (Stage C %.2f); network alone %.2f (Stage C %.2f)' % (
                         a.dataset, d, n, now, was, ss_now, ss_was))
-                    if abs(now - was) > REP_TOL and not a.limit:
-                        raise SystemExit('⛔ G-rep: retrained networks do not reproduce Stage C within %.1f' % REP_TOL)
+                    log('  %s d%d n%d G-rep\': fused at Stage C\'s alpha %s: %.2f (Stage C %.2f); this run\'s alpha %s' % (
+                        a.dataset, d, n, opts[ic][0], now_c, was, opts[best][0]))
+                    if abs(now_c - was) > REP_TOL and not a.limit:
+                        raise SystemExit('⛔ G-rep\': retrained networks at Stage C\'s alpha do not reproduce Stage C '
+                                         'within %.1f' % REP_TOL)
             elif a.unit == 'region':
                 info.update(region=S['region'], region_size=S['region_size'])
             log('    land-cover: no labels %.2f  tuned %.2f  network %.2f  fused %.2f  full-pool fused %.2f' % tuple(
