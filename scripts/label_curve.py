@@ -436,15 +436,16 @@ def units_draws(d_out, ds):
     return U
 
 
-def ti_file(d_out_heo, ds, d, k=5, s_=0, off=False):
-    tag = 'd%d_n25' % d + ('_s%d' % s_ if s_ else '') + ('_k%d' % k if k != 5 else '') + ('_off' if off and k == 5 else '')
+def ti_file(d_out_heo, ds, d, k=5, s_=0, off=False, chunk=0):
+    tag = ('d%d_n25' % d + ('_s%d' % s_ if s_ else '') + ('_k%d' % k if k != 5 else '') + ('_off' if off and k == 5 else '')
+           + ('_c%d' % chunk if chunk and k == 5 else ''))
     return d_out_heo / ds / ('ti_%s_ev.npz' % tag)
 
 
-def ti_conf(d_out_heo, ds, d, ev, k=5, s_=0, off=False):
+def ti_conf(d_out_heo, ds, d, ev, k=5, s_=0, off=False, chunk=0):
     import revision_cpu as rc
     plan = json.loads((d_out_heo / 'plan.json').read_text())[ds]
-    f = ti_file(d_out_heo, ds, d, k, s_, off)
+    f = ti_file(d_out_heo, ds, d, k, s_, off, chunk)
     if not f.is_file():
         return None
     t = np.load(f)

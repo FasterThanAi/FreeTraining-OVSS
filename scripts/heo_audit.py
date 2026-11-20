@@ -101,6 +101,132 @@ def offload_features():
     _OFFLOADED.append(True)
 
 
+_CHUNKED = []
+
+
+def chunk_loss(agg, pres, gidx, k, n_neg, m_pos, m_neg, present, lam_dice, lam_pres, lam_neg):
+    """Their step loss restricted to the batch items with global indices gidx (positives are 0..k-1, negatives k..),
+    each per-sample mean term weighted by its share of the samples, so the chunk losses SUM to their loss exactly:
+    BCE / BCE-with-logits over equal-size samples and dice_loss's per-sample mean are all means over samples.
+    Returns (loss, bce, dice, pres, neg) of this chunk (weighted parts, for their log line)."""
+    import torch
+    import torch.nn.functional as F
+    from_pos = [j for j, g in enumerate(gidx) if g < k]
+    from_neg = [j for j, g in enumerate(gidx) if g >= k]
+    z = agg.new_zeros(())
+    bce = dice = pr = neg = z
+    if from_pos:
+        gp = [gidx[j] for j in from_pos]
+        a, t = agg[from_pos], m_pos[gp]
+        w = len(gp) / k
+        bce = F.binary_cross_entropy(a, t) * w
+        num = 2 * (a * t).sum((-2, -1)) + 1.0          # their dice_loss (eps 1.0), per-sample mean
+        den = a.sum((-2, -1)) + t.sum((-2, -1)) + 1.0
+        dice = (1 - num / den).mean() * w
+        pr = F.binary_cross_entropy_with_logits(pres[from_pos], torch.ones_like(pres[from_pos])) * w
+    if from_neg and n_neg:
+        gn = [gidx[j] - k for j in from_neg]
+        w = len(gn) / n_neg
+        neg = (F.binary_cross_entropy(agg[from_neg], m_neg[gn])
+               + F.binary_cross_entropy_with_logits(pres[from_neg], present[gn])) * w
+    return bce + lam_dice * dice + lam_pres * pr + lam_neg * neg, bce, dice, pr, neg
+
+
+def chunk_steps(chunk):
+    """Memory only (prereg/predict_revision_gpu2.md amendment A2, T10 ten support tiles): their training step sends
+    all support variants plus the step's negatives through SAM 3 as ONE batch (10 + 2 images do not fit 16 GB; the
+    recorded 5 + 2 do). This replaces TextualTrainer.train_class by their own code with the forward/backward of each
+    step split into chunks of at most `chunk` images and the gradients summed (chunk_loss: the chunk losses sum to
+    their loss). Random draws (variants, negatives), optimiser, schedule, EMA, logging and fits are theirs, in their
+    order. With chunk >= the batch it is their step exactly."""
+    if _CHUNKED:
+        return
+    import fewshot_ti.methods._textual as TX
+    import numpy as np_
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    def train_class(self, support, word, negatives=None, init_word=None):
+        pos = self._precompute_pos(support)
+        lf_t, lm_t = self.text_features(word)
+        fit0 = self.fit_iou(pos, lf_t, lm_t)
+        print(f"    [{word}] text-prompt support fit IoU = {np_.mean(fit0):.3f} "
+              f"({', '.join(f'{x:.2f}' for x in fit0)})", flush=True)
+        learnable = nn.Parameter(self.enc.init_random(self.M, word=word) if self.init == "random"
+                                 else self.enc.init_token(init_word or word, self.M))
+        ema = learnable.detach().clone()
+        opt = torch.optim.Adam([learnable], lr=self.lr)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=self.steps)
+        rng = random.Random(0)
+        negatives = negatives or []
+        use_neg = self.lambda_neg > 0 and self.neg_per_step > 0 and negatives
+        k = len(pos)
+        for step in range(self.steps):
+            opt.zero_grad()
+            ts = [rng.randrange(len(p["variants"])) for p in pos]
+            bos = [p["variants"][t] for p, t in zip(pos, ts)]
+            negs = rng.sample(negatives, min(self.neg_per_step, len(negatives))) if use_neg else []
+            bos += [n["bo"] for n in negs]
+            lf, lm = self.enc.encode(learnable, word, self.form)
+            m_pos = m_neg = present = None
+            tot = [0.0] * 5
+            starts = list(range(0, len(bos), chunk))
+            for ci, s0 in enumerate(starts):
+                gidx = list(range(s0, min(s0 + chunk, len(bos))))
+                out = self._ground(TX.cat_tree([bos[g] for g in gidx]), lf, lm, len(gidx))
+                agg, pres_logit, hw = self._agg_soft(out)
+                if not self._asserted:
+                    assert agg.requires_grad, "no gradient reaches the aggregation"
+                    self._asserted = True
+                if m_pos is None:
+                    m_pos = torch.stack([F.interpolate(p["masks"][t][None, None], hw, mode="nearest")[0, 0]
+                                         for p, t in zip(pos, ts)])
+                    if negs:
+                        m_neg = torch.stack([F.interpolate(n["target"][None, None], hw, mode="nearest")[0, 0]
+                                             for n in negs])
+                        present = (m_neg.flatten(1).amax(1, keepdim=True) > 0).float()
+                parts = chunk_loss(agg, pres_logit, gidx, k, len(negs), m_pos, m_neg, present,
+                                   self.lambda_dice, self.lambda_pres, self.lambda_neg)
+                parts[0].backward(retain_graph=ci < len(starts) - 1)     # lf's graph is shared by the chunks
+                for i_, v in enumerate(parts):
+                    tot[i_] += float(v.detach())
+                del out, agg, pres_logit, parts
+            if os.environ.get('HEO_CHUNK_CHECK') and step == 0:     # gate G-chunk (GPU): one-batch step, same inputs
+                g_ch = learnable.grad.detach().clone()
+                lf2, lm2 = self.enc.encode(learnable, word, self.form)
+                a2, p2, _ = self._agg_soft(self._ground(TX.cat_tree(bos), lf2, lm2, len(bos)))
+                full = chunk_loss(a2, p2, list(range(len(bos))), k, len(negs), m_pos, m_neg, present,
+                                  self.lambda_dice, self.lambda_pres, self.lambda_neg)[0]
+                g_full, = torch.autograd.grad(full, learnable)
+                print(f"CHUNK-CHECK [{word}] loss one-batch {float(full):.6f} chunked {tot[0]:.6f} "
+                      f"rel-grad-diff {float((g_ch - g_full).norm() / g_full.norm().clamp_min(1e-12)):.2e} "
+                      f"chunks {len(starts)}", flush=True)
+                del a2, p2, full, g_full
+            opt.step()
+            sched.step()
+            with torch.no_grad():
+                ema.mul_(self.ema_decay).add_(learnable.detach(), alpha=1 - self.ema_decay)
+            if step == 0 or (step + 1) % self.log_every == 0:
+                g = learnable.grad.norm().item() if learnable.grad is not None else 0.0
+                msg = (f"    [{word}] step {step+1}/{self.steps} L={tot[0]:.4f} "
+                       f"(bce {tot[1]:.3f} dice {tot[2]:.3f} pres {tot[3]:.3f} neg {tot[4]:.3f}) |g|={g:.3f}"
+                       f" chunks={len(starts)}")
+                if step == 0 or (step + 1) % self.fit_every == 0:
+                    with torch.no_grad():
+                        lf_c, lm_c = self.enc.encode(learnable, word, self.form)
+                    msg += f" fit={np_.mean(self.fit_iou(pos, lf_c, lm_c)):.3f}"
+                print(msg, flush=True)
+        with torch.no_grad():
+            lf, lm = self.enc.encode(ema, word, self.form)
+            fit_e = self.fit_iou(pos, lf, lm)
+        print(f"    [{word}] final EMA support fit IoU = {np_.mean(fit_e):.3f} "
+              f"({', '.join(f'{x:.2f}' for x in fit_e)})", flush=True)
+        return lf.detach(), lm.detach(), float(np_.mean(fit_e))
+    TX.TextualTrainer.train_class = train_class
+    _CHUNKED.append(chunk)
+
+
 def support_seed_of(draw, n, c, support_seed=0):
     """Seed of the support pick. support_seed 0 is the recorded formula (prereg/predict_heo_audit.md); other values
     give further support draws (prereg/predict_revision_gpu.md G2), as their runner's --seed does."""
@@ -287,7 +413,7 @@ def cmd_run(a):
     for d in draws:
         for n in ns:
             tag = ('d%d_n%d' % (d['draw'], n) + ('_s%d' % a.support_seed if a.support_seed else '')
-                   + ('_k%d' % a.k_max if a.k_max != K_MAX else '') + ('_off' if a.offload and a.k_max == K_MAX else ''))
+                   + ('_k%d' % a.k_max if a.k_max != K_MAX else '') + ('_off' if a.offload and a.k_max == K_MAX else '') + ('_c%d' % a.chunk if a.chunk and a.k_max == K_MAX else ''))
             done = out / ('ti_%s_ev.npz' % tag)
             if done.is_file() and (out / ('ti_%s.json' % tag)).is_file():
                 print('  %s: done before' % tag)
@@ -315,6 +441,8 @@ def cmd_run(a):
                 support[names[c]] = exs
             if a.offload:
                 offload_features()
+            if a.chunk:
+                chunk_steps(a.chunk)
             method = build_method('ti', cfg)
             method.build(scorer=scorer, device='cuda')
             method.cls_meta = {names[c]: (c, _primary(prompts[c])) for c in range(nc)}
@@ -340,7 +468,7 @@ def cmd_run(a):
             (out / ('ti_%s.json' % tag)).write_text(json.dumps(dict(
                 draw=d['draw'], n=n, support=picked, fits={k_: float(v) for k_, v in method.fits.items()},
                 train_seconds=t_train, peak_gb=torch.cuda.max_memory_allocated() / 2 ** 30,
-                steps=get(cfg, 'train.steps'), lr=get(cfg, 'train.lr'), k_max=a.k_max, offload=bool(a.offload),
+                steps=get(cfg, 'train.steps'), lr=get(cfg, 'train.lr'), k_max=a.k_max, offload=bool(a.offload), chunk=a.chunk,
                 support_seed=a.support_seed)))
             print('  %s: trained in %.0f s, peak %.1f GB, support fit %s' % (
                 tag, t_train, torch.cuda.max_memory_allocated() / 2 ** 30,
@@ -662,6 +790,44 @@ def selftest(a):
           'support: at most %d tiles, each >= 1%% of the tile, seeded' % K_MAX)
     check(pick_support({'a': 60, 'b': 10}, {'a': 10000, 'b': 10000}, seed=1) == ['a']
           and pick_support({'a': 10}, {'a': 10000}, seed=1) == [], 'support: small masks fall back, tiny ones are dropped')
+    # amendment A2: chunked step == their one-batch step (gradient and logged loss), float64 on CPU
+    try:
+        import torch
+        import torch.nn.functional as F
+        tg = torch.Generator().manual_seed(0)
+        for k_, nn_ in ((10, 2), (5, 2), (10, 0)):
+            B_, Hh, Ww = k_ + nn_, 6, 7
+            theta = torch.randn(3, dtype=torch.float64, generator=tg, requires_grad=True)
+            X = torch.randn(B_, 3, Hh, Ww, dtype=torch.float64, generator=tg)
+            Xp = torch.randn(B_, 3, 4, dtype=torch.float64, generator=tg)
+            mp = (torch.rand(k_, Hh, Ww, generator=tg) > 0.5).double()
+            mn = (torch.rand(nn_, Hh, Ww, generator=tg) > 0.7).double() if nn_ else None
+            pres_t = (mn.flatten(1).amax(1, keepdim=True) > 0).double() if nn_ else None
+            fwd = lambda ix: (torch.sigmoid(torch.einsum('bchw,c->bhw', X[ix], theta)).clamp(1e-4, 1 - 1e-4),  # noqa: E731
+                              torch.einsum('bcq,c->bq', Xp[ix], theta)[:, :1])
+            agg, pres = fwd(list(range(B_)))                    # their step, one batch (their loss, verbatim)
+            loss = F.binary_cross_entropy(agg[:k_], mp)
+            num = 2 * (agg[:k_] * mp).sum((-2, -1)) + 1.0
+            den = agg[:k_].sum((-2, -1)) + mp.sum((-2, -1)) + 1.0
+            loss = loss + 1.0 * (1 - num / den).mean() + 0.5 * F.binary_cross_entropy_with_logits(
+                pres[:k_], torch.ones_like(pres[:k_]))
+            if nn_:
+                loss = loss + 0.5 * (F.binary_cross_entropy(agg[k_:], mn) + F.binary_cross_entropy_with_logits(pres[k_:], pres_t))
+            g_full, = torch.autograd.grad(loss, theta)
+            for ch in (1, 3, 5, 7, 12):
+                g_sum, l_sum = torch.zeros(3, dtype=torch.float64), 0.0
+                for s0 in range(0, B_, ch):
+                    gi = list(range(s0, min(s0 + ch, B_)))
+                    a_, p_ = fwd(gi)
+                    lc = chunk_loss(a_, p_, gi, k_, nn_, mp, mn, pres_t, 1.0, 0.5, 0.5)[0]
+                    g_sum += torch.autograd.grad(lc, theta)[0]
+                    l_sum += float(lc)
+                ok_c = torch.allclose(g_sum, g_full, rtol=1e-10, atol=1e-12) and abs(l_sum - float(loss)) < 1e-10
+                if not ok_c:
+                    check(False, 'chunked step equals the one-batch step (k %d, neg %d, chunk %d)' % (k_, nn_, ch))
+        check(True, 'chunked step equals their one-batch step: gradient and loss, k 10/5, neg 2/0, chunks 1-12')
+    except ImportError:
+        check(False, 'torch needed for the chunk check')
     T = 12
 
     def fake(base, gain):
@@ -706,6 +872,7 @@ def main():
     r.add_argument('--support-seed', type=int, default=0, help='0 = the recorded support pick')
     r.add_argument('--k-max', type=int, default=K_MAX, help='support tiles per class (recorded: 5)')
     r.add_argument('--offload', action='store_true', help='keep encoded support features in CPU memory (memory only)')
+    r.add_argument('--chunk', type=int, default=0, help='split each training step into chunks of at most this many images (memory only; amendment A2)')
     r.add_argument('--ev-sub', default=None, help="Stage B's outputs: score only its 300 evaluation tiles per draw")
     s.add_argument('--dir', required=True)
     s.add_argument('--pb-dir', default=str(REPO / 'results' / 'pointbudget'))

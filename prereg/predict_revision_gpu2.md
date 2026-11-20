@@ -137,3 +137,34 @@ anything else is changed; any further memory change needs its own amendment.
 
 **Order.** After the revision queue ends (ALL_DONE): textual inversion peaks at 11.2 GB and cannot share the 16 GB
 card with the queue's jobs. Runner `scripts/run_t10_reopen.sh`; scoring `scripts/t10_diag.py`.
+
+## Amendment A2 — T10 ten support tiles: steps split into chunks (20 Nov 2026, after the OOM; before any ten-tile result)
+
+**What stopped.** After G-off′ passed (ν 1.66; offloaded − record +0.13 / +0.71 / +0.34), the first ten-tile run
+(Vaihingen, support seed 0, draw 0) ran out of GPU memory at the first training step of the first class (19 Nov 08:48):
+`torch.OutOfMemoryError` in SAM 3's pixel decoder (`maskformer_segmentation.py`, group norm), 13.58 GiB in use by the
+process, 0.91 GiB free on a 15.57 GiB card (1.1 GiB held by the display). No ten-tile result exists.
+
+**Cause (diagnosed before any change, as A1 requires).** Their training step sends every support variant plus the
+step's negatives through SAM 3 as one batch with gradients (`_textual.py`, `train_class`: `_ground(cat_tree(bos))`):
+5 + 2 = 7 images peaked at 11.2 GB; 10 + 2 = 12 do not fit. Our offloading (A1) moved only the *stored* features to
+CPU memory; it never reduced this batch. A1's assumption that offloading makes ten tiles fit was a planning error of
+ours, not a code fault; the pre-training support fit on all ten tiles (no gradients) ran.
+
+**Change (memory only).** `scripts/heo_audit.py --chunk C` replaces `TextualTrainer.train_class` by their code with each
+step's forward/backward split into chunks of at most C images, gradients summed. Their loss is a sum of per-sample
+means (BCE, dice's per-sample mean, presence BCE, negative terms), so each chunk's terms are weighted by its share of
+samples and the chunk losses sum to their loss exactly (`chunk_loss`). Random draws (variants, negatives), optimiser,
+schedule, EMA, logging and fits are theirs, in their order. CPU self-test (float64, toy model): chunked gradient and
+loss equal the one-batch step for k 10/5, negatives 2/0, chunks 1–12 (`HEO-AUDIT-SELFTEST PASS`).
+- Ten-tile runs use C = 7, the recorded five-tile batch: no forward pass is larger than one already run.
+
+**Gate G-chunk (GPU, before any ten-tile run; hard stop).** Five support tiles, `--offload --chunk 4` (forces 4 + 3),
+draw 0, LoveDA, Potsdam, Vaihingen, in a separate folder: (1) at step 1 of every class the chunked loss is within
+0.5% and the gradient within 2% (relative norm) of their one-batch step computed on the same inputs (`HEO_CHUNK_CHECK`);
+(2) land-cover |chunked − record| ≤ max(0.5, ν) = 1.66 on 3 of 3. Scored by `scripts/t10_diag.py chunk`.
+
+**Budget.** 27 training cells (3 datasets × 3 draws × 3 support seeds). The runner times the first dataset call
+(Vaihingen, seed 0, three draws), projects the total from the recorded five-tile training times, and stops with
+ASK_USER if it exceeds 24 GPU-hours (the user's rule). T3, T4 ⭐, T5 and the branches are unchanged.
+Runner `scripts/run_t10_chunk.sh`, after the CPR-SAM3 audit.

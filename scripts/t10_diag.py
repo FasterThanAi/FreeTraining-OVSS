@@ -141,6 +141,51 @@ def cmd_ten(a):
     print(s)
 
 
+def chunk_checks(text):
+    """CHUNK-CHECK lines of the gate run -> list of (word, one-batch loss, chunked loss, relative gradient difference)."""
+    return [(m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4))) for m in re.finditer(
+        r'CHUNK-CHECK \[(\S+)\] loss one-batch ([\d.]+) chunked ([\d.]+) rel-grad-diff ([\d.e+-]+)', text)]
+
+
+GRAD_TOL, LOSS_TOL = 0.02, 0.005
+
+
+def cmd_chunk(a):
+    """Gate G-chunk (amendment A2): five support tiles, offloaded, steps split into chunks of a.chunk images.
+    (1) step 1 of every class: chunked vs one-batch loss within 0.5% and gradient within 2% (bf16 numerics);
+    (2) land-cover |chunked - record| <= max(0.5, nu) (nu from G-off')."""
+    import label_curve as lc
+    J = load(OUTJ)
+    nu = J['gate']['nu']
+    tol = max(0.5, nu)
+    cc = chunk_checks(Path(a.log).expanduser().read_text(errors='replace'))
+    bad = [c for c in cc if c[3] > GRAD_TOL or abs(c[1] - c[2]) > LOSS_TOL * max(c[1], 1e-9)]
+    rec, ch, ok = {}, {}, {}
+    for ds in TI_DS:
+        ev, real, _ = land_of(lc.HEO, ds)
+        rec[ds] = float(__import__('revision_cpu').land(lc.ti_conf(lc.HEO, ds, 0, ev).sum(0), real))
+        C = lc.ti_conf(Path(a.dir).expanduser(), ds, 0, ev, off=True, chunk=a.chunk)
+        if C is None:
+            raise SystemExit('⛔ G-chunk: no chunked run for %s in %s' % (ds, a.dir))
+        ch[ds] = float(__import__('revision_cpu').land(C.sum(0), real))
+        ok[ds] = abs(ch[ds] - rec[ds]) <= tol
+    passed = bool(cc) and not bad and all(ok.values())
+    J['chunk_gate'] = dict(chunk=a.chunk, step1=cc, step1_bad=bad, record=rec, chunked=ch, tol=tol, ok=ok, passed=passed)
+    OUTJ.write_text(json.dumps(J, indent=1))
+    L = ['', '## Gate G-chunk (amendment A2): five support tiles, steps in chunks of %d images' % a.chunk, '',
+         'Step 1 of %d class fits: largest relative gradient difference chunked vs one batch %.2e (limit %.0e), '
+         'largest relative loss difference %.2e (limit %.0e).' % (
+             len(cc), max([c[3] for c in cc] or [float('nan')]), GRAD_TOL,
+             max([abs(c[1] - c[2]) / max(c[1], 1e-9) for c in cc] or [float('nan')]), LOSS_TOL), '',
+         '| dataset | record | chunked | chunked − record | within max(0.5, ν) = %.2f |' % tol, '|---|---|---|---|---|']
+    L += ['| %s | %.2f | %.2f | %+.2f | %s |' % (ds, rec[ds], ch[ds], ch[ds] - rec[ds], '✅' if ok[ds] else '⛔') for ds in TI_DS]
+    L += ['', 'G-chunk %s.' % ('passes' if passed else 'FAILS: the ten-tile runs do not start'), '']
+    with open(OUTM, 'a') as f:
+        f.write('\n'.join(L) + '\n')
+    print('\n'.join(L))
+    print('G-CHUNK %s' % ('PASS' if passed else 'FAIL'))
+
+
 def selftest():
     blk = ('[ti] fitting a (word=a)\n    [a] text-prompt support fit IoU = 0.5 (0.5)\n'
            '    [a] final EMA support fit IoU = 0.700 (0.7)\n  d0_n25: trained in 10 s\n'
@@ -154,6 +199,9 @@ def selftest():
     assert abs(nu - 0.8) < 1e-9 and abs(tol - 0.8) < 1e-9 and ok == {'x': True, 'y': True}
     nu, tol, ok = gate_rule({'x': 50.0}, {'x': 50.7}, [{'x': 50.1}])
     assert tol == 0.5 and ok == {'x': False}
+    cl = chunk_checks('CHUNK-CHECK [car] loss one-batch 0.812345 chunked 0.812301 rel-grad-diff 3.10e-03 chunks 2\nx\n'
+                      'CHUNK-CHECK [low_vegetation] loss one-batch 1.000000 chunked 1.000000 rel-grad-diff 0.00e+00 chunks 2')
+    assert cl == [('car', 0.812345, 0.812301, 0.0031), ('low_vegetation', 1.0, 1.0, 0.0)], cl
     print('T10-DIAG-SELFTEST PASS')
 
 
@@ -168,8 +216,12 @@ def main():
     q = sp.add_parser('gate')
     q.add_argument('--reruns', nargs='+', required=True)
     sp.add_parser('ten')
+    q = sp.add_parser('chunk')
+    q.add_argument('--dir', required=True)
+    q.add_argument('--log', required=True)
+    q.add_argument('--chunk', type=int, default=4)
     a = p.parse_args()
-    {'logs': cmd_logs, 'gate': cmd_gate, 'ten': cmd_ten}[a.cmd](a)
+    {'logs': cmd_logs, 'gate': cmd_gate, 'ten': cmd_ten, 'chunk': cmd_chunk}[a.cmd](a)
 
 
 if __name__ == '__main__':
