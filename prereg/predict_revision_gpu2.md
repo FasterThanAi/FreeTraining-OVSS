@@ -168,3 +168,7 @@ draw 0, LoveDA, Potsdam, Vaihingen, in a separate folder: (1) at step 1 of every
 (Vaihingen, seed 0, three draws), projects the total from the recorded five-tile training times, and stops with
 ASK_USER if it exceeds 24 GPU-hours (the user's rule). T3, T4 ⭐, T5 and the branches are unchanged.
 Runner `scripts/run_t10_chunk.sh`, after the CPR-SAM3 audit.
+
+**Budget approval (20 Nov 2026, before any ten-tile run).** The user approved the ten-tile runs beyond the 24 GPU-hour
+rule ("i approve the ten-tile run"; projected ~25–28 h). The runner is relaunched with `MAX_H=30`; a projection above
+30 h still stops and asks. Nothing else changes: gate G-chunk still runs first and is a hard stop.
