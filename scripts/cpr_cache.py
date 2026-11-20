@@ -19,6 +19,7 @@ every labelled pixel. The mIoU mmseg prints is CPR-pub on these tiles (gate G2-C
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -30,6 +31,11 @@ sys.path.insert(0, str(Path.cwd()))
 sys.path.insert(0, str(Path.cwd() / 'tools'))
 
 STATE = dict(n=0, mism=0, px=0, seen=set(), t0=None)
+# CPR's tools/eval.py sets cfg.randomness deterministic=True -> torch.use_deterministic_algorithms(True). The authors ran
+# torch 2.10+cu128; our cprsam3 env has torch 2.4.1+cu121, where cuBLAS then refuses to run unless this workspace is
+# fixed (20 Nov smoke stop on 4 of 4 datasets: RuntimeError in text_encoder_ve.py `pooled @ self.text_projection`).
+# Set before torch initialises cuBLAS; it makes cuBLAS deterministic, which is what CPR's setting asks for.
+os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
 
 
 def git_head(d):
@@ -107,6 +113,10 @@ def main():
     cfg.randomness = dict(seed=0, deterministic=True)
     cfg.test_evaluator = dict(type='IoUMetric', iou_metrics=['mIoU'])
     runner = Runner.from_cfg(cfg)
+    # Same version gap (20 Nov): mmseg's IoUMetric calls torch.histc on CUDA, which torch 2.4.1 has no deterministic
+    # kernel for. Determinism stays on; an op without a deterministic kernel warns instead of stopping. histc there
+    # only counts integer pixels (exact in any order). Any model op that warns shows up in the log.
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
     m = runner.model
     fam_names = ['official'] + [f'evidence_max_{r}' for r in ROUTE_MODES]

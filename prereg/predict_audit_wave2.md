@@ -203,3 +203,22 @@ from the revision queue's part G1). Land-cover mIoU; intervals are the equal-lab
 | G0-C, G-E or G1-C fails | the cause is found first (CLAUDE.md §1); until then CPR rows are "our run of their code" and are not scored against the record |
 
 Every failure of a gate or prediction gets a root cause (our code vs their code vs data) before it is closed.
+
+## Amendment A2 — CPR smoke stop of 20 Nov 2026 (before any CPR score)
+
+**What stopped.** `scripts/run_cpr_audit.sh` reached the 10-tile smoke test (20 Nov 09:30) and it failed on 4 of 4
+datasets with `RuntimeError: Deterministic behavior was enabled ... uses CuBLAS` in SAM 3's text encoder
+(`text_encoder_ve.py`, `pooled @ self.text_projection`). No CPR map was cached; banks were built.
+
+**Cause: environment version, carried by our wrapper.** CPR's `tools/eval.py` (and our wrapper, which copies it) sets
+`cfg.randomness = dict(seed=0, deterministic=True)`, so mmengine calls `torch.use_deterministic_algorithms(True)`.
+The authors ran torch 2.10+cu128; our `cprsam3` env has torch 2.4.1+cu121, where cuBLAS then needs
+`CUBLAS_WORKSPACE_CONFIG`, and mmseg's `IoUMetric` (`torch.histc` on CUDA) has no deterministic kernel. Our
+`--check-imports` ran no GPU forward, so it could not catch this; the smoke test did, as designed.
+
+**Change (wrapper only; no method, family, bank or gate changes).** `scripts/cpr_cache.py` sets
+`CUBLAS_WORKSPACE_CONFIG=:4096:8` before torch starts (cuBLAS deterministic, which CPR's setting asks for) and, after
+the runner is built, `torch.use_deterministic_algorithms(True, warn_only=True)`. Check on GPU (Vaihingen, 2 tiles):
+the only op that warns is `_histc_cuda` in the metric (3 calls per tile; integer pixel counts, exact in any order);
+no model op warns; G1-C 0 of 466,974 labelled px differ; 4.94 s/tile, peak 5.3 GB. The runner is relaunched
+unchanged; its smoke test and the 24 GPU-hour budget stop apply as before.
