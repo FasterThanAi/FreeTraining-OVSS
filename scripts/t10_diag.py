@@ -186,6 +186,72 @@ def cmd_chunk(a):
     print('G-CHUNK %s' % ('PASS' if passed else 'FAIL'))
 
 
+_F = r'([\d.e+-]+)'
+DIAG_RE = re.compile(
+    r'CHUNK-DIAG \[(\S+)\] n (\d+) bf16: repeat %s reversed %s chunked %s .*?\|g\| %s \|\| TF32 off \|\| sub (\d+) '
+    r'fp32: repeat %s chunked %s loss %s %s .*?vs fp32 one batch: bf16 one-batch %s bf16 chunked %s fp32 chunked %s'
+    % ((_F,) * 4 + (_F,) * 4 + (_F,) * 3))
+FP32_GRAD_TOL, FP32_LOSS_TOL = 1e-3, 1e-5
+
+
+def diag_rows(text):
+    """CHUNK-DIAG lines of the true-fp32 diagnostic (HEO_DIAG_NO_TF32), with the dataset of the '#### ds' header."""
+    rows, ds = [], None
+    for line in text.splitlines():
+        if line.startswith('#### '):
+            ds = line.split()[1]
+            continue
+        m = DIAG_RE.search(line)
+        if m:
+            g = m.groups()
+            rows.append(dict(dataset=ds, word=g[0], n=int(g[1]), bf16_repeat=float(g[2]), bf16_reversed=float(g[3]),
+                             bf16_chunked=float(g[4]), gnorm=float(g[5]), sub=int(g[6]), fp32_repeat=float(g[7]),
+                             fp32_chunked=float(g[8]), fp32_loss_one=float(g[9]), fp32_loss_ch=float(g[10]),
+                             bf16_one_vs_true=float(g[11]), bf16_ch_vs_true=float(g[12])))
+    return rows
+
+
+def cmd_chunkcause(a):
+    """Cause of the G-chunk stop and gate G-chunk' (prereg/predict_revision_gpu2.md amendment A3).
+    (1') true fp32 (TF32 off), same step-1 inputs: chunked vs one-batch gradient within 1e-3 and loss within 1e-5
+    (relative) on every class; (2) unchanged from A2: the chunked five-tile runs within max(0.5, nu) of the record."""
+    J = load(OUTJ)
+    rows = diag_rows(Path(a.log).expanduser().read_text(errors='replace'))
+    if len(rows) != a.n_classes:
+        raise SystemExit('⛔ G-chunk\': %d diagnostic lines, expected %d' % (len(rows), a.n_classes))
+    bad = [r for r in rows if r['fp32_chunked'] > FP32_GRAD_TOL
+           or abs(r['fp32_loss_one'] - r['fp32_loss_ch']) > FP32_LOSS_TOL * max(abs(r['fp32_loss_one']), 1e-9)]
+    cg = J.get('chunk_gate') or {}
+    out_ok = bool(cg.get('ok')) and all(cg['ok'].values())
+    passed = not bad and out_ok
+    J['chunk_cause'] = dict(rows=rows, bad=bad, outcome_ok=out_ok, passed=passed,
+                            grad_tol=FP32_GRAD_TOL, loss_tol=FP32_LOSS_TOL)
+    OUTJ.write_text(json.dumps(J, indent=1))
+    L = ['', "## Cause of the G-chunk stop, and gate G-chunk' (amendment A3)", '',
+         'Same step-1 inputs per class (five support tiles, draw 0). Relative gradient differences (norm of the '
+         'difference over the norm of the reference). bf16 = their autocast setting; true fp32 = no autocast, '
+         'TF32 off (SAM 3 turns TF32 on); the fp32 and sub-batch columns use a sub-batch of %s images split in two.'
+         % '/'.join(sorted({str(r['sub']) for r in rows})), '',
+         '| dataset | class | bf16 repeat | bf16 chunked vs one batch | true fp32 repeat | true fp32 chunked vs one batch '
+         '| bf16 one batch vs true fp32 | bf16 chunked vs true fp32 |', '|---|---|---|---|---|---|---|---|']
+    L += ['| %s | %s | %.1e | %.1e | %.1e | %.1e | %.1e | %.1e |' % (
+        r['dataset'], r['word'], r['bf16_repeat'], r['bf16_chunked'], r['fp32_repeat'], r['fp32_chunked'],
+        r['bf16_one_vs_true'], r['bf16_ch_vs_true']) for r in rows]
+    mx = lambda k: max(r[k] for r in rows)
+    ratio = [r['bf16_ch_vs_true'] / max(r['bf16_one_vs_true'], 1e-12) for r in rows]
+    L += ['', 'Largest: true fp32 chunked vs one batch %.1e (limit %.0e); bf16 one batch vs true fp32 %.1e; '
+          'bf16 chunked vs true fp32 %.1e; chunked/one-batch bf16 error ratio median %.2f, max %.2f.'
+          % (mx('fp32_chunked'), FP32_GRAD_TOL, mx('bf16_one_vs_true'), mx('bf16_ch_vs_true'),
+             float(__import__('statistics').median(ratio)), max(ratio)), '',
+          'Outcome check (2) from A2: %s.' % ('passed on 3 of 3' if out_ok else 'FAILED'), '',
+          "G-chunk' %s." % ('passes: the split is exact in true fp32; the A2 step-1 limit (2%) was below the bf16 '
+                            'error of their own one-batch step' if passed else 'FAILS: the ten-tile runs do not start'), '']
+    with open(OUTM, 'a') as f:
+        f.write('\n'.join(L) + '\n')
+    print('\n'.join(L))
+    print("G-CHUNK' %s" % ('PASS' if passed else 'FAIL'))
+
+
 def selftest():
     blk = ('[ti] fitting a (word=a)\n    [a] text-prompt support fit IoU = 0.5 (0.5)\n'
            '    [a] final EMA support fit IoU = 0.700 (0.7)\n  d0_n25: trained in 10 s\n'
@@ -202,6 +268,14 @@ def selftest():
     cl = chunk_checks('CHUNK-CHECK [car] loss one-batch 0.812345 chunked 0.812301 rel-grad-diff 3.10e-03 chunks 2\nx\n'
                       'CHUNK-CHECK [low_vegetation] loss one-batch 1.000000 chunked 1.000000 rel-grad-diff 0.00e+00 chunks 2')
     assert cl == [('car', 0.812345, 0.812301, 0.0031), ('low_vegetation', 1.0, 1.0, 0.0)], cl
+    dl = ('#### potsdam Sat\nCHUNK-DIAG [tree] n 7 bf16: repeat 9.20e-04 reversed 1.16e-03 chunked 1.20e-01 | loss '
+          '2.019974 2.018664 | |g| 2.547e+00 || TF32 off || sub 4 fp32: repeat 7.17e-07 chunked 6.29e-06 loss 1.2252631 '
+          '1.2252629 | bf16: chunked 7.29e-02 bf16-vs-fp32 4.87e-02 | vs fp32 one batch: bf16 one-batch 4.87e-02 bf16 '
+          'chunked 3.48e-02 fp32 chunked 6.29e-06\nCHUNK-DIAG [x] n 7 bf16: repeat 1 reversed 1 chunked 1 | |g| 1 || '
+          'sub 4 fp32: repeat 1 chunked 1 loss 1 1 | bf16: chunked 1 bf16-vs-fp32 1\n')
+    dr = diag_rows(dl)
+    assert len(dr) == 1 and dr[0]['dataset'] == 'potsdam' and dr[0]['word'] == 'tree' and dr[0]['sub'] == 4
+    assert dr[0]['fp32_chunked'] == 6.29e-06 and dr[0]['bf16_ch_vs_true'] == 3.48e-02 and dr[0]['fp32_loss_ch'] == 1.2252629
     print('T10-DIAG-SELFTEST PASS')
 
 
@@ -220,8 +294,11 @@ def main():
     q.add_argument('--dir', required=True)
     q.add_argument('--log', required=True)
     q.add_argument('--chunk', type=int, default=4)
+    q = sp.add_parser('chunkcause')
+    q.add_argument('--log', required=True, help='true-fp32 diagnostic log (HEO_CHUNK_DIAG=1 HEO_DIAG_NO_TF32=1)')
+    q.add_argument('--n-classes', type=int, default=16)
     a = p.parse_args()
-    {'logs': cmd_logs, 'gate': cmd_gate, 'ten': cmd_ten, 'chunk': cmd_chunk}[a.cmd](a)
+    {'logs': cmd_logs, 'gate': cmd_gate, 'ten': cmd_ten, 'chunk': cmd_chunk, 'chunkcause': cmd_chunkcause}[a.cmd](a)
 
 
 if __name__ == '__main__':

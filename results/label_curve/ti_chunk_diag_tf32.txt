@@ -1,0 +1,20 @@
+#### vaihingen Sat Nov 21 06:35:35 PM IST 2026
+CHUNK-DIAG [building] n 7 bf16: repeat 5.55e-04 reversed 4.27e-04 chunked 1.97e-03 | loss 0.696928 0.697006 | |g| 2.406e+00 || sub 4 fp32: repeat 3.99e-04 chunked 6.08e-04 loss 0.3936333 0.3936252 | bf16: chunked 7.07e-03 bf16-vs-fp32 9.65e-03
+CHUNK-DIAG [grass] n 7 bf16: repeat 9.68e-04 reversed 9.60e-04 chunked 1.61e-02 | loss 3.275933 3.275312 | |g| 5.946e+00 || sub 4 fp32: repeat 5.43e-04 chunked 2.30e-03 loss 1.9872723 1.9872269 | bf16: chunked 4.59e-02 bf16-vs-fp32 2.49e-02
+CHUNK-DIAG [tree] n 7 bf16: repeat 6.54e-04 reversed 8.39e-04 chunked 1.38e-02 | loss 1.185446 1.186129 | |g| 1.331e+00 || sub 4 fp32: repeat 4.48e-04 chunked 1.72e-03 loss 0.6588273 0.6588544 | bf16: chunked 1.30e-02 bf16-vs-fp32 3.71e-02
+CHUNK-DIAG [car] n 7 bf16: repeat 1.12e-03 reversed 1.13e-03 chunked 1.12e-01 | loss 0.994927 0.994972 | |g| 1.031e-01 || sub 4 fp32: repeat 5.32e-04 chunked 4.80e-03 loss 0.5814318 0.5814241 | bf16: chunked 5.92e-02 bf16-vs-fp32 1.03e-01
+CHUNK-DIAG [clutter] n 3 bf16: repeat 1.41e-03 reversed 1.19e-03 chunked 1.45e-03 | loss 4.001662 4.001662 | |g| 3.138e+01 || sub 3 fp32: repeat 6.65e-04 chunked 1.62e-03 loss 4.0070796 4.0065958 | bf16: chunked 1.85e-02 bf16-vs-fp32 1.23e-02
+#### potsdam Sat Nov 21 06:38:04 PM IST 2026
+CHUNK-DIAG [building] n 7 bf16: repeat 5.31e-04 reversed 4.12e-04 chunked 3.82e-03 | loss 1.228970 1.229904 | |g| 6.649e+00 || sub 4 fp32: repeat 3.75e-04 chunked 1.85e-03 loss 0.6929221 0.6929611 | bf16: chunked 8.14e-03 bf16-vs-fp32 2.94e-03
+CHUNK-DIAG [grass] n 7 bf16: repeat 5.78e-04 reversed 6.40e-04 chunked 7.01e-03 | loss 1.052114 1.051432 | |g| 1.198e+00 || sub 4 fp32: repeat 5.17e-04 chunked 8.30e-04 loss 0.7726647 0.7726687 | bf16: chunked 8.10e-03 bf16-vs-fp32 1.91e-02
+CHUNK-DIAG [tree] n 7 bf16: repeat 1.01e-03 reversed 9.31e-04 chunked 1.20e-01 | loss 2.019974 2.018664 | |g| 2.546e+00 || sub 4 fp32: repeat 4.52e-04 chunked 1.29e-03 loss 1.2250326 1.2250081 | bf16: chunked 2.49e-02 bf16-vs-fp32 4.08e-02
+CHUNK-DIAG [car] n 7 bf16: repeat 1.07e-03 reversed 1.04e-03 chunked 5.57e-03 | loss 1.290597 1.290684 | |g| 1.999e+00 || sub 4 fp32: repeat 5.15e-04 chunked 1.90e-03 loss 0.8915721 0.8916076 | bf16: chunked 8.61e-03 bf16-vs-fp32 2.44e-02
+CHUNK-DIAG [clutter] n 7 bf16: repeat 7.32e-04 reversed 7.65e-04 chunked 3.28e-03 | loss 5.058140 5.058162 | |g| 6.101e+01 || sub 4 fp32: repeat 6.36e-04 chunked 6.09e-04 loss 3.0933070 3.0934623 | bf16: chunked 6.99e-03 bf16-vs-fp32 8.59e-03
+#### loveda Sat Nov 21 06:40:46 PM IST 2026
+CHUNK-DIAG [building] n 7 bf16: repeat 5.56e-04 reversed 6.84e-04 chunked 3.76e-03 | loss 1.548973 1.549277 | |g| 3.241e+00 || sub 4 fp32: repeat 3.50e-04 chunked 1.25e-03 loss 0.6018291 0.6018194 | bf16: chunked 1.81e-02 bf16-vs-fp32 8.05e-03
+CHUNK-DIAG [road] n 7 bf16: repeat 1.50e-03 reversed 1.57e-03 chunked 7.09e-02 | loss 1.874920 1.874745 | |g| 3.874e+00 || sub 4 fp32: repeat 6.24e-04 chunked 8.79e-04 loss 0.5832167 0.5832220 | bf16: chunked 1.21e-02 bf16-vs-fp32 4.44e-02
+CHUNK-DIAG [water] n 7 bf16: repeat 6.05e-04 reversed 6.08e-04 chunked 2.31e-03 | loss 0.960269 0.960474 | |g| 5.765e+00 || sub 4 fp32: repeat 5.60e-04 chunked 1.45e-03 loss 0.6914842 0.6914299 | bf16: chunked 2.22e-02 bf16-vs-fp32 1.54e-02
+CHUNK-DIAG [barren] n 7 bf16: repeat 1.03e-03 reversed 1.07e-03 chunked 5.21e-02 | loss 2.086791 2.086393 | |g| 1.049e+01 || sub 4 fp32: repeat 7.03e-04 chunked 1.03e-03 loss 1.4273069 1.4273916 | bf16: chunked 6.25e-03 bf16-vs-fp32 5.41e-02
+CHUNK-DIAG [forest] n 7 bf16: repeat 8.38e-04 reversed 9.55e-04 chunked 2.78e-02 | loss 7.218854 7.219130 | |g| 6.029e+01 || sub 4 fp32: repeat 6.15e-04 chunked 5.85e-04 loss 4.0538330 4.0538237 | bf16: chunked 4.26e-01 bf16-vs-fp32 7.36e-03
+CHUNK-DIAG [agricultural] n 7 bf16: repeat 8.10e-04 reversed 8.24e-04 chunked 6.83e-03 | loss 2.749139 2.749761 | |g| 2.557e+01 || sub 4 fp32: repeat 6.37e-04 chunked 1.10e-03 loss 1.8430296 1.8430172 | bf16: chunked 6.01e-03 bf16-vs-fp32 9.03e-03
+CHUNK_DIAG_DONE Sat Nov 21 06:44:12 PM IST 2026

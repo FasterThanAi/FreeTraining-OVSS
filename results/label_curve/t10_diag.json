@@ -91,5 +91,420 @@
    "loveda": true
   },
   "passed": true
+ },
+ "chunk_gate": {
+  "chunk": 4,
+  "step1": [
+   [
+    "building",
+    0.696928,
+    0.697006,
+    0.00185
+   ],
+   [
+    "grass",
+    3.275933,
+    3.275312,
+    0.0156
+   ],
+   [
+    "tree",
+    1.185446,
+    1.186129,
+    0.0135
+   ],
+   [
+    "car",
+    0.994927,
+    0.994972,
+    0.113
+   ],
+   [
+    "clutter",
+    4.001662,
+    4.001662,
+    0.00123
+   ],
+   [
+    "building",
+    1.22897,
+    1.229904,
+    0.00377
+   ],
+   [
+    "grass",
+    1.052114,
+    1.051432,
+    0.00744
+   ],
+   [
+    "tree",
+    2.019974,
+    2.018664,
+    0.12
+   ],
+   [
+    "car",
+    1.290597,
+    1.290684,
+    0.00559
+   ],
+   [
+    "clutter",
+    5.05814,
+    5.058162,
+    0.00326
+   ],
+   [
+    "building",
+    1.548973,
+    1.549277,
+    0.00385
+   ],
+   [
+    "road",
+    1.87492,
+    1.874745,
+    0.0709
+   ],
+   [
+    "water",
+    0.960269,
+    0.960474,
+    0.00264
+   ],
+   [
+    "barren",
+    2.086791,
+    2.086393,
+    0.0521
+   ],
+   [
+    "forest",
+    7.218854,
+    7.21913,
+    0.028
+   ],
+   [
+    "agricultural",
+    2.749139,
+    2.749761,
+    0.00676
+   ]
+  ],
+  "step1_bad": [
+   [
+    "car",
+    0.994927,
+    0.994972,
+    0.113
+   ],
+   [
+    "tree",
+    2.019974,
+    2.018664,
+    0.12
+   ],
+   [
+    "road",
+    1.87492,
+    1.874745,
+    0.0709
+   ],
+   [
+    "barren",
+    2.086791,
+    2.086393,
+    0.0521
+   ],
+   [
+    "forest",
+    7.218854,
+    7.21913,
+    0.028
+   ]
+  ],
+  "record": {
+   "vaihingen": 76.82126225094478,
+   "potsdam": 74.48238660126788,
+   "loveda": 46.80601650460275
+  },
+  "chunked": {
+   "vaihingen": 76.65032212783869,
+   "potsdam": 74.8625025421105,
+   "loveda": 47.03427597692755
+  },
+  "tol": 1.659213501167045,
+  "ok": {
+   "vaihingen": true,
+   "potsdam": true,
+   "loveda": true
+  },
+  "passed": false
+ },
+ "chunk_cause": {
+  "rows": [
+   {
+    "dataset": "vaihingen",
+    "word": "building",
+    "n": 7,
+    "bf16_repeat": 0.0006,
+    "bf16_reversed": 0.000427,
+    "bf16_chunked": 0.00206,
+    "gnorm": 2.407,
+    "sub": 4,
+    "fp32_repeat": 6.22e-07,
+    "fp32_chunked": 1.5e-05,
+    "fp32_loss_one": 0.3936954,
+    "fp32_loss_ch": 0.3936954,
+    "bf16_one_vs_true": 0.0113,
+    "bf16_ch_vs_true": 0.014
+   },
+   {
+    "dataset": "vaihingen",
+    "word": "grass",
+    "n": 7,
+    "bf16_repeat": 0.000724,
+    "bf16_reversed": 0.000867,
+    "bf16_chunked": 0.0159,
+    "gnorm": 5.945,
+    "sub": 4,
+    "fp32_repeat": 7.86e-07,
+    "fp32_chunked": 2.21e-05,
+    "fp32_loss_one": 1.9870255,
+    "fp32_loss_ch": 1.9870255,
+    "bf16_one_vs_true": 0.0501,
+    "bf16_ch_vs_true": 0.0778
+   },
+   {
+    "dataset": "vaihingen",
+    "word": "tree",
+    "n": 7,
+    "bf16_repeat": 0.000685,
+    "bf16_reversed": 0.000688,
+    "bf16_chunked": 0.0137,
+    "gnorm": 1.331,
+    "sub": 4,
+    "fp32_repeat": 7.02e-07,
+    "fp32_chunked": 0.000327,
+    "fp32_loss_one": 0.6589541,
+    "fp32_loss_ch": 0.658954,
+    "bf16_one_vs_true": 0.0516,
+    "bf16_ch_vs_true": 0.0478
+   },
+   {
+    "dataset": "vaihingen",
+    "word": "car",
+    "n": 7,
+    "bf16_repeat": 0.00101,
+    "bf16_reversed": 0.000864,
+    "bf16_chunked": 0.112,
+    "gnorm": 0.103,
+    "sub": 4,
+    "fp32_repeat": 9.54e-07,
+    "fp32_chunked": 1.03e-05,
+    "fp32_loss_one": 0.58144,
+    "fp32_loss_ch": 0.58144,
+    "bf16_one_vs_true": 0.0993,
+    "bf16_ch_vs_true": 0.124
+   },
+   {
+    "dataset": "vaihingen",
+    "word": "clutter",
+    "n": 3,
+    "bf16_repeat": 0.00118,
+    "bf16_reversed": 0.00132,
+    "bf16_chunked": 0.00121,
+    "gnorm": 31.38,
+    "sub": 3,
+    "fp32_repeat": 9.12e-07,
+    "fp32_chunked": 3.6e-06,
+    "fp32_loss_one": 4.0079908,
+    "fp32_loss_ch": 4.0079906,
+    "bf16_one_vs_true": 0.0144,
+    "bf16_ch_vs_true": 0.0143
+   },
+   {
+    "dataset": "potsdam",
+    "word": "building",
+    "n": 7,
+    "bf16_repeat": 0.000505,
+    "bf16_reversed": 0.000469,
+    "bf16_chunked": 0.00377,
+    "gnorm": 6.649,
+    "sub": 4,
+    "fp32_repeat": 6.34e-07,
+    "fp32_chunked": 3.74e-06,
+    "fp32_loss_one": 0.6931031,
+    "fp32_loss_ch": 0.693103,
+    "bf16_one_vs_true": 0.00309,
+    "bf16_ch_vs_true": 0.00175
+   },
+   {
+    "dataset": "potsdam",
+    "word": "grass",
+    "n": 7,
+    "bf16_repeat": 0.000717,
+    "bf16_reversed": 0.000664,
+    "bf16_chunked": 0.0073,
+    "gnorm": 1.198,
+    "sub": 4,
+    "fp32_repeat": 7.56e-07,
+    "fp32_chunked": 1.66e-05,
+    "fp32_loss_one": 0.7727369,
+    "fp32_loss_ch": 0.7727369,
+    "bf16_one_vs_true": 0.0186,
+    "bf16_ch_vs_true": 0.0201
+   },
+   {
+    "dataset": "potsdam",
+    "word": "tree",
+    "n": 7,
+    "bf16_repeat": 0.00092,
+    "bf16_reversed": 0.00116,
+    "bf16_chunked": 0.12,
+    "gnorm": 2.547,
+    "sub": 4,
+    "fp32_repeat": 7.17e-07,
+    "fp32_chunked": 6.29e-06,
+    "fp32_loss_one": 1.2252631,
+    "fp32_loss_ch": 1.2252629,
+    "bf16_one_vs_true": 0.0487,
+    "bf16_ch_vs_true": 0.0348
+   },
+   {
+    "dataset": "potsdam",
+    "word": "car",
+    "n": 7,
+    "bf16_repeat": 0.00114,
+    "bf16_reversed": 0.00114,
+    "bf16_chunked": 0.00535,
+    "gnorm": 1.998,
+    "sub": 4,
+    "fp32_repeat": 9.77e-07,
+    "fp32_chunked": 9.57e-06,
+    "fp32_loss_one": 0.8916938,
+    "fp32_loss_ch": 0.8916936,
+    "bf16_one_vs_true": 0.0242,
+    "bf16_ch_vs_true": 0.0259
+   },
+   {
+    "dataset": "potsdam",
+    "word": "clutter",
+    "n": 7,
+    "bf16_repeat": 0.000754,
+    "bf16_reversed": 0.000763,
+    "bf16_chunked": 0.00336,
+    "gnorm": 61.01,
+    "sub": 4,
+    "fp32_repeat": 9.16e-07,
+    "fp32_chunked": 4.14e-06,
+    "fp32_loss_one": 3.0940337,
+    "fp32_loss_ch": 3.0940338,
+    "bf16_one_vs_true": 0.00665,
+    "bf16_ch_vs_true": 0.00999
+   },
+   {
+    "dataset": "loveda",
+    "word": "building",
+    "n": 7,
+    "bf16_repeat": 0.000583,
+    "bf16_reversed": 0.000701,
+    "bf16_chunked": 0.00374,
+    "gnorm": 3.241,
+    "sub": 4,
+    "fp32_repeat": 6.55e-07,
+    "fp32_chunked": 1.57e-06,
+    "fp32_loss_one": 0.601947,
+    "fp32_loss_ch": 0.601947,
+    "bf16_one_vs_true": 0.00826,
+    "bf16_ch_vs_true": 0.0113
+   },
+   {
+    "dataset": "loveda",
+    "word": "road",
+    "n": 7,
+    "bf16_repeat": 0.00141,
+    "bf16_reversed": 0.0016,
+    "bf16_chunked": 0.0706,
+    "gnorm": 3.872,
+    "sub": 4,
+    "fp32_repeat": 9.44e-07,
+    "fp32_chunked": 4.3e-06,
+    "fp32_loss_one": 0.5832555,
+    "fp32_loss_ch": 0.5832555,
+    "bf16_one_vs_true": 0.0486,
+    "bf16_ch_vs_true": 0.0554
+   },
+   {
+    "dataset": "loveda",
+    "word": "water",
+    "n": 7,
+    "bf16_repeat": 0.000544,
+    "bf16_reversed": 0.000539,
+    "bf16_chunked": 0.00262,
+    "gnorm": 5.767,
+    "sub": 4,
+    "fp32_repeat": 7.64e-07,
+    "fp32_chunked": 2.86e-06,
+    "fp32_loss_one": 0.6915963,
+    "fp32_loss_ch": 0.6915963,
+    "bf16_one_vs_true": 0.0283,
+    "bf16_ch_vs_true": 0.0245
+   },
+   {
+    "dataset": "loveda",
+    "word": "barren",
+    "n": 7,
+    "bf16_repeat": 0.00115,
+    "bf16_reversed": 0.00113,
+    "bf16_chunked": 0.0521,
+    "gnorm": 10.49,
+    "sub": 4,
+    "fp32_repeat": 1.02e-06,
+    "fp32_chunked": 6.8e-06,
+    "fp32_loss_one": 1.427192,
+    "fp32_loss_ch": 1.4271919,
+    "bf16_one_vs_true": 0.0654,
+    "bf16_ch_vs_true": 0.0558
+   },
+   {
+    "dataset": "loveda",
+    "word": "forest",
+    "n": 7,
+    "bf16_repeat": 0.000858,
+    "bf16_reversed": 0.00113,
+    "bf16_chunked": 0.0281,
+    "gnorm": 60.31,
+    "sub": 4,
+    "fp32_repeat": 1.03e-06,
+    "fp32_chunked": 3.82e-06,
+    "fp32_loss_one": 4.0530767,
+    "fp32_loss_ch": 4.053077,
+    "bf16_one_vs_true": 0.122,
+    "bf16_ch_vs_true": 0.285
+   },
+   {
+    "dataset": "loveda",
+    "word": "agricultural",
+    "n": 7,
+    "bf16_repeat": 0.00105,
+    "bf16_reversed": 0.00101,
+    "bf16_chunked": 0.00711,
+    "gnorm": 25.57,
+    "sub": 4,
+    "fp32_repeat": 9.55e-07,
+    "fp32_chunked": 4.45e-06,
+    "fp32_loss_one": 1.8437254,
+    "fp32_loss_ch": 1.8437256,
+    "bf16_one_vs_true": 0.00854,
+    "bf16_ch_vs_true": 0.00877
+   }
+  ],
+  "bad": [],
+  "outcome_ok": true,
+  "passed": true,
+  "grad_tol": 0.001,
+  "loss_tol": 1e-05
  }
 }

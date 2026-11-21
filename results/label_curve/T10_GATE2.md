@@ -13,3 +13,46 @@ draw 0, 25 labelled tiles, Stage B's 300 evaluation tiles.
 
 Cause analysis from the logs (amendment A1): pre-training support-fit lines identical: vaihingen True, potsdam True, loveda True; largest final-fit difference record vs offloaded: vaihingen 0.020, potsdam 0.052, loveda 0.041.
 
+
+## Gate G-chunk (amendment A2): five support tiles, steps in chunks of 4 images
+
+Step 1 of 16 class fits: largest relative gradient difference chunked vs one batch 1.20e-01 (limit 2e-02), largest relative loss difference 7.60e-04 (limit 5e-03).
+
+| dataset | record | chunked | chunked − record | within max(0.5, ν) = 1.66 |
+|---|---|---|---|---|
+| vaihingen | 76.82 | 76.65 | -0.17 | ✅ |
+| potsdam | 74.48 | 74.86 | +0.38 | ✅ |
+| loveda | 46.81 | 47.03 | +0.23 | ✅ |
+
+G-chunk FAILS: the ten-tile runs do not start.
+
+
+## Cause of the G-chunk stop, and gate G-chunk' (amendment A3)
+
+Same step-1 inputs per class (five support tiles, draw 0). Relative gradient differences (norm of the difference over the norm of the reference). bf16 = their autocast setting; true fp32 = no autocast, TF32 off (SAM 3 turns TF32 on); the fp32 and sub-batch columns use a sub-batch of 3/4 images split in two.
+
+| dataset | class | bf16 repeat | bf16 chunked vs one batch | true fp32 repeat | true fp32 chunked vs one batch | bf16 one batch vs true fp32 | bf16 chunked vs true fp32 |
+|---|---|---|---|---|---|---|---|
+| vaihingen | building | 6.0e-04 | 2.1e-03 | 6.2e-07 | 1.5e-05 | 1.1e-02 | 1.4e-02 |
+| vaihingen | grass | 7.2e-04 | 1.6e-02 | 7.9e-07 | 2.2e-05 | 5.0e-02 | 7.8e-02 |
+| vaihingen | tree | 6.8e-04 | 1.4e-02 | 7.0e-07 | 3.3e-04 | 5.2e-02 | 4.8e-02 |
+| vaihingen | car | 1.0e-03 | 1.1e-01 | 9.5e-07 | 1.0e-05 | 9.9e-02 | 1.2e-01 |
+| vaihingen | clutter | 1.2e-03 | 1.2e-03 | 9.1e-07 | 3.6e-06 | 1.4e-02 | 1.4e-02 |
+| potsdam | building | 5.1e-04 | 3.8e-03 | 6.3e-07 | 3.7e-06 | 3.1e-03 | 1.8e-03 |
+| potsdam | grass | 7.2e-04 | 7.3e-03 | 7.6e-07 | 1.7e-05 | 1.9e-02 | 2.0e-02 |
+| potsdam | tree | 9.2e-04 | 1.2e-01 | 7.2e-07 | 6.3e-06 | 4.9e-02 | 3.5e-02 |
+| potsdam | car | 1.1e-03 | 5.3e-03 | 9.8e-07 | 9.6e-06 | 2.4e-02 | 2.6e-02 |
+| potsdam | clutter | 7.5e-04 | 3.4e-03 | 9.2e-07 | 4.1e-06 | 6.6e-03 | 1.0e-02 |
+| loveda | building | 5.8e-04 | 3.7e-03 | 6.5e-07 | 1.6e-06 | 8.3e-03 | 1.1e-02 |
+| loveda | road | 1.4e-03 | 7.1e-02 | 9.4e-07 | 4.3e-06 | 4.9e-02 | 5.5e-02 |
+| loveda | water | 5.4e-04 | 2.6e-03 | 7.6e-07 | 2.9e-06 | 2.8e-02 | 2.5e-02 |
+| loveda | barren | 1.1e-03 | 5.2e-02 | 1.0e-06 | 6.8e-06 | 6.5e-02 | 5.6e-02 |
+| loveda | forest | 8.6e-04 | 2.8e-02 | 1.0e-06 | 3.8e-06 | 1.2e-01 | 2.8e-01 |
+| loveda | agricultural | 1.0e-03 | 7.1e-03 | 9.5e-07 | 4.4e-06 | 8.5e-03 | 8.8e-03 |
+
+Largest: true fp32 chunked vs one batch 3.3e-04 (limit 1e-03); bf16 one batch vs true fp32 1.2e-01; bf16 chunked vs true fp32 2.8e-01; chunked/one-batch bf16 error ratio median 1.08, max 2.34.
+
+Outcome check (2) from A2: passed on 3 of 3.
+
+G-chunk' passes: the split is exact in true fp32; the A2 step-1 limit (2%) was below the bf16 error of their own one-batch step.
+

@@ -221,6 +221,15 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   G-off′ says; `scripts/t10_diag.py` scores. Root causes of G3 and V2/V3 (descriptive): `results/label_curve/g3_diag.json`,
   `results/unseen25/v_diag.json`.
 
+⏳ **T10 TEN TILES: G-chunk stopped 21 Nov 17:21, cause found, re-opened (`prereg/predict_revision_gpu2.md` A3).**
+- Step-1 gradient chunked vs one batch up to 12% (limit 2%); outcome check passed 3 of 3. GPU diagnostic
+  (`HEO_CHUNK_DIAG`, `results/label_curve/ti_chunk_diag_*.txt`): in true fp32 (TF32 off) the split is exact (≤ 3.3e-4);
+  their own bf16 step is 0.3–12% off true fp32. Gate-design fault (limit below bf16 precision). G-chunk′ ✅.
+- `scripts/run_t10_ten.sh` (log `~/logs/t10_ten.log`): ten tiles, chunks of 7, budget stop 30 h (user approved).
+- CPR-SAM3 audit DONE 21 Nov (`49816f6`, `results/audit_wave2/SCORECARD.md`): K0–K4 ✅ H ✅ E1 ✅ E2 ✅; FS(25) − CPR
+  +4.92 / +8.04 / +1.45; price of CPR 5 / 5 / 25 tiles. OEM log line printed the wrong interval (variable reuse; JSON
+  and scorecard right, +0.65 [−0.10, +1.40]); fixed.
+
 ⏳ **G1 STOPPED AT G-REP 19 Nov 05:18, RE-OPENED (`prereg/predict_revision_gpu.md` amendment A2, `results/label_curve/G1_GATE.md`).**
 - LoveDA d1 n25 fused 49.66 vs Stage C 52.48. Cause: alpha 0.25 / 0.5 tied on the calibration pixels (margin 0.01),
   the choice flipped; at Stage C's alpha the retrained networks give 52.66 (`scripts/g1_rep_diag.py`, CPU). Gate design.

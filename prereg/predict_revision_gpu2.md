@@ -172,3 +172,29 @@ Runner `scripts/run_t10_chunk.sh`, after the CPR-SAM3 audit.
 **Budget approval (20 Nov 2026, before any ten-tile run).** The user approved the ten-tile runs beyond the 24 GPU-hour
 rule ("i approve the ten-tile run"; projected ~25–28 h). The runner is relaunched with `MAX_H=30`; a projection above
 30 h still stops and asks. Nothing else changes: gate G-chunk still runs first and is a hard stop.
+
+## Amendment A3 — T10: cause of the G-chunk stop, gate G-chunk′ (21 Nov 2026, before any ten-tile run)
+
+**Stop.** G-chunk (A2) stopped the runner on 21 Nov 17:21: step-1 relative gradient difference chunked vs one batch up
+to 1.20e-01 (limit 2e-02) on 6 of 16 classes; losses within 7.6e-04 (limit 5e-03); outcome check (2) passed on 3 of 3
+(chunked − record −0.17 / +0.38 / +0.23 against 1.66).
+
+**Cause analysis (GPU diagnostic, `HEO_CHUNK_DIAG`, no training; logs `ti_chunk_diag.txt`, `ti_chunk_diag_fp32.txt`).**
+Same step-1 inputs, 16 classes. Their step runs SAM 3 under bf16 autocast, and SAM 3's model builder turns TF32 on.
+- bf16: the one-batch step repeated differs by ~1e-3, in reversed order by ~1e-3; chunked by up to 1.2e-01.
+- True fp32 (no autocast, TF32 off), sub-batch split in two: chunked vs one batch 1.6e-06 to 3.3e-04, losses equal to
+  7 digits (repeat floor ~1e-06). The split is exact; the CPU float64 self-test said the same.
+- Against the true-fp32 gradient, their own bf16 one-batch step is off by 0.3% to 12%; the chunked bf16 step by
+  0.2% to 28% (worst LoveDA `forest`, 2 + 2 split).
+- Reading: the difference is bf16/TF32 rounding that depends on batch shape. The A2 limit of 2% was set from a float64
+  test and was below the error of their own bf16 step: a gate-design fault of ours, not a code fault.
+
+**Gate G-chunk′ (replaces A2 part 1; fixed now, from the diagnostic, before any ten-tile result exists).**
+(1′) true fp32, same inputs: chunked vs one-batch gradient within 1e-3 and loss within 1e-5 (relative) on all 16
+classes; (2) unchanged: the chunked five-tile runs within max(0.5, ν) = 1.66 of the record on 3 of 3.
+Scored by `scripts/t10_diag.py chunkcause`. Descriptive, reported with T10: bf16 errors against true fp32.
+
+**Limitation stated with T10.** In bf16 a chunked step is not bit-equal to their one-batch step; the ten-tile runs
+use C = 7 (12 images → 7 + 5), so their training numerics differ from an (impossible on 16 GB) one-batch run by
+rounding of the size their own step already has. Everything else in A2 (C = 7, budget, approval up to 30 h, T3–T5)
+is unchanged. Runner `scripts/run_t10_ten.sh`.

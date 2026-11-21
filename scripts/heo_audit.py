@@ -132,6 +132,91 @@ def chunk_loss(agg, pres, gidx, k, n_neg, m_pos, m_neg, present, lam_dice, lam_p
     return bce + lam_dice * dice + lam_pres * pr + lam_neg * neg, bce, dice, pr, neg
 
 
+def _rel(a, b):
+    return float((a - b).norm() / b.norm().clamp_min(1e-12))
+
+
+def chunk_grad(tr, TX, learnable, word, bos, order, k, n_neg, m_pos, m_neg, present, chunk, fp32=False):
+    """Gradient (w.r.t. the learned tokens) and loss of chunk_loss summed over `order` (global batch indices) in
+    chunks of `chunk`; chunk >= len(order) is one batch. fp32=True runs SAM 3 without their bf16 autocast."""
+    import torch
+    lf, lm = tr.enc.encode(learnable, word, tr.form)
+    g, L = torch.zeros_like(learnable), 0.0
+    for s0 in range(0, len(order), chunk):
+        gidx = order[s0:s0 + chunk]
+        bo = TX.cat_tree([bos[i] for i in gidx])
+        if fp32:
+            with torch.autocast(device_type='cuda', enabled=False):
+                bo = tree_map(bo, lambda t: t.float() if t.is_floating_point() else t)
+                out = _ground32(tr, bo, lf.float(), lm, len(gidx))
+        else:
+            out = tr._ground(bo, lf, lm, len(gidx))
+        agg, pr, _ = tr._agg_soft(out)
+        loss = chunk_loss(agg, pr, gidx, k, n_neg, m_pos, m_neg, present,
+                          tr.lambda_dice, tr.lambda_pres, tr.lambda_neg)[0]
+        gi, = torch.autograd.grad(loss, learnable, retain_graph=True)
+        g += gi
+        L += float(loss)
+        del out, agg, pr, loss
+    return g, L
+
+
+def _ground32(tr, bo, lf, lm, P):
+    """Their _ground without autocast (diagnostic only)."""
+    import torch
+    from sam3.model.data_misc import FindStage
+    bo = dict(bo)
+    bo["language_features"], bo["language_mask"] = lf, lm
+    fi = FindStage(img_ids=torch.arange(P, dtype=torch.long, device=tr.device),
+                   text_ids=torch.zeros(P, dtype=torch.long, device=tr.device),
+                   input_boxes=None, input_boxes_mask=None, input_boxes_label=None,
+                   input_points=None, input_points_mask=None)
+    return tr.model.forward_grounding(backbone_out=bo, find_input=fi,
+                                      geometric_prompt=tr.model._get_dummy_prompt(num_prompts=P), find_target=None)
+
+
+def chunk_diag(tr, TX, learnable, word, bos, k, n_neg, m_pos, m_neg, present, chunk):
+    """Cause analysis of gate G-chunk (prereg/predict_revision_gpu2.md amendment A3). Same step-0 inputs:
+    bf16 (their setting): one batch vs itself (repeat), vs its reversed order (same maths), vs chunks;
+    fp32 on a sub-batch: one batch vs chunks (is the split exact?), and bf16 vs fp32 on that sub-batch."""
+    import torch
+    n = len(bos)
+    full = list(range(n))
+    gA, LA = chunk_grad(tr, TX, learnable, word, bos, full, k, n_neg, m_pos, m_neg, present, n)
+    gB, _ = chunk_grad(tr, TX, learnable, word, bos, full, k, n_neg, m_pos, m_neg, present, n)
+    gP, _ = chunk_grad(tr, TX, learnable, word, bos, full[::-1], k, n_neg, m_pos, m_neg, present, n)
+    gC, LC = chunk_grad(tr, TX, learnable, word, bos, full, k, n_neg, m_pos, m_neg, present, chunk)
+    msg = (f"CHUNK-DIAG [{word}] n {n} bf16: repeat {_rel(gB, gA):.2e} reversed {_rel(gP, gA):.2e} "
+           f"chunked {_rel(gC, gA):.2e} | loss {LA:.6f} {LC:.6f} | |g| {float(gA.norm()):.3e}")
+    sub = min(int(os.environ.get('HEO_DIAG_SUB', '4')), n)
+    tf32 = (torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32)
+    if os.environ.get('HEO_DIAG_NO_TF32'):          # SAM 3's model_builder turns TF32 on; true fp32 for this check
+        torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
+        msg += ' || TF32 off'
+    while sub >= 2:
+        order = list(range(min(sub - 1, k))) + list(range(k, k + min(1, n_neg)))
+        order = (order + [i for i in full if i not in order])[:sub]
+        try:
+            f1, L1 = chunk_grad(tr, TX, learnable, word, bos, order, k, n_neg, m_pos, m_neg, present, sub, True)
+            f2, _ = chunk_grad(tr, TX, learnable, word, bos, order, k, n_neg, m_pos, m_neg, present, sub, True)
+            fc, L2 = chunk_grad(tr, TX, learnable, word, bos, order, k, n_neg, m_pos, m_neg, present, sub // 2, True)
+            b1, _ = chunk_grad(tr, TX, learnable, word, bos, order, k, n_neg, m_pos, m_neg, present, sub)
+            bc, _ = chunk_grad(tr, TX, learnable, word, bos, order, k, n_neg, m_pos, m_neg, present, sub // 2)
+            msg += (f" || sub {sub} fp32: repeat {_rel(f2, f1):.2e} chunked {_rel(fc, f1):.2e} "
+                    f"loss {L1:.7f} {L2:.7f} | bf16: chunked {_rel(bc, b1):.2e} bf16-vs-fp32 {_rel(b1, f1):.2e} "
+                    f"| vs fp32 one batch: bf16 one-batch {_rel(b1, f1):.2e} bf16 chunked {_rel(bc, f1):.2e} "
+                    f"fp32 chunked {_rel(fc, f1):.2e}")
+            break
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            sub //= 2
+    else:
+        msg += " || fp32 sub-batch did not fit"
+    torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32 = tf32
+    print(msg, flush=True)
+    torch.cuda.empty_cache()
+
+
 def chunk_steps(chunk):
     """Memory only (prereg/predict_revision_gpu2.md amendment A2, T10 ten support tiles): their training step sends
     all support variants plus the step's negatives through SAM 3 as ONE batch (10 + 2 images do not fit 16 GB; the
@@ -203,6 +288,9 @@ def chunk_steps(chunk):
                       f"rel-grad-diff {float((g_ch - g_full).norm() / g_full.norm().clamp_min(1e-12)):.2e} "
                       f"chunks {len(starts)}", flush=True)
                 del a2, p2, full, g_full
+            if os.environ.get('HEO_CHUNK_DIAG') and step == 0:      # G-chunk cause analysis (amendment A3), no training
+                chunk_diag(self, TX, learnable, word, bos, k, len(negs), m_pos, m_neg, present, chunk)
+                return lf.detach(), lm.detach(), 0.0
             opt.step()
             sched.step()
             with torch.no_grad():
@@ -826,6 +914,37 @@ def selftest(a):
                 if not ok_c:
                     check(False, 'chunked step equals the one-batch step (k %d, neg %d, chunk %d)' % (k_, nn_, ch))
         check(True, 'chunked step equals their one-batch step: gradient and loss, k 10/5, neg 2/0, chunks 1-12')
+
+        # amendment A3: chunk_grad (the G-chunk cause analysis) on a toy trainer, float64: any order, any chunk -> same
+        class _Enc:
+            def encode(self, w, word, form):
+                return w * 2.0, None
+
+        class _Tr:
+            enc, form, lambda_dice, lambda_pres, lambda_neg = _Enc(), None, 1.0, 0.5, 1.0
+
+            def _ground(self, bo, lf, lm, P):
+                return dict(x=torch.sigmoid(torch.einsum('bhwd,d->bhw', bo['f'], lf)), p=bo['f'].mean((1, 2)) @ lf)
+
+            def _agg_soft(self, out):
+                return out['x'].clamp(1e-6, 1 - 1e-6), out['p'][:, None], out['x'].shape[-2:]
+
+        class _TX:
+            cat_tree = staticmethod(lambda items: dict(f=torch.cat([b['f'] for b in items])))
+        g64 = torch.Generator().manual_seed(1)
+        k_, nn_ = 5, 2
+        bos_ = [dict(f=torch.randn(1, 6, 6, 4, generator=g64, dtype=torch.float64)) for _ in range(k_ + nn_)]
+        mp = (torch.rand(k_, 6, 6, generator=g64) > 0.5).double()
+        mn = (torch.rand(nn_, 6, 6, generator=g64) > 0.7).double()
+        prs = (mn.flatten(1).amax(1, keepdim=True) > 0).double()
+        w_ = torch.randn(4, dtype=torch.float64, requires_grad=True)
+        ref, Lr = chunk_grad(_Tr(), _TX, w_, 'x', bos_, list(range(7)), k_, nn_, mp, mn, prs, 7)
+        ok_d = True
+        for order in (list(range(7)), list(range(7))[::-1], [3, 6, 0, 5, 1, 4, 2]):
+            for ch in (1, 2, 4, 7):
+                gg, Lg = chunk_grad(_Tr(), _TX, w_, 'x', bos_, order, k_, nn_, mp, mn, prs, ch)
+                ok_d &= _rel(gg, ref) < 1e-12 and abs(Lg - Lr) < 1e-12
+        check(ok_d, 'diagnostic chunk_grad: reversed / shuffled order and chunks 1-7 equal one batch (float64)')
     except ImportError:
         check(False, 'torch needed for the chunk check')
     T = 12

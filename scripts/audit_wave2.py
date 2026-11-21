@@ -523,7 +523,9 @@ def cmd_oem(a):
     Path(a.json).write_text(json.dumps(out, indent=1, default=float))
     print(f"OEM | A from old cache {a_full_res:.2f} full (record {a.expect_full}) | G0-C agree {gates['G0C_agree']:.4f}, "
           f"official {off_full:.2f} vs A {A_full:.2f} | CPR-pub full (all) {gates['G2C_pub_full_all']:.2f}")
-    print(f"OEM | land: pub-A all tiles {allp['d']:+.2f} [{lo:+.2f}, {hi:+.2f}] | draws: pub-A {pairs['pub_A']['d']:+.2f}, "
+    # allp['ci'], not lo/hi: the transduction block above reuses those names (21 Nov: the log line printed the
+    # transduction interval next to the all-tiles estimate; JSON and scorecard were right)
+    print(f"OEM | land: pub-A all tiles {allp['d']:+.2f} [{allp['ci'][0]:+.2f}, {allp['ci'][1]:+.2f}] | draws: pub-A {pairs['pub_A']['d']:+.2f}, "
           f"cal-A {pairs['cal_A']['d']:+.2f}, cal-pub {pairs['cal_pub']['d']:+.2f}"
           + (f" | trans-disj {trans['d']:+.2f}" if trans else ''))
 
