@@ -1,0 +1,157 @@
+######## waiting for the revision queue and the T10 re-open  Fri Nov 20 12:43:20 PM IST 2026
+  GPU free  Fri Nov 20 12:43:20 PM IST 2026
+######## 0 self-tests  Fri Nov 20 12:43:20 PM IST 2026
+CPR-IMPORTS OK | vaihingen | model CPRSAM3Segmentor | published evidence_max_direct_vote | 9 families | torch 2.4.1+cu121
+CPR-IMPORTS OK | potsdam | model CPRSAM3Segmentor | published evidence_max_presence_vote | 9 families | torch 2.4.1+cu121
+CPR-IMPORTS OK | loveda | model CPRSAM3Segmentor | published evidence_max_schema_route | 9 families | torch 2.4.1+cu121
+CPR-IMPORTS OK | openearthmap | model CPRSAM3Segmentor | published evidence_max_direct_raw | 9 families | torch 2.4.1+cu121
+######## 1 smoke test, 10 tiles per dataset  Fri Nov 20 12:46:11 PM IST 2026
+######## 0. self-tests  Fri Nov 20 12:46:12 PM IST 2026
+   AUDIT-WAVE2-SELFTEST PASS
+######## C. vaihingen  Fri Nov 20 12:48:34 PM IST 2026
+SMOKE | vaihingen | 3.3 s/tile -> ~0.4 h per pass over 398 tiles | G1-C mismatch 0
+######## C. potsdam  Fri Nov 20 12:48:34 PM IST 2026
+SMOKE | potsdam | 3.0 s/tile -> ~1.7 h per pass over 2016 tiles | G1-C mismatch 0
+######## C. loveda  Fri Nov 20 12:48:35 PM IST 2026
+SMOKE | loveda | 10.0 s/tile -> ~4.6 h per pass over 1669 tiles | G1-C mismatch 0
+######## C. openearthmap  Fri Nov 20 12:48:36 PM IST 2026
+SMOKE | openearthmap | 24.7 s/tile -> ~2.6 h per pass over 384 tiles | G1-C mismatch 0
+######## S. scorecard  Fri Nov 20 12:48:36 PM IST 2026
+|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|
+ALL_DONE
+BUDGET | vaihingen | 3.34 s/tile, peak 5336 MB | 1538 tile passes -> 1.4 h, 0.0 GB | G1-C mismatch 0
+BUDGET | potsdam | 3.00 s/tile, peak 5270 MB | 6048 tile passes -> 5.0 h, 0.1 GB | G1-C mismatch 0
+BUDGET | loveda | 9.97 s/tile, peak 7619 MB | 5007 tile passes -> 13.9 h, 0.1 GB | G1-C mismatch 0
+BUDGET | openearthmap | 24.66 s/tile, peak 8174 MB | 1152 tile passes -> 7.9 h, 0.2 GB | G1-C mismatch 0
+BUDGET | total ~29.2 GPU-hours (limit 30), cache ~0.5 GB of 11.1 GB free
+######## 2 CPR passes and scoring  Fri Nov 20 12:48:37 PM IST 2026
+######## 0. self-tests  Fri Nov 20 12:48:38 PM IST 2026
+   AUDIT-WAVE2-SELFTEST PASS
+######## C. vaihingen  Fri Nov 20 12:50:47 PM IST 2026
+SMOKE | vaihingen | 3.3 s/tile -> ~0.4 h per pass over 398 tiles | G1-C mismatch 0
+HALVES | 17 scenes -> H1 9 scenes / 206 tiles, H2 8 scenes / 192 tiles | /home/priyanshu/fable-ovss/results/audit_wave2/vaihingen_halves.json
+   CPR all on val  12:53
+     11/20 13:11:40 - mmengine - INFO - Iter(test) [398/398]    aAcc: 84.0400  mIoU: 62.9500  mAcc: 81.0900  data_time: 0.0030  time: 2.7026
+       G1-C: final prediction vs stored evidence_max_direct_vote map differ on 0 of 94,897,010 labelled px (0.00000%)  ok
+   CPR bH1 on val  13:11
+     11/20 13:29:52 - mmengine - INFO - Iter(test) [398/398]    aAcc: 84.1500  mIoU: 62.7500  mAcc: 79.2900  data_time: 0.0027  time: 2.6859
+       G1-C: final prediction vs stored evidence_max_direct_vote map differ on 0 of 94,897,010 labelled px (0.00000%)  ok
+   CPR bH2 on val  13:29
+     11/20 13:48:19 - mmengine - INFO - Iter(test) [398/398]    aAcc: 84.0100  mIoU: 62.7100  mAcc: 81.1200  data_time: 0.0028  time: 2.7126
+       G1-C: final prediction vs stored evidence_max_direct_vote map differ on 0 of 94,897,010 labelled px (0.00000%)  ok
+   CPR all on train  13:48
+     11/20 14:04:26 - mmengine - INFO - Iter(test) [344/344]    aAcc: 84.2600  mIoU: 62.9000  mAcc: 81.1600  data_time: 0.0027  time: 2.7577
+       G1-C: final prediction vs stored evidence_max_direct_vote map differ on 0 of 81,646,264 labelled px (0.00000%)  ok
+  note: class NAMES differ (same count and catch-all): CPR ['impervious_surface', 'building', 'low_vegetation', 'tree', 'car', 'clutter'] vs baseline ['road', 'building', 'grass', 'tree', 'car', 'clutter']; ground truth identity (G3-C) is what is checked
+CPR | vaihingen | G0-C agree 0.9996, official 60.76 vs A 60.75 | G1-C True | CPR-pub full (all) 62.95
+CPR | vaihingen | land: pub-A +1.62 | pub-C -0.90 [-2.42, +0.63] | cal-C -0.90 [-2.42, +0.63] | cal-pub +0.00 | trans-disj -0.11 [-0.49, +0.27]
+######## C. potsdam  Fri Nov 20 02:10:00 PM IST 2026
+SMOKE | potsdam | 3.0 s/tile -> ~1.7 h per pass over 2016 tiles | G1-C mismatch 0
+HALVES | 14 scenes -> H1 7 scenes / 1008 tiles, H2 7 scenes / 1008 tiles | /home/priyanshu/fable-ovss/results/audit_wave2/potsdam_halves.json
+   CPR all on val  14:12
+     11/20 15:49:20 - mmengine - INFO - Iter(test) [2016/2016]    aAcc: 79.5100  mIoU: 60.1700  mAcc: 73.2800  data_time: 0.0025  time: 2.8582
+       G1-C: final prediction vs stored evidence_max_presence_vote map differ on 0 of 490,655,997 labelled px (0.00000%)  ok
+   CPR bH1 on val  15:49
+     11/20 17:23:56 - mmengine - INFO - Iter(test) [2016/2016]    aAcc: 79.9200  mIoU: 60.6900  mAcc: 73.7700  data_time: 0.0025  time: 2.8020
+       G1-C: final prediction vs stored evidence_max_presence_vote map differ on 0 of 490,655,997 labelled px (0.00000%)  ok
+   CPR bH2 on val  17:23
+     11/20 18:52:41 - mmengine - INFO - Iter(test) [2016/2016]    aAcc: 79.6000  mIoU: 60.4100  mAcc: 73.5200  data_time: 0.0022  time: 2.6298
+       G1-C: final prediction vs stored evidence_max_presence_vote map differ on 0 of 490,655,997 labelled px (0.00000%)  ok
+  note: class NAMES differ (same count and catch-all): CPR ['impervious_surface', 'building', 'low_vegetation', 'tree', 'car', 'clutter'] vs baseline ['road', 'building', 'grass', 'tree', 'car', 'clutter']; ground truth identity (G3-C) is what is checked
+CPR | potsdam | G0-C agree 0.9996, official 57.87 vs A 57.87 | G1-C True | CPR-pub full (all) 60.18
+CPR | potsdam | land: pub-A +2.24 | pub-C -4.07 [-5.11, -3.03] | cal-C -4.10 [-5.13, -3.06] | cal-pub -0.02 | trans-disj -0.10 [-0.41, +0.20]
+######## C. loveda  Fri Nov 20 07:00:29 PM IST 2026
+SMOKE | loveda | 10.0 s/tile -> ~4.6 h per pass over 1669 tiles | G1-C mismatch 0
+HALVES | 17 scenes -> H1 9 scenes / 869 tiles, H2 8 scenes / 800 tiles | /home/priyanshu/fable-ovss/results/audit_wave2/loveda_halves.json
+   CPR all on val  19:04
+     11/20 23:26:31 - mmengine - INFO - Iter(test) [1669/1669]    aAcc: 65.3300  mIoU: 49.6200  mAcc: 64.2900  data_time: 0.0029  time: 9.4159
+       G1-C: final prediction vs stored evidence_max_schema_route map differ on 0 of 1,704,296,271 labelled px (0.00000%)  ok
+   CPR bH1 on val  23:26
+     11/21 03:40:34 - mmengine - INFO - Iter(test) [1669/1669]    aAcc: 65.0300  mIoU: 49.1700  mAcc: 63.9700  data_time: 0.0031  time: 9.1187
+       G1-C: final prediction vs stored evidence_max_schema_route map differ on 0 of 1,704,296,271 labelled px (0.00000%)  ok
+   CPR bH2 on val  03:40
+     11/21 07:54:32 - mmengine - INFO - Iter(test) [1669/1669]    aAcc: 65.1300  mIoU: 49.3200  mAcc: 64.2200  data_time: 0.0031  time: 9.1176
+       G1-C: final prediction vs stored evidence_max_schema_route map differ on 0 of 1,704,296,271 labelled px (0.00000%)  ok
+CPR | loveda | G0-C agree 0.9991, official 47.38 vs A 47.37 | G1-C True | CPR-pub full (all) 49.62
+CPR | loveda | land: pub-A +2.49 | pub-C +0.29 [-0.27, +0.84] | cal-C +0.29 [-0.27, +0.84] | cal-pub +0.00 | trans-disj -0.07 [-0.26, +0.11]
+######## C. openearthmap  Sat Nov 21 08:11:11 AM IST 2026
+SMOKE | openearthmap | 24.7 s/tile -> ~2.6 h per pass over 384 tiles | G1-C mismatch 0
+HALVES | 75 scenes -> H1 38 scenes / 201 tiles, H2 37 scenes / 183 tiles | /home/priyanshu/fable-ovss/results/audit_wave2/openearthmap_halves.json
+   CPR all on val  08:22
+     11/21 10:37:51 - mmengine - INFO - Iter(test) [384/384]    aAcc: 66.7600  mIoU: 47.2000  mAcc: 69.7900  data_time: 0.0035  time: 21.0444
+       G1-C: final prediction vs stored evidence_max_direct_raw map differ on 0 of 375,640,226 labelled px (0.00000%)  ok
+   CPR bH1 on val  10:37
+     11/21 12:52:28 - mmengine - INFO - Iter(test) [384/384]    aAcc: 67.2100  mIoU: 47.5200  mAcc: 70.2900  data_time: 0.0038  time: 20.9519
+       G1-C: final prediction vs stored evidence_max_direct_raw map differ on 0 of 375,640,226 labelled px (0.00000%)  ok
+   CPR bH2 on val  12:52
+     11/21 15:07:38 - mmengine - INFO - Iter(test) [384/384]    aAcc: 66.9700  mIoU: 47.4300  mAcc: 70.1600  data_time: 0.0033  time: 21.0336
+       G1-C: final prediction vs stored evidence_max_direct_raw map differ on 0 of 375,640,226 labelled px (0.00000%)  ok
+OEM | A from old cache 44.16 full (record 44.16) | G0-C agree 0.9982, official 44.15 vs A 44.18 | CPR-pub full (all) 47.21
+OEM | land: pub-A all tiles +0.65 [-0.42, +0.32] | draws: pub-A +0.87, cal-A +0.82, cal-pub -0.05 | trans-disj -0.05
+######## S. scorecard  Sat Nov 21 03:08:38 PM IST 2026
+- rung A from the top-2 cache reproduces the record: full mIoU 44.16
+- G0-C: official vs A agree on 99.820% of labelled px, full 44.15 vs 44.18 → ✅; G1-C ✅; G2-C CPR-pub full (all tiles) **47.21** (manuscript 47.23)
+- CPR-pub − A, all 384 tiles, land cover: +0.65 [-0.10, +1.40] over 75 regions
+- draws: CPR-pub − A +0.87, CPR-cal − A +0.82, CPR-cal − CPR-pub -0.05; families chosen: evidence_max_direct_vote, evidence_max_direct_vote, evidence_max_direct_safe
+- transduction: own-half − other-half bank -0.05 [-0.42, +0.32]
+ALL_DONE
+######## 3 arm E, scorecard  Sat Nov 21 03:08:38 PM IST 2026
+G-E | vaihingen | land(official) - land(P_A) / tiles differing: d0 +0.005/0, d1 +0.005/0, d2 +0.005/0 | ok
+E | vaihingen | CPR-pub 73.11, P_A 71.52 | FS5-CPR +1.29 [+0.02, +2.50] | FS10-CPR +3.42 [+2.42, +4.46] | FS15-CPR +3.85 [+2.74, +5.03] | FS25-CPR +4.92 [+4.01, +5.91] | FS50-CPR +6.38 [+5.33, +7.61] | FS100-CPR +7.42 [+6.39, +8.71] | FS200-CPR +8.23 [+7.22, +9.42] | price 5
+G-E | potsdam | land(official) - land(P_A) / tiles differing: d0 -0.005/0, d1 -0.009/0, d2 -0.001/0 | ok
+E | potsdam | CPR-pub 68.26, P_A 66.04 | FS5-CPR +2.55 [+1.60, +3.40] | FS10-CPR +4.10 [+3.28, +4.90] | FS15-CPR +7.32 [+6.35, +8.29] | FS25-CPR +8.04 [+6.94, +9.13] | FS50-CPR +9.68 [+8.45, +10.94] | FS100-CPR +11.24 [+9.93, +12.65] | FS200-CPR +12.35 [+11.04, +13.83] | price 5
+G-E | loveda | land(official) - land(P_A) / tiles differing: d0 +0.008/0, d1 +0.016/0, d2 +0.004/0 | ok
+E | loveda | CPR-pub 50.03, P_A 47.72 | FS5-CPR -5.50 [-6.41, -4.56] | FS10-CPR -4.83 [-5.76, -3.98] | FS15-CPR -0.02 [-0.83, +0.70] | FS25-CPR +1.45 [+0.47, +2.49] | FS50-CPR +5.64 [+4.49, +6.93] | FS100-CPR +9.74 [+8.58, +10.91] | FS200-CPR +11.30 [+10.11, +12.44] | price 25
+## CPR-SAM3 − SegEarth-OV3 (land cover)
+
+| dataset | G0-C | CPR-pub full (all) | pub − A | pub − C | cal − C | 95% (cal − C) | survives | cal − pub | trans − disj |
+|---|---|---|---|---|---|---|---|---|---|
+| vaihingen | ✅ | 62.95 | +1.62 | -0.90 | -0.90 | [-2.42, +0.63] | — | +0.00 | -0.11 |
+| potsdam | ✅ | 60.18 | +2.24 | -4.07 | -4.10 | [-5.13, -3.06] | — | -0.02 | -0.10 |
+| loveda | ✅ | 49.62 | +2.49 | +0.29 | +0.29 | [-0.27, +0.84] | — | +0.00 | -0.07 |
+
+## Predictions
+
+| | prediction | measured | |
+|---|---|---|---|
+| R1 ⭐ | RSCLIP lead does not survive C on ≥ 2 of 3 | 3 of 3 | ✅ |
+| R2 | \|A\| ≤ 1.5 on all 3 | 3 of 3 | ✅ |
+| R3 | LoveDA RSCLIP − RSCLIP-ovvocab at A ≥ +0.3 | 0.73 | ✅ |
+| R4 | lever-1 gains within ±1.0 on each | 3 of 3 | ✅ |
+| K0 | CPR-pub − A ≥ +1.0 on ≥ 2 of 3 | 3 of 3 | ✅ |
+| K1 ⭐ | CPR-cal − C does not survive on ≥ 2 of 3 | 3 of 3 | ✅ |
+| K2 | CPR-pub − C does not survive on ≥ 2 of 3 | 3 of 3 | ✅ |
+| K3 | CPR-cal − CPR-pub ≤ +0.3 on ≥ 2 of 3 | 3 of 3 | ✅ |
+| K4 | \|trans − disj\| < 0.5 on ≥ 2 of 3 | 3 of 3 | ✅ |
+| H ⭐ | ≤ 2 of 6 primary pairs keep a surviving lead | 0 of 6 | ✅ |
+
+## Arm E (amendment A1): CPR-SAM3 against the equal-label fused model, Stage B tiles
+
+Land cover, mean of three draws, 95% draw-paired scene bootstrap interval (the equal-label paper's).
+
+| dataset | G-E | P_A | CPR-pub | CPR-pub − P_A | FS(5) − CPR-pub | FS(25) − CPR-pub | price (tiles) |
+|---|---|---|---|---|---|---|---|
+| vaihingen | ✅ | 71.52 | 73.11 | +1.59 [+1.18, +2.00] | +1.29 [+0.02, +2.50] | +4.92 [+4.01, +5.91] | 5 |
+| potsdam | ✅ | 66.04 | 68.26 | +2.22 [+1.78, +2.64] | +2.55 [+1.60, +3.40] | +8.04 [+6.94, +9.13] | 5 |
+| loveda | ✅ | 47.72 | 50.03 | +2.31 [+1.82, +2.86] | -5.50 [-6.41, -4.56] | +1.45 [+0.47, +2.49] | 25 |
+
+Every budget (land cover, FS(n) − CPR-pub):
+
+- vaihingen: n = 5: +1.29 [+0.02, +2.50]; n = 10: +3.42 [+2.42, +4.46]; n = 15: +3.85 [+2.74, +5.03]; n = 25: +4.92 [+4.01, +5.91]; n = 50: +6.38 [+5.33, +7.61]; n = 100: +7.42 [+6.39, +8.71]; n = 200: +8.23 [+7.22, +9.42]
+- potsdam: n = 5: +2.55 [+1.60, +3.40]; n = 10: +4.10 [+3.28, +4.90]; n = 15: +7.32 [+6.35, +8.29]; n = 25: +8.04 [+6.94, +9.13]; n = 50: +9.68 [+8.45, +10.94]; n = 100: +11.24 [+9.93, +12.65]; n = 200: +12.35 [+11.04, +13.83]
+- loveda: n = 5: -5.50 [-6.41, -4.56]; n = 10: -4.83 [-5.76, -3.98]; n = 15: -0.02 [-0.83, +0.70]; n = 25: +1.45 [+0.47, +2.49]; n = 50: +5.64 [+4.49, +6.93]; n = 100: +9.74 [+8.58, +10.91]; n = 200: +11.30 [+10.11, +12.44]
+
+| | prediction | measured | |
+|---|---|---|---|
+| E1 ⭐ | FS(25) − CPR-pub > 0, interval above 0, on ≥ 2 of 3 | 3 of 3 | ✅ |
+| E2 | FS(5) − CPR-pub > 0, interval above 0, on ≥ 2 of 3 | 2 of 3 | ✅ |
+| E3 | price of CPR-SAM3 in labelled tiles (descriptive) | vaihingen 5, potsdam 5, loveda 25 | — |
+
+## OpenEarthMap (secondary, rung A only; amendment A1)
+
+- rung A from the top-2 cache reproduces the record: full mIoU 44.16
+- G0-C: official vs A agree on 99.820% of labelled px, full 44.15 vs 44.18 → ✅; G1-C ✅; G2-C CPR-pub full (all tiles) **47.21** (manuscript 47.23)
+- CPR-pub − A, all 384 tiles, land cover: +0.65 [-0.10, +1.40] over 75 regions
+- draws: CPR-pub − A +0.87, CPR-cal − A +0.82, CPR-cal − CPR-pub -0.05; families chosen: evidence_max_direct_vote, evidence_max_direct_vote, evidence_max_direct_safe
+- transduction: own-half − other-half bank -0.05 [-0.42, +0.32]
