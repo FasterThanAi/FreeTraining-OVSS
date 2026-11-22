@@ -8,6 +8,7 @@ CPR-SAM3 audit. Every number is read from a results JSON; nothing is typed by ha
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -63,6 +64,8 @@ def macros(lc, aw):
         ti = R['ti'][ds]
         add('rpTIgain' + t, ci(ti['avg']), 'label_curve ti avg: TI gain over zero-shot, 3 support draws')
         add('rpTIvsFS' + t, ci(ti['d1']), 'label_curve ti d1: fused gain - TI gain')
+        add('rpTItenVsFS' + t, ci(ti['d1_k10']), 'label_curve ti d1_k10: fused gain - TI gain, 10 support tiles (T4)')
+        add('rpTItenFive' + t, ci(ti['k10_minus_k5']), 'label_curve ti k10_minus_k5: TI 10 - 5 support tiles, seed 0 (T3)')
         e, c = aw['equal'][ds], aw['cpr'][ds]
         add('rpCPRpubA' + t, f"{sg(c['pairs']['pub_A']['d'])} [{sg(c['pairs']['pub_A']['ci'][0])}, "
             f"{sg(c['pairs']['pub_A']['ci'][1])}]", f'{ds}_cpr.json pub_A')
@@ -71,6 +74,11 @@ def macros(lc, aw):
         add('rpCPRfsV' + t, ci(e['pairs']['FS5-CPR']), 'equal.json FS5-CPR')
         add('rpCPRfsXXV' + t, ci(e['pairs']['FS25-CPR']), 'equal.json FS25-CPR')
         add('rpCPRprice' + t, str(e['price']) if e['price'] is not None else '> 200', 'equal.json price')
+    runs = [(int(a), float(b)) for a, b in re.findall(r'_k10: trained in (\d+) s, peak ([\d.]+) GB', aw.get('t10log', ''))]
+    if runs:
+        add('rpTItenMinLo', f"{min(a for a, _ in runs) / 60:.0f}", 't10_ten_log: min training minutes, ten-tile cells')
+        add('rpTItenMinHi', f"{max(a for a, _ in runs) / 60:.0f}", 't10_ten_log: max training minutes, ten-tile cells')
+        add('rpTItenGB', f"{max(b for _, b in runs):.1f}", 't10_ten_log: peak GB, ten-tile cells')
     g = aw.get('g1diag')
     if g:
         fa = {float(k): v for k, v in g['fused_by_alpha'].items()}
@@ -90,7 +98,8 @@ def load():
     lc = json.loads(LC.read_text())
     aw = dict(equal=json.loads((AW / 'equal.json').read_text()),
               cpr={ds: json.loads((AW / f'{ds}_cpr.json').read_text()) for ds, _ in CPR_DS},
-              g1diag=json.loads((LC.parent / 'g1_rep_diag.json').read_text()))
+              g1diag=json.loads((LC.parent / 'g1_rep_diag.json').read_text()),
+              t10log=(LC.parent / 't10_ten_log.txt').read_text(errors='replace'))
     return lc, aw
 
 
@@ -104,14 +113,18 @@ def check():
     R = {ds: dict(cells=cells) for ds, _ in DS}
     R['draws'] = {ds: dict(est=4.0, hlo=2.0, hhi=6.0) for ds, _ in DS}
     R['region'] = dict(cells={'fused - tuned|25': cell(-1.8, -2.7, -0.9), 'fused|25': cell(-3.4, -4.5, -2.3)})
-    R['ti'] = {ds: dict(avg=cell(1, 0, 2), d1=cell(5, 4, 6)) for ds, _ in CPR_DS}
+    R['ti'] = {ds: dict(avg=cell(1, 0, 2), d1=cell(5, 4, 6), d1_k10=cell(4, 3, 5), k10_minus_k5=cell(0.6, 0.1, 1.2))
+               for ds, _ in CPR_DS}
     pr = dict(d=2.5, ci=[1.5, 3.5])
     aw = dict(equal={ds: dict(pairs={'FS5-CPR': cell(1, 0, 2), 'FS25-CPR': cell(5, 4, 6)}, price=5) for ds, _ in CPR_DS},
-              cpr={ds: dict(pairs=dict(pub_A=pr, pub_C=dict(d=-0.9, ci=[-2.4, 0.6]))) for ds, _ in CPR_DS})
+              cpr={ds: dict(pairs=dict(pub_A=pr, pub_C=dict(d=-0.9, ci=[-2.4, 0.6]))) for ds, _ in CPR_DS},
+              t10log='  d0_n25_k10: trained in 3528 s, peak 12.5 GB, x\n  d1_n25_s1_k10: trained in 2488 s, peak 12.8 GB, x\n')
     d = dict((k, v) for k, v, _ in macros(dict(results=R), aw))
     ok = (d['rpCurveLove'].startswith('(5,0.50) (10,1.00)') and d['rpFTXXVLove'] == '+2.50 [+1.50, +3.50]'
           and d['rpFTposXV'] == '5' and d['rpFTposXXV'] == '5' and d['rpCPRpubCVaih'] == r'\(-\)0.90 [\(-\)2.40, +0.60]'
           and d['rpRegFT'] == r'\(-\)1.80 [\(-\)2.70, \(-\)0.90]' and d['rpCPRpriceLove'] == '5'
+          and d['rpTItenVsFSVaih'] == '+4.00 [+3.00, +5.00]' and d['rpTItenMinLo'] == '41' and d['rpTItenMinHi'] == '59'
+          and d['rpTItenGB'] == '12.8'
           and len(set(d)) == len(d) and all(k.isalpha() for k in d))
     print('REPORT-MACROS-SELFTEST', 'PASS' if ok else 'FAIL')
     return ok

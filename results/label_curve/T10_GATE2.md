@@ -57,3 +57,12 @@ Outcome check (2) from A2: passed on 3 of 3.
 G-chunk' passes: the split is exact in true fp32; the A2 step-1 limit (2%) was below the bf16 error of their own one-batch step.
 
 Descriptive, not a prediction: draw 0, support seed 0, ten offloaded minus five offloaded support tiles (land-cover): vaihingen 77.34 − 76.95 = +0.39; potsdam 74.86 − 75.19 = -0.33; loveda 48.70 − 47.14 = +1.56.
+
+## Note after the ten-tile runs (22 Nov, descriptive, written by hand from the run files)
+
+T3 ✅ T4 ⭐ ✅ T5 ✅ (and T1, T2 ✅), see `SCORECARD.md`. One support fit collapsed: LoveDA draw 0, support seed 2,
+ten tiles, `forest` 0.0001 (`~/fable_outputs/heo/loveda/ti_d0_n25_s2_k10.json`; the five-tile run on the same draw and
+seed fits forest 0.36). Collapsed class tokens also occur in the recorded five-tile runs with no chunking (Potsdam d2 s2
+`clutter` 0.00, Vaihingen `clutter` 0.00 on most cells), so this is a behaviour of their unmodified trainer (bf16), not
+of the chunked step (exact in fp32, gate G-chunk'). It is one cell of 27; it weakens textual inversion on that cell,
+so LoveDA's fused - TI10 margin is slightly favourable to us. Not re-run (pre-registered: one trainer seed per cell).

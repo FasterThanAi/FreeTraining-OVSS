@@ -263,7 +263,8 @@ case) of the per-tile change in pixel accuracy, fused minus tuned; no tile is pi
 We ran two recent methods with their released code on our tiles (Table~\ref{tab:comp}). \textbf{Textual inversion}
 (Heo \& Park~\cite{heo}) learns two pseudo-word tokens per class on a frozen SegEarth-OV3; it is the strongest
 label-only use of SAM~3 we found (Potsdam tree IoU \eqTItreeFrom{} $\rightarrow$ \eqTItreeTo{}), but over three
-support draws the fused model's gain is larger on 3 of 3. \textbf{CPR-SAM3}~\cite{cpr} chooses among SAM~3 output
+support draws the fused model's gain is larger on 3 of 3, also at its published setting of ten support tiles per
+class (the gap narrows, as pre-registered). \textbf{CPR-SAM3}~\cite{cpr} chooses among SAM~3 output
 families with DINOv3 prototypes and no labels. It beats the published baseline, but its lead disappears once the
 baseline gets per-class thresholds from the same few tiles, and it is worth only 5--25 labelled tiles. CPR's own
 map matched our cached map on every labelled pixel (gate G1-C), and its internal baseline reproduced ours.
@@ -274,7 +275,8 @@ map matched our cached map on every labelled pixel (gate G1-C), and its internal
 \toprule
 & Vaihingen & Potsdam & LoveDA\\
 \midrule
-fused gain $-$ textual-inversion gain, 25 tiles & \rpTIvsFSVaih & \rpTIvsFSPots & \rpTIvsFSLove\\
+fused gain $-$ textual-inversion gain, 25 tiles, 5 support & \rpTIvsFSVaih & \rpTIvsFSPots & \rpTIvsFSLove\\
+\quad the same, 10 support tiles (its published setting) & \rpTItenVsFSVaih & \rpTItenVsFSPots & \rpTItenVsFSLove\\
 CPR-SAM3 $-$ published SegEarth-OV3 & \rpCPRpubAVaih & \rpCPRpubAPots & \rpCPRpubALove\\
 CPR-SAM3 $-$ tuned SegEarth-OV3 (equal calibration) & \rpCPRpubCVaih & \rpCPRpubCPots & \rpCPRpubCLove\\
 fused (25 tiles) $-$ CPR-SAM3 & \rpCPRfsXXVVaih & \rpCPRfsXXVPots & \rpCPRfsXXVLove\\
@@ -331,9 +333,9 @@ the cause is measured (the network learns the region's look). Mitigation: label 
 \item \textbf{The fusion weight is fragile at small budgets.} On one LoveDA draw at 25 tiles, $\alpha$ from 0.25 to 1
 gives \rpAlphaLo--\rpAlphaHi{} land-cover mIoU, and two of these were tied on the labelled tiles. Mitigation: we
 report the mean of three to ten draws with intervals over draws and scenes, never a single draw.
-\item \textbf{Competitors below their published setting.} Textual inversion was run with five support tiles per
-class because ten did not fit in 16 GB; the ten-tile runs (gradient steps split into chunks, checked to be exact in
-fp32) are running now and will be added.
+\item \textbf{Competitors at their published setting.} Ten support tiles per class did not fit in 16 GB, so we
+split each gradient step into chunks (exact in fp32; \rpTItenMinLo--\rpTItenMinHi{} min per run, \rpTItenGB{} GB).
+Ten tiles help textual inversion (LoveDA \rpTItenFiveLove{} over five), but the fused model still leads on 3 of 3.
 \item \textbf{Few scenes on some datasets.} UAVid has \eqNscenesUav{} scenes and Potsdam \eqNscenesPots, so their
 intervals are wide; we use the scene, not the tile, as the unit, which is the honest unit for these datasets.
 \item \textbf{Every stop was root-caused.} Several runs stopped at a gate this term (e.g.\ a tied $\alpha$ choice,
@@ -347,9 +349,8 @@ The baseline's main error is silence, and fixing it needs labels. Most recent ga
 tiles, and no 2026 method we tested keeps its lead at equal labels. With 25 or more labelled tiles of the area to be
 mapped, the best use is to fuse SAM~3 with a small network trained on them; with 5 tiles, per-class tuning or SAM~3
 alone is as good. All runs follow a pre-registered protocol, and every failure was traced to its cause before it
-was closed. \textbf{Status and next steps:} textual inversion with ten support tiles per class (its published
-setting) is running at the time of writing and will be added; the results are being written into a manuscript on
-the equal-label comparison.
+was closed. \textbf{Status and next steps:} all pre-registered runs are complete, including textual inversion at
+its published ten support tiles; the results are being written into a manuscript on the equal-label comparison.
 
 % ------------------------------------------------------------------ refs
 \small

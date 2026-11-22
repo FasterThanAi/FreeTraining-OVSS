@@ -221,7 +221,12 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   G-off′ says; `scripts/t10_diag.py` scores. Root causes of G3 and V2/V3 (descriptive): `results/label_curve/g3_diag.json`,
   `results/unseen25/v_diag.json`.
 
-⏳ **T10 TEN TILES: G-chunk stopped 21 Nov 17:21, cause found, re-opened (`prereg/predict_revision_gpu2.md` A3).**
+✅ **T10 TEN TILES SCORED 22 Nov (`ea1d4b9`, `results/label_curve/SCORECARD.md`): T1 ✅ T2 ✅ T3 ✅ T4 ⭐ ✅ T5 ✅.**
+- TI 10 − 5 support tiles (seed 0): LoveDA +2.65, Potsdam +0.60, Vaihingen +0.62 (intervals > 0). Fused gain − TI10
+  gain (3 support seeds): +4.66 / +1.88 / +0.89, all intervals > 0; smaller than at 5 (+6.31 / +2.32 / +1.41).
+- 41–68 min per cell, peak 12.8 GB. One collapsed support fit (LoveDA d0 s2 forest 0.0001); see T10_GATE2.md note.
+- End-semester report `report_end/` (5 pp, `scripts/make_report_macros.py`) updated with T10.
+- History of the stop: G-chunk stopped 21 Nov 17:21, cause found, re-opened (`prereg/predict_revision_gpu2.md` A3).
 - Step-1 gradient chunked vs one batch up to 12% (limit 2%); outcome check passed 3 of 3. GPU diagnostic
   (`HEO_CHUNK_DIAG`, `results/label_curve/ti_chunk_diag_*.txt`): in true fp32 (TF32 off) the split is exact (≤ 3.3e-4);
   their own bf16 step is 0.3–12% off true fp32. Gate-design fault (limit below bf16 precision). G-chunk′ ✅.
