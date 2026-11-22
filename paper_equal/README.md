@@ -20,5 +20,7 @@ Owed before submission:
   moves to the supplement);
 - the author list: the end-semester report names Priyanshu Kumar with guide Shounak Chakraborty only; the paper still
   lists four authors (the authors' decision);
-- the full text of FoMA (cited from its abstract only); ConInfer's DOI from its IEEE Xplore page;
+- (done 22 Nov) FoMA's full text read (CVF open access, CVPRW 2024 L3D-IVU, pp. 2771--2780): CAT-Seg (CLIP ViT-G/14)
+  fused with a GFSS learner by per-class weighted probability voting on OpenEarthMap; Related Work says so;
+- ConInfer's DOI from its IEEE Xplore page;
 - the repository link for the paper (anonymised mirror or public release): the authors' decision.
