@@ -69,8 +69,8 @@ def macros(lc, aw):
         e, c = aw['equal'][ds], aw['cpr'][ds]
         add('rpCPRpubA' + t, f"{sg(c['pairs']['pub_A']['d'])} [{sg(c['pairs']['pub_A']['ci'][0])}, "
             f"{sg(c['pairs']['pub_A']['ci'][1])}]", f'{ds}_cpr.json pub_A')
-        add('rpCPRpubC' + t, f"{sg(c['pairs']['pub_C']['d'])} [{sg(c['pairs']['pub_C']['ci'][0])}, "
-            f"{sg(c['pairs']['pub_C']['ci'][1])}]", f'{ds}_cpr.json pub_C')
+        add('rpCPRpubC' + t, f"{sg(c['pairs']['cal_C']['d'])} [{sg(c['pairs']['cal_C']['ci'][0])}, "
+            f"{sg(c['pairs']['cal_C']['ci'][1])}]", f'{ds}_cpr.json cal_C (both calibrated on the same tiles)')
         add('rpCPRfsV' + t, ci(e['pairs']['FS5-CPR']), 'equal.json FS5-CPR')
         add('rpCPRfsXXV' + t, ci(e['pairs']['FS25-CPR']), 'equal.json FS25-CPR')
         add('rpCPRprice' + t, str(e['price']) if e['price'] is not None else '> 200', 'equal.json price')
@@ -117,7 +117,7 @@ def check():
                for ds, _ in CPR_DS}
     pr = dict(d=2.5, ci=[1.5, 3.5])
     aw = dict(equal={ds: dict(pairs={'FS5-CPR': cell(1, 0, 2), 'FS25-CPR': cell(5, 4, 6)}, price=5) for ds, _ in CPR_DS},
-              cpr={ds: dict(pairs=dict(pub_A=pr, pub_C=dict(d=-0.9, ci=[-2.4, 0.6]))) for ds, _ in CPR_DS},
+              cpr={ds: dict(pairs=dict(pub_A=pr, cal_C=dict(d=-0.9, ci=[-2.4, 0.6]))) for ds, _ in CPR_DS},
               t10log='  d0_n25_k10: trained in 3528 s, peak 12.5 GB, x\n  d1_n25_s1_k10: trained in 2488 s, peak 12.8 GB, x\n')
     d = dict((k, v) for k, v, _ in macros(dict(results=R), aw))
     ok = (d['rpCurveLove'].startswith('(5,0.50) (10,1.00)') and d['rpFTXXVLove'] == '+2.50 [+1.50, +3.50]'

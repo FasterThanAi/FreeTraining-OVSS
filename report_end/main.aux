@@ -1,0 +1,78 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{segov3}
+\citation{sam3}
+\citation{loveda}
+\citation{sam3}
+\citation{segov3}
+\citation{procsam3}
+\citation{segov}
+\citation{coninfer}
+\citation{lim}
+\citation{glaclip}
+\citation{heo}
+\citation{m2c}
+\citation{cpr}
+\citation{foma}
+\citation{dassaha}
+\citation{heo}
+\citation{m2c}
+\citation{heo}
+\citation{segformer}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction and Motivation}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Literature Survey}{1}{section.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Literature survey: what each group leaves open, and what we measure.}}{1}{table.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:lit}{{1}{1}{Literature survey: what each group leaves open, and what we measure}{table.caption.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Research Gaps and Problem Statement}{1}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Proposed Framework}{1}{section.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Framework. \emph  {Blue}: frozen inference, identical for every arm. \emph  {Orange}: three uses of the same $n$ labelled tiles; \emph  {green}: the fourth (fused) and the evaluation. \emph  {Grey}: the audit that prices published methods in labelled tiles. \emph  {Yellow}: the measurement protocol behind every number in this report.}}{1}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:fw}{{1}{1}{Framework. \emph {Blue}: frozen inference, identical for every arm. \emph {Orange}: three uses of the same $n$ labelled tiles; \emph {green}: the fourth (fused) and the evaluation. \emph {Grey}: the audit that prices published methods in labelled tiles. \emph {Yellow}: the measurement protocol behind every number in this report}{figure.caption.2}{}}
+\citation{lipton}
+\citation{heo}
+\citation{cpr}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}The four uses of $n$ labelled tiles}{2}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Setup}{2}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Datasets and the cost of the fused rule at 25 labelled tiles.}}{2}{table.caption.3}\protected@file@percent }
+\newlabel{tab:setup}{{2}{2}{Datasets and the cost of the fused rule at 25 labelled tiles}{table.caption.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Results Since the Mid-Semester Review}{2}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}The best use of $n$ labelled tiles: the label curve}{2}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Land-cover mIoU for each use of the same labelled tiles (recorded run, mean of 3 draws; best in bold). Figure~\ref {fig:curve} retrains the networks and refits $\alpha $, so its differences can be slightly smaller.}}{2}{figure.caption.4}\protected@file@percent }
+\newlabel{tab:uses}{{3}{2}{Land-cover mIoU for each use of the same labelled tiles (recorded run, mean of 3 draws; best in bold). Figure~\ref {fig:curve} retrains the networks and refits $\alpha $, so its differences can be slightly smaller}{figure.caption.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Label curve: fused minus tuned SAM~3 (land-cover mIoU, mean of 3 draws) at seven budgets, the same tiles for both arms. Above the dashed line, the network fused with SAM~3 is the better use of the labels.}}{2}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:curve}{{2}{2}{Label curve: fused minus tuned SAM~3 (land-cover mIoU, mean of 3 draws) at seven budgets, the same tiles for both arms. Above the dashed line, the network fused with SAM~3 is the better use of the labels}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}The strongest competitors at equal labels}{2}{subsection.5.2}\protected@file@percent }
+\citation{lipton}
+\citation{menon}
+\citation{heo}
+\citation{m2c}
+\citation{foma}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Example maps at 25 labelled tiles on Potsdam and Vaihingen: no labels, tuned SAM~3, fused, and the ground truth (grey: catch-all; black: no label). Rows: the tile at the median and the tile at the 10th percentile (a failure case) of the per-tile change in pixel accuracy, fused minus tuned; no tile is picked by eye.}}{3}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:qual}{{3}{3}{Example maps at 25 labelled tiles on Potsdam and Vaihingen: no labels, tuned SAM~3, fused, and the ground truth (grey: catch-all; black: no label). Rows: the tile at the median and the tile at the 10th percentile (a failure case) of the per-tile change in pixel accuracy, fused minus tuned; no tile is picked by eye}{figure.caption.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Recent methods at equal labels (land-cover mIoU difference, 95\% scene interval, mean of 3 draws).}}{3}{table.caption.6}\protected@file@percent }
+\newlabel{tab:comp}{{4}{3}{Recent methods at equal labels (land-cover mIoU difference, 95\% scene interval, mean of 3 draws)}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Where it fails, and the shortcuts that do not work}{3}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Shortcuts tested and why they fail (land-cover mIoU change, 95\% scene interval).}}{3}{table.caption.7}\protected@file@percent }
+\newlabel{tab:neg}{{5}{3}{Shortcuts tested and why they fail (land-cover mIoU change, 95\% scene interval)}{table.caption.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Contributions}{3}{section.6}\protected@file@percent }
+\bibcite{sam3}{1}
+\bibcite{segov3}{2}
+\bibcite{loveda}{3}
+\bibcite{procsam3}{4}
+\bibcite{segov}{5}
+\bibcite{coninfer}{6}
+\bibcite{lim}{7}
+\bibcite{glaclip}{8}
+\bibcite{heo}{9}
+\bibcite{m2c}{10}
+\bibcite{cpr}{11}
+\bibcite{foma}{12}
+\bibcite{dassaha}{13}
+\bibcite{lipton}{14}
+\bibcite{segformer}{15}
+\bibcite{menon}{16}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Limitations, with Analysis}{4}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion and Future Work}{4}{section.8}\protected@file@percent }
+\gdef \@abspage@last{5}
