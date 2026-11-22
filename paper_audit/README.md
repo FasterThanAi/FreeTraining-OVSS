@@ -47,6 +47,7 @@ after any result changes. The main paper cites it as `\supp{S-...}`.
 
 ```bash
 cd paper_audit
+export TEXINPUTS=.:../paper_equal//: BSTINPUTS=.:../paper_equal//:   # IEEEtran.cls/.bst live there (not committed)
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 python ../scripts/make_supp_tables.py && pdflatex supplementary && pdflatex supplementary
 ```

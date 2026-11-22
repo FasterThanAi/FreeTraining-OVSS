@@ -384,7 +384,7 @@ def build():
             put('rvCPRpc' + t, f"{sg(cp['pub_C']['d'])} [{sg(cp['pub_C']['ci'][0])}, {sg(cp['pub_C']['ci'][1])}]",
                 'CPR-pub - tuned SegEarth-OV3 (equal calibration, audit tiles)')
             put('rvCPRcc' + t, f"{sg(cp['cal_C']['d'])} [{sg(cp['cal_C']['ci'][0])}, {sg(cp['cal_C']['ci'][1])}]",
-                'CPR calibrated - tuned SegEarth-OV3, both on the same 200 tiles (equal calibration, audit tiles)')
+                'CPR-cal (family chosen on 200 tiles) - tuned SegEarth-OV3 (same 200 tiles), audit tiles')
             put('rvCPRfsV' + t, cid(e['pairs']['FS5-CPR']), 'FS(5) - CPR-pub')
             put('rvCPRfsXXV' + t, cid(e['pairs']['FS25-CPR']), 'FS(25) - CPR-pub')
             put('rvCPRprice' + t, str(e['price']) if e['price'] is not None else '> 200', 'price of CPR-SAM3 in labelled tiles')

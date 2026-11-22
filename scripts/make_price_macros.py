@@ -265,6 +265,28 @@ def main():
             prs.append(f'{lab} & {DSN[ds]} & {sg(mean["A_land"])} & \\textbf{{{sg(mean["C_land"])}}} & {ahead}/{len(dd["C_land"])} & '
                        f'{sg(mean["A_full"])} & {sg(mean["C_full"])} \\\\')
             m(f'pair{ch.replace("-", "").replace("50", "Fifty").replace("3", "Three")}{DSN[ds]}FullC', sg(mean['C_full']))
+    # CPR-SAM3 (wave 2, amendment A1): at C the same 200 labels choose its output family (the one choice it exposes)
+    ncpr = 0
+    for ds in ('vaihingen', 'potsdam', 'loveda'):
+        f = ROOT / 'results/audit_wave2' / f'{ds}_cpr.json'
+        if not f.is_file():
+            continue
+        dr = json.loads(f.read_text())['draws']
+        dd = dict(A_land=[x['land']['pub'] - x['land']['baseA'] for x in dr], C_land=[x['land']['cal'] - x['land']['baseC'] for x in dr],
+                  A_full=[x['full']['pub'] - x['full']['baseA'] for x in dr], C_full=[x['full']['cal'] - x['full']['baseC'] for x in dr])
+        mean = {k: sum(v) / len(v) for k, v in dd.items()}
+        prs.append(f'CPR-SAM3\\(^\\dagger\\) & {DSN[ds]} & {sg(mean["A_land"])} & \\textbf{{{sg(mean["C_land"])}}} & '
+                   f'{sum(v > 0 for v in dd["C_land"])}/{len(dr)} & {sg(mean["A_full"])} & {sg(mean["C_full"])} \\\\')
+        m(f'pairCPR{DSN[ds]}A', sg(mean['A_land'])); m(f'pairCPR{DSN[ds]}C', sg(mean['C_land']))
+        ci_ = json.loads(f.read_text())['pairs']['cal_C']['ci']                 # scene-unit 95% interval (audit_wave2.py)
+        m(f'pairCPR{DSN[ds]}Cci', f'[{sg(ci_[0])}, {sg(ci_[1])}]')
+        ncpr += 1
+    m('cprN', str(ncpr))
+    fo = ROOT / 'results/audit_wave2/openearthmap_cprA.json'
+    if fo.is_file():                                    # OpenEarthMap: rung A only (no full-score cache), all tiles
+        o = json.loads(fo.read_text())
+        m('cprOemA', f"{sg(o['all_tiles_pub_A']['d'])} [{sg(o['all_tiles_pub_A']['ci'][0])}, {sg(o['all_tiles_pub_A']['ci'][1])}]")
+        m('cprOemTiles', str(o['n_tiles'])); m('cprOemScenes', str(o['all_tiles_pub_A']['scenes']))
     m('auPairsDraws', str(len(prs)))
     L.append('\\newcommand{\\auPairRows}{%\n' + '\n'.join(prs) + '}')
     m('auPairsAll', str(4 + len(rr)))     # 4 = ProC-SAM3 and ConInfer pairs (AUDIT_*_RESULTS.md) + RSCLIP

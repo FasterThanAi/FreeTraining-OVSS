@@ -70,7 +70,7 @@ def macros(lc, aw):
         add('rpCPRpubA' + t, f"{sg(c['pairs']['pub_A']['d'])} [{sg(c['pairs']['pub_A']['ci'][0])}, "
             f"{sg(c['pairs']['pub_A']['ci'][1])}]", f'{ds}_cpr.json pub_A')
         add('rpCPRpubC' + t, f"{sg(c['pairs']['cal_C']['d'])} [{sg(c['pairs']['cal_C']['ci'][0])}, "
-            f"{sg(c['pairs']['cal_C']['ci'][1])}]", f'{ds}_cpr.json cal_C (both calibrated on the same tiles)')
+            f"{sg(c['pairs']['cal_C']['ci'][1])}]", f'{ds}_cpr.json cal_C (CPR family chosen on the same 200 tiles that tune the baseline)')
         add('rpCPRfsV' + t, ci(e['pairs']['FS5-CPR']), 'equal.json FS5-CPR')
         add('rpCPRfsXXV' + t, ci(e['pairs']['FS25-CPR']), 'equal.json FS25-CPR')
         add('rpCPRprice' + t, str(e['price']) if e['price'] is not None else '> 200', 'equal.json price')

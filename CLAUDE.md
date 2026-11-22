@@ -235,7 +235,11 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   +4.92 / +8.04 / +1.45; price of CPR 5 / 5 / 25 tiles. OEM log line printed the wrong interval (variable reuse; JSON
   and scorecard right, +0.65 [−0.10, +1.40]); fixed.
 
-⏳ **G1 STOPPED AT G-REP 19 Nov 05:18, RE-OPENED (`prereg/predict_revision_gpu.md` amendment A2, `results/label_curve/G1_GATE.md`).**
+✅ **G1 SCORED 20 Nov (`results/label_curve/SCORECARD.md`): L1 ✅ L2 ✅ L3 ✅ L4 ⛔ L5 ✅ L6 ✅; D1–D3 ✅ (ten draws).**
+- In both papers 22 Nov (paper pass `55223f9` and later): Fig. 3 seven budgets, "The whole label curve", "Two halves or one
+  network" (L4 failed suggestion), ten draws, supplement S12. α = 0 is NOT arm 2 exactly (fusion refits on 10,000 px/tile vs
+  40,000): `results/label_curve/ALPHA0_NOTE.md`; paper corrected.
+- History: G1 stopped at G-rep 19 Nov 05:18, re-opened (amendment A2, `results/label_curve/G1_GATE.md`).
 - LoveDA d1 n25 fused 49.66 vs Stage C 52.48. Cause: alpha 0.25 / 0.5 tied on the calibration pixels (margin 0.01),
   the choice flipped; at Stage C's alpha the retrained networks give 52.66 (`scripts/g1_rep_diag.py`, CPU). Gate design.
 - G-rep′ scores this run's fit at Stage C's recorded alpha. `scripts/run_revision_gpu_g1reopen.sh` (log appended to
@@ -243,9 +247,10 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   The CPR runner waits for it (name matches `run_revision_gpu`).
 - Paper pass owes: the scorecard's n = 25 row now uses this run's FS (alpha refitted), not Stage C's record; state
   the alpha-fit fragility at small budgets (LoveDA 25: 49.6–53.0 over alpha 0.25–1).
-- Do not edit while it runs: `label_curve.py`, `run_revision_gpu.sh`, `run_revision_gpu_g1reopen.sh`.
 
-⏳ **CPR-SAM3 AUDIT QUEUED 16 Nov (user's go-ahead; `prereg/predict_audit_wave2.md` amendment A1, `d056063`).**
+✅ **CPR-SAM3 AUDIT SCORED 21 Nov; in both papers 22 Nov** (equal-label Sec. V-D + S13; audit Table XI rows, OEM sentence).
+Wording rule: at C CPR spends the 200 labels only on its output family ("equal labels, not equal levers"), never "both
+calibrated". History: queued 16 Nov (user's go-ahead; `prereg/predict_audit_wave2.md` amendment A1, `d056063`).
 - CPR-SAM3 (Chen et al., unpublished, `Libai247/CPR-SAM3` pinned `9ab2f54`; upstream `906c511` differs by one README
   line): frozen SAM 3 heads/decoder layers/rotated view as candidates, DINOv3 prototypes to choose, zero labels;
   per-dataset output family and a bank from evaluation images (its own docs).
@@ -255,8 +260,6 @@ support tiles not run. Whether +0.71 is offloading or rerun noise is unmeasured.
   10-tile smoke test; **> 24 GPU-hours or too little disk prints ASK_USER and stops.** Then K0–K4/H (primary
   Vaihingen, Potsdam, LoveDA), OEM rung A only (no full-score OEM cache), and arm E: E1 ⭐ FS(25) − CPR-pub > 0 with
   interval > 0 on ≥ 2 of 3, E2 the same at 5 tiles, E3 the price of CPR in labelled tiles.
-- Do not edit while it runs: `run_cpr_audit.sh`, `run_audit_wave2.sh`, `audit_wave2.py`, `test_audit_wave2.py`,
-  `cpr_cache.py`.
 
 **REVISION GPU PART V (classes never labelled at 25 tiles) SCORED 15 Nov (`e90ab84`, `results/unseen25/SCORECARD.md`):
 V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅.**

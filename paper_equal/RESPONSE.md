@@ -223,8 +223,8 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
 - **CPR-SAM3 (a label-free 2026 method, released code, unpublished manuscript)** on the same tiles
   (`prereg/predict_audit_wave2.md` amendment A1, arm E; `results/audit_wave2/SCORECARD.md`). CPR − zero-label
   +1.59 / +2.22 / +2.31 (Vaihingen / Potsdam / LoveDA); fused(25) − CPR +4.92 / +8.04 / +1.45, intervals above 0
-  (E1 ⭐ ✅); price of CPR in labelled tiles 5 / 5 / 25. At equal calibration its lead over SegEarth-OV3 survives on
-  0 of 3. Paper: Sec. V-D paragraph "A label-free 2026 method", abstract, introduction, conclusion; supplement S13.
+  (E1 ⭐ ✅); price of CPR in labelled tiles 5 / 5 / 25. With the same 200 labelled tiles for both (thresholds and scales for SegEarth-OV3, the
+  choice of output family for CPR) its lead over SegEarth-OV3 survives on 0 of 3. Paper: Sec. V-D paragraph "A label-free 2026 method", abstract, introduction, conclusion; supplement S13.
 - **Correction found during this pass:** the paper said "with α = 0 this is arm 2 exactly". It is the same rule
   refitted on the fusion code's own pixel sample (10,000 vs 40,000 per tile), so at 5–10 tiles the two can differ by
   fitting noise (DLRSD at 10 tiles, α = 0 on every draw: −1.28). Corrected in Sec. IV and V-B;

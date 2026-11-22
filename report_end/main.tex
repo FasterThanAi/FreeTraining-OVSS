@@ -266,7 +266,7 @@ label-only use of SAM~3 we found (Potsdam tree IoU \eqTItreeFrom{} $\rightarrow$
 support draws the fused model's gain is larger on 3 of 3, also at its published setting of ten support tiles per
 class (the gap narrows, as pre-registered). \textbf{CPR-SAM3}~\cite{cpr} chooses among SAM~3 output
 families with DINOv3 prototypes and no labels. It beats the published baseline, but its lead disappears once both
-get per-class thresholds and scales from the same 200 labelled tiles, and it is worth only 5--25 labelled tiles. CPR's own
+use the same 200 labelled tiles (thresholds for the baseline, a choice of output family for CPR), and it is worth only 5--25 labelled tiles. CPR's own
 map matched our cached map on every labelled pixel (gate G1-C), and its internal baseline reproduced ours.
 \begin{table}[h]
 \centering\small
@@ -278,7 +278,7 @@ map matched our cached map on every labelled pixel (gate G1-C), and its internal
 fused gain $-$ textual-inversion gain, 25 tiles, 5 support & \rpTIvsFSVaih & \rpTIvsFSPots & \rpTIvsFSLove\\
 \quad the same, 10 support tiles (its published setting) & \rpTItenVsFSVaih & \rpTItenVsFSPots & \rpTItenVsFSLove\\
 CPR-SAM3 $-$ published SegEarth-OV3 & \rpCPRpubAVaih & \rpCPRpubAPots & \rpCPRpubALove\\
-CPR-SAM3 $-$ SegEarth-OV3, both tuned on the same tiles & \rpCPRpubCVaih & \rpCPRpubCPots & \rpCPRpubCLove\\
+CPR-SAM3 $-$ SegEarth-OV3, same 200 labelled tiles & \rpCPRpubCVaih & \rpCPRpubCPots & \rpCPRpubCLove\\
 fused (25 tiles) $-$ CPR-SAM3 & \rpCPRfsXXVVaih & \rpCPRfsXXVPots & \rpCPRfsXXVLove\\
 price of CPR-SAM3 (labelled tiles) & \rpCPRpriceVaih & \rpCPRpricePots & \rpCPRpriceLove\\
 \bottomrule

@@ -689,8 +689,9 @@ our zero-label score on every draw (a pre-registered gate). It gains \rvCPRpaVai
 \rvCPRpaLove{} over the zero-label model on Vaihingen, Potsdam and LoveDA. The fused model with 25 tiles is ahead of
 it by \rvCPRfsXXVVaih{}, \rvCPRfsXXVPots{} and \rvCPRfsXXVLove{}; the smallest budget at which the fused model is
 ahead with its interval above zero is \rvCPRpriceVaih{}, \rvCPRpricePots{} and \rvCPRpriceLove{} tiles. When both
-pipelines get per-class thresholds and scales from the same 200 labelled tiles, CPR-SAM3's lead over SegEarth-OV3
-survives on none of the three (\rvCPRccVaih{}, \rvCPRccPots{}, \rvCPRccLove{}; supplement Table~\ref{tab:s_cpr}).
+pipelines get the same 200 labelled tiles (SegEarth-OV3 for per-class thresholds and scales, CPR-SAM3 to choose
+among its output families, the one choice its code exposes), CPR-SAM3's lead over SegEarth-OV3 survives on none
+of the three (\rvCPRccVaih{}, \rvCPRccPots{}, \rvCPRccLove{}; supplement Table~\ref{tab:s_cpr}).
 
 \subsection{Classes that were never labelled}
 \label{sec:unlab}

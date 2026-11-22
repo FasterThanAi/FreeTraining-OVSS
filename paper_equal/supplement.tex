@@ -480,8 +480,8 @@ prototype bank built from unlabelled evaluation images as published, on Stage~B'
 Gate G-E: CPR-SAM3's built-in SegEarth-OV3 path labels the same pixels as our zero-label model and reproduces its
 score within 0.10 on every draw. Table~\ref{tab:s_cpr}: land-cover mIoU, mean of three draws, intervals as in the main
 text. ``Price'': the smallest budget at which the fused model is ahead with its interval above zero. In the audit's
-equal-calibration test (all evaluation tiles, both pipelines with per-class calibration on the same 200 tiles)
-CPR-SAM3 minus SegEarth-OV3 is Vaihingen \rvCPRccVaih{}, Potsdam \rvCPRccPots{}, LoveDA \rvCPRccLove{}.
+equal-label test (all evaluation tiles; the same 200 labelled tiles give SegEarth-OV3 its per-class thresholds and
+scales and CPR-SAM3 its choice of output family, the one choice its code exposes) CPR-SAM3 minus SegEarth-OV3 is Vaihingen \rvCPRccVaih{}, Potsdam \rvCPRccPots{}, LoveDA \rvCPRccLove{}.
 
 \begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{CPR-SAM3 against the zero-label model and the fused model.}\label{tab:s_cpr}

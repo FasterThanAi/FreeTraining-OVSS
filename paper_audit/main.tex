@@ -342,8 +342,8 @@ SegEarth-OV3 (written ``SAM~3''), ProC-SAM3, ConInfer, SegEarth-OV and six CLIP 
 SegEarth-OV's own reimplementations (vanilla CLIP, MaskCLIP, SCLIP, GEM, ClearCLIP, NACLIP), each with
 its published configuration, vocabulary and threshold, in separate environments. No model weights are
 trained except the students of Sec.~\ref{sec:student}. Table~\ref{tab:inventory} lists the code each pipeline
-runs and where it is used. RSCLIP~\cite{rsclip} enters only as an additional 2026 challenger under equal
-calibration and is not one of the ten.
+runs and where it is used. RSCLIP~\cite{rsclip} and CPR-SAM3~\cite{chen2026cprsam3} (released code, unpublished manuscript) enter only as
+additional 2026 challengers under equal calibration and are not among the ten.
 
 \begin{table*}[t]\centering\small
 \caption{Experiment inventory. Official: the authors' released code and configuration, unmodified except for the
@@ -359,6 +359,7 @@ pipeline & code & equal calibration and price & other experiments \\
 \midrule
 SegEarth-OV3 (SAM~3) & official & L P V U D (baseline, control) & calibration (all six), vocabulary, crop (P V L), unit, GSD, GID \\
 ProC-SAM3 & official; shipped prompt pool frozen, five repairs to the release & L P (challenger) & crop (P V) \\
+CPR-SAM3 & official (commit 9ab2f54); cuBLAS workspace set for its deterministic mode under our torch & V P L (challenger) & OpenEarthMap (no labels) \\
 ConInfer & official; batch 8 and its published 50 & L P (challenger, priced step) & calibration (L P), crop (P V), batch, GSD \\
 SegEarth-OV & official; FeatUp's CUDA op replaced by a tested pure-PyTorch equivalent & L P V U D & crop (P V), GSD, GID \\
 vanilla CLIP, MaskCLIP, SCLIP, GEM & reimpl.\ and -pub & L P V U D & -- \\
@@ -896,8 +897,14 @@ blocks; every LoveDA pair keeps its verdict under the spatial unit, a pre-regist
 scene-unit interval of [\bfPotsdamCiLo{}, \bfPotsdamCiHi{}] over 14 source images. The pre-registered prediction
 (no lead above +0.3, \texttt{predict\_coninfer\_b50\_loveda\_trainsplit.md}, C2) failed; by the rule applied to every
 pair the lead is not resolved, but it is the one candidate a larger benchmark could confirm. We therefore claim
-that no challenger keeps a \emph{resolved} land-cover lead, not that any challenger is worse. Two qualifications
-travel with this.
+that no challenger keeps a \emph{resolved} land-cover lead, not that any challenger is worse. CPR-SAM3, which chooses
+among SAM~3 output families with DINOv3 prototypes and no labels, gains \pairCPRVaihingenA{}, \pairCPRPotsdamA{} and
+\pairCPRLoveDAA{} at the published points (Vaihingen, Potsdam, LoveDA). Its code exposes one choice, the output
+family, so at C the same \calibTiles{} labels buy that choice for CPR-SAM3 and thresholds and scales for its
+baseline: equal labels, not equal levers. Its lead then reads \pairCPRVaihingenC{} \pairCPRVaihingenCci{},
+\pairCPRPotsdamC{} \pairCPRPotsdamCci{} and \pairCPRLoveDAC{} \pairCPRLoveDACci{}: none is a resolved lead, and on
+Potsdam it is resolved behind. On OpenEarthMap, without labels, its gain is \cprOemA{} (\cprOemTiles{} tiles,
+\cprOemScenes{} regions). Two qualifications travel with this.
 Full mIoU can differ: ProC-SAM3 keeps a Potsdam full-mIoU lead (\pairProCSAMThreePotsdamFullC{}), which the
 earlier five-fold audit traced entirely to the catch-all \texttt{clutter} (\audPcClutter{}~IoU), a class this
 protocol's objective does not score. And the largest per-class advantages at the published points,
@@ -913,7 +920,9 @@ useless; it says a comparison at published operating points measures thresholds 
 mIoU, the protocol's objective; full: all classes including the catch-all). A: each pipeline at its published
 threshold. C: both pipelines with thresholds and scales fitted on the same \calibTiles{} tiles. Draws: in how many draws
 the challenger is ahead on land cover at C. ProC-SAM3 is compared with SegEarth-OV3, ConInfer and RSCLIP with
-SegEarth-OV (identical Potsdam prompts). ConInfer b8 and b50: batch of 8 (our first runs) and 50 (published).}
+SegEarth-OV (identical Potsdam prompts). ConInfer b8 and b50: batch of 8 (our first runs) and 50 (published).
+\(^\dagger\)CPR-SAM3 against SegEarth-OV3; at C the labels choose its output family, the one choice its code
+exposes.}
 \label{tab:audit}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{llrrcrr}
@@ -1620,8 +1629,8 @@ an ordering to check, not a law.
 \label{sec:limitations}
 
 \paragraph*{Scope}
-Six benchmarks, ten pipelines from two backbone families, and three audited 2026 challengers (ProC-SAM3 and ConInfer on
-two datasets each, RSCLIP on \rsN{}). The equal-calibration ranking uses SegEarth-OV's reimplementations of the CLIP baselines;
+Six benchmarks, ten pipelines from two backbone families, and four audited 2026 challengers (ProC-SAM3 and ConInfer on
+two datasets each, RSCLIP on \rsN{}, CPR-SAM3 on \cprN{}). The equal-calibration ranking uses SegEarth-OV's reimplementations of the CLIP baselines;
 their published settings are identified in \auResCells{} cells but not every original repository was run.
 Context results rest on two orthophoto datasets of one benchmark family plus LoveDA, whose layout we
 recovered ourselves and whose intervals use spatial blocks. The SAM~3 window gains are measured at the scale
@@ -1695,7 +1704,7 @@ training-free mIoU on a tiled remote-sensing benchmark is produced under six cho
 report, in the sense defined in Sec.~\ref{sec:intro}: a threshold whose selection is not described, a hand-written vocabulary, a crop of an orthophoto, a
 batch, an implicit assumption that tiles are independent, and one ground sampling distance. Each moves the number, or a comparison, by as much as a published
 method step. Made explicit on a common testbed, they leave the order of the CLIP lineage intact, erase the
-resolved land-cover leads of three 2026 challengers (the closest, ConInfer on Potsdam, only once it is run at
+resolved land-cover leads of four 2026 challengers (the closest, ConInfer on Potsdam, only once it is run at
 its published batch), show that tile isolation understates SAM~3 where tiles are smaller
 than its input and that the same channel misleads it, show that a transductive method's score depends on its
 batch context, show that about a quarter of significant small steps are not resolved for new scenes, and show that an apparent
