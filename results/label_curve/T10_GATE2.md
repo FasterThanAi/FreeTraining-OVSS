@@ -56,3 +56,4 @@ Outcome check (2) from A2: passed on 3 of 3.
 
 G-chunk' passes: the split is exact in true fp32; the A2 step-1 limit (2%) was below the bf16 error of their own one-batch step.
 
+Descriptive, not a prediction: draw 0, support seed 0, ten offloaded minus five offloaded support tiles (land-cover): vaihingen 77.34 − 76.95 = +0.39; potsdam 74.86 − 75.19 = -0.33; loveda 48.70 − 47.14 = +1.56.

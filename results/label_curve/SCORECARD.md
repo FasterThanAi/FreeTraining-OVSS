@@ -17,9 +17,9 @@ Pre-registration: `prereg/predict_revision_gpu.md`. Land-cover mIoU, mean of thr
 | D1 ⭐ | 10 draws, 25 tiles: two-level interval of FS − P_C > 0 on ≥ 4 of 5 | love +4.41 [+2.44, +6.39]; pots +4.98 [+4.06, +5.90]; vaih +4.73 [+4.09, +5.39]; uavi +1.96 [+1.42, +2.29]; dlrs +3.18 [+1.26, +5.22] | ✅ |
 | D2 | FS > P_C on ≥ 45 of 50 dataset-draws | 48 of 50 | ✅ |
 | D3 | the 10-draw mean lies inside the 3-draw scene interval on ≥ 4 of 5 | 5 of 5 | ✅ |
-| T3 | textual inversion, ten support tiles | not run | — |
-| T4 ⭐ | textual inversion, ten support tiles | not run | — |
-| T5 | textual inversion, ten support tiles | not run | — |
+| T3 | TI with 10 support tiles − 5 (seed 0) > 0 on ≥ 2 of 3 | love +2.65 [+1.41, +3.91]; pots +0.60 [+0.01, +1.24]; vaih +0.62 [+0.17, +1.12] | ✅ |
+| T4 ⭐ | fused gain − TI10 gain (3 support seeds), interval > 0 on ≥ 2 of 3 | love +4.66 [+3.66, +5.65]; pots +1.88 [+1.11, +2.68]; vaih +0.89 [+0.23, +1.60] | ✅ |
+| T5 | the margin is smaller with 10 support tiles than with 5, ≥ 2 of 3 | love +4.66 vs +6.31; pots +1.88 vs +2.32; vaih +0.89 vs +1.41 | ✅ |
 | T1 | TI gain, mean of 3 support draws, within 1.0 of the recorded draw, ≥ 2 of 3 | love +0.72; pots +0.05; vaih -0.13 | ✅ |
 | T2 | (FS − P_A) − (H_A − Z_A), 3 support draws, interval > 0, ≥ 2 of 3 | love +5.59 [+4.44, +6.59]; pots +2.27 [+1.48, +3.13]; vaih +1.54 [+0.87, +2.25] | ✅ |
 
