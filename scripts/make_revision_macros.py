@@ -9,6 +9,7 @@ fair/potsdam_SegEarth-OV3.json, label_curve/label_curve.json (when present).
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -286,7 +287,6 @@ def build():
         put('rvGthreeWatShareRand', f"{d1['random_share']['water']:.1f}", 'random')
         put('rvGthreeRho', f"{G['spearman_share_vs_region_net']:.2f}", 'rank correlation share vs network IoU')
     # ---- T10 gate G-off (stopped the part): lines printed by label_curve.py tigate into the run log
-    import re
     if HAS('label_curve/run_log.txt'):
         g = re.findall(r'(\w+): textual inversion, five support tiles: recorded ([\d.]+), offloaded ([\d.]+)',
                        open(os.path.join(ROOT, 'results/label_curve/run_log.txt')).read())
@@ -294,6 +294,108 @@ def build():
             put('rvGoffDiff' + TAG[ds], sg(float(o_) - float(r_)), 'T10 gate: offloaded - recorded, five support tiles')
         if g:
             put('rvGoffWorst', NAME[max(g[-3:], key=lambda x: abs(float(x[2]) - float(x[1])))[0]], 'T10 gate: largest change')
+    # ---- G1 label curve at seven budgets, full-pool network (L1-L6), ten draws (D1-D3), ten support tiles (T1-T5)
+    if HAS('label_curve/label_curve.json'):
+        LC = R('label_curve/label_curve.json')
+        PL = {p['id'].split()[0] + (p['id'].split()[-1] if '(' in p['id'] else ''): p for p in LC['predictions']}
+        ok = lambda k: '\\(\\checkmark\\)' if PL[k].get('ok') else '\\(\\times\\)'          # noqa: E731
+        for k in ('L1(50)', 'L1(100)', 'L2', 'L3', 'L4', 'L5', 'L6', 'D1', 'D2', 'D3', 'T1', 'T2', 'T3', 'T4', 'T5'):
+            if k in PL:
+                W = dict(zip('123456', ('One', 'Two', 'Three', 'Four', 'Five', 'Six')))
+                nm = k[0] + W[k[1]] + {'(50)': 'L', '(100)': 'C'}.get(k[2:], '')      # L1(50) -> LOneL, L4 -> LFour
+                put('rvPred' + nm, ok(k), f'label_curve {k} verdict')
+        res = LC['results']
+        for n in (10, 15, 50, 100):
+            ft = [res[ds]['cells'][f'fused - tuned|{n}'] for ds in DS]
+            put(f'rvLFTpos{NT[n]}', str(sum(c['lo'] > 0 for c in ft)), f'G1 datasets with fused - tuned interval > 0 at {n}')
+            put(f'rvLFTneg{NT[n]}', str(sum(c['hi'] < 0 for c in ft)), f'G1 datasets with fused - tuned interval < 0 at {n}')
+            put(f'rvLFTlo{NT[n]}', sg(min(c['est'] for c in ft)), f'G1 fused - tuned min at {n}')
+            put(f'rvLFThi{NT[n]}', sg(max(c['est'] for c in ft)), f'G1 fused - tuned max at {n}')
+            for ds in DS:
+                put(f'rvLFT{NT[n]}{TAG[ds]}', cid(res[ds]['cells'][f'fused - tuned|{n}']), f'G1 fused - tuned at {n}')
+        for n in (25, 200):
+            fd = [res[ds]['cells'][f'full-pool - fused|{n}'] for ds in DS]
+            put(f'rvFDpos{NT[n]}', str(sum(c['lo'] > 0 for c in fd)), f'G1 full-pool - fused interval > 0 at {n}')
+            put(f'rvFDlo{NT[n]}', sg(min(c['est'] for c in fd)), f'G1 full-pool - fused min at {n}')
+            put(f'rvFDhi{NT[n]}', sg(max(c['est'] for c in fd)), f'G1 full-pool - fused max at {n}')
+            for ds in DS:
+                put(f'rvFD{NT[n]}{TAG[ds]}', cid(res[ds]['cells'][f'full-pool - fused|{n}']), f'G1 full-pool - fused at {n}')
+        put('rvGoneFTXXVLove', cid(res['loveda']['cells']['fused - tuned|25']), 'G1 rerun fused - tuned at 25, LoveDA (alpha refitted)')
+        rows = []
+        for ds in DS:
+            c = res[ds]['cells']
+            for n in (5, 10, 15, 25, 50, 100, 200):
+                al = '/'.join(f'{a:g}' for a in res[ds]['alpha'][str(n)])
+                rows.append(f"{NAME[ds]} & {n} & {cid(c[f'tuned|{n}'])} & {cid(c[f'network alone|{n}'])} & {cid(c[f'fused|{n}'])} & "
+                            f"{cid(c[f'fused - tuned|{n}'])} & {cid(c[f'full-pool - fused|{n}'])} & {al} \\\\")
+        put('rvCurveRows', '\n'.join(rows), 'label_curve G1 cells (gain over zero labels)')
+        if HAS('label_curve/g1_rep_diag.json'):
+            G = R('label_curve/g1_rep_diag.json')
+            fa = {float(k): v for k, v in G['fused_by_alpha'].items()}
+            near = [fa[a] for a in (0.25, 0.5, 1.0)]
+            put('rvAlphaLo', f'{min(near):.1f}', 'g1_rep_diag fused, alpha 0.25-1 (LoveDA d1 n25)')
+            put('rvAlphaHi', f'{max(near):.1f}', 'g1_rep_diag fused, alpha 0.25-1 (LoveDA d1 n25)')
+            put('rvAlphaTied', str(sum(m[-1] <= 0.05 for m in G['margins'])), 'G1 fits with best - runner-up margin <= 0.05')
+            put('rvAlphaFits', str(len(G['margins'])), 'G1 fits')
+        Dr = res['draws']
+        pos = sum(x > 0 for ds in DS for x in Dr[ds]['per_draw'])
+        put('rvTenPos', str(pos), 'dataset-draws with fused > tuned, 10 draws'); put('rvTenN', str(sum(len(Dr[ds]['per_draw']) for ds in DS)), '')
+        put('rvTenAbove', str(sum(Dr[ds]['hlo'] > 0 for ds in DS)), '10 draws: two-level interval above 0')
+        for ds in DS:
+            d_ = Dr[ds]
+            put('rvTenDraw' + TAG[ds], f"{sg(d_['est'])} [{sg(d_['hlo'])}, {sg(d_['hhi'])}]", '10-draw mean, two-level interval')
+        ten = [Dr[ds]['est'] for ds in DS]
+        put('rvTenLo', sg(min(ten)), '10-draw mean min'); put('rvTenHi', sg(max(ten)), '10-draw mean max')
+        TI = res['ti']
+        for ds in ('loveda', 'potsdam', 'vaihingen'):
+            t = TAG[ds]
+            put('rvTIseeds' + t, cid(TI[ds]['avg']), 'TI gain over own zero-shot, mean of 3 support draws (T1)')
+            put('rvTIseedsFS' + t, cid(TI[ds]['d1']), 'fused gain - TI gain, 3 support draws (T2)')
+            put('rvTIten' + t, cid(TI[ds]['k10_minus_k5']), 'TI 10 - 5 support tiles, support seed 0 (T3)')
+            put('rvTItenFS' + t, cid(TI[ds]['d1_k10']), 'fused gain - TI gain, 10 support tiles, 3 support draws (T4)')
+            put('rvTIfiveFS' + t, sg(TI[ds]['d1_k5_rec']), 'recorded fused gain - TI gain, 5 support tiles (T5 reference)')
+        if HAS('label_curve/t10_ten_log.txt'):
+            runs = sorted(set(re.findall(r'(\w+_k10): trained in (\d+) s, peak ([\d.]+) GB',
+                                         open(os.path.join(ROOT, 'results/label_curve/t10_ten_log.txt'), errors='replace').read())))
+            if runs:
+                put('rvTItenMinLo', f"{min(int(a) for _, a, _ in runs) / 60:.0f}", 't10 ten-tile training minutes, min')
+                put('rvTItenMinHi', f"{max(int(a) for _, a, _ in runs) / 60:.0f}", 't10 ten-tile training minutes, max')
+                put('rvTItenGB', f"{max(float(b) for _, _, b in runs):.1f}", 't10 ten-tile peak GB')
+        if HAS('label_curve/t10_diag.json'):
+            gt = R('label_curve/t10_diag.json').get('gate') or {}
+            if gt.get('passed') is not None:
+                put('rvGoffNu', f"{gt['nu']:.2f}", "T10 gate G-off': rerun noise nu (largest |rerun - record|)")
+                put('rvGoffPass', str(sum(gt['ok'].values())), "T10 gate G-off': datasets within max(0.5, nu)")
+            cc = R('label_curve/t10_diag.json').get('chunk_cause') or {}
+            if cc.get('rows'):
+                rw = cc['rows']
+                put('rvChunkBf', f"{100 * max(r_['bf16_chunked'] for r_ in rw):.0f}", 'G-chunk: bf16 chunked vs one batch, max rel. (%)')
+                put('rvChunkFp', f"{max(r_['fp32_chunked'] for r_ in rw):.1e}".replace('e-0', 'e-'), 'G-chunk: true fp32 chunked vs one batch, max rel.')
+                put('rvChunkTrueLo', f"{100 * min(r_['bf16_one_vs_true'] for r_ in rw):.1f}", 'their bf16 step vs true fp32, min (%)')
+                put('rvChunkTrueHi', f"{100 * max(r_['bf16_one_vs_true'] for r_ in rw):.0f}", 'their bf16 step vs true fp32, max (%)')
+                put('rvChunkClasses', str(len(rw)), 'G-chunk classes checked')
+    # ---- CPR-SAM3 (audit wave 2, arm E and K-pairs; results/audit_wave2)
+    if HAS('audit_wave2/equal.json'):
+        E = R('audit_wave2/equal.json')
+        for ds in ('vaihingen', 'potsdam', 'loveda'):
+            e, t = E[ds], TAG[ds]
+            cp = R(f'audit_wave2/{ds}_cpr.json')['pairs']
+            put('rvCPRpa' + t, cid(e['pairs']['CPR-P_A']), 'CPR-pub - P_A, Stage B tiles')
+            put('rvCPRpc' + t, f"{sg(cp['pub_C']['d'])} [{sg(cp['pub_C']['ci'][0])}, {sg(cp['pub_C']['ci'][1])}]",
+                'CPR-pub - tuned SegEarth-OV3 (equal calibration, audit tiles)')
+            put('rvCPRcc' + t, f"{sg(cp['cal_C']['d'])} [{sg(cp['cal_C']['ci'][0])}, {sg(cp['cal_C']['ci'][1])}]",
+                'CPR calibrated - tuned SegEarth-OV3, both on the same 200 tiles (equal calibration, audit tiles)')
+            put('rvCPRfsV' + t, cid(e['pairs']['FS5-CPR']), 'FS(5) - CPR-pub')
+            put('rvCPRfsXXV' + t, cid(e['pairs']['FS25-CPR']), 'FS(25) - CPR-pub')
+            put('rvCPRprice' + t, str(e['price']) if e['price'] is not None else '> 200', 'price of CPR-SAM3 in labelled tiles')
+        put('rvCPRsurv', str(sum(R(f'audit_wave2/{ds}_cpr.json')['pairs']['cal_C']['survives'] for ds in ('vaihingen', 'potsdam', 'loveda'))),
+            'CPR leads surviving equal calibration (cal - C)')
+        rows = []
+        for ds in ('vaihingen', 'potsdam', 'loveda'):
+            e, cp = E[ds], R(f'audit_wave2/{ds}_cpr.json')['pairs']
+            rows.append(f"{NAME[ds]} & {e['land']['P_A']:.2f} & {e['land']['CPR']:.2f} & {cid(e['pairs']['CPR-P_A'])} & "
+                        f"{cid(e['pairs']['FS5-CPR'])} & {cid(e['pairs']['FS25-CPR'])} & {e['price']} \\\\")
+        put('rvCPRRows', '\n'.join(rows), 'audit_wave2 equal.json arm E')
     return M
 
 
@@ -321,7 +423,12 @@ def check(M):
             'rvVKeepUnLove': '+1.67 [+0.94, +2.44]', 'rvVKeepUnUav': r'\(-\)8.21 [\(-\)9.84, \(-\)6.07]',
             'rvVsKeepPartUav': r'\(-\)35.72 [\(-\)41.50, \(-\)30.02]', 'rvVsGatePartLove': '+13.02 [+9.28, +16.80]',
             'rvVsGateUnLove': r'\(-\)1.19 [\(-\)1.93, \(-\)0.54]', 'rvVGateLandUav': r'\(-\)0.15 [\(-\)0.40, +0.13]',
-            'rvPredVOne': r'\(\checkmark\)', 'rvPredVFour': r'\(\times\)'}
+            'rvPredVOne': r'\(\checkmark\)', 'rvPredVFour': r'\(\times\)',
+            'rvLFTLLove': '+6.93 [+5.86, +8.07]', 'rvLFTposXV': '4', 'rvFDCCDlr': '+2.40 [+1.68, +3.16]',
+            'rvTenDrawLove': '+4.41 [+2.44, +6.39]', 'rvTenPos': '48', 'rvTenN': '50', 'rvPredLFour': r'\(\times\)',
+            'rvTItenFSLove': '+4.66 [+3.66, +5.65]', 'rvTItenVaih': '+0.62 [+0.17, +1.12]', 'rvTIfiveFSPots': '+2.32',
+            'rvCPRfsXXVPots': '+8.04 [+6.94, +9.13]', 'rvCPRpriceLove': '25', 'rvAlphaLo': '49.6', 'rvAlphaHi': '52.9',
+            'rvTItenMinLo': '41', 'rvTItenGB': '12.8', 'rvChunkBf': '12'}
     bad = [(k, M[k][0], v) for k, v in want.items() if M[k][0] != v]
     for b in bad:
         print('MISMATCH', b)

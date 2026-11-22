@@ -15,7 +15,10 @@
   supplement.tex main.tex`. `IEEEtran.cls` and `IEEEtran.bst` must be on the TeX path (they are not committed).
 
 Owed before submission:
-- results of the revision GPU queue still running (T10, G2, D, G1; `prereg/predict_revision_gpu*.md`);
-- main text to 9 pages plus references (11 now; the limitations change with T10/D/G1, so the last cut waits for them);
+- (done 22 Nov) the revision GPU queue (G1, G2, G3, V, D, T10) and CPR-SAM3 are in the paper and supplement;
+- main text to 9 pages plus references (11 now; every result is in, so the cut can be made: the authors choose what
+  moves to the supplement);
+- the author list: the end-semester report names Priyanshu Kumar with guide Shounak Chakraborty only; the paper still
+  lists four authors (the authors' decision);
 - the full text of FoMA (cited from its abstract only); ConInfer's DOI from its IEEE Xplore page;
 - the repository link for the paper (anonymised mirror or public release): the authors' decision.

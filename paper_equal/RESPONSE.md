@@ -63,19 +63,25 @@ limitation, with the reason).
   two-level bootstrap over draws and scenes (fused − tuned at 25 stays above 0 on 5 of 5; LoveDA widest,
   [+0.28, +9.78]); fused > tuned at 25 on 15 of 15 dataset-draws; a paired interval for the textual-inversion
   comparison (it had none).
-- **Open.** More draws of labelled tiles. Three draws with two-level intervals is what we can afford for every arm;
-  the new budgets (W "Experiment C") add three draws each.
+- **Done (part D, 22 Nov).** Seven more annotation draws at 25 tiles (ten in all): fused − tuned two-level interval
+  above 0 on 5 of 5 (LoveDA +4.41 [+2.44, +6.39], Potsdam +4.98, Vaihingen +4.73, UAVid +1.96, DLRSD +3.18); fused
+  ahead on 48 of 50 dataset-draws; the 10-draw mean inside the 3-draw interval on 5 of 5 (D1–D3 ✅). Main text
+  Sec. V-C "The draws", supplement S12.
 
-## W5. Textual inversion below its published support budget — partly done; running
+## W5. Textual inversion below its published support budget — done (ten support tiles run, 22 Nov)
 
 - Ten support tiles per class do not fit our 16 GB card without changing the authors' code, which we ran unchanged.
   The paper now says "in the configuration we could run" everywhere the comparison appears (abstract, introduction,
   results, conclusion) and keeps the limitation.
 - Paired intervals for (fused gain − TI gain) at 25 tiles: LoveDA +6.31 [+4.84, +7.65], Potsdam +2.32
   [+1.48, +3.19], Vaihingen +1.41 [+0.69, +2.19].
-- **Running (G2).** Two more support draws per cell at 25 tiles (in the authors' protocol a seed selects the
-  support set). At 5 tiles every class has at most 5 candidate tiles, so the support cannot change.
-- **Open.** The 10-tile support setting (hardware).
+- **Done (G2).** Two more support draws per cell at 25 tiles: TI gain stays within 1.0 of the recorded draw (T1 ✅);
+  fused gain − TI gain over three support draws +5.59 / +2.27 / +1.54, intervals above 0 (T2 ✅).
+- **Done (T10).** Ten support tiles per class, its published setting, by keeping encoded support images in CPU
+  memory and splitting each gradient step into chunks (both checked by gates, see round 2 §1). Ten − five: LoveDA
+  +2.65, Potsdam +0.60, Vaihingen +0.62 (T3 ✅); fused gain − TI gain with ten: +4.66 [+3.66, +5.65], +1.88
+  [+1.11, +2.68], +0.89 [+0.23, +1.60] (T4 ⭐ ✅); smaller than with five (T5 ✅). The qualification "in the
+  configuration we could run" is replaced by "at its published setting".
 
 ## W6. Equal tiles ≠ equal effort — done (time: open)
 
@@ -115,10 +121,14 @@ limitation, with the reason).
 
 ## Extra suggestions
 
-- **Budgets 5, 10, 15, 25, 50, 100, 200 (Experiment C)** — running (G1): network alone, fused and tuned at every
-  budget, three draws.
-- **Full-pool network at deployment** — running (G1): the out-of-fold fit applied to a network trained on all n
-  tiles (FD), at every budget.
+- **Budgets 5, 10, 15, 25, 50, 100, 200 (Experiment C)** — done (G1): fused − tuned interval above 0 at 50 and 100
+  on 5 of 5 (L1 ⭐ ✅), at 15 on 4 of 5 (L2 ✅; DLRSD −0.50 n.s.), within 2.0 of the best arm at every intermediate
+  budget (L3 ✅), monotone (L6 ✅). Figure 3 now has seven budgets; supplement S12. Descriptive: the α fit is fragile
+  at small budgets (LoveDA draw 1 at 25 tiles: two tied α values give 49.6 vs 52.7; the rerun chose the other one, so
+  its 3-draw LoveDA lead is +4.55 against Stage C's +5.53). Stated in Sec. V-B and Limitations.
+- **Full-pool network at deployment** — done (G1), **failed as a suggestion** (L4 ⛔): at 200 tiles FD − FS is
+  above 0 only on DLRSD (+2.40); at 25 it adds +0.32 to +0.71 (L5 ✅). The two halves stay the rule; listed under
+  "Predictions that failed".
 - **Experiment B (unseen scenes)** — Potsdam, Vaihingen and UAVid already evaluate on other scenes; LoveDA region
   run is G3.
 - **Citations.** SAM 3 is now cited as ICLR 2026 (proceedings page checked). M2C: we found no MICCAI 2026 record, so
@@ -141,7 +151,7 @@ limitation, with the reason).
 Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the same GPU queue as
 `prereg/predict_revision_gpu.md`.
 
-## 1. Textual inversion below its published configuration — T10 stopped at its gate; G2 running
+## 1. Textual inversion below its published configuration — done (T10 and G2 scored, 22 Nov)
 
 - The qualification "in the configuration we could run" is now in the abstract, the introduction, the results and the
   conclusion.
@@ -157,6 +167,12 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
   scored. We do not know whether Potsdam's +0.71 is offloading or ordinary run-to-run variation (no rerun noise was
   measured). The paper's Limitations now say that the ten-tile run was attempted and stopped at its gate; the
   qualification "in the configuration we could run" stays.
+- **Re-opened (amendment A1, 15 Nov).** Two plain reruns of the unchanged code differ from the record by up to 1.66;
+  the support fits before training equal the record (the copy is exact). Gate G-off′ (within max(0.5, rerun noise))
+  passed on 3 of 3. The ten-tile run then needed chunked gradient steps; gate G-chunk stopped it (12% vs a 2% limit).
+  Cause (amendment A3): the authors' code trains in bf16, whose rounding depends on batch shape; in true fp32 the
+  chunked and one-batch gradients agree within 3.3e-4 and their own bf16 step is 0.3–12% off fp32. Gate G-chunk′
+  (fp32) passed; the run finished 22 Nov. T1–T5 all ✅ (W5 above). Paper: Sec. V-D, Limitations, supplement S7.
 
 ## 2. Unlabelled classes only at 200 tiles — done (part V; V1 ✅ V2 ⛔ V3 ⛔ V4 ⛔ V5 ✅ V6 ✅)
 
@@ -188,7 +204,7 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
   paper reports both pipelines (pre-registered branch), and says plainly that on CLIP the network does most of the
   work and that LoveDA's fused CLIP model is slightly ahead of fused SAM 3. See W8 above.
 
-## 4. Three draws — running (part D)
+## 4. Three draws — done (part D, D1–D3 ✅; W4 above)
 
 - Part D adds draws 3–9 of the audit's ten calibration draws (rebuilt and checked against the recorded digests),
   so the 25-tile comparison rests on ten independent annotation draws per dataset. UAVid's pool is the same 200
@@ -201,3 +217,15 @@ Pre-registration: `prereg/predict_revision_gpu2.md` (parts V, T10, D), in the sa
 - `paper_equal/supplement.tex` (7 pages) is built and must be uploaded with the paper.
 - A permanent link needs a decision by the authors: the repository is the team's; for a double-blind venue an
   anonymised mirror of a release branch, and for the camera-ready a public release with an archived DOI.
+
+# Added after the second round (22 Nov 2026)
+
+- **CPR-SAM3 (a label-free 2026 method, released code, unpublished manuscript)** on the same tiles
+  (`prereg/predict_audit_wave2.md` amendment A1, arm E; `results/audit_wave2/SCORECARD.md`). CPR − zero-label
+  +1.59 / +2.22 / +2.31 (Vaihingen / Potsdam / LoveDA); fused(25) − CPR +4.92 / +8.04 / +1.45, intervals above 0
+  (E1 ⭐ ✅); price of CPR in labelled tiles 5 / 5 / 25. At equal calibration its lead over SegEarth-OV3 survives on
+  0 of 3. Paper: Sec. V-D paragraph "A label-free 2026 method", abstract, introduction, conclusion; supplement S13.
+- **Correction found during this pass:** the paper said "with α = 0 this is arm 2 exactly". It is the same rule
+  refitted on the fusion code's own pixel sample (10,000 vs 40,000 per tile), so at 5–10 tiles the two can differ by
+  fitting noise (DLRSD at 10 tiles, α = 0 on every draw: −1.28). Corrected in Sec. IV and V-B;
+  `results/label_curve/ALPHA0_NOTE.md`.

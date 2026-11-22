@@ -162,12 +162,26 @@ def build():
     for ds in DS:
         base = C[ds]['25']['land']['P_A']
         cur = B[ds]['curve']
-        put('eqCurveTuned' + TAG[ds], ' '.join(f"({n},{cur[n]['PC'] - base:.3f})" for n in ['5', '25', '50', '100', '200']),
-            'stageb curve PC - stagec P_A')
+        if not os.path.isfile(os.path.join(ROOT, 'results', 'label_curve', 'label_curve.json')):
+            put('eqCurveTuned' + TAG[ds], ' '.join(f"({n},{cur[n]['PC'] - base:.3f})" for n in ['5', '25', '50', '100', '200']),
+                'stageb curve PC - stagec P_A')
         put('eqCurveWords' + TAG[ds], ' '.join(f"({n},{cur[n]['LB'] - base:.3f})" for n in ['5', '25', '50', '100', '200']),
             'stageb curve LB - stagec P_A')
-        put('eqCurveStud' + TAG[ds], ' '.join(f"({n},{lad[ds, n]['student']:.3f})" for n in ['5', '25', '200']), 'stagec')
-        put('eqCurveFused' + TAG[ds], ' '.join(f"({n},{lad[ds, n]['fused']:.3f})" for n in ['5', '25', '200']), 'stagec')
+        # 5, 25, 200 from Stage C (the tables); 10, 15, 50, 100 from the revision run G1 (label_curve.json), when present
+        G1 = R('label_curve/label_curve.json')['results'][ds]['cells'] if os.path.isfile(
+            os.path.join(ROOT, 'results', 'label_curve', 'label_curve.json')) else {}
+        mid = ['10', '15', '50', '100'] if G1 else []
+        order = lambda pts: ' '.join(f'({n},{v:.3f})' for n, v in sorted(pts, key=lambda x: int(x[0])))  # noqa: E731
+        put('eqCurveStud' + TAG[ds], order([(n, lad[ds, n]['student']) for n in ['5', '25', '200']]
+                                           + [(n, G1['network alone|' + n]['est']) for n in mid]),
+            'stagec at 5/25/200; label_curve G1 at 10/15/50/100')
+        put('eqCurveFused' + TAG[ds], order([(n, lad[ds, n]['fused']) for n in ['5', '25', '200']]
+                                            + [(n, G1['fused|' + n]['est']) for n in mid]),
+            'stagec at 5/25/200; label_curve G1 at 10/15/50/100')
+        if G1:
+            put('eqCurveTuned' + TAG[ds], order([(n, cur[n]['PC'] - base) for n in ['5', '25', '50', '100', '200']]
+                                                + [(n, G1['tuned|' + n]['est']) for n in ['10', '15']]),
+                'stageb curve PC - stagec P_A; label_curve G1 tuned at 10/15')
         if ds in H:
             put('eqCurveTI' + TAG[ds], ' '.join(f"({n},{lad[ds, n]['ti']:.3f})" for n in ['5', '25']), 'heo.json')
         # stage B checks used in prose

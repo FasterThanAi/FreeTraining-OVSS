@@ -29,8 +29,9 @@ This supplement gives the material that the main text summarises: how labelled a
 (S1), every cell of the main comparison with its interval (S2), the abstention check (S3), the LoveDA neighbourhood
 check (S4), what a labelled tile contains (S5), classes that were never labelled, at 200 and at 25 tiles (S6), the textual-inversion
 configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), the 25-tile
-comparison on a CLIP pipeline (S9), example maps (S10), cost and the cross-dataset combiner (S11), and what is
-released (S12). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S12. Land-cover
+comparison on a CLIP pipeline (S9), example maps (S10), cost and the cross-dataset combiner (S11), the label curve
+at seven budgets with ten draws and the full-set network (S12), CPR-SAM3 on the same tiles (S13), and what is
+released (S14). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S12. Land-cover
 mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included.
 
 % =====================================================================
@@ -300,10 +301,28 @@ unlabelled name. The fit set
 \section{Textual inversion as run}
 \label{sec:s_ti}
 We ran the authors' released code unchanged in its own environment. From the \(n\) labelled tiles it uses at most
-five support tiles per class (the paper's largest setting, ten, did not fit the 16\,GB card), chosen by a seeded
-pick among tiles where the class covers enough pixels. Thresholds stay at the published value. The comparison with
-the fused model is on Stage~B's 300 evaluation tiles per draw, each method's gain over its own code's zero-label
-score; paired intervals: LoveDA \rvTIpairedLove{}, Potsdam \rvTIpairedPots{}, Vaihingen \rvTIpairedVaih{}.
+five support tiles per class in the main tables, chosen by a seeded pick among tiles where the class covers enough
+pixels. Thresholds stay at the published value. The comparison with the fused model is on Stage~B's 300 evaluation
+tiles per draw, each method's gain over its own code's zero-label score; paired intervals: LoveDA
+\rvTIpairedLove{}, Potsdam \rvTIpairedPots{}, Vaihingen \rvTIpairedVaih{}.
+
+\paragraph{Ten support tiles} The paper's largest setting, ten support tiles per class, does not fit the 16\,GB
+card. Two changes, each checked by a pre-registered gate before the ten-tile runs, make it fit. (i) The encoded
+support images are kept in CPU memory and copied to the GPU when used. Gate G-off required the five-tile result to
+move by at most 0.5; it moved \rvGoffDiffLove{} (LoveDA), \rvGoffDiffPots{} (Potsdam) and \rvGoffDiffVaih{}
+(Vaihingen), and the run stopped. The copy is exact (the support fits before training equal the record on all three
+datasets); two plain reruns of the unchanged code differ from the record by up to \rvGoffNu{}, so the stop measured
+training noise. The amended gate (within the larger of 0.5 and that noise) passed on \rvGoffPass{} of 3. (ii) Each
+gradient step is split into chunks of seven support tiles whose gradients are summed. Gate G-chunk required the first
+step to match the one-batch step within 2\%; it differed by up to \rvChunkBf\% and the run stopped. With TF32 and
+bf16 switched off, the chunked and one-batch gradients agree within \rvChunkFp{} (relative) and the losses exactly,
+on all \rvChunkClasses{} classes checked, while the code's own bf16 step is \rvChunkTrueLo--\rvChunkTrueHi\% from
+the fp32 step. The 2\% limit was below the arithmetic precision of the method, and the amended gate (fp32) passed.
+Results, three support draws each: textual inversion with ten minus five support tiles (first draw) LoveDA
+\rvTItenLove{}, Potsdam \rvTItenPots{}, Vaihingen \rvTItenVaih{}; fused gain minus its gain with ten support tiles
+LoveDA \rvTItenFSLove{}, Potsdam \rvTItenFSPots{}, Vaihingen \rvTItenFSVaih{} (five: \rvTIfiveFSLove{},
+\rvTIfiveFSPots{}, \rvTIfiveFSVaih{}). Predictions T1--T5: \rvPredTOne{} \rvPredTTwo{} \rvPredTThree{}
+\rvPredTFour{} \rvPredTFive{}. Training took \rvTItenMinLo{}--\rvTItenMinHi{}\,min per run, peak \rvTItenGB{}\,GB.
 
 % =====================================================================
 \section{Label value of published steps}
@@ -423,6 +442,59 @@ dataset & tiles & others & image & thr. & tuned \\
 \end{table}
 
 % =====================================================================
+\section{The label curve at seven budgets, ten draws, and one network or two halves}
+\label{sec:s_curve}
+A second run trained new networks at every budget on Stage~B's draws (10, 15, 50 and 100 tiles are new; 5, 25 and
+200 repeat Stage~C with new networks). Table~\ref{tab:s_curve} gives the gain of each arm over the zero-label model,
+fused minus tuned, and the full-set network (one network trained on all \(n\) tiles, used with the fit of the
+halves) minus the fused model. This run's fusion weight is refitted; on LoveDA draw~1 at 25 tiles two weights tied on
+the labelled pixels and the run chose another one than Stage~C, so this table's LoveDA 25-tile row is lower than the
+main text's Table~\ref{M-tab:fused} (Sec.~\ref{M-sec:results}). Predictions: L1 at 50 \rvPredLOneL{}, at 100
+\rvPredLOneC{}; L2 \rvPredLTwo{}; L3 \rvPredLThree{}; L4 \rvPredLFour{}; L5 \rvPredLFive{}; L6 \rvPredLSix{}. Ten
+draws at 25 tiles (D1--D3: \rvPredDOne{} \rvPredDTwo{} \rvPredDThree{}): fused minus tuned, mean of ten draws with
+an interval over draws and scenes, LoveDA \rvTenDrawLove{}, Potsdam \rvTenDrawPots{}, Vaihingen \rvTenDrawVaih{},
+UAVid \rvTenDrawUav{}, DLRSD \rvTenDrawDlr{}; ahead on \rvTenPos{} of \rvTenN{} dataset-draws.
+
+\begin{footnotesize}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrp{22mm}p{22mm}p{22mm}p{22mm}p{22mm}l}
+\caption{The label curve: gain over the zero-label model (land-cover mIoU, mean of three draws, 95\% scene
+interval), fused minus tuned, full-set network minus fused, and the fitted \(\alpha\) per draw.}\label{tab:s_curve}\\
+\toprule
+dataset & \(n\) & tuned & network alone & fused & fused \(-\) tuned & full-set \(-\) fused & \(\alpha\) \\
+\midrule
+\endfirsthead
+\toprule
+dataset & \(n\) & tuned & network alone & fused & fused \(-\) tuned & full-set \(-\) fused & \(\alpha\) \\
+\midrule
+\endhead
+\rvCurveRows
+\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+% =====================================================================
+\section{CPR-SAM3 on the same tiles}
+\label{sec:s_cpr}
+CPR-SAM3 (released code, commit 9ab2f54, unpublished manuscript) was run at its published settings, with its
+prototype bank built from unlabelled evaluation images as published, on Stage~B's 300 evaluation tiles per draw.
+Gate G-E: CPR-SAM3's built-in SegEarth-OV3 path labels the same pixels as our zero-label model and reproduces its
+score within 0.10 on every draw. Table~\ref{tab:s_cpr}: land-cover mIoU, mean of three draws, intervals as in the main
+text. ``Price'': the smallest budget at which the fused model is ahead with its interval above zero. In the audit's
+equal-calibration test (all evaluation tiles, both pipelines with per-class calibration on the same 200 tiles)
+CPR-SAM3 minus SegEarth-OV3 is Vaihingen \rvCPRccVaih{}, Potsdam \rvCPRccPots{}, LoveDA \rvCPRccLove{}.
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{CPR-SAM3 against the zero-label model and the fused model.}\label{tab:s_cpr}
+\begin{tabular}{lrrlllr}
+\toprule
+dataset & no labels & CPR-SAM3 & CPR \(-\) no labels & fused(5) \(-\) CPR & fused(25) \(-\) CPR & price \\
+\midrule
+\rvCPRRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
 \section{What is released}
 \label{sec:s_release}
 \begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper (an anonymised copy for review). For every
@@ -437,7 +509,7 @@ textual inversion (\texttt{predict\_heo\_audit.md}), the five label-free substit
 \texttt{predict\_specialist\_panel.md}, \texttt{predict\_conflict.md}, \texttt{predict\_joint\_query.md},
 \texttt{predict\_combiner.md}), tile selection (\texttt{predict\_tile\_select.md}), unlabelled classes and the CLIP
 pipeline (\texttt{predict\_fusion\_ext.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
-\texttt{predict\_revision\_gpu.md}).
+\texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), and CPR-SAM3 (\texttt{predict\_audit\_wave2.md}).
 \end{sloppypar}
 
 \end{document}

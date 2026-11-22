@@ -69,7 +69,7 @@ labelled tiles that leave SAM~3 frozen: per-class thresholds and scales, learned
 a small segmentation network, and that network fused with SAM~3. With 5 tiles no use is
 safe: fitted thresholds lower the score on \eqTunedNegV{} of five datasets and a network alone collapses on all
 five. From 25 tiles the fused model beats per-class tuning on all five (\eqFSPCloXXV{} to \eqFSPChiXXV{}
-land-cover mIoU) and textual inversion, as we could run it, on all three where both ran; it is never more than
+land-cover mIoU), and textual inversion at its published setting and CPR-SAM3 on the three where they ran; it is never more than
 \eqRegretFusedXXV{} below the best use. The lead over tuning holds on a CLIP pipeline, but not when all
 labels come from one region of LoveDA. The target labels cannot be replaced: self-training, released specialist
 models, a joint query and a combiner trained on four other datasets change the score by \eqCombXmLove{}
@@ -135,8 +135,8 @@ same labels, and neither trains a small network on them. Yet thresholds, prompts
 things one can do with the same labelled tiles, and a user has to choose. We could not find a study that puts
 them side by side.
 
-This paper is that study. We fix five benchmarks, three random draws of labelled tiles, nested budgets of 5, 25
-and 200 tiles, and one set of evaluation tiles per draw, and we compare the uses of the labels that leave SAM~3
+This paper is that study. We fix five benchmarks, three random draws of labelled tiles, nested budgets from 5 to
+200 tiles (seven on the label curve), and one set of evaluation tiles per draw, and we compare the uses of the labels that leave SAM~3
 frozen (Fig.~\ref{fig:teaser}):
 \begin{itemize}
 \item \emph{the decision}: one threshold per class, and one scale per class before the best class is chosen;
@@ -154,8 +154,10 @@ The answer depends on the budget, and that is the main finding.
       \eqTunedNegV{} of five datasets, a network trained alone falls below it on all five, and the prompt-side
       methods are the best choice on the datasets where anything helps.
 \item \textbf{From 25 tiles, train a small network and fuse it.} The fused model beats per-class tuning on all
-      five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{}, every interval above zero) and textual inversion, in the
-      configuration we could run (Sec.~\ref{sec:limits}), on all three datasets where it was run. Among the four uses measured on all five datasets it is never more than
+      five datasets (\eqFSPCloXXV{} to \eqFSPChiXXV{}, every interval above zero, also over ten draws), and
+      textual inversion at its published setting and a recent label-free method, CPR-SAM3
+      \cite{chen2026cprsam3}, on all three datasets where they were run. On the full label curve the lead over
+      tuning starts at 15 tiles on four of five datasets. Among the four uses measured on all five datasets it is never more than
       \eqRegretFusedXXV{} below the best one; every other use is at least \eqRegretStudXXV{} below the best on some
       dataset. The labelled tiles must come from the area being mapped: on LoveDA, labels from one region gave no
       gain on the others (Sec.~\ref{sec:robust}).
@@ -172,7 +174,8 @@ label-free rule finds it (Sec.~\ref{sec:which}).
 \paragraph*{Contributions}
 (1)~An equal-label comparison of six uses of \(n\) target labels around a frozen SAM~3, on five benchmarks, with a
 label curve, three draws and scene-level intervals. (2)~The first run of a published few-shot method for this
-model, textual inversion, against thresholds, learned words and a small network on the same tiles. (3)~Measured
+model, textual inversion at its published setting, and of a label-free 2026 method, CPR-SAM3, against thresholds,
+learned words and a small network on the same tiles. (3)~Measured
 limits of five label-free substitutes for target labels, each with the ceiling that explains it. (4)~A measurement
 of how much the choice of labelled tiles matters. The individual tools are prior work: per-class thresholds
 \cite{lipton2014}, logit adjustment \cite{menon2021}, learned prompts \cite{heo2026textinv,m2c2026} and fusion of a
@@ -193,7 +196,9 @@ models was repeated on a CLIP pipeline.
 CLIP \cite{clip} matches a whole image with a sentence. MaskCLIP \cite{maskclip}, SCLIP \cite{sclip} and
 ClearCLIP \cite{clearclip} change its last layer so that each patch is matched with the class names, without
 training. SegEarth-OV \cite{segearthov} adapts this line to remote sensing, and SegEarth-OV3 \cite{segearthov3}
-replaces CLIP by SAM~3 \cite{sam3}. These methods end in a confidence threshold that differs between datasets
+replaces CLIP by SAM~3 \cite{sam3}. CPR-SAM3 \cite{chen2026cprsam3} (a released code base with an unpublished
+manuscript) collects candidate labels from SAM~3's heads, decoder layers and a rotated view and chooses among them
+with DINOv3 prototypes built from unlabelled images. These methods end in a confidence threshold that differs between datasets
 (\ctTauLo{} to \ctTauHi{} in SegEarth-OV3's released configurations). Its paper states that the thresholds ``are
 slightly adjusted for each dataset to achieve roughly optimal performance''; the data on which they were adjusted
 is not reported. Our zero-label reference is this pipeline at its published settings.
@@ -427,8 +432,10 @@ tiles and 1000 for 200). Thresholds and scales are then fitted as in arm~2. This
 \paragraph*{4. Textual inversion}
 Heo and Park \cite{heo2026textinv} learn two input tokens per class in front of the frozen text encoder. We run
 their released code without changes, in its own environment, on our tiles. Their method takes support masks per
-class; from our \(n\) tiles it uses at most five tiles per class (ten did not fit the 16\,GB card used for all
-experiments). Their scorer reproduces our zero-label scores within \eqTIgate{} on all nine draws. Because the two
+class; from our \(n\) tiles it uses at most five tiles per class in the main tables, and ten, its published
+setting, in a second run (Sec.~\ref{sec:ti}). Ten did not fit the 16\,GB card used for all experiments, so that run
+splits each gradient step into chunks of support tiles and sums their gradients; in fp32 this reproduces the
+one-batch gradient within a relative \rvChunkFp{} on all \rvChunkClasses{} classes checked. Their scorer reproduces our zero-label scores within \eqTIgate{} on all nine draws. Because the two
 code bases differ slightly at zero labels, we compare \emph{gains}: each method's score minus its own code's
 zero-label score.
 
@@ -444,12 +451,14 @@ The fused score of class \(c\) at a pixel is
 \label{eq:fuse}
 \end{equation}
 where \(p_c\) is the network's probability. The best class under Eq.~(\ref{eq:fuse}) is kept if SAM~3's own score
-for it passes \(\tau_c\). With \(\alpha=0\) this is arm~2 exactly. The weight \(\alpha\) is chosen from six values
+for it passes \(\tau_c\). With \(\alpha=0\) the rule has the form of arm~2, refitted by the fusion code on its own
+sample of labelled pixels (10{,}000 per tile against arm~2's 40{,}000), so at small budgets the two can differ by
+fitting noise alone. The weight \(\alpha\) is chosen from six values
 between 0 and 4, with \(w_c\) and \(\tau_c\) refitted for each. Fitting \(\alpha\) on tiles the network was
 trained on would favour the network unfairly, so we split the \(n\) tiles in two halves, train one network on each,
 and fit the rule on each tile with the network that did not see it. At test time \(p_c\) is the average of the two.
-The search starts at \(\alpha=0\) and moves only on a strict improvement, so the fused model falls back to the
-tuned model when the network adds nothing.
+The search starts at \(\alpha=0\) and moves only on a strict improvement, so the fused model falls back to a
+refit of the tuned model when the network adds nothing.
 
 % =====================================================================
 \section{Results at Equal Labels}
@@ -461,8 +470,8 @@ Fig.~\ref{fig:curves} draws the curves. We read them from the smallest budget up
 \begin{table*}[t]\centering\small
 \caption{Six uses of \(n\) labelled tiles around a frozen SAM~3: gain in land-cover mIoU over the zero-label model
 (column ``no labels''), mean of three draws, same labelled and evaluation tiles for every arm. Bold: the best use
-in the row. Textual inversion was run on three datasets and at 5 and 25 tiles; its gain is over its own code's
-zero-label score (Sec.~\ref{sec:uses}).}
+in the row. Textual inversion (five support tiles per class; ten in Sec.~\ref{sec:ti}) was run on three datasets and at 5
+and 25 tiles; its gain is over its own code's zero-label score (Sec.~\ref{sec:uses}).}
 \label{tab:ladder}
 \begin{tabular}{lrr|rrr|rr}
 \toprule
@@ -516,8 +525,9 @@ dataset & \(n\) & no labels & tuned & learned words & textual inversion & networ
 \pgfplotslegendfromname{curvelegend}
 \caption{The label curve: gain in land-cover mIoU over the zero-label model against the number of labelled tiles
 (log axis), mean of three draws. The network alone starts far below zero and overtakes the SAM~3-only uses between
-5 and 25 tiles; the fused model follows whichever is better. The tuned and learned-words arms have five budgets,
-the network arms three, textual inversion two.}
+5 and 25 tiles; the fused model follows whichever is better. Tuned, network and fused arms: seven budgets (5, 25
+and 200 from the main run, as in Table~\ref{tab:ladder}; 10, 15, 50 and 100 from a second run with new networks,
+Sec.~\ref{sec:results}); learned words five; textual inversion two.}
 \label{fig:curves}
 \end{figure*}
 
@@ -574,6 +584,27 @@ One weakness of the fit is visible in Table~\ref{tab:ladder}. On DLRSD at 200 ti
 \eqStudAbsCCDlr{} and the fused model \eqFusedAbsCCDlr{}. A single weight \(\alpha\) for all classes cannot
 express ``trust the network for almost everything''; a per-class weight is the obvious repair, and it is untested.
 
+\paragraph*{The whole label curve}
+A second run trained new networks at 10, 15, 50 and 100 tiles on the same draws (and retrained 5, 25 and 200 to
+check them); supplement Table~\ref{tab:s_curve} has every cell. The fused model's lead over tuning has its interval
+above zero at 50 and 100 tiles on all five datasets (\rvLFTloL{} to \rvLFThiL{} at 50, \rvLFTloC{} to \rvLFThiC{}
+at 100), and at 15 tiles on four (DLRSD \rvLFTXVDlr{}). At 10 tiles on DLRSD the fit gives the network no weight on
+any draw, and the fused model is below the tuned one (\rvLFTXDlr{}) only through the refit of the rule on a
+different pixel sample. The fused model never loses more than half a point when the budget grows, and at every
+intermediate budget it is within 2.0 of the better of the tuned model and the network alone on at least four
+datasets. The weak point is the fit of \(\alpha\) on few pixels. Of the first \rvAlphaFits{} fits of this run,
+\rvAlphaTied{} had a runner-up within 0.05 of the best value on the labelled pixels, and on one LoveDA draw at 25 tiles
+\(\alpha\) between 0.25 and 1 gives \rvAlphaLo{} to \rvAlphaHi{} land-cover mIoU on the evaluation tiles. That
+draw chose a different \(\alpha\) in the second run, so the run's LoveDA lead at 25 tiles is \rvGoneFTXXVLove{}
+against \eqFSPCXXVLove{} in Table~\ref{tab:fused}. Single draws at small budgets should not be trusted; means over
+draws are what we report.
+
+\paragraph*{Two halves or one network}
+The rule is fitted on tiles each half-network did not see. We predicted that at 200 tiles a network trained on all
+tiles, used with the same fit, would be better on three datasets; it was clearly better on \rvFDposCC{} (DLRSD,
+\rvFDCCDlr{}) and within half a point elsewhere. At 25 tiles it adds \rvFDloXXV{} to \rvFDhiXXV{}. The halves stay
+the rule.
+
 \paragraph*{The catch-all class does not change the reading}
 Land-cover mIoU leaves the catch-all out. Supplement Table~\ref{tab:full} repeats the comparison with mIoU over all classes.
 The fused model is above the tuned model on \eqFullFusedWinsXXV{} of five datasets at 25 tiles
@@ -610,7 +641,10 @@ labels come from \rvPotsCalScenes{} of its \rvPotsScenes{} orthophotos, keeps it
 not.
 
 \emph{The draws.} The lead is positive on \rvSignPos{} of the \rvSignN{} dataset-draws. Resampling the draws as well
-as the scenes widens the intervals, most on LoveDA (\rvHierLove{}), and keeps all five above zero.
+as the scenes widens the intervals, most on LoveDA (\rvHierLove{}), and keeps all five above zero. We then drew
+seven more sets of 25 tiles per dataset and trained new networks. Over ten draws the fused model is ahead on
+\rvTenPos{} of \rvTenN{} dataset-draws, and the two-level interval is above zero on all five datasets
+(means \rvTenLo{} to \rvTenHi{}; LoveDA \rvTenDrawLove{}).
 
 \emph{What a tile is.} A LoveDA tile holds \rvTilePxLove{}\,M pixels on the label grid, a DLRSD tile \rvTilePxDlr{}\,M, and
 25 DLRSD tiles contain on average \rvClassesXXVDlr{} of its \rvNrealDlr{} classes. The order of the uses at 25 tiles
@@ -626,7 +660,8 @@ model is within about a point of the network alone on four datasets and \rvKssDl
 model still matters once fused: SAM~3's fused model is ahead of CLIP's by \rvKskPosLo{} to \rvKskPosHi{} on
 \rvKskPosN{} datasets, though not on \rvKskNeg{} (\rvKskLove{}). Supplement, Table~\ref{tab:s_clip}.
 
-\subsection{The closest published method on the same tiles}
+\subsection{Published methods on the same tiles}
+\label{sec:ti}
 Textual inversion is the strongest SAM~3-only use on the two ISPRS datasets. At 25 tiles it gains
 \eqTIXXVPots{} on Potsdam and \eqTIXXVVaih{} on Vaihingen against \eqTunedXXVPots{} and \eqTunedXXVVaih{} for the
 tuned model; the difference of gains is \eqDtwoPots{} and \eqDtwoVaih{} in its favour. Potsdam's \cls{tree} rises
@@ -637,11 +672,25 @@ the order reverses and textual inversion stays below zero labels at 25 tiles (\e
 
 Against the fused model the result is the same on all three datasets: with 25 tiles the fused model gains more
 over its base than textual inversion gains over its own, by \rvTIpairedLove{}, \rvTIpairedPots{} and
-\rvTIpairedVaih{} (paired scene intervals), in the configuration we could run (Sec.~\ref{sec:limits}). With 5
-tiles it is the other way round on Potsdam and Vaihingen. The two are not rivals in principle. Textual inversion
+\rvTIpairedVaih{} (paired scene intervals). With 5 tiles it is the other way round on Potsdam and Vaihingen. Two
+further runs test how we ran it. Over three draws of its support tiles its gain stays close to the single recorded
+draw (\rvTIseedsLove{}, \rvTIseedsPots{} and \rvTIseedsVaih{}). At its published setting of ten support tiles per
+class it improves over five (\rvTItenLove{}, \rvTItenPots{} and \rvTItenVaih{}, first support draw), and the fused
+model's lead narrows, as we predicted, but stays above zero on all three: \rvTItenFSLove{}, \rvTItenFSPots{} and
+\rvTItenFSVaih{} over three support draws (five tiles: \rvTIfiveFSLove{}, \rvTIfiveFSPots{}, \rvTIfiveFSVaih{}). The two are not rivals in principle. Textual inversion
 changes the scores \(s_c\) that enter Eq.~(\ref{eq:fuse}); fusing a network with inverted prompts is a natural
 next arm that we have not run. For our own learned words we did run it: at 25 tiles they add to the fused model on
 Potsdam (\eqLFSFSXXVPots{}) and Vaihingen (\eqLFSFSXXVVaih{}) and subtract on LoveDA (\eqLFSFSXXVLove{}).
+
+\paragraph*{A label-free 2026 method}
+CPR-SAM3 \cite{chen2026cprsam3} uses no labels at all, so the question is what it is worth in labelled tiles. We ran
+its released code at its published settings on the same evaluation tiles; its built-in SegEarth-OV3 path reproduces
+our zero-label score on every draw (a pre-registered gate). It gains \rvCPRpaVaih{}, \rvCPRpaPots{} and
+\rvCPRpaLove{} over the zero-label model on Vaihingen, Potsdam and LoveDA. The fused model with 25 tiles is ahead of
+it by \rvCPRfsXXVVaih{}, \rvCPRfsXXVPots{} and \rvCPRfsXXVLove{}; the smallest budget at which the fused model is
+ahead with its interval above zero is \rvCPRpriceVaih{}, \rvCPRpricePots{} and \rvCPRpriceLove{} tiles. When both
+pipelines get per-class thresholds and scales from the same 200 labelled tiles, CPR-SAM3's lead over SegEarth-OV3
+survives on none of the three (\rvCPRccVaih{}, \rvCPRccPots{}, \rvCPRccLove{}; supplement Table~\ref{tab:s_cpr}).
 
 \subsection{Classes that were never labelled}
 \label{sec:unlab}
@@ -690,8 +739,9 @@ contains zero. Two limits apply. DLRSD's partner, \cls{\rvVpartnerDlr}, is never
 \subsection{Cost}
 The decision-only arms cost seconds once the scores are cached. The fused model trains three small networks (two
 halves and the full set), \eqStudMinLo{}--\eqStudMinHi{}\,min each, and adds two light forward passes per tile at
-test time. Textual inversion trains longest (\eqTImin{}--\eqTImax{}\,min) and needs the most memory
-(\eqTIgbLo{}--\eqTIgbHi{}\,GB), because gradients pass through SAM~3. Supplement Table~\ref{tab:cost} has every
+test time. Textual inversion trains longest (\eqTImin{}--\eqTImax{}\,min; \rvTItenMinLo{}--\rvTItenMinHi{}\,min with ten
+support tiles in chunks) and needs the most memory (\eqTIgbLo{}--\eqTIgbHi{}\,GB; \rvTItenGB{}\,GB with ten),
+because gradients pass through SAM~3. Supplement Table~\ref{tab:cost} has every
 cost.
 
 % =====================================================================
@@ -858,8 +908,8 @@ For a user with a frozen SAM~3 and a new dataset:
       them. Do not route classes to specialist models by name.
 \item \textbf{About 5 tiles.} Do not fit thresholds. If anything, learn the prompt (textual inversion), and check
       the result on a few held-out pixels, because on some datasets it is below zero labels.
-\item \textbf{25 tiles or more.} Train a small network on them and fuse it with SAM~3, fitting the fusion on
-      held-out halves. Label tiles of the area to be mapped, spread over many tiles and scenes; on LoveDA,
+\item \textbf{25 tiles or more} (15 sufficed on four of our five datasets). Train a small network on them and
+      fuse it with SAM~3, fitting the fusion on held-out halves. Label tiles of the area to be mapped, spread over many tiles and scenes; on LoveDA,
       labels from one region did not help elsewhere. If some classes stay unlabelled, use the gated rule
       (Sec.~\ref{sec:unlab}), and label a class together with its near-synonyms where you can.
 \item \textbf{Report the budget.} State how many labelled tiles of the evaluated dataset were used for anything,
@@ -903,20 +953,22 @@ measured.
 Methods that give SAM~3 support images instead of words \cite{tsai2026fssam3,bai2026entityfss} were not run at our
 budgets. \emph{Mitigation:} any of them can be scored on our released tiles and splits, against the same arms.
 
-\paragraph*{Textual inversion below its published setting}
-We gave it at most five support tiles per class, where its paper uses up to ten, because of memory, and one
-training seed per cell. Its results here may understate it. \emph{Analysis:} its LoveDA result matches its paper's, and
-on Potsdam and Vaihingen it already wins among the SAM~3-only uses. The fused model's 25-tile margin over it is
-large on LoveDA (\eqDoneLove{}) and small on Vaihingen (\eqDoneVaih{}); with ten support tiles the Vaihingen margin
-could close, and we do not claim it would not. We tried to run ten by keeping the encoded support images in CPU
-memory. A pre-registered gate required that this change leave the five-tile result within 0.5. It moved
-\rvGoffWorst{} by \rvGoffDiffPots{} (LoveDA \rvGoffDiffLove{}, Vaihingen \rvGoffDiffVaih{}), so the ten-tile run
-was stopped.
+\paragraph*{Textual inversion: one trainer seed, two stopped gates}
+We ran it at five and at ten support tiles per class (its published setting), over three support draws, with one
+training seed per cell. \emph{Analysis:} ten tiles narrow the fused model's lead without closing it
+(Sec.~\ref{sec:ti}). Two pre-registered gates stopped the ten-tile run before it finished, and both causes were
+found in the gate, not in the method. Keeping encoded support images in CPU memory moved the five-tile result by up
+to \rvGoffDiffPots{} (limit 0.5), but plain reruns of the unchanged code differ by up to \rvGoffNu{}; within that
+noise all \rvGoffPass{} datasets agree. Splitting the gradient step into chunks changed the step by up to
+\rvChunkBf\% (limit 2\%) in the code's bf16 arithmetic, while in fp32 the split is exact (\rvChunkFp{}) and the
+code's own bf16 step is \rvChunkTrueLo--\rvChunkTrueHi\% away from the fp32 one. In one of the ten-tile runs the
+token of one class (LoveDA \cls{forest}) did not train; rare-class tokens fail the same way in the five-tile runs,
+which used no chunking.
 
 \paragraph*{Three draws}
-Every comparison rests on three draws of labelled tiles. \emph{Analysis:} the supplement gives an interval and the
+Most comparisons rest on three draws of labelled tiles. \emph{Analysis:} the supplement gives an interval and the
 spread over draws for every cell of Table~\ref{tab:ladder} in both metrics; resampling draws and scenes together
-keeps the 25-tile lead above zero on all five datasets (Sec.~\ref{sec:robust}).
+keeps the 25-tile lead above zero on all five datasets, and so do ten draws (Sec.~\ref{sec:robust}).
 
 \paragraph*{Small scene counts}
 Potsdam, Vaihingen and UAVid have \eqNscenesPots{}, \eqNscenesVaih{} and \eqNscenesUav{} evaluation scenes. Their intervals are honest but wide, and UAVid
@@ -924,7 +976,10 @@ decides few of our verdicts for that reason.
 
 \paragraph*{A single fusion weight}
 One \(\alpha\) for all classes leaves the fused model below the network alone on DLRSD at 200 tiles and on LoveDA
-and DLRSD at 25. \emph{Mitigation:} a per-class weight, fitted on the same held-out halves; untested.
+and DLRSD at 25, and its fit is fragile at small budgets: on one LoveDA draw at 25 tiles, values of \(\alpha\) that
+tie on the labelled pixels give \rvAlphaLo{} to \rvAlphaHi{} on the evaluation tiles (Sec.~\ref{sec:results}).
+\emph{Mitigation:} we report means over draws, never a single draw; a per-class or smoothed weight, fitted on the
+same held-out halves, is untested.
 
 \paragraph*{Predictions that failed}
 We predicted that learned words would beat a network trained on the same 25 tiles; they did on one dataset of
@@ -933,7 +988,8 @@ clearly behind textual inversion; they are, on Potsdam and Vaihingen. We predict
 \(+1.0\) on three datasets; it reached it on one. We predicted that the image would help the cross-dataset
 combiner and that its two seeds would agree in sign; neither held. We predicted that a panel of specialists added
 to SAM~3 would help on most datasets; it hurt on all. We predicted that the fused model would still lead with
-labels from one LoveDA region; it did not (Sec.~\ref{sec:robust}). We predicted that, with a third of the classes
+labels from one LoveDA region; it did not (Sec.~\ref{sec:robust}). We predicted that at 200 tiles a network
+trained on all tiles would beat the two halves on three datasets; it did on one (Sec.~\ref{sec:results}). We predicted that, with a third of the classes
 unlabelled at 25 tiles, the neutral rule would raise the labelled classes on four datasets, and that a
 near-synonym partner would lose under it on three; the first failed on UAVid and DLRSD, the second held only on
 UAVid (Sec.~\ref{sec:unlab}). In each case the pre-registered consequence was applied, and no second variant was
@@ -947,8 +1003,8 @@ A frozen SAM~3 has made the zero-label map good enough that the old question, wh
 tiles, has given way to a new one: what to do with a few. Our answer is graded by budget. With about five tiles,
 leave the model alone or learn its prompt. From twenty-five, train a small network on them and fuse it with the
 frozen model, with the labelled tiles spread over the area to be mapped; this beats tuning the decision rule on
-every dataset we tested, and the closest published few-shot
-method, in the configuration we could run, on every dataset where both ran. Below that sits a negative result that we consider equally useful: five
+every dataset we tested, and both the closest published few-shot
+method, at its published setting, and a recent label-free method on every dataset where they ran. Below that sits a negative result that we consider equally useful: five
 different ways of doing without target labels, including training on four other labelled datasets, do not come
 close to twenty-five tiles. The information is in the target's own labels. The order of the fused and tuned
 models also holds on a CLIP pipeline. Which tiles to label is the open question we would work on next; a simple
