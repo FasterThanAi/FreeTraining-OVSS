@@ -1,0 +1,16 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 57.94 56.07 51.28 45.37 38.40 35.30
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.63 vs Stage C 37.68
+    dlrsd d0 n25: FTS 40.88, FTh 40.88, FSr 37.63 (EV 300 tiles)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 40.41 40.05 39.70 39.95 38.59 36.08
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 40.51 vs Stage C 40.22
+    dlrsd d1 n25: FTS 37.70, FTh 37.70, FSr 40.51 (EV 300 tiles)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 43.48 42.40 41.38 40.62 38.22 29.94
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 47.09 vs Stage C 47.08
+    dlrsd d2 n25: FTS 52.73, FTh 52.73, FSr 47.09 (EV 300 tiles)
