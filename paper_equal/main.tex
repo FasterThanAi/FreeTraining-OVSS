@@ -204,16 +204,12 @@ slightly adjusted for each dataset to achieve roughly optimal performance''; the
 is not reported. Our zero-label reference is this pipeline at its published settings.
 
 \paragraph*{Open-vocabulary segmentation trained on remote-sensing labels}
-A second line trains on seen classes and tests on unseen ones. AerOSeg \cite{aeroseg2025} computes image--text
-correlation maps from CLIP features of rotated copies of the image, refines them with features of a frozen SAM
-encoder, and adds a loss that reconstructs the SAM features from the refined maps. It is trained on the training
-split of each benchmark and tested on seen and unseen classes of the same benchmark; it reports an average gain of
-\ctAeroGain{} harmonic mIoU over the next best trained method. Its supplementary material compares with the
-label-free SegEarth-OV on all classes of DLRSD (\ctAeroDlrsdAll{} against \ctSegEarthDlrsd{}) and concludes that
-domain-specific training matters. That comparison is between thousands of labelled images and none. It leaves open
-what a few labelled tiles would do, and what happens on a dataset the model was not trained on. We measure the
-first directly, and the second for one trained model of this family, RSKT-Seg \cite{ovrsisbench}
-(Sec.~\ref{sec:nolabels}).
+A second line trains on seen classes and tests on unseen ones. AerOSeg \cite{aeroseg2025} refines CLIP
+correlation maps of rotated copies of the image with a frozen SAM encoder, is trained on the training split of each
+benchmark, and reports \ctAeroGain{} harmonic mIoU over the next best trained method. Its supplement compares it with
+the label-free SegEarth-OV on DLRSD (\ctAeroDlrsdAll{} against \ctSegEarthDlrsd{}): thousands of labelled images
+against none. What a few labelled tiles would do, and how such a model behaves on a dataset it was not trained on,
+is left open; we measure the first, and the second for RSKT-Seg \cite{ovrsisbench} (Sec.~\ref{sec:nolabels}).
 
 \paragraph*{A few labels with a frozen SAM~3}
 Heo and Park \cite{heo2026textinv} keep SegEarth-OV3 frozen and learn two input tokens per class from one, five
@@ -312,43 +308,16 @@ predictions as failed (Sec.~\ref{sec:limits}).
 \section{Why a Frozen Model Needs Target Labels}
 \label{sec:why}
 
-Before comparing uses of labels, we show why the zero-label model leaves room for them, and why that room cannot
-be claimed without labels.
-
-\paragraph*{The model is silent more than it is wrong}
 On LoveDA, \discardPct{} of the real land-cover pixels are sent to the catch-all, about \discardRatio{} against
-pixels given a wrong class. The cause is the single threshold. \cls{water} is right \waterPrec\% of the time it is
-predicted but finds only \waterRec\% of the water, so it needs a lower threshold; other classes need a higher one.
-Lowering the one threshold for all classes from 0.5 to 0.1 changes mIoU by \tauCost{}.
-
-\paragraph*{Where the best threshold of a class sits}
-Fix a class and let its threshold fall. New pixels enter; a share \(q\) of them is correct. Writing the IoU of the
-class as \(\mathrm{TP}/(N+K-\mathrm{TP})\), with \(N\) predicted pixels and \(K\) true pixels, and setting its
-derivative to zero gives
-\begin{equation}
-q(\tau^\star)=\frac{\mathrm{IoU}}{1+\mathrm{IoU}} .
-\label{eq:law}
-\end{equation}
-The best threshold is where the newly admitted pixels are correct exactly \(\mathrm{IoU}/(1+\mathrm{IoU})\) of the
-time. This is the IoU form of the F\(_1\) result of Lipton et al.~\cite{lipton2014}, and we claim no priority for
-it. The target is never above one half: a class with IoU 0.5 should accept pixels of which only one in three is
-correct. The condition holds on \lawHolds{} sets of cached scores, with a mean error in \(q\) of \lawErrLo{} to
-\lawErrHi{} over \lawClasses{} classes (Fig.~\ref{fig:law}).
-
-\begin{figure*}[!t]\centering
-\includegraphics[width=\textwidth]{fig13_threshold_law}
-\caption{The threshold condition, Eq.~(\ref{eq:law}), on three LoveDA classes. Solid: the IoU of the class as a
-function of its threshold. Bold: the share \(q\) of correct pixels among those entering at that threshold. Dashed:
-the target \(\mathrm{IoU}/(1+\mathrm{IoU})\). The IoU peaks (dotted line) where \(q\) crosses the target. Measuring
-\(q\) requires labels.}
-\label{fig:law}
-\end{figure*}
-
-\paragraph*{What the condition tells us}
-The curve \(q(\tau)\) is a statement about which pixels are correct. It can be measured only with labels. We tried
-to estimate it from the scores alone; the best of the estimators we built reached an error of \lawBestErr{} where
-about 0.05 is needed for a useful threshold. The decision rule of a frozen model is therefore the first thing a
-few labels can fix, and it is the cheapest: no weight is trained. The next section sets it beside the other uses.
+pixels given a wrong class: the zero-label model is silent more than it is wrong, and the cause is its single
+threshold (\cls{water} is right \waterPrec\% of the time it is predicted but finds only \waterRec\% of the water).
+The best threshold of a class sits where the pixels it newly admits are correct a share
+\(q=\mathrm{IoU}/(1+\mathrm{IoU})\) of the time, the IoU form of the F\(_1\) condition of Lipton et
+al.~\cite{lipton2014}, for which we claim no priority. The condition holds on \lawHolds{} sets of cached scores
+(supplement Sec.~\ref{sec:s_law} gives the derivation and Fig.~\ref{fig:s_law}). The curve \(q(\tau)\) states which
+pixels are correct, so it can be measured only with labels: the best estimator from scores alone that we built
+reached an error of \lawBestErr{} where about 0.05 is needed. The decision rule is therefore the first thing a few
+labels can fix, and the cheapest; the next section sets it beside the other uses.
 
 % =====================================================================
 \section{Six Uses of \(n\) Labelled Tiles}
@@ -648,10 +617,8 @@ seven more sets of 25 tiles per dataset and trained new networks. Over ten draws
 \rvTenPos{} of \rvTenN{} dataset-draws, and the two-level interval is above zero on all five datasets
 (means \rvTenLo{} to \rvTenHi{}; LoveDA \rvTenDrawLove{}).
 
-\emph{What a tile is.} A LoveDA tile holds \rvTilePxLove{}\,M pixels on the label grid, a DLRSD tile \rvTilePxDlr{}\,M, and
-25 DLRSD tiles contain on average \rvClassesXXVDlr{} of its \rvNrealDlr{} classes. The order of the uses at 25 tiles
-is the same on the dataset with the most labelled pixels (LoveDA, \rvPxXXVLove{}\,M) and the one with the fewest
-(DLRSD, \rvPxXXVDlr{}\,M). Labelled pixels, scenes and classes per budget are in the supplement; we measured no
+\emph{What a tile is.} A LoveDA tile holds \rvTilePxLove{}\,M labelled-grid pixels and a DLRSD tile \rvTilePxDlr{}\,M;
+the order of the uses at 25 tiles is the same on both (supplement Sec.~\ref{sec:s_effort}). We measured no
 annotation time.
 
 \emph{Another foundation model.} We repeated the 25-tile comparison on SegEarth-OV \cite{segearthov}, a CLIP
@@ -720,24 +687,17 @@ classes that are distinct from the labelled ones; a class that is a near-synonym
 labelled too. We tried no second rule on these tiles.
 
 \paragraph*{At 25 tiles, with a second rule}
-We then repeated the test at 25 tiles, on new units fixed before any network was trained: the same third of the
-classes, and a \emph{near-synonym} unit. For the near-synonym unit, the zero-label model's confusions on the
-labelled pools pick, per dataset, the class \(b\) that receives the largest share of another class \(a\)'s pixels;
-\(b\) is never labelled and its \emph{partner} \(a\) is (UAVid: \cls{\rvVheldUav} with partner \cls{\rvVpartnerUav},
-\rvVshareUav\% of whose pixels it takes). We also named a second rule, chosen after the 200-tile failure:
-\emph{gated}, under which an unlabelled class keeps a pixel only where the model without the network also gives it
-that class. Supplement Table~\ref{tab:s_unlab25} has every cell. With a third of the classes unlabelled, the neutral
-rule again keeps the unlabelled classes on four datasets (UAVid \rvVKeepUnUav{}), but at 25 tiles it costs the
-labelled classes on UAVid (\rvVKeepLabUav{}) and DLRSD (\rvVKeepLabDlr{}). The near-synonym failure is not general,
-against our prediction: under the neutral rule the partner gains on LoveDA (\rvVsKeepPartLove{}), Potsdam and
-Vaihingen, and collapses only on UAVid (\rvVsKeepPartUav{}). Under the gated rule neither the partner nor the
-unlabelled class loses more than one point against the model without the network on four datasets (UAVid partner
-\rvVsGatePartUav{}). The exception is LoveDA's unlabelled class (\rvVsGateUnLove{}). Over all real classes it is
-above that model on all five datasets in the near-synonym unit (\rvVsgateLo{} to \rvVsgateHi{}). In the third unit it
-is above it on \rvVgateAbove{} datasets, and on UAVid (\rvVGateLandUav{}) and DLRSD (\rvVGateLandDlr{}) its interval
-contains zero. Two limits apply. DLRSD's partner, \cls{\rvVpartnerDlr}, is never found even without the network
-(IoU \rvVpartRefDlr{}), so its test there is empty. In \rvVazero{} of the \rvVadraws{} unit-dataset-draws the fit set
-\(\alpha=0\), where every rule equals the model without the network.
+We repeated the test at 25 tiles on new units fixed before any network was trained: the same third of the classes,
+and a \emph{near-synonym} unit that leaves unlabelled, per dataset, the class \(b\) that takes the largest share of a
+labelled \emph{partner} \(a\)'s pixels under the zero-label model. We also named a second rule, chosen after the
+200-tile failure: \emph{gated}, under which an unlabelled class keeps a pixel only where the model without the
+network also gives it that class. The neutral rule again keeps the unlabelled classes on four datasets (UAVid
+\rvVKeepUnUav{}), but costs the labelled classes on UAVid (\rvVKeepLabUav{}) and DLRSD (\rvVKeepLabDlr{}); the partner
+collapses only on UAVid (\rvVsKeepPartUav{}), against our prediction of three datasets. Under the gated rule neither
+the partner nor the unlabelled class loses more than one point on four datasets (the exception is LoveDA's
+unlabelled class, \rvVsGateUnLove{}), and over all real classes it is above the model without the network on all
+five datasets in the near-synonym unit (\rvVsgateLo{} to \rvVsgateHi{}). Supplement Table~\ref{tab:s_unlab25} has
+every cell.
 
 \subsection{Cost}
 The decision-only arms cost seconds once the scores are cached. The fused model trains three small networks (two
@@ -751,47 +711,17 @@ cost.
 \section{Which Tiles, and How Many Pixels}
 \label{sec:which}
 
-So far the labelled tiles were random. With 25 tiles the draw itself becomes a variable, and we measured how
-large it is. For each dataset and draw we took 200 random sets of 25 tiles from the 200-tile pool, fitted the tuned
-model on each, and scored it (Table~\ref{tab:tiles}).
-
-\begin{table}[t]\centering\small
-\caption{200 random sets of 25 labelled tiles per draw, tuned model, land-cover mIoU. ``Below'': share of sets
-that end below the zero-label model. ``200 tiles'': what all 200 tiles add over the average 25-tile set. ``Best
-set'': the set chosen on half of the evaluation scenes, scored on the other half, minus the average set. Last two
-columns: two label-free rules for choosing the set, minus the average set.}
-\label{tab:tiles}
-\setlength{\tabcolsep}{2.5pt}\footnotesize
-\begin{tabular}{lrrrr|rr|rr}
-\toprule
- & \multicolumn{4}{c|}{random 25-tile sets} & 200 & best & scene & class \\
-dataset & mean & sd & worst & below & tiles & set & spread & balance \\
-\midrule
-\eqTileRows
-\bottomrule
-\end{tabular}
-\end{table}
-
-Two things stand out. First, \textbf{a small random set is a risk}: on LoveDA \eqTSbelowLove\% and on DLRSD
-\eqTSbelowDlr\% of the sets leave the tuned model below zero labels. This is the five-tile failure of
-Sec.~\ref{sec:results} seen at 25 tiles. Second, \textbf{the choice is worth as much as the count}: the best set,
-selected on half of the scenes and scored on the other half, beats the average set by \eqTScvLove{} on LoveDA,
-\eqTScvPots{} on Potsdam and \eqTScvDlr{} on DLRSD, about what all 200 tiles add. Good sets exist and they are good
-on unseen scenes.
-
-We could not find them without labels. Spreading the tiles over scenes changes little. Balancing the classes that
-the zero-label model predicts helps on DLRSD and loses \eqTSbalLove{} on LoveDA, where the predictions being
-balanced are themselves poor. No label-free statistic of a set that we tried predicts its score. Choosing the
-tiles is thus an open problem with measured room, and an active-learning method would have to beat these numbers.
-
-\paragraph*{Points in place of tiles}
-A tile need not be labelled densely. We repeated the tuned fit with labelled points sampled from the 200 tiles.
-One thousand points, spread by predicted class, recover \eqPtShareLove\%, \eqPtSharePots\%, \eqPtShareVaih\%,
-\eqPtShareUav\% and \eqPtShareDlr\% of the dense 200-tile gain; reaching 90\% takes \eqPtNinetyPots{} points on
-Potsdam, \eqPtNinetyDlr{} on DLRSD and \eqPtNinetyLove{} on the other three. Spreading matters more than the
-count: 1000 points as five per tile on 200 tiles beat forty per tile on 25 tiles by \eqPtSpreadLove{},
-\eqPtSpreadPots{}, \eqPtSpreadVaih{} and \eqPtSpreadDlr{} on LoveDA, Potsdam, Vaihingen and DLRSD. The points are
-simulated from dense masks, so this says nothing about annotation time.
+So far the labelled tiles were random. For each dataset and draw we took 200 random sets of 25 tiles from the
+200-tile pool and fitted the tuned model on each (supplement Table~\ref{tab:tiles}). \textbf{A small random set is a
+risk}: on LoveDA \eqTSbelowLove\% and on DLRSD \eqTSbelowDlr\% of the sets leave the tuned model below zero labels,
+the five-tile failure seen at 25 tiles. \textbf{The choice is worth as much as the count}: the best set, selected on
+half of the evaluation scenes and scored on the other half, beats the average set by \eqTScvLove{} on LoveDA,
+\eqTScvPots{} on Potsdam and \eqTScvDlr{} on DLRSD, about what all 200 tiles add. We could not find good sets without
+labels: spreading the tiles over scenes changes little, and balancing the classes that the zero-label model predicts
+loses \eqTSbalLove{} on LoveDA. Labels also need not be dense. One thousand labelled points, spread by predicted
+class, recover \eqPtShareLove\%, \eqPtSharePots\%, \eqPtShareVaih\%, \eqPtShareUav\% and \eqPtShareDlr\% of the dense
+200-tile gain of the tuned model, and spreading points over many tiles matters more than their count (supplement
+Sec.~\ref{sec:s_which}; the points were simulated from dense masks).
 
 % =====================================================================
 \section{Can the Target Labels Be Replaced?}
@@ -818,76 +748,39 @@ route & LoveDA & Potsdam & Vaihingen & UAVid & DLRSD \\
 \end{tabular}}
 \end{table*}
 
-\subsection{Self-training}
-The zero-label model labels every unlabelled tile, a SegFormer-B2 is trained on those pseudo-labels, and the two
-are fused with \(\alpha=1\), nothing fitted. The gain is small and consistent: its interval is above zero on
-\eqZwins{} of five datasets, \eqZmVaih{} to \eqZmDlr{} (\eqZfullLove{}, \eqZfullPots{}, \eqZfullVaih{},
-\eqZfullUav{} and \eqZfullDlr{} in mIoU over all classes). Our bar was \(+1.0\) on three datasets and it was missed.
-The reason is plain: the pseudo-labels are right on \eqPLaccDlr{} to \eqPLaccVaih\% of pixels, and the network
-copies the teacher's mistakes. It ends \eqZvsCPots{} below the 200-tile tuned model on Potsdam and \eqZvsCUav{} on
-UAVid.
+Supplement Sec.~\ref{sec:s_nolabels} gives each route in full.
 
-\subsection{Released specialist models}
-A second idea is to hand a class to a model built for it. We took a released tree-cover model \cite{oamtcd2024}
-and let it decide the tree class, with SAM~3 deciding the rest. Against the 200-tile tuned model the specialist has
-the better tree IoU on \eqSpecBeats{} dataset of five (Potsdam, \eqSpecIoUPots{} against \eqSamTreeIoUPots{}); on
-Vaihingen, whose images are infrared, it is \eqSpecIoUVaih{} against \eqSamTreeIoUVaih{}.
+\emph{Self-training.} The zero-label model labels every unlabelled tile, a SegFormer-B2 is trained on those
+pseudo-labels and fused with \(\alpha=1\). The gain is small and consistent (interval above zero on \eqZwins{} of five
+datasets, \eqZmVaih{} to \eqZmDlr{}) and missed its bar of \(+1.0\) on three: the pseudo-labels are right on
+\eqPLaccDlr{} to \eqPLaccVaih\% of pixels, and the network copies the teacher's mistakes.
 
-Against the zero-label model the question becomes who wins when the two disagree. Letting the specialist
-overrule SAM~3 loses \eqOverVaih{} on Vaihingen. Letting it only \emph{add} its class, never remove it, is the
-best of the five rules we tried: \eqAddmPots{} on Potsdam and \eqAddmUav{} on UAVid, and no clear loss elsewhere
-(Table~\ref{tab:zero}). The specialist's ``yes'' is reliable and its ``no'' is not.
+\emph{Released specialist models.} A released tree-cover model \cite{oamtcd2024} has a better tree IoU than the
+200-tile tuned model on \eqSpecBeats{} dataset of five. Letting it only \emph{add} its class to the zero-label map is
+the best of five rules (\eqAddmPots{} on Potsdam, \eqAddmUav{} on UAVid); letting it overrule SAM~3 loses
+\eqOverVaih{} on Vaihingen. Released models for six more classes, added the same way, lower every dataset
+(\eqPanelLove{} to \eqPanelUav{}): they are weaker than SAM~3 on our images. A specialist helps only where it beats
+the foundation model on that class and imagery, and no label-free statistic we tried shows where that is.
 
-That rule did not carry over to other classes. With released models for building, water, field, grass, bare soil
-and road\footnote{The IGN FLAIR land-cover U-Net and the fAIr road U-Net, as released.} added in the same way,
-every dataset loses (\eqPanelLove{} to \eqPanelUav{}), and routing each class to its specialist loses up to
-\eqRouteVaih{}. These models are simply weaker than SAM~3 on our images. The one clear exception shows the
-condition: on DLRSD's \cls{field} the specialist has \eqFieldSpec{} IoU against SAM~3's \eqFieldSam{}. A specialist
-helps exactly where it beats the foundation model on that class and that imagery, and the label-free agreement
-statistics we tried do not reveal where that is.
+\emph{A joint query.} One query naming all classes might show which empty pixels to fill. Its ceiling leaves room
+only on LoveDA (\eqOracleFillLove{}) and UAVid (\eqOracleFillUav{}), and there the query hardly fires (LoveDA: above
+the threshold on \eqJQfireLove\% of pixels), changing the score by \eqJQfillLove{} and \eqJQfillUav{}. SAM~3 answers
+one concept per query.
 
-\subsection{A joint query}
-SAM~3 is queried once per class, so the classes never compete inside the model. One query naming all classes
-might show where ``something of the vocabulary'' is and thereby which empty pixels to fill. We first computed the
-ceiling: filling exactly the empty pixels whose best class is right gains \eqOracleFillLove{} on LoveDA and
-\eqOracleFillUav{} on UAVid, but only \eqOracleFillVaih{}, \eqOracleFillPots{} and \eqOracleFillDlr{} on the others,
-where empty pixels are \eqGapSharePots{}--\eqGapShareVaih\% of labelled pixels and most errors are wrong classes.
-Filling every empty pixel loses \eqFillAllLove{} on LoveDA. On the two datasets with room the joint query fails
-for a simple reason: it hardly fires. On LoveDA it passes the threshold on \eqJQfireLove\% of pixels; on UAVid it
-finds \eqJQrightUav\% of the right empty pixels and \eqJQwrongUav\% of the wrong ones. The change is
-\eqJQfillLove{} and \eqJQfillUav{}. SAM~3 answers one concept per query; a list of names is not read as ``any of
-these''.
+\emph{A combiner trained on other labelled datasets.} A class-agnostic SegFormer-B2 that reads the image and SAM~3's
+scores learns the correction on the target's own tiles (\eqCombWPots{}, \eqCombWVaih{} and \eqCombWUav{} on Potsdam,
+Vaihingen and UAVid). Trained on the four other datasets it lowers the score on all \eqCombLose{} (\eqCombXmLove{} to
+\eqCombXmUav{}), and on \eqCombNoImg{} datasets it does better with the image blanked. What it learns does not travel.
 
-\subsection{A combiner trained on other labelled datasets}
-The last route uses labels, but none of the target: train a network on other benchmarks and apply it unchanged.
-We built it to transfer as easily as possible. A SegFormer-B2 receives the image, SAM~3's score map for one class
-and the best score among the other classes, and outputs where that class is. It has no class list, so nothing has
-to be mapped between vocabularies, and its output starts exactly at SAM~3's own score. We trained it on four
-datasets and tested on the fifth (supplement Table~\ref{tab:comb}).
+\emph{A model trained for open-vocabulary remote sensing.} RSKT-Seg \cite{ovrsisbench}, with its released weights
+trained on DLRSD, is \eqRsktLo{} to \eqRsktHi{} points behind the zero-label SAM~3 pipeline on the four other
+datasets, also on classes it never trained on. One model with one set of weights does not speak for AerOSeg
+\cite{aeroseg2025}, whose weights we could not locate.
 
-With the target's own tiles the network learns the correction: \eqCombWPots{}, \eqCombWVaih{} and \eqCombWUav{} on
-Potsdam, Vaihingen and UAVid. Trained on the other datasets it lowers the score on all \eqCombLose{}
-(\eqCombXmLove{} to \eqCombXmUav{}; \eqCombXfullLove{} to \eqCombXfullDlr{} in mIoU over all classes), although
-Potsdam and Vaihingen share a class list and a sensor family and each was in the other's training set. On
-\eqCombNoImg{} datasets the network is better with the image blanked: what it learned to read in other images
-misleads it on new ones. Choosing its output threshold with hindsight recovers at most \eqCombBestUav{}. The network
-can learn the job; what it learns does not travel.
-
-\subsection{A model trained for open-vocabulary remote sensing}
-Trained open-vocabulary models are the remaining candidate. We ran RSKT-Seg \cite{ovrsisbench}, with its
-released weights trained on DLRSD, on our tiles of the four other datasets, after checking that it reproduces its
-own reported score. The zero-label SAM~3 pipeline is \eqRsktLo{} to \eqRsktHi{} points ahead, also on classes
-RSKT-Seg never trained on, and tuning both on 200 tiles does not close the gap. This is one model with one set of
-weights, and it does not show that models such as AerOSeg \cite{aeroseg2025} would behave the same; we could not
-locate released weights for that model. It does show that training on one remote-sensing dataset is not, by
-itself, a substitute for labels of the dataset to be mapped.
-
-\subsection{What does work without labels}
-Two label-free changes help on some datasets. Showing SAM~3 the real surroundings of a tile gains
-\potCevalGain{} on Potsdam and \vaiCevalGain{} on Vaihingen, and a single good specialist can be added as above.
-Neither works everywhere and neither needs to be chosen against the label-based uses; they can be combined with
-them. The pattern across this section is one finding seen five times: the information that a few target tiles
-carry is not present in the unlabelled images, in other models, or in other datasets.
+Two label-free changes do help on some datasets: the real surroundings of a tile (\potCevalGain{} on Potsdam,
+\vaiCevalGain{} on Vaihingen) and one good specialist. Neither works everywhere, and both can be combined with the
+label-based uses. The pattern is one finding seen five times: the information that a few target tiles carry is not
+present in the unlabelled images, in other models, or in other datasets.
 
 % =====================================================================
 \section{What This Means for Published Progress}
@@ -957,16 +850,12 @@ Methods that give SAM~3 support images instead of words \cite{tsai2026fssam3,bai
 budgets. \emph{Mitigation:} any of them can be scored on our released tiles and splits, against the same arms.
 
 \paragraph*{Textual inversion: one trainer seed, two stopped gates}
-We ran it at five and at ten support tiles per class (its published setting), over three support draws, with one
-training seed per cell. \emph{Analysis:} ten tiles narrow the fused model's lead without closing it
-(Sec.~\ref{sec:ti}). Two pre-registered gates stopped the ten-tile run before it finished, and both causes were
-found in the gate, not in the method. Keeping encoded support images in CPU memory moved the five-tile result by up
-to \rvGoffDiffPots{} (limit 0.5), but plain reruns of the unchanged code differ by up to \rvGoffNu{}; within that
-noise all \rvGoffPass{} datasets agree. Splitting the gradient step into chunks changed the step by up to
-\rvChunkBf\% (limit 2\%) in the code's bf16 arithmetic, while in fp32 the split is exact (\rvChunkFp{}) and the
-code's own bf16 step is \rvChunkTrueLo--\rvChunkTrueHi\% away from the fp32 one. In one of the ten-tile runs the
-token of one class (LoveDA \cls{forest}) did not train; rare-class tokens fail the same way in the five-tile runs,
-which used no chunking.
+We ran it at five and ten support tiles per class over three support draws, one training seed per cell.
+\emph{Analysis:} ten tiles narrow the fused model's lead without closing it (Sec.~\ref{sec:ti}). Two pre-registered
+gates stopped the ten-tile run, and both causes were in the gate: plain reruns of the unchanged code differ by up to
+\rvGoffNu{} (the offloading gate's limit was 0.5), and the code's own bf16 step is \rvChunkTrueLo--\rvChunkTrueHi\%
+away from fp32 (the chunking gate's limit was 2\%; in fp32 the chunked step is exact, \rvChunkFp{}). Supplement
+Sec.~\ref{sec:s_ti} gives both.
 
 \paragraph*{Three draws}
 Most comparisons rest on three draws of labelled tiles. \emph{Analysis:} the supplement gives an interval and the

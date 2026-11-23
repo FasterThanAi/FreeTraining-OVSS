@@ -396,6 +396,57 @@ def build():
             rows.append(f"{NAME[ds]} & {e['land']['P_A']:.2f} & {e['land']['CPR']:.2f} & {cid(e['pairs']['CPR-P_A'])} & "
                         f"{cid(e['pairs']['FS5-CPR'])} & {cid(e['pairs']['FS25-CPR'])} & {e['price']} \\\\")
         put('rvCPRRows', '\n'.join(rows), 'audit_wave2 equal.json arm E')
+    # ---- fine-tuned SAM 3 at equal labels (results/sam3ft/sam3ft.json; prereg/predict_sam3_finetune.md)
+    if HAS('sam3ft/sam3ft.json'):
+        F = R('sam3ft/sam3ft.json')
+        Pf = {p['id']: p for p in F['predictions']}
+        for k, w in (('F1', 'One'), ('F2', 'Two'), ('F3', 'Three'), ('F4', 'Four'), ('F5', 'Five'), ('F6', 'Six'),
+                     ('F7', 'Seven'), ('F8', 'Eight'), ('F9', 'Nine')):
+            o = Pf[k]['ok']
+            put('rvPredF' + w, r'\(\checkmark\)' if o is True else (r'\(\times\)' if o is False else 'pending'),
+                f'sam3ft prediction {k}')
+        tri = lambda x: dict(est=x[0], lo=x[1], hi=x[2])  # noqa: E731
+        for n in (5, 25, 50, 100, 200):
+            have = [ds for ds in DS if str(n) in F['per'].get(ds, {}).get('curve', {})]
+            if len(have) < len(DS):
+                continue
+            nt = NT[n]
+            for key, mac in (('FS_FT', 'FSFT'), ('FT_PC', 'FTPC'), ('FT_LB', 'FTLB'), ('FT_SS', 'FTSS'), ('FT_PA', 'FTPA'),
+                             ('full_FS_FT', 'FSFTfull')):
+                vals = {ds: F['per'][ds]['curve'][str(n)][key] for ds in DS}
+                if any(v is None for v in vals.values()):
+                    continue
+                for ds in DS:
+                    put(f'rvFt{mac}{nt}{TAG[ds]}', cid(tri(vals[ds])), f'sam3ft {key} n = {n}')
+                put(f'rvFt{mac}pos{nt}', str(sum(v[1] > 0 for v in vals.values())), f'sam3ft {key} n = {n}: intervals > 0')
+                put(f'rvFt{mac}neg{nt}', str(sum(v[2] < 0 for v in vals.values())), f'sam3ft {key} n = {n}: intervals < 0')
+            for ds in DS:
+                la = F['per'][ds]['curve'][str(n)]['land']
+                put(f'rvFtLand{nt}{TAG[ds]}', f"{la['FT']:.2f}", f'sam3ft FT land-cover n = {n}')
+                put(f'rvFsLand{nt}{TAG[ds]}', f"{la['FS']:.2f}", f'FS land-cover n = {n}')
+        c25 = [F['per'][ds]['curve'].get('25', {}).get('cost') for ds in DS]
+        if all(c25):
+            put('rvFtParams', f"{c25[0]['n_trained'] / 1e6:.1f}", 'sam3ft trained parameters (millions)')
+            put('rvFtStepLo', f"{min(c['s_per_step'] for c in c25):.1f}", 'sam3ft s per training step, min over datasets')
+            put('rvFtStepHi', f"{max(c['s_per_step'] for c in c25):.1f}", 'sam3ft s per training step, max')
+            put('rvFtGB', f"{max(c['peak_mb'] for c in c25) / 1024:.1f}", 'sam3ft peak GPU memory (GB)')
+        if all('E25' in F['per'].get(ds, {}) for ds in DS):
+            for ds in DS:
+                e = F['per'][ds]['E25']
+                put('rvFtEvsFT' + TAG[ds], cid(tri(e['FTE_FT'])), 'FTE - FT, 25 tiles')
+                put('rvFtFSvsE' + TAG[ds], cid(tri(e['FS_FTE'])), 'FS - FTE, 25 tiles')
+            put('rvFtEParams', f"{F['per']['loveda']['E25']['cost']['n_trained'] / 1e6:.1f}", 'FTE trained parameters (M)')
+            put('rvFtEGB', f"{max(F['per'][ds]['E25']['cost']['peak_mb'] for ds in DS) / 1024:.1f}", 'FTE peak GB')
+        if all('U' in F['per'].get(ds, {}) for ds in DS):
+            for ds in DS:
+                u = F['per'][ds]['U']
+                put('rvFtUun' + TAG[ds], cid(tri(u['FTU_PU_unseen'])), 'FT_U - P_U, unseen classes')
+                put('rvFtUseen' + TAG[ds], cid(tri(u['FTU_PU_seen'])), 'FT_U - P_U, seen classes')
+                put('rvFtLUun' + TAG[ds], cid(tri(u['LU_PU_unseen'])), 'L_U - P_U, unseen classes (Stage B)')
+                put('rvFtUvsL' + TAG[ds], cid(tri(u['FTU_LU_unseen'])), 'FT_U - L_U, unseen classes')
+        if all('H' in F['per'].get(ds, {}) for ds in DS):
+            for ds in DS:
+                put('rvFtHgap' + TAG[ds], sg(F['per'][ds]['H']['FS_best']), 'FS - best hindsight fine-tune, draw 0, 25')
     return M
 
 

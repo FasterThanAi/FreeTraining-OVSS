@@ -12,9 +12,15 @@
 \usepackage[hidelinks]{hyperref}
 \externaldocument[M-]{main}
 \newcommand{\cls}[1]{\textit{#1}}
+\input{../paper/numbers}
+\let\vaiPub\relax \let\vaiTiles\relax
+\input{../paper_context/numbers}
+\input{../paper_audit/numbers_price}
+\input{../paper_audit/numbers_finish}
+\input{numbers_cited}
 \input{numbers_equal}
 \input{numbers_revision}
-\input{../paper_audit/numbers_price}
+\graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
@@ -30,8 +36,9 @@ This supplement gives the material that the main text summarises: how labelled a
 check (S4), what a labelled tile contains (S5), classes that were never labelled, at 200 and at 25 tiles (S6), the textual-inversion
 configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), the 25-tile
 comparison on a CLIP pipeline (S9), example maps (S10), cost and the cross-dataset combiner (S11), the label curve
-at seven budgets with ten draws and the full-set network (S12), CPR-SAM3 on the same tiles (S13), and what is
-released (S14). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S12. Land-cover
+at seven budgets with ten draws and the full-set network (S12), CPR-SAM3 on the same tiles (S13), the threshold
+condition (S14), which tiles to label and points in place of tiles (S15), the five label-free routes in full (S16), and
+what is released (S17). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S12. Land-cover
 mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included.
 
 % =====================================================================
@@ -493,6 +500,176 @@ dataset & no labels & CPR-SAM3 & CPR \(-\) no labels & fused(5) \(-\) CPR & fuse
 \bottomrule
 \end{tabular}
 \end{table}
+
+% =====================================================================
+\section{The threshold condition}
+\label{sec:s_law}
+
+Main-text Sec.~\ref{M-sec:why} summarises this section: why the zero-label model leaves room for target labels,
+and why that room cannot be claimed without them.
+
+\paragraph*{The model is silent more than it is wrong}
+On LoveDA, \discardPct{} of the real land-cover pixels are sent to the catch-all, about \discardRatio{} against
+pixels given a wrong class. The cause is the single threshold. \cls{water} is right \waterPrec\% of the time it is
+predicted but finds only \waterRec\% of the water, so it needs a lower threshold; other classes need a higher one.
+Lowering the one threshold for all classes from 0.5 to 0.1 changes mIoU by \tauCost{}.
+
+\paragraph*{Where the best threshold of a class sits}
+Fix a class and let its threshold fall. New pixels enter; a share \(q\) of them is correct. Writing the IoU of the
+class as \(\mathrm{TP}/(N+K-\mathrm{TP})\), with \(N\) predicted pixels and \(K\) true pixels, and setting its
+derivative to zero gives
+\begin{equation}
+q(\tau^\star)=\frac{\mathrm{IoU}}{1+\mathrm{IoU}} .
+\label{eq:s_law}
+\end{equation}
+The best threshold is where the newly admitted pixels are correct exactly \(\mathrm{IoU}/(1+\mathrm{IoU})\) of the
+time. This is the IoU form of the F\(_1\) result of Lipton et al.\ (Optimal thresholding of classifiers to maximize F1, 2014; cited in the main text), and we claim no priority for
+it. The target is never above one half: a class with IoU 0.5 should accept pixels of which only one in three is
+correct. The condition holds on \lawHolds{} sets of cached scores, with a mean error in \(q\) of \lawErrLo{} to
+\lawErrHi{} over \lawClasses{} classes (Fig.~\ref{fig:s_law}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{fig13_threshold_law}
+\caption{The threshold condition, Eq.~(\ref{eq:s_law}), on three LoveDA classes. Solid: the IoU of the class as a
+function of its threshold. Bold: the share \(q\) of correct pixels among those entering at that threshold. Dashed:
+the target \(\mathrm{IoU}/(1+\mathrm{IoU})\). The IoU peaks (dotted line) where \(q\) crosses the target. Measuring
+\(q\) requires labels.}
+\label{fig:s_law}
+\end{figure}
+
+\paragraph*{What the condition tells us}
+The curve \(q(\tau)\) is a statement about which pixels are correct. It can be measured only with labels. We tried
+to estimate it from the scores alone; the best of the estimators we built reached an error of \lawBestErr{} where
+about 0.05 is needed for a useful threshold. The decision rule of a frozen model is therefore the first thing a
+few labels can fix, and it is the cheapest: no weight is trained. Main-text Sec.~\ref{M-sec:uses} sets it beside the other uses.
+
+
+% =====================================================================
+\section{Which tiles, and points in place of tiles}
+\label{sec:s_which}
+The main text (Sec.~\ref{M-sec:which}) summarises this section.
+
+
+So far the labelled tiles were random. With 25 tiles the draw itself becomes a variable, and we measured how
+large it is. For each dataset and draw we took 200 random sets of 25 tiles from the 200-tile pool, fitted the tuned
+model on each, and scored it (Table~\ref{tab:tiles}).
+
+\begin{table}[h]\centering\small
+\caption{200 random sets of 25 labelled tiles per draw, tuned model, land-cover mIoU. ``Below'': share of sets
+that end below the zero-label model. ``200 tiles'': what all 200 tiles add over the average 25-tile set. ``Best
+set'': the set chosen on half of the evaluation scenes, scored on the other half, minus the average set. Last two
+columns: two label-free rules for choosing the set, minus the average set.}
+\label{tab:tiles}
+\setlength{\tabcolsep}{2.5pt}\footnotesize
+\begin{tabular}{lrrrr|rr|rr}
+\toprule
+ & \multicolumn{4}{c|}{random 25-tile sets} & 200 & best & scene & class \\
+dataset & mean & sd & worst & below & tiles & set & spread & balance \\
+\midrule
+\eqTileRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two things stand out. First, \textbf{a small random set is a risk}: on LoveDA \eqTSbelowLove\% and on DLRSD
+\eqTSbelowDlr\% of the sets leave the tuned model below zero labels. This is the five-tile failure of
+main-text Sec.~\ref{M-sec:results} seen at 25 tiles. Second, \textbf{the choice is worth as much as the count}: the best set,
+selected on half of the scenes and scored on the other half, beats the average set by \eqTScvLove{} on LoveDA,
+\eqTScvPots{} on Potsdam and \eqTScvDlr{} on DLRSD, about what all 200 tiles add. Good sets exist and they are good
+on unseen scenes.
+
+We could not find them without labels. Spreading the tiles over scenes changes little. Balancing the classes that
+the zero-label model predicts helps on DLRSD and loses \eqTSbalLove{} on LoveDA, where the predictions being
+balanced are themselves poor. No label-free statistic of a set that we tried predicts its score. Choosing the
+tiles is thus an open problem with measured room, and an active-learning method would have to beat these numbers.
+
+\subsection*{Points in place of tiles}
+A tile need not be labelled densely. We repeated the tuned fit with labelled points sampled from the 200 tiles.
+One thousand points, spread by predicted class, recover \eqPtShareLove\%, \eqPtSharePots\%, \eqPtShareVaih\%,
+\eqPtShareUav\% and \eqPtShareDlr\% of the dense 200-tile gain; reaching 90\% takes \eqPtNinetyPots{} points on
+Potsdam, \eqPtNinetyDlr{} on DLRSD and \eqPtNinetyLove{} on the other three. Spreading matters more than the
+count: 1000 points as five per tile on 200 tiles beat forty per tile on 25 tiles by \eqPtSpreadLove{},
+\eqPtSpreadPots{}, \eqPtSpreadVaih{} and \eqPtSpreadDlr{} on LoveDA, Potsdam, Vaihingen and DLRSD. The points are
+simulated from dense masks, so this says nothing about annotation time.
+
+
+% =====================================================================
+\section{The five label-free routes in full}
+\label{sec:s_nolabels}
+The main text (Sec.~\ref{M-sec:nolabels}, Table~\ref{M-tab:zero}) summarises this section; the routes were tested on all
+evaluation tiles of the first draw, each with a bar fixed before it ran.
+
+\subsection*{Self-training}
+The zero-label model labels every unlabelled tile, a SegFormer-B2 is trained on those pseudo-labels, and the two
+are fused with \(\alpha=1\), nothing fitted. The gain is small and consistent: its interval is above zero on
+\eqZwins{} of five datasets, \eqZmVaih{} to \eqZmDlr{} (\eqZfullLove{}, \eqZfullPots{}, \eqZfullVaih{},
+\eqZfullUav{} and \eqZfullDlr{} in mIoU over all classes). Our bar was \(+1.0\) on three datasets and it was missed.
+The reason is plain: the pseudo-labels are right on \eqPLaccDlr{} to \eqPLaccVaih\% of pixels, and the network
+copies the teacher's mistakes. It ends \eqZvsCPots{} below the 200-tile tuned model on Potsdam and \eqZvsCUav{} on
+UAVid.
+
+\subsection*{Released specialist models}
+A second idea is to hand a class to a model built for it. We took a released tree-cover model (OAM-TCD)
+and let it decide the tree class, with SAM~3 deciding the rest. Against the 200-tile tuned model the specialist has
+the better tree IoU on \eqSpecBeats{} dataset of five (Potsdam, \eqSpecIoUPots{} against \eqSamTreeIoUPots{}); on
+Vaihingen, whose images are infrared, it is \eqSpecIoUVaih{} against \eqSamTreeIoUVaih{}.
+
+Against the zero-label model the question becomes who wins when the two disagree. Letting the specialist
+overrule SAM~3 loses \eqOverVaih{} on Vaihingen. Letting it only \emph{add} its class, never remove it, is the
+best of the five rules we tried: \eqAddmPots{} on Potsdam and \eqAddmUav{} on UAVid, and no clear loss elsewhere
+(main-text Table~\ref{M-tab:zero}). The specialist's ``yes'' is reliable and its ``no'' is not.
+
+That rule did not carry over to other classes. With released models for building, water, field, grass, bare soil
+and road\footnote{The IGN FLAIR land-cover U-Net and the fAIr road U-Net, as released.} added in the same way,
+every dataset loses (\eqPanelLove{} to \eqPanelUav{}), and routing each class to its specialist loses up to
+\eqRouteVaih{}. These models are simply weaker than SAM~3 on our images. The one clear exception shows the
+condition: on DLRSD's \cls{field} the specialist has \eqFieldSpec{} IoU against SAM~3's \eqFieldSam{}. A specialist
+helps exactly where it beats the foundation model on that class and that imagery, and the label-free agreement
+statistics we tried do not reveal where that is.
+
+\subsection*{A joint query}
+SAM~3 is queried once per class, so the classes never compete inside the model. One query naming all classes
+might show where ``something of the vocabulary'' is and thereby which empty pixels to fill. We first computed the
+ceiling: filling exactly the empty pixels whose best class is right gains \eqOracleFillLove{} on LoveDA and
+\eqOracleFillUav{} on UAVid, but only \eqOracleFillVaih{}, \eqOracleFillPots{} and \eqOracleFillDlr{} on the others,
+where empty pixels are \eqGapSharePots{}--\eqGapShareVaih\% of labelled pixels and most errors are wrong classes.
+Filling every empty pixel loses \eqFillAllLove{} on LoveDA. On the two datasets with room the joint query fails
+for a simple reason: it hardly fires. On LoveDA it passes the threshold on \eqJQfireLove\% of pixels; on UAVid it
+finds \eqJQrightUav\% of the right empty pixels and \eqJQwrongUav\% of the wrong ones. The change is
+\eqJQfillLove{} and \eqJQfillUav{}. SAM~3 answers one concept per query; a list of names is not read as ``any of
+these''.
+
+\subsection*{A combiner trained on other labelled datasets}
+The last route uses labels, but none of the target: train a network on other benchmarks and apply it unchanged.
+We built it to transfer as easily as possible. A SegFormer-B2 receives the image, SAM~3's score map for one class
+and the best score among the other classes, and outputs where that class is. It has no class list, so nothing has
+to be mapped between vocabularies, and its output starts exactly at SAM~3's own score. We trained it on four
+datasets and tested on the fifth (Table~\ref{tab:comb}).
+
+With the target's own tiles the network learns the correction: \eqCombWPots{}, \eqCombWVaih{} and \eqCombWUav{} on
+Potsdam, Vaihingen and UAVid. Trained on the other datasets it lowers the score on all \eqCombLose{}
+(\eqCombXmLove{} to \eqCombXmUav{}; \eqCombXfullLove{} to \eqCombXfullDlr{} in mIoU over all classes), although
+Potsdam and Vaihingen share a class list and a sensor family and each was in the other's training set. On
+\eqCombNoImg{} datasets the network is better with the image blanked: what it learned to read in other images
+misleads it on new ones. Choosing its output threshold with hindsight recovers at most \eqCombBestUav{}. The network
+can learn the job; what it learns does not travel.
+
+\subsection*{A model trained for open-vocabulary remote sensing}
+Trained open-vocabulary models are the remaining candidate. We ran RSKT-Seg, with its
+released weights trained on DLRSD, on our tiles of the four other datasets, after checking that it reproduces its
+own reported score. The zero-label SAM~3 pipeline is \eqRsktLo{} to \eqRsktHi{} points ahead, also on classes
+RSKT-Seg never trained on, and tuning both on 200 tiles does not close the gap. This is one model with one set of
+weights, and it does not show that models such as AerOSeg would behave the same; we could not
+locate released weights for that model. It does show that training on one remote-sensing dataset is not, by
+itself, a substitute for labels of the dataset to be mapped.
+
+\subsection*{What does work without labels}
+Two label-free changes help on some datasets. Showing SAM~3 the real surroundings of a tile gains
+\potCevalGain{} on Potsdam and \vaiCevalGain{} on Vaihingen, and a single good specialist can be added as above.
+Neither works everywhere and neither needs to be chosen against the label-based uses; they can be combined with
+them. The pattern across this section is one finding seen five times: the information that a few target tiles
+carry is not present in the unlabelled images, in other models, or in other datasets.
+
 
 % =====================================================================
 \section{What is released}
