@@ -1,0 +1,10 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.03193, grad norm 0.677, lr x0.014 (326 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 n25: FT_B 77.76, FT_A 77.66 (EV 300 tiles); 1.31 s/step, peak 5754 MB
+      step 250/250: mean BCE 0.02268, grad norm 1.866, lr x0.014 (343 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 n25: FT_B 77.25, FT_A 78.03 (EV 300 tiles); 1.37 s/step, peak 5755 MB
+      step 250/250: mean BCE 0.03345, grad norm 0.485, lr x0.014 (339 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 n25: FT_B 77.97, FT_A 78.04 (EV 300 tiles); 1.36 s/step, peak 5757 MB
