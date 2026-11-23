@@ -3,6 +3,8 @@ wherever they are quoted).
 
   clean   LoveDA: FS - FT and FT - P_C on evaluation tiles that touch no labelled tile (revision_cpu R1's masks), the
           same check R1 made for the fused model.
+  fuse    amendment A1, n = 25: FTS - FT split into FTS - FTh (the network, given the fine-tuned halves) and FTh - FT
+          (two half-trained copies averaged vs one copy on all 25 tiles), land-cover and full, per draw and per class.
 
     python scripts/sam3ft_diag.py selftest
     python scripts/sam3ft_diag.py clean --dir ~/fable_outputs/sam3ft --json results/sam3ft/diag_clean.json
@@ -72,6 +74,41 @@ def cmd_clean(a):
         Path(a.json).write_text(json.dumps(res, indent=1))
 
 
+def decompose(dr, ds):
+    """FTS - FT = (FTS - FTh) + (FTh - FT): the network's share given the halves, and halves vs one full copy."""
+    real = dr[0]['meta']['real']
+    allc = list(range(dr[0]['meta']['nc']))
+    A = lambda k: (lambda u: u[k])  # noqa: E731
+    out = {}
+    for tag, cls in (('land', real), ('full', allc)):
+        out[tag] = {k: sb.diff_ci(ds, dr, A(a_), A(b_), cls)
+                    for k, (a_, b_) in dict(FTS_FT=('FTS', 'FT'), FTS_FTh=('FTS', 'FTh'), FTh_FT=('FTh', 'FT'),
+                                            FTS_SS=('FTS', 'SS')).items()}
+    out['per_draw'] = {k: [sb.land_of(u[k].sum(0), real) for u in dr] for k in ('FT', 'FTh', 'FTS', 'FSr', 'FS', 'SS')}
+    out['alphas'] = [u['meta']['alpha']['FTS'] for u in dr]
+    out['per_class_FTS_FT'] = sb.per_class(dr, A('FTS'), A('FT'))
+    out['per_class_FTS_FTh'] = sb.per_class(dr, A('FTS'), A('FTh'))
+    out['real'] = real
+    return out
+
+
+def cmd_fuse(a):
+    import sam3ft_fuse as fu
+    res = {}
+    for ds in ft.DATASETS:
+        dr = fu.load_fuse(a.dir, ds)
+        if dr is None:
+            continue
+        r = res[ds] = decompose(dr, ds)
+        print('%s (descriptive), alpha %s' % (ds, r['alphas']))
+        for tag in ('land', 'full'):
+            print('  %-4s ' % tag + '; '.join('%s %+.2f [%+.2f, %+.2f]' % ((k,) + tuple(v)) for k, v in r[tag].items()))
+        print('  per draw FT %s | FTh %s | FTS %s' % tuple(' '.join('%.2f' % x for x in r['per_draw'][k])
+                                                          for k in ('FT', 'FTh', 'FTS')))
+    if a.json:
+        Path(a.json).write_text(json.dumps(res, indent=1))
+
+
 def selftest(_a):
     u = dict(pub=dict(ev=np.array(['a', 'b', 'c'])), FT=np.arange(3 * 2 * 3).reshape(3, 2, 3), x=np.zeros(3))
     v = masked([u], [np.array([True, False, True])])[0]
@@ -88,10 +125,13 @@ def main():
     p = sp.add_parser('clean')
     p.add_argument('--dir', required=True)
     p.add_argument('--json')
+    p = sp.add_parser('fuse')
+    p.add_argument('--dir', required=True)
+    p.add_argument('--json')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         sys.exit(0 if selftest(a) else 1)
-    cmd_clean(a)
+    {'clean': cmd_clean, 'fuse': cmd_fuse}[a.cmd](a)
 
 
 if __name__ == '__main__':

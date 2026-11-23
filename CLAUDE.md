@@ -202,6 +202,19 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
   table; visual-support few-shot SAM 3 papers (Tsai et al., Bai and Ni, Dabaja and Celik; read 14 Nov) missing.
 - SAM 3 is ICLR 2026 (proceedings page). M2C: no MICCAI record found; stays arXiv.
 
+**FINE-TUNED SAM 3 AT EQUAL LABELS (`prereg/predict_sam3_finetune.md`, F1-F9; `results/sam3ft/`).** Recipe: SAM 3's
+released few-shot one on everything after the two encoders (40.5M parameters), 250 steps at 25 tiles.
+- P1 (n = 25) scored 23 Nov (`8b968e2`): F1 ⛔ on 5 of 5. Fine-tuned SAM 3 beats the fused published model (FS − FT
+  −0.93 to −2.07, intervals below 0), and the levers/prompts (F3, F4 ✅).
+- Amendment A1 (fine-tuned halves fused with cross-fitted students, n = 25) scored 24 Nov (`bd0b5ed`,
+  `SCORECARD_fuse.md`): A1-1 ⭐ ✅ (3 of 5) A1-2 ✅ (5 of 5) A1-3 ✅. FTS − FS +1.07 to +4.42, all intervals > 0: the
+  new best use of 25 tiles. Reading (`FUSE_READING.md`, descriptive): the network adds to the fine-tuned halves on
+  4 of 5, but halving the tiles costs 2.3-2.8 on LoveDA/Potsdam; UAVid's FTS − FT is mostly halves − full (+1.92);
+  DLRSD α = 0 on 3 of 3; Potsdam full mIoU FTS − FT −1.86 (clutter).
+- Phases P2-P6 (n = 5, 200; unseen-class unit; top-8-block arm; hindsight; n = 50, 100) running from 24 Nov 00:50,
+  `scripts/run_sam3_finetune.sh`, log `~/logs/sam3ft.log`, ~48 GPU-hours. Prior art: Blushtein-Livnon et al.,
+  arXiv 2512.15564 (cited).
+
 ✅ **REVISION CPU CHECKS SCORED 14 Nov (`6782fc7`, `results/revision_cpu/SCORECARD.md`): R1a–R1d ✅ R2a–R2d ✅ R3a–R3d ✅.**
 - R1 LoveDA, evaluation tiles touching no labelled tile: fused − tuned at 25 +5.22 [+4.11, +6.36] (all tiles +5.53);
   200: +11.83 (+12.09). Amendment A1: 5 val tiles unplaced in the layout; none among labelled tiles at 5/25.
