@@ -63,7 +63,9 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 ## Open "why not" questions (no run yet)
 
 1. Is FTS's gain over FT the network, the averaging of two fine-tuned copies, or the cross-fitted calibration
-   (C12, C13)? A control is two full-tile fine-tunes with different seeds, averaged.
+   (C12, C13)? Pre-registered 24 Nov (`prereg/predict_sam3ft_ensemble.md`, E1-E6) and queued after the
+   fine-tuning phases: two full-tile fine-tunes averaged, τ only vs scale + τ. It also asks whether FT lost to FS
+   (P1) only for lack of the scale (E6), and measures FT's seed spread (E5).
 2. Training-seed spread of FT and the student (B7).
 3. Fine-tuning with labels from one region (B6 for FT).
 4. Visual-support few-shot methods at equal labels (A2).
