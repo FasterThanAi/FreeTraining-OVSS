@@ -8,3 +8,4 @@
       step 250/250: mean BCE 0.02928, grad norm 0.296, lr x0.014 (327 s)
   vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     vaihingen draw 2 n25: FT_B 78.49, FT_A 78.69 (EV 300 tiles); 1.31 s/step, peak 5754 MB
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅

@@ -8,3 +8,4 @@
       step 250/250: mean BCE 0.02655, grad norm 0.088, lr x0.014 (781 s)
   dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     dlrsd draw 2 n25: FT_B 45.90, FT_A 45.59 (EV 300 tiles); 3.13 s/step, peak 5752 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅

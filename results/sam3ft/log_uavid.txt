@@ -8,3 +8,4 @@
       step 250/250: mean BCE 0.05310, grad norm 0.220, lr x0.014 (503 s)
   uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     uavid draw 2 n25: FT_B 68.61, FT_A 68.45 (EV 70 tiles); 2.01 s/step, peak 5777 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
