@@ -151,3 +151,54 @@ The 50 / 100 units are descriptive (the label-curve figure gets a fine-tuning li
    4. FTE(25) (F7, F8);
    5. H (F9);
    6. n = 50 and 100 (descriptive).
+
+
+## Amendment A1 — fine-tuned SAM 3 fused with the student (FTS) (written 23 Nov 2026, before any FTS run)
+
+**What triggered it.** §5 names this follow-up for the branch in which fine-tuned SAM 3 matches or beats the fused
+student at 25 tiles. Phase 1 (n = 25) has scored (`results/sam3ft/SCORECARD.md`): **F1 ⛔ on 5 of 5**, FS − FT = LoveDA −1.96, Potsdam −1.06,
+Vaihingen −0.93, UAVid −2.07, DLRSD −1.85, every interval below zero. F8 needs phase 4, a day away. **Change of the
+trigger, stated here:** §5 tied the follow-up to F1 ⛔ **and** F8 ⛔. It is run now on F1 ⛔ alone, because F1 already
+decides that the recommendation changes, and the follow-up decides what it changes to. F8 is still scored as
+pre-registered. The run is written down now, before any FTS number exists.
+
+**The arm.** For each dataset and draw at n = 25, on Stage C's tiles, halves and pixels:
+- **Students:** SegFormer-B2 on each half of the 25 tiles, retrained with Stage C's recipe and seeds
+  (`sc.student_seed`).
+- **Fine-tuned copies:** SAM 3 fine-tuned on each half, with this pre-registration's recipe, objective and 250
+  steps; seeds 9000 + 100 d + {0, 1}.
+- **Fit:** Stage C's fusion rule (α from {0, ¼, ½, 1, 2, 4}, with w and τ refitted for each α) on Stage C's
+  calibration pixels (generator [0, d, 25, 17], 10,000 per tile). Every pixel is scored by the fine-tuned copy and
+  the student that did **not** see its tile: cross-fitting on both sides, as Stage C did for the student alone.
+- **Test:** the mean of the two fine-tuned copies' scores, and the mean of the two students' probabilities.
+- **Arms written:**
+  - FTS, the fused rule;
+  - FTh, the α = 0 option of the same fit (the fine-tuned halves with scales and thresholds, no network);
+  - FSr, published scores fused with the retrained students.
+- Script `scripts/sam3ft_fuse.py` (CPU self-test passes); outputs `FTS_<ds>_d<d>_n25.npz`.
+
+**Gates:**
+- G-init and G-restore, as in §3;
+- G-sub: halves and EV300 equal Stage C's;
+- G-loss for each fine-tuned half;
+- **G-rep′:** FSr at Stage C's recorded α is within 1.0 of Stage C's FS, the tolerance G1 used for retrained
+  networks.
+
+**Predictions** (land-cover, mean of three draws, scene intervals as §2):
+
+| | | prediction |
+|---|---|---|
+| A1-1 | ⭐ | the student adds to fine-tuned SAM 3: FTS − FT > 0 with interval > 0 on ≥ 3 of 5 |
+| A1-2 | | the fused fine-tune beats the fused published model: FTS − FS > 0 with interval > 0 on ≥ 3 of 5 |
+| A1-3 | | halving the tiles costs the fine-tune little: FT − FTh < 1.0 on ≥ 3 of 5 (descriptive check of the cross-fit price) |
+
+**Branches:**
+- **A1-1 ✅:** the recommendation at 25 tiles becomes "fine-tune SAM 3 after its encoders, and fuse a small network
+  with it", with FTS as the paper's best arm.
+- **A1-1 ⛔:** the recommendation becomes "fine-tune SAM 3" on the datasets where FT leads; the paper reports FTS as
+  measured.
+
+**Cost:** about 45 min per dataset-draw on LoveDA (two 250-step fine-tunes, two students, 25 + 600 scoring passes),
+so about 10 h for 15 units. The phase runner was stopped at the start of phase 2, before any phase-2 unit was written. The
+follow-up runs now (`scripts/run_sam3ft_fuse.sh`, log `~/logs/sam3ft_fuse.log`). It then restarts the phase runner,
+which skips finished units and continues with phases 2–6 unchanged.
