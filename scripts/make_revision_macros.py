@@ -447,6 +447,36 @@ def build():
         if all('H' in F['per'].get(ds, {}) for ds in DS):
             for ds in DS:
                 put('rvFtHgap' + TAG[ds], sg(F['per'][ds]['H']['FS_best']), 'FS - best hindsight fine-tune, draw 0, 25')
+    # ---- amendment A1: fine-tuned SAM 3 fused with the student, n = 25 (results/sam3ft/sam3ft_fuse.json, diag_fuse.json)
+    if HAS('sam3ft/sam3ft_fuse.json') and HAS('sam3ft/diag_fuse.json'):
+        U, G = R('sam3ft/sam3ft_fuse.json'), R('sam3ft/diag_fuse.json')
+        tri = lambda x: dict(est=x[0], lo=x[1], hi=x[2])  # noqa: E731
+        for p, w in zip(U['predictions'], ('One', 'Two', 'Three')):
+            put('rvPredAone' + w, r'\(\checkmark\)' if p['ok'] is True else (r'\(\times\)' if p['ok'] is False else 'pending'),
+                f"sam3ft_fuse prediction {p['id']}")
+        if all(ds in U['per'] and ds in G for ds in DS):
+            for key, mac in (('FTS_FT', 'FTSFT'), ('FTS_FS', 'FTSFS'), ('FT_FTh', 'FTFTh'), ('FTS_SS', 'FTSSS'),
+                             ('full_FTS_FT', 'FTSFTfull'), ('full_FTS_FS', 'FTSFSfull')):
+                vals = {ds: U['per'][ds][key] for ds in DS}
+                for ds in DS:
+                    put(f'rvFu{mac}{TAG[ds]}', cid(tri(vals[ds])), f'sam3ft_fuse {key}, 25 tiles')
+                put(f'rvFu{mac}pos', str(sum(v[1] > 0 for v in vals.values())), f'sam3ft_fuse {key}: intervals > 0')
+                put(f'rvFu{mac}neg', str(sum(v[2] < 0 for v in vals.values())), f'sam3ft_fuse {key}: intervals < 0')
+            for key, mac in (('FTS_FTh', 'Net'), ('FTh_FT', 'Halves')):
+                vals = {ds: G[ds]['land'][key] for ds in DS}
+                for ds in DS:
+                    put(f'rvFu{mac}{TAG[ds]}', cid(tri(vals[ds])), f'diag_fuse {key} (descriptive), 25 tiles')
+                put(f'rvFu{mac}pos', str(sum(v[1] > 0 for v in vals.values())), f'diag_fuse {key}: intervals > 0')
+            for ds in DS:
+                put('rvFuLand' + TAG[ds], f"{U['per'][ds]['land']['FTS']:.2f}", 'FTS land-cover, 25 tiles')
+                put('rvFuAzero' + TAG[ds], str(sum(a_ == 0 for a_ in U['per'][ds]['alphas'])), 'draws where the FTS fit chose alpha 0')
+            gap = max(abs(r_[0] - r_[1]) for ds in DS for r_ in U['per'][ds]['rep'])
+            put('rvFuRepGap', f'{gap:.2f}', "largest |FSr at Stage C's alpha - Stage C| over 15 draws (G-rep')")
+            pc = G['potsdam']['per_class_FTS_FT']
+            bg = [i for i in range(len(pc)) if i not in G['potsdam']['real']]
+            if len(bg) != 1:
+                raise SystemExit('Potsdam: expected one catch-all class, got %s' % bg)
+            put('rvFuPotsClutter', sg(pc[bg[0]]), 'Potsdam clutter (catch-all) IoU, FTS - FT')
     return M
 
 

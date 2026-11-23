@@ -806,3 +806,137 @@ DLRSD & 200 & +5.91 [+4.15, +7.61] & +34.20 [+31.97, +36.04] & +31.26 [+29.07, +
 Vaihingen & 71.52 & 73.11 & +1.59 [+1.18, +2.00] & +1.29 [+0.02, +2.50] & +4.92 [+4.01, +5.91] & 5 \\
 Potsdam & 66.04 & 68.26 & +2.22 [+1.78, +2.64] & +2.55 [+1.60, +3.40] & +8.04 [+6.94, +9.13] & 5 \\
 LoveDA & 47.72 & 50.03 & +2.31 [+1.82, +2.86] & \(-\)5.50 [\(-\)6.41, \(-\)4.56] & +1.45 [+0.47, +2.49] & 25 \\}
+\newcommand{\rvPredFOne}{\(\times\)}  % sam3ft prediction F1
+\newcommand{\rvPredFTwo}{pending}  % sam3ft prediction F2
+\newcommand{\rvPredFThree}{\(\checkmark\)}  % sam3ft prediction F3
+\newcommand{\rvPredFFour}{\(\checkmark\)}  % sam3ft prediction F4
+\newcommand{\rvPredFFive}{pending}  % sam3ft prediction F5
+\newcommand{\rvPredFSix}{pending}  % sam3ft prediction F6
+\newcommand{\rvPredFSeven}{pending}  % sam3ft prediction F7
+\newcommand{\rvPredFEight}{pending}  % sam3ft prediction F8
+\newcommand{\rvPredFNine}{pending}  % sam3ft prediction F9
+\newcommand{\rvFtFSFTXXVLove}{\(-\)1.96 [\(-\)3.00, \(-\)0.84]}  % sam3ft FS_FT n = 25
+\newcommand{\rvFtFSFTXXVPots}{\(-\)1.06 [\(-\)1.91, \(-\)0.24]}  % sam3ft FS_FT n = 25
+\newcommand{\rvFtFSFTXXVVaih}{\(-\)0.93 [\(-\)1.45, \(-\)0.42]}  % sam3ft FS_FT n = 25
+\newcommand{\rvFtFSFTXXVUav}{\(-\)2.07 [\(-\)2.75, \(-\)1.09]}  % sam3ft FS_FT n = 25
+\newcommand{\rvFtFSFTXXVDlr}{\(-\)1.85 [\(-\)3.74, \(-\)0.41]}  % sam3ft FS_FT n = 25
+\newcommand{\rvFtFSFTposXXV}{0}  % sam3ft FS_FT n = 25: intervals > 0
+\newcommand{\rvFtFSFTnegXXV}{5}  % sam3ft FS_FT n = 25: intervals < 0
+\newcommand{\rvFtFTPCXXVLove}{+7.49 [+5.90, +8.85]}  % sam3ft FT_PC n = 25
+\newcommand{\rvFtFTPCXXVPots}{+6.48 [+5.32, +7.56]}  % sam3ft FT_PC n = 25
+\newcommand{\rvFtFTPCXXVVaih}{+5.39 [+4.73, +6.11]}  % sam3ft FT_PC n = 25
+\newcommand{\rvFtFTPCXXVUav}{+4.03 [+2.80, +4.60]}  % sam3ft FT_PC n = 25
+\newcommand{\rvFtFTPCXXVDlr}{+5.20 [+3.58, +7.13]}  % sam3ft FT_PC n = 25
+\newcommand{\rvFtFTPCposXXV}{5}  % sam3ft FT_PC n = 25: intervals > 0
+\newcommand{\rvFtFTPCnegXXV}{0}  % sam3ft FT_PC n = 25: intervals < 0
+\newcommand{\rvFtFTLBXXVLove}{+6.24 [+4.67, +7.79]}  % sam3ft FT_LB n = 25
+\newcommand{\rvFtFTLBXXVPots}{+7.99 [+6.60, +9.30]}  % sam3ft FT_LB n = 25
+\newcommand{\rvFtFTLBXXVVaih}{+3.45 [+2.81, +4.15]}  % sam3ft FT_LB n = 25
+\newcommand{\rvFtFTLBXXVUav}{+3.52 [+3.02, +4.71]}  % sam3ft FT_LB n = 25
+\newcommand{\rvFtFTLBXXVDlr}{+3.73 [+2.15, +5.64]}  % sam3ft FT_LB n = 25
+\newcommand{\rvFtFTLBposXXV}{5}  % sam3ft FT_LB n = 25: intervals > 0
+\newcommand{\rvFtFTLBnegXXV}{0}  % sam3ft FT_LB n = 25: intervals < 0
+\newcommand{\rvFtFTSSXXVLove}{+1.13 [\(-\)0.17, +2.44]}  % sam3ft FT_SS n = 25
+\newcommand{\rvFtFTSSXXVPots}{+5.93 [+4.98, +6.97]}  % sam3ft FT_SS n = 25
+\newcommand{\rvFtFTSSXXVVaih}{+4.78 [+3.62, +5.82]}  % sam3ft FT_SS n = 25
+\newcommand{\rvFtFTSSXXVUav}{+6.27 [+5.14, +8.29]}  % sam3ft FT_SS n = 25
+\newcommand{\rvFtFTSSXXVDlr}{+0.09 [\(-\)1.78, +2.60]}  % sam3ft FT_SS n = 25
+\newcommand{\rvFtFTSSposXXV}{3}  % sam3ft FT_SS n = 25: intervals > 0
+\newcommand{\rvFtFTSSnegXXV}{0}  % sam3ft FT_SS n = 25: intervals < 0
+\newcommand{\rvFtFTPAXXVLove}{+6.69 [+5.28, +8.14]}  % sam3ft FT_PA n = 25
+\newcommand{\rvFtFTPAXXVPots}{+11.62 [+10.34, +12.92]}  % sam3ft FT_PA n = 25
+\newcommand{\rvFtFTPAXXVVaih}{+7.32 [+6.40, +8.26]}  % sam3ft FT_PA n = 25
+\newcommand{\rvFtFTPAXXVUav}{+11.54 [+9.19, +13.43]}  % sam3ft FT_PA n = 25
+\newcommand{\rvFtFTPAXXVDlr}{+5.50 [+3.91, +7.38]}  % sam3ft FT_PA n = 25
+\newcommand{\rvFtFTPAposXXV}{5}  % sam3ft FT_PA n = 25: intervals > 0
+\newcommand{\rvFtFTPAnegXXV}{0}  % sam3ft FT_PA n = 25: intervals < 0
+\newcommand{\rvFtFSFTfullXXVLove}{\(-\)2.49 [\(-\)3.52, \(-\)1.43]}  % sam3ft full_FS_FT n = 25
+\newcommand{\rvFtFSFTfullXXVPots}{\(-\)2.40 [\(-\)3.56, \(-\)1.04]}  % sam3ft full_FS_FT n = 25
+\newcommand{\rvFtFSFTfullXXVVaih}{\(-\)1.41 [\(-\)2.51, \(-\)0.42]}  % sam3ft full_FS_FT n = 25
+\newcommand{\rvFtFSFTfullXXVUav}{\(-\)2.88 [\(-\)3.64, \(-\)1.89]}  % sam3ft full_FS_FT n = 25
+\newcommand{\rvFtFSFTfullXXVDlr}{\(-\)1.85 [\(-\)3.74, \(-\)0.41]}  % sam3ft full_FS_FT n = 25
+\newcommand{\rvFtFSFTfullposXXV}{0}  % sam3ft full_FS_FT n = 25: intervals > 0
+\newcommand{\rvFtFSFTfullnegXXV}{5}  % sam3ft full_FS_FT n = 25: intervals < 0
+\newcommand{\rvFtLandXXVLove}{54.42}  % sam3ft FT land-cover n = 25
+\newcommand{\rvFsLandXXVLove}{52.46}  % FS land-cover n = 25
+\newcommand{\rvFtLandXXVPots}{77.66}  % sam3ft FT land-cover n = 25
+\newcommand{\rvFsLandXXVPots}{76.60}  % FS land-cover n = 25
+\newcommand{\rvFtLandXXVVaih}{78.84}  % sam3ft FT land-cover n = 25
+\newcommand{\rvFsLandXXVVaih}{77.91}  % FS land-cover n = 25
+\newcommand{\rvFtLandXXVUav}{68.69}  % sam3ft FT land-cover n = 25
+\newcommand{\rvFsLandXXVUav}{66.61}  % FS land-cover n = 25
+\newcommand{\rvFtLandXXVDlr}{43.51}  % sam3ft FT land-cover n = 25
+\newcommand{\rvFsLandXXVDlr}{41.66}  % FS land-cover n = 25
+\newcommand{\rvFtParams}{40.5}  % sam3ft trained parameters (millions)
+\newcommand{\rvFtStepLo}{1.3}  % sam3ft s per training step, min over datasets
+\newcommand{\rvFtStepHi}{3.1}  % sam3ft s per training step, max
+\newcommand{\rvFtGB}{5.7}  % sam3ft peak GPU memory (GB)
+\newcommand{\rvPredAoneOne}{\(\checkmark\)}  % sam3ft_fuse prediction A1-1
+\newcommand{\rvPredAoneTwo}{\(\checkmark\)}  % sam3ft_fuse prediction A1-2
+\newcommand{\rvPredAoneThree}{\(\checkmark\)}  % sam3ft_fuse prediction A1-3
+\newcommand{\rvFuFTSFTLove}{+1.96 [+1.19, +2.74]}  % sam3ft_fuse FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTPots}{+0.01 [\(-\)0.68, +0.68]}  % sam3ft_fuse FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTVaih}{+1.26 [+0.78, +1.81]}  % sam3ft_fuse FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTUav}{+2.35 [+1.69, +2.74]}  % sam3ft_fuse FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTDlr}{+0.26 [\(-\)1.30, +1.82]}  % sam3ft_fuse FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTpos}{3}  % sam3ft_fuse FTS_FT: intervals > 0
+\newcommand{\rvFuFTSFTneg}{0}  % sam3ft_fuse FTS_FT: intervals < 0
+\newcommand{\rvFuFTSFSLove}{+3.92 [+3.10, +4.72]}  % sam3ft_fuse FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSPots}{+1.07 [+0.18, +1.89]}  % sam3ft_fuse FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSVaih}{+2.19 [+1.77, +2.69]}  % sam3ft_fuse FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSUav}{+4.42 [+3.23, +5.04]}  % sam3ft_fuse FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSDlr}{+2.11 [+0.56, +3.97]}  % sam3ft_fuse FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSpos}{5}  % sam3ft_fuse FTS_FS: intervals > 0
+\newcommand{\rvFuFTSFSneg}{0}  % sam3ft_fuse FTS_FS: intervals < 0
+\newcommand{\rvFuFTFThLove}{+2.82 [+1.96, +3.65]}  % sam3ft_fuse FT_FTh, 25 tiles
+\newcommand{\rvFuFTFThPots}{+2.27 [+1.57, +2.99]}  % sam3ft_fuse FT_FTh, 25 tiles
+\newcommand{\rvFuFTFThVaih}{\(-\)0.18 [\(-\)0.58, +0.24]}  % sam3ft_fuse FT_FTh, 25 tiles
+\newcommand{\rvFuFTFThUav}{\(-\)1.92 [\(-\)2.25, \(-\)1.21]}  % sam3ft_fuse FT_FTh, 25 tiles
+\newcommand{\rvFuFTFThDlr}{\(-\)0.26 [\(-\)1.82, +1.30]}  % sam3ft_fuse FT_FTh, 25 tiles
+\newcommand{\rvFuFTFThpos}{2}  % sam3ft_fuse FT_FTh: intervals > 0
+\newcommand{\rvFuFTFThneg}{1}  % sam3ft_fuse FT_FTh: intervals < 0
+\newcommand{\rvFuFTSSSLove}{+3.09 [+2.05, +4.11]}  % sam3ft_fuse FTS_SS, 25 tiles
+\newcommand{\rvFuFTSSSPots}{+5.94 [+5.07, +6.84]}  % sam3ft_fuse FTS_SS, 25 tiles
+\newcommand{\rvFuFTSSSVaih}{+6.04 [+5.21, +6.90]}  % sam3ft_fuse FTS_SS, 25 tiles
+\newcommand{\rvFuFTSSSUav}{+8.62 [+7.60, +10.18]}  % sam3ft_fuse FTS_SS, 25 tiles
+\newcommand{\rvFuFTSSSDlr}{+0.35 [\(-\)1.63, +2.99]}  % sam3ft_fuse FTS_SS, 25 tiles
+\newcommand{\rvFuFTSSSpos}{4}  % sam3ft_fuse FTS_SS: intervals > 0
+\newcommand{\rvFuFTSSSneg}{0}  % sam3ft_fuse FTS_SS: intervals < 0
+\newcommand{\rvFuFTSFTfullLove}{+2.04 [+1.30, +2.75]}  % sam3ft_fuse full_FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTfullPots}{\(-\)1.86 [\(-\)2.70, \(-\)0.84]}  % sam3ft_fuse full_FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTfullVaih}{+0.55 [\(-\)0.50, +1.50]}  % sam3ft_fuse full_FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTfullUav}{+2.03 [+1.37, +2.45]}  % sam3ft_fuse full_FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTfullDlr}{+0.26 [\(-\)1.30, +1.82]}  % sam3ft_fuse full_FTS_FT, 25 tiles
+\newcommand{\rvFuFTSFTfullpos}{2}  % sam3ft_fuse full_FTS_FT: intervals > 0
+\newcommand{\rvFuFTSFTfullneg}{1}  % sam3ft_fuse full_FTS_FT: intervals < 0
+\newcommand{\rvFuFTSFSfullLove}{+4.53 [+3.72, +5.30]}  % sam3ft_fuse full_FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSfullPots}{+0.54 [\(-\)0.49, +1.68]}  % sam3ft_fuse full_FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSfullVaih}{+1.96 [+1.30, +2.59]}  % sam3ft_fuse full_FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSfullUav}{+4.91 [+3.73, +5.60]}  % sam3ft_fuse full_FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSfullDlr}{+2.11 [+0.56, +3.97]}  % sam3ft_fuse full_FTS_FS, 25 tiles
+\newcommand{\rvFuFTSFSfullpos}{4}  % sam3ft_fuse full_FTS_FS: intervals > 0
+\newcommand{\rvFuFTSFSfullneg}{0}  % sam3ft_fuse full_FTS_FS: intervals < 0
+\newcommand{\rvFuNetLove}{+4.78 [+3.97, +5.65]}  % diag_fuse FTS_FTh (descriptive), 25 tiles
+\newcommand{\rvFuNetPots}{+2.28 [+1.44, +3.17]}  % diag_fuse FTS_FTh (descriptive), 25 tiles
+\newcommand{\rvFuNetVaih}{+1.09 [+0.76, +1.58]}  % diag_fuse FTS_FTh (descriptive), 25 tiles
+\newcommand{\rvFuNetUav}{+0.44 [+0.16, +0.76]}  % diag_fuse FTS_FTh (descriptive), 25 tiles
+\newcommand{\rvFuNetDlr}{+0.00 [+0.00, +0.00]}  % diag_fuse FTS_FTh (descriptive), 25 tiles
+\newcommand{\rvFuNetpos}{4}  % diag_fuse FTS_FTh: intervals > 0
+\newcommand{\rvFuHalvesLove}{\(-\)2.82 [\(-\)3.65, \(-\)1.96]}  % diag_fuse FTh_FT (descriptive), 25 tiles
+\newcommand{\rvFuHalvesPots}{\(-\)2.27 [\(-\)2.99, \(-\)1.57]}  % diag_fuse FTh_FT (descriptive), 25 tiles
+\newcommand{\rvFuHalvesVaih}{+0.18 [\(-\)0.24, +0.58]}  % diag_fuse FTh_FT (descriptive), 25 tiles
+\newcommand{\rvFuHalvesUav}{+1.92 [+1.21, +2.25]}  % diag_fuse FTh_FT (descriptive), 25 tiles
+\newcommand{\rvFuHalvesDlr}{+0.26 [\(-\)1.30, +1.82]}  % diag_fuse FTh_FT (descriptive), 25 tiles
+\newcommand{\rvFuHalvespos}{1}  % diag_fuse FTh_FT: intervals > 0
+\newcommand{\rvFuLandLove}{56.37}  % FTS land-cover, 25 tiles
+\newcommand{\rvFuAzeroLove}{0}  % draws where the FTS fit chose alpha 0
+\newcommand{\rvFuLandPots}{77.67}  % FTS land-cover, 25 tiles
+\newcommand{\rvFuAzeroPots}{0}  % draws where the FTS fit chose alpha 0
+\newcommand{\rvFuLandVaih}{80.10}  % FTS land-cover, 25 tiles
+\newcommand{\rvFuAzeroVaih}{0}  % draws where the FTS fit chose alpha 0
+\newcommand{\rvFuLandUav}{71.04}  % FTS land-cover, 25 tiles
+\newcommand{\rvFuAzeroUav}{0}  % draws where the FTS fit chose alpha 0
+\newcommand{\rvFuLandDlr}{43.77}  % FTS land-cover, 25 tiles
+\newcommand{\rvFuAzeroDlr}{3}  % draws where the FTS fit chose alpha 0
+\newcommand{\rvFuRepGap}{0.33}  % largest |FSr at Stage C's alpha - Stage C| over 15 draws (G-rep')
+\newcommand{\rvFuPotsClutter}{\(-\)11.20}  % Potsdam clutter (catch-all) IoU, FTS - FT
