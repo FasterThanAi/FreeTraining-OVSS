@@ -219,7 +219,12 @@ medical images. Neither paper fits thresholds or trains a small network on the s
 model with a supervised network for few-shot remote sensing was proposed in FoMA \cite{foma2024}: in generalized
 few-shot segmentation on OpenEarthMap, a learner trained on abundant base-class labels and a few support images is
 combined with CAT-Seg, a CLIP-based open-vocabulary model, by a per-class weighted sum of their probabilities. We use all
-three ideas as arms of one comparison.
+three ideas as arms of one comparison. SAM~3 itself can be fine-tuned from a few labelled images; its paper reports
+few-shot fine-tuning on RF100-VL \cite{sam3}. Blushtein-Livnon et al.\ \cite{blushtein2025sam3ft} fine-tune its text
+encoder and mask decoder on 100 to 300 annotated objects of one remote-sensing target at a time (buildings, solar
+panels, dead trees, sinkholes) and find most of the gain between zero and 100 objects. That fine-tuning helps is
+therefore known; how it compares with the other uses of the same tiles, and what it costs classes that were never
+labelled, is what we measure.
 
 \paragraph*{A few labels as visual support}
 A second family gives SAM~3 labelled \emph{images} rather than words. Tsai et al.\ \cite{tsai2026fssam3} place a
