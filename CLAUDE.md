@@ -16,6 +16,9 @@ before re-opening any direction. File references below are plain paths: open the
   predictions, bars, gates, branches. Nothing is changed after seeing results. A failed prediction is reported as failed.
 - **Gates are hard stops.** A run first reproduces a recorded number (e.g. SegEarth-OV3 LoveDA 47.38 / 29.68% discard).
   If it does not, the code changed behaviour.
+- **Every design choice records why, and why not the other way (user, 24 Nov 2026).** Each pre-registration has a
+  "Why" section and, per decision, the alternative not taken with its reason and status (measured / argued /
+  untested). The equal-label paper's decisions are collected in `docs/DECISIONS.md`; add a row with every new run.
 - **Compute the peeking-oracle ceiling before building anything.** If perfect knowledge buys little, stop.
 - **Before pre-registering, list the closed results that predict this experiment's failure** (search §5 and
   `docs/PROJECT_HISTORY.md`). If two or more already predict it, do not run it, unless the pre-registration names

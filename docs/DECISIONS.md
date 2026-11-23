@@ -1,0 +1,70 @@
+# Design decisions of the equal-label paper: why this, and why not the other way
+
+One row per choice a reviewer can question. **Status** says how the "why not" is backed:
+- **measured**: the alternative was run and lost (or the choice was checked);
+- **argued**: a reason, no run;
+- **untested**: neither; it is a limitation or an open run.
+
+Numbers are copied from the result files named, not retyped from memory. Written 24 Nov 2026; extend it with every new
+pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a "Why not the other way" line.
+
+## A. What is compared
+
+| # | decision | why | alternative not taken, and why not | status | evidence |
+|---|---|---|---|---|---|
+| A1 | Base model: SegEarth-OV3 (SAM 3), frozen in arms 1-6 | Strongest label-free remote-sensing pipeline we measured; the paper asks how to spend labels around it | CLIP pipelines as the base: SAM 3's lead over them is worth > 200 labelled tiles everywhere. The 25-tile order of fused vs tuned was repeated on CLIP | measured | audit price list; `results/fusion_ext/SCORECARD.md` (part K) |
+| A2 | Arms: thresholds, scale + thresholds, learned prompts, textual inversion, student, fused, fine-tuned, fused fine-tuned | Each is a published or obvious way to spend n labels on this model; the question is the order at equal labels | Fewer arms leave "why not X" open. More arms: the visual-support few-shot methods (Tsai et al., Bai and Ni) were not run | untested (visual support) | `paper_equal` Sec. II, limitations |
+| A3 | Fine-tuned SAM 3 added (23 Nov) | The obvious competitor of the recommendation; SAM 3 ships a few-shot fine-tuning recipe | Leaving it out: the recommendation would be untested against it. Prior art shows fine-tuning helps (2512.15564), so the arm is a baseline, not a claim | measured | `results/sam3ft/` |
+| A4 | Count labels in densely labelled tiles | The unit every benchmark ships; the same unit for all arms | Points or clicks: 1000 points reach 50-92% of the dense gain and 90% needs 3000-10,000 points spread over many tiles. Annotation time is not measured. A LoveDA tile is 1.05 M pixels, a DLRSD tile 0.07 M | measured (points); untested (time) | `results/pointbudget/SCORECARD.md`; `results/revision_cpu/` R4 |
+| A5 | Budgets 5 / 25 / 200 with three draws; 10, 15, 50, 100 added | 5 = a few-shot user; 25 = where fusion first wins; 200 = the lever fit's recorded size | One budget hides the curve (review rule 1); ten draws were run for G1 | measured | `results/label_curve/SCORECARD.md` (G1, ten draws) |
+| A6 | Random tiles, not selected tiles | No label-free rule picks good tiles | Selected tiles: the best of 200 random sets is worth about what 200 tiles buy over 25, but scene spread, class balance and representativeness do not find it on 3 of 5 | measured | `results/tile_select/SCORECARD.md` |
+
+## B. How it is measured
+
+| # | decision | why | alternative not taken, and why not | status | evidence |
+|---|---|---|---|---|---|
+| B1 | Scene-level bootstrap intervals, draw-paired | Tiles of one scene are correlated: design effect 3.23-8.24 | Tile-level intervals: 7 of 26 tile-significant steps lose significance at the scene unit | measured | audit (DEFF) |
+| B2 | Two-level interval (draws x scenes) for the headline | Draw-to-draw variation is real at 25 tiles | One-level only: it ignores which tiles were labelled | measured | `results/revision_cpu/` R3 |
+| B3 | Land-cover mIoU primary, full mIoU always reported | The catch-all is not a concept SAM 3 is asked for; abstaining on it changes full mIoU | Full only: abstention would mix with recognition (the catch-all sentence was wrong, review 14 Nov) | measured | `results/revision_cpu/` R2 |
+| B4 | 300 evaluation tiles per draw (EV300) | Cost of scoring every arm on every draw | All tiles: same signs on Stage D's check | measured | `prereg/predict_heo_audit.md` A1 |
+| B5 | LoveDA random split kept; clean-tile check | It is the benchmark's split | Ignoring leakage: 36% of evaluation tiles touch a labelled tile. Fused − tuned holds on clean tiles (+5.22 vs +5.53); FS − FT too (−2.12 vs −1.96) | measured | `results/revision_cpu/` R1; `results/sam3ft/diag_clean.json` |
+| B6 | Labels from the evaluated distribution | Prices only hold there | Labels from one region: nothing beats zero labels (fused −3.41) | measured (frozen arms only) | `results/label_curve/` G3 |
+| B7 | Training randomness not in the intervals | Each arm is trained once per draw | Seed repeats: measured for prompts (about ±0.5 at 200 tiles), not for the student or the fine-tune. DLRSD fine-tuned halves vary 37.7-52.7 across draws | untested (FT, student) | Stage B; `results/sam3ft/FUSE_READING.md` |
+
+## C. How each arm is built
+
+| # | decision | why | alternative not taken, and why not | status | evidence |
+|---|---|---|---|---|---|
+| C1 | Per-class threshold τ | The IoU-optimal τ satisfies local precision = IoU/(1+IoU) (Lipton et al. IoU form) | One global τ: the published τ differs by dataset and its selection is not reported | measured | threshold law |
+| C2 | Per-class scale before the argmax | Additive log-score bias, the form of logit adjustment | Menon logit adjustment with fitted t: C − LAt +0.21 to +6.65 | measured | audit finish, `tab:la` |
+| C3 | Learned prompts: output-side residual | Trains ~8k numbers through the frozen model | Input tokens (textual inversion): run with released code; better on Potsdam and Vaihingen | measured | `results/heo/SCORECARD.md` |
+| C4 | Student: SegFormer-B2, recorded recipe | Strong small segmenter that fits the card | ResNet-18: loses badly at 25 tiles (LoveDA −21.28); B2 gives 53.28 | measured | Stage C |
+| C5 | One student recipe, 2000 iterations | Fixed before the run | Other recipes: a fail bounds this recipe only | untested | `prereg/predict_prompt_stagec.md` §8 |
+| C6 | Fusion: argmax log s + log w + α log p, α from a grid containing 0 | α = 0 falls back to the tuned model exactly; nothing new is learned | A learned combiner trained on other datasets makes SAM 3 worse on 5 of 5 | measured (cross-dataset combiner) | `results/combiner/SCORECARD.md` |
+| C7 | Students cross-fitted (two halves) | α, w, τ are never fitted on pixels a student saw. In-sample student scores are overconfident and would inflate α | One student on all n tiles inside the fusion: an α fitted on its own training pixels is biased. Cost of halving: each half sees n/2 tiles | argued (cost measured for FT: A1-3) | `scripts/student_distill.py` header; `prereg/predict_prompt_stagec.md` §8 |
+| C8 | α refitted per draw | The recorded protocol | Fixed α: at small budgets α is fragile (LoveDA 25: 49.6-53.0 over α 0.25-1) | measured | `results/label_curve/ALPHA0_NOTE.md`, G1 |
+| C9 | Fine-tune everything after the two encoders (40.5M of 840.5M) | Full AdamW fine-tuning needs ~14 GB for weights, gradients and optimiser state alone; the card has 16 GB | Full fine-tuning: does not fit. Top-8 ViT blocks as well: arm FTE (phase P4). Text encoder (as 2512.15564): not run | measured (FTE pending) | `prereg/predict_sam3_finetune.md` |
+| C10 | SAM 3's released few-shot recipe, as shipped | Not tuned by us on the evaluated tiles | Tuning lr/steps on the test tiles would be peeking. The hindsight arms (lr ×0.25, ×4, 1000 steps; draw 0) bound what tuning could buy | measured (P5 pending) | `prereg/predict_sam3_finetune.md` |
+| C11 | Fine-tuning objective: Stage B's per-query BCE of the fused score | The segmentor decides from that score; FT and learned prompts then differ only in what is trained | SAM 3's DETR matching losses: they train outputs the segmentor does not use | argued | `prereg/predict_sam3_finetune.md` |
+| C12 | FT's τ refitted on its own training tiles | Same protocol as the prompts (Stage B) | Cross-fitted τ: not run for FT alone. It may be why two half-trained copies beat one full copy on UAVid (FTh − FT +1.92) | untested | `results/sam3ft/FUSE_READING.md` |
+| C13 | Fused fine-tune cross-fitted on both sides | Same reason as C7, for the fine-tuned scores too | Full-data FT fused with cross-fitted students: its scores on the calibration pixels are in-sample. Cost of halving: 2.3-2.8 on LoveDA and Potsdam | measured (cost) | `results/sam3ft/SCORECARD_fuse.md` A1-3 |
+| C14 | Unlabelled classes: neutral prompt plus a gated rule | Keeps classes nobody labelled | Ungated: the partner class collapses on UAVid (tree −35.72). The gate was chosen after that failure and tested at 25 tiles only | measured, one budget | `results/unseen25/SCORECARD.md` |
+
+## D. Substitutes for labels (why the paper needs target labels)
+
+| # | route | result | evidence |
+|---|---|---|---|
+| D1 | label-free thresholds (hand-made, learned) | curve error 0.11-0.22 against 0.05 needed | threshold law; `results/amortcal/` |
+| D2 | self-training on unlabelled tiles | +0.8 to +1.0, far below 200 tiles | `results/zero_label/` |
+| D3 | combiner trained on other datasets | worse on 5 of 5 | `results/combiner/` |
+| D4 | released specialists | lose on 5 of 5 as a panel | `results/specialist_panel/` |
+| D5 | joint query of all names | finds no gaps | `results/joint_query/` |
+
+## Open "why not" questions (no run yet)
+
+1. Is FTS's gain over FT the network, the averaging of two fine-tuned copies, or the cross-fitted calibration
+   (C12, C13)? A control is two full-tile fine-tunes with different seeds, averaged.
+2. Training-seed spread of FT and the student (B7).
+3. Fine-tuning with labels from one region (B6 for FT).
+4. Visual-support few-shot methods at equal labels (A2).
+5. Annotation time instead of tiles (A4).
