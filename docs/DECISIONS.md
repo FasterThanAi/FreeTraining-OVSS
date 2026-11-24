@@ -17,6 +17,7 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 | A3 | Fine-tuned SAM 3 added (23 Nov) | The obvious competitor of the recommendation; SAM 3 ships a few-shot fine-tuning recipe | Leaving it out: the recommendation would be untested against it. Prior art shows fine-tuning helps (2512.15564), so the arm is a baseline, not a claim | measured | `results/sam3ft/` |
 | A4 | Count labels in densely labelled tiles | The unit every benchmark ships; the same unit for all arms | Points or clicks: 1000 points reach 50-92% of the dense gain and 90% needs 3000-10,000 points spread over many tiles. Annotation time is not measured. A LoveDA tile is 1.05 M pixels, a DLRSD tile 0.07 M | measured (points); untested (time) | `results/pointbudget/SCORECARD.md`; `results/revision_cpu/` R4 |
 | A5 | Budgets 5 / 25 / 200 with three draws; 10, 15, 50, 100 added | 5 = a few-shot user; 25 = where fusion first wins; 200 = the lever fit's recorded size | One budget hides the curve (review rule 1); ten draws were run for G1 | measured | `results/label_curve/SCORECARD.md` (G1, ten draws) |
+| A7 | Fused fine-tune (FTS) measured at 25 and 200 tiles (24 Nov, user approved ~35-40 GPU-hours) | A recommendation tested at one budget breaks review rule 1; FT's lead over FS shrinks with budget (LoveDA +2.57 at 5, −1.38 at 200) | 25 only: the recommendation's range would be unknown. 5 tiles: halves of 2-3 tiles, Stage C's halves already fragile there; 50/100: cost | measured (200 pending) | `prereg/predict_sam3ft_fuse200.md` |
 | A6 | Random tiles, not selected tiles | No label-free rule picks good tiles | Selected tiles: the best of 200 random sets is worth about what 200 tiles buy over 25, but scene spread, class balance and representativeness do not find it on 3 of 5 | measured | `results/tile_select/SCORECARD.md` |
 
 ## B. How it is measured
@@ -28,7 +29,7 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 | B3 | Land-cover mIoU primary, full mIoU always reported | The catch-all is not a concept SAM 3 is asked for; abstaining on it changes full mIoU | Full only: abstention would mix with recognition (the catch-all sentence was wrong, review 14 Nov) | measured | `results/revision_cpu/` R2 |
 | B4 | 300 evaluation tiles per draw (EV300) | Cost of scoring every arm on every draw | All tiles: same signs on Stage D's check | measured | `prereg/predict_heo_audit.md` A1 |
 | B5 | LoveDA random split kept; clean-tile check | It is the benchmark's split | Ignoring leakage: 36% of evaluation tiles touch a labelled tile. Fused − tuned holds on clean tiles (+5.22 vs +5.53); FS − FT too (−2.12 vs −1.96) | measured | `results/revision_cpu/` R1; `results/sam3ft/diag_clean.json` |
-| B6 | Labels from the evaluated distribution | Prices only hold there | Labels from one region: nothing beats zero labels (fused −3.41) | measured (frozen arms only) | `results/label_curve/` G3 |
+| B6 | Labels from the evaluated distribution | Prices only hold there | Labels from one region: nothing beats zero labels (fused −3.41) | measured (frozen arms only; FT pending) | `results/label_curve/` G3; `prereg/predict_sam3ft_region.md` |
 | B7 | Training randomness not in the intervals | Each arm is trained once per draw | Seed repeats: measured for prompts (about ±0.5 at 200 tiles), not for the student or the fine-tune. DLRSD fine-tuned halves vary 37.7-52.7 across draws | untested (FT, student) | Stage B; `results/sam3ft/FUSE_READING.md` |
 
 ## C. How each arm is built
@@ -67,6 +68,10 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
    fine-tuning phases: two full-tile fine-tunes averaged, τ only vs scale + τ. It also asks whether FT lost to FS
    (P1) only for lack of the scale (E6), and measures FT's seed spread (E5).
 2. Training-seed spread of FT and the student (B7).
-3. Fine-tuning with labels from one region (B6 for FT).
+3. Fine-tuning with labels from one region (B6 for FT). Pre-registered 24 Nov (`prereg/predict_sam3ft_region.md`,
+   R1-R4; G3's regions, subsets and evaluation tiles), queued after the 200-tile fused fine-tune. FTS in regions is
+   not run (its network is what lost in G3).
+6. Does the fused fine-tune stay the best use of the tiles at 200 (A7)? Pre-registered 24 Nov
+   (`prereg/predict_sam3ft_fuse200.md`, B1-B5), queued after the ensemble control.
 4. Visual-support few-shot methods at equal labels (A2).
 5. Annotation time instead of tiles (A4).

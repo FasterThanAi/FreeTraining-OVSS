@@ -217,6 +217,12 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
 - Phases P2-P6 (n = 5, 200; unseen-class unit; top-8-block arm; hindsight; n = 50, 100) running from 24 Nov 00:50,
   `scripts/run_sam3_finetune.sh`, log `~/logs/sam3ft.log`, ~48 GPU-hours. Prior art: Blushtein-Livnon et al.,
   arXiv 2512.15564 (cited).
+- GPU queue after the phases (24 Nov, each pre-registered before running; one job at a time by wait patterns):
+  1. ensemble control `prereg/predict_sam3ft_ensemble.md` (E1-E6, ~6-7 h, `~/logs/sam3ft_ens.log`);
+  2. FTS at 200 tiles `prereg/predict_sam3ft_fuse200.md` (B1-B5, user approved, ~22-30 h, stop at 45 h,
+     `~/logs/sam3ft_f200.log`);
+  3. FT with labels from one LoveDA region `prereg/predict_sam3ft_region.md` (R1-R4, ~3 h, `~/logs/sam3ft_region.log`).
+  Monitoring shells must not contain the runner names in their command line (the runners' `pgrep -f` would wait on them).
 
 ✅ **REVISION CPU CHECKS SCORED 14 Nov (`6782fc7`, `results/revision_cpu/SCORECARD.md`): R1a–R1d ✅ R2a–R2d ✅ R3a–R3d ✅.**
 - R1 LoveDA, evaluation tiles touching no labelled tile: fused − tuned at 25 +5.22 [+4.11, +6.36] (all tiles +5.53);
