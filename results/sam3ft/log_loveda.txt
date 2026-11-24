@@ -9,3 +9,22 @@
   loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     loveda draw 2 n25: FT_B 54.16, FT_A 53.61 (EV 300 tiles); 2.14 s/step, peak 5867 MB
   loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.02152, grad norm 0.130, lr x0.014 (577 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 n5: FT_B 48.94, FT_A 48.66 (EV 300 tiles); 2.31 s/step, peak 5867 MB
+      step 1000/1000: mean BCE 0.11304, grad norm 1.689, lr x0.007 (2185 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 n200: FT_B 58.79, FT_A 57.64 (EV 300 tiles); 2.19 s/step, peak 5866 MB
+      step 250/250: mean BCE 0.02218, grad norm 0.105, lr x0.014 (592 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 n5: FT_B 46.22, FT_A 45.89 (EV 300 tiles); 2.37 s/step, peak 5867 MB
+      step 1000/1000: mean BCE 0.11350, grad norm 1.244, lr x0.007 (2327 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 n200: FT_B 60.36, FT_A 60.09 (EV 300 tiles); 2.33 s/step, peak 5865 MB
+      step 250/250: mean BCE 0.02405, grad norm 0.094, lr x0.014 (564 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 n5: FT_B 46.17, FT_A 46.03 (EV 300 tiles); 2.26 s/step, peak 5864 MB
+      step 1000/1000: mean BCE 0.11509, grad norm 0.887, lr x0.007 (2323 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 n200: FT_B 60.69, FT_A 60.31 (EV 300 tiles); 2.32 s/step, peak 5867 MB
