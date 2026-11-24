@@ -24,6 +24,21 @@ model on Potsdam and Vaihingen, ahead on UAVid, behind on LoveDA.
 - One fine-tune seed per draw (B7). DLRSD's 200-tile FT varies 60.76 / 67.32 / 73.86 across draws, so its interval is
   wide.
 
+## Why F2 was predicted, and where the reasoning went wrong
+
+The pre-registration (`def6c50`, 23 Nov 07:03, before any fine-tune had run) gives one line for F2: no closed result
+predicts its failure, because "the student grows strongest at 200" (Stage C C4: SS − L_B up to +18.29). Two flaws:
+- **Wrong comparison.** The student's growth was measured against learned prompts (about 8k numbers through a frozen
+  SAM 3), not against 40.5M trained weights, which also grow with labels.
+- **No evidence read as support.** "No closed result predicts failure" was true only because SAM 3 had never been
+  fine-tuned here.
+
+F1 failed at 25 tiles (23 Nov) before P2 ran, so F2 was already likely to fail; it was not changed (pre-registration
+rule). What the table shows: the student's argument holds where the student alone is close to or above FT at 200
+(DLRSD SS − FT +4.89, LoveDA +0.70; FS − FT +2.07, +1.37) and fails where SAM 3 is already strong (Potsdam, Vaihingen,
+UAVid: SS − FT −1.91 to −4.82; FS − FT −0.34 to −2.23). Under the 24 Nov rule (why and why not), this one-line reason
+would not pass.
+
 ## Read from the table (descriptive)
 
 - At 200 tiles the student alone beats fine-tuned SAM 3 on DLRSD (FT − SS −4.89 [−6.84, −2.51]) and is level on LoveDA
