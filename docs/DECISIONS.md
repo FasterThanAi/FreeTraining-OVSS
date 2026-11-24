@@ -73,5 +73,9 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
    not run (its network is what lost in G3).
 6. Does the fused fine-tune stay the best use of the tiles at 200 (A7)? Pre-registered 24 Nov
    (`prereg/predict_sam3ft_fuse200.md`, B1-B5), queued after the ensemble control.
+7. What fine-tuning changes per pixel (recovered abstentions vs corrected classes; B3). Pre-registered 24 Nov
+   (`prereg/predict_sam3ft_pixels.md`, X1-X3, user's request), queued after the region run: transition counts
+   published × fine-tuned per pixel, n = 25 (saved weights) and 5 (same-seed retrain, which also gives FT's
+   same-seed rerun spread for B7). Why not the confusion totals: net counts mix opposite moves.
 4. Visual-support few-shot methods at equal labels (A2).
 5. Annotation time instead of tiles (A4).
