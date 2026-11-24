@@ -28,3 +28,13 @@
       step 1000/1000: mean BCE 0.06263, grad norm 2.748, lr x0.007 (2034 s)
   uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     uavid draw 2 n200: FT_B 70.83, FT_A 70.88 (EV 70 tiles); 2.03 s/step, peak 5777 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1000/1000: mean BCE 0.04903, grad norm 0.163, lr x0.007 (1793 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 U: FT_B 63.69, FT_A 63.68 (EV 70 tiles); 1.79 s/step, peak 5779 MB
+      step 1000/1000: mean BCE 0.04892, grad norm 0.192, lr x0.007 (1417 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 U: FT_B 61.76, FT_A 61.76 (EV 70 tiles); 1.42 s/step, peak 5776 MB
+      step 1000/1000: mean BCE 0.04872, grad norm 0.371, lr x0.007 (1512 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 U: FT_B 62.08, FT_A 62.10 (EV 70 tiles); 1.51 s/step, peak 5776 MB

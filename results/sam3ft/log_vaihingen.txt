@@ -28,3 +28,13 @@
       step 1000/1000: mean BCE 0.06012, grad norm 0.451, lr x0.007 (1270 s)
   vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     vaihingen draw 2 n200: FT_B 81.22, FT_A 81.44 (EV 300 tiles); 1.27 s/step, peak 5754 MB
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1000/1000: mean BCE 0.09694, grad norm 0.889, lr x0.007 (1000 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 U: FT_B 67.07, FT_A 67.12 (EV 300 tiles); 1.00 s/step, peak 5751 MB
+      step 1000/1000: mean BCE 0.08537, grad norm 0.701, lr x0.007 (953 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 U: FT_B 70.47, FT_A 70.50 (EV 300 tiles); 0.95 s/step, peak 5756 MB
+      step 1000/1000: mean BCE 0.09467, grad norm 1.312, lr x0.007 (1003 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 U: FT_B 70.38, FT_A 70.55 (EV 300 tiles); 1.00 s/step, peak 5757 MB
