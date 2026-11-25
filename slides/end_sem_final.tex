@@ -256,23 +256,25 @@ DitHub~\cite{dithub2025} & NeurIPS 2025 & adapters chosen by class name (detecti
 
 % ====================================================================== 5
 \begin{frame}{\sect{5. Problem statement}}
-\vspace{4pt}
-Given
-\begin{itemize}\setlength\itemsep{3pt}
-  \item a frozen open-vocabulary segmenter (SAM 3, through SegEarth-OV3),
-  \item the class names of a target remote-sensing dataset, and
-  \item $n$ labelled tiles of that dataset, with $n$ from 5 to 200,
-\end{itemize}
+\small
+Open-vocabulary segmenters (CLIP pipelines and SAM 3) label remote-sensing images from class names alone, and
+their improvements are published as needing no labels. In practice a user can label a few tiles of the area to be
+mapped.
+
 \vspace{8pt}
-determine, on held-out tiles of the same dataset:
-\begin{enumerate}\setlength\itemsep{5pt}
-  \item how many labelled tiles each published improvement is worth (its \textbf{price});
-  \item which use of the same $n$ tiles gives the highest land-cover mIoU;
-  \item what that use costs on the classes nobody labelled.
+\textbf{Problem.} Given a pretrained open-vocabulary segmenter and $n$ labelled tiles of a target dataset
+($n$ = 5 to 200), measure on held-out tiles of the same dataset:
+\begin{enumerate}\setlength\itemsep{4pt}
+  \item why one threshold for all classes fails, and whether it can be set without labels;
+  \item the \textbf{price} of each published improvement: the fewest labelled tiles with which the older method,
+        given a threshold per class, matches the newer one;
+  \item the \textbf{best use} of the same $n$ tiles: per-class threshold and scale, learned class words, a small
+        trained network, fusion, or fine-tuning SAM 3;
+  \item what fine-tuning SAM 3 \textbf{costs} on classes that were never labelled.
 \end{enumerate}
 \vspace{6pt}
-\smallnote{Datasets: LoveDA, ISPRS Potsdam, ISPRS Vaihingen, UAVid, DLRSD. Metric: mIoU over land-cover
-classes (catch-all excluded), mean of three random draws of the labelled tiles.}
+\smallnote{Datasets: LoveDA, ISPRS Potsdam, ISPRS Vaihingen, UAVid, DLRSD. Metric: mIoU over land-cover classes
+(catch-all excluded), averaged over random draws of the labelled tiles.}
 \end{frame}
 
 % ====================================================================== 6
@@ -489,7 +491,7 @@ and DLRSD the per-class rule leaves \emph{more} pixels unlabelled (in red): it t
   \addplot[only marks, mark=*, mark size=2.2pt, acc] coordinates {(5,2.6)};
   \draw[->, acc] (axis cs:5,2.6) -- (axis cs:5,0.15);
   \node[font=\scriptsize, levW, anchor=north east] at (axis cs:190,2.5) {newer method, as published};
-  \node[font=\scriptsize, levT, anchor=south east] at (axis cs:190,3.5) {older method + per-class settings};
+  \node[font=\scriptsize, levT, anchor=south east] at (axis cs:190,3.5) {older method + threshold per class};
   \node[font=\scriptsize, acc, anchor=west] at (axis cs:5.4,0.9) {price = 5 tiles};
 \end{axis}
 \end{tikzpicture}\\
@@ -500,7 +502,7 @@ and DLRSD the per-class rule leaves \emph{more} pixels unlabelled (in red): it t
 Steps 1 and 2 need only a few labelled tiles. So we can ask what a published improvement is worth in tiles:
 \begin{enumerate}\setlength\itemsep{5pt}
   \item A newer method beats an older one by $\Delta$ mIoU, as published.
-  \item Give the \textbf{older} method $n$ labelled tiles for its per-class settings.
+  \item Give the \textbf{older} method $n$ labelled tiles to fit a threshold per class.
   \item The \textbf{price} is the smallest $n$ at which it gains $\Delta$.
 \end{enumerate}
 \vspace{3pt}
