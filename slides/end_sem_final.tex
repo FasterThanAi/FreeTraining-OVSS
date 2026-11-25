@@ -105,15 +105,15 @@ Adapting SAM 3 to Open-Vocabulary\\ Remote-Sensing Segmentation}}
 \end{column}
 \begin{column}{0.51\textwidth}
 \small
-\begin{itemize}\setlength\itemsep{6pt}
+\begin{itemize}\setlength\itemsep{3pt}
   \item \textbf{Semantic segmentation} of remote-sensing images: one class for every pixel of an aerial or
         satellite tile.
   \item \textbf{Open vocabulary}: the classes are typed as words at test time (``building'', ``road'',
         ``water''), so no fixed label set is trained in.
-  \item \textbf{Fine-tuning SAM 3}: SAM 3~\cite{sam3} ships a recipe that adapts its decoder from a few labelled
-        images; it has been applied to remote sensing~\cite{blushtein2025sam3ft}.
   \item \textbf{Baseline}: SegEarth-OV3~\cite{segearthov3} (frozen SAM 3). We reproduce it: LoveDA~\cite{loveda}
         \best{47.38} mIoU (published 47.4), Potsdam 57.83 (57.8), Vaihingen 60.76 (60.8).
+  \item \textbf{Fine-tuning}: SAM 3~\cite{sam3} releases a few-shot fine-tuning recipe; light fine-tuning has been
+        applied to remote sensing~\cite{blushtein2025sam3ft}. We compare it with cheaper uses of the same labels.
 \end{itemize}
 \end{column}
 \end{columns}
@@ -147,13 +147,13 @@ Adapting SAM 3 to Open-Vocabulary\\ Remote-Sensing Segmentation}}
   \draw[arr] (am.east) -- (th.west);
   \node[inner sep=0] (out) at (12.6,0.12) {\includegraphics[width=1.7cm]{potsdam_segearthov3.png}};
   \node[below=1pt of out, font=\scriptsize] {label map};
-  \draw[arr] (th.east) -- (out.west) node[midway, above, font=\scriptsize] {yes: $c^\star$};
+  \draw[arr] (th.east) -- (out.west) node[pos=0.4, above, font=\scriptsize] {yes: $c^\star$};
   \draw[arr, warn] (th.south) -- ++(0,-0.6) node[below, font=\scriptsize] {no $\Rightarrow$ \bg{} (``catch-all'')};
 \end{tikzpicture}}
 
 \vspace{10pt}
 \small
-The decision rule of every pipeline we study, with \textbf{one threshold $\tau$ for all classes}:
+The published decision rule, with \textbf{one threshold $\tau$ for all classes}:
 \[
 \hat{y}(p)=\begin{cases} \arg\max_c s_c(p), & \text{if } \max_c s_c(p)\ge \tau\\[2pt]
 \text{\bg}, & \text{otherwise}\end{cases}
@@ -256,21 +256,21 @@ DitHub~\cite{dithub2025} & NeurIPS 2025 & adapters chosen by class name (detecti
 
 % ====================================================================== 5
 \begin{frame}{\sect{5. Problem statement}}
-\small
-Open-vocabulary segmenters (CLIP pipelines and SAM 3) label remote-sensing images from class names alone, and
-their improvements are published as needing no labels. In practice a user can label a few tiles of the area to be
-mapped.
+\vspace{6pt}
+Open-vocabulary segmentation methods for remote sensing are compared at label-free, often unreported settings,
+and the value of a few labelled tiles of the target area is never measured. \textbf{This project measures what
+$n$ labelled tiles ($n$ = 5 to 200) are worth to a pretrained open-vocabulary segmenter, and which way of using
+them works best.}
 
-\vspace{8pt}
-\textbf{Problem.} Given a pretrained open-vocabulary segmenter and $n$ labelled tiles of a target dataset
-($n$ = 5 to 200), measure on held-out tiles of the same dataset:
+\vspace{10pt}
+\small
+\textbf{Research questions}, each answered on held-out tiles of the same dataset:
 \begin{enumerate}\setlength\itemsep{4pt}
-  \item why one threshold for all classes fails, and whether it can be set without labels;
-  \item the \textbf{price} of each published improvement: the fewest labelled tiles with which the older method,
-        given a threshold per class, matches the newer one;
-  \item the \textbf{best use} of the same $n$ tiles: per-class threshold and scale, learned class words, a small
-        trained network, fusion, or fine-tuning SAM 3;
-  \item what fine-tuning SAM 3 \textbf{costs} on classes that were never labelled.
+  \item Can the decision threshold be set without labels?
+  \item How many labelled tiles is each published improvement worth?
+  \item Which use of the same tiles gives the highest mIoU: per-class threshold and scale, learned class words, a
+        small trained network, fusion, or fine-tuning SAM 3?
+  \item What does fine-tuning SAM 3 cost on classes that were never labelled?
 \end{enumerate}
 \vspace{6pt}
 \smallnote{Datasets: LoveDA, ISPRS Potsdam, ISPRS Vaihingen, UAVid, DLRSD. Metric: mIoU over land-cover classes
