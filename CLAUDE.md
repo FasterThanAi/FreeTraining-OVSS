@@ -228,6 +228,8 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      FC-CLIP, WiSE-FT, calibrated stacking, deferral) `prereg/predict_sam3ft_scope.md` (Z1-Z6, user's go-ahead 25 Nov,
      ~11-12 h, stop at 20 h, `~/logs/sam3ft_scope.log`). Scope is prior art (`docs/PRIOR_ART_SCOPE.md`, full texts
      read 25 Nov); phase 1 (the anchor) only if Z1 passes and the user approves.
+  6. never-labelled pixels as negatives for the labelled words (P3's unit, one change; user's go-ahead 25 Nov,
+     "start with 1") `prereg/predict_sam3ft_neg.md` (N1-N5, ~8.5 h, stop at 12 h, `~/logs/sam3ft_neg.log`).
   Monitoring shells must not contain the runner names in their command line (the runners' `pgrep -f` would wait on them).
 - **Novelty round 2 (25 Nov, `docs/NOVELTY_ROUND2.md`):**
   - Result: no "never done before" task survived. Seven candidates were checked, and each has close prior work.
