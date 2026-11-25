@@ -58,3 +58,22 @@
       step 1000/1000: mean BCE 0.00873, grad norm 0.054, lr x0.007 (1323 s)
   potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     potsdam draw 0 Hs1000: FT_B 77.17, FT_A 77.20 (EV 300 tiles); 1.32 s/step, peak 5755 MB
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 500/500: mean BCE 0.03662, grad norm 0.604, lr x0.010 (671 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 n50: FT_B 79.01, FT_A 79.32 (EV 300 tiles); 1.34 s/step, peak 5753 MB
+      step 1000/1000: mean BCE 0.04053, grad norm 0.312, lr x0.007 (1340 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 n100: FT_B 80.55, FT_A 80.54 (EV 300 tiles); 1.34 s/step, peak 5753 MB
+      step 500/500: mean BCE 0.03396, grad norm 0.849, lr x0.010 (652 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 n50: FT_B 78.59, FT_A 79.17 (EV 300 tiles); 1.30 s/step, peak 5755 MB
+      step 1000/1000: mean BCE 0.03745, grad norm 1.192, lr x0.007 (1299 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 n100: FT_B 80.68, FT_A 80.67 (EV 300 tiles); 1.30 s/step, peak 5755 MB
+      step 500/500: mean BCE 0.03539, grad norm 0.133, lr x0.010 (669 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 n50: FT_B 80.27, FT_A 80.21 (EV 300 tiles); 1.34 s/step, peak 5755 MB
+      step 1000/1000: mean BCE 0.03795, grad norm 0.485, lr x0.007 (1356 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 n100: FT_B 80.56, FT_A 80.40 (EV 300 tiles); 1.36 s/step, peak 5755 MB

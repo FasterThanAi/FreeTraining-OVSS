@@ -58,3 +58,22 @@
       step 1000/1000: mean BCE 0.03489, grad norm 0.062, lr x0.007 (1817 s)
   uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
     uavid draw 0 Hs1000: FT_B 68.46, FT_A 68.39 (EV 70 tiles); 1.82 s/step, peak 5778 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 500/500: mean BCE 0.05711, grad norm 0.185, lr x0.010 (1085 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n50: FT_B 69.71, FT_A 69.65 (EV 70 tiles); 2.17 s/step, peak 5779 MB
+      step 1000/1000: mean BCE 0.05632, grad norm 0.163, lr x0.007 (2148 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n100: FT_B 70.29, FT_A 70.31 (EV 70 tiles); 2.15 s/step, peak 5776 MB
+      step 500/500: mean BCE 0.05322, grad norm 0.406, lr x0.010 (974 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n50: FT_B 69.76, FT_A 69.77 (EV 70 tiles); 1.95 s/step, peak 5777 MB
+      step 1000/1000: mean BCE 0.05461, grad norm 0.211, lr x0.007 (2119 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n100: FT_B 70.15, FT_A 70.20 (EV 70 tiles); 2.12 s/step, peak 5777 MB
+      step 500/500: mean BCE 0.05420, grad norm 0.397, lr x0.010 (893 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n50: FT_B 70.91, FT_A 70.82 (EV 70 tiles); 1.79 s/step, peak 5776 MB
+      step 1000/1000: mean BCE 0.05551, grad norm 0.859, lr x0.007 (2063 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n100: FT_B 70.67, FT_A 70.67 (EV 70 tiles); 2.06 s/step, peak 5776 MB
