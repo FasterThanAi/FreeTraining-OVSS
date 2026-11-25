@@ -1,0 +1,190 @@
+######## waiting for other GPU runners  Tue Nov 24 04:10:16 AM IST 2026
+  GPU free  Wed Nov 25 11:18:50 PM IST 2026
+######## 0 self-test, files, paths, disk  Wed Nov 25 11:18:50 PM IST 2026
+######## 1 smoke  Wed Nov 25 11:18:55 PM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  W = torch.load(out / ('W_%s_d%d_n%d.pt' % (a.dataset, d, N)), map_location='cpu')
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-W: copy 1 reloaded 46.16 vs phase 1 48.01 (limit 0.30)
+      step 1/3: mean BCE 0.33737, grad norm 3.166, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.23326, grad norm 1.845, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.45914, grad norm 5.662, lr x0.007 (7 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d0 n25: FT1 46.16, FT2 47.45, FTm 48.62, FT1C 41.49, FTmC 51.36 (EV 2 tiles)
+  smoke ok
+######## 2 runs  Wed Nov 25 11:20:02 PM IST 2026
+#### loveda  Wed Nov 25 11:20:02 PM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  W = torch.load(out / ('W_%s_d%d_n%d.pt' % (a.dataset, d, N)), map_location='cpu')
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-W: copy 1 reloaded 54.37 vs phase 1 54.35 (limit 0.30)
+      step 50/250: mean BCE 0.22729, grad norm 2.883, lr x0.632 (115 s)
+      step 100/250: mean BCE 0.15244, grad norm 0.972, lr x0.447 (218 s)
+      step 150/250: mean BCE 0.11704, grad norm 0.415, lr x0.365 (326 s)
+      step 200/250: mean BCE 0.09563, grad norm 0.563, lr x0.316 (440 s)
+      step 250/250: mean BCE 0.08539, grad norm 0.076, lr x0.014 (566 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d0 n25: FT1 54.37, FT2 51.45, FTm 54.03, FT1C 54.02, FTmC 54.50 (EV 300 tiles)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-W: copy 1 reloaded 54.75 vs phase 1 54.74 (limit 0.30)
+      step 50/250: mean BCE 0.24119, grad norm 1.193, lr x0.632 (114 s)
+      step 100/250: mean BCE 0.16634, grad norm 1.494, lr x0.447 (224 s)
+      step 150/250: mean BCE 0.11839, grad norm 4.239, lr x0.365 (330 s)
+      step 200/250: mean BCE 0.10218, grad norm 0.672, lr x0.316 (454 s)
+      step 250/250: mean BCE 0.08942, grad norm 1.019, lr x0.014 (561 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d1 n25: FT1 54.75, FT2 54.54, FTm 55.03, FT1C 54.36, FTmC 54.48 (EV 300 tiles)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 G-W: copy 1 reloaded 54.15 vs phase 1 54.16 (limit 0.30)
+      step 50/250: mean BCE 0.26098, grad norm 1.656, lr x0.632 (119 s)
+      step 100/250: mean BCE 0.17638, grad norm 1.086, lr x0.447 (233 s)
+      step 150/250: mean BCE 0.11733, grad norm 0.050, lr x0.365 (347 s)
+      step 200/250: mean BCE 0.09672, grad norm 3.988, lr x0.316 (454 s)
+      step 250/250: mean BCE 0.08154, grad norm 1.361, lr x0.014 (552 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d2 n25: FT1 54.15, FT2 52.67, FTm 53.94, FT1C 53.42, FTmC 53.19 (EV 300 tiles)
+ENS loveda DONE
+#### potsdam  Thu Nov 26 12:31:04 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  W = torch.load(out / ('W_%s_d%d_n%d.pt' % (a.dataset, d, N)), map_location='cpu')
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-W: copy 1 reloaded 77.78 vs phase 1 77.76 (limit 0.30)
+      step 50/250: mean BCE 0.12703, grad norm 0.935, lr x0.632 (64 s)
+      step 100/250: mean BCE 0.06227, grad norm 0.349, lr x0.447 (132 s)
+      step 150/250: mean BCE 0.04604, grad norm 0.653, lr x0.365 (207 s)
+      step 200/250: mean BCE 0.03694, grad norm 0.459, lr x0.316 (274 s)
+      step 250/250: mean BCE 0.02975, grad norm 0.327, lr x0.014 (339 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam d0 n25: FT1 77.78, FT2 77.17, FTm 77.97, FT1C 74.57, FTmC 75.51 (EV 300 tiles)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 G-W: copy 1 reloaded 77.28 vs phase 1 77.25 (limit 0.30)
+      step 50/250: mean BCE 0.13694, grad norm 0.826, lr x0.632 (66 s)
+      step 100/250: mean BCE 0.05470, grad norm 0.805, lr x0.447 (124 s)
+      step 150/250: mean BCE 0.04039, grad norm 0.089, lr x0.365 (187 s)
+      step 200/250: mean BCE 0.02845, grad norm 0.368, lr x0.316 (252 s)
+      step 250/250: mean BCE 0.02245, grad norm 0.169, lr x0.014 (309 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam d1 n25: FT1 77.28, FT2 77.46, FTm 77.34, FT1C 77.44, FTmC 77.12 (EV 300 tiles)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 G-W: copy 1 reloaded 77.94 vs phase 1 77.97 (limit 0.30)
+      step 50/250: mean BCE 0.15048, grad norm 1.093, lr x0.632 (67 s)
+      step 100/250: mean BCE 0.08265, grad norm 1.293, lr x0.447 (128 s)
+      step 150/250: mean BCE 0.05902, grad norm 0.661, lr x0.365 (193 s)
+      step 200/250: mean BCE 0.04303, grad norm 0.481, lr x0.316 (255 s)
+      step 250/250: mean BCE 0.03057, grad norm 0.322, lr x0.014 (325 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam d2 n25: FT1 77.94, FT2 77.40, FTm 77.88, FT1C 77.96, FTmC 78.02 (EV 300 tiles)
+ENS potsdam DONE
+#### vaihingen  Thu Nov 26 01:12:35 AM IST 2026
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  W = torch.load(out / ('W_%s_d%d_n%d.pt' % (a.dataset, d, N)), map_location='cpu')
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-W: copy 1 reloaded 79.59 vs phase 1 79.60 (limit 0.30)
+      step 50/250: mean BCE 0.11460, grad norm 2.117, lr x0.632 (63 s)
+      step 100/250: mean BCE 0.06234, grad norm 0.544, lr x0.447 (132 s)
+      step 150/250: mean BCE 0.04657, grad norm 0.632, lr x0.365 (203 s)
+      step 200/250: mean BCE 0.03710, grad norm 1.386, lr x0.316 (272 s)
+      step 250/250: mean BCE 0.03085, grad norm 0.906, lr x0.014 (344 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen d0 n25: FT1 79.59, FT2 79.57, FTm 79.82, FT1C 78.41, FTmC 79.04 (EV 300 tiles)
+  cache meta: bg_idx=5
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 G-W: copy 1 reloaded 78.44 vs phase 1 78.43 (limit 0.30)
+      step 50/250: mean BCE 0.12219, grad norm 0.457, lr x0.632 (69 s)
+      step 100/250: mean BCE 0.06524, grad norm 1.209, lr x0.447 (135 s)
+      step 150/250: mean BCE 0.04822, grad norm 0.472, lr x0.365 (198 s)
+      step 200/250: mean BCE 0.03877, grad norm 0.275, lr x0.316 (263 s)
+      step 250/250: mean BCE 0.03177, grad norm 0.212, lr x0.014 (321 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen d1 n25: FT1 78.44, FT2 78.39, FTm 79.03, FT1C 77.97, FTmC 79.15 (EV 300 tiles)
+  cache meta: bg_idx=5
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 G-W: copy 1 reloaded 78.49 vs phase 1 78.49 (limit 0.30)
+      step 50/250: mean BCE 0.10785, grad norm 0.630, lr x0.632 (68 s)
+      step 100/250: mean BCE 0.06179, grad norm 0.978, lr x0.447 (141 s)
+      step 150/250: mean BCE 0.04523, grad norm 0.844, lr x0.365 (208 s)
+      step 200/250: mean BCE 0.03634, grad norm 0.583, lr x0.316 (278 s)
+      step 250/250: mean BCE 0.02969, grad norm 0.654, lr x0.014 (338 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen d2 n25: FT1 78.49, FT2 78.03, FTm 78.57, FT1C 78.44, FTmC 78.27 (EV 300 tiles)
+ENS vaihingen DONE
+#### uavid  Thu Nov 26 01:55:06 AM IST 2026
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  W = torch.load(out / ('W_%s_d%d_n%d.pt' % (a.dataset, d, N)), map_location='cpu')
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-W: copy 1 reloaded 68.48 vs phase 1 68.49 (limit 0.30)
+      step 50/250: mean BCE 0.14096, grad norm 1.542, lr x0.632 (111 s)
+      step 100/250: mean BCE 0.08026, grad norm 1.023, lr x0.447 (209 s)
+      step 150/250: mean BCE 0.06709, grad norm 0.191, lr x0.365 (306 s)
+      step 200/250: mean BCE 0.05861, grad norm 0.316, lr x0.316 (416 s)
+      step 250/250: mean BCE 0.05321, grad norm 0.268, lr x0.014 (522 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid d0 n25: FT1 68.48, FT2 68.36, FTm 68.53, FT1C 69.28, FTmC 69.38 (EV 70 tiles)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 G-W: copy 1 reloaded 68.93 vs phase 1 68.95 (limit 0.30)
+      step 50/250: mean BCE 0.14987, grad norm 0.389, lr x0.632 (87 s)
+      step 100/250: mean BCE 0.07934, grad norm 1.114, lr x0.447 (201 s)
+      step 150/250: mean BCE 0.06560, grad norm 0.492, lr x0.365 (295 s)
+      step 200/250: mean BCE 0.05813, grad norm 0.152, lr x0.316 (381 s)
+      step 250/250: mean BCE 0.05336, grad norm 0.538, lr x0.014 (490 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid d1 n25: FT1 68.93, FT2 68.31, FTm 68.65, FT1C 70.94, FTmC 71.08 (EV 70 tiles)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 G-W: copy 1 reloaded 68.60 vs phase 1 68.61 (limit 0.30)
+      step 50/250: mean BCE 0.14613, grad norm 0.145, lr x0.632 (99 s)
+      step 100/250: mean BCE 0.08004, grad norm 0.826, lr x0.447 (191 s)
+      step 150/250: mean BCE 0.06450, grad norm 0.291, lr x0.365 (283 s)
+      step 200/250: mean BCE 0.05670, grad norm 0.751, lr x0.316 (394 s)
+      step 250/250: mean BCE 0.05194, grad norm 0.022, lr x0.014 (479 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid d2 n25: FT1 68.60, FT2 68.24, FTm 68.43, FT1C 71.15, FTmC 71.19 (EV 70 tiles)
+ENS uavid DONE
+#### dlrsd  Thu Nov 26 02:38:53 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  W = torch.load(out / ('W_%s_d%d_n%d.pt' % (a.dataset, d, N)), map_location='cpu')
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-W: copy 1 reloaded 43.20 vs phase 1 43.19 (limit 0.30)
+      step 50/250: mean BCE 0.10791, grad norm 2.412, lr x0.632 (158 s)
+      step 100/250: mean BCE 0.05257, grad norm 0.227, lr x0.447 (315 s)
+      step 150/250: mean BCE 0.03363, grad norm 1.558, lr x0.365 (475 s)
+      step 200/250: mean BCE 0.02538, grad norm 0.193, lr x0.316 (644 s)
+      step 250/250: mean BCE 0.02165, grad norm 0.042, lr x0.014 (806 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd d0 n25: FT1 43.20, FT2 44.40, FTm 44.24, FT1C 42.43, FTmC 42.65 (EV 300 tiles)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 G-W: copy 1 reloaded 41.46 vs phase 1 41.42 (limit 0.30)
+      step 50/250: mean BCE 0.11114, grad norm 0.492, lr x0.632 (155 s)
+      step 100/250: mean BCE 0.05240, grad norm 5.707, lr x0.447 (311 s)
+      step 150/250: mean BCE 0.04397, grad norm 0.020, lr x0.365 (478 s)
+      step 200/250: mean BCE 0.03216, grad norm 0.095, lr x0.316 (642 s)
+      step 250/250: mean BCE 0.02852, grad norm 0.211, lr x0.014 (808 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd d1 n25: FT1 41.46, FT2 43.12, FTm 41.86, FT1C 46.18, FTmC 46.04 (EV 300 tiles)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 G-W: copy 1 reloaded 45.89 vs phase 1 45.90 (limit 0.30)
+      step 50/250: mean BCE 0.11219, grad norm 2.083, lr x0.632 (159 s)
+      step 100/250: mean BCE 0.06656, grad norm 0.339, lr x0.447 (307 s)
+      step 150/250: mean BCE 0.04277, grad norm 0.652, lr x0.365 (440 s)
+      step 200/250: mean BCE 0.03612, grad norm 0.754, lr x0.316 (589 s)
+      step 250/250: mean BCE 0.02683, grad norm 0.004, lr x0.014 (751 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd d2 n25: FT1 45.89, FT2 51.44, FTm 49.33, FT1C 46.81, FTmC 48.71 (EV 300 tiles)
+ENS dlrsd DONE
+######## 3 scorecard  Thu Nov 26 04:05:16 AM IST 2026
+| E1 | ⭐ | full-tile copies explain UAVid: FTmC − FT1 ≥ +1.5 with interval > 0 on UAVid | uavid +1.88 [+1.19, +2.09] | ✅ |
+| E2 |  | the ensemble adds: FTm − FT1 > 0 with interval > 0 on ≥ 3 of 5 | loveda -0.09 [-0.33, +0.17], potsdam +0.06 [-0.20, +0.31], vaihingen +0.30 [+0.14, +0.50], uavid -0.14 [-0.23, -0.00], dlrsd +1.63 [+0.76, +2.45] | ⛔ |
+| E3 |  | the scale adds to a fine-tune: FT1C − FT1 > 0 with interval > 0 on ≥ 3 of 5 | loveda -0.49 [-0.74, -0.25], potsdam -1.01 [-1.66, -0.37], vaihingen -0.57 [-0.88, -0.30], uavid +1.79 [+1.08, +1.98], dlrsd +1.62 [+0.68, +2.47] | ⛔ |
+| E4 |  | half tiles + cross-fitting cost: FTmC − FTh ≥ +1.0 with interval > 0 on LoveDA and Potsdam | loveda +2.46 [+1.65, +3.26], potsdam +1.50 [+0.85, +2.24] | ✅ |
+| E5 |  | seed spread small: mean abs(FT2 − FT1) ≤ 1.0 on ≥ 4 of 5 | loveda 1.53, potsdam 0.44, vaihingen 0.18, uavid 0.37, dlrsd 2.81 | ⛔ |
+| E6 |  | P1's order survives the scale: FS − FT1C < 0 with interval < 0 on ≥ 3 of 5 | loveda -1.48 [-2.57, -0.34], potsdam -0.06 [-1.21, +1.06], vaihingen -0.37 [-0.92, +0.20], uavid -3.84 [-4.50, -2.56], dlrsd -3.48 [-5.22, -2.10] | ✅ |

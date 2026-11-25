@@ -1,0 +1,13 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-W: copy 1 reloaded 79.59 vs phase 1 79.60 (limit 0.30)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen d0 n25: FT1 79.59, FT2 79.57, FTm 79.82, FT1C 78.41, FTmC 79.04 (EV 300 tiles)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 G-W: copy 1 reloaded 78.44 vs phase 1 78.43 (limit 0.30)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen d1 n25: FT1 78.44, FT2 78.39, FTm 79.03, FT1C 77.97, FTmC 79.15 (EV 300 tiles)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 G-W: copy 1 reloaded 78.49 vs phase 1 78.49 (limit 0.30)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen d2 n25: FT1 78.49, FT2 78.03, FTm 78.57, FT1C 78.44, FTmC 78.27 (EV 300 tiles)

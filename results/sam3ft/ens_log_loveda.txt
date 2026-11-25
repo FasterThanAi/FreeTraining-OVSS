@@ -1,0 +1,13 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-W: copy 1 reloaded 54.37 vs phase 1 54.35 (limit 0.30)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d0 n25: FT1 54.37, FT2 51.45, FTm 54.03, FT1C 54.02, FTmC 54.50 (EV 300 tiles)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-W: copy 1 reloaded 54.75 vs phase 1 54.74 (limit 0.30)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d1 n25: FT1 54.75, FT2 54.54, FTm 55.03, FT1C 54.36, FTmC 54.48 (EV 300 tiles)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 G-W: copy 1 reloaded 54.15 vs phase 1 54.16 (limit 0.30)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda d2 n25: FT1 54.15, FT2 52.67, FTm 53.94, FT1C 53.42, FTmC 53.19 (EV 300 tiles)
