@@ -37,18 +37,20 @@
 \title[\textsc{End-Semester Review}]
 {\textsc{What Are a Few Labelled Tiles Worth?\\[2pt]
 Adapting SAM 3 to Open-Vocabulary\\ Remote-Sensing Segmentation}}
-\subtitle{\textsc{End-Semester Project Presentation}}
+\subtitle{\textsc{\small End-Semester Project Presentation}}
 \author[\textsc{P. Kumar, R. Gautam}]
-{ \textsc{\textbf{Priyanshu Kumar}} {\small(123CS0045)} \qquad \textsc{\textbf{Raj Gautam}} {\small(123AD0059)} \\[5pt]
-  \small{under the supervision of} \\
-  \small{Dr.\ Shounak Chakraborty \quad and \quad Dr.\ K.\ Sathya Babu} }
+{\begin{tabular}{c@{\hspace{1.6cm}}c}
+  \textsc{\textbf{Priyanshu Kumar}} & \textsc{\textbf{Raj Gautam}} \\
+  {\footnotesize 123CS0045} & {\footnotesize 123AD0059} \\[1pt]
+  {\scriptsize guide: Dr.\ Shounak Chakraborty} & {\scriptsize guide: Dr.\ K.\ Sathya Babu}
+\end{tabular}}
 \institute[]
 {
-  \includegraphics[height=0.95cm]{iiitdm_logo.png}\\[0.2em]
+  \includegraphics[height=0.7cm]{iiitdm_logo.png}\\[0.1em]
   \textsc{Department of Computer Science and Engineering,\\
   Indian Institute of Information Technology Design and Manufacturing Kurnool}
 }
-\date{November 2026}
+\date[November 2026]{November 2026}
 
 \begin{document}
 
@@ -328,8 +330,36 @@ Every experiment was written down with its predictions \textbf{before} it was ru
 failed prediction is reported as failed.
 \end{frame}
 
+% ====================================================================== 7
+% Results told as a story: step 1 threshold, step 2 scale, step 3 what published gains are worth,
+% step 4 learning from the tiles, step 5 fine-tuning SAM 3.
+\begin{frame}{\sect{7. Results --- the story in five steps}}
+\centering
+\vspace{4pt}
+\begin{tikzpicture}[
+  st/.style={draw=acc!70, fill=blue!4, rounded corners=3pt, align=center, font=\footnotesize,
+             text width=2.35cm, minimum height=1.9cm, inner sep=3pt},
+  arr/.style={-{Latex[length=2mm]}, line width=0.8pt, acc}]
+  \node[st] (a) at (0,0)   {\textbf{Step 1}\\[2pt] a threshold\\ per class};
+  \node[st] (b) at (2.95,0) {\textbf{Step 2}\\[2pt] a scale\\ per class};
+  \node[st] (c) at (5.9,0) {\textbf{Step 3}\\[2pt] what are published gains worth?};
+  \node[st] (d) at (8.85,0) {\textbf{Step 4}\\[2pt] learn from the tiles: words, network};
+  \node[st, draw=good, fill=green!5] (e) at (11.8,0) {\textbf{Step 5}\\[2pt] fine-tune\\ SAM 3};
+  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+  \node[font=\scriptsize, text=soft, align=center] at (1.475,-1.45) {no weights trained};
+  \node[font=\scriptsize, text=soft, align=center] at (10.325,-1.45) {weights trained on the labelled tiles};
+  \draw[soft, line width=0.4pt] (-1.15,-1.2) -- (4.1,-1.2);
+  \draw[soft, line width=0.4pt] (7.7,-1.2) -- (12.95,-1.2);
+\end{tikzpicture}
+
+\vspace{14pt}
+\small
+Each step uses the labelled tiles a little more. At every step the question is the same:
+\textbf{how much does it gain, on the same test tiles, for the same labels?}
+\end{frame}
+
 % ======================================================================
-\begin{frame}{\sect{6. Methodology --- the threshold law}}
+\begin{frame}{\sect{7. Step 1 --- a threshold per class: the threshold law}}
 \small
 Take one class. Lowering its threshold $\tau$ adds pixels to its prediction. When should we stop?
 
@@ -362,7 +392,7 @@ Lipton et al.~\cite{lipton2014}, written for IoU.}
 \end{frame}
 
 % ======================================================================
-\begin{frame}{\sect{6. Methodology --- the threshold law on real data}}
+\begin{frame}{\sect{7. Step 1 --- the threshold law on real data}}
 \centering
 \includegraphics[width=0.78\textwidth]{fig13_threshold_law.png}
 
@@ -372,7 +402,7 @@ Lipton et al.~\cite{lipton2014}, written for IoU.}
 \textcolor{blue!70!black}{\textbf{Blue}}: IoU of the class at each threshold; its peak is the best threshold. &
 \textcolor{red!75!black}{\textbf{Red}}: the share of pixels at that threshold that are correct. \\
 \textcolor{green!45!black}{\textbf{Green}}: the target $I/(1+I)$. Blue peaks where red crosses green. &
-LoveDA, classes water, forest and road. \\
+LoveDA test tiles; classes water, forest and road. \\
 \end{tabular}
 
 \keyline{The best thresholds are far apart (water \best{0.17}, forest \best{0.40}, road \best{0.54}) and the law
@@ -380,13 +410,15 @@ holds on \best{6 of 7} sets of scores. The red curve needs the true label of eac
 rules failed: \textbf{the threshold needs labels.}}
 \end{frame}
 
-% ====================================================================== 7
-\begin{frame}{\sect{7. Results --- per-class settings (200 tiles)}}
+% ======================================================================
+\begin{frame}{\sect{7. Step 1 and 2 --- what a threshold and a scale per class gain}}
+\smallnote{Labelled: 200 tiles per dataset. Test: held-out tiles of each dataset, scored with the official evaluator.}
+\vspace{2pt}
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=5.2cm, axis lines*=left, ymajorgrids, grid style={gray!25},
+\begin{axis}[width=0.92\linewidth, height=5.0cm, axis lines*=left, ymajorgrids, grid style={gray!25},
     tick label style={font=\scriptsize}, label style={font=\scriptsize},
     ybar, bar width=8pt, ymin=-0.5, ymax=7.8,
     symbolic x coords={LoveDA,Potsdam,Vaihingen,UAVid,DLRSD}, xtick=data,
@@ -397,27 +429,28 @@ rules failed: \textbf{the threshold needs labels.}}
     enlarge x limits=0.15]
   \addplot[fill=levT, draw=levT] coordinates {(LoveDA,1.36) (Potsdam,0.58) (Vaihingen,2.11) (UAVid,1.02) (DLRSD,1.42)};
   \addplot[fill=levW, draw=levW] coordinates {(LoveDA,0.86) (Potsdam,5.36) (Vaihingen,-0.01) (UAVid,6.65) (DLRSD,4.55)};
-  \legend{threshold per class, scale per class (added)}
+  \legend{threshold (step 1), scale (step 2, added)}
 \end{axis}
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.45\textwidth}
 \small
-\begin{itemize}\setlength\itemsep{7pt}
-  \item A threshold per class: \best{+0.6 to +2.1} mIoU.
-  \item A scale per class adds up to \best{+6.7} more (UAVid), and nothing on Vaihingen.
-  \item Both checked with the official evaluator on all five datasets.
-  \item No weights are trained; the fit runs on a CPU.
+\begin{itemize}\setlength\itemsep{6pt}
+  \item \textbf{Threshold}: decides \emph{whether} the winning class is kept. Gain \best{+0.6 to +2.1}.
+  \item \textbf{Scale}: multiplies each class's score before the winner is chosen, so it decides
+        \emph{which} class wins. It adds up to \best{+6.7} (UAVid), and nothing on Vaihingen.
+  \item No weights are trained; the fit takes minutes on a CPU.
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
 
 % ======================================================================
-\begin{frame}{\sect{7. Results --- are the recovered pixels correct?}}
+\begin{frame}{\sect{7. Step 2 --- are the recovered pixels correct?}}
+\smallnote{Labelled: 200 tiles per dataset. Test: held-out tiles of each dataset (LoveDA: 1469 tiles).}
 \centering
 \vspace{4pt}
-\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.42}\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l c cc cc@{}}
 \toprule
  & \textbf{published} & \multicolumn{2}{c}{\textbf{threshold + scale per class}} & \multicolumn{2}{c}{\textbf{fused with small network}} \\
@@ -431,7 +464,7 @@ DLRSD     & 6.29\%  & \bad{13.49\%}  & \best{67.1\%} & 2.46\%  & \best{84.3\%} \
 \bottomrule
 \end{tabular}
 
-\vspace{12pt}
+\vspace{10pt}
 \footnotesize
 \begin{tabular}{@{}p{0.92\textwidth}@{}}
 \textbf{Unlabelled}: share of land-cover pixels sent to \bg. \textbf{Recovered correct}: of the pixels that get a
@@ -442,7 +475,7 @@ and DLRSD the per-class rule leaves \emph{more} pixels unlabelled (in red): it t
 \end{frame}
 
 % ======================================================================
-\begin{frame}{\sect{7. Results --- how a gain is priced in labelled tiles}}
+\begin{frame}{\sect{7. Step 3 --- how a gain is priced in labelled tiles}}
 \begin{columns}[c]
 \begin{column}{0.50\textwidth}
 \centering
@@ -464,22 +497,25 @@ and DLRSD the per-class rule leaves \emph{more} pixels unlabelled (in red): it t
 \end{column}
 \begin{column}{0.47\textwidth}
 \small
-\begin{enumerate}\setlength\itemsep{6pt}
+Steps 1 and 2 need only a few labelled tiles. So we can ask what a published improvement is worth in tiles:
+\begin{enumerate}\setlength\itemsep{5pt}
   \item A newer method beats an older one by $\Delta$ mIoU, as published.
-  \item Give the \textbf{older} method $n$ labelled tiles to fit its per-class settings.
-  \item Its \textbf{price} is the smallest $n$ at which the older method gains $\Delta$.
+  \item Give the \textbf{older} method $n$ labelled tiles for its per-class settings.
+  \item The \textbf{price} is the smallest $n$ at which it gains $\Delta$.
 \end{enumerate}
-\vspace{4pt}
+\vspace{3pt}
 \footnotesize
-Example: on LoveDA, GEM beats SCLIP by $+2.26$. SCLIP with 5 labelled tiles gains the same, so the price of
-GEM is \textbf{5 tiles} (interval 4--6).
+Example: on LoveDA, GEM beats SCLIP by $+2.26$. SCLIP with 5 labelled tiles gains the same: the price of GEM is
+\textbf{5 tiles} (interval 4--6).
 \end{column}
 \end{columns}
 \end{frame}
 
 % ======================================================================
 % paper_audit/main.pdf Table V
-\begin{frame}{\sect{7. Results --- the price list}}
+\begin{frame}{\sect{7. Step 3 --- the price list}}
+\smallnote{Labelled: 0 to 200 tiles, 10 random draws. Test: all held-out tiles of each dataset. Land-cover mIoU.}
+\vspace{4pt}
 \footnotesize
 \centering
 {\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}llrr@{}}
@@ -501,20 +537,20 @@ Potsdam   & SegEarth-OV $\rightarrow$ SegEarth-OV3 (CLIP $\rightarrow$ SAM 3) & 
 \small
 Of 22 published steps, \best{17 are worth 200 labelled tiles or fewer}, at a median of \best{5 tiles}.
 The change of backbone to SAM 3 is worth \textbf{more than 200} on every dataset.
-
-\vspace{2pt}
-\smallnote{Land-cover mIoU. Interval: bootstrap over 10 draws of the labelled tiles and over test scenes.}
 \end{frame}
 
 % ======================================================================
-\begin{frame}{\sect{7. Results --- settings the papers do not report}}
+\begin{frame}{\sect{7. Step 3 --- settings the papers do not report}}
+\smallnote{Each row is a choice the authors make but do not report. The last column is what changing it does to
+mIoU, measured on our test tiles.}
+\vspace{4pt}
 \footnotesize
 \centering
 \begin{tabular}{@{}p{2.6cm}p{5.0cm}p{6.0cm}@{}}
 \toprule
 \textbf{Setting} & \textbf{What is left out} & \textbf{What it changes (mIoU)} \\
 \midrule
-Threshold & one value for all classes, choice not reported & per-class thresholds: up to $+2.1$; with scales up to $+6.7$ \\
+Threshold & one value for all classes, choice not reported & per-class thresholds (200 tiles): up to $+2.1$; with scales up to $+6.7$ \\
 Class words & which word names each class & one word: UAVid $+3.53$, Potsdam $-2.71$ under the same rule \\
 Area around a tile & tiles are cut from larger images & using the real surroundings, no labels: Potsdam $+4.25$, Vaihingen $+2.82$ \\
 Batch size & ConInfer uses other test images as context & batch 50 vs 8: $+2.8$ to $+3.2$; the sorted order beats 23 random orders \\
@@ -522,18 +558,19 @@ Test unit & tiles from one scene are correlated & 7 of 26 steps significant per 
 \bottomrule
 \end{tabular}
 
-\vspace{12pt}
+\vspace{10pt}
 \small
-Each of these settings moves results by as much as a typical published improvement.
+Each hidden setting moves results by as much as a typical published improvement ($+1$ to $+3$).
 \end{frame}
 
 % ======================================================================
 % paper_audit/main.pdf Table XI
-\begin{frame}{\sect{7. Results --- recent methods at equal labels}}
+\begin{frame}{\sect{7. Step 3 --- recent methods at equal labels}}
+\smallnote{Labelled: the same 200 tiles for both methods, 3 random draws. Test: all held-out tiles. Newer minus
+older, land-cover mIoU, mean of 3 draws.}
+\vspace{3pt}
 \footnotesize
 \centering
-Newer minus older method, land-cover mIoU, mean of 3 draws.
-\textbf{Published}: each at its own setting. \textbf{Equal labels}: both tuned on the same 200 tiles.\\[5pt]
 {\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}llcccc@{}}
 \toprule
 \textbf{Newer method} & \textbf{vs older} & \textbf{Dataset} & \textbf{published} & \textbf{equal labels} & \textbf{draws ahead} \\
@@ -550,67 +587,106 @@ CPR-SAM3 (preprint)$^\dagger$ & SegEarth-OV3 & Vaihingen & $+1.62$ & \bad{$-0.90
 \bottomrule
 \end{tabular}}
 
-\vspace{8pt}
-\small
-Most leads shrink or reverse once the older method gets the same labels. Only ConInfer at its published batch
-keeps a clear lead, on Potsdam ($+1.60$).
+\vspace{3pt}
+\footnotesize
+\textbf{Published}: each method at its own setting. \textbf{Equal labels}: both get per-class settings from the
+same tiles. Most leads shrink or reverse; only ConInfer at its published batch keeps a clear lead, on Potsdam.
 
 \smallnote{$^\dagger$ For CPR-SAM3 the labels choose its output family, the one choice its code exposes.}
 \end{frame}
 
 % ======================================================================
-% results/sam3ft/SCORECARD.md (n = 25) and SCORECARD_fuse.md (fine-tuned + network)
-\begin{frame}{\sect{7. Results --- the best use of 25 labelled tiles}}
+% results/sam3ft/SCORECARD.md: P_C (tuned), L_B (words), SS (network), FS (fused) at n = 5 and 25
+\begin{frame}{\sect{7. Step 4 --- learning from the tiles: class words and a small network}}
+\smallnote{Labelled: 5 or 25 tiles, 3 random draws. Test: 300 held-out tiles per draw (UAVid: all 70 frames).
+Land-cover mIoU, mean of 3 draws. Bold: best use at that budget.}
+\vspace{3pt}
 \footnotesize
 \centering
-Land-cover mIoU, mean of 3 draws; every column uses the same 25 tiles and the same test tiles.\\[5pt]
-{\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lccccccc@{}}
+{\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}l c cccc cccc@{}}
 \toprule
-& \textbf{published} & \textbf{tuned} & \textbf{class words} & \textbf{network} & \textbf{fused} & \textbf{fine-tuned} & \textbf{fine-tuned + network} \\
+& & \multicolumn{4}{c}{\textbf{5 labelled tiles}} & \multicolumn{4}{c}{\textbf{25 labelled tiles}} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+& \textbf{published} & tuned & words & network & fused & tuned & words & network & fused \\
 \midrule
-LoveDA    & 47.72 & 46.93 & 48.17 & 53.28 & 52.46 & 54.42 & \best{56.37} \\
-Potsdam   & 66.04 & 71.18 & 69.67 & 71.73 & 76.60 & 77.66 & \best{77.67} \\
-Vaihingen & 71.52 & 73.45 & 75.39 & 74.06 & 77.91 & 78.84 & \best{80.10} \\
-UAVid     & 57.15 & 64.66 & 65.17 & 62.41 & 66.61 & 68.69 & \best{71.04} \\
-DLRSD     & 38.01 & 38.30 & 39.77 & 43.42 & 41.66 & 43.51 & \best{43.77} \\
+LoveDA    & 47.72 & 44.64 & 45.27 & \bad{39.71} & 44.54 & 46.93 & 48.17 & \best{53.28} & 52.46 \\
+Potsdam   & 66.04 & 70.06 & 69.02 & \bad{58.14} & \best{70.81} & 71.18 & 69.67 & 71.73 & \best{76.60} \\
+Vaihingen & 71.52 & 72.43 & \best{74.62} & \bad{63.86} & 74.40 & 73.45 & 75.39 & 74.06 & \best{77.91} \\
+UAVid     & 57.15 & 63.61 & \best{64.73} & \bad{52.47} & 63.40 & 64.66 & 65.17 & 62.41 & \best{66.61} \\
+DLRSD     & 38.01 & 32.02 & \best{37.64} & \bad{14.39} & 32.50 & 38.30 & 39.77 & \best{43.42} & 41.66 \\
 \bottomrule
 \end{tabular}}
 
-\vspace{10pt}
+\vspace{8pt}
 \small
 \begin{itemize}\setlength\itemsep{4pt}
-  \item Fine-tuning SAM 3 beats tuning its thresholds and scales by \best{+4.0 to +7.5} on all five datasets.
-  \item Adding the small network to the fine-tuned model beats the fused published model by \best{+1.1 to +4.4},
-        on all five.
+  \item \textbf{Words}: a learned prompt per class. \textbf{Network}: SegFormer trained on the tiles alone.
+        \textbf{Fused}: SAM 3 scores combined with the network.
+  \item With 5 tiles the network alone fails, and nothing beats the published model on LoveDA and DLRSD.
+  \item With 25 tiles, the network or the fused model is best on all five datasets.
 \end{itemize}
-\smallnote{Published: SegEarth-OV3 on the same 300 test tiles per draw (hence 47.72 on LoveDA, not 47.38 on the full split).}
 \end{frame}
 
 % ======================================================================
-% results/sam3ft/SCORECARD.md (F6), results/sam3ft/unseen_flow.json
-\begin{frame}{\sect{7. Results --- the cost on classes nobody labelled}}
-\small
-A fixed third of the classes is never labelled; SAM 3 is fine-tuned on 200 tiles of the rest.\\[6pt]
+% results/sam3ft/SCORECARD.md (FS, FT at 5 / 25 / 200) and SCORECARD_fuse.md (fine-tuned + network at 25)
+\begin{frame}{\sect{7. Step 5 --- fine-tuning SAM 3}}
+\smallnote{Labelled: 5, 25 or 200 tiles, 3 random draws. Test: 300 held-out tiles per draw (UAVid: all 70 frames).
+Land-cover mIoU, mean of 3 draws.}
+\vspace{1pt}
+\footnotesize
+\centering
+\renewcommand{\arraystretch}{1.12}{\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}l c cc ccc cc@{}}
+\toprule
+& & \multicolumn{2}{c}{\textbf{5 tiles}} & \multicolumn{3}{c}{\textbf{25 tiles}} & \multicolumn{2}{c}{\textbf{200 tiles}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+& \textbf{published} & fused & \textbf{fine-tuned} & fused & \textbf{fine-tuned} & \textbf{+ network} & fused & \textbf{fine-tuned} \\
+\midrule
+LoveDA    & 47.72 & 44.54 & \best{47.11} & 52.46 & 54.42 & \best{56.37} & \best{61.32} & 59.95 \\
+Potsdam   & 66.04 & 70.81 & \best{72.75} & 76.60 & 77.66 & \best{77.67} & 80.61 & \best{81.13} \\
+Vaihingen & 71.52 & 74.40 & \best{76.06} & 77.91 & 78.84 & \best{80.10} & 81.34 & \best{81.68} \\
+UAVid     & 57.15 & 63.40 & \best{65.87} & 66.61 & 68.69 & \best{71.04} & 69.00 & \best{71.22} \\
+DLRSD     & 38.01 & 32.50 & \best{39.48} & 41.66 & 43.51 & \best{43.77} & \best{69.38} & 67.32 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\footnotesize
+\begin{itemize}\setlength\itemsep{2pt}
+  \item \textbf{Fine-tuned}: SAM 3's decoder (40.5M parameters) trained with SAM 3's own few-shot recipe; the
+        encoders stay frozen. \textbf{+ network}: fine-tuned SAM 3 fused with the small network.
+  \item With 5 and 25 tiles, fine-tuning beats every earlier use on all five datasets (LoveDA at 5 tiles is still
+        below the published model).
+  \item With 200 tiles they are close: fused leads on LoveDA; on DLRSD the network alone is best (72.21).
+\end{itemize}
+\end{frame}
+
+% ======================================================================
+% results/sam3ft/SCORECARD.md (F6, L_U - P_U), results/sam3ft/unseen_flow.json
+\begin{frame}{\sect{7. Step 5 --- the cost on classes nobody labelled}}
+\smallnote{Labelled: 200 tiles with a fixed third of the classes never labelled, 3 random draws. Test: 300 held-out
+tiles per draw. Measured at 200 tiles only; 25 tiles is not yet run.}
+\vspace{3pt}
 \centering
 \footnotesize
-\begin{tabular}{@{}llccc@{}}
+{\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}ll cc cc@{}}
 \toprule
-& & \textbf{IoU change on} & \multicolumn{2}{c}{\textbf{their pixels given to a labelled class}} \\
-\cmidrule(l){4-5}
-\textbf{Dataset} & \textbf{never labelled} & \textbf{these classes} & published & fine-tuned \\
+& & \multicolumn{2}{c}{\textbf{IoU change on these classes}} & \multicolumn{2}{c}{\textbf{their pixels taken by labelled classes}} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+\textbf{Dataset} & \textbf{never labelled} & class words & \textbf{fine-tuned} & published & fine-tuned \\
 \midrule
-LoveDA    & road, forest     & \bad{$-10.48$} & 11.4\% & 9.7\% \\
-Potsdam   & building, car    & $+0.65$        & 5.7\%  & 16.3\% \\
-Vaihingen & building, car    & \bad{$-18.41$} & 3.6\%  & \bad{22.9\%} \\
-UAVid     & road, vegetation & \bad{$-4.89$}  & 3.7\%  & 8.3\% \\
-DLRSD     & 6 of 17 classes  & \bad{$-4.81$}  & 19.0\% & \bad{33.1\%} \\
+LoveDA    & road, forest     & $+1.31$ & \bad{$-10.48$} & 11.4\% & 9.7\% \\
+Potsdam   & building, car    & $-0.01$ & $+0.65$        & 5.7\%  & 16.3\% \\
+Vaihingen & building, car    & $-0.44$ & \bad{$-18.41$} & 3.6\%  & \bad{22.9\%} \\
+UAVid     & road, vegetation & $+3.46$ & \bad{$-4.89$}  & 3.7\%  & 8.3\% \\
+DLRSD     & 6 of 17 classes  & $+4.00$ & \bad{$-4.81$}  & 19.0\% & \bad{33.1\%} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 
 \vspace{8pt}
 \raggedright\small
-Fine-tuning makes the labelled classes take over unlabelled ones, and on LoveDA more pixels go to \bg{}
-(34.1\% $\rightarrow$ 54.2\%). Learned class words do not cause this loss.
+Learned class words leave the unlabelled classes intact; fine-tuning damages them on 4 of 5 datasets. Their pixels
+are taken over by labelled classes (Vaihingen 3.6\% $\rightarrow$ 22.9\%), or on LoveDA sent to \bg{}
+(34.1\% $\rightarrow$ 54.2\%).
 
 \smallnote{Being tested now: in training, the unlabelled classes were neither positive nor negative examples.
 We are re-training with them as negatives for the labelled classes.}
