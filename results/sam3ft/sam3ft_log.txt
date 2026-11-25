@@ -861,3 +861,157 @@ TRAIN dlrsd E25 DONE
 | F7 |  | training the top 8 ViT blocks adds: with 25 tiles FTE − FT > 0 with interval > 0 on ≥ 3 of 5 (predicted to fail) | loveda +1.26 [+0.68, +1.83], potsdam +0.50 [+0.07, +0.94], vaihingen +0.55 [+0.32, +0.80], uavid +0.66 [+0.33, +1.07], dlrsd +5.55 [+4.17, +6.77] | ✅ |
 | F8 | ⭐ | the fused student also beats the deeper fine-tune: with 25 tiles FS − FTE > 0 with interval > 0 on ≥ 3 of 5 | loveda -3.22 [-4.19, -2.21], potsdam -1.56 [-2.48, -0.72], vaihingen -1.48 [-2.03, -0.97], uavid -2.73 [-3.56, -1.73], dlrsd -7.39 [-9.32, -5.82] | ⛔ |
 | F9 |  | tuning does not change F1: draw 0, 25 tiles, FS − (best of four fine-tuning settings, chosen on the evaluation tiles) > 0 on ≥ 3 of 5 (point estimates; hindsight) | loveda missing, potsdam missing, vaihingen missing, uavid missing, dlrsd missing | ⏳ pending |
+  committed (P4)
+Created autostash: 93fc53d
+Applied autostash.
+  pushed (P4)
+######## P5: units Hlr025,Hlr4,Hs1000  Wed Nov 25 02:18:25 AM IST 2026
+#### loveda Hlr025,Hlr4,Hs1000  Wed Nov 25 02:18:25 AM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 Hlr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.24392, grad norm 1.718, lr x0.632 (121 s)
+      step 100/250: mean BCE 0.18987, grad norm 1.415, lr x0.447 (234 s)
+      step 150/250: mean BCE 0.17064, grad norm 0.624, lr x0.365 (366 s)
+      step 200/250: mean BCE 0.15573, grad norm 2.722, lr x0.316 (477 s)
+      step 250/250: mean BCE 0.14712, grad norm 0.995, lr x0.014 (596 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 Hlr025: FT_B 51.85, FT_A 51.38 (EV 300 tiles); 2.38 s/step, peak 5870 MB
+  loveda draw 0 Hlr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.22560, grad norm 0.829, lr x0.632 (110 s)
+      step 100/250: mean BCE 0.13348, grad norm 0.433, lr x0.447 (223 s)
+      step 150/250: mean BCE 0.10271, grad norm 0.368, lr x0.365 (341 s)
+      step 200/250: mean BCE 0.08286, grad norm 0.514, lr x0.316 (449 s)
+      step 250/250: mean BCE 0.06774, grad norm 0.278, lr x0.014 (568 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 Hlr4: FT_B 53.43, FT_A 52.74 (EV 300 tiles); 2.27 s/step, peak 5863 MB
+  loveda draw 0 Hs1000: 25 tiles, 1000 steps, lr x1, top blocks 0
+      step 200/1000: mean BCE 0.14736, grad norm 3.070, lr x0.316 (521 s)
+      step 400/1000: mean BCE 0.07447, grad norm 0.560, lr x0.224 (990 s)
+      step 600/1000: mean BCE 0.05562, grad norm 0.563, lr x0.183 (1451 s)
+      step 800/1000: mean BCE 0.04690, grad norm 0.035, lr x0.158 (1922 s)
+      step 1000/1000: mean BCE 0.04131, grad norm 0.382, lr x0.007 (2380 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 Hs1000: FT_B 51.42, FT_A 51.38 (EV 300 tiles); 2.38 s/step, peak 5867 MB
+TRAIN loveda Hlr025,Hlr4,Hs1000 DONE
+#### potsdam Hlr025,Hlr4,Hs1000  Wed Nov 25 03:37:26 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 Hlr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.14899, grad norm 1.905, lr x0.632 (67 s)
+      step 100/250: mean BCE 0.09234, grad norm 0.558, lr x0.447 (133 s)
+      step 150/250: mean BCE 0.07696, grad norm 0.505, lr x0.365 (206 s)
+      step 200/250: mean BCE 0.06719, grad norm 0.393, lr x0.316 (277 s)
+      step 250/250: mean BCE 0.06059, grad norm 1.323, lr x0.014 (347 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 Hlr025: FT_B 76.00, FT_A 75.82 (EV 300 tiles); 1.39 s/step, peak 5754 MB
+  potsdam draw 0 Hlr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.13038, grad norm 1.289, lr x0.632 (63 s)
+      step 100/250: mean BCE 0.06621, grad norm 0.271, lr x0.447 (123 s)
+      step 150/250: mean BCE 0.04592, grad norm 0.449, lr x0.365 (185 s)
+      step 200/250: mean BCE 0.03013, grad norm 0.206, lr x0.316 (259 s)
+      step 250/250: mean BCE 0.02249, grad norm 0.217, lr x0.014 (331 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 Hlr4: FT_B 78.49, FT_A 78.48 (EV 300 tiles); 1.33 s/step, peak 5755 MB
+  potsdam draw 0 Hs1000: 25 tiles, 1000 steps, lr x1, top blocks 0
+      step 200/1000: mean BCE 0.06805, grad norm 0.257, lr x0.316 (278 s)
+      step 400/1000: mean BCE 0.02574, grad norm 1.520, lr x0.224 (528 s)
+      step 600/1000: mean BCE 0.01512, grad norm 0.037, lr x0.183 (797 s)
+      step 800/1000: mean BCE 0.01098, grad norm 0.123, lr x0.158 (1070 s)
+      step 1000/1000: mean BCE 0.00873, grad norm 0.054, lr x0.007 (1323 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 Hs1000: FT_B 77.17, FT_A 77.20 (EV 300 tiles); 1.32 s/step, peak 5755 MB
+TRAIN potsdam Hlr025,Hlr4,Hs1000 DONE
+#### vaihingen Hlr025,Hlr4,Hs1000  Wed Nov 25 04:22:51 AM IST 2026
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 Hlr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.13512, grad norm 0.400, lr x0.632 (70 s)
+      step 100/250: mean BCE 0.08467, grad norm 0.733, lr x0.447 (138 s)
+      step 150/250: mean BCE 0.07307, grad norm 0.722, lr x0.365 (200 s)
+      step 200/250: mean BCE 0.06514, grad norm 0.822, lr x0.316 (266 s)
+      step 250/250: mean BCE 0.06047, grad norm 0.703, lr x0.014 (338 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 Hlr025: FT_B 78.28, FT_A 78.69 (EV 300 tiles); 1.35 s/step, peak 5750 MB
+  vaihingen draw 0 Hlr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.11733, grad norm 0.675, lr x0.632 (69 s)
+      step 100/250: mean BCE 0.06200, grad norm 0.363, lr x0.447 (137 s)
+      step 150/250: mean BCE 0.04013, grad norm 0.459, lr x0.365 (195 s)
+      step 200/250: mean BCE 0.02802, grad norm 0.137, lr x0.316 (264 s)
+      step 250/250: mean BCE 0.01971, grad norm 0.263, lr x0.014 (330 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 Hlr4: FT_B 80.59, FT_A 80.71 (EV 300 tiles); 1.32 s/step, peak 5757 MB
+  vaihingen draw 0 Hs1000: 25 tiles, 1000 steps, lr x1, top blocks 0
+      step 200/1000: mean BCE 0.06444, grad norm 0.330, lr x0.316 (278 s)
+      step 400/1000: mean BCE 0.02459, grad norm 0.260, lr x0.224 (555 s)
+      step 600/1000: mean BCE 0.01566, grad norm 0.436, lr x0.183 (808 s)
+      step 800/1000: mean BCE 0.01130, grad norm 0.334, lr x0.158 (1086 s)
+      step 1000/1000: mean BCE 0.00877, grad norm 0.017, lr x0.007 (1355 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 Hs1000: FT_B 79.29, FT_A 79.27 (EV 300 tiles); 1.35 s/step, peak 5754 MB
+TRAIN vaihingen Hlr025,Hlr4,Hs1000 DONE
+#### uavid Hlr025,Hlr4,Hs1000  Wed Nov 25 05:08:58 AM IST 2026
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 Hlr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.17945, grad norm 0.982, lr x0.632 (99 s)
+      step 100/250: mean BCE 0.11801, grad norm 1.514, lr x0.447 (199 s)
+      step 150/250: mean BCE 0.09619, grad norm 0.151, lr x0.365 (301 s)
+      step 200/250: mean BCE 0.08538, grad norm 0.258, lr x0.316 (409 s)
+      step 250/250: mean BCE 0.07955, grad norm 0.276, lr x0.014 (516 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 Hlr025: FT_B 67.76, FT_A 67.37 (EV 70 tiles); 2.06 s/step, peak 5779 MB
+  uavid draw 0 Hlr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.13742, grad norm 0.273, lr x0.632 (105 s)
+      step 100/250: mean BCE 0.07187, grad norm 0.558, lr x0.447 (220 s)
+      step 150/250: mean BCE 0.05542, grad norm 0.056, lr x0.365 (331 s)
+      step 200/250: mean BCE 0.04715, grad norm 0.080, lr x0.316 (430 s)
+      step 250/250: mean BCE 0.04167, grad norm 0.086, lr x0.014 (551 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 Hlr4: FT_B 68.29, FT_A 68.19 (EV 70 tiles); 2.20 s/step, peak 5776 MB
+  uavid draw 0 Hs1000: 25 tiles, 1000 steps, lr x1, top blocks 0
+      step 200/1000: mean BCE 0.08738, grad norm 0.134, lr x0.316 (381 s)
+      step 400/1000: mean BCE 0.04895, grad norm 0.266, lr x0.224 (714 s)
+      step 600/1000: mean BCE 0.04168, grad norm 0.315, lr x0.183 (1091 s)
+      step 800/1000: mean BCE 0.03760, grad norm 0.162, lr x0.158 (1459 s)
+      step 1000/1000: mean BCE 0.03489, grad norm 0.062, lr x0.007 (1817 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 Hs1000: FT_B 68.46, FT_A 68.39 (EV 70 tiles); 1.82 s/step, peak 5778 MB
+TRAIN uavid Hlr025,Hlr4,Hs1000 DONE
+#### dlrsd Hlr025,Hlr4,Hs1000  Wed Nov 25 06:05:28 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 Hlr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.10314, grad norm 1.675, lr x0.632 (167 s)
+      step 100/250: mean BCE 0.06779, grad norm 4.426, lr x0.447 (312 s)
+      step 150/250: mean BCE 0.05268, grad norm 0.223, lr x0.365 (463 s)
+      step 200/250: mean BCE 0.04425, grad norm 0.109, lr x0.316 (635 s)
+      step 250/250: mean BCE 0.03943, grad norm 1.411, lr x0.014 (785 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 Hlr025: FT_B 36.42, FT_A 36.95 (EV 300 tiles); 3.14 s/step, peak 5751 MB
+  dlrsd draw 0 Hlr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.13127, grad norm 3.358, lr x0.632 (164 s)
+      step 100/250: mean BCE 0.06150, grad norm 1.486, lr x0.447 (313 s)
+      step 150/250: mean BCE 0.03608, grad norm 0.104, lr x0.365 (456 s)
+      step 200/250: mean BCE 0.02410, grad norm 0.019, lr x0.316 (619 s)
+      step 250/250: mean BCE 0.01867, grad norm 0.342, lr x0.014 (766 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 Hlr4: FT_B 49.36, FT_A 49.69 (EV 300 tiles); 3.07 s/step, peak 5751 MB
+  dlrsd draw 0 Hs1000: 25 tiles, 1000 steps, lr x1, top blocks 0
+      step 200/1000: mean BCE 0.05372, grad norm 0.062, lr x0.316 (636 s)
+      step 400/1000: mean BCE 0.01827, grad norm 0.019, lr x0.224 (1251 s)
+      step 600/1000: mean BCE 0.01370, grad norm 0.072, lr x0.183 (1824 s)
+      step 800/1000: mean BCE 0.01135, grad norm 0.065, lr x0.158 (2424 s)
+      step 1000/1000: mean BCE 0.00956, grad norm 0.022, lr x0.007 (3037 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 Hs1000: FT_B 45.53, FT_A 46.07 (EV 300 tiles); 3.04 s/step, peak 5751 MB
+TRAIN dlrsd Hlr025,Hlr4,Hs1000 DONE
+| F1 | ⭐ | with 25 labelled tiles, the fused student beats SAM 3 fine-tuned on the same 25: FS − FT > 0 with its scene interval > 0 on ≥ 3 of 5 | loveda -1.96 [-3.00, -0.84], potsdam -1.06 [-1.91, -0.24], vaihingen -0.93 [-1.45, -0.42], uavid -2.07 [-2.75, -1.09], dlrsd -1.85 [-3.74, -0.41] | ⛔ |
+| F2 |  | the same with 200 tiles: FS − FT > 0 with interval > 0 on ≥ 3 of 5 | loveda +1.37 [+0.44, +2.19], potsdam -0.53 [-1.44, +0.30], vaihingen -0.34 [-0.83, +0.21], uavid -2.23 [-2.82, -1.55], dlrsd +2.07 [-0.24, +3.94] | ⛔ |
+| F3 |  | fine-tuning is a real competitor: with 25 tiles FT − P_C > 0 with interval > 0 on ≥ 3 of 5 | loveda +7.49 [+5.90, +8.85], potsdam +6.48 [+5.32, +7.56], vaihingen +5.39 [+4.73, +6.11], uavid +4.03 [+2.80, +4.60], dlrsd +5.20 [+3.58, +7.13] | ✅ |
+| F4 |  | training the weights beats training the prompt: with 25 tiles FT − L_B > 0 with interval > 0 on ≥ 3 of 5 | loveda +6.24 [+4.67, +7.79], potsdam +7.99 [+6.60, +9.30], vaihingen +3.45 [+2.81, +4.15], uavid +3.52 [+3.02, +4.71], dlrsd +3.73 [+2.15, +5.64] | ✅ |
+| F5 |  | with 5 tiles fine-tuning does no harm: FT − P_A ≥ 0 on ≥ 3 of 5 | loveda -0.62 [-1.57, +0.44], potsdam +6.71 [+5.61, +7.87], vaihingen +4.53 [+3.43, +5.70], uavid +8.72 [+6.63, +10.56], dlrsd +1.47 [-0.38, +3.32] | ✅ |
+| F6 | ⭐ | fine-tuning costs the open vocabulary: on classes never labelled (200 tiles), FT_U − P_U < -0.5 on ≥ 3 of 5 (Stage B: learned prompts did not, B3) | loveda -10.48 [-12.29, -8.64], potsdam +0.65 [-0.85, +2.26], vaihingen -18.41 [-21.27, -15.46], uavid -4.89 [-7.60, -2.59], dlrsd -4.81 [-6.70, -3.01] | ✅ |
+| F7 |  | training the top 8 ViT blocks adds: with 25 tiles FTE − FT > 0 with interval > 0 on ≥ 3 of 5 (predicted to fail) | loveda +1.26 [+0.68, +1.83], potsdam +0.50 [+0.07, +0.94], vaihingen +0.55 [+0.32, +0.80], uavid +0.66 [+0.33, +1.07], dlrsd +5.55 [+4.17, +6.77] | ✅ |
+| F8 | ⭐ | the fused student also beats the deeper fine-tune: with 25 tiles FS − FTE > 0 with interval > 0 on ≥ 3 of 5 | loveda -3.22 [-4.19, -2.21], potsdam -1.56 [-2.48, -0.72], vaihingen -1.48 [-2.03, -0.97], uavid -2.73 [-3.56, -1.73], dlrsd -7.39 [-9.32, -5.82] | ⛔ |
+| F9 |  | tuning does not change F1: draw 0, 25 tiles, FS − (best of four fine-tuning settings, chosen on the evaluation tiles) > 0 on ≥ 3 of 5 (point estimates; hindsight) | loveda -4.57 (best n25), potsdam -1.80 (best Hlr4), vaihingen -1.97 (best Hlr4), uavid -2.10 (best n25), dlrsd -11.68 (best Hlr4) | ⛔ |
