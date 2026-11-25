@@ -69,7 +69,9 @@ mixes the trained and the frozen classifier with one weight for training classes
 α = 0, β = 1 is scope. ZiRa (NeurIPS 2024) keeps zero-shot ability with an L1 penalty on an added branch's output and
 measures it on another dataset (COCO); no class routing. What remains possible: the measurement of the routes, and
 the anchor, only if a perfect anchor beats the best known remedy. Phase 0 (`prereg/predict_sam3ft_scope.md`) measures
-that before anything is built. The status below is the earlier one, kept as written.
+that before anything is built. The status below is the earlier one, kept as written. **Round 2 (25 Nov, later):
+`docs/NOVELTY_ROUND2.md`. No "never done before" task survived the search. It also flags that the never-labelled unit
+gave the labelled words no negatives on never-labelled pixels.**
 
 Earlier status (prior-art status, 25 Nov; abstracts only, full texts owed before any claim):
 

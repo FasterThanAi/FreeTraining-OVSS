@@ -229,6 +229,14 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      ~11-12 h, stop at 20 h, `~/logs/sam3ft_scope.log`). Scope is prior art (`docs/PRIOR_ART_SCOPE.md`, full texts
      read 25 Nov); phase 1 (the anchor) only if Z1 passes and the user approves.
   Monitoring shells must not contain the runner names in their command line (the runners' `pgrep -f` would wait on them).
+- **Novelty round 2 (25 Nov, `docs/NOVELTY_ROUND2.md`):**
+  - Result: no "never done before" task survived. Seven candidates were checked, and each has close prior work.
+  - Read or searched: SAM 3 §A.3 (verification-based domain adaptation); Benenson & Ferrari (yes/no supervision);
+    iSAGE (human-in-the-loop remote sensing); Lu et al. (area statistics); OmniOVCD and MemOVCD (change detection).
+  - **Caveat on F6:** Stage B and P3 set never-labelled pixels to unlabelled for every word, so labelled words got no
+    negatives there. A cheap retrain test is proposed, needing the user's go-ahead.
+  - Yes/no verification at equal human time is new only as a measurement. Feasibility, descriptive:
+    `scripts/verify_feasibility.py`, `results/verify/feasibility.json`.
 
 ✅ **REVISION CPU CHECKS SCORED 14 Nov (`6782fc7`, `results/revision_cpu/SCORECARD.md`): R1a–R1d ✅ R2a–R2d ✅ R3a–R3d ✅.**
 - R1 LoveDA, evaluation tiles touching no labelled tile: fused − tuned at 25 +5.22 [+4.11, +6.36] (all tiles +5.53);
