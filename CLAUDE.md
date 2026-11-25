@@ -223,7 +223,11 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      `~/logs/sam3ft_f200.log`);
   3. FT with labels from one LoveDA region `prereg/predict_sam3ft_region.md` (R1-R4, ~3 h, `~/logs/sam3ft_region.log`);
   4. per-pixel transitions published × FT at 25 (saved weights) and 5 (same-seed retrain)
-     `prereg/predict_sam3ft_pixels.md` (X1-X3, descriptive, user's request, ~4-6 h, `~/logs/sam3ft_pixels.log`).
+     `prereg/predict_sam3ft_pixels.md` (X1-X3, descriptive, user's request, ~4-6 h, `~/logs/sam3ft_pixels.log`);
+  5. never-labelled classes after fine-tuning, phase 0 (the anchor's ceiling and the known remedies: scope = DitHub /
+     FC-CLIP, WiSE-FT, calibrated stacking, deferral) `prereg/predict_sam3ft_scope.md` (Z1-Z6, user's go-ahead 25 Nov,
+     ~11-12 h, stop at 20 h, `~/logs/sam3ft_scope.log`). Scope is prior art (`docs/PRIOR_ART_SCOPE.md`, full texts
+     read 25 Nov); phase 1 (the anchor) only if Z1 passes and the user approves.
   Monitoring shells must not contain the runner names in their command line (the runners' `pgrep -f` would wait on them).
 
 ✅ **REVISION CPU CHECKS SCORED 14 Nov (`6782fc7`, `results/revision_cpu/SCORECARD.md`): R1a–R1d ✅ R2a–R2d ✅ R3a–R3d ✅.**

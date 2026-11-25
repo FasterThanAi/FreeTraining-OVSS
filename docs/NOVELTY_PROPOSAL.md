@@ -61,7 +61,17 @@ the never-labelled labels, "calibrated stacking"; to be read before citing). Met
 land-cover mIoU (both metrics), and their harmonic mean (the generalized zero-shot convention; to be read before
 citing).
 
-## 3. Is it new? (prior-art status, 25 Nov; abstracts only, full texts owed before any claim)
+## 3. Is it new?
+
+**Update 25 Nov, after reading the full texts (`docs/PRIOR_ART_SCOPE.md`):** scope is NOT new. DitHub (NeurIPS 2025,
+Sec. 4.3) selects class-specific modules by the class names in the query, and FC-CLIP (NeurIPS 2023, Eq. 7, Tab. 8)
+mixes the trained and the frozen classifier with one weight for training classes and another for the rest; its
+α = 0, β = 1 is scope. ZiRa (NeurIPS 2024) keeps zero-shot ability with an L1 penalty on an added branch's output and
+measures it on another dataset (COCO); no class routing. What remains possible: the measurement of the routes, and
+the anchor, only if a perfect anchor beats the best known remedy. Phase 0 (`prereg/predict_sam3ft_scope.md`) measures
+that before anything is built. The status below is the earlier one, kept as written.
+
+Earlier status (prior-art status, 25 Nov; abstracts only, full texts owed before any claim):
 
 - No paper found that measures what fine-tuning SAM 3 does to never-labelled concepts (searches 25 Nov; SAM 3 papers
   seen: Blushtein-Livnon et al. 2512.15564 (RS, light fine-tuning, prompts), SAM3-I 2512.04585 (frozen base + module),

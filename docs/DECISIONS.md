@@ -19,6 +19,7 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 | A5 | Budgets 5 / 25 / 200 with three draws; 10, 15, 50, 100 added | 5 = a few-shot user; 25 = where fusion first wins; 200 = the lever fit's recorded size | One budget hides the curve (review rule 1); ten draws were run for G1 | measured | `results/label_curve/SCORECARD.md` (G1, ten draws) |
 | A7 | Fused fine-tune (FTS) measured at 25 and 200 tiles (24 Nov, user approved ~35-40 GPU-hours) | A recommendation tested at one budget breaks review rule 1; FT's lead over FS shrinks with budget (LoveDA +2.57 at 5, −1.38 at 200) | 25 only: the recommendation's range would be unknown. 5 tiles: halves of 2-3 tiles, Stage C's halves already fragile there; 50/100: cost | measured (200 pending) | `prereg/predict_sam3ft_fuse200.md` |
 | A6 | Random tiles, not selected tiles | No label-free rule picks good tiles | Selected tiles: the best of 200 random sets is worth about what 200 tiles buy over 25, but scene spread, class balance and representativeness do not find it on 3 of 5 | measured | `results/tile_select/SCORECARD.md` |
+| A8 | Never-labelled classes after fine-tuning (F6): known remedies at equal labels first, then the anchor's ceiling (phase 0, 25 Nov, user's go-ahead) | Scope is prior art (DitHub's class-routed modules; FC-CLIP's α 0, β 1 ensemble), so the only possible method is the anchor, worth building only if a perfect anchor beats the best label-free remedy by ≥ 2.0 on H | Build the anchor first: forbidden by the ceiling rule (8-10 GPU-hours on unknown room). Claim scope as new: the full texts show it is not | pending (queued after the pixel run) | `prereg/predict_sam3ft_scope.md`; `docs/PRIOR_ART_SCOPE.md` |
 
 ## B. How it is measured
 
@@ -50,6 +51,8 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 | C12 | FT's τ refitted on its own training tiles | Same protocol as the prompts (Stage B) | Cross-fitted τ: not run for FT alone. It may be why two half-trained copies beat one full copy on UAVid (FTh − FT +1.92) | untested | `results/sam3ft/FUSE_READING.md` |
 | C13 | Fused fine-tune cross-fitted on both sides | Same reason as C7, for the fine-tuned scores too | Full-data FT fused with cross-fitted students: its scores on the calibration pixels are in-sample. Cost of halving: 2.3-2.8 on LoveDA and Potsdam | measured (cost) | `results/sam3ft/SCORECARD_fuse.md` A1-3 |
 | C14 | Unlabelled classes: neutral prompt plus a gated rule | Keeps classes nobody labelled | Ungated: the partner class collapses on UAVid (tree −35.72). The gate was chosen after that failure and tested at 25 tiles only | measured, one budget | `results/unseen25/SCORECARD.md` |
+| C15 | Known remedies for never-labelled classes at their authors' settings: WiSE-FT α = 0.5, FC-CLIP α 0.4 / β 0.8 | WiSE-FT recommends α = 0.5 "when no domain knowledge is available"; FC-CLIP's defaults. One setting each, fixed before the run | Sweeping α / β on the evaluation tiles: peeking (a bound at best). Phase 0 keeps the fine-tuned weights (bf16) so a sweep can be added later as a bound | argued | `prereg/predict_sam3ft_scope.md` §1 |
+| C16 | Calibrated stacking's γ label-free: match the published model's share of never-labelled pixels on the evaluation images | Chao et al. suggest a prior of seen vs unseen; the fine-tuned scores on the calibration tiles are in-sample | γ from labels: reported beside it as a peeking bound (CSp). Closed results (threshold law, Idea 1) predict that a label-free statistic picks a weak γ | argued | `prereg/predict_sam3ft_scope.md` §3 |
 
 ## D. Substitutes for labels (why the paper needs target labels)
 
@@ -79,3 +82,7 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
    same-seed rerun spread for B7). Why not the confusion totals: net counts mix opposite moves.
 4. Visual-support few-shot methods at equal labels (A2).
 5. Annotation time instead of tiles (A4).
+8. Can a training-time anchor keep never-labelled classes better than the known remedies (A8)? Phase 0
+   (`prereg/predict_sam3ft_scope.md`, Z1-Z6, ~11-12 GPU-hours) is queued after the pixel run; phase 1 (the anchor, with
+   ZiRa's loss as the training-time baseline) is pre-registered only if Z1 passes, and run only after the user's
+   approval.
