@@ -1,7 +1,9 @@
 % End-semester presentation, rewritten 25 Nov 2026 at the user's request (second version).
 % No coloured blocks; one message per slide. Numbers copied from: results/sam3ft/SCORECARD.md and SCORECARD_fuse.md
-% (fine-tuning), paper_audit/main.pdf Tables V and XI (price list, equal labels), new_end_review.tex (per-class
-% settings, recovered pixels, threshold law, motivation), results/sam3ft/unseen_flow.json (pixel flow).
+% (fine-tuning), paper_audit/main.pdf Tables V and XI (price list, equal labels), results/fair/<dataset>.md (per-class
+% settings chart: B - A and C - B of SegEarth-OV3, 3 draws, land-cover; replaced 26 Nov the older deck's bars, whose
+% source file was not found), STUDENT_RESULTS.md (recovered pixels), new_end_review.tex (threshold law, motivation),
+% results/sam3ft/unseen_flow.json (pixel flow).
 % Build: cd slides && latexmk -pdf end_sem_final.tex
 \documentclass[aspectratio=169]{beamer}
 \usetheme{Boadilla}
@@ -179,7 +181,7 @@ reported, yet $\tau$ decides the label of millions of pixels.
   \node[use] (u2) at (7.6, 0.92) {\textbf{Class words}: a learned prompt for each class};
   \node[use] (u3) at (7.6, 0.00) {\textbf{Network}: a small SegFormer trained on the tiles};
   \node[use] (u4) at (7.6,-0.92) {\textbf{Fused}: SAM 3 scores combined with the small network};
-  \node[use, draw=good, fill=green!5] (u5) at (7.6,-1.84) {\textbf{Fine-tuned}: SAM 3's decoder updated on the tiles};
+  \node[use, draw=good, fill=green!5] (u5) at (7.6,-1.84) {\textbf{Fine-tuned}: SAM 3 trained on the tiles, encoders frozen};
   \foreach \u in {u1,u2,u3,u4,u5} \draw[arr] (t.east) -- (\u.west);
 \end{tikzpicture}
 
@@ -414,7 +416,7 @@ rules failed: \textbf{the threshold needs labels.}}
 
 % ======================================================================
 \begin{frame}{\sect{7. Step 1 and 2 --- what a threshold and a scale per class gain}}
-\smallnote{Labelled: 200 tiles per dataset. Test: held-out tiles of each dataset, scored with the official evaluator.}
+\smallnote{Labelled: 200 tiles per dataset, 3 random draws. Test: all held-out tiles of each dataset. Land-cover mIoU.}
 \vspace{2pt}
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
@@ -429,18 +431,18 @@ rules failed: \textbf{the threshold needs labels.}}
     nodes near coords, every node near coord/.append style={font=\tiny, /pgf/number format/.cd, fixed, precision=1, showpos},
     legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.2)}, anchor=north, legend columns=2},
     enlarge x limits=0.15]
-  \addplot[fill=levT, draw=levT] coordinates {(LoveDA,1.36) (Potsdam,0.58) (Vaihingen,2.11) (UAVid,1.02) (DLRSD,1.42)};
-  \addplot[fill=levW, draw=levW] coordinates {(LoveDA,0.86) (Potsdam,5.36) (Vaihingen,-0.01) (UAVid,6.65) (DLRSD,4.55)};
-  \legend{threshold (step 1), scale (step 2, added)}
+  \addplot[fill=levT, draw=levT] coordinates {(LoveDA,1.11) (Potsdam,0.73) (Vaihingen,2.17) (UAVid,1.02) (DLRSD,1.60)};
+  \addplot[fill=levW, draw=levW] coordinates {(LoveDA,1.10) (Potsdam,5.58) (Vaihingen,0.36) (UAVid,6.65) (DLRSD,4.24)};
+  \legend{threshold (step 1), + scale (step 2)}
 \end{axis}
 \end{tikzpicture}
 \end{column}
 \begin{column}{0.45\textwidth}
 \small
 \begin{itemize}\setlength\itemsep{6pt}
-  \item \textbf{Threshold}: decides \emph{whether} the winning class is kept. Gain \best{+0.6 to +2.1}.
+  \item \textbf{Threshold}: decides \emph{whether} the winning class is kept. Gain \best{+0.7 to +2.2}.
   \item \textbf{Scale}: multiplies each class's score before the winner is chosen, so it decides
-        \emph{which} class wins. It adds up to \best{+6.7} (UAVid), and nothing on Vaihingen.
+        \emph{which} class wins. It adds up to \best{+6.7} (UAVid), but only $+0.4$ on Vaihingen.
   \item No weights are trained; the fit takes minutes on a CPU.
 \end{itemize}
 \end{column}
@@ -552,7 +554,7 @@ mIoU, measured on our test tiles.}
 \toprule
 \textbf{Setting} & \textbf{What is left out} & \textbf{What it changes (mIoU)} \\
 \midrule
-Threshold & one value for all classes, choice not reported & per-class thresholds (200 tiles): up to $+2.1$; with scales up to $+6.7$ \\
+Threshold & one value for all classes, choice not reported & per-class thresholds (200 tiles): up to $+2.2$; with scales up to $+6.7$ \\
 Class words & which word names each class & one word: UAVid $+3.53$, Potsdam $-2.71$ under the same rule \\
 Area around a tile & tiles are cut from larger images & using the real surroundings, no labels: Potsdam $+4.25$, Vaihingen $+2.82$ \\
 Batch size & ConInfer uses other test images as context & batch 50 vs 8: $+2.8$ to $+3.2$; the sorted order beats 23 random orders \\
@@ -654,8 +656,8 @@ DLRSD     & 38.01 & 32.50 & \best{39.48} & 41.66 & 43.51 & \best{43.77} & \best{
 \vspace{4pt}
 \footnotesize
 \begin{itemize}\setlength\itemsep{2pt}
-  \item \textbf{Fine-tuned}: SAM 3's decoder (40.5M parameters) trained with SAM 3's own few-shot recipe; the
-        encoders stay frozen. \textbf{+ network}: fine-tuned SAM 3 fused with the small network.
+  \item \textbf{Fine-tuned}: SAM 3's layers after its two encoders (40.5M parameters) trained with SAM 3's own
+        few-shot recipe; the encoders stay frozen. \textbf{+ network}: fine-tuned SAM 3 fused with the small network.
   \item With 5 and 25 tiles, fine-tuning beats every earlier use on all five datasets (LoveDA at 5 tiles is still
         below the published model).
   \item With 200 tiles they are close: fused leads on LoveDA; on DLRSD the network alone is best (72.21).
@@ -699,7 +701,7 @@ We are re-training with them as negatives for the labelled classes.}
 \begin{enumerate}\setlength\itemsep{9pt}
   \item \textbf{An equal-label study of adapting SAM 3} for remote sensing: six uses of the same tiles, five
         datasets, three draws, intervals over whole scenes. With 25 tiles, \textbf{fine-tuned SAM 3 plus a small
-        network is best on all five datasets}.
+        network is the best of these uses on all five datasets}.
   \item \textbf{A price list of published progress}: 17 of 22 steps are worth 200 labelled tiles or fewer
         (median 5); the change to SAM 3 is worth more than 200.
   \item \textbf{The threshold law} $q(\tau^\star)=I/(1+I)$, checked on 6 of 7 sets of scores, which explains why
@@ -719,8 +721,8 @@ adjustment~\cite{menon2021}, learned prompts~\cite{heo2026textinv,m2c2026}, mode
   \item The frozen model's main error is \textbf{silence}, and the threshold that fixes it \textbf{needs labels}.
   \item Most published improvements are worth \textbf{a handful of labelled tiles}; only the change of backbone
         is worth more than 200.
-  \item Compared fairly, with 25 tiles, \textbf{fine-tuning SAM 3 and adding a small network} is the best use of
-        the labels on all five datasets.
+  \item Compared fairly, with 25 tiles, \textbf{fine-tuning SAM 3 and adding a small network} is the best of the
+        uses we compared, on all five datasets.
   \item Fine-tuning has a price: \textbf{classes nobody labelled get worse} on four of five datasets.
 \end{itemize}
 \vspace{8pt}
