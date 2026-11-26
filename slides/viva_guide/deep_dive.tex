@@ -1,0 +1,870 @@
+% Deep-dive companion to the presenter's guide, written 26 Nov 2026 for the 27-slide deck (slides/end_sem_final.pdf,
+% after slides 12 "story in five steps" and 22 "fine-tuning SAM 3" of the 29-slide V5 were removed).
+% Every number is copied from the results file named next to it. The price figure is drawn by price_curve.py
+% (this folder) from results/calib_draws/loveda.json; the tile example is assets/worked.json (worked.py).
+% Build: cd slides/viva_guide && latexmk -pdf deep_dive.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,xcolor,enumitem,longtable,multirow,tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\definecolor{acc}{HTML}{1F3F8B}
+\definecolor{soft}{HTML}{5A6270}
+\definecolor{warn}{HTML}{B02418}
+\definecolor{okc}{HTML}{1E6B3A}
+\titleformat{\section}{\Large\bfseries\color{acc}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.18}
+\newenvironment{say}{\par\smallskip\noindent\begin{list}{}{\leftmargin=12pt\rightmargin=0pt}\item[]%
+  \makebox[0pt][r]{\color{acc}\rule[-1.2ex]{1.5pt}{3.2ex}\hspace{8pt}}\textbf{\color{acc}Say:}\ \itshape}%
+  {\end{list}\smallskip}
+\newcommand{\q}[1]{\par\smallskip\textbf{Q: #1}\par}
+\newcommand{\src}[1]{{\footnotesize\color{soft}[source: \texttt{#1}]}}
+\newcommand{\bg}{\texttt{background}}
+\newcommand{\qn}[1]{\par\medskip{\color{acc}\textbf{The question this slide answers.}} #1\par}
+\newcommand{\hd}[1]{\par\medskip{\color{acc}\textbf{#1}}\par}
+
+\title{\textbf{Deep Dive}\\[4pt]\large 5-fold cross-validation, the second literature-survey slide,\\
+and slides 14--20 explained step by step}
+\author{Priyanshu Kumar (123CS0045) \quad Raj Gautam (123AD0059)}
+\date{Companion to the Presenter's Guide, 26 November 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\textbf{Which deck this goes with.} The 27-slide deck \texttt{end\_sem\_final.pdf}. Two slides of your V5 (29 slides)
+were removed: old slide 12 (``the story in five steps'') and old slide 22 (``Step 5 --- fine-tuning SAM~3''). So every
+slide after 11 moved up by one, and every slide after old 22 by two. This document always gives both numbers:
+
+\begin{center}
+\small
+\begin{tabular}{@{}llp{10.6cm}@{}}
+\toprule
+new slide & old slide (V5) & title \\
+\midrule
+12 & 13 & Step 1 --- the threshold law (text below the line removed) \\
+13 & 14 & Step 1 --- the threshold law on real data (graph larger, text below the line removed) \\
+\textbf{14} & \textbf{15} & Step 1 and 2 --- what a threshold and a scale per class gain \\
+\textbf{15} & \textbf{16} & Step 2 --- are the recovered pixels correct? \\
+\textbf{16} & \textbf{17} & Step 3 --- how a gain is priced in labelled tiles \\
+\textbf{17} & \textbf{18} & Step 3 --- the price list \\
+\textbf{18} & \textbf{19} & Step 3 --- settings the papers do not report \\
+\textbf{19} & \textbf{20} & Step 3 --- recent methods at equal labels \\
+\textbf{20} & \textbf{21} & Step 4 --- class words and a small network \\
+--- & 22 & Step 5 --- fine-tuning SAM~3 (\textbf{removed}, but still explained in Section~\ref{sec:ft}) \\
+21 & 23 & Step 5 --- the cost on classes nobody labelled \\
+22, 23 & 24, 25 & Contributions, Conclusion \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{No number here is invented.} Each comes from a results file named next to it in grey. The one new figure
+(Section~\ref{sec:s16}) is drawn by \texttt{slides/viva\_guide/price\_curve.py} from the recorded price data; it prints
+every plotted number.
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Four words used on every slide (read this first)}
+
+\begin{itemize}
+  \item \textbf{Labelled tiles / calibration tiles.} The few tiles whose true class map we are allowed to use. Every
+        method in the deck gets exactly the same ones.
+  \item \textbf{Test tiles / held-out tiles.} Tiles never used for fitting anything. All scores are measured on them.
+        A tile is never both labelled and test.
+  \item \textbf{Draw.} One random choice of which tiles are labelled. We repeat everything for 3 draws (seeds 0, 1, 2)
+        and report the mean, so one lucky choice of tiles cannot make a result.
+  \item \textbf{Land-cover mIoU.} The average IoU over the real classes, leaving out the catch-all \bg{}. IoU of a class
+        $=$ correct pixels $\div$ (true pixels $+$ predicted pixels $-$ correct pixels). 100 is perfect.
+  \item \textbf{Interval} (written [a, b]). A 95\% range for a difference, made by resampling whole scenes (not single
+        tiles, because tiles from one scene are alike). If the whole interval is above 0, the gain is real; if it
+        contains 0, we cannot tell.
+\end{itemize}
+
+% =====================================================================
+\section{What is ``5-fold''?}
+\label{sec:fold}
+
+\subsection{The idea in one picture}
+
+You have a pile of labelled tiles. You want to know: if I fit my thresholds on some tiles, how well do they work on
+tiles they have \emph{not} seen? You cannot test on the tiles you fitted on (that would be marking your own exam). So:
+
+\begin{enumerate}
+  \item Shuffle the tiles and cut them into \textbf{5 equal parts} (``folds'').
+  \item Round 1: fit on parts 2, 3, 4, 5. Test on part 1.
+  \item Round 2: fit on parts 1, 3, 4, 5. Test on part 2.
+  \item \ldots\ and so on, 5 rounds, so \textbf{every tile is tested exactly once} and never by a fit that saw it.
+  \item Report the \textbf{mean gain over the 5 rounds}, its \textbf{spread} (standard deviation), and \textbf{how many
+        rounds were positive}.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[x=1.9cm,y=0.55cm]
+\foreach \r in {1,...,5}{
+  \foreach \k in {1,...,5}{
+    \ifnum\r=\k
+      \fill[warn!25] (\k-1,-\r) rectangle (\k-0.08,-\r+0.8);
+      \node[font=\scriptsize] at (\k-0.54,-\r+0.4) {test};
+    \else
+      \fill[acc!15] (\k-1,-\r) rectangle (\k-0.08,-\r+0.8);
+      \node[font=\scriptsize] at (\k-0.54,-\r+0.4) {fit};
+    \fi}
+  \node[font=\scriptsize,anchor=east] at (-0.1,-\r+0.4) {round \r};}
+\foreach \k in {1,...,5}{\node[font=\scriptsize] at (\k-0.54,0.5) {part \k};}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Exactly what we did on LoveDA}
+
+\begin{itemize}
+  \item All 1669 LoveDA validation tiles, cut into 5 folds of about 334 tiles.
+  \item In each round, the per-class thresholds were fitted on the other $\approx$1335 tiles, then both the published
+        rule ($\tau = 0.5$) and the fitted rule were scored on the same 334 test tiles. So the comparison is on
+        identical pixels.
+  \item The fit maximised land-cover mIoU; the table reports full mIoU.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+fold & published $\tau=0.5$ & per-class $\tau$ & gain \\
+\midrule
+1 & 47.91 & 49.28 & $+1.37$ \\
+2 & 45.41 & 47.31 & $+1.89$ \\
+3 & 48.44 & 49.32 & $+0.88$ \\
+4 & 46.11 & 46.91 & $+0.80$ \\
+5 & 48.68 & 49.66 & $+0.98$ \\
+\midrule
+\multicolumn{3}{r}{mean $\pm$ standard deviation} & $\mathbf{+1.18 \pm 0.45}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\src{WEEK3\_RESULTS.md \S9b; scripts/tau\_cv.py}
+
+How to read it: all five gains are positive (worst $+0.80$), so the gain is not luck of one split. Notice the
+\emph{published} score itself moves from 45.41 to 48.68 between folds; that is why we compare the two rules on the
+same fold, never across folds.
+
+\textbf{Our pass rule} (set before running): every fold positive \emph{and} mean $>$ 2 $\times$ standard deviation.
+Here $1.18 > 2 \times 0.45 = 0.90$, so it passes.
+
+The same was done for the scale (step 2): on top of the per-class thresholds, the scale adds
+$\mathbf{+1.16 \pm 0.19}$, positive in 5 of 5 folds (range $+0.96$ to $+1.45$). The scale values quoted in the
+Presenter's Guide (water 2.55, forest 1.54, \ldots) are the \emph{mean of the 5 folds' fitted scales}; they move very little
+between folds (largest spread 6.7\%), which is why we trust them.
+\src{ARGMAX\_SCALING\_RESULTS.md}
+
+\subsection{Why 5 and not 2 or 10?}
+\begin{itemize}
+  \item 5 is the standard choice. Each round still tests on a large set (334 LoveDA tiles), and fits on 80\% of the data.
+  \item Too few folds (2): only two numbers, so no useful spread. Too many (10): each test part is tiny and noisy.
+  \item We learned this the hard way on OpenEarthMap (only 384 tiles): 5 folds give $\approx$77 test tiles each, and the
+        published score alone swung from 41.0 to 46.0 between folds, larger than the $\approx$1 point effect we wanted
+        to see. We report OpenEarthMap as ``too small to resolve'', not as a result.
+        \src{ARGMAX\_SCALING\_RESULTS.md}
+\end{itemize}
+
+\subsection{Tiles that are alike stay in the same fold}
+If two near-identical tiles fall into different folds, the fit ``memorises'' the test tile through its twin. So on
+UAVid (video frames of one flight are near-duplicates) whole flights are kept in one fold, on Vaihingen whole areas,
+and DLRSD is stratified so that every scene category is in every fold. Measured cost of ignoring this on UAVid:
+$+0.54$ mIoU of fake gain and two folds that flipped sign. \src{scripts/argmax\_reorder.py comments; paper\_audit/main.tex \S protocols}
+
+\subsection{\textcolor{warn}{Important}: 5-fold is not what the slides' numbers use}
+The project uses \textbf{three} protocols, for three different questions, and never mixes them in one table:
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.1cm}p{4.6cm}p{4.2cm}p{3.0cm}@{}}
+\toprule
+protocol & how & used for & slides \\
+\midrule
+\textbf{5-fold} cross-validation & fit on 4/5 of the tiles ($\approx$1335 on LoveDA), test on 1/5, rotate & developing the
+method: does a threshold/scale per class work at all? & none directly; behind ``the method works'' \\
+\textbf{Equal calibration}: 3 draws of 200 & 200 labelled tiles chosen 3 times; test = all remaining tiles; every method
+gets the same draws & comparing methods fairly & 14, 15, 19 \\
+\textbf{Prices}: 10 draws & the same rule with 10 draws, and 20 random subsets per draw at each $n$ & the price of a
+published step & 16, 17 \\
+\midrule
+Label curve: 3 draws of 5/25/\ldots/200 & labelled tiles nested inside the 200; 300 test tiles per draw & the five uses of
+the tiles & 20 (and removed 22) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\src{paper\_audit/main.tex, ``Two protocols, used for different questions''}
+
+\q{If the 5-fold fits on 1335 tiles, how do you know 200 tiles are enough?} From a separate experiment, the
+\emph{learning curve}: fit on $n$ randomly drawn tiles, test on all the others, repeat.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+labelled tiles & mean gain & spread (sd) & worst draw \\
+\midrule
+10 & $-2.14$ & 1.99 & $-5.59$ \\
+50 & $+0.08$ & 0.97 & $-0.99$ \\
+100 & $+0.54$ & 0.71 & $-0.57$ \\
+\textbf{200} & $\mathbf{+0.79}$ & \textbf{0.35} & $\mathbf{+0.43}$ \\
+400 & $+1.21$ & 0.16 & $+1.04$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\src{WEEK3\_RESULTS.md \S9b ``Calibration cost''}
+200 is the smallest budget where \emph{every} draw gains. Below 50 tiles, fitting a threshold per class can hurt
+(10 tiles: $-2.14$ on average). Then one fit on 200 tiles was run through the official evaluator on the 1469 other
+tiles: predicted $+1.18$, measured $+1.18$. (That this equals the 5-fold mean is a coincidence of two protocols; quote
+them separately.) \src{WEEK3\_RESULTS.md \S9c}
+
+\q{Why not just use 5-fold everywhere?} Because 5-fold uses $\approx$1335 labelled tiles to fit, and our whole question
+is what \emph{a few} tiles are worth. A user labels 200 or 25 tiles, not 1335. So the comparisons use small draws.
+
+\textcolor{warn}{\textbf{Correction to the Presenter's Guide.}} Its answer to ``Does it overfit 200 tiles?'' quoted
+the 5-fold $+1.18 \pm 0.45$ as if it were a 200-tile result. The right answer is the learning curve above: at 200
+tiles every draw is positive ($+0.79 \pm 0.35$, worst $+0.43$), and the official evaluator confirmed one 200-tile fit
+exactly ($+1.18$ predicted and measured). The guide has been corrected.
+
+\newpage
+% =====================================================================
+\section{Slide 8: the second literature-survey table, paper by paper}
+\label{sec:lit}
+
+\textbf{What this slide is for.} Slide 7 listed methods that use \emph{no} labels of the target dataset. Slide 8 lists
+work that \emph{does} use a few labels. For each paper: what problem it solves, how (in plain words), what it leaves
+open, and how it connects to our work. All six were read before citing.
+
+\subsection*{1. Heo \& Park (arXiv 2607.25563, 2026) --- learned class words}
+\begin{itemize}
+  \item \textbf{Problem.} SAM~3 is asked with a word, e.g.\ ``forest''. But the word a human types may not be the word
+        that makes SAM~3 find forest best in aerial images.
+  \item \textbf{What they do.} Keep the model \emph{frozen} (exactly our baseline, SegEarth-OV3) and learn two new
+        ``pseudo-words'' per class, i.e.\ two vectors that are fed to the text encoder in place of typed words. They
+        are learned from 1, 5 or 10 labelled example masks. This is called \emph{textual inversion}: instead of
+        training the model to understand the word, you search for the word the model already understands.
+  \item \textbf{Analogy.} You do not retrain the librarian; you learn the exact phrase that makes the librarian bring
+        the right book.
+  \item \textbf{Their result we quote.} On LoveDA with 5 examples, 42.9 mIoU, \emph{below} the zero-shot 47.4.
+  \item \textbf{What it leaves open.} They never compared with a simpler use of the same masks (e.g.\ fitting a
+        threshold per class, or training a small network). That is exactly our question.
+  \item \textbf{Our link.} We ran their released code, unchanged, on our tiles (Stage D). At 25 tiles it beat our
+        threshold+scale on Potsdam and Vaihingen, but stayed below the fused network on all 3 datasets tested.
+        \src{results/heo/SCORECARD.md}
+\end{itemize}
+
+\subsection*{2. M2C (arXiv 2606.26711, 2026) --- a correction to SAM~3's concept}
+\begin{itemize}
+  \item \textbf{Problem.} The same as above, in medical images.
+  \item \textbf{What they do.} SAM~3 turns the class word into a ``concept embedding'' (a list of numbers). M2C learns a
+        small vector that is \emph{added} to that embedding, from a few labelled images, with the backbone frozen.
+  \item \textbf{Difference from Heo \& Park.} Heo \& Park change the \emph{input} words; M2C corrects the \emph{output}
+        of the text encoder.
+  \item \textbf{What it leaves open.} Only medical images; no remote sensing.
+  \item \textbf{Our link.} Our ``class words'' use (slide 5) has the same form as M2C: a learned correction added to the
+        text encoder's output for each word. So we do \emph{not} claim learned prompts as new; we cite M2C and Heo \&
+        Park. \src{docs/PRIOR\_ART\_PROMPTS.md}
+\end{itemize}
+
+\subsection*{3. Blushtein-Livnon et al.\ (arXiv 2512.15564, 2025) --- light fine-tuning of SAM~3 for remote sensing}
+\begin{itemize}
+  \item \textbf{Problem.} SAM~3 was not trained on overhead images, so it under-segments them.
+  \item \textbf{What they do.} Fine-tune SAM~3 lightly with 100 to 300 samples, comparing text prompts, geometric prompts
+        (points/boxes) and both. Text-only prompting was the weakest; under-segmentation was the main error.
+  \item \textbf{What it leaves open.} They fine-tune for \textbf{one target type at a time} (e.g.\ dead trees), so there is
+        no multi-class map, and no class is left unlabelled, so they cannot see what fine-tuning does to classes
+        nobody labelled.
+  \item \textbf{Our link.} Our fine-tuned use is the multi-class version, compared with cheaper uses of the same tiles,
+        and our slide 21 measures the cost on never-labelled classes, the thing they could not.
+        \src{docs/PRIOR\_ART\_PROMPTS.md; docs/SAM3\_GAPS.md}
+\end{itemize}
+
+\subsection*{4. FoMA (CVPR Workshops 2024, ``Enrich, Distill and Fuse'') --- foundation model + small network}
+\begin{itemize}
+  \item \textbf{Problem.} Few-shot remote-sensing segmentation.
+  \item \textbf{What they do.} Combine a large pretrained (foundation) model with a small network trained on the few
+        labels.
+  \item \textbf{What it leaves open.} It is not compared with simply \emph{tuning} the foundation model on the same labels
+        (thresholds, prompts, fine-tuning).
+  \item \textbf{Our link.} Our ``fused'' use is this idea. We say fusion is not new; what we add is the equal-label
+        comparison with the other uses. \src{STUDENT\_RESULTS.md, prior art}
+\end{itemize}
+
+\subsection*{5. Das \& Saha (ICML 2026 Workshop, GlobalSouthML) --- send a known class to a specialist}
+\begin{itemize}
+  \item \textbf{Problem.} General open-vocabulary models are weak on specific classes; specialist models are strong but
+        know only one class.
+  \item \textbf{What they do.} A language model reads the user's request. If it names one of three known classes
+        (landslide, building, water), the image goes to a U-Net trained for that class; otherwise to a general
+        open-vocabulary detector (OWLv2).
+  \item \textbf{Their evidence.} Each specialist is tested on samples of its own training dataset (IoU 0.80 to 0.90)
+        against OWLv2 (0.10 to 0.50).
+  \item \textbf{What it leaves open.} The comparison is against a weak open model (a detector), not SAM~3, and no
+        specialist is tested outside its own training data.
+  \item \textbf{Our link.} We tested the premise with released specialists against SAM~3 on our tiles: out of its
+        training domain, a released tree specialist beat calibrated SAM~3 on 1 dataset of 5. Routing by class name lost
+        on Vaihingen ($-4.55$) and UAVid ($-3.45$). \src{docs/RESEARCH\_ASSESSMENT.md addendum; results/specialist\_tree/SCORECARD.md}
+\end{itemize}
+
+\subsection*{6. DitHub (NeurIPS 2025) --- adapters chosen by class name (detection)}
+\begin{itemize}
+  \item \textbf{Problem.} When you keep teaching an open-vocabulary detector new classes, it forgets old ones and loses its
+        general ability.
+  \item \textbf{What they do.} Grounding DINO with a small adapter (LoRA) per class. At test time, the adapters are
+        \emph{picked by the class names in the query}; for several classes their weights are averaged. Words without an
+        adapter use the base model, which keeps its open-vocabulary ability.
+  \item \textbf{What it leaves open.} It is detection (boxes), not segmentation, and it does not measure the cost of
+        adaptation on classes that were never labelled in a segmentation setting.
+  \item \textbf{Our link.} Our slide 21 shows that fine-tuning SAM~3 damages never-labelled classes. DitHub's idea,
+        ``use adapted weights only for labelled words'', is one known remedy; we are testing remedies now and cite DitHub
+        as prior art for it. \src{docs/PRIOR\_ART\_SCOPE.md}
+\end{itemize}
+
+\begin{say}This table is the few-label side. Heo and Park, and M2C, learn better class words for a frozen SAM~3.
+Blushtein-Livnon fine-tune SAM~3 for remote sensing, one target type at a time. FoMA fuses a foundation model with a
+small network. Das and Saha send known classes to specialists. DitHub picks adapters by class name, in detection. Each
+uses labels in one way. None compares these ways with each other on the same tiles, and none measures what happens to
+classes nobody labelled. That is our gap.\end{say}
+
+\q{Which of these did you re-run?} Heo \& Park (their code, unchanged, Stage D); released specialists in the spirit of
+Das \& Saha. M2C, FoMA, DitHub and Blushtein-Livnon were read, not re-run; their ideas appear as our uses (class words,
+fused, fine-tuned) and are cited as prior art.
+
+\newpage
+% =====================================================================
+\section{Slide 14 (old 15): what a threshold and a scale per class gain}
+\label{sec:s14}
+
+\qn{If we spend 200 labelled tiles only on setting two numbers per class (a threshold and a scale), and train
+nothing, how much better does the frozen model get?}
+
+\hd{Background in plain words}
+For every pixel SAM~3 gives one score per class (0 to 1). The published rule:
+\begin{enumerate}
+  \item pick the class with the highest score (the argmax);
+  \item keep it if that score is at least $\tau=0.5$ (LoveDA), else call the pixel \bg{}.
+\end{enumerate}
+Two things go wrong:
+\begin{itemize}
+  \item \textbf{Silence}: the right class wins, but its score is below 0.5, so the pixel is thrown to \bg{}. On LoveDA
+        29.75\% of land-cover pixels are thrown away like this. A \emph{threshold per class} fixes this: water gets its
+        own lower threshold. \src{results/fair/loveda.md}
+  \item \textbf{Wrong winner}: another class has a slightly higher score (e.g.\ agricultural beats water by 0.004). No
+        threshold can fix that, because the threshold is applied after the winner is chosen. A \emph{scale per class}
+        multiplies each class's score before choosing the winner, so water $\times 2.55$ can win.
+\end{itemize}
+
+\hd{How the experiment was done, step by step}
+\begin{enumerate}
+  \item For each dataset, choose 200 labelled tiles (a \emph{draw}). On LoveDA the 1669 tiles are split into blocks of 100
+        consecutive tile IDs; the 200 labelled tiles are 2 such blocks, and the other 1469 tiles are the test tiles.
+  \item Rule A (published): $\tau = 0.5$ for all classes. Score it on the test tiles.
+  \item Rule B: fit one threshold per class on the 200 tiles (the search of the Presenter's Guide, Section 4: for each
+        class, try 201 values from 0 to 1 and keep the one with the best IoU on the labelled tiles). Score on the test
+        tiles.
+  \item Rule C: fit the 7 scales (each from 11 values between 0.40 and 2.50, refitting the thresholds for every try,
+        up to 3 passes), then the thresholds given the scales. Score on the test tiles.
+  \item Repeat for draws 1 and 2, and average. Same for the other four datasets.
+\end{enumerate}
+
+\hd{The numbers behind the bars}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+& LoveDA & Potsdam & Vaihingen & UAVid & DLRSD \\
+\midrule
+A published & 47.68 & 65.98 & 71.62 & 57.15 & 37.90 \\
+B + threshold per class & 48.79 & 66.71 & 73.79 & 58.17 & 39.50 \\
+C + scale per class & 49.89 & 72.29 & 74.15 & 64.82 & 43.74 \\
+\midrule
+\textcolor{okc}{teal bar} B $-$ A & $+1.11$ & $+0.73$ & $+2.17$ & $+1.02$ & $+1.60$ \\
+\textcolor{orange!80!black}{orange bar} C $-$ B & $+1.10$ & $+5.58$ & $+0.36$ & $+6.65$ & $+4.24$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\src{results/fair/<dataset>.md, row SegEarth-OV3; land-cover mIoU, mean of 3 draws}
+
+\textbf{Read one column aloud:} ``On LoveDA the published model scores 47.68. A threshold per class, fitted on 200
+labelled tiles, raises it to 48.79, so the teal bar is $+1.11$. Adding a scale per class raises it to 49.89, so the
+orange bar is another $+1.10$. In total $+2.20$, with no weight trained.''
+
+\hd{A real tile, to make it concrete} (computed from SAM~3's saved scores of LoveDA tile 3829; Presenter's Guide
+Section 4)
+\begin{itemize}
+  \item A water pixel with scores water 0.461, agricultural 0.437: water wins but $0.461 < 0.5$, so rule A says
+        \bg{}. Water's own threshold is 0.175, so rule B says water. \emph{Silence fixed by the threshold.}
+  \item A water pixel with water 0.718, agricultural 0.722: agricultural wins by 0.004 under A and B. With the scales
+        (water $\times$2.55 = 1.832, agricultural $\times$1.02 = 0.737) water wins. \emph{Wrong winner fixed by the scale.}
+        6038 pixels of this tile are like this.
+  \item On this one tile, land-cover IoU: 35.99 (A) $\to$ 42.41 (B) $\to$ 58.06 (C). This tile was \emph{chosen} because
+        it shows both effects; the average effect is the $+1.1$ / $+1.1$ above.
+\end{itemize}
+
+\hd{Why the orange bar is large on some datasets and tiny on others}
+The scale only helps where true pixels are lost to \emph{another class}. The threshold only helps where pixels are lost
+to \emph{silence}.
+\begin{itemize}
+  \item \textbf{Potsdam} ($+5.58$): the main class it fixes is tree, whose IoU rises from 37.0 to 57.6. Tree's
+        problem on Potsdam is visual confusion at 5\,cm per pixel, not silence.
+        \src{results/specialist\_tree/SCORECARD.md; docs/PROJECT\_HISTORY.md (vocabulary)}
+  \item \textbf{LoveDA} ($+1.10$): both kinds of error exist; the 5-fold per-class gains of the scale are water $+4.41$
+        and forest $+2.63$. \src{ARGMAX\_SCALING\_RESULTS.md}
+  \item \textbf{Vaihingen} ($+0.36$): here the threshold pays ($+2.17$) and the scale finds little to fix. We treat
+        $+0.36$ as no effect.
+\end{itemize}
+Honest point: we can say \emph{where} the scale acts, but our one pre-registered rule for predicting \emph{how much} it
+gains on a new dataset failed. Say so if asked.
+
+\begin{say}With 200 labelled tiles we fit only two numbers per class. A threshold per class gains between 0.7 and 2.2.
+A scale per class, applied before the winner is chosen, gains much more where classes are confused: 5.6 on Potsdam,
+6.7 on UAVid, 4.2 on DLRSD, but only 0.4 on Vaihingen, where the error is silence and the threshold already fixes it.
+No weights are trained; the fit takes minutes on a CPU.\end{say}
+
+\q{How many numbers are fitted?} 2 per class: LoveDA has 7 classes, so 14 numbers (one scale is fixed by normalising to
+geometric mean 1, since only ratios matter to an argmax).
+\q{Why does the threshold read the raw score and not the scaled one?} So that the scale can only change \emph{who wins}.
+A scale after the argmax would just shift the threshold and add nothing new.
+\q{Is the scale just logit adjustment (Menon et al.\ 2021)?} Same family (a per-class bias on log scores), cited as such.
+Fitted logit adjustment with a temperature does not reproduce it: the scale beats it by $+0.21$ to $+6.65$.
+\q{Does adding the scale need more labels?} No. Thresholds alone on 800 tiles give $+1.26$; thresholds + scales on 200
+give $+1.60$. Adding the scale is worth more than 4$\times$ the labels. \src{ARGMAX\_SCALING\_RESULTS.md}
+
+\newpage
+% =====================================================================
+\section{Slide 15 (old 16): are the recovered pixels correct?}
+
+\qn{When the per-class rule brings pixels back from \bg{}, are they given the right class, or is it just painting
+more pixels and getting lucky?}
+
+\hd{Why this question matters}
+The simplest way to make the model less silent is to lower its one threshold for all classes. That does bring pixels
+back, but most get a wrong class. On LoveDA, lowering the single threshold recovers pixels that are only 36.6\%
+correct: 1.73 wrong pixels for each right one. \src{PROGRESS\_SINCE\_LEVERS.md} So ``fewer silent pixels'' alone means
+nothing; we must check the recovered pixels.
+
+\hd{The two columns, defined with a small example}
+Imagine 100 land-cover pixels of LoveDA.
+\begin{itemize}
+  \item \textbf{unlabelled}: under the published rule, 29.23 of them are sent to \bg{}. Under the threshold + scale
+        rule, 21.12. Fused with the small network, 13.52.
+  \item \textbf{recovered correct}: look only at pixels that were \bg{} under the published rule and now get a class.
+        With threshold + scale, 8.50 of the 100 come back, and 71.9\% of those get their true class. With the fused
+        model, 18.72 come back, 90.3\% correctly (only 0.11 wrong per right one).
+  \item The arithmetic closes: fused starts at 29.23, brings back 18.72, and newly sends 3.00 to \bg{}:
+        $29.23 - 18.72 + 3.00 = 13.51 \approx 13.52$.
+\end{itemize}
+\src{STUDENT\_RESULTS.md, ``LoveDA --- how much is still discarded'' and ``Three questions answered''}
+
+\hd{How it was done}
+\begin{enumerate}
+  \item 200 labelled tiles, test on the 1469 held-out LoveDA tiles (other datasets: their held-out tiles).
+  \item For every test pixel whose true class is a land-cover class, record its label under each rule.
+  \item Count those sent to \bg{} (unlabelled), and among those that moved from \bg{} to a class, how many got the
+        true class (recovered correct).
+  \item ``Fused'' here is SAM~3 combined with a SegFormer-B2 trained on the same 200 tiles (2 seeds).
+\end{enumerate}
+
+\hd{Reading the table row by row}
+\begin{itemize}
+  \item \textbf{LoveDA}: 29.23\% $\to$ 21.12\% $\to$ 13.52\% silent; recovered pixels 71.9\% and 90.3\% correct.
+        LoveDA is the dataset where silence is the big problem.
+  \item \textbf{Vaihingen}: 7.71\% $\to$ 3.21\% $\to$ 0.81\%; 63.0\% and 80.0\% correct.
+  \item \textbf{Potsdam and DLRSD (red)}: the per-class rule \emph{raises} the unlabelled share (4.78\% $\to$ 6.34\%,
+        6.29\% $\to$ 13.49\%). The fit maximises IoU, not coverage. Under a catch-all, sending a \emph{wrong} pixel to
+        \bg{} removes a false positive and costs nothing, so the fit raised some thresholds there. IoU still rose. It
+        trades recall for precision.
+\end{itemize}
+
+\begin{say}Bringing pixels back is useful only if they get the right class. Lowering LoveDA's single threshold brings
+back pixels that are only 37\% correct. The per-class rule brings them back 72\% correct, and fusing with a small
+network 90\% correct, while halving the silent pixels from 29\% to 13.5\%. On Potsdam and DLRSD the per-class rule
+leaves more pixels unlabelled on purpose: it removes wrong labels.\end{say}
+
+\q{Why is there no UAVid row?} This analysis was run on the four datasets of the student study; UAVid was not part
+of it.
+\q{Why is LoveDA 29.23\% here and 29.75\% on slide 14's source?} Slightly different tile sets and protocols (this
+analysis: the student study's 1469 tiles; slide 14: the mean of the 3 fair-eval draws). Both say ``about 30\%''.
+
+\newpage
+% =====================================================================
+\section{Slide 16 (old 17): how a gain is priced in labelled tiles}
+\label{sec:s16}
+
+\qn{A new paper says ``our method beats the older one by $+2.26$ mIoU without labels''. How many labelled tiles would
+give the older method the same gain? That number is the \emph{price} of the new method.}
+
+\hd{The idea in plain words}
+If 5 labelled tiles already buy the older method $+2.26$, then the new method's contribution is ``worth 5 tiles''.
+That puts every published improvement on one ruler.
+
+\hd{The procedure, exactly}
+\begin{enumerate}
+  \item Take the \textbf{older} method (here SCLIP at its published setting).
+  \item For each budget $n \in \{0, 5, 10, 25, 50, 100, 200\}$: pick $n$ labelled tiles at random from a draw's 200,
+        fit one threshold per class on them, score on all the draw's test tiles. Repeat with 20 random subsets per
+        draw and 10 draws; average. This gives the older method's curve.
+  \item Take the \textbf{newer} method's score at its published setting, on the same test tiles (here GEM, 33.94).
+  \item The price is where the curve reaches that score, interpolated between the two budgets around it.
+  \item The interval comes from resampling draws and test scenes (a nested bootstrap).
+\end{enumerate}
+
+\hd{The real curve for the slide's example (LoveDA, SCLIP $\to$ GEM)}
+\begin{center}
+\includegraphics[width=0.92\textwidth]{assets/price_curve.png}
+\end{center}
+\src{results/calib\_draws/loveda.json via price\_curve.py (10 draws $\times$ 20 subsets)}
+
+\textbf{Worked calculation.}
+\begin{itemize}
+  \item SCLIP with no labels: 31.68. GEM as published: 33.94. The gap is $33.94 - 31.68 = 2.26$.
+  \item SCLIP with 5 labelled tiles: 34.13, already above 33.94. So the price is between 0 and 5.
+  \item On $[0, 5]$ the rule is a straight line:
+        $n = 5 \times \dfrac{33.94 - 31.68}{34.13 - 31.68} = 5 \times \dfrac{2.26}{2.45} = 4.61 \approx \mathbf{5}$ tiles.
+  \item Interval: [3.84, 6.29], shown as [4, 6].
+  \item Above 5 tiles the line is drawn in $\log n$ (since the curve flattens):
+        $n = n_1 \left(n_2/n_1\right)^{(m_\text{new}-m_1)/(m_2-m_1)}$.
+\end{itemize}
+
+\hd{Why 10 draws for prices (not 3)}
+Which tiles get labelled matters a lot at small $n$. The price of this same step, draw by draw: 4.6, 3.5, 4.6, 3.6,
+\textbf{12.8}, \textbf{11.6}, 4.2, 3.4, 5.3, 5.6 tiles. Two draws need about 12. With only 3 draws the price would
+depend on luck; with 10 it is stable, and the interval includes that variation.
+
+\hd{What the orange curve adds}
+GEM also improves with labels: at 200 tiles GEM is 38.96 and SCLIP 36.48, so GEM still leads by $+2.48$ at equal labels.
+So the price does not say GEM is useless; it says its published gain is about what 5 labelled tiles buy.
+
+\begin{say}To price a published improvement, we give the older method $n$ labelled tiles to fit a threshold per class,
+and find the smallest $n$ at which it gains as much as the newer method did. On LoveDA, GEM beats SCLIP by 2.26. SCLIP
+with 5 labelled tiles already gains 2.45, so GEM's gain is worth about 5 tiles, with interval 4 to 6.\end{say}
+
+\q{Why price with thresholds only, not threshold + scale?} Thresholds apply to every pipeline unchanged. Adding scales
+would raise the older method's curve faster, so every price would fall. Our prices are therefore upper bounds.
+\q{Is a tile the same everywhere?} No. A LoveDA tile is 1024$\times$1024 pixels (1.05 million), a DLRSD tile
+256$\times$256. Prices are compared within a dataset, and they are not annotation times.
+\q{What if a curve dips below the start at 5 tiles?} The price is the first point where the curve reaches the target,
+so a dip does not make a price smaller. But it means ``a few labels'' can hurt on some datasets.
+
+\newpage
+% =====================================================================
+\section{Slide 17 (old 18): the price list}
+
+\qn{Doing this for every published step we can reproduce: how many are worth 200 tiles or fewer?}
+
+\hd{The full list (the slide shows 7 of these 22 rows)}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llrcrr@{}}
+\toprule
+dataset & step (older $\to$ newer) & published gain & bracket & \textbf{price} [95\%] & gap at 200 tiles \\
+\midrule
+LoveDA & MaskCLIP $\to$ SCLIP & +4.91 & 5--10 & \textbf{9} [6, 14] & +3.89 \\
+LoveDA & SCLIP $\to$ GEM & +2.26 & 0--5 & \textbf{5} [4, 6] & +2.48 \\
+LoveDA & GEM $\to$ ClearCLIP & +0.29 & 0--5 & \textbf{$<$1} & +0.54 \\
+LoveDA & NACLIP $\to$ SegEarth-OV & +4.37 & 10--25 & \textbf{18} [11, 30] & +4.03 \\
+LoveDA & SegEarth-OV $\to$ ConInfer & +3.67 & 10--25 & \textbf{14} [7, 111] & +1.54 \\
+Potsdam & MaskCLIP $\to$ SCLIP & +6.54 & $>$200 & \textbf{$>$200} & +3.06 \\
+Potsdam & GEM $\to$ ClearCLIP & +5.12 & 100--200 & \textbf{111} [35, $>$200] & +2.94 \\
+Potsdam & NACLIP $\to$ SegEarth-OV & +6.78 & $>$200 & \textbf{$>$200} & +6.36 \\
+Potsdam & SegEarth-OV $\to$ ConInfer & +2.76 & 50--100 & \textbf{56} [9, $>$200] & +2.22 \\
+Potsdam & SegEarth-OV3 $\to$ ProC-SAM3 & +0.60 & 50--100 & \textbf{62} [34, 165] & $-0.25$ \\
+Vaihingen & MaskCLIP $\to$ SCLIP & +3.62 & 0--5 & \textbf{4} [3, 4] & +2.48 \\
+Vaihingen & GEM $\to$ ClearCLIP & +2.77 & 0--5 & \textbf{3} [2, 3] & +2.18 \\
+Vaihingen & ClearCLIP $\to$ NACLIP & +1.96 & 0--5 & \textbf{2} [2, 2] & +1.88 \\
+Vaihingen & NACLIP $\to$ SegEarth-OV & +0.80 & 0--5 & \textbf{$<$1} & +1.80 \\
+UAVid & MaskCLIP $\to$ SCLIP & +3.99 & 0--5 & \textbf{3} [2, 4] & +0.98 \\
+UAVid & SCLIP $\to$ GEM & +2.25 & 0--5 & \textbf{5} [3, $>$200] & +2.64 \\
+UAVid & GEM $\to$ ClearCLIP & +3.22 & 5--10 & \textbf{7} [4, $>$200] & +2.81 \\
+UAVid & ClearCLIP $\to$ NACLIP & +0.65 & 0--5 & \textbf{2} [$<$1, 3] & +0.14 \\
+UAVid & NACLIP $\to$ SegEarth-OV & +4.60 & $>$200 & \textbf{$>$200} & +4.08 \\
+DLRSD & MaskCLIP $\to$ SCLIP & +6.75 & $>$200 & \textbf{$>$200} & +7.45 \\
+DLRSD & SCLIP $\to$ GEM & +0.63 & 25--50 & \textbf{42} [40, 45] & +0.72 \\
+DLRSD & NACLIP $\to$ SegEarth-OV & +3.05 & $>$200 & \textbf{$>$200} & +3.01 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{The backbone change, CLIP $\to$ SAM~3 (SegEarth-OV $\to$ SegEarth-OV3):}} \\
+\multicolumn{6}{@{}l}{LoveDA +9.65, Potsdam +12.56, Vaihingen +39.11, UAVid +18.76, DLRSD +7.03: \textbf{all $>$200}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\src{paper\_audit/numbers\_price.tex (generated by scripts/make\_price\_macros.py)}
+
+\hd{Columns}
+\begin{itemize}
+  \item \textbf{published gain}: newer $-$ older, both at their published settings, on our test tiles.
+  \item \textbf{bracket}: the two measured budgets between which the curve crosses (what was actually measured).
+  \item \textbf{price}: the interpolated number of tiles, with its 95\% interval.
+  \item \textbf{gap at 200 tiles}: newer $-$ older when \emph{both} get 200 labelled tiles. Positive = the newer method
+        is still ahead with labels.
+\end{itemize}
+
+\hd{How to count ``17 of 22, median 5''}
+Count the rows: 22 steps. Five are ``$>$200'' (Potsdam MaskCLIP$\to$SCLIP and NACLIP$\to$SegEarth-OV, UAVid
+NACLIP$\to$SegEarth-OV, DLRSD MaskCLIP$\to$SCLIP and NACLIP$\to$SegEarth-OV). So 17 are 200 or fewer. Sort the 17
+reachable prices; the middle one is 5 tiles.
+
+\hd{What this means}
+\begin{itemize}
+  \item Most single method steps on top of a backbone are worth a handful of labelled tiles.
+  \item The large ones ($>$200) are the big jumps of 3 to 7 points, so the measure does not call everything cheap.
+  \item The backbone change from CLIP to SAM~3 is worth more than 200 tiles on every dataset. The real progress was the
+        backbone.
+  \item Wide intervals (e.g.\ Potsdam ConInfer [9, $>$200]) come from few test scenes (Potsdam: 12 scenes).
+\end{itemize}
+
+\begin{say}Of 22 published steps, 17 are worth 200 labelled tiles or fewer, with a median of 5. The five above 200
+are the big jumps of 3 to 7 points. The change of backbone from CLIP to SAM~3 is worth more than 200 tiles on every
+dataset. So the backbone was the real progress; most steps on top of it are worth a few labelled tiles.\end{say}
+
+\q{ProC-SAM3 on Potsdam: price 62 but gap at 200 is $-0.25$?} Its published lead is small ($+0.60$) and SegEarth-OV3
+needs 62 tiles of thresholds to match it; but once both get 200 tiles, ProC-SAM3 is no longer ahead.
+\q{Does a price of 5 mean the method is useless?} No. It means its published gain equals what 5 labelled tiles give the
+older method. A user who can label 5 tiles can get that gain another way.
+
+\newpage
+% =====================================================================
+\section{Slide 18 (old 19): settings the papers do not report}
+
+\qn{Besides the method itself, which hidden choices change the score, and by how much?}
+
+\hd{The idea}
+A paper reports one number. Behind it are choices the paper does not mention. If changing such a choice moves the score
+as much as the paper's improvement ($+1$ to $+3$), then the improvement cannot be trusted until the choice is fixed.
+
+\hd{Each row in plain words}
+\begin{enumerate}
+  \item \textbf{Threshold.} Every method uses one threshold for all classes (0.5 on LoveDA, 0.3 on UAVid, 0.1 on
+        Potsdam/Vaihingen); how it was chosen is not reported. Changing it to one per class, with 200 tiles: up to $+2.2$;
+        with scales too, up to $+6.7$ (slide 14).
+  \item \textbf{Class words.} Which word names each class. We tested one rule, ``use the dataset's own official class
+        name'', on two datasets. UAVid: the shipped word \texttt{vegetation} replaced by the official \emph{low
+        vegetation}: $+3.53$ mIoU. Potsdam: the shipped \texttt{grass} replaced by the official \emph{low vegetation}:
+        $-2.71$. The same rule helps one dataset and hurts the other, so no fixed word rule is safe.
+        \src{docs/PROJECT\_HISTORY.md, ``The vocabulary is the biggest lever''}
+  \item \textbf{Area around a tile.} Benchmark tiles are cut out of large images. If SAM~3 is shown the real surroundings
+        of the tile (and the prediction is then cropped back to the tile), with no labels at all: Potsdam $+4.25$,
+        Vaihingen $+2.82$ (checked with the official evaluator). On LoveDA it does not help. The idea is U-Net's
+        overlap-tile (Ronneberger 2015).
+  \item \textbf{Batch size.} ConInfer uses other test images in the same batch as context. With its published batch of 50
+        versus 8: $+2.8$ to $+3.2$. Even the order matters: the dataloader's sorted order beats all 23 random orders we
+        tried. A test-time method should not depend on which other images are in the batch.
+  \item \textbf{Test unit.} Tiles from one scene are alike, so 1000 tiles are not 1000 independent tests. The
+        \emph{design effect} measures this: it was 3.2 to 8.2, meaning, e.g., 1000 tiles carry the information of about
+        $1000/4 = 250$ independent tiles at a design effect of 4. Of 26 published steps that look significant when tiles
+        are counted as independent, 7 are not significant when scenes are.
+\end{enumerate}
+\src{CLAUDE.md \S5 (vocabulary, context, audit); CONTEXT\_PADDING\_RESULTS.md; paper\_audit/main.tex}
+
+\begin{say}Each row is a choice the authors make but do not report, and what changing it does on our test tiles. The
+threshold is worth up to 2 points, more with scales. One class word can move a dataset by 3.5 either way. Showing the
+model the real surroundings of a tile gives 4.25 on Potsdam with no labels. ConInfer's batch size moves it by about 3,
+and its image order matters too. And counting tiles instead of scenes makes 7 of 26 steps look significant when they
+are not. Each of these is as large as a typical published improvement.\end{say}
+
+\q{Are you saying the authors did something wrong?} No. We say the selection of these settings is not reported, and
+show how much it matters. We never say they tuned on test labels.
+\q{Why not always use the surroundings, if it is free?} It needs the original large image, which benchmarks do not
+ship with the tiles, and on LoveDA it does not help (its 1024-pixel tiles lose resolution in a larger window).
+
+\newpage
+% =====================================================================
+\section{Slide 19 (old 20): recent methods at equal labels}
+
+\qn{When the newer and the older method get the \emph{same} 200 labelled tiles for their settings, does the newer
+method's published lead survive?}
+
+\hd{How it was done}
+\begin{enumerate}
+  \item Same 3 draws of 200 labelled tiles for both methods, same test tiles.
+  \item \textbf{published} column: newer $-$ older, each at its own published setting (no labels).
+  \item \textbf{equal labels} column: newer $-$ older, each with threshold + scale per class fitted on the same 200 tiles
+        (rule C of slide 14).
+  \item \textbf{draws ahead}: in how many of the 3 draws the newer method is ahead at equal labels.
+\end{enumerate}
+
+\hd{Two rows worked out from the source file} (LoveDA, \texttt{results/fair/loveda.md})
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+method & published (A) & equal labels (C) & gain from labels \\
+\midrule
+SegEarth-OV3 (older) & 47.68 & 49.89 & +2.20 \\
+ProC-SAM3 (newer) & 47.03 & 49.78 & +2.74 \\
+difference & $47.03-47.68 = \mathbf{-0.65}$ & $49.78-49.89 = \mathbf{-0.11}$ & \\
+\midrule
+SegEarth-OV (older) & 38.17 & 44.47 & +6.30 \\
+ConInfer, batch 8 (newer) & 39.11 & 41.09 & +1.98 \\
+difference & $39.11-38.17 = \mathbf{+0.94}$ & $41.09-44.47 = \mathbf{-3.38}$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Why ConInfer's lead reverses:} SegEarth-OV gains $+6.30$ from per-class settings, ConInfer only $+1.98$. So
+part of ConInfer's published lead was a better default threshold, which labels give the older method too.
+
+\hd{The other rows}
+\begin{itemize}
+  \item \textbf{ProC-SAM3, Potsdam}: $+0.62 \to -0.22$, ahead in 1 of 3 draws. The lead does not survive.
+  \item \textbf{ConInfer, batch 50 (its published batch)}: LoveDA $+3.57 \to +0.13$ (gone); Potsdam $+2.70 \to +1.60$, ahead
+        in 3 of 3 draws. \textbf{This is the one lead that holds.}
+  \item \textbf{CPR-SAM3} (preprint): Vaihingen $+1.62 \to -0.90$, Potsdam $+2.24 \to -4.10$, LoveDA $+2.49 \to +0.29$.
+        Its code exposes no per-class threshold; the only choice the labels can make for it is its output family (the
+        dagger). We call this ``equal labels, not equal levers''. \src{results/audit\_wave2/SCORECARD.md}
+\end{itemize}
+
+\begin{say}Here both methods get settings from the same 200 labelled tiles. Most published leads shrink or reverse.
+ProC-SAM3's Potsdam lead of 0.62 becomes $-0.22$. ConInfer at batch 8 loses on both datasets, because the older method
+gains more from labels. CPR-SAM3's Potsdam lead of 2.24 becomes $-4.10$. Only ConInfer at its published batch of 50
+keeps a clear lead, on Potsdam, in all three draws.\end{say}
+
+\q{Is this unfair to the newer methods?} No: both get exactly the same labels and the same kind of settings. If the new
+method is truly better, it stays ahead, as ConInfer does on Potsdam.
+
+\newpage
+% =====================================================================
+\section{Slide 20 (old 21): Step 4 --- class words and a small network}
+
+\qn{If we \emph{train} something on 5 or 25 labelled tiles, which use is best?}
+
+\hd{The setup}
+\begin{itemize}
+  \item 3 draws; for each, 5 or 25 labelled tiles (the 5 are inside the 25, which are inside the 200).
+  \item Test: 300 held-out tiles per draw (UAVid: all 70 validation frames). Land-cover mIoU, mean of 3 draws.
+  \item \textbf{published}: SegEarth-OV3, no labels.
+  \item \textbf{tuned}: threshold + scale per class (slide 14's rule C), fitted on the $n$ tiles.
+  \item \textbf{words}: a learned correction to each class word, then thresholds per class. SAM~3 frozen.
+  \item \textbf{network}: a SegFormer-B2 trained only on the $n$ tiles. No SAM~3.
+  \item \textbf{fused}: per pixel, $\arg\max_c\,[\log s_c + \log w_c + \alpha \log \bar p_c]$, i.e.\ SAM~3's score
+        combined with the network's probability; $\alpha$ (how much to trust the network) is chosen from
+        \{0, 0.25, 0.5, 1, 2, 4\} on the labelled tiles. To choose $\alpha$ honestly, two networks are trained on the two
+        halves of the tiles, and each labelled pixel is scored by the network that did not see it.
+\end{itemize}
+\src{prereg/predict\_prompt\_stageb.md, predict\_prompt\_stagec.md; results/sam3ft/SCORECARD.md}
+
+\hd{Why the published value is 47.72 here}
+Slide 3 says 47.38 (full mIoU, all 1669 LoveDA tiles, to match the published paper). Slide 14 uses 47.68 (land-cover
+mIoU, the 1469 held-out tiles). Here it is 47.72: land-cover mIoU on the 300 test tiles of each draw. Different tiles,
+same model.
+
+\hd{Reading the LoveDA row, cell by cell}
+\begin{itemize}
+  \item 5 tiles: tuned 44.64, words 45.27, network 39.71, fused 44.54. \textbf{Everything is below the published 47.72.}
+        With 5 tiles, settings fitted on those tiles follow those tiles, not the dataset (recall the learning curve: 10
+        tiles gave $-2.14$ on average). The network has far too few examples.
+  \item 25 tiles: tuned 46.93, words 48.17, \textbf{network 53.28}, fused 52.46. Now the network is best: $+5.56$ over
+        published.
+  \item Why is fused (52.46) below the network alone (53.28) here? Fused uses the two half-networks, each trained on only
+        12 or 13 tiles, so they are weaker than one network on all 25. And on LoveDA at 25 tiles the result is sensitive
+        to $\alpha$: from 49.6 to 53.0 over $\alpha$ = 0.25 to 1.
+\end{itemize}
+
+\hd{The other rows}
+\begin{itemize}
+  \item \textbf{Potsdam}: 5 tiles: fused 70.81 is best ($+4.77$ over published 66.04). 25: fused 76.60 ($+10.56$).
+  \item \textbf{Vaihingen}: 5 tiles: words 74.62 best. 25: fused 77.91.
+  \item \textbf{UAVid}: 5 tiles: words 64.73. 25: fused 66.61.
+  \item \textbf{DLRSD}: 5 tiles: words 37.64, still below published 38.01; the network collapses to 14.39 (17 classes on
+        small 256-pixel tiles: even 25 DLRSD tiles hold on average only 13.7 of the 17 classes, so 5 tiles leave many
+        classes unseen). 25: network 43.42 best.
+\end{itemize}
+\src{results/revision\_cpu/SCORECARD.md (R4: 13.7 of 17 classes)}
+
+\hd{The pattern}
+At 5 tiles, the safest uses change the least (class words); training a network is too early. At 25 tiles, a network
+trained on the tiles (alone or fused) is the best use on all five datasets.
+
+\begin{say}Now we train something. Class words learn a correction to each word; the network is a small SegFormer
+trained only on the tiles; fused combines both per pixel. With 5 tiles the network alone fails everywhere, and on LoveDA
+and DLRSD nothing beats the published model. With 25 tiles, the network or the fused model is best on all five
+datasets; on LoveDA the network gains 5.6 points.\end{say}
+
+\q{Why does tuning \emph{lower} LoveDA at 5 tiles?} Five tiles are not representative; the thresholds fit them, not
+the dataset. 200 tiles is the size at which every draw gains.
+\q{Why SegFormer-B2?} A standard, strong, mid-sized segmentation network (ImageNet-pretrained encoder). An earlier
+ResNet-18 student was much weaker at 25 tiles, so the comparison would have been unfair to the network.
+\q{Why can fused not simply become ``network alone'' when that is better?} One $\alpha$ multiplies the network's term,
+but SAM~3's term is always there. On DLRSD at 200 tiles the network alone (72.21) beats fused (69.38). A known limit.
+
+\newpage
+% =====================================================================
+\section{Old slide 22 (removed): Step 5 --- fine-tuning SAM~3}
+\label{sec:ft}
+
+\textcolor{warn}{\textbf{This slide is no longer in the deck, but your Contributions (slide 22) and Conclusion (slide 23)
+still say ``with 25 tiles, fine-tuned SAM~3 plus a small network is the best of these uses on all five datasets'', and
+slide 21 measures the cost of fine-tuning.}} So expect questions on it. Keep this table ready.
+
+\qn{If we train SAM~3 itself on the tiles, does it beat all the cheaper uses?}
+
+\hd{What is trained}
+Everything after SAM~3's two encoders: the vision neck, the fusion encoder and decoder, the segmentation head, the
+scoring layer and the geometry encoder. \textbf{40.5M of 840.5M parameters.} The image encoder (446M) and text encoder
+(354M) stay frozen; training them too does not fit in our 16 GB GPU with the optimiser state. Recipe: SAM~3's own
+released few-shot fine-tuning configuration, unchanged (AdamW, learning rate $8\times10^{-5}$, 250 steps at 5 and 25
+tiles). Same loss as the class words, so the two differ only in \emph{what} is trained. Then thresholds per class on the
+same tiles.
+
+\hd{The table}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lc cc ccc cc}
+\toprule
+& & \multicolumn{2}{c}{5 tiles} & \multicolumn{3}{c}{25 tiles} & \multicolumn{2}{c}{200 tiles} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+& published & fused & fine-tuned & fused & fine-tuned & + network & fused & fine-tuned \\
+\midrule
+LoveDA & 47.72 & 44.54 & \textbf{47.11} & 52.46 & 54.42 & \textbf{56.37} & \textbf{61.32} & 59.95 \\
+Potsdam & 66.04 & 70.81 & \textbf{72.75} & 76.60 & 77.66 & \textbf{77.67} & 80.61 & \textbf{81.13} \\
+Vaihingen & 71.52 & 74.40 & \textbf{76.06} & 77.91 & 78.84 & \textbf{80.10} & 81.34 & \textbf{81.68} \\
+UAVid & 57.15 & 63.40 & \textbf{65.87} & 66.61 & 68.69 & \textbf{71.04} & 69.00 & \textbf{71.22} \\
+DLRSD & 38.01 & 32.50 & \textbf{39.48} & 41.66 & 43.51 & \textbf{43.77} & \textbf{69.38} & 67.32 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\src{results/sam3ft/SCORECARD.md; SCORECARD\_fuse.md}
+
+\textbf{Read the LoveDA row:} with 5 tiles fine-tuning gives 47.11, close to published (difference $-0.62$, interval
+$[-1.57, +0.44]$ contains 0, so no measurable harm), while every other use at 5 tiles was clearly below. With 25 tiles
+fine-tuning gives 54.42, beating the fused model by 1.96 (interval $[-3.00, -0.84]$ for fused $-$ fine-tuned, all below 0).
+Fine-tuned + network (the two combined like ``fused'') gives 56.37, the best at 25. With 200 tiles fused leads (61.32
+vs 59.95).
+
+\textbf{A failed prediction to mention yourself:} we predicted the fused model would beat fine-tuning at 25 tiles (F1).
+It failed on 5 of 5 datasets. We report it as failed, then pre-registered the combination (fine-tuned + network).
+
+\q{Is anything better than fine-tuned + network?} Training also the top 8 of the 32 image-encoder blocks (151.8M
+parameters) is higher on Potsdam (78.16 vs 77.67) and DLRSD (49.05 vs 43.77) at 25 tiles. That is why the slides say
+``the best of \emph{these} uses''.
+
+\newpage
+% =====================================================================
+\section{One-page summary of slides 14--20}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{1.3cm}p{4.2cm}p{9.6cm}@{}}
+\toprule
+slide & question & one-sentence answer \\
+\midrule
+14 & What do a threshold and a scale per class buy? & $+0.7$ to $+2.2$ (threshold) and up to $+6.7$ more (scale), with
+200 tiles and no training. \\
+15 & Are recovered pixels right? & Yes: 63--72\% (per-class) and 79--90\% (fused), against 37\% for lowering one global
+threshold. \\
+16 & How do we price a gain? & Tiles the older method needs to match it: SCLIP $\to$ GEM is worth 5 tiles. \\
+17 & What does the price list say? & 17 of 22 steps $\le$ 200 tiles, median 5; the backbone change $>$ 200 everywhere. \\
+18 & What hidden settings matter? & Threshold, words, surroundings, batch size and test unit each move results by $+1$ to
+$+4$. \\
+19 & Do leads survive equal labels? & Mostly not; only ConInfer at batch 50 on Potsdam holds. \\
+20 & What if we train on the tiles? & At 5 tiles nothing safe; at 25 a small network (alone or fused) is best
+everywhere. \\
+(22) & And fine-tuning SAM~3? & Best at 5 and 25 tiles; with a network on top, best of these uses at 25. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
