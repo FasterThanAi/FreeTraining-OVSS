@@ -216,6 +216,12 @@ with a supervised network for few-shot remote sensing was proposed in FoMA \cite
 with a generalized few-shot learner on OpenEarthMap by per-class weighted probabilities. Methods that give SAM~3
 support \emph{images} instead of words \cite{tsai2026fssam3,bai2026entityfss,dabaja2026pcsabove} use the episodic
 few-shot protocol; we did not run them (Sec.~\ref{sec:limits}).
+ConceptBank \cite{pei2026conceptbank} also keeps SAM~3 frozen and spends target labels on its words: each class name
+is replaced by a weighted mean of the text embeddings of listed synonyms and sub-types, weighted by their Dice score on
+the \ctCBK{} ground-truth crops per class that best match a class prototype mined from the whole training split
+(\ctCBLoveImgs{} LoveDA images); its released configurations also set background thresholds per dataset. It reports
+\ctCBLove{} on LoveDA against \ctCBSegLove{} for its reproduction of SegEarth-OV3. It is a label-using step on our
+benchmarks that we have not run at equal labels (Sec.~\ref{sec:limits}).
 
 \paragraph*{Thresholds and class-wise corrections}
 The threshold that maximises F\(_1\) has a closed-form condition \cite{lipton2014}; we use its IoU form
@@ -676,9 +682,11 @@ Most comparisons rest on three draws; Potsdam, Vaihingen and UAVid have \eqNscen
 \eqNscenesUav{} evaluation scenes, so their intervals are wide. A LoveDA tile holds \rvTilePxLove{}\,M labelled pixels
 and a DLRSD tile \rvTilePxDlr{}\,M; we measured no annotation time.
 
-\paragraph*{Few-shot methods with visual support}
-Methods that give SAM~3 support images \cite{tsai2026fssam3,bai2026entityfss} were not run. \emph{Mitigation:} they can
-be scored on our released tiles and splits against the same arms.
+\paragraph*{Few-shot methods with visual support, and label-weighted words}
+Methods that give SAM~3 support images \cite{tsai2026fssam3,bai2026entityfss} were not run, nor was ConceptBank
+\cite{pei2026conceptbank}, which builds its word weights and background thresholds from the whole training split.
+\emph{Mitigation:} they can be scored on our released tiles and splits against the same arms; ConceptBank's released
+code takes its support split from a configuration, so it could be given the same 5, 25 or 200 tiles.
 
 \paragraph*{Predictions that failed}
 We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
