@@ -50,8 +50,9 @@ import numpy as np
 from PIL import Image
 
 
-def word_list(pool, classes):
-    """Flat word order: classes in dataset order, words in pool order."""
+def word_list(pool, classes, bank=()):
+    """Flat word order: classes in dataset order, words in pool order, then the optional concept bank
+    (owner -1: a channel that belongs to no class; prereg/predict_concept_bank.md)."""
     words, owner = [], []
     for c, name in enumerate(classes):
         for w in pool[name]:
@@ -59,6 +60,11 @@ def word_list(pool, classes):
                 raise SystemExit(f'pool word {w!r} contains a comma; one word per line')
             words.append(w)
             owner.append(c)
+    for w in bank:
+        if ',' in w:
+            raise SystemExit(f'bank word {w!r} contains a comma; one word per line')
+        words.append(w)
+        owner.append(-1)
     if len(set(words)) != len(words):
         raise SystemExit('duplicate word in the pool')
     return words, owner
@@ -112,12 +118,16 @@ def main():
     ap.add_argument('--stride', type=int, default=4,
                     help='cache stride only; the gates are computed at full resolution')
     ap.add_argument('--limit', type=int, default=0, help='smoke test: first n tiles')
+    ap.add_argument('--tiles', default='', help='optional file of tile stems (one per line): cache only these')
+    ap.add_argument('--self-test', action='store_true', help='CPU check of the word order and composition')
     args = ap.parse_args()
+    if args.self_test:
+        return self_test()
 
     P = json.loads(Path(args.pool).expanduser().read_text())
     classes, bg, tau = P['classes'], int(P['bg']), float(P['tau'])
     nc = len(classes)
-    words, owner = word_list(P['pool'], classes)
+    words, owner = word_list(P['pool'], classes, P.get('bank', ()))
     refs = {n: vocab_index(v, classes, words)
             for n, v in P.get('reference_vocabularies', {}).items()}
     out = Path(args.out).expanduser()
@@ -129,6 +139,13 @@ def main():
     names = sorted(p.stem for p in Path(args.img_dir).glob('*.png'))
     if not names:
         raise SystemExit(f'no .png under {args.img_dir}')
+    if args.tiles:
+        want = [t.strip() for t in Path(args.tiles).expanduser().read_text().split() if t.strip()]
+        miss = sorted(set(want) - set(names))
+        if miss:
+            raise SystemExit(f'⛔ {len(miss)} listed tiles have no image under {args.img_dir}, e.g. {miss[0]}')
+        names = sorted(set(want))
+        print(f'{len(names)} tiles from {args.tiles}')
     if args.limit:
         names = names[:args.limit]
         print(f'⚠️ --limit {args.limit}: a SMOKE TEST (first files in sorted order), '
@@ -209,6 +226,24 @@ def main():
         miou=res, recorded=rec, tiles=len(names), limited=bool(args.limit)), indent=1))
     if args.limit:
         print('  (a --limit run: these are NOT comparable with the recorded numbers)')
+
+
+def self_test():
+    pool = {'a': ['a1', 'a2'], 'b': ['b1']}
+    w, o = word_list(pool, ['a', 'b'], ['x', 'y'])
+    assert w == ['a1', 'a2', 'b1', 'x', 'y'] and o == [0, 0, 1, -1, -1], (w, o)
+    for bad in (dict(pool=pool, classes=['a', 'b'], bank=['a1']), dict(pool=pool, classes=['a', 'b'], bank=['p,q'])):
+        try:
+            word_list(**bad)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(f'word_list accepted {bad}')
+    idx = vocab_index({'a': ['a1', 'a2'], 'b': ['b1']}, ['a', 'b'], w)
+    L = np.random.default_rng(0).random((5, 3, 4)).astype(np.float32)
+    S = compose(L, idx)
+    assert np.array_equal(S[0], np.maximum(L[0], L[1])) and np.array_equal(S[1], L[2])
+    print('self-test passed: word order with a bank, duplicate/comma refusal, max composition')
 
 
 if __name__ == '__main__':

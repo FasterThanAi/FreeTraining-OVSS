@@ -92,3 +92,34 @@ Staged test (each stage pre-registered; stop at the first failed gate):
 
 Region result (`predict_sam3ft_region.md`) is due today; it decides whether fine-tuning carries across regions and
 bears on C's transfer claim.
+
+## 6. Cross-check of candidate C (27 Nov, evening): it is NOT new as first stated
+
+The user asked whether C is novel and solid. Four more searches and three papers read in part (HTML, verbatim where
+noted in `prereg/predict_concept_bank.md` §2) change the verdict:
+
+- **ConceptBank** (Pei et al., arXiv 2602.06333, preprint, Feb 2026): frozen SAM 3. LLM-written synonyms and attribute
+  variants per class are ranked by Dice against the target training split's masks, and the best are fused as text
+  embeddings with softmax weights. It reports remote-sensing results on LoveDA, Potsdam, Vaihingen and iSAID. So
+  "label-weighted concept combinations on frozen SAM 3" is **taken**. Their LLM is told not to add new visual
+  concepts; their weights are non-negative; they use the full training split, not a few tiles; and they report nothing
+  on never-labelled classes.
+- **CoCo-SAM3** (arXiv 2604.19648): training-free; synonyms plus a semantic prior; "without introducing any new visual
+  categories".
+- **PCM / UNVEIL** (arXiv 2611.25747, 19 Nov 2026): SAM 3 concept maps for shadow, mirror and so on, with trained
+  presence modules; it does not combine maps into classes.
+
+**What could still be ours** (narrow, and only if measured):
+1. The information comes from concepts that are *not* names of the class, combined on score maps.
+2. At a few-label budget.
+3. As a way to adapt without the never-labelled-class loss of fine-tuning.
+
+**A design flaw found by the self-test:** "signed weights" cannot be a claim. In a multinomial argmax a negative weight
+equals positive weights on the rivals.
+
+**Decision:**
+- Stage 1 (the peeking ceiling) is pre-registered (`prereg/predict_concept_bank.md`, K1 ≥ +3.0 over honest P_C and
+  K2 ≥ +1.5 over the legend-only probe, both datasets).
+- It is queued after the negatives run (`scripts/run_concept_bank.sh`, about 3 GPU-hours).
+- ConceptBank must be read in full and cited in the equal-label paper's related work whatever the result. It is a
+  label-using frozen-SAM 3 method on our benchmarks: a missing comparison today.
