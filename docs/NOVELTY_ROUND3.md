@@ -57,3 +57,38 @@ pre-registration. Two new papers bear directly on the equal-label paper and must
    (labels from one region; classes nobody labelled). If negatives remove the unlabelled-class loss, that is the
    paper's most useful new recommendation.
 3. If the user wants a method line, pre-register candidate A (CPU only, ~hours) after reading its three prior papers.
+
+## 5. Deeper round (27 Nov, afternoon): starting from what is special about SAM 3
+
+The user asked again for a method nobody has done. Earlier candidates came from the generic menu (tags, verification,
+remedies for forgetting, active learning) and each had a literature. This round starts from SAM 3's structure: one
+query per class word, decoded independently, with competition only at the final argmax; a concept vocabulary of
+millions of noun phrases; and our own measured facts.
+
+| | candidate | searches | closest work found (how read) | own closed results that predict failure | verdict |
+|---|---|---|---|---|---|
+| X | concept-mask labelling: label (tile, class) pairs, many tiles one class at a time, for fine-tuning | 1 | Goswami et al., WACV 2025 (yes/no image-class queries); multi-class label query, NeurIPS 2023 (search summaries) | none direct; needs an annotation-time model we do not have | close prior work; measurement more than method |
+| Y | per-class inference view (scale / context window) chosen with labels | 1 | none found; SegEarth-OV's larger input for `building` is one fixed choice | **MapCtx** (closed 6 Nov): a within-dataset arbiter with class identity gave +2.17 of a +4.58 room on Potsdam; per-pixel view arbitration closed | covered by our own closed work |
+| Z | synonym sets per class chosen with labels | 1 | Heo & Park's name ensemble (max over names); synonym prompting (BMVC 2025 workshop) | VOCAB_CALIBRATION (26 Sep): words on top of both levers +0.25 on LoveDA | taken / closed |
+| **C** | **dense concept-bottleneck decoding**: each legend class is a sparse, signed, weighted combination of the score maps of a broad bank of SAM 3 concept queries (not synonyms only: "greenhouse", "parking lot", "shadow", "paddy field"...), fitted on the n labelled tiles; SAM 3's weights are not touched | 5 | ActiveSAM (arXiv 2606.16996; HTML read in part by a fetch agent): nearest-signature decoding over the *vocabulary's own* class scores, signatures from unlabelled COCO, no labels, no extra concepts. Open-V (arXiv 2606.09474; read in part): bare class names, CLIP prototype rerank. Concept-bottleneck models (LaBo, LF-CBM, SALF-CBM, DCBM) are image classification. SAM3-LoRA (arXiv 2609.00469) fine-tunes. **No dense, label-fitted combination over a concept bank found.** | Stage 0 C1 (a probe on the legend's own scores adds +0.51 on LoveDA); VOCAB_CALIBRATION (+0.25); G3 (even thresholds and scales from one LoveDA region lose elsewhere, so "definitions transfer" is predicted to fail) | **the only clean literature gap this round; its accuracy is predicted to be small by two closed results** |
+
+What would be different for C (the rule requires naming it): the closed results used only the legend's own words or
+their synonyms; C adds channels the legend does not contain. Whether SAM 3's scores for non-legend concepts carry
+information the legend's scores lack is the open question, and only a broad-bank cache answers it.
+
+What C could claim if it works (none of it measured): adaptation with no weight change, so classes nobody labelled are
+untouched; a legend can be changed or extended by refitting weights on cached concept maps, with no new SAM 3 pass;
+the fitted weights are readable ("agricultural = +farmland +greenhouse −lawn"). It would not be expected to beat the
+fine-tuned and fused model on labelled classes.
+
+Staged test (each stage pre-registered; stop at the first failed gate):
+1. **Peeking ceiling, GPU ~2-3 h after the current queue:** cache ~150 concept phrases (fixed before the run, from
+   the five legends' definitions and SAM 3-style noun phrases) on LoveDA and Potsdam, draw 0, 200 calibration + 300
+   evaluation tiles, stride 8 (disk: ~3-4 GB; the disk has 17 GB free). Fit the per-class combination on the
+   *evaluation* tiles. Bar: ceiling − tuned (P_C) ≥ +3.0 on both, and ≥ +1.5 over the same fit restricted to the
+   legend's own words. Below that, C is closed.
+2. Only if 1 passes: honest fit on n = 5 / 25 / 200 labelled tiles, three draws, against P_C, the gated frozen fused
+   model and FT, plus the never-labelled unit and a re-legend test.
+
+Region result (`predict_sam3ft_region.md`) is due today; it decides whether fine-tuning carries across regions and
+bears on C's transfer claim.
