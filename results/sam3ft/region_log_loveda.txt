@@ -1,0 +1,19 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  region d0 (region 1, 621 tiles) n25: 25 labelled tiles, 250 steps, seed 9700
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d0 n25: FT 37.54, FT_A 37.47 | G3: zero labels 53.22, tuned 51.33, network 22.43, fused 46.63 (EV 300); 2.37 s/step, peak 5869 MB
+  region d0 (region 1, 621 tiles) n200: 200 labelled tiles, 1000 steps, seed 9701
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d0 n200: FT 46.17, FT_A 45.01 | G3: zero labels 53.22, tuned 52.22, network 29.28, fused 47.62 (EV 300); 2.34 s/step, peak 5867 MB
+  region d1 (region 7, 320 tiles) n25: 25 labelled tiles, 250 steps, seed 9800
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d1 n25: FT 45.32, FT_A 45.71 | G3: zero labels 44.92, tuned 45.67, network 35.66, fused 44.50 (EV 300); 2.52 s/step, peak 5867 MB
+  region d1 (region 7, 320 tiles) n200: 200 labelled tiles, 1000 steps, seed 9801
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d1 n200: FT 50.09, FT_A 50.33 | G3: zero labels 44.92, tuned 46.11, network 40.44, fused 47.40 (EV 300); 2.35 s/step, peak 5869 MB
+  region d2 (region 0, 304 tiles) n25: 25 labelled tiles, 250 steps, seed 9900
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d2 n25: FT 46.17, FT_A 45.95 | G3: zero labels 46.46, tuned 42.77, network 25.55, fused 43.24 (EV 300); 2.39 s/step, peak 5867 MB
+  region d2 (region 0, 304 tiles) n200: 200 labelled tiles, 1000 steps, seed 9901
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d2 n200: FT 47.50, FT_A 48.00 | G3: zero labels 46.46, tuned 44.80, network 37.29, fused 44.85 (EV 300); 2.31 s/step, peak 5867 MB

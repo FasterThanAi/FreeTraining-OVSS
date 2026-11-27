@@ -1,0 +1,69 @@
+######## waiting for other GPU runners  Tue Nov 24 09:52:48 AM IST 2026
+  GPU free  Fri Nov 27 09:47:06 AM IST 2026
+######## 0 self-test, files, paths, disk  Fri Nov 27 09:47:06 AM IST 2026
+  LoveDA images: /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+######## 1 smoke  Fri Nov 27 09:47:08 AM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  region d0 (region 1, 621 tiles) n25: 2 labelled tiles, 3 steps, seed 9700
+      step 1/3: mean BCE 0.32890, grad norm 4.505, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.35897, grad norm 4.975, lr x0.010 (6 s)
+      step 3/3: mean BCE 0.33227, grad norm 4.100, lr x0.007 (9 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d0 n25: FT 15.39, FT_A 34.99 | G3: zero labels 34.82, tuned 40.93, network 32.89, fused 40.84 (EV 2); 3.02 s/step, peak 5860 MB
+  smoke ok
+######## 2 runs  Fri Nov 27 09:47:54 AM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  region d0 (region 1, 621 tiles) n25: 25 labelled tiles, 250 steps, seed 9700
+      step 50/250: mean BCE 0.21609, grad norm 0.727, lr x0.632 (118 s)
+      step 100/250: mean BCE 0.13978, grad norm 2.186, lr x0.447 (255 s)
+      step 150/250: mean BCE 0.10936, grad norm 3.322, lr x0.365 (369 s)
+      step 200/250: mean BCE 0.08607, grad norm 5.103, lr x0.316 (489 s)
+      step 250/250: mean BCE 0.07008, grad norm 0.682, lr x0.014 (592 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d0 n25: FT 37.54, FT_A 37.47 | G3: zero labels 53.22, tuned 51.33, network 22.43, fused 46.63 (EV 300); 2.37 s/step, peak 5869 MB
+  region d0 (region 1, 621 tiles) n200: 200 labelled tiles, 1000 steps, seed 9701
+      step 200/1000: mean BCE 0.16566, grad norm 0.808, lr x0.316 (470 s)
+      step 400/1000: mean BCE 0.12248, grad norm 1.236, lr x0.224 (935 s)
+      step 600/1000: mean BCE 0.10981, grad norm 0.569, lr x0.183 (1417 s)
+      step 800/1000: mean BCE 0.10316, grad norm 1.458, lr x0.158 (1894 s)
+      step 1000/1000: mean BCE 0.09744, grad norm 6.872, lr x0.007 (2344 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d0 n200: FT 46.17, FT_A 45.01 | G3: zero labels 53.22, tuned 52.22, network 29.28, fused 47.62 (EV 300); 2.34 s/step, peak 5867 MB
+  region d1 (region 7, 320 tiles) n25: 25 labelled tiles, 250 steps, seed 9800
+      step 50/250: mean BCE 0.20054, grad norm 0.536, lr x0.632 (135 s)
+      step 100/250: mean BCE 0.12547, grad norm 0.418, lr x0.447 (260 s)
+      step 150/250: mean BCE 0.09835, grad norm 0.443, lr x0.365 (383 s)
+      step 200/250: mean BCE 0.08534, grad norm 0.369, lr x0.316 (509 s)
+      step 250/250: mean BCE 0.07693, grad norm 0.160, lr x0.014 (630 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d1 n25: FT 45.32, FT_A 45.71 | G3: zero labels 44.92, tuned 45.67, network 35.66, fused 44.50 (EV 300); 2.52 s/step, peak 5867 MB
+  region d1 (region 7, 320 tiles) n200: 200 labelled tiles, 1000 steps, seed 9801
+      step 200/1000: mean BCE 0.18006, grad norm 0.482, lr x0.316 (497 s)
+      step 400/1000: mean BCE 0.13332, grad norm 0.570, lr x0.224 (984 s)
+      step 600/1000: mean BCE 0.12226, grad norm 0.780, lr x0.183 (1450 s)
+      step 800/1000: mean BCE 0.11531, grad norm 0.269, lr x0.158 (1896 s)
+      step 1000/1000: mean BCE 0.10995, grad norm 1.047, lr x0.007 (2350 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d1 n200: FT 50.09, FT_A 50.33 | G3: zero labels 44.92, tuned 46.11, network 40.44, fused 47.40 (EV 300); 2.35 s/step, peak 5869 MB
+  region d2 (region 0, 304 tiles) n25: 25 labelled tiles, 250 steps, seed 9900
+      step 50/250: mean BCE 0.13590, grad norm 2.270, lr x0.632 (117 s)
+      step 100/250: mean BCE 0.06859, grad norm 0.482, lr x0.447 (238 s)
+      step 150/250: mean BCE 0.05157, grad norm 0.584, lr x0.365 (353 s)
+      step 200/250: mean BCE 0.04323, grad norm 0.221, lr x0.316 (479 s)
+      step 250/250: mean BCE 0.03756, grad norm 0.152, lr x0.014 (597 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d2 n25: FT 46.17, FT_A 45.95 | G3: zero labels 46.46, tuned 42.77, network 25.55, fused 43.24 (EV 300); 2.39 s/step, peak 5867 MB
+  region d2 (region 0, 304 tiles) n200: 200 labelled tiles, 1000 steps, seed 9901
+      step 200/1000: mean BCE 0.12718, grad norm 1.543, lr x0.316 (477 s)
+      step 400/1000: mean BCE 0.09168, grad norm 3.366, lr x0.224 (949 s)
+      step 600/1000: mean BCE 0.08406, grad norm 0.790, lr x0.183 (1382 s)
+      step 800/1000: mean BCE 0.07908, grad norm 0.661, lr x0.158 (1839 s)
+      step 1000/1000: mean BCE 0.07525, grad norm 1.133, lr x0.007 (2314 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    region d2 n200: FT 47.50, FT_A 48.00 | G3: zero labels 46.46, tuned 44.80, network 37.29, fused 44.85 (EV 300); 2.31 s/step, peak 5867 MB
+REGION loveda DONE
+######## 3 scorecard  Fri Nov 27 01:05:03 PM IST 2026
+| R1 | ⭐ | fine-tuning is safer than fusion out of region: FT − FS at 25 > 0 with interval > 0 | -1.78 [-2.92, -0.50] | ⛔ |
+| R2 |  | fine-tuning does not rescue labels from another region: FT − P_A at 25 < +1.0 | -5.19 [-6.63, -3.73] | ✅ |
+| R3 |  | nor at 200: FT − P_A at 200 < +1.0 | -0.28 [-1.67, +1.05] | ✅ |
+| R4 |  | the region costs the fine-tune: FT − P_A (regions, 25) below the random split (P1) | -5.19 vs +6.69 | ✅ |
