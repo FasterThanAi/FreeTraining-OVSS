@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Write paper_equal/numbers_ft.tex: the fine-tuned SAM 3 arms of the equal-label paper. No number is typed by hand.
+
+  python scripts/make_ft_macros.py            # writes paper_equal/numbers_ft.tex
+  python scripts/make_ft_macros.py --check    # self-test: compares macros with cells copied from the scorecards
+
+Sources (all under results/):
+  sam3ft/sam3ft.json       prereg/predict_sam3_finetune.md (F1-F9; SCORECARD.md)
+  sam3ft/sam3ft_fuse.json  amendment A1, n = 25 (SCORECARD_fuse.md)
+  sam3ft/sam3ft_f200.json  prereg/predict_sam3ft_fuse200.md (SCORECARD_f200.md)
+  sam3ft/sam3ft_ens.json   prereg/predict_sam3ft_ensemble.md (SCORECARD_ens.md)
+  promptc/stagec.json, heo/heo.json   the frozen arms, as in make_equal_macros.py
+Every difference is land-cover mIoU, mean of three draws, with its 95% scene interval (draw-paired) where the source
+records one. Gains are over the zero-label model P_A on the same 300 evaluation tiles (UAVid: 70 frames).
+"""
+import json, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = lambda p: json.load(open(os.path.join(ROOT, 'results', p)))
+DS = ['loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd']
+NAME = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
+TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='Dlr')
+NT = {'5': 'V', '25': 'XXV', '50': 'L', '100': 'C', '200': 'CC'}
+
+
+def sg(x, d=2):
+    s = f'{abs(x):.{d}f}'
+    return ('+' if x >= 0 else r'\(-\)') + s
+
+
+def ci(v, d=2):
+    return f'{sg(v[0], d)} [{sg(v[1], d)}, {sg(v[2], d)}]'
+
+
+def build():
+    F = R('sam3ft/sam3ft.json')['per']
+    A1 = R('sam3ft/sam3ft_fuse.json')['per']
+    B = R('sam3ft/sam3ft_f200.json')['per']
+    E = R('sam3ft/sam3ft_ens.json')['per']
+    C = R('promptc/stagec.json')['per']
+    H = R('heo/heo.json')['results']
+    M = {}
+
+    def put(name, val, src):
+        assert name.isalpha(), name
+        assert name not in M, name
+        M[name] = (val, src)
+
+    def rng(prefix, vals, src):
+        put(prefix + 'Lo', sg(min(vals)), src + ' (min over datasets)')
+        put(prefix + 'Hi', sg(max(vals)), src + ' (max over datasets)')
+
+    def heo_gain(ds, n):
+        cells = H[ds]['cells']
+        g = [cells[d][f'H_A{n}']['land'] - cells[d]['Z_A']['land'] for d in sorted(cells)]
+        return sum(g) / len(g)
+
+    # gate: the fine-tune record and Stage C share the zero-label score and the frozen arms on the same tiles
+    for ds in DS:
+        for n in ['5', '25', '200']:
+            a, c = F[ds]['curve'][n]['land'], C[ds][n]['land']
+            for k in ('P_A', 'P_C', 'SS', 'FS'):
+                assert abs(a[k] - c[k]) < 1e-6, (ds, n, k, a[k], c[k])
+        assert abs(A1[ds]['land']['FS'] - C[ds]['25']['land']['FS']) < 1e-6, ds
+        assert abs(B[ds]['land']['FS'] - C[ds]['200']['land']['FS']) < 1e-6, ds
+        assert abs(B[ds]['land']['FT'] - F[ds]['curve']['200']['land']['FT']) < 1e-6, ds
+
+    # ---------------- the ladder with the fine-tuned arms ----------------
+    lad = {}
+    for ds in DS:
+        for n in ['5', '25', '200']:
+            L = F[ds]['curve'][n]['land']
+            fts = {'25': A1[ds]['land'].get('FTS'), '200': B[ds]['land'].get('FTS')}.get(n)
+            lad[ds, n] = dict(base=L['P_A'], tuned=L['P_C'] - L['P_A'], words=L['L_B'] - L['P_A'],
+                              ti=heo_gain(ds, n) if (ds in H and n in ('5', '25')) else None,
+                              student=L['SS'] - L['P_A'], fused=L['FS'] - L['P_A'], ft=L['FT'] - L['P_A'],
+                              fts=None if fts is None else fts - L['P_A'])
+            t = NT[n] + TAG[ds]
+            put('ftGain' + t, sg(lad[ds, n]['ft']), 'sam3ft.json land FT - P_A')
+            put('ftAbs' + t, f"{L['FT']:.2f}", 'sam3ft.json land FT')
+            if fts is not None:
+                put('ftsGain' + t, sg(lad[ds, n]['fts']), 'fuse/f200 land FTS - P_A')
+                put('ftsAbs' + t, f'{fts:.2f}', 'fuse/f200 land FTS')
+    keys = ['tuned', 'words', 'ti', 'student', 'fused', 'ft', 'fts']
+    rows = []
+    for ds in DS:
+        for i, n in enumerate(['5', '25', '200']):
+            r = lad[ds, n]
+            best = max(r[k] for k in keys if r[k] is not None)
+            cell = lambda k: ('---' if r[k] is None else (r'\textbf{' + sg(r[k]) + '}' if r[k] == best else sg(r[k])))
+            lead = (r'\multirow{3}{*}{' + NAME[ds] + '}') if i == 0 else ''
+            rows.append(f"{lead} & {n} & {r['base']:.2f} & " + ' & '.join(cell(k) for k in keys) + r' \\')
+        if ds != DS[-1]:
+            rows.append(r'\midrule')
+    put('ftLadderRows', '\n'.join(rows), 'sam3ft.json, sam3ft_fuse.json, sam3ft_f200.json, heo.json (gain over P_A)')
+    for n in ['5', '25', '200']:
+        bestk = [max((k for k in keys if lad[ds, n][k] is not None), key=lambda k: lad[ds, n][k]) for ds in DS]
+        put('ftBestIsFT' + NT[n], str(sum(b in ('ft', 'fts') for b in bestk)), 'datasets where a fine-tuned arm is best')
+        if n != '5':
+            put('ftBestIsFTS' + NT[n], str(sum(b == 'fts' for b in bestk)), 'datasets where FTS is the best arm')
+        rng('ftGainR' + NT[n], [lad[ds, n]['ft'] for ds in DS], 'FT - P_A')
+        put('ftGainPos' + NT[n], str(sum(lad[ds, n]['ft'] > 0 for ds in DS)), 'datasets with FT > P_A')
+        if n != '5':
+            rng('ftsGainR' + NT[n], [lad[ds, n]['fts'] for ds in DS], 'FTS - P_A')
+    # 5 tiles: FT - P_A with interval (F5)
+    for ds in DS:
+        put('ftPAciV' + TAG[ds], ci(F[ds]['curve']['5']['FT_PA']), 'sam3ft.json curve 5 FT_PA')
+    put('ftPAaboveV', str(sum(F[ds]['curve']['5']['FT_PA'][1] > 0 for ds in DS)), 'FT - P_A interval above 0 at 5')
+
+    # curves (gain over P_A) for the label-curve figure
+    for ds in DS:
+        cur = F[ds]['curve']
+        put('ftCurveFT' + TAG[ds], ' '.join(f"({n},{cur[n]['land']['FT'] - cur[n]['land']['P_A']:.3f})"
+                                           for n in ['5', '25', '50', '100', '200']), 'sam3ft.json FT - P_A')
+        put('ftCurveFTS' + TAG[ds], ' '.join(f"({n},{v:.3f})" for n, v in
+                                            [('25', lad[ds, '25']['fts']), ('200', lad[ds, '200']['fts'])]),
+            'fuse/f200 FTS - P_A')
+
+    # ---------------- the headline table: FTS - FS, FTS - FT, FT - FS at 25 and 200 ----------------
+    def b(v):
+        s = ci(v)
+        return (r'\textbf{' + s + '}') if (v[1] > 0 or v[2] < 0) else s
+    rows = []
+    for ds in DS:
+        fsft25 = F[ds]['curve']['25']['FS_FT']; fsft200 = F[ds]['curve']['200']['FS_FT']
+        ftfs25 = [-fsft25[0], -fsft25[2], -fsft25[1]]; ftfs200 = [-fsft200[0], -fsft200[2], -fsft200[1]]
+        rows.append(f"{NAME[ds]} & 25 & {b(ftfs25)} & {b(A1[ds]['FTS_FT'])} & {b(A1[ds]['FTS_FS'])} \\\\")
+        rows.append(f" & 200 & {b(ftfs200)} & {b(B[ds]['FTS_FT'])} & {b(B[ds]['FTS_FS'])} \\\\")
+        if ds != DS[-1]:
+            rows.append(r'\addlinespace[2pt]')
+        t = TAG[ds]
+        put('ftFTFSciXXV' + t, ci(ftfs25), 'sam3ft.json curve 25 -(FS_FT)')
+        put('ftFTFSciCC' + t, ci(ftfs200), 'sam3ft.json curve 200 -(FS_FT)')
+        put('ftFTFSXXV' + t, sg(ftfs25[0]), 'FT - FS at 25')
+        put('ftFTFSCC' + t, sg(ftfs200[0]), 'FT - FS at 200')
+        put('ftsFSciXXV' + t, ci(A1[ds]['FTS_FS']), 'sam3ft_fuse.json FTS_FS')
+        put('ftsFSciCC' + t, ci(B[ds]['FTS_FS']), 'sam3ft_f200.json FTS_FS')
+        put('ftsFTciXXV' + t, ci(A1[ds]['FTS_FT']), 'sam3ft_fuse.json FTS_FT')
+        put('ftsFTciCC' + t, ci(B[ds]['FTS_FT']), 'sam3ft_f200.json FTS_FT')
+        put('ftsSSciCC' + t, ci(B[ds]['FTS_SS']), 'sam3ft_f200.json FTS_SS')
+        put('ftsSSciXXV' + t, ci(A1[ds]['FTS_SS']), 'sam3ft_fuse.json FTS_SS')
+        put('ftsFullFSXXV' + t, sg(A1[ds]['full_FTS_FS'][0]), 'fuse full FTS - FS')
+        put('ftsFullFSCC' + t, sg(B[ds]['full_FTS_FS'][0]), 'f200 full FTS - FS')
+        put('ftsFullFTXXV' + t, ci(A1[ds]['full_FTS_FT']), 'fuse full FTS - FT')
+        put('ftsFullFTCC' + t, ci(B[ds]['full_FTS_FT']), 'f200 full FTS - FT')
+        put('ftsAlphaXXV' + t, ' / '.join(f'{a:g}' for a in A1[ds]['alphas']), 'fuse alphas per draw')
+        put('ftsAlphaCC' + t, ' / '.join(f'{a:g}' for a in B[ds]['alphas']), 'f200 alphas per draw')
+    put('ftHeadRows', '\n'.join(rows), 'sam3ft.json FS_FT; sam3ft_fuse.json; sam3ft_f200.json')
+    for n, S, key in [('25', A1, 'XXV'), ('200', B, 'CC')]:
+        rng('ftsFS' + key, [S[ds]['FTS_FS'][0] for ds in DS], 'FTS - FS')
+        put('ftsFSabove' + key, str(sum(S[ds]['FTS_FS'][1] > 0 for ds in DS)), 'FTS - FS interval above 0')
+        rng('ftsFT' + key, [S[ds]['FTS_FT'][0] for ds in DS], 'FTS - FT')
+        put('ftsFTabove' + key, str(sum(S[ds]['FTS_FT'][1] > 0 for ds in DS)), 'FTS - FT interval above 0')
+        rng('ftsSS' + key, [S[ds]['FTS_SS'][0] for ds in DS], 'FTS - SS')
+        put('ftsSSabove' + key, str(sum(S[ds]['FTS_SS'][1] > 0 for ds in DS)), 'FTS - SS interval above 0')
+        rng('ftsFullFS' + key, [S[ds]['full_FTS_FS'][0] for ds in DS], 'full FTS - FS')
+        ftfs = [-F[ds]['curve'][n]['FS_FT'][0] for ds in DS]
+        rng('ftFTFS' + key, ftfs, 'FT - FS')
+        put('ftFTFSabove' + key, str(sum(-F[ds]['curve'][n]['FS_FT'][2] > 0 for ds in DS)), 'FT - FS interval above 0')
+        put('ftFTFSbelow' + key, str(sum(-F[ds]['curve'][n]['FS_FT'][1] < 0 for ds in DS)), 'FT - FS interval below 0')
+    # FT against the frozen arms at 25 (F3, F4) and the network alone
+    for k, nm in [('FT_PC', 'ftPC'), ('FT_LB', 'ftLB'), ('FT_SS', 'ftSS')]:
+        for n in ['25', '200']:
+            v = [F[ds]['curve'][n][k] for ds in DS]
+            rng(nm + NT[n], [x[0] for x in v], 'sam3ft.json ' + k)
+            put(nm + 'above' + NT[n], str(sum(x[1] > 0 for x in v)), k + ' interval above 0')
+            for ds, x in zip(DS, v):
+                put(nm + 'ci' + NT[n] + TAG[ds], ci(x), 'sam3ft.json ' + k)
+    # FT against textual inversion at 25 (gains over each code's own base; not paired)
+    put('ftVsTIXXV', ', '.join(f"{NAME[ds]} {sg(lad[ds, '25']['ft'])} against {sg(lad[ds, '25']['ti'])}"
+                               for ds in DS if lad[ds, '25']['ti'] is not None), 'FT gain vs TI gain at 25')
+
+    # supplement: every budget of the fine-tune (P1-P6), with intervals
+    rows = []
+    for ds in DS:
+        for i, n in enumerate(['5', '25', '50', '100', '200']):
+            c = F[ds]['curve'][n]
+            fsft = c['FS_FT']; ftfs = [-fsft[0], -fsft[2], -fsft[1]]
+            lead = (r'\multirow{5}{*}{' + NAME[ds] + '}') if i == 0 else ''
+            rows.append(f"{lead} & {n} & {c['land']['FT']:.2f} & {ci(c['FT_PA'])} & {ci(c['FT_PC'])} & "
+                        f"{ci(c['FT_LB'])} & {ci(ftfs)} \\\\")
+        if ds != DS[-1]:
+            rows.append(r'\midrule')
+    put('ftCurveRows', '\n'.join(rows), 'sam3ft.json curve (FT, FT_PA, FT_PC, FT_LB, -FS_FT)')
+
+    # ---------------- what carries the gain (descriptive, A1 reading and E-run) ----------------
+    for ds in DS:
+        t = TAG[ds]
+        put('ftFTFThXXV' + t, ci(A1[ds]['FT_FTh']), 'fuse FT - FTh (halves cost)')
+        put('ftFTFThCC' + t, ci(B[ds]['FT_FTh']), 'f200 FT - FTh')
+        put('ftsFThCC' + t, ci(B[ds]['FTS_FTh']), 'f200 FTS - FTh')
+        e = E[ds]
+        put('ftEnsXXV' + t, ci(e['FTm_FT1']), 'ens FTm - FT1')
+        put('ftScaleXXV' + t, ci(e['FT1C_FT1']), 'ens FT1C - FT1')
+        put('ftSeedXXV' + t, f"{e['seed_spread']:.2f}" if isinstance(e['seed_spread'], (int, float))
+            else f"{e['seed_spread'][0]:.2f}", 'ens mean |FT2 - FT1|')
+        put('ftSeedFTTwo' + t, ci(e['FT2_FT1']), 'ens FT2 - FT1')
+    # deeper fine-tune (F7, F8)
+    for ds in DS:
+        t = TAG[ds]; e25 = F[ds]['E25']
+        put('fteFTci' + t, ci(e25['FTE_FT']), 'sam3ft.json E25 FTE_FT')
+        put('fteAbs' + t, f"{e25['land']:.2f}", 'sam3ft.json E25 land')
+        put('fteGain' + t, sg(e25['land'] - F[ds]['curve']['25']['land']['P_A']), 'FTE - P_A')
+        put('fteMinusFTS' + t, sg(e25['land'] - A1[ds]['land']['FTS']), 'FTE - FTS (descriptive, not paired)')
+    rng('fteFT', [F[ds]['E25']['FTE_FT'][0] for ds in DS], 'FTE - FT')
+    put('fteFTSbeats', str(sum(F[ds]['E25']['land'] > A1[ds]['land']['FTS'] for ds in DS)), 'datasets FTE > FTS')
+    # hindsight (F9)
+    for ds in DS:
+        h = F[ds]['H']
+        put('ftHind' + TAG[ds], sg(h['FS_best']), 'sam3ft.json H FS_best (draw 0)')
+    # classes never labelled (F6)
+    for ds in DS:
+        u = F[ds]['U']; t = TAG[ds]
+        put('ftUnseen' + t, ci(u['FTU_PU_unseen']), 'sam3ft.json U FTU_PU_unseen')
+        put('ftUnseenMean' + t, sg(u['FTU_PU_unseen'][0]), 'sam3ft.json U FTU_PU_unseen mean')
+        put('ftSeen' + t, sg(u['FTU_PU_seen'][0]), 'sam3ft.json U FTU_PU_seen mean')
+        put('ftWordsUnseen' + t, sg(u['LU_PU_unseen'][0]), 'sam3ft.json U LU_PU_unseen')
+        put('ftUnseenCls' + t, ', '.join(r'\cls{' + c + '}' for c in u['classes']), 'sam3ft.json U classes')
+    # where the never-labelled pixels go, published -> fine-tuned (descriptive; scripts/sam3ft_unseen_flow.py)
+    UF = R('sam3ft/unseen_flow.json')
+    rows = []
+    for ds in DS:
+        p, f = UF[ds]['P_U'], UF[ds]['FT_U']
+        rows.append(f"{NAME[ds]} & {p['kept']:.1f} & {f['kept']:.1f} & {p['to_labelled']:.1f} & {f['to_labelled']:.1f} & "
+                    f"{p['discarded']:.1f} & {f['discarded']:.1f} \\\\")
+    put('ftFlowRows', '\n'.join(rows), 'sam3ft/unseen_flow.json P_U and FT_U shares (%)')
+    put('ftUnseenLose', str(sum(F[ds]['U']['FTU_PU_unseen'][2] < 0 for ds in DS)), 'unseen interval below 0')
+    rng('ftUnseenR', [F[ds]['U']['FTU_PU_unseen'][0] for ds in DS], 'FT_U - P_U unseen')
+    # cost
+    c = [F[ds]['curve']['25']['cost'] for ds in DS]
+    put('ftParams', f"{c[0]['n_trained'] / 1e6:.1f}", 'sam3ft.json cost n_trained (millions)')
+    put('fteParams', f"{F['loveda']['E25']['cost']['n_trained'] / 1e6:.1f}", 'E25 cost n_trained (millions)')
+    put('ftStepLo', f"{min(x['s_per_step'] for x in c):.2f}", 's per step'); put('ftStepHi', f"{max(x['s_per_step'] for x in c):.2f}", 's per step')
+    put('ftGB', f"{max(x['peak_mb'] for x in c) / 1024:.1f}", 'peak GB'); put('fteGB', f"{max(F[ds]['E25']['cost']['peak_mb'] for ds in DS) / 1024:.1f}", 'peak GB')
+    put('ftMinLo', f"{250 * min(x['s_per_step'] for x in c) / 60:.0f}", '250 steps, minutes')
+    put('ftMinHi', f"{250 * max(x['s_per_step'] for x in c) / 60:.0f}", '250 steps, minutes')
+    return M
+
+
+def write(M, path):
+    out = ['% GENERATED by scripts/make_ft_macros.py -- do not edit by hand.']
+    for k, (v, src) in M.items():
+        out.append(f'% {src}')
+        out.append(f'\\newcommand{{\\{k}}}{{{v}}}')
+    open(path, 'w').write('\n'.join(out) + '\n')
+
+
+def check(M):
+    """Cells copied by hand from the generated scorecards (SCORECARD*.md in results/sam3ft)."""
+    exp = {
+        'ftsFSciXXVLove': r'+3.92 [+3.10, +4.72]',         # SCORECARD_fuse A1-2
+        'ftsFSciCCDlr': r'+4.97 [+3.70, +6.36]',           # SCORECARD_f200 B1
+        'ftsFTciCCLove': r'+4.23 [+3.58, +4.90]',          # SCORECARD_f200 B2
+        'ftFTFSciXXVLove': r'+1.96 [+0.84, +3.00]',        # SCORECARD F1 loveda -1.96 [-3.00, -0.84], negated
+        'ftUnseenVaih': r'\(-\)18.41 [\(-\)21.27, \(-\)15.46]',  # SCORECARD F6
+        'fteFTciDlr': r'+5.55 [+4.17, +6.77]',             # SCORECARD F7
+        'ftHindDlr': r'\(-\)11.68',                         # SCORECARD F9
+        'ftPAciVUav': r'+8.72 [+6.63, +10.56]',             # SCORECARD F5
+        'ftAbsXXVLove': '54.42', 'ftsAbsXXVLove': '56.37', 'ftsAbsCCLove': '64.18',
+        'ftParams': '40.5', 'fteParams': '151.8',
+    }
+    bad = [(k, M[k][0], v) for k, v in exp.items() if M[k][0] != v]
+    for b in bad:
+        print('MISMATCH', b)
+    print(f'{len(exp) - len(bad)} of {len(exp)} checked cells agree;', len(M), 'macros')
+    return not bad
+
+
+if __name__ == '__main__':
+    M = build()
+    if '--check' in sys.argv:
+        sys.exit(0 if check(M) else 1)
+    write(M, os.path.join(ROOT, 'paper_equal', 'numbers_ft.tex'))
+    print('wrote paper_equal/numbers_ft.tex,', len(M), 'macros')

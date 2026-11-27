@@ -3,7 +3,7 @@
 % (numbers_revision.tex: scripts/make_revision_macros.py; ../paper_audit/numbers_price.tex: scripts/make_price_macros.py).
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{booktabs,longtable,array,graphicx,multirow}
 \usepackage{xcolor}
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
@@ -20,6 +20,7 @@
 \input{numbers_cited}
 \input{numbers_equal}
 \input{numbers_revision}
+\input{numbers_ft}
 \graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -410,7 +411,7 @@ undecided); black: no label.}
 \section{Cost, and the combiner trained on other datasets}
 \label{sec:s_cost}
 Table~\ref{tab:cost} lists what each use of the labelled tiles costs on one 16\,GB card; Table~\ref{tab:comb} is
-the combiner network of the main text's Sec.~\ref{M-sec:nolabels}.
+the combiner network of the main text's Sec.~\ref{M-sec:other}.
 
 \begin{table}[h]\centering\small
 \caption{Cost of each use on one 16\,GB card (ranges over datasets and budgets). SAM~3 inference itself takes
@@ -456,7 +457,7 @@ A second run trained new networks at every budget on Stage~B's draws (10, 15, 50
 fused minus tuned, and the full-set network (one network trained on all \(n\) tiles, used with the fit of the
 halves) minus the fused model. This run's fusion weight is refitted; on LoveDA draw~1 at 25 tiles two weights tied on
 the labelled pixels and the run chose another one than Stage~C, so this table's LoveDA 25-tile row is lower than the
-main text's Table~\ref{M-tab:fused} (Sec.~\ref{M-sec:results}). Predictions: L1 at 50 \rvPredLOneL{}, at 100
+Stage~C record in Table~\ref{tab:s_table}. Predictions: L1 at 50 \rvPredLOneL{}, at 100
 \rvPredLOneC{}; L2 \rvPredLTwo{}; L3 \rvPredLThree{}; L4 \rvPredLFour{}; L5 \rvPredLFive{}; L6 \rvPredLSix{}. Ten
 draws at 25 tiles (D1--D3: \rvPredDOne{} \rvPredDTwo{} \rvPredDThree{}): fused minus tuned, mean of ten draws with
 an interval over draws and scenes, LoveDA \rvTenDrawLove{}, Potsdam \rvTenDrawPots{}, Vaihingen \rvTenDrawVaih{},
@@ -547,7 +548,7 @@ few labels can fix, and it is the cheapest: no weight is trained. Main-text Sec.
 % =====================================================================
 \section{Which tiles, and points in place of tiles}
 \label{sec:s_which}
-The main text (Sec.~\ref{M-sec:which}) summarises this section.
+The main text (Sec.~\ref{M-sec:other}) summarises this section in two sentences.
 
 
 So far the labelled tiles were random. With 25 tiles the draw itself becomes a variable, and we measured how
@@ -596,8 +597,25 @@ simulated from dense masks, so this says nothing about annotation time.
 % =====================================================================
 \section{The five label-free routes in full}
 \label{sec:s_nolabels}
-The main text (Sec.~\ref{M-sec:nolabels}, Table~\ref{M-tab:zero}) summarises this section; the routes were tested on all
-evaluation tiles of the first draw, each with a bar fixed before it ran.
+The main text (Sec.~\ref{M-sec:other}) summarises this section in one paragraph; Table~\ref{tab:zero} has every route.
+The routes were tested on all evaluation tiles of the first draw, each with a bar fixed before it ran.
+
+\begin{table*}[t]\centering\small
+\caption{Five ways of improving the zero-label model without any label of the target dataset: change in
+land-cover mIoU with 95\% scene intervals, all evaluation tiles of the first draw. The joint query was run only on
+the two datasets where its ceiling left room. Below the line, for scale: what target labels buy
+(main-text Table~\ref{M-tab:ladder}; 300 evaluation tiles, three draws).}
+\label{tab:zero}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+route & LoveDA & Potsdam & Vaihingen & UAVid & DLRSD \\
+\midrule
+\eqZeroRows
+\bottomrule
+\end{tabular}}
+\end{table*}
 
 \subsection*{Self-training}
 The zero-label model labels every unlabelled tile, a SegFormer-B2 is trained on those pseudo-labels, and the two
@@ -617,7 +635,7 @@ Vaihingen, whose images are infrared, it is \eqSpecIoUVaih{} against \eqSamTreeI
 Against the zero-label model the question becomes who wins when the two disagree. Letting the specialist
 overrule SAM~3 loses \eqOverVaih{} on Vaihingen. Letting it only \emph{add} its class, never remove it, is the
 best of the five rules we tried: \eqAddmPots{} on Potsdam and \eqAddmUav{} on UAVid, and no clear loss elsewhere
-(main-text Table~\ref{M-tab:zero}). The specialist's ``yes'' is reliable and its ``no'' is not.
+(Table~\ref{tab:zero}). The specialist's ``yes'' is reliable and its ``no'' is not.
 
 That rule did not carry over to other classes. With released models for building, water, field, grass, bare soil
 and road\footnote{The IGN FLAIR land-cover U-Net and the fAIr road U-Net, as released.} added in the same way,
@@ -672,6 +690,83 @@ carry is not present in the unlabelled images, in other models, or in other data
 
 
 % =====================================================================
+\section{Fine-tuned SAM~3: every cell}
+\label{sec:s_ft}
+Main-text Sec.~\ref{M-sec:ft25} summarises this section. Pre-registrations: \texttt{predict\_sam3\_finetune.md}
+(F1--F9 and amendment A1, the fused fine-tune at 25 tiles), \texttt{predict\_sam3ft\_ensemble.md} (E1--E6) and
+\texttt{predict\_sam3ft\_fuse200.md} (B1--B5). Every arm is scored on the same 300 evaluation tiles per draw as the
+frozen arms (UAVid: 70 frames); gates check that the zero-label score, the tuned model, the network alone and the frozen
+fused model of these runs equal Stage~C's record exactly, and that the weights restore bit for bit after each fine-tune.
+
+\paragraph{The label curve of fine-tuning}
+Table~\ref{tab:s_ftcurve}: the fine-tuned model (thresholds refitted on the same tiles) at every budget, its gain over
+the zero-label model and its difference from the tuned model, learned words and the frozen fused model.
+
+\begin{table*}[t]\centering\small
+\caption{Fine-tuned SAM~3 (FT) at five budgets: land-cover mIoU and differences with 95\% scene intervals, mean of
+three draws. P\(_A\): zero-label model; P\(_C\): tuned; L\(_B\): learned words; FS: frozen SAM~3 fused with the network
+(fusion was run at 5, 25 and 200 tiles in Stage~C and at 50 and 100 in the label-curve run).}
+\label{tab:s_ftcurve}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrcccc}
+\toprule
+dataset & \(n\) & FT & FT \(-\) P\(_A\) & FT \(-\) P\(_C\) & FT \(-\) L\(_B\) & FT \(-\) FS \\
+\midrule
+\ftCurveRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Deeper fine-tuning, hindsight and seeds (25 tiles)}
+Training the top 8 of SAM~3's 32 ViT blocks as well (\fteParams{}M parameters) adds over the standard fine-tune:
+LoveDA \fteFTciLove{}, Potsdam \fteFTciPots{}, Vaihingen \fteFTciVaih{}, UAVid \fteFTciUav{}, DLRSD \fteFTciDlr{}
+(predicted not to add). It reaches \fteAbsLove{}, \fteAbsPots{}, \fteAbsVaih{}, \fteAbsUav{} and \fteAbsDlr{}.
+Hindsight (draw~0; the best of four settings, learning rate \(\times0.25\), \(\times4\), 1000 steps, and the standard
+one, chosen on the evaluation tiles): the frozen fused model minus the best fine-tune is \ftHindLove{}, \ftHindPots{},
+\ftHindVaih{}, \ftHindUav{} and \ftHindDlr{}. A second fine-tune of the same tiles with another seed differs from the
+first by \ftSeedFTTwoLove{} on LoveDA, \ftSeedFTTwoPots{} on Potsdam, \ftSeedFTTwoVaih{} on Vaihingen, \ftSeedFTTwoUav{}
+on UAVid and \ftSeedFTTwoDlr{} on DLRSD; averaging the two copies changes the score by \ftEnsXXVLove{}, \ftEnsXXVPots{},
+\ftEnsXXVVaih{}, \ftEnsXXVUav{} and \ftEnsXXVDlr{}, and adding a per-class scale to the fine-tune by \ftScaleXXVLove{},
+\ftScaleXXVPots{}, \ftScaleXXVVaih{}, \ftScaleXXVUav{} and \ftScaleXXVDlr{}.
+
+\paragraph{The fused fine-tune}
+Fine-tuning on half the tiles against all of them (FT \(-\) FTh, both with a fitted rule): at 25 tiles LoveDA
+\ftFTFThXXVLove{}, Potsdam \ftFTFThXXVPots{}, Vaihingen \ftFTFThXXVVaih{}, UAVid \ftFTFThXXVUav{}, DLRSD \ftFTFThXXVDlr{};
+at 200 tiles \ftFTFThCCLove{}, \ftFTFThCCPots{}, \ftFTFThCCVaih{}, \ftFTFThCCUav{} and \ftFTFThCCDlr{}. What the network
+adds to the fine-tuned halves at 200 tiles (FTS \(-\) FTh): \ftsFThCCLove{}, \ftsFThCCPots{}, \ftsFThCCVaih{},
+\ftsFThCCUav{} and \ftsFThCCDlr{}. Fitted \(\alpha\) per draw at 25 tiles: LoveDA \ftsAlphaXXVLove{}, Potsdam
+\ftsAlphaXXVPots{}, Vaihingen \ftsAlphaXXVVaih{}, UAVid \ftsAlphaXXVUav{}, DLRSD \ftsAlphaXXVDlr{}; at 200:
+\ftsAlphaCCLove{}, \ftsAlphaCCPots{}, \ftsAlphaCCVaih{}, \ftsAlphaCCUav{}, \ftsAlphaCCDlr{}. On DLRSD at 25 tiles the
+fit gives the network no weight on any draw. In mIoU over all classes the fused fine-tune minus fine-tuning alone is
+\ftsFullFTXXVLove{}, \ftsFullFTXXVPots{}, \ftsFullFTXXVVaih{}, \ftsFullFTXXVUav{} and \ftsFullFTXXVDlr{} at 25 tiles
+(Potsdam loses through the \cls{clutter} catch-all) and \ftsFullFTCCLove{}, \ftsFullFTCCPots{}, \ftsFullFTCCVaih{},
+\ftsFullFTCCUav{}, \ftsFullFTCCDlr{} at 200.
+
+\paragraph{Classes never labelled}
+At 200 tiles a fixed third of the classes was left unlabelled (LoveDA \ftUnseenClsLove; Potsdam and Vaihingen
+\ftUnseenClsPots; UAVid \ftUnseenClsUav; DLRSD \ftUnseenClsDlr). Their pixels were ignored in training for every class
+word, their words were not trained, and their thresholds stayed published. Change on those classes, fine-tuned minus
+zero-label: LoveDA \ftUnseenLove{}, Potsdam \ftUnseenPots{}, Vaihingen \ftUnseenVaih{}, UAVid \ftUnseenUav{}, DLRSD
+\ftUnseenDlr{}. Table~\ref{tab:s_flow} shows where their pixels go (descriptive, draw-pooled shares of the unlabelled
+classes' ground-truth pixels): on LoveDA and UAVid more go to the catch-all, on Potsdam, Vaihingen and DLRSD more are
+taken by a labelled class.
+
+\begin{table}[t]\centering\small
+\caption{Pixels of never-labelled classes at 200 tiles, \% of their ground truth: kept (given their own class), taken
+by a labelled class, or sent to the catch-all; zero-label model (P) against fine-tuned (FT).}
+\label{tab:s_flow}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{kept} & \multicolumn{2}{c}{to a labelled class} & \multicolumn{2}{c}{catch-all} \\
+dataset & P & FT & P & FT & P & FT \\
+\midrule
+\ftFlowRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
 \section{What is released}
 \label{sec:s_release}
 \begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper (an anonymised copy for review). For every
@@ -679,14 +774,15 @@ result: the pre-registration (\texttt{prereg/predict\_*.md}, committed before th
 inside it), the script and its CPU self-test (\texttt{scripts/}), the generated scorecard and record
 (\texttt{results/*/SCORECARD.md} and \texttt{.json}), the per-draw tile lists and seeds (inside the records), and the
 macro generators that write every number of the paper (\texttt{scripts/make\_equal\_macros.py},
-\texttt{scripts/make\_revision\_macros.py}). Datasets, model weights and score caches are not redistributed; the
+\texttt{scripts/make\_revision\_macros.py}, \texttt{scripts/make\_ft\_macros.py}). Datasets, model weights and score caches are not redistributed; the
 scripts rebuild the caches from the public releases. The pre-registrations behind this paper: label curve and
 learned words (\texttt{predict\_prompt\_stageb.md}), networks and fusion (\texttt{predict\_prompt\_stagec.md}),
 textual inversion (\texttt{predict\_heo\_audit.md}), the five label-free substitutes (\texttt{predict\_zero\_label.md},
 \texttt{predict\_specialist\_panel.md}, \texttt{predict\_conflict.md}, \texttt{predict\_joint\_query.md},
 \texttt{predict\_combiner.md}), tile selection (\texttt{predict\_tile\_select.md}), unlabelled classes and the CLIP
 pipeline (\texttt{predict\_fusion\_ext.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
-\texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), and CPR-SAM3 (\texttt{predict\_audit\_wave2.md}).
+\texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), CPR-SAM3 (\texttt{predict\_audit\_wave2.md}), and fine-tuning (\texttt{predict\_sam3\_finetune.md},
+\texttt{predict\_sam3ft\_ensemble.md}, \texttt{predict\_sam3ft\_fuse200.md}).
 \end{sloppypar}
 
 \end{document}
