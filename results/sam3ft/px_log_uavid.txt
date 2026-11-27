@@ -1,0 +1,19 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 n25 G-W: reloaded 68.48 vs recorded 68.49 (limit 0.30)
+    uavid d0 n25: published discarded 6.80% of land-cover px; of those, FT correct 40.5%, wrong 9.0%, still discarded 50.5%; FT fixes 66.2% of published-wrong; breaks 3.9% of published-correct
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 n25 G-W: reloaded 68.95 vs recorded 68.95 (limit 0.30)
+    uavid d1 n25: published discarded 6.80% of land-cover px; of those, FT correct 45.1%, wrong 9.0%, still discarded 45.9%; FT fixes 66.5% of published-wrong; breaks 3.3% of published-correct
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 n25 G-W: reloaded 68.60 vs recorded 68.61 (limit 0.30)
+    uavid d2 n25: published discarded 6.80% of land-cover px; of those, FT correct 38.7%, wrong 8.1%, still discarded 53.2%; FT fixes 66.7% of published-wrong; breaks 3.6% of published-correct
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 n5 G-rerun (reported, not a stop): rerun 67.28 vs recorded 67.08 (+0.20); tau [0.245, 0.34, 0.055, 0.075, 0.23, 0.1, 0.245] vs [0.28, 0.36, 0.04, 0.115, 0.31, 0.045, 0.325]
+    uavid d0 n5: published discarded 6.80% of land-cover px; of those, FT correct 34.0%, wrong 10.8%, still discarded 55.2%; FT fixes 66.4% of published-wrong; breaks 4.2% of published-correct
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 n5 G-rerun (reported, not a stop): rerun 66.54 vs recorded 65.56 (+0.98); tau [0.295, 0.38, 0.195, 0.32, 0.41, 0.12, 0.295] vs [0.26, 0.35, 0.185, 0.385, 0.415, 0.17, 0.52]
+    uavid d1 n5: published discarded 6.80% of land-cover px; of those, FT correct 32.0%, wrong 10.5%, still discarded 57.6%; FT fixes 65.3% of published-wrong; breaks 4.7% of published-correct
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 n5 G-rerun (reported, not a stop): rerun 65.03 vs recorded 64.96 (+0.07); tau [0.32, 0.455, 0.3, 0.3, 0.415, 0.34, 0.32] vs [0.295, 0.4, 0.26, 0.295, 0.415, 0.27, 0.25]
+    uavid d2 n5: published discarded 6.80% of land-cover px; of those, FT correct 25.1%, wrong 6.7%, still discarded 68.2%; FT fixes 66.8% of published-wrong; breaks 6.3% of published-correct

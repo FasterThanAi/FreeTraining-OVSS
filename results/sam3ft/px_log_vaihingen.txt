@@ -1,0 +1,19 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 n25 G-W: reloaded 79.59 vs recorded 79.60 (limit 0.30)
+    vaihingen d0 n25: published discarded 7.58% of land-cover px; of those, FT correct 72.1%, wrong 21.4%, still discarded 6.6%; FT fixes 47.1% of published-wrong; breaks 3.8% of published-correct
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 n25 G-W: reloaded 78.45 vs recorded 78.43 (limit 0.30)
+    vaihingen d1 n25: published discarded 7.65% of land-cover px; of those, FT correct 73.4%, wrong 22.4%, still discarded 4.2%; FT fixes 44.3% of published-wrong; breaks 4.3% of published-correct
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 n25 G-W: reloaded 78.49 vs recorded 78.49 (limit 0.30)
+    vaihingen d2 n25: published discarded 7.65% of land-cover px; of those, FT correct 66.0%, wrong 23.1%, still discarded 10.9%; FT fixes 42.5% of published-wrong; breaks 3.9% of published-correct
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 n5 G-rerun (reported, not a stop): rerun 74.85 vs recorded 74.82 (+0.03); tau [0.33, 0.365, 0.095, 0.18, 0.095, 0.095] vs [0.275, 0.29, 0.09, 0.2, 0.09, 0.09]
+    vaihingen d0 n5: published discarded 7.58% of land-cover px; of those, FT correct 58.2%, wrong 21.0%, still discarded 20.9%; FT fixes 43.4% of published-wrong; breaks 8.0% of published-correct
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 n5 G-rerun (reported, not a stop): rerun 77.86 vs recorded 77.53 (+0.33); tau [0.01, 0.01, 0.095, 0.275, 0.01, 0.01] vs [0.07, 0.005, 0.005, 0.165, 0.005, 0.005]
+    vaihingen d1 n5: published discarded 7.65% of land-cover px; of those, FT correct 63.2%, wrong 17.4%, still discarded 19.4%; FT fixes 37.8% of published-wrong; breaks 3.9% of published-correct
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 n5 G-rerun (reported, not a stop): rerun 75.67 vs recorded 75.81 (-0.14); tau [0.23, 0.03, 0.14, 0.28, 0.005, 0.28] vs [0.315, 0.015, 0.185, 0.225, 0.025, 0.185]
+    vaihingen d2 n5: published discarded 7.65% of land-cover px; of those, FT correct 57.2%, wrong 20.5%, still discarded 22.3%; FT fixes 35.3% of published-wrong; breaks 5.6% of published-correct
