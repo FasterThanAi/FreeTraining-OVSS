@@ -1,0 +1,59 @@
+# Novelty, round 3: a method we could call ours? (27 Nov 2026)
+
+The user asked (27 Nov): "find the solid research work or experiment which we can do and claim our novelty, and that we
+call a method ... make sure no one has done before, think in a different direction." This file records the search and
+what survives. It is a proposal, not a pre-registration. Rounds 1-2: `docs/NOVELTY_ROUND2.md`, `docs/PRIOR_ART_SCOPE.md`.
+
+## Short answer
+
+No search can prove that nothing like a method exists. After this round, **no candidate survives as "never done
+before" with confidence**; one narrow candidate (A) found no direct match in two searches and is the only one worth a
+pre-registration. Two new papers bear directly on the equal-label paper and must be read before submission (§3).
+
+## 1. Candidates, in different directions
+
+| | candidate | what would be new | closest prior work found | verdict |
+|---|---|---|---|---|
+| A | **Threshold-condition questions**: calibrate SAM 3 (or a fine-tuned copy) from a few hundred yes/no answers on pixels placed by the IoU condition q(τ) = IoU/(1+IoU), score-stratified, instead of dense tiles | per-class thresholds chosen in a multi-class argmax with abstention from answers placed where the condition says the information is | Sawade et al., NeurIPS 2010 (active estimation of F-measures, importance sampling); OASIS (Marchant & Rubinstein, arXiv 1703.00617); Poms et al., ICCV 2021 (low-shot validation, ~100 labels for F1). They *estimate* a metric of a fixed classifier; none chooses thresholds. **Search summaries only; not read.** | narrow gap; the only candidate to consider |
+| B | Tags (which classes are in a tile, seconds per tile) to adapt SAM 3's presence head, at equal human time with dense tiles | — | **TAG**, arXiv 2610.14651: calibrates SAM 3 with image-level labels only (adapter, BCE + ranking loss on presence) | taken |
+| C | Fine-tune without losing never-labelled classes | — | DitHub, FC-CLIP, ZiRa, WiSE-FT, calibrated stacking (read 25 Nov); MiB/PLOP background shift (not read); kNN-CLIP (forgetting in OV segmentation) | prior art; our queued scope and negatives runs measure the known remedies |
+| D | Labels that travel between regions (fine-tune adapts the legend, the network learns the look) | a finding, not a method | CrossEarth (domain generalisation, source-trained); ELFSS-AR (arXiv 2607.29278, training-free few-shot with SAM 3 on FLAIR's cross-region shift; summary only) | wait for `predict_sam3ft_region.md` (running) |
+| E | Correction-based labels (the user fixes SAM 3's map; untouched regions count as verified) | — | iSAGE (arXiv 2606.10136); SAM 3 §A.3 verification; Benenson & Ferrari (round 2) | taken |
+| F | Thresholds without labels for a *fine-tuned* model: BCE fine-tuning may make scores calibrated, then the IoU-optimal τ follows from expected counts on unlabelled tiles | removes the cross-fit/halves cost | decision-theoretic F-optimal thresholds from calibrated probabilities (Lipton et al. 2014; Nan et al. 2012) | the rule is known; whether SAM 3 becomes calibrated after fine-tuning is an untested empirical question, not a method |
+
+## 2. Candidate A in more detail (only if the user wants it)
+
+- **Why it might work:** the threshold condition says the IoU-optimal τ depends on the local precision at τ and on the
+  IoU. The local precision is a one-dimensional, roughly monotone curve per class; the score histogram that weights
+  it is known without labels. So the labels are needed only to pin down a few points of that curve, near the crossing.
+- **Closed results that predict failure (CLAUDE.md rule):**
+  - point budget P1 ⛔: 1000 class-stratified random points reach 50-92% of the dense tuned gain; 3,000-10,000 needed;
+  - Idea 1 (amortcal): the curve under a 20-bin approximation gives only ~70-85% of lever 1 even when exact.
+  - What is different this time: answers are placed by score and by the condition, not at random; the curve is
+    fitted per class from the target's own answers, not transferred from other datasets.
+- **Value if it works:** a zero-tile calibration that costs minutes of yes/no answers. **Limit:** it improves the
+  decision rule, which fine-tuning now dominates (paper Table II); it would be a cheap first step, not the paper's
+  best arm.
+- **First test (CPU, recorded caches, answers simulated from dense masks; needs a pre-registration):** for
+  K = 100, 300, 1000 answers per dataset, the share of the dense 200-tile tuned gain recovered, against the recorded
+  random-point arms of the point-budget study on the same draws.
+- **Before any claim:** read Sawade et al., OASIS and Poms et al. in full.
+
+## 3. New papers the equal-label paper must answer (found 27 Nov; not yet read)
+
+- **TAG**, arXiv 2610.14651: SAM 3 calibrated with image-level labels. A cheaper label type than our tiles; Related Work
+  should cite it once read.
+- **"Parameter-Efficient Adaptation of SAM3 for Remote Sensing Segmentation Beyond Single-Domain Prompting"** (LoRA on
+  iSAID, LoveDA, WHU-CD): seen as a paperswithcode listing only; an exact-title search found no arXiv record. Not
+  cited until the paper itself is found and read.
+- **ConceptSeg**, Frontiers in Earth Science 2026 (doi 10.3389/feart.2026.1922826): a decoder trained on a frozen SAM
+  3-style backbone with 285,100 patches from seven benchmarks (summary only).
+- **ActiveSAM**, arXiv 2606.16996: training-free OVSS with frozen SAM 3 (summary only).
+
+## 4. Recommendation
+
+1. Do not write "first" or "novel method" anywhere yet.
+2. Let the queued runs (region, pixels, scope, negatives) finish; they test the two weak points of the paper's claim
+   (labels from one region; classes nobody labelled). If negatives remove the unlabelled-class loss, that is the
+   paper's most useful new recommendation.
+3. If the user wants a method line, pre-register candidate A (CPU only, ~hours) after reading its three prior papers.
