@@ -26,8 +26,9 @@ Owed before submission:
 - (done 27 Nov) fine-tuned SAM 3 (F1-F9, A1, E1-E6, B1-B5) is in Table II, Table III, Fig. 3, Secs. VI-A to VI-F, the
   recommendations, limitations and supplement Sec. S17; tile choice, points, the five label-free routes and the price
   list are one paragraph (Sec. VII), their tables in the supplement (Table `tab:zero` moved there);
-- (owed, running) fine-tuning with labels from one LoveDA region (`prereg/predict_sam3ft_region.md`): Sec. VI-D has a
-  TODO comment; per-pixel transitions (`predict_sam3ft_pixels.md`); never-labelled classes after fine-tuning, scope
+- (done 27 Nov) fine-tuning with labels from one LoveDA region (R1 ⛔ R2 ✅ R3 ✅ R4 ✅) in Sec. VI-D, limitations and
+  failed predictions;
+- (owed, running) per-pixel transitions (`predict_sam3ft_pixels.md`); never-labelled classes after fine-tuning, scope
   (`predict_sam3ft_scope.md`) and negatives (`predict_sam3ft_neg.md`): Sec. VI-C and the limitation "Unlabelled
   classes" change with them;
 - (owed) the deeper fine-tune (top 8 ViT blocks) is above the fused fine-tune on Potsdam and DLRSD at 25 tiles and was

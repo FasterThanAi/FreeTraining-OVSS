@@ -575,11 +575,13 @@ the lead is \rvLeakCleanXXV{} against \rvLeakAllXXV{}. \emph{Draws}: over ten dr
 \rvKfcHi{}. \emph{Labels from one region}: when every labelled LoveDA tile comes from one connected region and
 evaluation is on the others, the lead is gone (\rvRegFTXXV{}) and no frozen use beats zero labels (tuned
 \rvRegTunedXXV{}, fused \rvRegFusedXXV{}, network \rvRegNetXXV{}): each region is all rural or all urban, and the
-network learns the look of the labelled region. The fine-tuned arms rest on three draws, the same scene intervals and
+network learns the look of the labelled region. Fine-tuning does not escape this: with the same regions it is
+\ftRegPAXXV{} against zero labels at 25 tiles and \ftRegPACC{} at 200, and at 25 tiles it is \emph{below} the frozen fused
+model (\ftRegFSXXV{}; we had predicted the opposite). The mean is carried by one region (\ftRegPADrawsXXV{} for the
+three regions at 25 tiles), but no region gains more than half a point at 25 tiles. The fine-tuned arms rest on three draws, the same scene intervals and
 gates that reproduce every frozen arm exactly; in mIoU over all classes the fine-tuned and fused arm is above the
 frozen fused one on all five datasets at 200 tiles, and on Potsdam at 25 tiles fusing costs the clutter class
 (\ftsFullFTXXVPots{} against fine-tuning alone).
-% TODO (owed): fine-tuning with labels from one LoveDA region, prereg/predict_sam3ft_region.md (R1-R4), running.
 
 \subsection{Published methods on the same tiles}
 \label{sec:ti}
@@ -663,8 +665,10 @@ pre-registered runs. \emph{Mitigation:} keep SAM~3 frozen with the gated rule (S
 % TODO (owed): scope (prereg/predict_sam3ft_scope.md) and negatives (prereg/predict_sam3ft_neg.md), queued.
 
 \paragraph*{Labels from one region}
-With all LoveDA labels from one region, no frozen use beats zero labels on the others. \emph{Mitigation:} label tiles
-spread over the area to be mapped.
+With all LoveDA labels from one region, no use beats zero labels on the others, fine-tuning included (\ftRegPAXXV{} at
+25 tiles). \emph{Analysis:} each region is all rural or all urban, and both the network and the fine-tune learn the
+labelled region. \emph{Mitigation:} label tiles spread over the area to be mapped; the recommendation holds only for
+labels from the evaluated distribution.
 
 \paragraph*{One pipeline, three draws, few scenes}
 All arms are built around SegEarth-OV3; only the frozen fused-versus-tuned comparison was repeated on a CLIP pipeline.
@@ -684,7 +688,8 @@ three datasets; neither did, and two fine-tunes of the same tiles differed by mo
 our bar of one. We predicted that learned words would beat a network trained on the same 25 tiles; they did on one
 dataset of five. We predicted that scales and thresholds would not be clearly behind textual inversion; they are, on
 Potsdam and Vaihingen. We predicted that self-training would reach \(+1.0\) on three datasets; it reached it on one. We
-predicted that the frozen fused model would still lead with labels from one LoveDA region; it did not. With a third of
+predicted that the frozen fused model would still lead with labels from one LoveDA region, and that fine-tuning would
+be the safer arm there; neither held. With a third of
 the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. In each
 case the pre-registered consequence was applied, and no second variant was tried on the same unit.
 

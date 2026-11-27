@@ -226,6 +226,15 @@ def build():
     put('ftFlowRows', '\n'.join(rows), 'sam3ft/unseen_flow.json P_U and FT_U shares (%)')
     put('ftUnseenLose', str(sum(F[ds]['U']['FTU_PU_unseen'][2] < 0 for ds in DS)), 'unseen interval below 0')
     rng('ftUnseenR', [F[ds]['U']['FTU_PU_unseen'][0] for ds in DS], 'FT_U - P_U unseen')
+    # labels from one LoveDA region (prereg/predict_sam3ft_region.md, R1-R4)
+    RG = R('sam3ft/sam3ft_region.json')['per']['cells']
+    for key, nm in [('FT - zero labels', 'ftRegPA'), ('FT - fused', 'ftRegFS'), ('FT - tuned', 'ftRegPC')]:
+        for n in ['25', '200']:
+            c = RG[f'{key}|{n}']['land']
+            put(nm + NT[n], ci([c['est'], c['lo'], c['hi']]), f'sam3ft_region.json {key}|{n} land')
+            put(nm + 'Draws' + NT[n], ', '.join(sg(x) for x in c['per_draw']), f'sam3ft_region.json {key}|{n} per region')
+    put('ftRegPAFullXXV', sg(RG['FT - zero labels|25']['full']['est']), 'region FT - P_A full, 25')
+
     # cost
     c = [F[ds]['curve']['25']['cost'] for ds in DS]
     put('ftParams', f"{c[0]['n_trained'] / 1e6:.1f}", 'sam3ft.json cost n_trained (millions)')
