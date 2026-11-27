@@ -234,6 +234,9 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      concept maps linearly combined, LoveDA + Potsdam draw 0; user's "start with preregistration" 27 Nov; ~3 h, stop
      at 8 h, `scripts/run_concept_bank.sh`, `~/logs/concept_bank.log`). Prior art: ConceptBank (arXiv 2602.06333,
      label-weighted synonym prompts on frozen SAM 3, LoveDA/Potsdam/Vaihingen) must be cited in the equal-label paper.
+  8. legend-swap test (`prereg/predict_legend_swap.md`, S1-S2; specification vs recognition: merged class told by
+     name / one-line definition / k tiles; LoveDA, Potsdam, Vaihingen draw 0; user's "do 1" 27 Nov; ~40 min GPU,
+     stop at 3 h, `scripts/run_legend_swap.sh`, `~/logs/legend_swap.log`).
   Monitoring shells must not contain the runner names in their command line (the runners' `pgrep -f` would wait on them).
 - **Novelty round 2 (25 Nov, `docs/NOVELTY_ROUND2.md`):**
   - Result: no "never done before" task survived. Seven candidates were checked, and each has close prior work.

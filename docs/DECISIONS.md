@@ -23,6 +23,8 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 
 | C-bank | Concept-bank decoding, stage 1 ceiling (27 Nov, user's go-ahead "start with preregistration"): can SAM 3's maps of 133 non-legend concepts, linearly combined, beat the levers? | The only method candidate left after three novelty rounds; it would adapt the legend, not the weights, so it cannot pay fine-tuning's never-labelled-class price | Stage 2 directly: two closed results (Stage 0 C1, VOCAB_CALIBRATION) predict small room; label-weighted concept prompts on frozen SAM 3 are prior art (ConceptBank, arXiv 2602.06333), so only non-legend concepts on score maps at few labels could be ours | pending (queued after the negatives run) | `prereg/predict_concept_bank.md` |
 
+| L-swap | Legend-swap test (27 Nov, user's "do 1"): merge two classes in the ground truth (same pixels), then tell frozen SAM 3 the new convention by the merged name, by a one-line definition (max over members), or by k labelled tiles (levers) | Separates specification from recognition, the thesis of `docs/DIRECTION_SPECIFICATION.md`; S1 def − name ≥ +3.0 on ≥ 4 of 6, S2 the gap survives 200 tiles | Splits or new legends (need annotation); FT as the label use (stage 2); price as the prediction (confounded by the levers' other-class gains, shown by the fake check) | pending (queued after the concept-bank run) | `prereg/predict_legend_swap.md` |
+
 ## B. How it is measured
 
 | # | decision | why | alternative not taken, and why not | status | evidence |
