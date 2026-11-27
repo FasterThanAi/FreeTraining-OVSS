@@ -1,0 +1,28 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 student a: 100 tiles, seed 20, 2000 iters, 837 s, peak 10745 MB
+  potsdam d0 student b: 100 tiles, seed 21, 2000 iters, 897 s, peak 10845 MB
+  potsdam d0 FT half a: 100 tiles, 1000 steps, seed 9050
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 FT half b: 100 tiles, 1000 steps, seed 9051
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 2.0 (Stage C 2.0), fine-tuned alpha 1.0; objectives FT 85.20 86.93 87.27 87.28 86.85 86.18 (263 s)
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 80.54 vs Stage C 80.55
+    potsdam d0 n200: FTS 82.37, FTh 80.90, FSr 80.54 (EV 300 tiles); FT (P2) 81.07, FS (Stage C) 80.55
+  potsdam d1 student a: 100 tiles, seed 120, 2000 iters, 813 s, peak 10741 MB
+  potsdam d1 student b: 100 tiles, seed 121, 2000 iters, 807 s, peak 10845 MB
+  potsdam d1 FT half a: 100 tiles, 1000 steps, seed 9150
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 FT half b: 100 tiles, 1000 steps, seed 9151
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 fits: published alpha 2.0 (Stage C 2.0), fine-tuned alpha 1.0; objectives FT 86.38 88.33 88.88 89.33 89.01 88.16 (282 s)
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 79.21 vs Stage C 79.20
+    potsdam d1 n200: FTS 81.00, FTh 80.52, FSr 79.21 (EV 300 tiles); FT (P2) 80.56, FS (Stage C) 79.20
+  potsdam d2 student a: 100 tiles, seed 220, 2000 iters, 891 s, peak 10742 MB
+  potsdam d2 student b: 100 tiles, seed 221, 2000 iters, 828 s, peak 10848 MB
+  potsdam d2 FT half a: 100 tiles, 1000 steps, seed 9250
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 FT half b: 100 tiles, 1000 steps, seed 9251
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 fits: published alpha 2.0 (Stage C 2.0), fine-tuned alpha 1.0; objectives FT 85.22 86.93 87.19 87.26 87.03 86.50 (268 s)
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 82.20 vs Stage C 82.08
+    potsdam d2 n200: FTS 83.17, FTh 81.15, FSr 82.20 (EV 300 tiles); FT (P2) 81.78, FS (Stage C) 82.08

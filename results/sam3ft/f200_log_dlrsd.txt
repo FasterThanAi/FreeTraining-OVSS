@@ -1,0 +1,28 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 student a: 100 tiles, seed 20, 2000 iters, 265 s, peak 5577 MB
+  dlrsd d0 student b: 100 tiles, seed 21, 2000 iters, 264 s, peak 5681 MB
+  dlrsd d0 FT half a: 100 tiles, 1000 steps, seed 9050
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 FT half b: 100 tiles, 1000 steps, seed 9051
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 1.0; objectives FT 67.58 69.96 70.37 70.56 70.01 68.80 (1652 s)
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 67.53 vs Stage C 67.58
+    dlrsd d0 n200: FTS 72.53, FTh 65.00, FSr 67.53 (EV 300 tiles); FT (P2) 60.76, FS (Stage C) 67.58
+  dlrsd d1 student a: 100 tiles, seed 120, 2000 iters, 263 s, peak 5575 MB
+  dlrsd d1 student b: 100 tiles, seed 121, 2000 iters, 264 s, peak 5681 MB
+  dlrsd d1 FT half a: 100 tiles, 1000 steps, seed 9150
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 FT half b: 100 tiles, 1000 steps, seed 9151
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 70.93 73.16 73.43 72.56 71.29 69.41 (1636 s)
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 68.14 vs Stage C 68.17
+    dlrsd d1 n200: FTS 72.94, FTh 68.94, FSr 68.14 (EV 300 tiles); FT (P2) 67.32, FS (Stage C) 68.17
+  dlrsd d2 student a: 100 tiles, seed 220, 2000 iters, 209 s, peak 5579 MB
+  dlrsd d2 student b: 100 tiles, seed 221, 2000 iters, 295 s, peak 5681 MB
+  dlrsd d2 FT half a: 100 tiles, 1000 steps, seed 9250
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 FT half b: 100 tiles, 1000 steps, seed 9251
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 61.17 62.66 63.26 63.23 62.58 62.42 (1672 s)
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 72.40 vs Stage C 72.41
+    dlrsd d2 n200: FTS 77.58, FTh 74.94, FSr 72.40 (EV 300 tiles); FT (P2) 73.86, FS (Stage C) 72.41
