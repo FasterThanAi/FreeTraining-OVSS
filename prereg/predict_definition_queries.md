@@ -155,7 +155,7 @@ My forecast (not a bar):
 
 ## 8. Cost
 
-- **GPU:** about 16 new UAVid words (11 OR, 5 NOT) plus the legend words, on about 500 tiles (evaluation +
+- **GPU:** 20 new UAVid words (15 OR, 5 NOT; counted from the term file) plus the legend words, on about 500 tiles (evaluation +
   calibration). At about 1–2 s/tile that is about 15–30 min; stop at 2 h.
 - **CPU:** about 10 min.
 - **Disk:** under 0.5 GB.
