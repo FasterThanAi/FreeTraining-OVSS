@@ -25,6 +25,8 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 
 | L-swap | Legend-swap test (27 Nov, user's "do 1"): merge two classes in the ground truth (same pixels), then tell frozen SAM 3 the new convention by the merged name, by a one-line definition (max over members), or by k labelled tiles (levers) | Separates specification from recognition, the thesis of `docs/DIRECTION_SPECIFICATION.md`; S1 def − name ≥ +3.0 on ≥ 4 of 6, S2 the gap survives 200 tiles | Splits or new legends (need annotation); FT as the label use (stage 2); price as the prediction (confounded by the levers' other-class gains, shown by the fake check) | pending (queued after the concept-bank run) | `prereg/predict_legend_swap.md` |
 
+| D-query | Definition queries (28 Nov, user's "do this"): the benchmark's own written class definition as SAM 3 queries (included nouns OR by max, excluded nouns as a veto), zero labels, on top of SegEarth-OV3 | The method the specification thesis predicts; testable only if the legend swap's S1 passes | Five datasets: only UAVid of five publishes class definitions (LoveDA none, sources read 28 Nov; ISPRS pages 404; DLRSD unread). LLM-written definitions: not blind (the author has seen the results). NOT in the primary arm: four closed veto results predict loss | draft, not queued (conditional on S1 and the user's approval) | `prereg/predict_definition_queries.md`; `configs/definition_terms.json` |
+
 ## B. How it is measured
 
 | # | decision | why | alternative not taken, and why not | status | evidence |

@@ -238,6 +238,14 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      name / one-line definition / k tiles; LoveDA, Potsdam, Vaihingen draw 0; user's "do 1" 27 Nov; ~40 min GPU,
      stop at 3 h, `scripts/run_legend_swap.sh`, `~/logs/legend_swap.log`).
   Monitoring shells must not contain the runner names in their command line (the runners' `pgrep -f` would wait on them).
+  ⚠️ **Queue stalled from 27 Nov 17:34 (pixels done) to at least 28 Nov 09:36:** every runner's second wait
+  (`memory.used > 1500` MiB) never cleared, because desktop graphics (Xorg, browsers, the editor) held 1806 MiB with
+  no compute process. It is a wait-logic fault, not a run fault. The fix (wait only while `--query-compute-apps`
+  lists a process) needs the four waiting runners stopped, edited, committed and relaunched; stopping them was not
+  permitted from the session on 28 Nov, so this is the user's call. Closing browser windows also clears it.
+  9. definition queries (`prereg/predict_definition_queries.md`, M1-M5; draft, NOT queued): conditional on the
+     legend swap's S1 and the user's approval; UAVid only (the only one of five benchmarks with written class
+     definitions found, 28 Nov).
 - **Novelty round 2 (25 Nov, `docs/NOVELTY_ROUND2.md`):**
   - Result: no "never done before" task survived. Seven candidates were checked, and each has close prior work.
   - Read or searched: SAM 3 §A.3 (verification-based domain adaptation); Benenson & Ferrari (yes/no supervision);

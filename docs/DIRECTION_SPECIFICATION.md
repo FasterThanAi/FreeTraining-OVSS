@@ -65,6 +65,8 @@ The claim stays a reading of many closed results until one controlled test separ
    - the price of a definition: the k at which (c) reaches (b);
    - the share of the original legend's 25-tile gain that a written definition recovers. For this, the datasets'
      published class definitions (LoveDA paper, ISPRS guideline) must be read first.
+     **Read 28 Nov:** LoveDA defines no class beyond its name (paper v6 and README); the ISPRS pages return 404; only
+     UAVid (Sec. 2.4) publishes definitions with exclusions. See `prereg/predict_definition_queries.md` §2.
 4. **Predictions the thesis makes (falsifiable):**
    - the name-only arm loses most on merges whose name does not determine membership;
    - a one-line definition recovers most of it;

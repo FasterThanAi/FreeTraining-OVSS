@@ -1,0 +1,25 @@
+{
+  "prereg": "prereg/predict_definition_queries.md",
+  "written": "28 Nov 2026, before any definition-term score map exists",
+  "rule": "Every noun phrase the source lists as included in a class becomes an OR term (singular); every noun phrase it lists as not included becomes a NOT term. Descriptive modifiers that add no noun add no term. The published word and the benchmark name are kept as written. No term is added, removed or reworded after this file is committed.",
+  "sources_read": {
+    "uavid": {"source": "Lyu et al., UAVid, ISPRS J. 2020, arXiv 1810.10438v2, Sec. 2.4 'Class Definition and Statistical Analysis'", "read": "28 Nov 2026, arXiv HTML", "status": "definitions present"},
+    "loveda": {"source": "Wang et al., LoveDA, NeurIPS 2021 D&B, arXiv 2110.08733 v6 HTML + GitHub README", "read": "28 Nov 2026", "status": "no class defined beyond its name; Appendix A.1 refers to an external national standard ('Data Regulations and Collection Requirements for the General Survey of Geographical Conditions'), not reproduced and not read"},
+    "potsdam_vaihingen": {"source": "ISPRS 2D Semantic Labeling pages", "read": "28 Nov 2026: the three official pages return HTTP 404", "status": "unread; Rottensteiner et al. 2012 (ISPRS Annals) not yet fetched"},
+    "dlrsd": {"source": "Shao et al. 2018 (DLRSD)", "read": "not yet", "status": "unread"}
+  },
+  "datasets": {
+    "uavid": {
+      "note": "SegEarth-OV3's UAVid legend merges static car and moving car into car, and clutter is its catch-all (background). The two car definitions list the same nouns.",
+      "classes": {
+        "background": {"published": ["background"], "benchmark_name": "clutter", "quote": "all objects not belonging to any of the classes above.", "or": [], "not": [], "catch_all": true},
+        "building": {"published": ["building"], "benchmark_name": "building", "quote": "living houses, garages, skyscrapers, security booths, and buildings under construction. / Freestanding walls and fences are not included.", "or": ["house", "garage", "skyscraper", "security booth", "building under construction"], "not": ["wall", "fence"]},
+        "road": {"published": ["road"], "benchmark_name": "road", "quote": "road or bridge surface that cars can run on legally. / Parking lots are not included.", "or": ["bridge"], "not": ["parking lot"]},
+        "car": {"published": ["car"], "benchmark_name": "car", "quote": "cars that are not moving, including static buses, trucks, automobiles, and tractors. / Bicycles and motorcycles are not included. (moving car: the same nouns)", "or": ["bus", "truck", "automobile", "tractor"], "not": ["bicycle", "motorcycle"]},
+        "tree": {"published": ["tree"], "benchmark_name": "tree", "quote": "tall trees that have canopies and main trunks.", "or": [], "not": []},
+        "vegetation": {"published": ["vegetation"], "benchmark_name": "low vegetation", "quote": "grass, bushes and shrubs.", "or": ["grass", "bush", "shrub"], "not": []},
+        "human": {"published": ["human"], "benchmark_name": "human", "quote": "pedestrians, bikers, and all other humans occupied by different activities.", "or": ["pedestrian", "biker"], "not": []}
+      }
+    }
+  }
+}
