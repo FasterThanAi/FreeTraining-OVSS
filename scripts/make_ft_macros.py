@@ -235,6 +235,22 @@ def build():
             put(nm + 'Draws' + NT[n], ', '.join(sg(x) for x in c['per_draw']), f'sam3ft_region.json {key}|{n} per region')
     put('ftRegPAFullXXV', sg(RG['FT - zero labels|25']['full']['est']), 'region FT - P_A full, 25')
 
+    # where fine-tuning's newly correct pixels come from (prereg/predict_sam3ft_pixels.md, X1-X3; descriptive)
+    PX = R('sam3ft/sam3ft_pixels.json')['per']
+    for n in ['5', '25']:
+        for ds in DS:
+            g = PX[ds]['n' + n]['gain']; t = TAG[ds]
+            put('pxWC' + NT[n] + t, f"{g['wrong_to_correct']:.1f}", f'sam3ft_pixels.json {ds} n{n} wrong->correct (% of land-cover px)')
+            put('pxDC' + NT[n] + t, f"{g['disc_to_correct']:.1f}", f'sam3ft_pixels.json {ds} n{n} discarded->correct (% of land-cover px)')
+        put('pxWrongWins' + NT[n], str(sum(PX[ds]['n' + n]['gain']['wrong_to_correct'] > PX[ds]['n' + n]['gain']['disc_to_correct']
+                                         for ds in DS)), f'datasets with wrong->correct > discarded->correct, n{n}')
+    for ds in DS:
+        put('pxOfDiscV' + TAG[ds], f"{PX[ds]['n5']['of_disc']['correct']:.1f}", f'sam3ft_pixels.json {ds} n5 of_disc correct (%)')
+    put('pxDiscHalfV', str(sum(PX[ds]['n5']['of_disc']['correct'] < 50 for ds in DS)), 'n5 datasets with of_disc correct < 50%')
+    keep = [PX[ds]['n25']['of_correct']['correct'] for ds in DS]
+    put('pxKeepXXVLo', f'{min(keep):.1f}', 'n25 of published-correct, FT keeps (min %)')
+    put('pxKeepXXVHi', f'{max(keep):.1f}', 'n25 of published-correct, FT keeps (max %)')
+
     # cost
     c = [F[ds]['curve']['25']['cost'] for ds in DS]
     put('ftParams', f"{c[0]['n_trained'] / 1e6:.1f}", 'sam3ft.json cost n_trained (millions)')
@@ -267,6 +283,8 @@ def check(M):
         'ftPAciVUav': r'+8.72 [+6.63, +10.56]',             # SCORECARD F5
         'ftAbsXXVLove': '54.42', 'ftsAbsXXVLove': '56.37', 'ftsAbsCCLove': '64.18',
         'ftParams': '40.5', 'fteParams': '151.8',
+        'pxWCVLove': '2.6', 'pxDCVLove': '6.7', 'pxDCXXVLove': '12.6', 'pxWCXXVDlr': '12.8',   # SCORECARD_pixels X1, X2
+        'pxOfDiscVVaih': '59.5', 'pxOfDiscVLove': '22.2',                                       # SCORECARD_pixels X3
     }
     bad = [(k, M[k][0], v) for k, v in exp.items() if M[k][0] != v]
     for b in bad:

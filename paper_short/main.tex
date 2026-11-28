@@ -197,7 +197,11 @@ dataset & \(n\) & FT \(-\) FS & FTS \(-\) FT & FTS \(-\) FS \\
 (Table~\ref{tab:head}): above the frozen fused model by \ftFTFSXXVLo{} to \ftFTFSXXVHi{} (every interval above
 zero), above per-class tuning by \ftPCXXVLo{} to \ftPCXXVHi{}, and above learned words by \ftLBXXVLo{} to
 \ftLBXXVHi{}. Only the network alone is level with it, on LoveDA (\ftSSciXXVLove{}) and DLRSD (\ftSSciXXVDlr{}). We had predicted
-that the frozen fused model would stay the best use; that prediction failed on all five datasets.
+that the frozen fused model would stay the best use; that prediction failed on all five datasets. Following every
+labelled pixel shows where the gain comes from. On \pxWrongWinsXXV{} of five datasets, most newly correct pixels
+had been given a wrong class by the zero-label model (Potsdam \pxWCXXVPots{} against \pxDCXXVPots{} points recovered
+from the catch-all). LoveDA is the exception: there, fine-tuning mostly recovers discarded pixels (\pxDCXXVLove{}
+against \pxWCXXVLove{}).
 
 Fusing the fine-tuned model with the network gives the best use at 25 and 200 tiles on all five. It leads the frozen
 fused model by \ftsFSXXVLo{} to \ftsFSXXVHi{} and \ftsFSCCLo{} to \ftsFSCCHi{}. It adds over fine-tuning alone on

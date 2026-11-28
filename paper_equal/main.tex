@@ -548,6 +548,21 @@ fuse the deeper fine-tune. \emph{Training noise.} A second fine-tune of the same
 best of four learning-rate and step settings, chosen with hindsight on the evaluation tiles, does not change the order
 of fine-tuning and frozen fusion.
 
+\paragraph*{Which pixels fine-tuning changes}
+We followed every labelled evaluation pixel from the zero-label model to the fine-tuned one, in a pre-registered
+descriptive run. At 25 tiles, on \pxWrongWinsXXV{} of five datasets, most newly correct pixels had been given a
+\emph{wrong class}, not discarded, in points of the land-cover pixels:
+\begin{itemize}
+\item Potsdam: \pxWCXXVPots{} wrong-to-correct against \pxDCXXVPots{} discarded-to-correct;
+\item UAVid: \pxWCXXVUav{} against \pxDCXXVUav{};
+\item DLRSD: \pxWCXXVDlr{} against \pxDCXXVDlr{}.
+\end{itemize}
+LoveDA is the reverse (\pxWCXXVLove{} against \pxDCXXVLove{}): there, fine-tuning mostly recovers pixels that the single
+threshold had sent to the catch-all (Sec.~\ref{sec:why}). Vaihingen is split (\pxWCXXVVaih{} against \pxDCXXVVaih{}).
+At 25 tiles fine-tuning keeps \pxKeepXXVLo{}--\pxKeepXXVHi\% of the pixels the zero-label model had right. With 5 tiles,
+it labels correctly fewer than half of the discarded pixels on \pxDiscHalfV{} datasets (LoveDA \pxOfDiscVLove\%).
+Except on LoveDA, fine-tuning's gain is therefore mainly corrected class confusions, not a better threshold.
+
 \subsection{The price: classes nobody labelled}
 \label{sec:unlab}
 An open-vocabulary model should not lose the classes a user did not label. At 200 tiles we left a fixed third of the
