@@ -1,0 +1,13 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    dlrsd draw 0 G-rep: retrained FT land-cover 37.95 vs P3 37.67 (+0.29, limit 2.0); never-labelled mIoU 22.49 vs 21.84; labelled 46.39 vs 46.30
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 (U / Lab mIoU): P 25.02/42.27, FT 22.49/46.39, S 15.33/48.48, E 26.08/46.10, W 25.53/42.90, D 25.17/45.80, CSf 22.95/38.10, O 30.60/60.52; gamma_free 0.9 (share P 0.4689, S 0.1926, CSf 0.4722); 56 min
+  dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    dlrsd draw 1 G-rep: retrained FT land-cover 44.07 vs P3 44.08 (-0.01, limit 2.0); never-labelled mIoU 25.44 vs 25.28; labelled 54.24 vs 54.34
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 (U / Lab mIoU): P 28.18/44.78, FT 25.44/54.24, S 25.06/57.58, E 29.87/51.72, W 27.06/46.67, D 28.71/52.40, CSf 24.31/45.15, O 33.96/66.87; gamma_free 0.7 (share P 0.4810, S 0.2478, CSf 0.4799); 57 min
+  dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    dlrsd draw 2 G-rep: retrained FT land-cover 44.97 vs P3 44.42 (+0.55, limit 2.0); never-labelled mIoU 24.49 vs 22.73; labelled 56.14 vs 56.25
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 (U / Lab mIoU): P 31.08/47.40, FT 24.49/56.14, S 19.41/55.13, E 30.83/56.35, W 28.61/53.82, D 31.14/55.02, CSf 26.02/46.78, O 39.89/66.59; gamma_free 0.7 (share P 0.4913, S 0.2138, CSf 0.4933); 57 min

@@ -1,0 +1,126 @@
+######## waiting for other GPU runners  Wed Nov 25 10:09:28 AM IST 2026
+  GPU free  Sat Nov 28 03:04:46 PM IST 2026
+######## 0 self-test, pre-check, files, paths, disk  Sat Nov 28 03:04:46 PM IST 2026
+  code: 8a4e2e0 (sam3ft_scope.py), pre-registration 8a4e2e0
+  loveda draw 0: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['road', 'forest']; 200 cal, 300 EV tiles
+  loveda draw 1: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['road', 'forest']; 200 cal, 300 EV tiles
+  loveda draw 2: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['road', 'forest']; 200 cal, 300 EV tiles
+  potsdam draw 0: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['building', 'car']; 200 cal, 300 EV tiles
+  potsdam draw 1: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['building', 'car']; 200 cal, 300 EV tiles
+  potsdam draw 2: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['building', 'car']; 200 cal, 300 EV tiles
+  vaihingen draw 0: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['building', 'car']; 200 cal, 300 EV tiles
+  vaihingen draw 1: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['building', 'car']; 200 cal, 300 EV tiles
+  vaihingen draw 2: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['building', 'car']; 200 cal, 300 EV tiles
+  uavid draw 0: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['road', 'vegetation']; 200 cal, 70 EV tiles
+  uavid draw 1: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['road', 'vegetation']; 200 cal, 70 EV tiles
+  uavid draw 2: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['road', 'vegetation']; 200 cal, 70 EV tiles
+  dlrsd draw 0: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 cal, 300 EV tiles
+  dlrsd draw 1: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 cal, 300 EV tiles
+  dlrsd draw 2: G-sub ✅ G-pubτ ✅ G-pub ✅ (3 tiles); never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 cal, 300 EV tiles
+######## 1 smoke  Sat Nov 28 03:08:18 PM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0: never labelled ['road', 'forest']; 2 calibration tiles, 2 evaluation tiles; G-sub ✅ G-pubτ ✅
+      step 1/3: mean BCE 0.57406, grad norm 6.907, lr x0.007 (2 s)
+      step 2/3: mean BCE 0.49744, grad norm 6.135, lr x0.010 (4 s)
+      step 3/3: mean BCE 0.59144, grad norm 6.769, lr x0.007 (6 s)
+    loveda draw 0 G-rep: retrained FT land-cover 49.17 vs P3 43.61 (+5.56, limit 2.0); never-labelled mIoU 29.15 vs 18.70; labelled 59.18 vs 56.07
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 (U / Lab mIoU): P 29.19/59.29, FT 29.15/59.18, S 29.19/59.16, E 29.19/59.00, W 29.18/58.94, D 29.19/59.16, CSf 29.19/59.16, O 29.19/59.54; gamma_free 0.0 (share P 0.0128, S 0.0128, CSf 0.0128); 1 min
+  smoke ok
+######## 2 runs  Sat Nov 28 03:09:42 PM IST 2026
+#### loveda  Sat Nov 28 03:09:42 PM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    loveda draw 0 G-rep: retrained FT land-cover 53.27 vs P3 54.07 (-0.80, limit 2.0); never-labelled mIoU 30.76 vs 32.38; labelled 64.52 vs 64.92
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 (U / Lab mIoU): P 42.13/54.43, FT 30.76/64.52, S 29.05/64.54, E 43.14/62.54, W 45.79/61.73, D 42.32/64.65, CSf 43.29/64.67, O 49.99/64.68; gamma_free 0.4 (share P 0.1030, S 0.0519, CSf 0.1035); 53 min
+  loveda draw 1: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    loveda draw 1 G-rep: retrained FT land-cover 53.98 vs P3 53.79 (+0.19, limit 2.0); never-labelled mIoU 31.86 vs 31.41; labelled 65.04 vs 64.98
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 (U / Lab mIoU): P 42.74/51.71, FT 31.86/65.04, S 24.97/64.71, E 44.16/60.25, W 44.17/59.56, D 43.15/64.73, CSf 43.36/64.74, O 50.95/64.71; gamma_free 0.5 (share P 0.0971, S 0.0444, CSf 0.0988); 53 min
+  loveda draw 2: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    loveda draw 2 G-rep: retrained FT land-cover 53.87 vs P3 53.13 (+0.74, limit 2.0); never-labelled mIoU 35.64 vs 33.50; labelled 62.98 vs 62.95
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 (U / Lab mIoU): P 43.85/46.30, FT 35.64/62.98, S 27.10/62.94, E 44.04/60.33, W 42.22/52.40, D 43.94/62.89, CSf 44.34/62.87, O 51.75/62.54; gamma_free 0.4 (share P 0.0960, S 0.0425, CSf 0.0937); 54 min
+SCOPE loveda DONE
+#### potsdam  Sat Nov 28 05:50:06 PM IST 2026  (2 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    potsdam draw 0 G-rep: retrained FT land-cover 76.99 vs P3 76.81 (+0.19, limit 2.0); never-labelled mIoU 81.83 vs 81.57; labelled 73.77 vs 73.63
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 (U / Lab mIoU): P 81.55/54.49, FT 81.83/73.77, S 71.36/71.13, E 81.01/72.87, W 81.51/70.79, D 81.51/74.93, CSf 79.68/74.73, O 90.22/76.22; gamma_free 1.8 (share P 0.2684, S 0.1566, CSf 0.2685); 29 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    potsdam draw 1 G-rep: retrained FT land-cover 76.24 vs P3 76.84 (-0.59, limit 2.0); never-labelled mIoU 81.30 vs 82.14; labelled 72.87 vs 73.30
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 (U / Lab mIoU): P 81.83/55.35, FT 81.30/72.87, S 64.16/68.41, E 82.74/73.28, W 83.80/72.53, D 81.83/74.30, CSf 81.26/74.33, O 88.96/75.41; gamma_free 1.8 (share P 0.2840, S 0.1345, CSf 0.2837); 29 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    potsdam draw 2 G-rep: retrained FT land-cover 78.72 vs P3 78.83 (-0.11, limit 2.0); never-labelled mIoU 84.36 vs 84.64; labelled 74.97 vs 74.96
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 (U / Lab mIoU): P 83.01/58.11, FT 84.36/74.97, S 65.50/70.40, E 82.99/73.04, W 84.24/71.38, D 83.01/75.52, CSf 81.54/75.36, O 92.30/76.80; gamma_free 1.7 (share P 0.2577, S 0.1180, CSf 0.2560); 29 min
+SCOPE potsdam DONE
+#### vaihingen  Sat Nov 28 07:17:28 PM IST 2026  (4 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    vaihingen draw 0 G-rep: retrained FT land-cover 67.15 vs P3 67.07 (+0.08, limit 2.0); never-labelled mIoU 53.96 vs 53.81; labelled 75.95 vs 75.92
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 (U / Lab mIoU): P 77.96/69.83, FT 53.96/75.95, S 48.28/71.44, E 79.23/77.53, W 79.19/77.36, D 77.96/78.34, CSf 77.99/78.42, O 87.97/80.15; gamma_free 2.0 (share P 0.2784, S 0.1349, CSf 0.2797); 29 min
+  cache meta: bg_idx=5
+  vaihingen draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    vaihingen draw 1 G-rep: retrained FT land-cover 70.62 vs P3 70.47 (+0.15, limit 2.0); never-labelled mIoU 62.01 vs 61.87; labelled 76.35 vs 76.20
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 (U / Lab mIoU): P 77.84/69.11, FT 62.01/76.35, S 57.25/72.98, E 78.79/77.03, W 79.08/76.36, D 77.87/78.77, CSf 78.16/78.99, O 87.07/80.73; gamma_free 1.9 (share P 0.2956, S 0.1701, CSf 0.2946); 30 min
+  cache meta: bg_idx=5
+  vaihingen draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    vaihingen draw 2 G-rep: retrained FT land-cover 70.70 vs P3 70.38 (+0.32, limit 2.0); never-labelled mIoU 63.08 vs 62.37; labelled 75.79 vs 75.72
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 (U / Lab mIoU): P 77.47/68.93, FT 63.08/75.79, S 47.36/69.60, E 78.40/77.59, W 78.88/77.36, D 77.47/78.74, CSf 77.74/78.89, O 87.02/80.60; gamma_free 1.9 (share P 0.2820, S 0.0997, CSf 0.2810); 29 min
+SCOPE vaihingen DONE
+#### uavid  Sat Nov 28 08:46:24 PM IST 2026  (5 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    uavid draw 0 G-rep: retrained FT land-cover 63.81 vs P3 63.69 (+0.13, limit 2.0); never-labelled mIoU 55.94 vs 55.83; labelled 67.75 vs 67.61
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 (U / Lab mIoU): P 59.06/57.97, FT 55.94/67.75, S 32.43/68.39, E 62.09/64.71, W 58.28/63.90, D 58.59/64.91, CSf 50.45/59.51, O 79.29/74.57; gamma_free 0.2 (share P 0.3304, S 0.1007, CSf 0.3291); 45 min
+  uavid draw 1: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    uavid draw 1 G-rep: retrained FT land-cover 61.87 vs P3 61.76 (+0.11, limit 2.0); never-labelled mIoU 52.66 vs 52.46; labelled 66.48 vs 66.41
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 (U / Lab mIoU): P 59.06/57.97, FT 52.66/66.48, S 26.47/67.81, E 61.93/64.68, W 55.73/62.26, D 58.59/64.84, CSf 49.05/59.21, O 79.61/74.44; gamma_free 0.2 (share P 0.3304, S 0.0824, CSf 0.3191); 45 min
+  uavid draw 2: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    uavid draw 2 G-rep: retrained FT land-cover 61.85 vs P3 62.08 (-0.23, limit 2.0); never-labelled mIoU 53.63 vs 54.21; labelled 65.96 vs 66.02
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 (U / Lab mIoU): P 59.06/57.97, FT 53.63/65.96, S 32.32/68.03, E 61.93/64.67, W 55.00/61.57, D 58.58/64.82, CSf 49.73/59.22, O 79.19/74.45; gamma_free 0.2 (share P 0.3304, S 0.0991, CSf 0.3249); 42 min
+SCOPE uavid DONE
+#### dlrsd  Sat Nov 28 10:58:39 PM IST 2026  (7 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    dlrsd draw 0 G-rep: retrained FT land-cover 37.95 vs P3 37.67 (+0.29, limit 2.0); never-labelled mIoU 22.49 vs 21.84; labelled 46.39 vs 46.30
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 (U / Lab mIoU): P 25.02/42.27, FT 22.49/46.39, S 15.33/48.48, E 26.08/46.10, W 25.53/42.90, D 25.17/45.80, CSf 22.95/38.10, O 30.60/60.52; gamma_free 0.9 (share P 0.4689, S 0.1926, CSf 0.4722); 56 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    dlrsd draw 1 G-rep: retrained FT land-cover 44.07 vs P3 44.08 (-0.01, limit 2.0); never-labelled mIoU 25.44 vs 25.28; labelled 54.24 vs 54.34
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 (U / Lab mIoU): P 28.18/44.78, FT 25.44/54.24, S 25.06/57.58, E 29.87/51.72, W 27.06/46.67, D 28.71/52.40, CSf 24.31/45.15, O 33.96/66.87; gamma_free 0.7 (share P 0.4810, S 0.2478, CSf 0.4799); 57 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    dlrsd draw 2 G-rep: retrained FT land-cover 44.97 vs P3 44.42 (+0.55, limit 2.0); never-labelled mIoU 24.49 vs 22.73; labelled 56.14 vs 56.25
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 (U / Lab mIoU): P 31.08/47.40, FT 24.49/56.14, S 19.41/55.13, E 30.83/56.35, W 28.61/53.82, D 31.14/55.02, CSf 26.02/46.78, O 39.89/66.59; gamma_free 0.7 (share P 0.4913, S 0.2138, CSf 0.4933); 57 min
+SCOPE dlrsd DONE
+######## 3 scorecard  Sun Nov 29 01:49:14 AM IST 2026
+G-F6 (the retrained FT loses never-labelled classes on ≥ 3 of the 4 losing datasets): ✅
+| Z1 | ⭐ | room for a learned anchor: O − B on H ≥ +2.0 with interval above 0, on ≥ 3 of the 4 losing datasets (B = best label-free arm, hindsight) | loveda +4.74 [+3.97, +5.55] (B = CSf), vaihingen +5.42 [+4.83, +6.16] (B = CSf), uavid +13.54 [+11.59, +15.45] (B = E), dlrsd +8.18 [+6.35, +10.28] (B = E) | ✅ |
+| Z2 |  | the main route is competition: scope recovers less than half of FT's never-labelled loss on ≥ 3 of 4 losing datasets | loveda -0.56, vaihingen -0.48, uavid -4.75, dlrsd -1.06 | ✅ |
+| Z3 |  | scope is nearly free for labelled classes: kept(S) ≥ 0.9 on ≥ 3 of 5 | loveda 0.99, potsdam 0.78, vaihingen 0.30, uavid 1.15, dlrsd 1.20 | ✅ |
+| Z4 |  | deferral restores never-labelled classes (recovered ≥ 0.8 on ≥ 3 of 4 losing) but costs labelled classes on UAVid and DLRSD (kept < 0.9 on both) | recovered: loveda 1.02, vaihingen 1.00, uavid 0.90, dlrsd 1.06; kept: loveda 0.99, potsdam 1.06, vaihingen 1.38, uavid 0.79, dlrsd 0.84 | ✅ |
+| Z5 |  | WiSE-FT pays for retention with adaptation: kept(W) < 0.9 on ≥ 3 of 5 | loveda 0.53, potsdam 0.87, vaihingen 1.15, uavid 0.53, dlrsd 0.40 | ✅ |
+| Z6 |  | one global shift cannot replace a spatial constraint: O − CSp on H ≥ +2.0 on ≥ 3 of 4 losing datasets (point estimates; CSp peeks) | loveda +4.50, vaihingen +4.81, uavid +22.13, dlrsd +12.25 | ✅ |
