@@ -28,7 +28,8 @@ Owed before submission:
   list are one paragraph (Sec. VII), their tables in the supplement (Table `tab:zero` moved there);
 - (done 27 Nov) fine-tuning with labels from one LoveDA region (R1 ⛔ R2 ✅ R3 ✅ R4 ✅) in Sec. VI-D, limitations and
   failed predictions;
-- (owed, running) per-pixel transitions (`predict_sam3ft_pixels.md`); never-labelled classes after fine-tuning, scope
+- Done 29 Nov: per-pixel transitions (`predict_sam3ft_pixels.md`), paragraph "Which pixels fine-tuning changes".
+- (owed, running) never-labelled classes after fine-tuning, scope
   (`predict_sam3ft_scope.md`) and negatives (`predict_sam3ft_neg.md`): Sec. VI-C and the limitation "Unlabelled
   classes" change with them;
 - (owed) the deeper fine-tune (top 8 ViT blocks) is above the fused fine-tune on Potsdam and DLRSD at 25 tiles and was
