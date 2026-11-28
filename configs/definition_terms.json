@@ -5,8 +5,8 @@
   "sources_read": {
     "uavid": {"source": "Lyu et al., UAVid, ISPRS J. 2020, arXiv 1810.10438v2, Sec. 2.4 'Class Definition and Statistical Analysis'", "read": "28 Nov 2026, arXiv HTML", "status": "definitions present"},
     "loveda": {"source": "Wang et al., LoveDA, NeurIPS 2021 D&B, arXiv 2110.08733 v6 HTML + GitHub README", "read": "28 Nov 2026", "status": "no class defined beyond its name; Appendix A.1 refers to an external national standard ('Data Regulations and Collection Requirements for the General Survey of Geographical Conditions'), not reproduced and not read"},
-    "potsdam_vaihingen": {"source": "ISPRS 2D Semantic Labeling pages", "read": "28 Nov 2026: the three official pages return HTTP 404", "status": "unread; Rottensteiner et al. 2012 (ISPRS Annals) not yet fetched"},
-    "dlrsd": {"source": "Shao et al. 2018 (DLRSD)", "read": "not yet", "status": "unread"}
+    "potsdam_vaihingen": {"source": "ISPRS Semantic Labeling page (resources/datasets/benchmarks/UrbanSemLab/semantic-labeling.aspx); Rottensteiner et al. 2012 PDF text", "read": "29 Nov 2026", "status": "only clutter/background described (the catch-all); 1 class < 2: does not join (G-src)"},
+    "dlrsd": {"source": "Shao et al., Remote Sens. 2018, 10, 964 (PDF text) and the dataset page", "read": "29 Nov 2026", "status": "no class defined; labels 'defined in' Chaudhuri et al. TGRS 2018 (unread, paywalled): does not join (G-src)"}
   },
   "datasets": {
     "uavid": {

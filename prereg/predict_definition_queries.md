@@ -57,6 +57,11 @@ Owed before any run (nothing here is changed by them):
     remote-sensing open-vocabulary segmentation publish no class definitions**, so their "zero-label" results are
     specified only by names and hand-rewritten words.
 - That finding needs no GPU, and it stands whatever the method does.
+- **G-src result (29 Nov 2026, `docs/CLASS_DEFINITIONS.md`):** only UAVid qualifies.
+  - ISPRS (Potsdam, Vaihingen) describes only clutter/background, the catch-all: 1 class.
+  - DLRSD's paper names its 17 classes and defines none; it points to Chaudhuri et al. 2018 (unread, paywalled).
+  - LoveDA's cited national standard was not found.
+  - No amendment A1. The run, if activated, is the UAVid pilot.
 
 ## 3. Closed results that predict failure (the rule requires the list; at least two do)
 
