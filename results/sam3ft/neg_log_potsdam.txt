@@ -1,0 +1,8 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 U: FT_B 78.98, FT_A 78.96 (EV 300 tiles); 1.02 s/step, peak 5751 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 U: FT_B 79.17, FT_A 79.27 (EV 300 tiles); 1.01 s/step, peak 5757 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 U: FT_B 80.01, FT_A 79.95 (EV 300 tiles); 1.02 s/step, peak 5758 MB
+TRAIN potsdam U DONE

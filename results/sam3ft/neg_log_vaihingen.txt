@@ -1,0 +1,8 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 U: FT_B 80.81, FT_A 80.79 (EV 300 tiles); 0.99 s/step, peak 5751 MB
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 U: FT_B 80.56, FT_A 80.56 (EV 300 tiles); 0.99 s/step, peak 5756 MB
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 U: FT_B 80.07, FT_A 80.11 (EV 300 tiles); 1.01 s/step, peak 5756 MB
+TRAIN vaihingen U DONE

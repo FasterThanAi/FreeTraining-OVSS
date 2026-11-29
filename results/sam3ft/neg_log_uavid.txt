@@ -1,0 +1,8 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 U: FT_B 57.75, FT_A 57.76 (EV 70 tiles); 1.73 s/step, peak 5780 MB
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 U: FT_B 59.82, FT_A 59.83 (EV 70 tiles); 1.50 s/step, peak 5776 MB
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 U: FT_B 57.66, FT_A 57.66 (EV 70 tiles); 1.50 s/step, peak 5776 MB
+TRAIN uavid U DONE

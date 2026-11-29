@@ -1,0 +1,8 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 U: FT_B 57.80, FT_A 57.45 (EV 300 tiles); 1.81 s/step, peak 5869 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 U: FT_B 59.45, FT_A 59.47 (EV 300 tiles); 1.82 s/step, peak 5869 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 U: FT_B 56.69, FT_A 56.24 (EV 300 tiles); 1.83 s/step, peak 5867 MB
+TRAIN loveda U DONE
