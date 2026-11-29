@@ -1,0 +1,9 @@
+  gates: gt equal True, max|bank - record| 0.0000 (<= 0.02), argmax agreement 1.00000 (>= 0.999), P_A bank 49.55 vs record 49.55 (within 0.05) -> ✅
+    P_A  land 49.55 full 49.10
+    P_C  land 50.93 full 49.52
+    P_C* land 52.51 full 51.49
+    L    11 channels  peek land 45.62 full 42.44 | split-half land 44.76  (50 s)
+    Cp  144 channels  peek land 58.58 full 56.60 | split-half land 50.44  (84 s)
+    Cs  144 channels  peek land 59.19 full 57.21 | split-half land 48.86  (69 s)
+  Cs-P_C +8.26  Cs-L +13.57  Cs-Cp +0.61  Cs-P_C* +6.68  Cs-P_C full +7.68  Cs-L full +14.77  Cs_h-P_C -2.07  Cs_h-L_h +4.11
+SCORED loveda -> /home/priyanshu/fable-ovss/results/concept_bank/loveda.json

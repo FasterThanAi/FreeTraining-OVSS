@@ -328,9 +328,11 @@ def cmd_card(a):
     for ds, r in R.items():
         if 'definitions' in r:
             lines += ['', '## Fitted definitions, %s (signed probe, standardised weights; descriptive)' % ds, '']
+            # JSON turns the (word, weight) tuples into lists, and '%' reads a list as one argument
+            # (crash 29 Nov 12:31, after both datasets were scored); tuple() makes it the pair again.
             for c, d in r['definitions'].items():
-                lines.append('- **%s**: + %s; − %s' % (c, ', '.join('%s %.2f' % x for x in d['pos']),
-                                                     ', '.join('%s %.2f' % x for x in d['neg'])))
+                lines.append('- **%s**: + %s; − %s' % (c, ', '.join('%s %.2f' % tuple(x) for x in d['pos']),
+                                                     ', '.join('%s %.2f' % tuple(x) for x in d['neg'])))
     Path(a.out).write_text('\n'.join(lines) + '\n')
     print('\n'.join(lines))
 

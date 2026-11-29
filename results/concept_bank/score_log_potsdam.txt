@@ -1,0 +1,9 @@
+  gates: gt equal True, max|bank - record| 0.0000 (<= 0.02), argmax agreement 1.00000 (>= 0.999), P_A bank 64.80 vs record 64.80 (within 0.05) -> ✅
+    P_A  land 64.80 full 55.76
+    P_C  land 70.37 full 60.28
+    P_C* land 71.75 full 61.59
+    L     6 channels  peek land 71.17 full 65.48 | split-half land 68.64  (54 s)
+    Cp  139 channels  peek land 81.80 full 78.17 | split-half land 72.71  (71 s)
+    Cs  139 channels  peek land 82.51 full 79.15 | split-half land 71.47  (63 s)
+  Cs-P_C +12.14  Cs-L +11.34  Cs-Cp +0.71  Cs-P_C* +10.76  Cs-P_C full +18.88  Cs-L full +13.67  Cs_h-P_C +1.10  Cs_h-L_h +2.83
+SCORED potsdam -> /home/priyanshu/fable-ovss/results/concept_bank/potsdam.json
