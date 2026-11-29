@@ -243,9 +243,13 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
   no compute process. It is a wait-logic fault, not a run fault. The fix (wait only while `--query-compute-apps`
   lists a process) needs the four waiting runners stopped, edited, committed and relaunched; stopping them was not
   permitted from the session on 28 Nov, so this is the user's call. Closing browser windows also clears it.
-  9. definition queries (`prereg/predict_definition_queries.md`, M1-M5; draft, NOT queued): conditional on the
-     legend swap's S1 and the user's approval; UAVid only (the only one of five benchmarks with written class
-     definitions found, 28 Nov).
+  9. definition queries (`prereg/predict_definition_queries.md`, M1-M5, amendment A0): activated 29 Nov (legend swap
+     S1 ✅, concept bank read, user's "start the work don't wait"); UAVid only (the only one of five benchmarks with
+     written class definitions, 28 Nov). `scripts/run_definition_queries.sh`, log `~/logs/definition_queries.log`,
+     ~15-30 min GPU, stop at 2 h. Its wait is the fixed one (any compute process), not memory.used.
+  Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
+  (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
+  had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
 - **Novelty round 2 (25 Nov, `docs/NOVELTY_ROUND2.md`):**
   - Result: no "never done before" task survived. Seven candidates were checked, and each has close prior work.
   - Read or searched: SAM 3 §A.3 (verification-based domain adaptation); Benenson & Ferrari (yes/no supervision);

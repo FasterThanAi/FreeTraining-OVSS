@@ -120,6 +120,8 @@ def main():
     ap.add_argument('--limit', type=int, default=0, help='smoke test: first n tiles')
     ap.add_argument('--tiles', default='', help='optional file of tile stems (one per line): cache only these')
     ap.add_argument('--self-test', action='store_true', help='CPU check of the word order and composition')
+    ap.add_argument('--max-side', type=int, default=0,
+                    help='segmentor max_side (0 = the config default); the recorded UAVid cache used 1008')
     args = ap.parse_args()
     if args.self_test:
         return self_test()
@@ -169,7 +171,11 @@ def main():
     if not cfg.test_dataloader['dataset'].get('reduce_zero_label', True):
         raise SystemExit('this script assumes reduce_zero_label=True (mask 0 = no-data)')
     cfg.model.classname_path = str(wfile)
+    if args.max_side:
+        cfg.model.max_side = args.max_side
     model = init_model(cfg, device='cuda')
+    if args.max_side and int(getattr(model, 'max_side', 0) or 0) != args.max_side:
+        raise SystemExit(f'⛔ not the instrumented segmentor, or max_side != {args.max_side}')
     if model.num_queries != len(words) or model.num_cls != len(words):
         raise SystemExit(f'model built {model.num_queries} queries / {model.num_cls} classes '
                          f'from {len(words)} words -- the word file was not one word per line')
@@ -178,7 +184,7 @@ def main():
 
     (out / '_meta.json').write_text(json.dumps(dict(
         pool_file=str(args.pool), classes=classes, bg=bg, tau=tau, words=words,
-        owner=owner, stride=args.stride, config=args.config, img_dir=args.img_dir,
+        owner=owner, stride=args.stride, config=args.config, img_dir=args.img_dir, max_side=args.max_side,
         prereg=P.get('prereg')), indent=1))
 
     t0, done = time.time(), 0

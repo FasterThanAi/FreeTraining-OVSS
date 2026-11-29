@@ -1,4 +1,4 @@
-# Pre-registration (DRAFT, conditional): definition queries, a benchmark's written class definition as SAM 3 queries
+# Pre-registration (ACTIVATED 29 Nov 2026): definition queries, a benchmark's written class definition as SAM 3 queries
 
 **Written 28 Nov 2026, before any definition-term score map exists.** The commit hash is the timestamp. User's
 go-ahead to write it: "write the pre-registration for the definition-based method … do this" (28 Nov). It is **not
@@ -24,6 +24,35 @@ Owed before any run (nothing here is changed by them):
    and Potsdam, not UAVid, and uses generic concepts rather than the benchmark's own. If K1 shows under +1.0 even
    with peeking on both datasets, §3 counts that as a further closed result against this method.
 3. **The user approves the GPU run.**
+
+**Activation record (29 Nov 2026, before any definition-term score map exists):**
+1. Legend swap scored 29 Nov 13:28 (`49a86f4`, `results/legend_swap/SCORECARD.md`): S1 ✅ (5 of 6), refutation line
+   not triggered (0 of 6).
+2. Concept bank read (`654b55d`, `results/concept_bank/SCORECARD.md`): K1 ✅ with peeking (+8.26 LoveDA, +12.14
+   Potsdam), so it is not a further closed result against this method. Its split-half rows are far smaller
+   (Cs_h − P_C −2.07 / +1.10): a warning that peeking ceilings over-promise, which is why O below is reported only
+   as a ceiling.
+3. User: "start the work don't wait" (29 Nov), in reply to the list that named this pilot as waiting for approval.
+
+## A0. Implementation details fixed before the run (29 Nov 2026; nothing in §4–§6 changes)
+
+- **Queries:** the 7 published words, plus 22 new queries: the two benchmark names that differ from the published
+  words (`clutter`, `low vegetation`), the 15 OR terms and the 5 NOT terms of `configs/definition_terms.json`. §8 said
+  "20 new words plus the legend words"; the two names are those legend words.
+- **Frames:** draw 0 of the record: all 70 UAVid validation frames (draw 0's EV300 is all of them), and the 200
+  calibration frames of the separate calibration cache (train split). P_C(k), D_C(k) use `prompt_stageb.cal_subset`.
+- **Resolution:** SegEarth-OV3 at `max_side` 1008 (the recorded cache); score maps stored at stride 8 because 11 GB
+  of disk is free (the recorded cache is stride 4). G-rec compares the new and recorded caches on the same stride-8
+  grid, and P_A within 0.05 is checked against the recorded cache scored on that grid.
+- **O (ceiling):** "the best subset per class" is found by coordinate ascent from P_A: for each class in turn, every
+  non-empty subset of {published} ∪ OR, with the veto on or off (on only if the class has NOT terms), up to 3 rounds,
+  objective land-cover mIoU at τ 0.3 on the evaluation frames. A coordinate optimum can be below the joint optimum,
+  so O is a lower bound of the true ceiling; the ceiling gate is applied to it as found.
+- **M4:** over the 6 land-cover classes; the catch-all is shown, not scored.
+- **Intervals:** paired scene bootstrap (`prompt_stageb.boot_weights`, 1000 resamples), scenes from the frame names.
+- **Code:** `scripts/definition_queries.py` (CPU self-test: synthetic OR/veto worlds, G-max identity, the ceiling
+  stop in a null world), `scripts/run_definition_queries.sh`, and a `--max-side` option in
+  `scripts/cache_word_scores.py` (default 0, unchanged behaviour). The scorecard is generated from §6 by `card`.
 
 ## 1. Why
 
