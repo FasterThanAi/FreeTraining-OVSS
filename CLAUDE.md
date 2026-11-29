@@ -253,6 +253,12 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      66.47 > P_C(200) 64.83 (descriptive); D_C(25) − P_C(25) +3.25; NOT vetoes −0.03. One dataset, 7 scenes: no
      method claim. First launch stopped by me at the smoke step: UAVid mask 0 is a class (`--gt-encoding zero`).
      In both papers (`numbers_spec.tex`).
+  10. scope phase 1, the anchor (`prereg/predict_sam3ft_anchor.md`, A1-A5; user's "start phase 1" 30 Nov): on
+     never-labelled training pixels the labelled words are trained towards the published score (soft BCE), scope at
+     inference; control Ev = the same term on every pixel (ZiRa's form at the output). Bars: B (phase 0's best
+     label-free arm, fixed from the record) and N (negatives). `scripts/run_sam3ft_anchor.sh`, log
+     `~/logs/sam3ft_anchor.log`, ~17 GPU-hours (A then Ev), stop at 22 h; no weights kept. Self-test checks the
+     loop equals train_ft (anchor off) and train_ft_neg (zero teacher) bit for bit.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).

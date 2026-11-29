@@ -60,6 +60,7 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
 | C15 | Known remedies for never-labelled classes at their authors' settings: WiSE-FT α = 0.5, FC-CLIP α 0.4 / β 0.8 | WiSE-FT recommends α = 0.5 "when no domain knowledge is available"; FC-CLIP's defaults. One setting each, fixed before the run | Sweeping α / β on the evaluation tiles: peeking (a bound at best). Phase 0 keeps the fine-tuned weights (bf16) so a sweep can be added later as a bound | argued | `prereg/predict_sam3ft_scope.md` §1 |
 | C16 | Calibrated stacking's γ label-free: match the published model's share of never-labelled pixels on the evaluation images | Chao et al. suggest a prior of seen vs unseen; the fine-tuned scores on the calibration tiles are in-sample | γ from labels: reported beside it as a peeking bound (CSp). Closed results (threshold law, Idea 1) predict that a label-free statistic picks a weak γ | argued | `prereg/predict_sam3ft_scope.md` §3 |
 | C17 | Never-labelled pixels (P3, from Stage B): neither positives nor negatives for any word | Stage B's pre-registration, so unseen classes stay untouched | As negatives for the labelled words (the user knows they are none of those classes): the arm `prereg/predict_sam3ft_neg.md` (N1-N5), queued after phase 0 | untested until that run | `docs/NOVELTY_ROUND2.md` §2 |
+| C18 | The anchor (phase 1): on never-labelled training pixels the labelled words are trained towards the published model's score (soft BCE, weight 1, same pixels as N), with scope at inference | A − N then differs only in the target; with scope it is the trainable form of phase 0's ceiling O | Target 0 = arm N (recorded); one-sided penalty; ZiRa itself (dual branch, λ in feature units): its output form is run as the control Ev; a weight sweep is peeking | argued | `prereg/predict_sam3ft_anchor.md` §1 |
 
 ## D. Substitutes for labels (why the paper needs target labels)
 
@@ -89,7 +90,4 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
    same-seed rerun spread for B7). Why not the confusion totals: net counts mix opposite moves.
 4. Visual-support few-shot methods at equal labels (A2).
 5. Annotation time instead of tiles (A4).
-8. Can a training-time anchor keep never-labelled classes better than the known remedies (A8)? Phase 0
-   (`prereg/predict_sam3ft_scope.md`, Z1-Z6, ~11-12 GPU-hours) is queued after the pixel run; phase 1 (the anchor, with
-   ZiRa's loss as the training-time baseline) is pre-registered only if Z1 passes, and run only after the user's
-   approval.
+8. Can a training-time anchor keep never-labelled classes better than the known remedies (A8)? Phase 0 scored Z1 ✅ (29 Nov); phase 1 is pre-registered (`prereg/predict_sam3ft_anchor.md`, A1-A5, ~17 GPU-hours) and approved by the user 30 Nov.
