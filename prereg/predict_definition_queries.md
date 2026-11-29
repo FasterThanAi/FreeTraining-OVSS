@@ -50,6 +50,12 @@ Owed before any run (nothing here is changed by them):
   so O is a lower bound of the true ceiling; the ceiling gate is applied to it as found.
 - **M4:** over the 6 land-cover classes; the catch-all is shown, not scored.
 - **Intervals:** paired scene bootstrap (`prompt_stageb.boot_weights`, 1000 resamples), scenes from the frame names.
+- **Label encoding (29 Nov, first launch stopped by me after the smoke step, before any arm was scored):** the smoke
+  gate read 1.01 mIoU on 2 frames with every class shifted by one. Cause: `cache_word_scores.py` assumed mask 0 =
+  no-data; UAVid's mask 0 is `background` (reduce_zero_label=False, declared on the dataset class). Fixed with
+  `--gt-encoding zero` (stored label = class + 1, 255 → 0, as in the recorded cache; default unchanged for earlier
+  caches). The partial cache was deleted. The runner now also checks the smoke frames against the record
+  (`smoke-check`: labels identical, max|Δ| ≤ 0.02) before caching the rest.
 - **Code:** `scripts/definition_queries.py` (CPU self-test: synthetic OR/veto worlds, G-max identity, the ceiling
   stop in a null world), `scripts/run_definition_queries.sh`, and a `--max-side` option in
   `scripts/cache_word_scores.py` (default 0, unchanged behaviour). The scorecard is generated from §6 by `card`.

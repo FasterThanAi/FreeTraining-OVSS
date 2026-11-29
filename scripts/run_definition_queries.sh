@@ -45,9 +45,11 @@ declare -A ANN=([ev]=data/UAVid/ann_dir/val [cal]=data/UAVid/ann_dir/train)
 
 echo "######## 1 smoke: 2 evaluation frames  $(date)"
 rm -rf "$O/smoke"
-python "$W" --config "$CFG" --max-side 1008 --pool "$O/pool.json" --tiles "$O/tiles_ev.txt" --img-dir "${IMG[ev]}" \
+python "$W" --config "$CFG" --max-side 1008 --gt-encoding zero --pool "$O/pool.json" --tiles "$O/tiles_ev.txt" --img-dir "${IMG[ev]}" \
   --ann-dir "${ANN[ev]}" --stride 8 --limit 2 --out "$O/smoke" 2>&1 | grep -Ev "$FILTER" | tee "$O/smoke_log.txt"
 [ -f "$O/smoke/_gates.json" ] || die "smoke test wrote no gates"
+(cd "$REPO" && python "$X" smoke-check --dir "$O/smoke" 2>&1 | grep -Ev "$FILTER") || die "smoke G-rec failed: root cause first"
+grep -q 'smoke G-rec passed' <(cd "$REPO" && python "$X" smoke-check --dir "$O/smoke" 2>&1) || die "smoke G-rec failed: root cause first"
 spt=$(grep -Eo '[0-9.]+ s/tile' "$O/smoke_log.txt" | tail -n 1 | grep -Eo '^[0-9.]+')
 [ -n "$spt" ] || die "smoke test printed no s/tile"
 proj=$(python -c "print(round($spt * 270 / 3600 * 1.15 + 0.1, 2))")      # 270 frames, +15%, +model loads
@@ -61,7 +63,7 @@ echo "  disk: ~${need} GB projected for the two caches, ${free} GB free"
 echo "######## 2 caches  $(date)"
 for sp in ev cal; do
   echo "  ---- $sp  $(date)"
-  python "$W" --config "$CFG" --max-side 1008 --pool "$O/pool.json" --tiles "$O/tiles_$sp.txt" --img-dir "${IMG[$sp]}" \
+  python "$W" --config "$CFG" --max-side 1008 --gt-encoding zero --pool "$O/pool.json" --tiles "$O/tiles_$sp.txt" --img-dir "${IMG[$sp]}" \
     --ann-dir "${ANN[$sp]}" --stride 8 --out "$O/cache_$sp" 2>&1 | grep -Ev "$FILTER"
   n=$(ls "$O/cache_$sp" | grep -c '\.npz$')
   want=$(wc -l < "$O/tiles_$sp.txt")

@@ -329,6 +329,29 @@ def cmd_score(a):
     print('SCORED %s -> %s%s' % (DS, outp, ' (stopped at the ceiling gate)' if out.get('stopped') else ''))
 
 
+def cmd_smoke_check(a):
+    """Early G-rec on the smoke frames: labels identical to the record and published channels within 0.02."""
+    import prompt_ceiling as pc
+    from fair_eval import cache_stride, load_tile
+    d = Path(a.dir).expanduser()
+    S = pc.selection(DS, draw=0)
+    meta = json.loads((d / '_meta.json').read_text())
+    by_cls = [[q for q, o in enumerate(meta['owner']) if o == c] for c in range(len(S['rec']['classes']))]
+    k = STRIDE // cache_stride(S['ev_cache'])
+    worst, n = 0.0, 0
+    for f in sorted(d.glob('*.npz')):
+        z = np.load(f)
+        Lc = np.stack([z['words'].astype(np.float32)[ix].max(0) for ix in by_cls])
+        Lr, gr = load_tile(S['files_ev'][f.stem], k)
+        if Lc.shape != Lr.shape or not np.array_equal(z['gt'].astype(np.int32), gr):
+            raise SystemExit('⛔ smoke G-rec: %s labels or shape differ from the record (%s vs %s)' % (f.stem, Lc.shape, Lr.shape))
+        worst = max(worst, float(np.abs(Lc - Lr).max()))
+        n += 1
+    if n == 0 or worst > GATE_MAXABS:
+        raise SystemExit('⛔ smoke G-rec: %d frames, max|Δ| %.4f (limit %.2f)' % (n, worst, GATE_MAXABS))
+    print('smoke G-rec passed: %d frames, labels identical, max|Δ| %.4f' % (n, worst))
+
+
 def verdicts(r):
     d = r['diffs']
     v = {}
@@ -493,13 +516,15 @@ def main():
     p = sp.add_parser('score')
     p.add_argument('--dir', required=True)
     p.add_argument('--out', required=True)
+    p = sp.add_parser('smoke-check')
+    p.add_argument('--dir', required=True)
     p = sp.add_parser('card')
     p.add_argument('--file', required=True)
     p.add_argument('--out', required=True)
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    dict(prepare=cmd_prepare, score=cmd_score, card=cmd_card)[a.cmd](a)
+    dict(prepare=cmd_prepare, score=cmd_score, card=cmd_card, **{'smoke-check': cmd_smoke_check})[a.cmd](a)
 
 
 if __name__ == '__main__':
