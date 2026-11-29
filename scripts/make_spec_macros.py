@@ -75,6 +75,12 @@ def build():
                 put(nm, ci(r['diffs'][k]), f'definition_queries/uavid.json diffs {k}')
             for k in ('P_A', 'N', 'D_only', 'D', 'Dn', 'O'):
                 put('dqArm' + k.replace('_', '').replace('only', 'Only'), f"{r['arms'][k]['land']:.2f}", f'arm {k} land')
+            put('dqArmPCCC', f"{r['arms']['P_C_200']['land']:.2f}", 'arm P_C_200 land')
+            put('dqArmPCV', f"{r['arms']['P_C_5']['land']:.2f}", 'arm P_C_5 land')
+            cl = r['classes']
+            for c, nm in (('car', 'Car'), ('human', 'Hum'), ('tree', 'Tree'), ('vegetation', 'Veg')):
+                for k, kn in (('P_A', 'PA'), ('N', 'N'), ('D', 'D'), ('D_only', 'DOnly')):
+                    put('dq' + nm + kn, f"{r['per_class'][k][cl.index(c)]:.1f}", f'per-class IoU {c} {k}')
             put('dqPrice', r['price_D'], 'price of D in labelled frames')
             put('dqShare', f"{100 * r['share_of_ceiling']:.0f}", 'share of ceiling D reaches (%)')
     return M
@@ -97,6 +103,11 @@ def check(M):
         'cbPeekLove': '+8.26', 'cbPeekPots': '+12.14', 'cbBankLLove': '+13.57',
         'cbHalfLove': r'\(-\)2.07', 'cbHalfPots': '+1.10',                  # score log Cs_h-P_C
     }
+    if 'dqMone' in M:                                                      # results/definition_queries/SCORECARD.md
+        exp.update({'dqMone': '+5.04 [+3.06, +6.10]', 'dqMtwo': '+4.92 [+2.82, +5.83]',
+                    'dqMthree': '+3.25 [+0.93, +4.33]', 'dqMfive': r'\(-\)0.03 [\(-\)0.14, +0.08]',
+                    'dqCeil': '+10.25', 'dqPrice': '5', 'dqShare': '48', 'dqArmDOnly': '66.47',
+                    'dqArmPCCC': '64.83', 'dqHumPA': '17.5', 'dqHumD': '37.6', 'dqCarD': '72.0'})
     bad = [(k, M[k][0], v) for k, v in exp.items() if M[k][0] != v]
     for b in bad:
         print('MISMATCH', b)

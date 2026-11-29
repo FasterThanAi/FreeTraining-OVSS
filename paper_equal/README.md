@@ -33,8 +33,8 @@ Owed before submission:
   (`predict_sam3ft_neg.md`, N4 ⛔): Sec. VI-C repairs paragraph, recommendation 4, limitation, failed predictions
   (macros `sc*`, `ng*` in `numbers_ft.tex`). Legend swap (S1, S2 ✅) in Sec. IV and the concept-bank bound in the
   limitations, from `numbers_spec.tex` (`python scripts/make_spec_macros.py`, self-test `--check`);
-- (owed, running 29 Nov) the definition-query pilot on UAVid (`predict_definition_queries.md`): one sentence after the
-  legend swap, whatever it shows;
+- Done 29 Nov: the definition-query pilot on UAVid (`predict_definition_queries.md`, M1-M4 ✅ M5 ⛔), paragraph after
+  the legend swap in Sec. IV and one failed prediction (macros `dq*` in `numbers_spec.tex`);
 - (owed) the deeper fine-tune (top 8 ViT blocks) is above the fused fine-tune on Potsdam and DLRSD at 25 tiles and was
   not fused: stated as a limitation;
 - the author list: the end-semester report names Priyanshu Kumar with guide Shounak Chakraborty only; the paper still

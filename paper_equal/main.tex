@@ -310,6 +310,19 @@ spent on thresholds and scales for both, the definition still leads on \lsStwo{}
 \lsGapCCHi{}). Recognition is not the limit here, the specification is, and a few tiles of thresholds do not
 transmit it.
 
+Of our five benchmarks only UAVid writes its class definitions down \cite{uavid}, as lists of what each class
+includes and excludes; ISPRS describes only its clutter class, and LoveDA and DLRSD give names only. On UAVid we
+queried each included noun separately and took the maximum, as in the legend swap, with the nouns fixed from the text
+before any map existed. With no labels, this lifts SegEarth-OV3 from \dqArmPA{} to \dqArmD{} land-cover mIoU
+(\dqMtwo; \cls{car} \dqCarPA{} to \dqCarD{} through \emph{bus} and \emph{truck}, \cls{human} \dqHumPA{} to
+\dqHumD{} through \emph{pedestrian} and \emph{biker}), and no class loses more than a fifth of a point. The
+benchmark's own name for a class is also a better query than the published word (\cls{low vegetation} for
+\cls{vegetation}: \cls{tree} \dqTreePA{} to \dqTreeN{}); names and included nouns together reach \dqArmDOnly{},
+above thresholds and scales fitted on 200 labelled frames (\dqArmPCCC). The definitions still add
+\dqMthree{} on top of 25 labelled frames, while the excluded nouns used as vetoes add nothing (\dqMfive). This is one
+dataset with seven evaluation scenes; it shows what a written specification is worth where one exists, not a
+general method.
+
 % =====================================================================
 \section{Eight Uses of \(n\) Labelled Tiles}
 \label{sec:uses}
@@ -747,7 +760,8 @@ predicted that the frozen fused model would still lead with labels from one Love
 be the safer arm there; neither held. With a third of
 the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. We
 predicted that never-labelled pixels used as negatives would cost the open vocabulary nothing on four datasets; it
-held on three (DLRSD \ngUPDlr). In each
+held on three (DLRSD \ngUPDlr). On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
+did not (\dqMfive). In each
 case the pre-registered consequence was applied, and no second variant was tried on the same unit.
 
 % =====================================================================

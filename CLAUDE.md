@@ -247,6 +247,12 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      S1 ✅, concept bank read, user's "start the work don't wait"); UAVid only (the only one of five benchmarks with
      written class definitions, 28 Nov). `scripts/run_definition_queries.sh`, log `~/logs/definition_queries.log`,
      ~15-30 min GPU, stop at 2 h. Its wait is the fixed one (any compute process), not memory.used.
+     ✅ SCORED 29 Nov 20:28 (`results/definition_queries/SCORECARD.md`): M1 ✅ M2 ✅ M3 ✅ M4 ✅ M5 ⛔. Gates exact
+     (G-rec P_A 57.13 = record, G-max). D − P_A +4.92 [+2.82, +5.83] (car 63.3 → 72.0 via bus/truck, human 17.5 →
+     37.6 via pedestrian/biker); benchmark names alone N − P_A +4.30 ("low vegetation": tree 53.1 → 67.8); D_only
+     66.47 > P_C(200) 64.83 (descriptive); D_C(25) − P_C(25) +3.25; NOT vetoes −0.03. One dataset, 7 scenes: no
+     method claim. First launch stopped by me at the smoke step: UAVid mask 0 is a class (`--gt-encoding zero`).
+     In both papers (`numbers_spec.tex`).
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
