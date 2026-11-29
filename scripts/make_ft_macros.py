@@ -251,6 +251,35 @@ def build():
     put('pxKeepXXVLo', f'{min(keep):.1f}', 'n25 of published-correct, FT keeps (min %)')
     put('pxKeepXXVHi', f'{max(keep):.1f}', 'n25 of published-correct, FT keeps (max %)')
 
+    # never-labelled classes after fine-tuning: known remedies, phase 0 (prereg/predict_sam3ft_scope.md, Z1-Z6)
+    SC = R('sam3ft/sam3ft_scope.json')['per']
+    lose = [ds for ds in DS if SC[ds]['recovered']['D'] is not None]       # FT loses never-labelled classes there
+    put('scNLose', str(len(lose)), 'sam3ft_scope.json: datasets where FT loses never-labelled classes (recovered defined)')
+    rng('scDefRec', [SC[ds]['recovered']['D'] for ds in lose], 'scope D (deferral) recovered share of FT loss')
+    M['scDefRecLo'] = (f"{min(SC[ds]['recovered']['D'] for ds in lose):.2f}", M['scDefRecLo'][1])
+    M['scDefRecHi'] = (f"{max(SC[ds]['recovered']['D'] for ds in lose):.2f}", M['scDefRecHi'][1])
+    rng('scDefPLand', [SC[ds]['ci']['D_P_land'][0] for ds in DS], 'scope D - P land-cover')
+    rng('scScopeRec', [SC[ds]['recovered']['S'] for ds in lose], 'scope S recovered share')
+    M['scScopeRecLo'] = (f"{min(SC[ds]['recovered']['S'] for ds in lose):.2f}".replace('-', r'\(-\)'), M['scScopeRecLo'][1])
+    M['scScopeRecHi'] = (f"{max(SC[ds]['recovered']['S'] for ds in lose):.2f}".replace('-', r'\(-\)'), M['scScopeRecHi'][1])
+    rng('scOBH', [SC[ds]['ci']['O_B_H'][0] for ds in lose], 'scope O - B on H (anchor ceiling over best label-free arm)')
+    for ds in DS:
+        t = TAG[ds]
+        put('scDefFTLab' + t, ci(SC[ds]['ci']['D_FT_Lab']), f'sam3ft_scope.json {ds} D - FT labelled')
+        put('scDefFTU' + t, ci(SC[ds]['ci']['D_FT_U']), f'sam3ft_scope.json {ds} D - FT never-labelled')
+        put('scDefPLand' + t, ci(SC[ds]['ci']['D_P_land']), f'sam3ft_scope.json {ds} D - P land-cover')
+        put('scWKept' + t, f"{SC[ds]['kept']['W']:.2f}", f'sam3ft_scope.json {ds} WiSE-FT kept share')
+
+    # never-labelled pixels as negatives (prereg/predict_sam3ft_neg.md, N1-N5)
+    NG = R('sam3ft/sam3ft_neg.json')['per']
+    for ds in DS:
+        t = TAG[ds]
+        for key, nm in [('N_FT_U', 'ngUFT'), ('N_P_U', 'ngUP'), ('N_FT_Lab', 'ngLabFT'), ('N_FT_land', 'ngLandFT')]:
+            put(nm + t, ci(NG[ds][key]), f'sam3ft_neg.json {ds} {key}')
+    put('ngHalved', str(sum(NG[ds]['N_FT_U'][0] >= 0.5 * -NG[ds]['FT_P_U'][0] and NG[ds]['N_FT_U'][1] > 0
+                            and NG[ds]['N_FT_U'][0] > NG[ds]['noise']['U'] for ds in lose)),
+        'N1: losing datasets where N recovers >= half of FT loss, interval > 0, beyond noise')
+
     # cost
     c = [F[ds]['curve']['25']['cost'] for ds in DS]
     put('ftParams', f"{c[0]['n_trained'] / 1e6:.1f}", 'sam3ft.json cost n_trained (millions)')
@@ -285,6 +314,12 @@ def check(M):
         'ftParams': '40.5', 'fteParams': '151.8',
         'pxWCVLove': '2.6', 'pxDCVLove': '6.7', 'pxDCXXVLove': '12.6', 'pxWCXXVDlr': '12.8',   # SCORECARD_pixels X1, X2
         'pxOfDiscVVaih': '59.5', 'pxOfDiscVLove': '22.2',                                       # SCORECARD_pixels X3
+        'scNLose': '4', 'scDefRecLo': '0.90', 'scDefRecHi': '1.06',                             # SCORECARD_scope Z4
+        'scOBHLo': '+4.74', 'scOBHHi': '+13.54',                                                # SCORECARD_scope Z1
+        'scScopeRecLo': r'\(-\)4.75', 'scScopeRecHi': r'\(-\)0.48',                            # SCORECARD_scope Z2
+        'scDefPLandLove': r'+8.93 [+7.66, +10.14]',                                             # SCORECARD_scope loveda D - P
+        'ngUFTVaih': r'+22.19 [+19.70, +24.46]', 'ngLabFTUav': r'\(-\)7.95 [\(-\)9.33, \(-\)6.11]',  # SCORECARD_neg
+        'ngUPDlr': r'\(-\)6.13 [\(-\)8.52, \(-\)3.74]', 'ngHalved': '3',                       # SCORECARD_neg N4, N1
     }
     bad = [(k, M[k][0], v) for k, v in exp.items() if M[k][0] != v]
     for b in bad:

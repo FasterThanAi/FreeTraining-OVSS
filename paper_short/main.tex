@@ -32,6 +32,7 @@
 \input{../paper_equal/numbers_equal}
 \input{../paper_equal/numbers_revision}
 \input{../paper_equal/numbers_ft}
+\input{../paper_equal/numbers_spec}
 
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\cls}[1]{\texttt{#1}}
@@ -218,6 +219,10 @@ unlabelled. Fine-tuning lowers them on \ftUnseenLose{} of five datasets: \ftUnse
 change no weight, move the same classes by \ftWordsUnseenVaih{} to \ftWordsUnseenDlr{}. Fine-tuning moves the shared
 decoder that reads every class word. For a frozen fused model, a gated rule (an unlabelled class keeps a pixel only
 where the model without the network also gives it that class) keeps such classes within one point on four datasets.
+Without retraining, deferring to the zero-label model wherever it predicts an unlabelled class wins back
+\scDefRecLo{} to \scDefRecHi{} of the fine-tune's loss on the \scNLose{} datasets that lose, at a cost to labelled
+classes on UAVid (\scDefFTLabUav); using the unlabelled pixels as negatives in training helps on \ngHalved{} of them
+and costs UAVid's labelled classes \ngLabFTUav.
 
 \textbf{Where the labels come from.} When every labelled LoveDA tile comes from one connected region and evaluation
 is on the others, no use beats zero labels: fine-tuning gives \ftRegPAXXV{} at 25 tiles and the frozen fused model
@@ -236,6 +241,11 @@ the IoU form of the F\(_1\) condition of Lipton et al.~\cite{lipton2014}. The co
 cached scores. The curve \(q(\tau)\) states which pixels are correct, so it can only be measured with labels: our
 best estimator from scores alone reached an error of \lawBestErr{}, where about 0.05 is needed.
 
+Labels also carry the convention. When two classes of LoveDA, Potsdam or Vaihingen are merged (pixels and model
+unchanged), querying the merged name loses to a one-line definition (the maximum over the members' maps) on
+\lsSone{} of \lsCells{} cells, by \lsGapLo{} to \lsGapHi{}, and on \lsStwo{} of \lsCells{} even after 200 tiles of
+thresholds and scales: the limit is the specification, not recognition.
+
 Five label-free substitutes stay far below 25 labelled tiles: self-training on pseudo-labels (at most \eqZmDlr{}),
 released specialist models (\eqPanelLove{} to \eqPanelUav{}), a joint query of all class names, a combiner trained
 on four other labelled datasets (\eqCombXmLove{} to \eqCombXmUav{}), and RSKT-Seg, a model trained for
@@ -253,7 +263,8 @@ For a user with SAM~3 and a new dataset:
       fit thresholds on their own.
 \item \textbf{25 tiles or more:} fine-tune two copies on two halves of the tiles, fuse each with a small network, and
       fit the fusion on the held-out halves.
-\item \textbf{Classes you will not label:} keep SAM~3 frozen and fuse with the gated rule, or label them too.
+\item \textbf{Classes you will not label:} defer to the zero-label model where it predicts them, keep SAM~3 frozen
+      with the gated rule, or label them too.
 \item \textbf{Labels:} label tiles spread over the area to be mapped, and report every labelled tile used for
       anything, thresholds included.
 \end{itemize}

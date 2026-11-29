@@ -43,6 +43,7 @@
 \input{numbers_equal}
 \input{numbers_revision}
 \input{numbers_ft}
+\input{numbers_spec}
 
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\bg}{\texttt{background}}
@@ -159,7 +160,8 @@ from 25 tiles, fuse it with a small network trained on the same tiles.}
       fused model, and above fine-tuning alone on \ftsFTaboveXXV{} datasets at 25 tiles and all five at 200.
 \item \textbf{The price is the open vocabulary.} Classes left unlabelled lose IoU after fine-tuning on
       \ftUnseenLose{} of five datasets, down to \ftUnseenRLo{} on Vaihingen; learned words never cost more than half
-      a point, and the frozen fused model keeps such classes under a gated rule (Sec.~\ref{sec:unlab}).
+      a point, and deferring to the zero-label model on those classes wins the loss back without retraining
+      (Sec.~\ref{sec:unlab}).
 \item \textbf{Target labels cannot be replaced.} A threshold condition (Sec.~\ref{sec:why}) shows why even the
       decision rule needs them, and five label-free substitutes, including a combiner trained on four other
       labelled datasets, gain at most \eqZmDlr{} (Sec.~\ref{sec:other}).
@@ -297,6 +299,16 @@ al.~\cite{lipton2014}, for which we claim no priority. The condition holds on \l
 with labels: the best estimator from scores alone that we built reached an error of \lawBestErr{} where about 0.05
 is needed. Even the cheapest use of a few labels, the decision rule, therefore needs labels of the target; the
 question is what else they should be spent on.
+
+Labels also carry the benchmark's \emph{convention}: where annotators put each class boundary. We tested this
+directly by changing only the convention. On LoveDA, Potsdam and Vaihingen we merged two classes into one
+(\cls{vegetation} = \cls{forest} + \cls{agricultural} or \cls{grass} + \cls{tree}; \cls{built-up area} =
+\cls{building} + \cls{road}), so that the pixels and the model stay the same. Querying SAM~3 with the merged name
+loses to a one-line definition, the maximum over the two members' maps, on \lsSone{} of \lsCells{} cells, by
+\lsGapLo{} to \lsGapHi{} land-cover mIoU (Potsdam \cls{built-up area} \lsGapPotsBuilt{}); with 200 labelled tiles
+spent on thresholds and scales for both, the definition still leads on \lsStwo{} of \lsCells{} (\lsGapCCLo{} to
+\lsGapCCHi{}). Recognition is not the limit here, the specification is, and a few tiles of thresholds do not
+transmit it.
 
 % =====================================================================
 \section{Eight Uses of \(n\) Labelled Tiles}
@@ -575,6 +587,20 @@ IoU on LoveDA (\ftUnseenClsLove), \ftUnseenMeanVaih{} on Vaihingen, \ftUnseenMea
 so classes nobody labelled are pushed into the catch-all or taken by labelled classes
 (supplement Sec.~\ref{sec:s_ft}).
 
+We measured two repairs on the same unit, with predictions fixed in advance. \emph{Without retraining}, deferring to
+the zero-label model wherever it predicts a never-labelled class wins back \scDefRecLo{} to \scDefRecHi{} of the
+fine-tune's loss on the \scNLose{} datasets that lose, and is above the zero-label model by \scDefPLandLo{} to
+\scDefPLandHi{} land-cover mIoU on all five; it costs the labelled classes on UAVid (\scDefFTLabUav) and DLRSD
+(\scDefFTLabDlr), where the zero-label model over-predicts the unlabelled classes. Scoring the never-labelled words
+with the published weights and the labelled ones with the fine-tuned weights does not help (it recovers
+\scScopeRecLo{} to \scScopeRecHi{} of the loss): the loss comes from labelled classes taking the pixels, not from
+the unlabelled words themselves. Averaging the published and fine-tuned weights keeps as little as \scWKeptDlr{} of
+the labelled gain (DLRSD). \emph{With retraining}, giving the never-labelled pixels to the labelled words as
+negatives wins back at least half of the loss on \ngHalved{} of the \scNLose{} (Vaihingen \ngUFTVaih), but costs the
+labelled classes on UAVid (\ngLabFTUav) and leaves the never-labelled DLRSD classes below the zero-label model
+(\ngUPDlr). A peeking bound on a learned anchor to the zero-label model leaves \scOBHLo{} to \scOBHHi{} of room above
+the best label-free repair (harmonic mean of labelled and never-labelled IoU); it is not built here.
+
 The frozen fused model is different in kind: its network has a fixed list of classes, and under Eq.~(\ref{eq:fuse})
 an unlabelled class gets the network's near-zero probability and is erased (\rvUnaiveHi{} to \rvUnaiveLo{}). Giving
 an unlabelled class the network's largest labelled-class log-probability (\emph{neutral}) keeps it on four datasets
@@ -654,8 +680,10 @@ For a user with SAM~3 and a new dataset:
 \item \textbf{25 tiles or more.} Fine-tune two copies on two halves of the tiles, train a small network on each half,
       and fuse them, fitting the fusion on the held-out halves. Label tiles of the area to be mapped, spread over many
       tiles and scenes.
-\item \textbf{Classes you will not label.} Fine-tuning costs them. Keep SAM~3 frozen and fuse with the gated rule, or
-      label every class you need, near-synonyms included.
+\item \textbf{Classes you will not label.} Fine-tuning costs them. Defer to the zero-label model wherever it
+      predicts such a class (no retraining), or keep SAM~3 frozen and fuse with the gated rule, or label every class
+      you need, near-synonyms included; deferral costs labelled classes where the zero-label model over-predicts the
+      unlabelled ones (UAVid, DLRSD).
 \item \textbf{Report the budget.} State how many labelled tiles of the evaluated dataset were used for anything,
       including thresholds.
 \end{enumerate}
@@ -680,10 +708,10 @@ the recommendation names the arm that was run in full; fusing the deeper variant
 
 \paragraph*{Unlabelled classes}
 Fine-tuning lowers classes nobody labelled on four datasets. \emph{Analysis:} our training ignores the pixels of those
-classes for every class word, so nothing stops a labelled word from spreading into them; whether using them as
-negatives, or keeping the published weights for unlabelled words, removes the loss is measured in separate
-pre-registered runs. \emph{Mitigation:} keep SAM~3 frozen with the gated rule (Sec.~\ref{sec:unlab}).
-% TODO (owed): scope (prereg/predict_sam3ft_scope.md) and negatives (prereg/predict_sam3ft_neg.md), queued.
+classes for every class word, so nothing stops a labelled word from spreading into them; keeping the published
+weights for the unlabelled words does not stop it, and using their pixels as negatives stops most of it on three
+datasets but costs UAVid's labelled classes (Sec.~\ref{sec:unlab}). \emph{Mitigation:} deferral to the zero-label
+model, measured on all five datasets, or the frozen model with the gated rule.
 
 \paragraph*{Labels from one region}
 With all LoveDA labels from one region, no use beats zero labels on the others, fine-tuning included (\ftRegPAXXV{} at
@@ -701,7 +729,11 @@ and a DLRSD tile \rvTilePxDlr{}\,M; we measured no annotation time.
 Methods that give SAM~3 support images \cite{tsai2026fssam3,bai2026entityfss} were not run, nor was ConceptBank
 \cite{pei2026conceptbank}, which builds its word weights and background thresholds from the whole training split.
 \emph{Mitigation:} they can be scored on our released tiles and splits against the same arms; ConceptBank's released
-code takes its support split from a configuration, so it could be given the same 5, 25 or 200 tiles.
+code takes its support split from a configuration, so it could be given the same 5, 25 or 200 tiles. For its form, a
+weighted combination of concept maps, we measured a bound: the best linear combination of \cbNBankLove{} extra SAM~3
+concept maps, fitted on the evaluation tiles themselves, is \cbPeekLove{} (LoveDA) and \cbPeekPots{} (Potsdam) above
+thresholds and scales fitted on 200 tiles, but fitted on half of the scenes and scored on the other half it is
+\cbHalfLove{} and \cbHalfPots.
 
 \paragraph*{Predictions that failed}
 We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
@@ -713,7 +745,9 @@ dataset of five. We predicted that scales and thresholds would not be clearly be
 Potsdam and Vaihingen. We predicted that self-training would reach \(+1.0\) on three datasets; it reached it on one. We
 predicted that the frozen fused model would still lead with labels from one LoveDA region, and that fine-tuning would
 be the safer arm there; neither held. With a third of
-the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. In each
+the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. We
+predicted that never-labelled pixels used as negatives would cost the open vocabulary nothing on four datasets; it
+held on three (DLRSD \ngUPDlr). In each
 case the pre-registered consequence was applied, and no second variant was tried on the same unit.
 
 % =====================================================================

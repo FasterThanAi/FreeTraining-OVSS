@@ -824,6 +824,106 @@ DLRSD & 60.6 & 46.8 & 19.0 & 33.1 & 8.8 & 10.4 \\}
 \newcommand{\pxKeepXXVLo}{87.5}
 % n25 of published-correct, FT keeps (max %)
 \newcommand{\pxKeepXXVHi}{96.4}
+% sam3ft_scope.json: datasets where FT loses never-labelled classes (recovered defined)
+\newcommand{\scNLose}{4}
+% scope D (deferral) recovered share of FT loss (min over datasets)
+\newcommand{\scDefRecLo}{0.90}
+% scope D (deferral) recovered share of FT loss (max over datasets)
+\newcommand{\scDefRecHi}{1.06}
+% scope D - P land-cover (min over datasets)
+\newcommand{\scDefPLandLo}{+4.14}
+% scope D - P land-cover (max over datasets)
+\newcommand{\scDefPLandHi}{+11.36}
+% scope S recovered share (min over datasets)
+\newcommand{\scScopeRecLo}{\(-\)4.75}
+% scope S recovered share (max over datasets)
+\newcommand{\scScopeRecHi}{\(-\)0.48}
+% scope O - B on H (anchor ceiling over best label-free arm) (min over datasets)
+\newcommand{\scOBHLo}{+4.74}
+% scope O - B on H (anchor ceiling over best label-free arm) (max over datasets)
+\newcommand{\scOBHHi}{+13.54}
+% sam3ft_scope.json loveda D - FT labelled
+\newcommand{\scDefFTLabLove}{\(-\)0.09 [\(-\)0.23, +0.08]}
+% sam3ft_scope.json loveda D - FT never-labelled
+\newcommand{\scDefFTULove}{+10.38 [+8.69, +12.05]}
+% sam3ft_scope.json loveda D - P land-cover
+\newcommand{\scDefPLandLove}{+8.93 [+7.66, +10.14]}
+% sam3ft_scope.json loveda WiSE-FT kept share
+\newcommand{\scWKeptLove}{0.53}
+% sam3ft_scope.json potsdam D - FT labelled
+\newcommand{\scDefFTLabPots}{+1.05 [+0.62, +1.44]}
+% sam3ft_scope.json potsdam D - FT never-labelled
+\newcommand{\scDefFTUPots}{\(-\)0.38 [\(-\)1.98, +1.17]}
+% sam3ft_scope.json potsdam D - P land-cover
+\newcommand{\scDefPLandPots}{+11.36 [+10.05, +12.55]}
+% sam3ft_scope.json potsdam WiSE-FT kept share
+\newcommand{\scWKeptPots}{0.87}
+% sam3ft_scope.json vaihingen D - FT labelled
+\newcommand{\scDefFTLabVaih}{+2.59 [+1.88, +3.26]}
+% sam3ft_scope.json vaihingen D - FT never-labelled
+\newcommand{\scDefFTUVaih}{+18.09 [+15.15, +20.96]}
+% sam3ft_scope.json vaihingen D - P land-cover
+\newcommand{\scDefPLandVaih}{+5.60 [+4.84, +6.48]}
+% sam3ft_scope.json vaihingen WiSE-FT kept share
+\newcommand{\scWKeptVaih}{1.15}
+% sam3ft_scope.json uavid D - FT labelled
+\newcommand{\scDefFTLabUav}{\(-\)1.87 [\(-\)3.50, \(-\)0.42]}
+% sam3ft_scope.json uavid D - FT never-labelled
+\newcommand{\scDefFTUUav}{+4.51 [+2.47, +7.11]}
+% sam3ft_scope.json uavid D - P land-cover
+\newcommand{\scDefPLandUav}{+4.43 [+2.57, +5.16]}
+% sam3ft_scope.json uavid WiSE-FT kept share
+\newcommand{\scWKeptUav}{0.53}
+% sam3ft_scope.json dlrsd D - FT labelled
+\newcommand{\scDefFTLabDlr}{\(-\)1.18 [\(-\)2.67, +0.30]}
+% sam3ft_scope.json dlrsd D - FT never-labelled
+\newcommand{\scDefFTUDlr}{+4.20 [+2.45, +6.22]}
+% sam3ft_scope.json dlrsd D - P land-cover
+\newcommand{\scDefPLandDlr}{+4.14 [+3.12, +5.30]}
+% sam3ft_scope.json dlrsd WiSE-FT kept share
+\newcommand{\scWKeptDlr}{0.40}
+% sam3ft_neg.json loveda N_FT_U
+\newcommand{\ngUFTLove}{+12.69 [+10.92, +14.58]}
+% sam3ft_neg.json loveda N_P_U
+\newcommand{\ngUPLove}{+2.22 [+1.10, +3.31]}
+% sam3ft_neg.json loveda N_FT_Lab
+\newcommand{\ngLabFTLove}{+0.13 [\(-\)0.20, +0.44]}
+% sam3ft_neg.json loveda N_FT_land
+\newcommand{\ngLandFTLove}{+4.32 [+3.66, +4.96]}
+% sam3ft_neg.json potsdam N_FT_U
+\newcommand{\ngUFTPots}{+2.89 [+1.83, +3.99]}
+% sam3ft_neg.json potsdam N_P_U
+\newcommand{\ngUPPots}{+3.55 [+2.50, +4.77]}
+% sam3ft_neg.json potsdam N_FT_Lab
+\newcommand{\ngLabFTPots}{+1.23 [+0.77, +1.74]}
+% sam3ft_neg.json potsdam N_FT_land
+\newcommand{\ngLandFTPots}{+1.89 [+1.29, +2.54]}
+% sam3ft_neg.json vaihingen N_FT_U
+\newcommand{\ngUFTVaih}{+22.19 [+19.70, +24.46]}
+% sam3ft_neg.json vaihingen N_P_U
+\newcommand{\ngUPVaih}{+3.78 [+2.70, +5.02]}
+% sam3ft_neg.json vaihingen N_FT_Lab
+\newcommand{\ngLabFTVaih}{+3.83 [+3.08, +4.56]}
+% sam3ft_neg.json vaihingen N_FT_land
+\newcommand{\ngLandFTVaih}{+11.18 [+9.85, +12.36]}
+% sam3ft_neg.json uavid N_FT_U
+\newcommand{\ngUFTUav}{+3.61 [+1.81, +6.02]}
+% sam3ft_neg.json uavid N_P_U
+\newcommand{\ngUPUav}{\(-\)1.28 [\(-\)3.11, +0.53]}
+% sam3ft_neg.json uavid N_FT_Lab
+\newcommand{\ngLabFTUav}{\(-\)7.95 [\(-\)9.33, \(-\)6.11]}
+% sam3ft_neg.json uavid N_FT_land
+\newcommand{\ngLandFTUav}{\(-\)4.10 [\(-\)4.78, \(-\)2.85]}
+% sam3ft_neg.json dlrsd N_FT_U
+\newcommand{\ngUFTDlr}{\(-\)1.32 [\(-\)2.89, +0.39]}
+% sam3ft_neg.json dlrsd N_P_U
+\newcommand{\ngUPDlr}{\(-\)6.13 [\(-\)8.52, \(-\)3.74]}
+% sam3ft_neg.json dlrsd N_FT_Lab
+\newcommand{\ngLabFTDlr}{+2.33 [+0.56, +4.15]}
+% sam3ft_neg.json dlrsd N_FT_land
+\newcommand{\ngLandFTDlr}{+1.04 [\(-\)0.28, +2.50]}
+% N1: losing datasets where N recovers >= half of FT loss, interval > 0, beyond noise
+\newcommand{\ngHalved}{3}
 % sam3ft.json cost n_trained (millions)
 \newcommand{\ftParams}{40.5}
 % E25 cost n_trained (millions)

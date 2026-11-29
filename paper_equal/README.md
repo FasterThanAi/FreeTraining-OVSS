@@ -29,9 +29,12 @@ Owed before submission:
 - (done 27 Nov) fine-tuning with labels from one LoveDA region (R1 ⛔ R2 ✅ R3 ✅ R4 ✅) in Sec. VI-D, limitations and
   failed predictions;
 - Done 29 Nov: per-pixel transitions (`predict_sam3ft_pixels.md`), paragraph "Which pixels fine-tuning changes".
-- (owed, running) never-labelled classes after fine-tuning, scope
-  (`predict_sam3ft_scope.md`) and negatives (`predict_sam3ft_neg.md`): Sec. VI-C and the limitation "Unlabelled
-  classes" change with them;
+- Done 29 Nov: never-labelled classes after fine-tuning, scope (`predict_sam3ft_scope.md`, Z1-Z6 ✅) and negatives
+  (`predict_sam3ft_neg.md`, N4 ⛔): Sec. VI-C repairs paragraph, recommendation 4, limitation, failed predictions
+  (macros `sc*`, `ng*` in `numbers_ft.tex`). Legend swap (S1, S2 ✅) in Sec. IV and the concept-bank bound in the
+  limitations, from `numbers_spec.tex` (`python scripts/make_spec_macros.py`, self-test `--check`);
+- (owed, running 29 Nov) the definition-query pilot on UAVid (`predict_definition_queries.md`): one sentence after the
+  legend swap, whatever it shows;
 - (owed) the deeper fine-tune (top 8 ViT blocks) is above the fused fine-tune on Potsdam and DLRSD at 25 tiles and was
   not fused: stated as a limitation;
 - the author list: the end-semester report names Priyanshu Kumar with guide Shounak Chakraborty only; the paper still
