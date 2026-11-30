@@ -269,6 +269,10 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      masks are carried by the frozen tracker to targets 1-3 tiles away; arms P, TP (primary), T, J (jump), D (other
      area). Potsdam, Vaihingen, LoveDA (layout). Prior art read: `docs/PRIOR_ART_MEMORY.md`. Self-test with six-bug
      mutation check. `scripts/run_memory_prop.sh`, log `~/logs/memory_prop.log`, ~3 h, stop at 8 h.
+     ✅ SCORED 1 Dec 00:17 (`d974f1b`, `results/memory_prop/SCORECARD.md`, `READING.md`): Q1 ✅ Q2 ✅ Q3 ✅ Q4 ⛔ Q5 ✅,
+     gates exact (G-self 99.67-99.94, G-pub 1.000000). TP − P at d=1: Potsdam +7.00, Vaihingen +3.61, LoveDA +5.24 n.s.;
+     d=2: −0.81 / −3.38 / −6.35; d=3 LoveDA −10.69 (decay, no code fault). Other-area anchor (D) far below P. Branch:
+     phase 1 (in-area labels, FT/FTS at 5/25 tiles) needs its own pre-registration; propagation radius must be named.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
