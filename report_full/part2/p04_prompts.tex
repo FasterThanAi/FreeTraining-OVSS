@@ -1,0 +1,145 @@
+% SOURCES: results/prompt/SCORECARD.md, results/promptb/SCORECARD.md, results/promptc/SCORECARD.md, results/zero_label/SCORECARD.md, docs/PRIOR_ART_PROMPTS.md, CLAUDE.md, docs/PROJECT_HISTORY.md
+%==================================================================================================
+\section{Learned prompts, students at equal labels, and zero target labels (7--11 November)}\label{sec:stageb}
+With label-free calibration and the score-map decision layer closed, the next question was whether the labelled
+tiles could be used \emph{inside} SAM~3 rather than after it: learn the text query itself. This became a four-stage
+line (A, B, C, D) whose result, the student fused with SAM~3, became the equal-label paper.
+
+\subsection{Stage A: is there room for learned concept prompts?}
+\meta{7 November, GPU, draw 0}{prereg/predict\_prompt\_ceiling.md}{results/prompt/SCORECARD.md (\texttt{6b0d945})}
+\textbf{Design.} For each class word, a residual vector (about 8k parameters per word) is added to SAM~3's text
+concept embedding and trained on labelled tiles with every network weight frozen. P = published prompts,
+L = learned prompts. \_O = thresholds fitted with hindsight on 150 PEEK tiles and scored there (the ceiling);
+\_A/\_B/\_C = the published threshold / lever~1 / levers~1+2, fitted on the draw's 200 calibration tiles and scored
+on 300 evaluation tiles. Gates exact on all five datasets: the cache path reproduces the record's A, B and C; G-init
+1.00000 / 0.0000 (an untrained residual changes nothing); G-surr 0.985--1.000.
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r@{}}\toprule
+dataset & P\_O & L\_O & P\_A & L\_A & P\_B & P\_C & L\_B\\\midrule
+LoveDA & 50.07 & 54.73 & 49.58 & 49.52 & 50.48 & 50.95 & 51.14\\
+Potsdam & 66.35 & 77.14 & 64.79 & 73.47 & 64.85 & 70.36 & 73.53\\
+Vaihingen & 74.90 & 79.37 & 71.77 & 76.82 & 73.88 & 73.83 & 77.27\\
+UAVid & 58.46 & 68.00 & 57.15 & 66.64 & 58.17 & 64.82 & 67.00\\
+DLRSD & 40.11 & 56.37 & 34.27 & 49.96 & 36.42 & 40.56 & 50.31\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+A1 \(\star\) & hindsight ceiling L\_O $-$ P\_O $\ge +2.0$ on $\ge 3$ of 5 & +4.66 / +10.79 / +4.47 / +9.54 / +16.26 & \ok\\
+A2 \(\star\) & with 200 tiles, L\_B beats P\_B by $\ge +1.0$ and beats P\_C, each on $\ge 3$ of 5 & vs P\_B +0.66 / +8.68 / +3.40 / +8.83 / +13.89; vs P\_C +0.19 / +3.17 / +3.45 / +2.18 / +9.76 & \ok\\\bottomrule
+\end{preds}
+Caveats recorded at the time: one draw, no intervals; LoveDA, the primary benchmark, gains almost nothing at 200
+tiles (+0.19 over both levers); and a supervised SegFormer-B2 student on 200 tiles was known to be stronger still.
+Largest class gains: Potsdam tree 32.52 $\to$ 60.82 (hindsight), DLRSD court 38.14 $\to$ 79.64.
+
+\subsection{Stage B: the label curve, three draws, unseen classes, cross-domain}
+\meta{8--9 November, GPU}{prereg/predict\_prompt\_stageb.md}{results/promptb/SCORECARD.md (\texttt{822da2c})}
+\textbf{Design.} As review rule~1 demands: the label curve $n$ = 5/25/50/100/200, three draws per budget, 95\%
+scene-bootstrap intervals (draw-paired, 1000 resamples), an unseen-class unit (a fixed third of each dataset's
+classes never labelled), and a cross-domain arm (prompts learned on Potsdam applied to Vaihingen and the reverse,
+zero target labels). Gates exact: G-lev 15 of 15 draws; G-init on all five; draw-0 P\_B/P\_C at 200 equal Stage A's.
+\begin{preds}
+B1 \(\star\) & 25 tiles: L\_B $-$ P\_C $> 0$, interval $> 0$, on $\ge 3$ of 5 & LoveDA +1.25 [+0.17, +2.33], Potsdam $-1.51$ [$-2.28$, $-0.67$], Vaihingen +1.94 [+1.46, +2.41], UAVid +0.51 [$-0.97$, +0.88], DLRSD +1.47 [+0.20, +2.79] & \ok{} (3)\\
+B2 & 5 tiles do no harm: L\_B $-$ P\_B $\ge 0$ on $\ge 3$ of 5 & $-0.13$ / +4.41 / +2.38 / +7.82 / +5.47 & \ok\\
+B3 \(\star\) & never-labelled classes: L $-$ P $\ge -0.5$ on $\ge 4$ of 5 & +1.31 / $-0.01$ / $-0.44$ / +3.46 / +4.00 & \ok\\
+B4 & 200 tiles: L\_B $-$ P\_C $> 0$, interval $> 0$, on $\ge 3$ of 5 & +0.46 / +2.46 / +3.03 / +2.26 / +10.00 & \ok{} (3)\\
+X & cross-domain at the published threshold, both directions & Potsdam$\to$Vaihingen $-1.03$; Vaihingen$\to$Potsdam +2.37 & \no\\\bottomrule
+\end{preds}
+\begin{center}\small
+\begin{tabular}{@{}r l l l l@{}}\toprule
+$n$ & LoveDA L\_B $-$ P\_C & Potsdam L\_B $-$ P\_C & LoveDA P\_B $-$ P\_A & Potsdam L\_A $-$ P\_A\\\midrule
+5 & +0.63 [$-0.47$, +1.68] & $-1.04$ [$-1.79$, $-0.09$] & $-2.33$ [$-3.18$, $-1.53$] & +4.68 [+3.84, +5.60]\\
+25 & +1.25 [+0.17, +2.33] & $-1.51$ [$-2.28$, $-0.67$] & $-0.38$ [$-0.99$, +0.31] & +4.48 [+3.90, +5.04]\\
+50 & $-0.53$ [$-1.56$, +0.51] & +0.81 [+0.23, +1.34] & $-0.05$ [$-0.65$, +0.61] & +6.84 [+6.11, +7.50]\\
+100 & +0.50 [$-0.59$, +1.58] & +1.34 [+0.33, +2.27] & +0.32 [$-0.37$, +1.02] & +8.21 [+7.16, +9.16]\\
+200 & +0.46 [$-0.73$, +1.55] & +2.46 [+1.61, +3.19] & +0.65 [$-0.05$, +1.32] & +8.31 [+7.28, +9.20]\\\bottomrule
+\end{tabular}\captionof{table}{Stage B label curve on the two primary datasets (land-cover differences).}\end{center}
+\begin{caveat}{Reading: the generated branch sentence overstates it}
+B1 passes by the narrowest margin, and LoveDA's pass is isolated (50: $-0.53$; 100: +0.50 n.s.; 200: +0.46 n.s.).
+At 25 tiles the levers are below the base on LoveDA (P\_B $-$ P\_A $-0.38$). Potsdam: the scale beats prompts at
+5--25 tiles (tree $-9.14$ at 25), prompts lead from 50 tiles. Consistent wins: Vaihingen at every budget, DLRSD
+rising to +10.00. LoveDA water loses at every budget ($-6.19$ at 200). Descriptive, post hoc: with 5 tiles,
+refitting the threshold hurts (P\_B $-$ P\_A: LoveDA $-2.33$, Potsdam $-1.42$, DLRSD $-5.83$). Unseen classes are
+mostly an argmax-competition effect: unseen classes that stole pixels lose about 1 IoU (LoveDA road $-1.07$,
+Potsdam building $-0.92$), starved ones gain (UAVid vegetation +7.91, DLRSD ship +13.48). The cross-domain arm has
+no transfer rule: one direction gains, the other loses. Cost: 0.91--2.00 s per training step, 0.62--1.22 s per
+tile scored, peak 4.6--5.1 GB.
+\end{caveat}
+
+\subsection{Prior art for learned prompts}
+A search on 9 November (abstracts) and full texts read on 10 November (file \texttt{docs/} \texttt{PRIOR\_ART\_PROMPTS.md})
+showed that learned SAM~3 prompts are not new. \textbf{Heo and Park} (arXiv 2607.25563) learn two pseudo-word
+input tokens per class by textual inversion on a \emph{frozen SegEarth-OV3}, our model, on LoveDA, Potsdam,
+Vaihingen, UAVid and four more datasets, from 1/5/10 support masks at the published threshold; their LoveDA
+5-shot is 42.9 against 47.4 zero-shot. They fit no threshold or scale on the same labels and train no student.
+\textbf{M2C} adds a learned vector to SAM~3's text-encoder output, the same form as our residual (medical). Student
+fusion is not new either (FoMA). What remained new was the equal-label analysis itself: thresholds, scales,
+prompts, a student and fusion on the same tiles, with the label curve, scene intervals and unseen classes.
+
+\subsection{Stage C: learned prompts against a trained student on the same tiles}\label{sec:stagec}
+\meta{9--11 November, GPU (\textasciitilde 30--35 h)}{prereg/predict\_prompt\_stagec.md}{results/promptc/SCORECARD.md (\texttt{1511db7})}
+\textbf{Design.} SegFormer-B2 students (the recorded recipe, 2000 iterations) trained on Stage B's exact tiles at
+$n$ = 5/25/200, three draws. SS = a student on all $n$ tiles, alone. FS / LFS = published / learned SAM~3 scores
+fused with \emph{cross-fitted} students (each half of the tiles trains a student that scores the other half; the
+fusion weight $\alpha$, the scale and $\tau$ are refitted on the same $n$ tiles). Fusion rule:
+$\arg\max_c\,[\log s_c + \log w_c + \alpha\log p_c]$. Gates G-B (P\_A, P\_C exact against Stage B), G-L (L\_B
+within 0.05), G-sub, G-pix, G-gt; H0 first (draw 0, $n = 25$).
+\begin{preds}
+C1 \(\star\) & 25 tiles: L\_B $-$ SS $> 0$, interval $> 0$, on $\ge 3$ of 5 & LoveDA $-5.11$, Potsdam $-2.05$, Vaihingen +1.33 [$-0.02$, +2.55], UAVid +2.75, DLRSD $-3.64$ & \no\\
+C2 \(\star\) & 25 tiles: LFS $-$ FS $> 0$, interval $> 0$, on $\ge 3$ of 5 & $-1.78$ / +0.79 / +0.73 / +0.98 [$-0.17$, +1.41] / +0.67 [$-0.61$, +2.11] & \no\\
+C3 & 200 tiles: LFS $-$ FS $> 0$ on $\ge 3$ of 5 & +0.36 / $-0.03$ / +0.58 / +2.42 / $-0.68$ & \no\\
+C4 & 200 tiles: SS $-$ L\_B $> 0$ on $\ge 3$ of 5 & +10.96 / +4.46 / +2.77 / $-0.68$ / +18.29 & \ok\\\bottomrule
+\end{preds}
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r@{}}\toprule
+dataset, $n$ & P\_C & L\_B & SS & FS & LFS & FS $-$ P\_C\\\midrule
+LoveDA, 5 & 44.64 & 45.27 & 39.71 & 44.54 & 45.66 & $-0.10$ [$-0.41$, +0.22]\\
+LoveDA, 25 & 46.93 & 48.17 & 53.28 & 52.46 & 50.68 & +5.53 [+4.41, +6.60]\\
+LoveDA, 200 & 49.23 & 49.69 & 60.65 & 61.32 & 61.68 & +12.09 [+10.85, +13.25]\\
+Potsdam, 5 & 70.06 & 69.02 & 58.14 & 70.81 & 73.94 & +0.76 [+0.54, +1.01]\\
+Potsdam, 25 & 71.18 & 69.67 & 71.73 & 76.60 & 77.38 & +5.42 [+4.43, +6.33]\\
+Potsdam, 200 & 72.02 & 74.48 & 78.94 & 80.61 & 80.58 & +8.59 [+7.48, +9.69]\\
+Vaihingen, 5 & 72.43 & 74.62 & 63.86 & 74.40 & 73.09 & +1.97 [+1.41, +2.53]\\
+Vaihingen, 25 & 73.45 & 75.39 & 74.06 & 77.91 & 78.64 & +4.46 [+3.87, +5.00]\\
+Vaihingen, 200 & 73.98 & 77.00 & 79.77 & 81.34 & 81.92 & +7.36 [+6.46, +8.39]\\
+UAVid, 5 & 63.61 & 64.73 & 52.47 & 63.40 & 64.42 & $-0.21$ [$-0.66$, +0.09]\\
+UAVid, 25 & 64.66 & 65.17 & 62.41 & 66.61 & 67.59 & +1.96 [+1.12, +2.47]\\
+UAVid, 200 & 64.82 & 67.08 & 66.40 & 69.00 & 71.41 & +4.17 [+3.02, +4.94]\\
+DLRSD, 5 & 32.02 & 37.64 & 14.39 & 32.50 & 36.75 & +0.49 [$-0.50$, +1.40]\\
+DLRSD, 25 & 38.30 & 39.77 & 43.42 & 41.66 & 42.33 & +3.36 [+2.09, +4.62]\\
+DLRSD, 200 & 43.91 & 53.92 & 72.21 & 69.38 & 68.71 & +25.47 [+23.26, +27.47]\\\bottomrule
+\end{tabular}\captionof{table}{Stage C, land-cover mIoU, mean of three draws.}\end{center}
+\begin{finding}{Outcome: learned prompts closed as a method; the fused student found}
+A SegFormer-B2 student trained on the same 25 tiles matches or beats learned prompts (C1 failed, 1 of 5), so the
+prompt-method direction closed as pre-registered, and prompts stayed in the audit. Read from the tables, not a
+prediction: \textbf{published SAM~3 fused with the cross-fitted student beats both levers at 25 tiles on all five
+datasets} (FS $-$ P\_C +5.53 / +5.42 / +4.46 / +1.96 / +3.36, every interval above 0), and is never clearly below
+them at 5 tiles. At 200 tiles: +12.09 / +8.59 / +7.36 / +4.17 / +25.47. The fusion fit cannot always pick
+``student alone'' when that is better (DLRSD 200: SS 72.21 against FS 69.38). The earlier ``student loses badly at
+25 tiles'' (LoveDA $-21.28$) was a ResNet-18; SegFormer-B2 at 25 tiles is 53.28 against P\_C's 46.93 on LoveDA.
+Students cost 12--20 minutes each (peak about 7.5 GB). This observation is what the equal-label paper
+(Section~\ref{sec:equal}) is built on.
+\end{finding}
+
+\subsection{Zero target labels: self-training from the published model}
+\meta{10--11 November, GPU}{prereg/predict\_zero\_label.md}{results/zero\_label/SCORECARD.md}
+\textbf{Design.} The published SegEarth-OV3 pseudo-labels every unlabelled tile; SegFormer-B2 students are trained
+on those pseudo-labels (T: every unlabelled tile of the evaluated split, 2 seeds; I: only tiles that are never
+evaluated, 1 seed); fused rule $\arg\max[\log s + \alpha\log p]$ with $\alpha = 1$ fixed and the published
+threshold. No target label anywhere. Draw-0 evaluation tiles; gates exact on 5 of 5 (A and C reproduce the record).
+\begin{preds}
+Z1 \(\star\) & kill line: fused $-$ A $\ge +1.0$, interval $> 0$, on $\ge 4$ of 5 & +0.98 / +0.99 / +0.80 / $-0.31$ / +1.02 & \no\\
+Z2 \(\star\) & full mIoU falls by at most 0.5 anywhere & +0.87 / +0.79 / +0.62 / $-0.33$ / +1.02 & \ok\\
+Z3 & a student that never saw the evaluated images still adds on $\ge 3$ of 5 & +0.61 / +1.17 / +1.80 / $-0.50$ / +1.44 & \ok\\
+Z4 & fused beats the student alone on $\ge 4$ of 5 & +2.40 / $-0.06$ / $-0.34$ / +3.73 / +0.41 & \no\\
+Z5 & at least as good as 200 labelled tiles on $\ge 2$ of 5 & $-1.25$ / $-4.94$ / $-1.30$ / $-7.98$ / $-4.95$ & \no\\
+Z6 & $\alpha = 1$ within 0.5 of the hindsight-best $\alpha$ on $\ge 4$ of 5 & all five & \ok\\
+Z7 & two seeds agree in sign everywhere & all five & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: no zero-label claim}
+Propagation without a specification adds about one point on four datasets (intervals above 0), also in full mIoU,
+and without seeing the evaluated images. It misses its own kill line by 0.01--0.02 on two datasets, so it is
+reported as failed. It is far below 200 labelled tiles everywhere. The student inherits the teacher's errors
+(Potsdam tree 37.0 $\to$ 36.3, the class the scale fixes with labels); pseudo-label accuracy 63--88\%, LoveDA
+coverage 59.9\%. Cost 3--20 minutes per student, peak 7.1 GB. The information that 200 labelled tiles carry is not
+recoverable from the unlabelled images; the same finding as label-free calibration, by another route. The
+pipeline's claims start at 25 labelled tiles.
+\end{finding}

@@ -1,0 +1,75 @@
+% SOURCES: CLAUDE.md, docs/DECISIONS.md, results/sam3ft/SCORECARD_ens.md, results/revision_cpu/SCORECARD.md, results/sam3ft/SCORECARD_anchor.md, results/label_curve/G1_GATE.md, results/label_curve/T10_GATE2.md
+%==================================================================================================
+\section{Where the project stands on 30 November}\label{sec:state}
+
+\subsection{The papers}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}\toprule
+document & length & status\\\midrule
+\texttt{paper\_equal/} (equal-label paper) & 9 pp + 17 pp supplement & The main paper. Claim: with a few labelled tiles \emph{of the area to be mapped}, adapt SAM~3 itself (fine-tune everything after the encoders) and fuse it with a small network; the cost is the classes nobody labelled. Every number from generated macro files (\texttt{make\_equal\_macros.py}, \texttt{make\_ft\_macros.py}, \texttt{make\_spec\_macros.py}, each with a \texttt{--check} self-test). Updated 30 November with the anchor (A1 3 of 4, A2 2 of 4 listed as a failed prediction, A5 4 of 4).\\
+\texttt{paper\_short/} & 4 pp & A short version of the equal-label paper (29 November), same claim and macros; anchor sentence and failed prediction added 30 November.\\
+\texttt{paper\_audit/} & 22 pp & The audit of training-free methods (Part~I): equal calibration, prices in labelled tiles, hidden choices; logit-adjustment table and cost sentence added 6 November.\\
+\texttt{report\_end/} & 5 pp & End-semester report, updated with T10.\\\bottomrule
+\end{tabularx}\end{center}
+The equal-label paper's design decisions are collected in \texttt{docs/DECISIONS.md}: for every choice (what is
+compared, how it is measured, how each arm is built, why the paper needs target labels) the reason, the alternative
+not taken, and whether that alternative was measured, argued or untested; open ``why not'' questions are listed
+there. The venue and page length are still open.
+
+\subsection{The measured story in one paragraph}
+Label-free improvements to SAM~3 on these benchmarks are small or closed: calibration without labels (four
+hand-made estimators, a learned one, concept transfer), self-training (+0.8 to +1.0), released specialists, a joint
+query, a source-trained combiner, context arbitration. With a few labelled tiles of the target area, the uses are now ranked on all five datasets with scene intervals. At 25 tiles: thresholds and scales are weakest; learned prompts and textual inversion come next (which of the two wins depends on the dataset); a small network fused with published SAM~3 beats both levers on all five; SAM~3 fine-tuned on the same tiles beats that fused model on all five; and the fine-tuned model fused with the network is best on all five. At 200 tiles the fused fine-tune is still best on all five, while the fused published model and the plain fine-tune are level. Two conditions bound it: labels from another region of LoveDA make every use
+worse than zero labels, and fine-tuning costs the classes nobody labelled, which deferral, negatives or the anchor
+win back only in part. Separately, a written class definition carries information that neither the class name nor
+200 labelled tiles carry (legend swap; UAVid pilot).
+
+\subsection{Errors caught, and their causes}
+Every stop below was root-caused before anything closed, and the cause was written into the results folder.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}\toprule
+run & what stopped it & cause and fix\\\midrule
+T10 (15 Nov) & gate G-off: Potsdam +0.71 with offloading & the method's own rerun noise is 1.66; gate limit below noise (amendment A1)\\
+T10 (21 Nov) & gate G-chunk: 12\% gradient difference & exact in true fp32; their bf16 step is 0.3--12\% off fp32; gate below bf16 precision (A3)\\
+G1 (19 Nov) & gate G-rep: LoveDA fused 49.66 vs 52.48 & a tie in $\alpha$ (0.25 vs 0.5) flipped by training noise; at the recorded $\alpha$ 52.66 (A2)\\
+Stage D (13 Nov) & G-rec & Stages B/C scored 300 tiles per draw, Stage D all tiles (A1, before any score)\\
+tree specialist & G-grid & one UAVid frame is wider; fixed before scoring\\
+specialist panel & scoring crash & forked workers shared one archive; fixed before any result\\
+joint query & two setup stops & segmentor not registered; UAVid \texttt{max\_side} not set\\
+RSKT-Seg & three setup stops & label values, a missing cache metadata file, a full disk\\
+CPR-SAM3 (31 Oct) & import failure & our wrapper imported CPR before SegEarth-OV3 was on the path\\
+concept bank & card crash & a JSON tuple/list bug in our code; no number changed\\
+definition queries & stopped by us at the smoke step & UAVid mask value 0 is a class\\
+GPU queue (27--28 Nov) & four runners never started & they waited for GPU memory below 1500 MiB, but desktop graphics held 1806 MiB with no compute process; fixed by waiting only on compute processes\\\bottomrule
+\end{tabularx}\end{center}
+Hand-written verdict sentences were wrong several times before (``the generated branch sentence overstates it''
+appears in this report for cross-tile attention, Stage~B and the point budget); since then every verdict is read
+against its own table, and the reading is written next to the generated sentence.
+
+\subsection{Open items}
+\begin{itemize}[leftmargin=*]
+\item \textbf{The anchor (phase~1).} By its pre-registered branch, no method claim. A rule choosing between the anchor
+  with and without scope would need a new pre-registration and about 9--10 GPU-hours; the recommendation is not to
+  run it (closed results on dataset-dependent rules argue against it).
+\item \textbf{Before any ``new'' claim about anchoring}, MiB, PLOP and LwF (distillation and partial-label losses)
+  must be read; the branch that would have required it (A1 and A2 both passing) did not fire.
+\item \textbf{Legend swap, stage 2} (published definitions on the original legends, fine-tuning on the new legend)
+  may be pre-registered. Definition queries are one dataset with 7 scenes.
+\item \textbf{Concept bank, stage 2} (honest fits at 5/25/200 tiles) may be pre-registered; the split-half result
+  ($-2.07$ / +1.10) argues for caution.
+\item \textbf{Bibliography:} ConInfer's CVPR Findings 2026 DOI stays out until it is seen on IEEE Xplore; OV-Stitcher
+  is cited as an arXiv preprint; ConceptBank must be cited in the equal-label paper.
+\item \textbf{Venue and page length} for the equal-label paper and the audit paper.
+\end{itemize}
+
+\subsection{Limitations of the record}
+\begin{itemize}[leftmargin=*]
+\item Five benchmarks, one GPU (RTX 2000 Ada, 16 GB, 70 W); several arms fit only with offloading or chunking.
+\item UAVid has 7 evaluation scenes and Potsdam's calibration tiles come from 2 scenes, so their intervals are wide
+  or their calibration narrow.
+\item One fine-tune seed per draw; the measured seed spread is up to 1.53 (LoveDA) and 2.81 (DLRSD) at 25 tiles.
+\item LoveDA is a random tile split; the region-disjoint runs (G3, the fine-tune region run) show that the
+  conclusions hold only for labels from the area being mapped.
+\item Labelled tiles are not equal effort across datasets (a LoveDA tile is about 15 DLRSD tiles in pixels); no
+  annotation-time data were collected.
+\end{itemize}

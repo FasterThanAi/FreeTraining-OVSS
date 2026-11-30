@@ -1,0 +1,102 @@
+% SOURCES: results/heo/SCORECARD.md, results/combiner/SCORECARD.md, results/rskt/SCORECARD.md, CLAUDE.md, docs/PRIOR_ART_PROMPTS.md
+%==================================================================================================
+\section{Three external comparisons: textual inversion, a source-trained combiner, a trained OV segmenter (12--13 November)}\label{sec:ext}
+
+\subsection{Stage D: textual inversion (Heo and Park, released code) at equal labels}\label{sec:heo}
+\meta{13 November, GPU, their code at \texttt{d542a36} in its own environment}{prereg/predict\_heo\_audit.md (amendment A1)}{results/heo/SCORECARD.md}
+\textbf{Why.} Their method uses our model (frozen SegEarth-OV3) and our datasets; the audit's question is whether
+a published step survives equal labels: is it worth more than scale and thresholds, or a student, on the same tiles?
+
+\textbf{Design.} LoveDA, Potsdam, Vaihingen; three draws; 5 and 25 labelled tiles; support at most 5 tiles per class
+(10 does not fit 16 GB). Z = their zero-shot pipeline, H = their learned tokens (\_A published threshold, \_B
+thresholds refitted on the same tiles); P, L\_B, SS, FS = the records on the same tiles. Gains are compared over
+each pipeline's own base. Their zero-shot scorer equals the record within 0.04 on all 9 draws. \textbf{Amendment A1
+(before any score):} the scorer stopped at G-rec because Stages B/C scored 300 evaluation tiles per draw and Stage D
+all of them; predictions are on those 300 tiles; all tiles are a second, descriptive table (same signs).
+
+\begin{center}\small
+\begin{tabular}{@{}l r l l l l@{}}\toprule
+dataset & $n$ & H\_A $-$ Z\_A & P\_C $-$ P\_A & L\_B $-$ P\_A & FS $-$ P\_A\\\midrule
+LoveDA & 5 & $-5.53$ [$-7.01$, $-4.11$] & $-3.09$ & $-2.45$ & $-3.19$\\
+Potsdam & 5 & +7.20 [+5.57, +9.08] & +4.02 & +2.98 & +4.77\\
+Vaihingen & 5 & +3.30 [+1.96, +4.58] & +0.90 & +3.10 & +2.87\\
+LoveDA & 25 & $-1.58$ [$-2.90$, $-0.32$] & $-0.79$ & +0.45 & +4.73\\
+Potsdam & 25 & +8.24 [+6.75, +9.77] & +5.14 & +3.63 & +10.56\\
+Vaihingen & 25 & +4.97 [+4.00, +5.94] & +1.93 & +3.87 & +6.38\\\bottomrule
+\end{tabular}\captionof{table}{Gain of each label use over its own zero-label base, land-cover.}\end{center}
+\begin{preds}
+D1 \(\star\) & 25 tiles: (FS $-$ P\_A) $-$ (H\_A $-$ Z\_A) $\ge +1.0$ on $\ge 2$ of 3 & +6.31 / +2.32 / +1.41 & \ok\\
+D2 \(\star\) & 25 tiles: scale + thresholds not clearly behind textual inversion on $\ge 2$ of 3 & +0.78; $-3.09$ [$-4.52$, $-1.72$]; $-3.04$ [$-3.92$, $-2.08$] & \no\\
+D3 & LoveDA with 5 tiles: below zero-shot (as their paper reports) & $-5.53$ [$-7.01$, $-4.11$] & \ok\\
+D4 & refitting thresholds adds to textual inversion on $\ge 2$ of 3 & $-0.05$ / $-0.84$ / +0.80 & \no\\
+D5 & 5 tiles: textual inversion beats scale + thresholds on $\ge 2$ of 3 & $-2.44$ / +3.19 / +2.40 & \ok\\
+D6 & input tokens and our output-side prompts gain the same within 1.5 & $-2.07$ / +3.77 / +1.90 & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome}
+Textual inversion is the strongest label-only use of a frozen SAM~3 here, not an absorbed step: on Potsdam it lifts
+tree from 38.2 to 67.7 at 25 tiles. The fused student is still the best use of 25 tiles on 3 of 3. Read from the
+table, not a prediction: at 5 tiles textual inversion is also above the fused student on Potsdam (+7.20 vs +4.77)
+and Vaihingen (+3.30 vs +2.87). ``A published step is worth a handful of calibration tiles'' does not hold for this
+one on Potsdam and Vaihingen. Limits: 5 support tiles per class, not their 10; one trainer seed per cell; recorded
+arms enter as means (no paired interval for D1, D6). Cost: 16--33 minutes of training per cell, 0.61--0.72 s/tile,
+peak 9.0--11.3 GB.
+\end{finding}
+
+\subsection{An image-aware combiner trained on other datasets}
+\meta{13 November, GPU}{prereg/predict\_combiner.md}{results/combiner/SCORECARD.md (\texttt{a7170b6})}
+\textbf{Why.} The last open reading of ``target-label-free combination'': a network that learns from four labelled
+datasets how to correct SAM~3, applied to the fifth with no labels.
+
+\textbf{Design.} SegFormer-B2 with 5 input channels (image, SAM~3's score of the queried class, best other score),
+class-agnostic, output = network + $a\cdot$logit(score) + $b$; queried once per class; argmax, below 0.5 to the
+catch-all. X = trained on the four other datasets (2 seeds); N = the same without the image; W = trained on the
+target's own 200 calibration tiles (in-domain bound). Gates exact (A and C equal the record for all 20 models).
+\begin{center}\small
+\begin{tabular}{@{}l r l l l l@{}}\toprule
+dataset & C $-$ A & X & X, full & N & W\\\midrule
+LoveDA & +2.22 & $-5.72$ [$-6.91$, $-4.35$] & $-7.86$ & $-10.71$ & $-1.57$\\
+Potsdam & +5.94 & $-2.13$ [$-2.67$, $-1.58$] & $-2.80$ & +0.41 & +9.17\\
+Vaihingen & +2.10 & $-4.08$ [$-4.84$, $-3.35$] & $-3.98$ & $-2.95$ & +5.77\\
+UAVid & +7.67 & $-0.27$ [$-3.85$, +3.79] & $-2.95$ & $-1.48$ & +8.88\\
+DLRSD & +5.97 & $-1.56$ [$-2.22$, $-0.88$] & $-1.56$ & +0.21 & +1.56\\\bottomrule
+\end{tabular}\captionof{table}{Gain over published SAM~3, land-cover.}\end{center}
+\begin{preds}
+H0 & in-domain bound: W gains $\ge +3.0$ on $\ge 3$ of 5 & +9.17 / +5.77 / +8.88 (3) & \ok\\
+X1 \(\star\) & X adds $\ge +1.0$, interval $> 0$, on $\ge 3$ of 5 & 0 of 5 & \no\\
+X2 \(\star\) & no dataset loses more than 1.0 & LoveDA $-5.72$ & \no\\
+X3--X9 & full mIoU, image helps, transfer keeps a quarter, beats self-training, reaches 200 tiles, seeds agree, threshold not far off & all failed (e.g.\ X4 image helps on LoveDA only, +5.00) & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: target-label-free combination closed in both readings}
+A combiner trained on other labelled datasets makes published SAM~3 worse on every dataset. None of the in-domain
+gain transfers (X $-$ W: $-4.15$ to $-11.31$). The output is miscalibrated on the target: the hindsight-best threshold
+is 0.2 to 0.6, and even with it the gain is LoveDA $-5.03$, Potsdam +0.39, Vaihingen $-0.47$, UAVid +1.28, DLRSD
+$-0.67$. The classes hit hardest: LoveDA background 45.8 $\to$ 25.1, barren 35.9 $\to$ 18.6. This is the same
+finding as Stage~0 C2, the cross-dataset student and RSKT-Seg, now with a class-agnostic dense network, and it
+predicts (untested) that adapting SAM~3 itself on source datasets would fail the same way. Cost: 25--32 minutes per
+model, peak 7.1 GB.
+\end{finding}
+
+\subsection{Pricing a trained open-vocabulary segmenter: RSKT-Seg}
+\meta{12 November, GPU, own environment \texttt{rsktseg} (Python 3.8)}{prereg/predict\_rskt\_price.md}{results/rskt/SCORECARD.md}
+\textbf{Design.} RSKT-Seg (ViT-L, the released DLRSD weights, trained on DLRSD) on the SAM~3 records' tiles of
+LoveDA, Potsdam, Vaihingen and UAVid (DLRSD excluded: it is the training set), with the same three calibration
+draws, A/B/C rungs, and seen/unseen classes by a strict concept map (seen: building, car, grass, tree, water).
+G-env: RSKT-Seg scores 33.68 on its own LoveDA test set (README 31.43). Three setup stops before any score (label
+values, a missing cache metadata file, a full disk); no design change.
+\begin{center}\small
+\begin{tabular}{@{}l r r r r l@{}}\toprule
+dataset & SAM~3 A & RSKT A & SAM~3 C & RSKT C & price RSKT $\to$ SAM~3\\\midrule
+LoveDA & 47.68 & 34.88 & 49.89 & 35.91 & $>200$ tiles\\
+Potsdam & 65.98 & 45.41 & 72.29 & 51.40 & $>200$\\
+Vaihingen & 71.62 & 46.47 & 74.15 & 50.74 & $>200$\\
+UAVid & 57.15 & 28.51 & 64.82 & 29.54 & $>200$\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+T1 \(\star\) & SAM~3 A $-$ RSKT-Seg A $> 0$ on $\ge 3$ of 4 & +12.80 / +20.57 / +25.16 / +28.64 & \ok\\
+T2 \(\star\) & also on unseen classes & 9 cells, mean +20.34, positive on 8 & \ok\\
+T3 & the lead is smaller on seen classes & seen +22.63 vs unseen +20.34 & \no\\
+T4 & the order survives equal calibration & +13.98 / +20.89 / +23.40 / +35.28 & \ok\\\bottomrule
+\end{preds}
+Training on another remote-sensing benchmark's labels does not buy what SAM~3 has without them. RSKT-Seg wins two
+class cells at A: LoveDA agricultural (49.83 vs 47.65) and Potsdam tree (43.68 vs 37.20). One trained model, one set
+of weights; it entered the audit paper as a priced trained step.

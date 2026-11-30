@@ -1,0 +1,86 @@
+% SOURCES: results/xtile/SCORECARD.md, prereg/predict_xtile_attn.md, results/stage0/SCORECARD.md, prereg/predict_stage0_ceiling.md, docs/PROJECT_HISTORY.md, CLAUDE.md
+%==================================================================================================
+\section{Context inside the encoder, and a learned decision layer (6--7 November)}\label{sec:xtile}
+
+\subsection{Cross-tile attention for SAM~3, training-free}
+\meta{6--7 November, GPU}{prereg/predict\_xtile\_attn.md (\texttt{8daad3c}, amendment A1 prior art)}{results/xtile/SCORECARD.md (\texttt{df22578})}
+\textbf{Why.} Part~I showed that the real neighbourhood carries information on all three datasets with a layout
+(c $-$ f: Potsdam +4.44 full, Vaihingen +3.40 full, LoveDA +2.19 [+0.94, +3.44]), but enlarging the input shrinks
+the tile. On LoveDA, whose 1024-pixel tiles already fill SAM~3's 1008 input, the scale cost (f $-$ a $-1.52$)
+cancels the content gain, and full mIoU loses 2.26 through the catch-all. The question: can the neighbourhood enter
+the encoder \emph{without} changing the tile's scale?
+
+\textbf{Mechanism.} The tile is encoded alone at its published scale. In SAM~3's four global-attention ViT blocks
+(7, 15, 23, 31), the tile's tokens also attend to keys and values computed by the same block from each neighbour's
+own hidden state, with true RoPE offsets, in a band of 36 tokens (k) or 12 tokens (k12). No weight changes, no
+labels. Arms: a (published), k, k12, kf (flat neighbours, the same number of extra keys with no content), ke
+(neighbours of a tile from another source image: real content, wrong place), c (the window), f (flat surround).
+The CPU self-test showed duplicated keys leave the encoder unchanged and the patched block equals attention computed
+by hand. Gates: arm a reproduces the record on all three datasets; G-dup $\ge 0.9986$. Prior art recorded before
+the run (amendment A1): GLA-CLIP and OV-Stitcher extend keys and values across windows.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r r r r r r r@{}}\toprule
+dataset & tiles & a & k & k12 & kf & ke & c\\\midrule
+LoveDA & 1236 & 47.80 / 47.76 & 48.95 / 48.44 & 48.58 / 48.28 & 49.21 / 49.18 & 49.89 / 47.86 & 48.47 / 45.50\\
+Potsdam & 2016 & 66.05 / 57.87 & 67.57 / 59.21 & 67.55 / 59.19 & 66.22 / 58.10 & 66.91 / 58.60 & 71.11 / 62.07\\
+Vaihingen & 398 & 71.62 / 60.75 & 72.91 / 61.85 & 72.43 / 61.51 & 70.73 / 60.24 & 73.29 / 62.05 & 75.13 / 63.54\\\bottomrule
+\end{tabular}\captionof{table}{Cross-tile attention, real-class / full mIoU.}\end{center}
+\begin{preds}
+K1 \(\star\) & LoveDA k $-$ a $> 0$, interval $> 0$ & +1.15 [+0.45, +1.84] & \ok\\
+K2 \(\star\) & k $-$ kf $> 0$ (content, not extra keys) on $\ge 2$ of 3 & LoveDA $-0.26$; Potsdam +1.35; Vaihingen +2.18 & \ok{} (2 of 3)\\
+K3 & k $-$ ke $> 0$ (right place, not any content) on $\ge 2$ of 3 & 0 of 3 & \no\\
+K4 & Potsdam and Vaihingen k $-$ a $> 0$ & +1.52 [+1.08, +1.96]; +1.29 [+0.39, +2.19] & \ok\\
+K5 & LoveDA k $-$ c $> 0$ & +0.48 [$-0.75$, +1.71] & \no\\
+K6 & LoveDA full mIoU: k $-$ a $>$ c $-$ a & +0.68 vs $-2.26$ & \ok\\\bottomrule
+\end{preds}
+\begin{caveat}{Reading: the generated branch sentence overstates it}
+K3 failed on all three datasets: another image's tiles (ke) do as well as the true neighbours, so nothing shows
+that \emph{location-specific} context carries the gain. K2 passes by its 2-of-3 rule only; on LoveDA flat
+neighbours do as well (k $-$ kf $-0.26$), so the LoveDA gain is extra keys, not content. On LoveDA ke raises
+real-class mIoU +2.09 but full mIoU only +0.10: the catch-all falls from 47.5 to 35.7 and water rises by 10
+(spillover). k12 is never above k, so the RoPE range is not the limit. Cost: Potsdam 0.58 $\to$ 0.64 s/tile,
+plus 0.27 s per neighbour encode, peak 8.8 GB. Consequence: an empirical observation (extra real-image keys in the
+global blocks give about +1.2 to +1.5, training-free), not a context method; the mechanism is prior art. Stage~2
+(a learned context adapter) was not justified, because its premise is what K3 failed to show.
+\end{caveat}
+
+\subsection{Stage 0: is there room for a learned decision layer on SAM~3's scores?}
+\meta{7 November, CPU, recorded caches}{prereg/predict\_stage0\_ceiling.md}{results/stage0/SCORECARD.md (\texttt{b839ae1})}
+\textbf{Why.} The proposal then on the table was a \emph{decision-and-context head}: a per-pixel layer that keeps
+the winning class or abstains to the catch-all, trained on other datasets, possibly conditioned on the class name.
+It would replace the presence gate and the single threshold. The ceiling rule requires measuring whether such a
+layer has anything to learn before building it. Prior evidence against: score signals were near chance for finding
+recoverable discarded pixels on LoveDA (Week~3).
+
+\textbf{Design.} A logistic probe on per-pixel score and neighbourhood features decides keep/abstain. O\_s1 = the
+peeking per-class threshold on the top score; O\_in = an in-domain probe with peeking thresholds; O\_lodo = the
+probe trained leave-one-dataset-out; Z = zero target labels; W = perfect abstention (the absolute bound). S1 tests
+whether a class \emph{concept} (building, road, tree, car, grass, water, mapped across datasets) carries the
+precision curve across sensors. Gates: our A equals the recorded A on all 15 draws.
+
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r@{}}\toprule
+dataset & A & B & O\_s1 & O\_in & O\_lodo & Z\_lodo & W\\\midrule
+LoveDA & 47.68 & 48.79 & 49.23 & 49.74 & 47.05 & 44.73 & 72.29\\
+Potsdam & 65.98 & 66.71 & 67.27 & 68.30 & 67.62 & 67.02 & 81.45\\
+Vaihingen & 71.62 & 73.79 & 74.26 & 74.13 & 74.54 & 72.90 & 84.86\\
+UAVid & 57.15 & 58.17 & 58.46 & 60.38 & 59.74 & 55.10 & 73.37\\
+DLRSD & 37.90 & 39.50 & 40.95 & 41.00 & 37.73 & 37.73 & 53.82\\\bottomrule
+\end{tabular}\captionof{table}{Stage 0 probe, land-cover mIoU, mean of three draws.}\end{center}
+\begin{preds}
+S1 \(\star\) & the concept carries the curve: median error $\le 0.10$, $\le 0.75\times$ pooled, below shuffle p5 & concept 0.156, pooled 0.198 (0.75$\times$ = 0.148); ratio 0.79 vs p5 0.94 & \no\\
+C1 \(\star\) & room above the peeking threshold, in-domain: O\_in $-$ O\_s1 $\ge +1.0$ on $\ge 3$ of 5 & +0.51 / +1.03 / $-0.13$ / +1.92 / +0.05 & \no\\
+C2 & the room transfers: O\_lodo $-$ O\_s1 $\ge +1.0$ on $\ge 3$ of 5 & $-2.18$ / +0.35 / +0.28 / +1.29 / $-3.22$ & \no\\
+S2 & within-class $\Delta$AUC (LODO probe $-$ s1) $\ge +0.03$ on $\ge 3$ of 5 & $-0.017$ / +0.028 / +0.039 / +0.023 / +0.010 & \no\\
+Z & zero target labels beat the published threshold on $\ge 4$ of 5, median $\ge \frac12$(B $-$ A) & $-2.95$ / +1.03 / +1.28 / $-2.05$ / $-0.17$; median $-0.17$ vs +0.55 & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: Stage 1 on score maps is closed}
+Perfect abstention would reach 54--85 land-cover mIoU (LoveDA 72.29 against B's 48.79), so the room exists in
+principle, but score-map features cannot find it, even in-domain with peeking thresholds. S2 moved single classes
+both ways (UAVid vegetation AUC 0.624 $\to$ 0.861; DLRSD court 0.975 $\to$ 0.713). On S1 the concept curve is
+closer than the pooled one (shuffle $p = 0.005$), so the class name carries \emph{some} signal, but it misses both
+bars; for SegEarth-OV3 alone the identity curve is best (0.125). Thresholds from transferred concept curves gain a
+median +0.60 against labelled lever~1's +3.20 on 48 cells. Consequence: the decision-and-context head is closed on
+both stages as proposed; a revival needs image features and its own ceiling.
+\end{finding}

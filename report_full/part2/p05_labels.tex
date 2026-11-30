@@ -1,0 +1,76 @@
+% SOURCES: results/pointbudget/SCORECARD.md, results/tile_select/SCORECARD.md, CLAUDE.md
+%==================================================================================================
+\section{What kind of labels, and which tiles (11--12 November)}\label{sec:labels}
+Two CPU studies on the recorded SegEarth-OV3 caches asked about the \emph{unit} of a label: are labelled points as
+good as labelled tiles, and does it matter which tiles are labelled?
+
+\subsection{Point budget: labelled points instead of dense tiles}
+\meta{11 November, CPU, three draws, 10 repetitions per draw}{prereg/predict\_point\_budget.md}{results/pointbudget/SCORECARD.md (\texttt{f6bdd94})}
+\textbf{Design.} Labelled points sampled from the 200 calibration tiles replace the dense fit of the threshold
+(rung B) and of scale plus threshold (rung C). Arms: U$k$ = $k$ uniform points; S$k$ = $k$ points stratified by the
+\emph{predicted} class; T$a\times b$ = $a$ tiles with $b$ points each; D$n$ = $n$ dense tiles. Gates exact on all
+15 draws: the dense fit reproduces the recorded threshold and scale, and A, B, C equal the record (e.g. LoveDA draw~0
+A 47.88, B 49.24, C 50.10).
+\begin{preds}
+P1 \(\star\) & 1000 stratified points reach $\ge 90\%$ of the dense rung-C gain on $\ge 4$ of 5 & 50\% / 92\% / 78\% / 84\% / 81\% & \no\\
+P1b & some budget $\le 10\,000$ points reaches it on $\ge 4$ of 5 & 10000 / 1000 / 10000 / 10000 / 3000 & \ok\\
+P2 & 1000 points not worse than 25 dense tiles on $\ge 4$ of 5 & +1.60 / +0.52 / +0.13 / $-1.08$ / +4.56 & \ok\\
+P3 & stratified beats uniform at 1000 on $\ge 4$ of 5 & $-0.35$ / +1.01 / +0.70 / +0.84 / +1.43 & \ok\\
+P4 & 200 tiles $\times$ 5 points beat 25 tiles $\times$ 40 on $\ge 3$ of 5 & +1.98 / +1.83 / +0.93 / +0.13 / +3.82 & \ok\\
+P5 & no 1000-point fit falls below the published setting on $\ge 4$ of 5 & worst $-0.30$ / +4.17 / +1.01 / +5.21 / +2.74 & \ok\\
+P6 & 300 clicks per class with the exact $K$ reach $\ge 80\%$ of the dense threshold gain on LoveDA and UAVid & 85\% (K = N(0): 43\%); 99\% (83\%) & \ok\\\bottomrule
+\end{preds}
+\begin{center}\small
+\begin{tabular}{@{}l r r l@{}}\toprule
+LoveDA arm & labelled pixels or points & rung C $-$ A & share of the dense gain\\\midrule
+D5 & 1310720 & $-2.65$ & $-120\%$\\
+D25 & 6472699 & $-0.49$ & $-22\%$\\
+D200 & 51443905 & +2.20 & 100\%\\
+S100 & 100 & $-2.62$ & $-119\%$\\
+S1000 & 1000 & +1.11 & 50\%\\
+S3000 & 3000 & +1.74 & 79\%\\
+S10000 & 10000 & +2.10 & 95\%\\
+T25x40 & 1000 & $-0.56$ & $-25\%$\\\bottomrule
+\end{tabular}\captionof{table}{LoveDA, mean of 10 repetitions and three draws.}\end{center}
+\begin{finding}{Outcome: points are a usable label unit, not a method}
+The calibration fit needs about 3000--10\,000 labelled points spread over many tiles, not 1000. Spreading labels
+over tiles matters more than their count (P4, predicted to fail, held). Small budgets are unsafe: 100 points lose
+on 3 of 5. P6 confirmed that the earlier click estimator was limited by $K = N(0)$, not by the clicks; but on Potsdam
+the exact $K$ was worse (60\% against 107\%), so the generated branch sentence overstates P6. Direction B is closed as a
+method; one paragraph went into the audit paper. Limits: points are simulated from dense masks (no annotation-time
+claim), one pipeline, and UAVid's three draws share one calibration set.
+\end{finding}
+
+\subsection{Which 25 tiles to label}\label{sec:tilesel}
+\meta{12 November, CPU, 200 random subsets per draw}{prereg/predict\_tile\_select.md (amendment A1)}{results/tile\_select/SCORECARD.md (\texttt{77ff241})}
+\textbf{Design.} 200 random 25-tile subsets of the calibration set per draw; scale and thresholds fitted on each and
+scored exactly (rung C). The ceiling: choose the best subset on half the evaluation scenes and score it on the other
+half (20 splits per draw). Three label-free selectors: scene spread (SC), predicted-class balance (PB), a
+representative mix (PR). Gates exact on all 15 draws; the nested 25 tiles reproduce the point-budget fit.
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r@{}}\toprule
+dataset & A & all tiles & random mean & sd & min & max & below A\\\midrule
+LoveDA & 47.68 & 49.89 & 48.17 & 1.15 & 43.87 & 50.23 & 27\%\\
+Potsdam & 65.98 & 72.29 & 71.30 & 0.99 & 66.45 & 72.79 & 0\%\\
+Vaihingen & 71.62 & 74.15 & 73.62 & 0.51 & 71.77 & 74.69 & 0\%\\
+UAVid & 57.15 & 64.82 & 64.64 & 0.20 & 63.83 & 65.04 & 0\%\\
+DLRSD & 37.90 & 43.74 & 38.52 & 2.43 & 31.14 & 43.50 & 38\%\\\bottomrule
+\end{tabular}\captionof{table}{Random 25-tile subsets, rung C land-cover mIoU.}\end{center}
+\begin{preds}
+S1 \(\star\) & best subset (chosen on other scenes) $-$ random mean $\ge +1.0$ on $\ge 3$ of 5 & +1.81 / +1.17 / +0.82 / $-0.25$ / +4.51 & \ok\\
+S2 & sd of random subsets $\ge 1.0$ on $\ge 3$ of 5 & 1.15 / 0.99 / 0.51 / 0.20 / 2.43 & \no\\
+S3 & split-half rank correlation $\ge 0.5$ on $\ge 3$ of 5 & +0.83 / +0.83 / +0.62 / $-0.01$ / +0.93 & \ok\\
+S4 & scene spread beats random on $\ge 3$ & $-0.12$ / +0.32 / +0.10 / +0.03 & \no\\
+S5 & one selector closes $\ge 50\%$ of the gap on $\ge 3$ of 5 (best: PB) & $-291\%$ / 71\% / 55\% / n/a / 31\% & \no\\
+S6 & mix closer to the pool scores higher (rank corr.\ $\le -0.3$) on $\ge 3$ & $-0.01$ / $-0.07$ / +0.03 / $-0.04$ / $-0.07$ & \no\\
+S7 & predicted-class balance beats random on $\ge 3$ & $-4.99$ / +0.71 / +0.29 / $-0.10$ / +1.61 & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: the room is real, and simple rules do not find it}
+Which 25 tiles are labelled matters on three datasets: the cross-validated best subset gains about what all 200
+tiles buy over a random 25 (+1.71 / +1.00 / +0.52 / +0.18 / +5.22). Random 25 tiles are a risk: 27\% of subsets on
+LoveDA and 38\% on DLRSD end below the published setting. No label-free statistic predicts a subset's score, and
+predicted-class balance is harmful on LoveDA ($-4.99$). Potsdam's 200 calibration tiles come from only 2 scenes, so
+scene spread could do little there. The room is small next to what a student buys at 25 tiles (+2 to +5.5); one
+paragraph in the paper on the risk of small random calibration sets. No further selector without a new
+pre-registration (image features; the active-learning literature is unread).
+\end{finding}

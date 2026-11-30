@@ -1,0 +1,60 @@
+\input{preamble}
+\usepackage{pdflscape}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large Indian Institute of Information Technology Design and Manufacturing Kurnool\\
+Department of Computer Science and Engineering\par}
+\vspace{2.2cm}
+{\LARGE\bfseries Open-Vocabulary Segmentation of Remote-Sensing Imagery\\[4pt] with SAM~3 at Equal Labels\par}
+\vspace{0.6cm}
+{\Large Complete Research Record:\\ every experiment from 10 October to 30 November 2026\par}
+\vspace{1.6cm}
+{\large Priyanshu Kumar (123CS0045)\quad Raj Gautam (123AD0059)\par}
+\vspace{2.5cm}
+\begin{minipage}{0.84\linewidth}\small
+\textbf{Scope.} This report documents every experiment carried out after the teacher--student work of 6--10
+October 2026 (a SegFormer student trained on 200 labelled tiles beats calibrated SAM~3). For each experiment it
+states the motivation, the predictions fixed in advance, the design and its validation gates, the measured result,
+failed predictions, and how the conclusion follows from the measurement.
+Part~I (10 October -- 5 November) reproduces the progress report of 5 November, unchanged.
+Part~II (5 -- 30 November) is new. Every number is copied from a result file of the project repository;
+the appendix lists the file behind each section, and every decimal number in Part~II was checked by a script
+against the files its chapter names.
+\end{minipage}
+\vfill
+{\large 30 November 2026\par}
+\end{titlepage}
+\tableofcontents
+\newpage
+\input{part2/p00_overview}
+
+\part{10 October -- 5 November 2026: the audit of training-free methods}
+\input{part1/ch_student}
+\input{part1/ch_fair}
+\input{part1/ch_dirs}
+\input{part1/ch_context}
+\input{part1/ch_gsd}
+\input{part1/ch_price}
+\input{part1/ch_rest}
+
+\part{5 -- 30 November 2026: from calibration to equal labels}
+\input{part2/p01_review_mapctx}
+\input{part2/p02_auditfinish}
+\input{part2/p03_xtile_stage0}
+\input{part2/p04_prompts}
+\input{part2/p05_labels}
+\input{part2/p06_specialists}
+\input{part2/p07_joint}
+\input{part2/p08_heo_comb_rskt}
+\IfFileExists{part2/p09_equal_paper.tex}{\input{part2/p09_equal_paper}}{}
+\IfFileExists{part2/p10_revision_gpu.tex}{\input{part2/p10_revision_gpu}}{}
+\IfFileExists{part2/p11_finetune.tex}{\input{part2/p11_finetune}}{}
+\IfFileExists{part2/p12_neverlabelled.tex}{\input{part2/p12_neverlabelled}}{}
+\IfFileExists{part2/p13_spec.tex}{\input{part2/p13_spec}}{}
+\IfFileExists{part2/p14_state.tex}{\input{part2/p14_state}}{}
+
+\appendix
+\IfFileExists{part2/app.tex}{\input{part2/app}}{}
+\end{document}
