@@ -259,6 +259,11 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      label-free arm, fixed from the record) and N (negatives). `scripts/run_sam3ft_anchor.sh`, log
      `~/logs/sam3ft_anchor.log`, ~17 GPU-hours (A then Ev), stop at 22 h; no weights kept. Self-test checks the
      loop equals train_ft (anchor off) and train_ft_neg (zero teacher) bit for bit.
+     ✅⛔ SCORED 30 Nov 20:48 (`afafd43`, `results/sam3ft/SCORECARD_anchor.md`): A1 ✅ A2 ⛔ A3 ✅ A4 ✅ A5 ✅, all
+     gates exact, ~18.7 GPU-hours. SA − B on H: LoveDA −0.30, Vaihingen +2.09, UAVid +6.34, DLRSD +4.36; SA − N:
+     −1.40 / −0.20 / +11.40 / +10.09. Branch: both are training-time remedies, no method claim. Cause of A2
+     (`ANCHOR_A2_CAUSE.md`): no code fault; scope at inference costs LoveDA (A − N +1.04, SA − N −1.40), as scope
+     did in phase 0; Vaihingen a tie. Unscoped A vs N is descriptive only; an A-or-SA rule needs a new pre-registration.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).

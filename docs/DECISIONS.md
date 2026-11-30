@@ -90,4 +90,4 @@ pre-registration. Each new `prereg/predict_*.md` must have a "Why" section and a
    same-seed rerun spread for B7). Why not the confusion totals: net counts mix opposite moves.
 4. Visual-support few-shot methods at equal labels (A2).
 5. Annotation time instead of tiles (A4).
-8. Can a training-time anchor keep never-labelled classes better than the known remedies (A8)? Phase 0 scored Z1 ✅ (29 Nov); phase 1 is pre-registered (`prereg/predict_sam3ft_anchor.md`, A1-A5, ~17 GPU-hours) and approved by the user 30 Nov.
+8. Can a training-time anchor keep never-labelled classes better than the known remedies (A8)? Phase 0 scored Z1 ✅ (29 Nov); phase 1 is pre-registered (`prereg/predict_sam3ft_anchor.md`, A1-A5, ~17 GPU-hours) and approved by the user 30 Nov. Scored 30 Nov: A1 ✅ (beats the best post-hoc remedy on 3 of 4), A2 ⛔ (beats the free negatives on 2 of 4; LoveDA lost to scope, Vaihingen a tie; `results/sam3ft/ANCHOR_A2_CAUSE.md`), A5 ✅ (only-where-unlabelled beats everywhere on 4 of 4). Answer: yes against post-hoc remedies, not against negatives; no method claim.
