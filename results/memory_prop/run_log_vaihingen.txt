@@ -1,0 +1,10 @@
+  17 areas, 60 anchors, 65 paths; tile 512x512
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  G-pub area10_0_0_512_512: decision agreement 1.000000
+  G-pub area10_0_1536_512_2048: decision agreement 1.000000
+  G-pub area10_0_2045_512_2557: decision agreement 1.000000
+  G-pub area12_0_1536_512_2048: decision agreement 1.000000
+  G-pub area12_1024_2048_1536_2560: decision agreement 1.000000
+  G-self after 5 anchors: land-cover mIoU on frame 0 = 99.89 (>= 95.0)
+  G-self after 60 anchors: land-cover mIoU on frame 0 = 99.87 (>= 95.0)
+MEMPROP RUN DONE
