@@ -924,6 +924,100 @@ DLRSD & 60.6 & 46.8 & 19.0 & 33.1 & 8.8 & 10.4 \\}
 \newcommand{\ngLandFTDlr}{+1.04 [\(-\)0.28, +2.50]}
 % N1: losing datasets where N recovers >= half of FT loss, interval > 0, beyond noise
 \newcommand{\ngHalved}{3}
+% sam3ft_anchor.json loveda SA_B_H
+\newcommand{\anSABHLove}{\(-\)0.30 [\(-\)0.91, +0.31]}
+% sam3ft_anchor.json loveda SA_N_H
+\newcommand{\anSANHLove}{\(-\)1.40 [\(-\)2.28, \(-\)0.52]}
+% sam3ft_anchor.json loveda SA_SEv_H
+\newcommand{\anSASEvHLove}{+1.27 [+0.81, +1.73]}
+% sam3ft_anchor.json loveda A_N_H
+\newcommand{\anANHLove}{+1.04 [+0.44, +1.72]}
+% sam3ft_anchor.json loveda SA_FT_H
+\newcommand{\anSAFTHLove}{+8.31 [+6.81, +9.77]}
+% sam3ft_anchor.json loveda SA_P_land
+\newcommand{\anSAPLandLove}{+9.17 [+7.84, +10.42]}
+% sam3ft_anchor.json loveda B (phase 0 best label-free arm)
+\newcommand{\anBLove}{CSf}
+% sam3ft_anchor.json potsdam SA_B_H
+\newcommand{\anSABHPots}{+1.18 [+0.61, +1.74]}
+% sam3ft_anchor.json potsdam SA_N_H
+\newcommand{\anSANHPots}{\(-\)0.56 [\(-\)1.21, +0.02]}
+% sam3ft_anchor.json potsdam SA_SEv_H
+\newcommand{\anSASEvHPots}{+1.16 [+0.45, +1.78]}
+% sam3ft_anchor.json potsdam A_N_H
+\newcommand{\anANHPots}{+0.17 [\(-\)0.07, +0.40]}
+% sam3ft_anchor.json potsdam SA_FT_H
+\newcommand{\anSAFTHPots}{+1.58 [+0.97, +2.23]}
+% sam3ft_anchor.json potsdam SA_P_land
+\newcommand{\anSAPLandPots}{+12.39 [+10.86, +13.82]}
+% sam3ft_anchor.json potsdam B (phase 0 best label-free arm)
+\newcommand{\anBPots}{D}
+% sam3ft_anchor.json vaihingen SA_B_H
+\newcommand{\anSABHVaih}{+2.09 [+1.53, +2.70]}
+% sam3ft_anchor.json vaihingen SA_N_H
+\newcommand{\anSANHVaih}{\(-\)0.20 [\(-\)0.42, +0.07]}
+% sam3ft_anchor.json vaihingen SA_SEv_H
+\newcommand{\anSASEvHVaih}{+0.82 [+0.50, +1.18]}
+% sam3ft_anchor.json vaihingen A_N_H
+\newcommand{\anANHVaih}{\(-\)0.28 [\(-\)0.43, \(-\)0.11]}
+% sam3ft_anchor.json vaihingen SA_FT_H
+\newcommand{\anSAFTHVaih}{+13.66 [+12.10, +15.11]}
+% sam3ft_anchor.json vaihingen SA_P_land
+\newcommand{\anSAPLandVaih}{+7.54 [+6.63, +8.50]}
+% sam3ft_anchor.json vaihingen B (phase 0 best label-free arm)
+\newcommand{\anBVaih}{CSf}
+% sam3ft_anchor.json uavid SA_B_H
+\newcommand{\anSABHUav}{+6.34 [+4.61, +7.79]}
+% sam3ft_anchor.json uavid SA_N_H
+\newcommand{\anSANHUav}{+11.40 [+8.84, +13.48]}
+% sam3ft_anchor.json uavid SA_SEv_H
+\newcommand{\anSASEvHUav}{+4.37 [+2.83, +5.91]}
+% sam3ft_anchor.json uavid A_N_H
+\newcommand{\anANHUav}{+2.35 [+1.84, +2.64]}
+% sam3ft_anchor.json uavid SA_FT_H
+\newcommand{\anSAFTHUav}{+9.92 [+7.74, +12.39]}
+% sam3ft_anchor.json uavid SA_P_land
+\newcommand{\anSAPLandUav}{+11.53 [+8.65, +13.02]}
+% sam3ft_anchor.json uavid B (phase 0 best label-free arm)
+\newcommand{\anBUav}{E}
+% sam3ft_anchor.json dlrsd SA_B_H
+\newcommand{\anSABHDlr}{+4.36 [+2.35, +6.52]}
+% sam3ft_anchor.json dlrsd SA_N_H
+\newcommand{\anSANHDlr}{+10.09 [+7.56, +12.61]}
+% sam3ft_anchor.json dlrsd SA_SEv_H
+\newcommand{\anSASEvHDlr}{+2.69 [+1.49, +4.03]}
+% sam3ft_anchor.json dlrsd A_N_H
+\newcommand{\anANHDlr}{+7.56 [+5.54, +9.75]}
+% sam3ft_anchor.json dlrsd SA_FT_H
+\newcommand{\anSAFTHDlr}{+8.36 [+6.43, +10.51]}
+% sam3ft_anchor.json dlrsd SA_P_land
+\newcommand{\anSAPLandDlr}{+10.75 [+9.22, +12.37]}
+% sam3ft_anchor.json dlrsd B (phase 0 best label-free arm)
+\newcommand{\anBDlr}{E}
+% sam3ft_anchor.json uavid A_N_Lab (A4)
+\newcommand{\anANLabUav}{+3.35 [+2.67, +3.75]}
+% A1: losing datasets with SA - B on H >= +1.0, interval > 0 and > nu_H
+\newcommand{\anAonePass}{3}
+% A2: losing datasets with SA - N on H > 0, interval > 0
+\newcommand{\anAtwoPass}{2}
+% A5: losing datasets with SA - SEv on H > 0, interval > 0
+\newcommand{\anAfivePass}{4}
+% descriptive: losing datasets with A - N on H interval above 0
+\newcommand{\anANPos}{3}
+% kept(SA) min over datasets
+\newcommand{\anKeptLo}{1.02}
+% kept(SA) max
+\newcommand{\anKeptHi}{1.96}
+% sam3ft_anchor.json loveda mean A U
+\newcommand{\anUALove}{46.53}
+% sam3ft_anchor.json loveda mean SA U
+\newcommand{\anUSALove}{43.07}
+% sam3ft_anchor.json loveda mean N U
+\newcommand{\anUNLove}{45.12}
+% anchor A s per step (min)
+\newcommand{\anStepLo}{1.02}
+% anchor A s per step (max)
+\newcommand{\anStepHi}{2.12}
 % sam3ft.json cost n_trained (millions)
 \newcommand{\ftParams}{40.5}
 % E25 cost n_trained (millions)

@@ -222,7 +222,10 @@ where the model without the network also gives it that class) keeps such classes
 Without retraining, deferring to the zero-label model wherever it predicts an unlabelled class wins back
 \scDefRecLo{} to \scDefRecHi{} of the fine-tune's loss on the \scNLose{} datasets that lose, at a cost to labelled
 classes on UAVid (\scDefFTLabUav); using the unlabelled pixels as negatives in training helps on \ngHalved{} of them
-and costs UAVid's labelled classes \ngLabFTUav.
+and costs UAVid's labelled classes \ngLabFTUav. Training the labelled words towards the zero-label model's score on
+those pixels, instead of towards 0, beats the best repair without retraining on \anAonePass{} of the four datasets
+that lose (harmonic mean of labelled and never-labelled IoU, UAVid \anSABHUav) and keeps the whole labelled gain, but
+beats the negatives on only \anAtwoPass{} of four (LoveDA \anSANHLove): two training-time repairs, no method.
 
 \textbf{Where the labels come from.} When every labelled LoveDA tile comes from one connected region and evaluation
 is on the others, no use beats zero labels: fine-tuning gives \ftRegPAXXV{} at 25 tiles and the frozen fused model
@@ -279,7 +282,8 @@ same order. All arms are built around one pipeline. Potsdam, Vaihingen and UAVid
 
 \textbf{Failed predictions.} We predicted that the frozen fused model would beat fine-tuning at 25 and at 200 tiles;
 both failed. We also predicted that training the top ViT blocks would not add, and that learned words would beat a
-network trained on the same 25 tiles; neither held.
+network trained on the same 25 tiles; neither held. We predicted that anchoring to the zero-label model would beat
+using never-labelled pixels as negatives on three of four datasets; it did on \anAtwoPass{}.
 
 \section{Conclusion}
 Measured on equal labels, the best use of a few labelled tiles is to adapt SAM~3 itself. Fine-tuning is the best use

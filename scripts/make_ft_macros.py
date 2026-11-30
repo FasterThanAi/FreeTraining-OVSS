@@ -280,6 +280,32 @@ def build():
                             and NG[ds]['N_FT_U'][0] > NG[ds]['noise']['U'] for ds in lose)),
         'N1: losing datasets where N recovers >= half of FT loss, interval > 0, beyond noise')
 
+    # the anchor, phase 1 (prereg/predict_sam3ft_anchor.md, A1-A5; SCORECARD_anchor.md)
+    AN = R('sam3ft/sam3ft_anchor.json')['per']
+    LOSING = ['loveda', 'vaihingen', 'uavid', 'dlrsd']                    # fixed in the pre-registration
+    for ds in DS:
+        t = TAG[ds]
+        for key, nm in [('SA_B_H', 'anSABH'), ('SA_N_H', 'anSANH'), ('SA_SEv_H', 'anSASEvH'), ('A_N_H', 'anANH'),
+                        ('SA_FT_H', 'anSAFTH'), ('SA_P_land', 'anSAPLand')]:
+            put(nm + t, ci(AN[ds]['ci'][key]), f'sam3ft_anchor.json {ds} {key}')
+        put('anB' + t, AN[ds]['B'], f'sam3ft_anchor.json {ds} B (phase 0 best label-free arm)')
+    put('anANLabUav', ci(AN['uavid']['ci']['A_N_Lab']), 'sam3ft_anchor.json uavid A_N_Lab (A4)')
+    put('anAonePass', str(sum(AN[ds]['ci']['SA_B_H'][0] >= 1.0 and AN[ds]['ci']['SA_B_H'][1] > max(0, AN[ds]['nu_H'])
+                              for ds in LOSING)), 'A1: losing datasets with SA - B on H >= +1.0, interval > 0 and > nu_H')
+    put('anAtwoPass', str(sum(AN[ds]['ci']['SA_N_H'][0] > 0 and AN[ds]['ci']['SA_N_H'][1] > 0 for ds in LOSING)),
+        'A2: losing datasets with SA - N on H > 0, interval > 0')
+    put('anAfivePass', str(sum(AN[ds]['ci']['SA_SEv_H'][0] > 0 and AN[ds]['ci']['SA_SEv_H'][1] > 0 for ds in LOSING)),
+        'A5: losing datasets with SA - SEv on H > 0, interval > 0')
+    put('anANPos', str(sum(AN[ds]['ci']['A_N_H'][1] > 0 for ds in LOSING)),
+        'descriptive: losing datasets with A - N on H interval above 0')
+    kept = [AN[ds]['kept']['SA'] for ds in DS]
+    put('anKeptLo', f'{min(kept):.2f}', 'kept(SA) min over datasets'); put('anKeptHi', f'{max(kept):.2f}', 'kept(SA) max')
+    for ds, t in (('loveda', 'Love'),):
+        for arm in ('A', 'SA', 'N'):
+            put('anU' + arm + t, f"{AN[ds]['mean'][arm]['U']:.2f}", f'sam3ft_anchor.json {ds} mean {arm} U')
+    put('anStepLo', f"{min(AN[ds]['cost']['A']['s_per_step'] for ds in DS):.2f}", 'anchor A s per step (min)')
+    put('anStepHi', f"{max(AN[ds]['cost']['A']['s_per_step'] for ds in DS):.2f}", 'anchor A s per step (max)')
+
     # cost
     c = [F[ds]['curve']['25']['cost'] for ds in DS]
     put('ftParams', f"{c[0]['n_trained'] / 1e6:.1f}", 'sam3ft.json cost n_trained (millions)')
@@ -320,6 +346,12 @@ def check(M):
         'scDefPLandLove': r'+8.93 [+7.66, +10.14]',                                             # SCORECARD_scope loveda D - P
         'ngUFTVaih': r'+22.19 [+19.70, +24.46]', 'ngLabFTUav': r'\(-\)7.95 [\(-\)9.33, \(-\)6.11]',  # SCORECARD_neg
         'ngUPDlr': r'\(-\)6.13 [\(-\)8.52, \(-\)3.74]', 'ngHalved': '3',                       # SCORECARD_neg N4, N1
+        'anSABHVaih': r'+2.09 [+1.53, +2.70]', 'anSABHLove': r'\(-\)0.30 [\(-\)0.91, +0.31]',  # SCORECARD_anchor A1
+        'anSANHLove': r'\(-\)1.40 [\(-\)2.28, \(-\)0.52]', 'anSANHUav': r'+11.40 [+8.84, +13.48]',  # A2
+        'anANLabUav': r'+3.35 [+2.67, +3.75]', 'anSASEvHUav': r'+4.37 [+2.83, +5.91]',          # A4, A5
+        'anANHLove': r'+1.04 [+0.44, +1.72]', 'anKeptLo': '1.02', 'anKeptHi': '1.96',           # loveda table, A3
+        'anAonePass': '3', 'anAtwoPass': '2', 'anAfivePass': '4', 'anANPos': '3',
+        'anUALove': '46.53', 'anUSALove': '43.07', 'anBLove': 'CSf', 'anBUav': 'E',
     }
     bad = [(k, M[k][0], v) for k, v in exp.items() if M[k][0] != v]
     for b in bad:

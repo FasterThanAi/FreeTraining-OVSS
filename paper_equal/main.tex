@@ -612,7 +612,17 @@ the labelled gain (DLRSD). \emph{With retraining}, giving the never-labelled pix
 negatives wins back at least half of the loss on \ngHalved{} of the \scNLose{} (Vaihingen \ngUFTVaih), but costs the
 labelled classes on UAVid (\ngLabFTUav) and leaves the never-labelled DLRSD classes below the zero-label model
 (\ngUPDlr). A peeking bound on a learned anchor to the zero-label model leaves \scOBHLo{} to \scOBHHi{} of room above
-the best label-free repair (harmonic mean of labelled and never-labelled IoU); it is not built here.
+the best label-free repair (harmonic mean H of labelled and never-labelled IoU), so we built it. On never-labelled
+training pixels, each labelled word is trained towards the zero-label model's score for that word instead of towards
+0, and the never-labelled words are scored with the published weights at inference. Against the best repair without
+retraining it adds H on \anAonePass{} of the four datasets that lose (Vaihingen \anSABHVaih, UAVid \anSABHUav, DLRSD
+\anSABHDlr; LoveDA \anSABHLove), keeps the whole labelled gain everywhere (\anKeptLo{} to \anKeptHi{} of it), and on
+UAVid avoids the negatives' cost to labelled classes (\anANLabUav). Applying the same term on every pixel, labelled
+ones included, is worse on all four (UAVid \anSASEvHUav). Against the negatives it wins on only \anAtwoPass{} of four
+(UAVid \anSANHUav, DLRSD \anSANHDlr; LoveDA \anSANHLove, Vaihingen \anSANHVaih): on LoveDA the anchored model itself
+is ahead of the negatives (\anANHLove), and scoring the never-labelled words with the published weights takes that
+away, as it did for the plain fine-tune. We therefore report the anchor and the negatives as two training-time
+repairs and claim neither as a method.
 
 The frozen fused model is different in kind: its network has a fixed list of classes, and under Eq.~(\ref{eq:fuse})
 an unlabelled class gets the network's near-zero probability and is erased (\rvUnaiveHi{} to \rvUnaiveLo{}). Giving
@@ -760,7 +770,8 @@ predicted that the frozen fused model would still lead with labels from one Love
 be the safer arm there; neither held. With a third of
 the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. We
 predicted that never-labelled pixels used as negatives would cost the open vocabulary nothing on four datasets; it
-held on three (DLRSD \ngUPDlr). On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
+held on three (DLRSD \ngUPDlr). We predicted that the anchor would beat the negatives on three of the four datasets
+that lose never-labelled classes; it did on \anAtwoPass{} (LoveDA \anSANHLove). On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
 did not (\dqMfive). In each
 case the pre-registered consequence was applied, and no second variant was tried on the same unit.
 
