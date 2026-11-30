@@ -264,6 +264,11 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      −1.40 / −0.20 / +11.40 / +10.09. Branch: both are training-time remedies, no method claim. Cause of A2
      (`ANCHOR_A2_CAUSE.md`): no code fault; scope at inference costs LoveDA (A − N +1.04, SA − N −1.40), as scope
      did in phase 0; Vaihingen a tie. Unscoped A vs N is descriptive only; an A-or-SA rule needs a new pre-registration.
+  11. map-scale label propagation through SAM 3's tracker memory, phase 0 (`prereg/predict_memory_prop.md`, Q1-Q5;
+     user's "start with the work go ahead" 30 Nov): a labelled tile is frame 0 of a path of half-overlapping crops; its
+     masks are carried by the frozen tracker to targets 1-3 tiles away; arms P, TP (primary), T, J (jump), D (other
+     area). Potsdam, Vaihingen, LoveDA (layout). Prior art read: `docs/PRIOR_ART_MEMORY.md`. Self-test with six-bug
+     mutation check. `scripts/run_memory_prop.sh`, log `~/logs/memory_prop.log`, ~3 h, stop at 8 h.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
