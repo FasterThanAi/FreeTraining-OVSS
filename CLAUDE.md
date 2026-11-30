@@ -273,6 +273,10 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      gates exact (G-self 99.67-99.94, G-pub 1.000000). TP − P at d=1: Potsdam +7.00, Vaihingen +3.61, LoveDA +5.24 n.s.;
      d=2: −0.81 / −3.38 / −6.35; d=3 LoveDA −10.69 (decay, no code fault). Other-area anchor (D) far below P. Branch:
      phase 1 (in-area labels, FT/FTS at 5/25 tiles) needs its own pre-registration; propagation radius must be named.
+  12. propagation phase 1 (`prereg/predict_memory_prop1.md`, M1-M5; user's "yes start" 1 Dec): labelled tiles drawn
+     inside the map (n = 5, 25; 3 draws), radius one tile, propagation alone (PR) and on top of the recorded fine-tune
+     (FTPR), targets and whole map. FTS not included (would pass a day). Self-test mutation-checked (nine bugs).
+     `scripts/run_memory_prop1.sh`, log `~/logs/memory_prop1.log`, ~5 GPU-hours, stop at 10 h.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
