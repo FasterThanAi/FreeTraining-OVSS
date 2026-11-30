@@ -1,0 +1,16 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev uavid draw 0: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 193 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev uavid draw 0 (U / Lab / H): P 59.06/57.97/58.51, X 61.46/65.02/63.19, SX 62.90/66.97/64.87, DX 58.68/63.92/61.19, OX 63.59/67.98/65.71; 40 min
+  Ev uavid draw 1: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 175 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev uavid draw 1 (U / Lab / H): P 59.06/57.97/58.51, X 60.83/64.91/62.80, SX 63.56/67.85/65.63, DX 58.77/64.46/61.49, OX 64.31/68.94/66.54; 40 min
+  Ev uavid draw 2: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 180 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev uavid draw 2 (U / Lab / H): P 59.06/57.97/58.51, X 61.09/65.61/63.27, SX 63.14/67.67/65.33, DX 58.74/64.35/61.42, OX 63.86/68.90/66.28; 40 min

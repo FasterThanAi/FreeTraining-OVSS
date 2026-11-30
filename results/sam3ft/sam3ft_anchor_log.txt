@@ -1,0 +1,230 @@
+######## waiting for the GPU  Mon Nov 30 02:07:40 AM IST 2026
+  GPU free  Mon Nov 30 02:07:40 AM IST 2026
+######## 0 self-test, pre-checks, files, paths, disk  Mon Nov 30 02:07:40 AM IST 2026
+  code: d048bcb (sam3ft_anchor.py), pre-registration d048bcb
+  pre-checks pass (G-sub, G-pubτ, G-pub on 3 tiles; phase 0, N and P3 files agree)
+  disk: 10 GB free
+######## 1 smoke  Mon Nov 30 02:11:02 AM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A loveda draw 0: never labelled ['road', 'forest']; 2 calibration tiles, 2 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 16 maps, 3 MB, 2 s; range 0.0000 .. 0.9609
+      step 1/3: mean loss 0.46642, grad norm 5.469, lr x0.007 (2 s)
+      step 2/3: mean loss 0.49714, grad norm 6.131, lr x0.010 (4 s)
+      step 3/3: mean loss 0.48020, grad norm 5.365, lr x0.007 (6 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A loveda draw 0 (U / Lab / H): P 29.19/59.29/39.12, X 29.16/59.16/39.06, SX 29.19/59.13/39.08, DX 29.19/59.13/39.08, OX 29.19/59.52/39.17; 1 min
+  smoke ok
+######## 2 runs  Mon Nov 30 02:12:14 AM IST 2026
+#### A loveda  Mon Nov 30 02:12:14 AM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A loveda draw 0: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 176 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A loveda draw 0 (U / Lab / H): P 42.13/54.43/47.50, X 43.96/65.32/52.55, SX 42.44/65.20/51.41, DX 42.35/65.19/51.35, OX 44.36/65.53/52.91; 46 min
+  A loveda draw 1: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 182 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A loveda draw 1 (U / Lab / H): P 42.74/51.71/46.80, X 46.78/65.18/54.47, SX 42.12/64.86/51.08, DX 43.00/64.91/51.73, OX 46.23/64.86/53.98; 47 min
+  A loveda draw 2: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 178 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A loveda draw 2 (U / Lab / H): P 43.85/46.30/45.04, X 48.87/63.48/55.22, SX 44.65/63.41/52.40, DX 43.89/63.37/51.86, OX 46.00/63.10/53.21; 47 min
+ANCHOR A loveda DONE
+#### A potsdam  Mon Nov 30 04:31:57 AM IST 2026  (2 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A potsdam draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 114 s; range 0.0000 .. 0.9844
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A potsdam draw 0 (U / Lab / H): P 81.55/54.49/65.33, X 85.39/75.17/79.96, SX 84.73/74.80/79.46, DX 81.46/74.90/78.04, OX 88.20/75.78/81.52; 26 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  A potsdam draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 113 s; range 0.0000 .. 0.9805
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A potsdam draw 1 (U / Lab / H): P 81.83/55.35/66.03, X 85.40/74.72/79.70, SX 83.60/74.26/78.65, DX 81.86/74.86/78.20, OX 87.57/75.86/81.29; 26 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  A potsdam draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 110 s; range 0.0000 .. 0.9805
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A potsdam draw 2 (U / Lab / H): P 83.01/58.11/68.36, X 87.50/75.58/81.11, SX 86.53/75.20/80.47, DX 82.99/74.99/78.79, OX 89.55/76.16/82.31; 25 min
+ANCHOR A potsdam DONE
+#### A vaihingen  Mon Nov 30 05:49:57 AM IST 2026  (3 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A vaihingen draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 112 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A vaihingen draw 0 (U / Lab / H): P 77.96/69.83/73.67, X 81.69/79.38/80.52, SX 82.07/79.19/80.60, DX 78.01/78.85/78.43, OX 84.54/80.18/82.30; 26 min
+  cache meta: bg_idx=5
+  A vaihingen draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 105 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A vaihingen draw 1 (U / Lab / H): P 77.84/69.11/73.22, X 81.43/79.44/80.42, SX 81.71/79.34/80.51, DX 77.95/78.85/78.40, OX 83.66/80.21/81.89; 25 min
+  cache meta: bg_idx=5
+  A vaihingen draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 105 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A vaihingen draw 2 (U / Lab / H): P 77.47/68.93/72.96, X 81.27/79.11/80.18, SX 81.48/79.05/80.25, DX 77.49/78.71/78.09, OX 84.02/80.02/81.97; 24 min
+ANCHOR A vaihingen DONE
+#### A uavid  Mon Nov 30 07:04:58 AM IST 2026  (4 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A uavid draw 0: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 174 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A uavid draw 0 (U / Lab / H): P 59.06/57.97/58.51, X 59.02/61.58/60.28, SX 69.16/70.24/69.70, DX 58.66/64.37/61.38, OX 73.31/72.29/72.79; 39 min
+  A uavid draw 1: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 159 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A uavid draw 1 (U / Lab / H): P 59.06/57.97/58.51, X 59.98/63.03/61.46, SX 68.93/70.36/69.64, DX 58.63/64.50/61.43, OX 73.01/72.28/72.65; 40 min
+  A uavid draw 2: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 185 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A uavid draw 2 (U / Lab / H): P 59.06/57.97/58.51, X 58.60/61.62/60.07, SX 69.07/70.18/69.62, DX 58.64/64.30/61.34, OX 72.92/72.12/72.52; 40 min
+ANCHOR A uavid DONE
+#### A dlrsd  Mon Nov 30 09:03:22 AM IST 2026  (6 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 2200 maps, 348 MB, 205 s; range 0.0000 .. 1.0000
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A dlrsd draw 0 (U / Lab / H): P 25.02/42.27/31.43, X 27.20/48.89/34.95, SX 27.28/53.96/36.24, DX 25.59/46.92/33.12, OX 28.45/56.59/37.86; 50 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  A dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 2200 maps, 348 MB, 202 s; range 0.0000 .. 1.0000
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A dlrsd draw 1 (U / Lab / H): P 28.18/44.78/34.59, X 29.30/56.96/38.70, SX 30.63/60.39/40.65, DX 29.75/52.64/38.02, OX 32.42/62.80/42.76; 51 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  A dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 2200 maps, 348 MB, 198 s; range 0.0000 .. 1.0000
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A dlrsd draw 2 (U / Lab / H): P 31.08/47.40/37.54, X 32.84/61.71/42.87, SX 37.47/63.87/47.23, DX 31.57/55.49/40.24, OX 38.84/64.17/48.39; 51 min
+ANCHOR A dlrsd DONE
+#### Ev loveda  Mon Nov 30 11:34:41 AM IST 2026  (9 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev loveda draw 0: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 161 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev loveda draw 0 (U / Lab / H): P 42.13/54.43/47.50, X 42.81/63.28/51.07, SX 41.61/63.20/50.18, DX 42.32/63.21/50.70, OX 42.26/63.69/50.81; 43 min
+  Ev loveda draw 1: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 163 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev loveda draw 1 (U / Lab / H): P 42.74/51.71/46.80, X 43.93/63.31/51.87, SX 42.49/63.21/50.82, DX 42.99/63.20/51.17, OX 42.88/63.38/51.15; 43 min
+  Ev loveda draw 2: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 160 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev loveda draw 2 (U / Lab / H): P 43.85/46.30/45.04, X 42.10/59.02/49.15, SX 43.56/58.88/50.07, DX 43.85/58.86/50.26, OX 43.71/58.82/50.15; 44 min
+ANCHOR Ev loveda DONE
+#### Ev potsdam  Mon Nov 30 01:45:47 PM IST 2026  (11 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev potsdam draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 103 s; range 0.0000 .. 0.9844
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev potsdam draw 0 (U / Lab / H): P 81.55/54.49/65.33, X 83.49/73.79/78.34, SX 82.63/73.39/77.73, DX 81.45/73.52/77.28, OX 85.33/74.15/79.34; 25 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  Ev potsdam draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 109 s; range 0.0000 .. 0.9805
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev potsdam draw 1 (U / Lab / H): P 81.83/55.35/66.03, X 85.47/74.24/79.46, SX 83.57/74.00/78.50, DX 81.83/74.12/77.78, OX 85.36/74.75/79.70; 25 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  Ev potsdam draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 106 s; range 0.0000 .. 0.9805
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev potsdam draw 2 (U / Lab / H): P 83.01/58.11/68.36, X 84.80/74.58/79.36, SX 84.21/74.15/78.86, DX 82.98/74.08/78.28, OX 86.59/75.11/80.44; 25 min
+ANCHOR Ev potsdam DONE
+#### Ev vaihingen  Mon Nov 30 03:01:10 PM IST 2026  (12 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev vaihingen draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 102 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev vaihingen draw 0 (U / Lab / H): P 77.96/69.83/73.67, X 81.67/78.94/80.28, SX 81.01/78.70/79.84, DX 77.99/78.34/78.16, OX 82.74/79.58/81.13; 25 min
+  cache meta: bg_idx=5
+  Ev vaihingen draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 107 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev vaihingen draw 1 (U / Lab / H): P 77.84/69.11/73.22, X 80.23/78.37/79.29, SX 80.43/78.20/79.30, DX 77.86/77.79/77.83, OX 81.92/79.05/80.46; 25 min
+  cache meta: bg_idx=5
+  Ev vaihingen draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 100 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev vaihingen draw 2 (U / Lab / H): P 77.47/68.93/72.96, X 80.08/79.00/79.54, SX 80.50/78.99/79.74, DX 77.49/78.44/77.96, OX 81.81/79.52/80.65; 24 min
+ANCHOR Ev vaihingen DONE
+#### Ev uavid  Mon Nov 30 04:15:00 PM IST 2026  (14 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev uavid draw 0: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 193 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev uavid draw 0 (U / Lab / H): P 59.06/57.97/58.51, X 61.46/65.02/63.19, SX 62.90/66.97/64.87, DX 58.68/63.92/61.19, OX 63.59/67.98/65.71; 40 min
+  Ev uavid draw 1: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 175 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev uavid draw 1 (U / Lab / H): P 59.06/57.97/58.51, X 60.83/64.91/62.80, SX 63.56/67.85/65.63, DX 58.77/64.46/61.49, OX 64.31/68.94/66.54; 40 min
+  Ev uavid draw 2: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1000 maps, 158 MB, 180 s; range 0.0000 .. 1.0000
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev uavid draw 2 (U / Lab / H): P 59.06/57.97/58.51, X 61.09/65.61/63.27, SX 63.14/67.67/65.33, DX 58.74/64.35/61.42, OX 63.86/68.90/66.28; 40 min
+ANCHOR Ev uavid DONE
+#### Ev dlrsd  Mon Nov 30 06:16:06 PM IST 2026  (16 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 2200 maps, 348 MB, 206 s; range 0.0000 .. 1.0000
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev dlrsd draw 0 (U / Lab / H): P 25.02/42.27/31.43, X 27.40/47.02/34.62, SX 26.49/49.57/34.53, DX 25.18/44.34/32.12, OX 27.53/52.27/36.06; 51 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  Ev dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 2200 maps, 348 MB, 204 s; range 0.0000 .. 1.0000
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev dlrsd draw 1 (U / Lab / H): P 28.18/44.78/34.59, X 29.19/51.27/37.20, SX 28.69/52.56/37.12, DX 28.50/47.26/35.56, OX 31.82/55.53/40.46; 50 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  Ev dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 2200 maps, 348 MB, 189 s; range 0.0000 .. 1.0000
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev dlrsd draw 2 (U / Lab / H): P 31.08/47.40/37.54, X 33.45/55.55/41.75, SX 35.92/58.08/44.39, DX 31.45/51.89/39.17, OX 36.47/58.07/44.80; 51 min
+ANCHOR Ev dlrsd DONE
+######## 3 scorecard  Mon Nov 30 08:48:37 PM IST 2026
+| A1 | ⭐ | the anchor beats the best known label-free remedy: SA − B on H ≥ +1.0, interval above 0 and above ν_H, on ≥ 3 of the 4 losing datasets | loveda -0.30 [-0.91, +0.31] (B = CSf, ν_H 0.22), vaihingen +2.09 [+1.53, +2.70] (B = CSf, ν_H 0.24), uavid +6.34 [+4.61, +7.79] (B = E, ν_H 0.04), dlrsd +4.36 [+2.35, +6.52] (B = E, ν_H 0.82) | ✅ |
+| A2 | ⭐ | the anchor beats the free negatives: SA − N on H > 0, interval above 0, on ≥ 3 of the 4 losing datasets | loveda -1.40 [-2.28, -0.52], vaihingen -0.20 [-0.42, +0.07], uavid +11.40 [+8.84, +13.48], dlrsd +10.09 [+7.56, +12.61] | ⛔ |
+| A3 |  | the anchor keeps the labelled gain: kept(SA) ≥ 0.9 on ≥ 4 of 5 | loveda 1.02, potsdam 1.05, vaihingen 1.47, uavid 1.40, dlrsd 1.96 | ✅ |
+| A4 |  | on UAVid the soft target avoids the negatives' labelled cost: A − N on Lab ≥ +3.0, interval above 0 | uavid +3.35 [+2.67, +3.75] | ✅ |
+| A5 |  | only where nobody labelled: SA − SEv on H > 0, interval above 0, on ≥ 3 of the 4 losing datasets | loveda +1.27 [+0.81, +1.73], vaihingen +0.82 [+0.50, +1.18], uavid +4.37 [+2.83, +5.91], dlrsd +2.69 [+1.49, +4.03] | ✅ |
