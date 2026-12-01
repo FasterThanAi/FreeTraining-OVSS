@@ -1,0 +1,22 @@
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  draw 0: 89 paths, G-self 99.95, 2.2 min
+  draw 1: 83 paths, G-self 99.96, 4.3 min
+  draw 2: 80 paths, G-self 99.96, 6.2 min
+MEMPROP1 PROP DONE
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  G-P 2_13_0_0_512_512: grid rule vs segmentor decision agreement 0.999985
+  G-P 2_13_0_4096_512_4608: grid rule vs segmentor decision agreement 1.000000
+  G-P 2_13_0_5120_512_5632: grid rule vs segmentor decision agreement 1.000000
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 0 n=5: 17 targets, 200 rest tiles (weight 9.97); 1.43 s/step, 0.74 s/tile, peak 5758 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 0 n=25: 87 targets, 200 rest tiles (weight 9.52); 1.45 s/step, 0.72 s/tile, peak 5759 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 1 n=5: 16 targets, 200 rest tiles (weight 9.97); 1.61 s/step, 0.69 s/tile, peak 5758 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 1 n=25: 82 targets, 200 rest tiles (weight 9.54); 1.41 s/step, 0.67 s/tile, peak 5758 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 2 n=5: 15 targets, 200 rest tiles (weight 9.98); 1.37 s/step, 0.65 s/tile, peak 5758 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 2 n=25: 75 targets, 200 rest tiles (weight 9.58); 1.27 s/step, 0.67 s/tile, peak 5759 MB
+MEMPROP1 FT DONE

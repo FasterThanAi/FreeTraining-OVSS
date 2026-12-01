@@ -1,0 +1,22 @@
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  draw 0: 91 paths, G-self 99.63, 2.2 min
+  draw 1: 91 paths, G-self 99.63, 4.4 min
+  draw 2: 93 paths, G-self 99.65, 6.5 min
+MEMPROP1 PROP DONE
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  G-P 2522: grid rule vs segmentor decision agreement 0.999928
+  G-P 2526: grid rule vs segmentor decision agreement 1.000000
+  G-P 2529: grid rule vs segmentor decision agreement 0.999569
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 0 n=5: 18 targets, 200 rest tiles (weight 8.21); 2.07 s/step, 1.08 s/tile, peak 5901 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 0 n=25: 87 targets, 200 rest tiles (weight 7.76); 2.32 s/step, 0.99 s/tile, peak 5901 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 1 n=5: 19 targets, 200 rest tiles (weight 8.20); 2.19 s/step, 1.00 s/tile, peak 5900 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 1 n=25: 81 targets, 200 rest tiles (weight 7.79); 2.23 s/step, 1.00 s/tile, peak 5904 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 2 n=5: 17 targets, 200 rest tiles (weight 8.21); 2.18 s/step, 1.04 s/tile, peak 5900 MB
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  draw 2 n=25: 89 targets, 200 rest tiles (weight 7.75); 2.14 s/step, 1.00 s/tile, peak 5902 MB
+MEMPROP1 FT DONE
