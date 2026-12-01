@@ -277,6 +277,10 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      inside the map (n = 5, 25; 3 draws), radius one tile, propagation alone (PR) and on top of the recorded fine-tune
      (FTPR), targets and whole map. FTS not included (would pass a day). Self-test mutation-checked (nine bugs).
      `scripts/run_memory_prop1.sh`, log `~/logs/memory_prop1.log`, ~5 GPU-hours, stop at 10 h.
+     ⛔ SCORED 1 Dec 05:40 (`4ed5c4c`, `results/memory_prop/SCORECARD_phase1.md`, `READING_phase1.md`): M1 ⛔ M2 ⛔
+     M3 ✅ (+0.03/+0.04 whole map, negligible) M4 ⛔ M5 ⛔; gates exact; no code fault (PR reproduces phase 0, FT
+     reproduces the record). On the same targets FT beats propagation (PR − FT −4.46 / −4.70 / −0.77), so FTPR − FT
+     −1.52 / −2.08 / +0.73. Only 5 LoveDA tiles (where FT harms) gain +2.68. Direction CLOSED as a label use.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
