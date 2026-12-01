@@ -281,6 +281,10 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      M3 ✅ (+0.03/+0.04 whole map, negligible) M4 ⛔ M5 ⛔; gates exact; no code fault (PR reproduces phase 0, FT
      reproduces the record). On the same targets FT beats propagation (PR − FT −4.46 / −4.70 / −0.77), so FTPR − FT
      −1.52 / −2.08 / +0.73. Only 5 LoveDA tiles (where FT harms) gain +2.68. Direction CLOSED as a label use.
+  13. does the specification still matter once SAM 3 is fine-tuned? (`prereg/predict_spec_ft.md`, F1-F6; user 1 Dec):
+     only the query words differ (UAVid published words vs + definition nouns; six legend-swap cells name vs members),
+     recorded fine-tune otherwise; UAVid 5/25 + never-labelled unit, legend swap 25. Gates G-zero (records), G-rep
+     (recorded FT), G-restore. `scripts/run_spec_ft.sh`, log `~/logs/spec_ft.log`, ~19-20 GPU-hours, stop at 24 h.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
