@@ -285,6 +285,13 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      only the query words differ (UAVid published words vs + definition nouns; six legend-swap cells name vs members),
      recorded fine-tune otherwise; UAVid 5/25 + never-labelled unit, legend swap 25. Gates G-zero (records), G-rep
      (recorded FT), G-restore. `scripts/run_spec_ft.sh`, log `~/logs/spec_ft.log`, ~19-20 GPU-hours, stop at 24 h.
+     ⛔ SCORED 3 Dec 00:21 (`ccc37b2`, `results/spec_ft/SCORECARD.md`, `FAIL_CAUSE.md`): F1 ⛔ F2 ⛔ F3 ⛔ F4 ✅
+     F5 ⛔ F6 ⛔; gates exact, no code fault. Gap after FT(25) −0.41 to +0.38, every interval contains 0 (zero-label
+     +2.43 to +22.13): fine-tuning absorbs the specification. Never-labelled unit: D − P −10.07 never-labelled,
+     −3.79 labelled. The extra untrained words drift (road takes clutter/building, vegetation takes tree 25% → 41%).
+     Definitions for never-labelled classes are unsafe after fine-tuning. Anchor25 keeps the published words.
+  14. anchor + scope at 25 tiles (`prereg/predict_sam3ft_anchor25.md`, Q1-Q5, G-room hard stop; written 2 Dec,
+     `ab0feab`): script and runner owed; ~12-16 GPU-hours, stop at 20 h; launch needs the user's go-ahead.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
