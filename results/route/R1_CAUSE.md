@@ -6,7 +6,7 @@ Checks:
 - Self-test passes (planted shares recovered exactly; a mutated ignore set changes o(L); permutation p behaves at
   rho = +1 and −1).
 - G-unit: the never-labelled classes from `sb.unseen_classes` equal the recorded `U` on 5 of 5.
-- The outcome column is the recorded table: e.g. UAVid `tree` A 48.89 / N 40.24 and LoVEDA `agricultural`
+- The outcome column is the recorded table: e.g. UAVid `tree` A 48.89 / N 40.24 and LoveDA `agricultural`
   67.17 / 68.06 equal `results/sam3ft/SCORECARD_anchor.md`.
 - Published land-cover on the training tiles is in the expected range (LoveDA 46.3–50.1, UAVid 56.07 on all three
   draws because UAVid's 200 calibration frames are one set).
