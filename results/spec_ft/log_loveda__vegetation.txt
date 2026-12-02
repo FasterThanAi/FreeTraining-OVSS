@@ -1,0 +1,53 @@
+#### loveda__vegetation_NAME: 9 words over 6 classes
+  loveda__vegetation_NAME G-zero (draw 0, stride 8): 49.36 vs record 49.36 ✅
+  loveda__vegetation_NAME draw 0: zero-label land-cover 49.38 (0.91 s/tile)
+      step 50/250: mean BCE 0.26228, grad norm 2.230, lr x0.632 (105 s)
+      step 100/250: mean BCE 0.17303, grad norm 1.372, lr x0.447 (208 s)
+      step 150/250: mean BCE 0.12839, grad norm 1.053, lr x0.365 (308 s)
+      step 200/250: mean BCE 0.10469, grad norm 1.392, lr x0.316 (424 s)
+      step 250/250: mean BCE 0.09348, grad norm 0.391, lr x0.014 (523 s)
+  loveda__vegetation_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__vegetation_NAME draw 0 n25: FT 54.82 (25 tiles, 250 steps, 2.09 s/step, peak 5842 MB)
+  loveda__vegetation_NAME draw 1: zero-label land-cover 47.81 (0.88 s/tile)
+      step 50/250: mean BCE 0.28783, grad norm 0.922, lr x0.632 (99 s)
+      step 100/250: mean BCE 0.19429, grad norm 2.134, lr x0.447 (202 s)
+      step 150/250: mean BCE 0.14363, grad norm 1.534, lr x0.365 (312 s)
+      step 200/250: mean BCE 0.11121, grad norm 0.848, lr x0.316 (419 s)
+      step 250/250: mean BCE 0.09452, grad norm 0.290, lr x0.014 (520 s)
+  loveda__vegetation_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__vegetation_NAME draw 1 n25: FT 57.78 (25 tiles, 250 steps, 2.08 s/step, peak 5836 MB)
+  loveda__vegetation_NAME draw 2: zero-label land-cover 44.61 (0.89 s/tile)
+      step 50/250: mean BCE 0.28824, grad norm 1.029, lr x0.632 (115 s)
+      step 100/250: mean BCE 0.18434, grad norm 2.593, lr x0.447 (229 s)
+      step 150/250: mean BCE 0.13149, grad norm 2.264, lr x0.365 (337 s)
+      step 200/250: mean BCE 0.10320, grad norm 4.692, lr x0.316 (433 s)
+      step 250/250: mean BCE 0.09101, grad norm 0.087, lr x0.014 (550 s)
+  loveda__vegetation_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__vegetation_NAME draw 2 n25: FT 57.15 (25 tiles, 250 steps, 2.20 s/step, peak 5842 MB)
+#### loveda__vegetation_DEF: 11 words over 6 classes
+  loveda__vegetation_DEF G-zero (draw 0, stride 8): 53.61 vs record 53.61 ✅
+  loveda__vegetation_DEF draw 0: zero-label land-cover 53.64 (1.00 s/tile)
+      step 50/250: mean BCE 0.33863, grad norm 3.439, lr x0.632 (105 s)
+      step 100/250: mean BCE 0.20413, grad norm 1.666, lr x0.447 (221 s)
+      step 150/250: mean BCE 0.14846, grad norm 0.321, lr x0.365 (341 s)
+      step 200/250: mean BCE 0.12498, grad norm 1.311, lr x0.316 (459 s)
+      step 250/250: mean BCE 0.10950, grad norm 0.358, lr x0.014 (580 s)
+  loveda__vegetation_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__vegetation_DEF draw 0 n25: FT 55.40 (25 tiles, 250 steps, 2.32 s/step, peak 9152 MB)
+  loveda__vegetation_DEF draw 1: zero-label land-cover 52.03 (0.94 s/tile)
+      step 50/250: mean BCE 0.36622, grad norm 1.497, lr x0.632 (117 s)
+      step 100/250: mean BCE 0.22567, grad norm 4.878, lr x0.447 (226 s)
+      step 150/250: mean BCE 0.16123, grad norm 1.949, lr x0.365 (344 s)
+      step 200/250: mean BCE 0.12599, grad norm 1.843, lr x0.316 (470 s)
+      step 250/250: mean BCE 0.10820, grad norm 0.454, lr x0.014 (575 s)
+  loveda__vegetation_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__vegetation_DEF draw 1 n25: FT 57.79 (25 tiles, 250 steps, 2.30 s/step, peak 9147 MB)
+  loveda__vegetation_DEF draw 2: zero-label land-cover 48.04 (1.01 s/tile)
+      step 50/250: mean BCE 0.37744, grad norm 1.981, lr x0.632 (139 s)
+      step 100/250: mean BCE 0.23008, grad norm 1.500, lr x0.447 (264 s)
+      step 150/250: mean BCE 0.15625, grad norm 3.108, lr x0.365 (387 s)
+      step 200/250: mean BCE 0.12474, grad norm 2.874, lr x0.316 (501 s)
+      step 250/250: mean BCE 0.10937, grad norm 0.062, lr x0.014 (603 s)
+  loveda__vegetation_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__vegetation_DEF draw 2 n25: FT 57.68 (25 tiles, 250 steps, 2.41 s/step, peak 5877 MB)
+SPECFT loveda__vegetation DONE

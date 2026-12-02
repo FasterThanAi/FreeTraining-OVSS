@@ -1,0 +1,53 @@
+#### loveda__built_up_area_NAME: 9 words over 6 classes
+  loveda__built_up_area_NAME G-zero (draw 0, stride 8): 40.97 vs record 40.97 ✅
+  loveda__built_up_area_NAME draw 0: zero-label land-cover 40.99 (0.88 s/tile)
+      step 50/250: mean BCE 0.27473, grad norm 1.844, lr x0.632 (95 s)
+      step 100/250: mean BCE 0.17842, grad norm 1.118, lr x0.447 (206 s)
+      step 150/250: mean BCE 0.13679, grad norm 0.263, lr x0.365 (306 s)
+      step 200/250: mean BCE 0.11531, grad norm 5.560, lr x0.316 (400 s)
+      step 250/250: mean BCE 0.09743, grad norm 0.562, lr x0.014 (499 s)
+  loveda__built_up_area_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__built_up_area_NAME draw 0 n25: FT 52.71 (25 tiles, 250 steps, 1.99 s/step, peak 5841 MB)
+  loveda__built_up_area_NAME draw 1: zero-label land-cover 40.03 (0.88 s/tile)
+      step 50/250: mean BCE 0.30193, grad norm 0.865, lr x0.632 (97 s)
+      step 100/250: mean BCE 0.21885, grad norm 1.191, lr x0.447 (199 s)
+      step 150/250: mean BCE 0.15508, grad norm 0.650, lr x0.365 (291 s)
+      step 200/250: mean BCE 0.12014, grad norm 0.798, lr x0.316 (388 s)
+      step 250/250: mean BCE 0.10315, grad norm 0.693, lr x0.014 (494 s)
+  loveda__built_up_area_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__built_up_area_NAME draw 1 n25: FT 54.23 (25 tiles, 250 steps, 1.98 s/step, peak 5845 MB)
+  loveda__built_up_area_NAME draw 2: zero-label land-cover 35.09 (0.86 s/tile)
+      step 50/250: mean BCE 0.30536, grad norm 1.713, lr x0.632 (95 s)
+      step 100/250: mean BCE 0.18425, grad norm 5.341, lr x0.447 (181 s)
+      step 150/250: mean BCE 0.13834, grad norm 1.949, lr x0.365 (282 s)
+      step 200/250: mean BCE 0.11448, grad norm 3.566, lr x0.316 (377 s)
+      step 250/250: mean BCE 0.09972, grad norm 0.087, lr x0.014 (485 s)
+  loveda__built_up_area_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__built_up_area_NAME draw 2 n25: FT 52.41 (25 tiles, 250 steps, 1.94 s/step, peak 5845 MB)
+#### loveda__built_up_area_DEF: 11 words over 6 classes
+  loveda__built_up_area_DEF G-zero (draw 0, stride 8): 48.04 vs record 48.04 ✅
+  loveda__built_up_area_DEF draw 0: zero-label land-cover 48.06 (0.97 s/tile)
+      step 50/250: mean BCE 0.29702, grad norm 1.463, lr x0.632 (107 s)
+      step 100/250: mean BCE 0.18519, grad norm 1.086, lr x0.447 (219 s)
+      step 150/250: mean BCE 0.14249, grad norm 0.418, lr x0.365 (335 s)
+      step 200/250: mean BCE 0.11929, grad norm 2.755, lr x0.316 (443 s)
+      step 250/250: mean BCE 0.10492, grad norm 0.774, lr x0.014 (556 s)
+  loveda__built_up_area_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__built_up_area_DEF draw 0 n25: FT 53.09 (25 tiles, 250 steps, 2.22 s/step, peak 9153 MB)
+  loveda__built_up_area_DEF draw 1: zero-label land-cover 46.82 (0.98 s/tile)
+      step 50/250: mean BCE 0.31823, grad norm 0.867, lr x0.632 (109 s)
+      step 100/250: mean BCE 0.21319, grad norm 3.711, lr x0.447 (228 s)
+      step 150/250: mean BCE 0.15174, grad norm 1.067, lr x0.365 (325 s)
+      step 200/250: mean BCE 0.12193, grad norm 1.192, lr x0.316 (441 s)
+      step 250/250: mean BCE 0.10291, grad norm 0.227, lr x0.014 (563 s)
+  loveda__built_up_area_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__built_up_area_DEF draw 1 n25: FT 52.34 (25 tiles, 250 steps, 2.25 s/step, peak 9151 MB)
+  loveda__built_up_area_DEF draw 2: zero-label land-cover 42.77 (1.01 s/tile)
+      step 50/250: mean BCE 0.31944, grad norm 1.590, lr x0.632 (137 s)
+      step 100/250: mean BCE 0.19504, grad norm 2.923, lr x0.447 (265 s)
+      step 150/250: mean BCE 0.14474, grad norm 2.253, lr x0.365 (371 s)
+      step 200/250: mean BCE 0.11733, grad norm 6.232, lr x0.316 (489 s)
+      step 250/250: mean BCE 0.10454, grad norm 0.038, lr x0.014 (599 s)
+  loveda__built_up_area_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  loveda__built_up_area_DEF draw 2 n25: FT 52.69 (25 tiles, 250 steps, 2.40 s/step, peak 5878 MB)
+SPECFT loveda__built_up_area DONE
