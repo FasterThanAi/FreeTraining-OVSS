@@ -92,6 +92,8 @@ def unit_spec(tag):
         return dict(n=n, steps=STEPS[n], lr=1.0, top=0, unseen=False, sb_unit='n%d' % n)
     if tag == 'U':
         return dict(n=200, steps=STEPS[200], lr=1.0, top=0, unseen=True, sb_unit='U')
+    if tag == 'U25':    # prereg/predict_sam3ft_anchor25.md: FT(25)'s tiles, order and seed, a third never labelled
+        return dict(n=25, steps=STEPS[25], lr=1.0, top=0, unseen=True, sb_unit='n25')
     if tag == 'E25':
         return dict(n=25, steps=STEPS[25], lr=1.0, top=TOP, unseen=False, sb_unit='n25')
     if tag in HIND:

@@ -88,3 +88,50 @@ scoring, three arms → **≈ 12-16 GPU-hours; stop with ASK_USER at 20 h.** FT_
 (≈ 4-5 h), then G-room, then N, then A. Weights not kept. Launch only after the specification run has finished, with
 the user's go-ahead. Results `results/sam3ft/SCORECARD_anchor25.md`, log `~/logs/sam3ft_anchor25.log`, outputs
 `~/fable_outputs/sam3ft_anchor25/`.
+
+## Amendment A1 (3 Dec 2026, before any code for this unit has run on a GPU and before any 25-tile never-labelled score exists)
+
+Written with the script (`scripts/sam3ft_anchor25.py`), after `results/spec_ft/FAIL_CAUSE.md` and before the launch.
+
+1. **G-rep is replaced. This is a gate-design fault, found in the records before running.**
+   - The gate said FT_U25's labelled land-cover must lie within 3.0 of the recorded FT(25), and that a larger gap means
+     the unit is wired wrong. The recorded 200-tile units refute that premise. Labelled mIoU, never-labelled unit minus
+     all-labelled FT(200), mean of three draws, from the recorded `F_*_U.npz` and `F_*_n200.npz`:
+
+     | LoveDA | Potsdam | Vaihingen | UAVid | DLRSD |
+     |---|---|---|---|---|
+     | +0.48 | −1.46 | −3.76 | −2.41 | −15.04 |
+
+   - Ignoring a third of the classes changes the labelled classes for real, so the old gate would stop on an effect,
+     not on a wiring fault.
+   - It is replaced by two checks:
+     - **G-unit (CPU, every draw):** the unit's tiles (in order), seed, steps, learning rate and trained blocks equal
+       the recorded FT(25)'s metadata. The EV300 tiles equal FT(25)'s and Stage B's. `filecheck` passes on 15 of 15
+       draws.
+     - **G-rep′ (GPU, draw 0 of each dataset, ≈ 1.25 GPU-hours):** this script's training and scoring path, with the
+       ignore set empty, reproduces the recorded FT(25) land-cover within 1.0 (the specification run's tolerance).
+   - FT_U25 − FT(25) on labelled classes stays descriptive, as §4 already says.
+2. **P is the published weights, with tau set by the unit's rule on the unit's 25 tiles.**
+   - The rule: labelled tau refitted with never-labelled rows zeroed; never-labelled tau published.
+   - This is how P_U is defined at 200 tiles (`sam3ft_scope.fit_u`), and it is the same rule every trained arm uses.
+   - PA (published tau) is reported, and G-zero checks it exactly against the recorded P_A.
+3. **O (G-room) is the bound computed on FT_U25.** True never-labelled pixels are decided as P, and every other pixel as
+   scope on FT_U25. This is phase 0's O.
+4. **Q2's max(N_U25, B) is picked per dataset by mean H over the three draws.** The interval is SA minus that arm.
+   - B is computed on FT_U25 with phase 0's rules: E with FC-CLIP's defaults; deferral; CSf with γ label-free.
+5. **Unchanged from phase 1:**
+   - kept(SA) counts as not kept when FT's labelled gain over P is ≤ 0.
+   - G-teacher recomputes the teacher on 5 tiles, limit 0.02.
+6. **The specification run scored F5 ⛔** (definitions cost never-labelled classes −10.07 after fine-tuning). By the §1
+   branch, no definition vocabulary is added. The run uses the published words.
+7. **G-cpu as run:**
+   - `sam3ft_anchor25.py selftest` passes, covering:
+     - with the ignore set empty, the U25 call equals `train_ft` of the n25 unit bit for bit;
+     - with the anchor off, A's loop equals FT_U25;
+     - with a zero teacher, A equals N;
+     - the scorecard logic on fake units.
+   - `sam3ft_anchor25_mutate.py`: 10 injected bugs, 10 caught. A first version had a mutation ("N with an empty ignore
+     set") that turned out to be equivalent: skipped words plus non-ignored pixels already make them negatives, bit for
+     bit. It was replaced. It also showed that the Q4 test world did not test SA − P alone, so that test was added.
+8. **Budget:** ≈ 13-17 GPU-hours with G-rep′. The stop with ASK_USER at 20 h is unchanged.
+   - Order: G-rep′ on five datasets, then FT_U25 on five, then G-room, then N, then A.
