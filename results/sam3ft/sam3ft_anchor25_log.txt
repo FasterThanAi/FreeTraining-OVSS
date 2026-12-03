@@ -1,0 +1,54 @@
+######## waiting for the GPU  Thu Dec  3 09:04:13 AM IST 2026
+  GPU free  Thu Dec  3 09:04:14 AM IST 2026
+######## 0 self-test, mutation check, file check, committed code, paths, disk  Thu Dec  3 09:04:14 AM IST 2026
+  code: 73ffab5 (sam3ft_anchor25.py), pre-registration 73ffab5
+  self-tests PASS, mutation check 10 of 10, G-unit 15 of 15 draws
+  disk: 10 GB free
+######## 1 smoke: FT and A, 2 tiles, 3 steps  Thu Dec  3 09:05:26 AM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT loveda draw 0: never labelled ['road', 'forest']; 2 calibration tiles (= FT(25)'s), 2 evaluation tiles; G-unit ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 0 (U / Lab / H): P 29.19/60.58/39.39, PA 29.19/47.01/36.01, X 29.18/56.48/38.48, SX 29.19/56.46/38.48, DX 29.19/56.46/38.48, OX 29.19/56.46/38.48, E 29.18/56.47/38.48, CSf 29.19/56.46/38.48; 0 min
+  smoke ok
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A loveda draw 0: never labelled ['road', 'forest']; 2 calibration tiles (= FT(25)'s), 2 evaluation tiles; G-unit ✅
+    teacher: 16 maps, 3 MB, 2 s; range 0.0000 .. 0.8906
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A loveda draw 0 (U / Lab / H): P 29.19/60.58/39.39, PA 29.19/47.01/36.01, X 29.18/56.47/38.48, SX 29.19/56.45/38.48, DX 29.19/56.45/38.48, OX 29.19/56.45/38.48; 1 min
+  smoke ok
+######## 2 G-rep' (draw 0, nothing ignored)  Thu Dec  3 09:07:00 AM IST 2026
+#### R loveda  Thu Dec  3 09:07:00 AM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R loveda draw 0: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' loveda draw 0: the U25 code path with nothing ignored 54.02 vs recorded FT(25) 54.35 (-0.32, limit 1.0) ✅
+ANCHOR25 R loveda DONE
+#### R potsdam  Thu Dec  3 09:23:39 AM IST 2026  (0 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R potsdam draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' potsdam draw 0: the U25 code path with nothing ignored 77.85 vs recorded FT(25) 77.76 (+0.09, limit 1.0) ✅
+ANCHOR25 R potsdam DONE
+#### R vaihingen  Thu Dec  3 09:33:56 AM IST 2026  (0 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R vaihingen draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' vaihingen draw 0: the U25 code path with nothing ignored 79.14 vs recorded FT(25) 79.60 (-0.46, limit 1.0) ✅
+ANCHOR25 R vaihingen DONE
+#### R uavid  Thu Dec  3 09:44:00 AM IST 2026  (0 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R uavid draw 0: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' uavid draw 0: the U25 code path with nothing ignored 68.44 vs recorded FT(25) 68.49 (-0.05, limit 1.0) ✅
+ANCHOR25 R uavid DONE
+#### R dlrsd  Thu Dec  3 09:56:44 AM IST 2026  (0 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' dlrsd draw 0: the U25 code path with nothing ignored 42.16 vs recorded FT(25) 43.19 (-1.03, limit 1.0) ⛔
+⛔ G-rep': the reproduction is -1.03 from the recorded FT(25)
+!! G-rep' dlrsd stopped (see /home/priyanshu/fable_outputs/sam3ft_anchor25/run_R_dlrsd.txt)
+SAM3FT_ANCHOR25_STOPPED  Thu Dec  3 10:17:47 AM IST 2026

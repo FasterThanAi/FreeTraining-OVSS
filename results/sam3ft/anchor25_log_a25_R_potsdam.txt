@@ -1,0 +1,4 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R potsdam draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' potsdam draw 0: the U25 code path with nothing ignored 77.85 vs recorded FT(25) 77.76 (+0.09, limit 1.0) ✅

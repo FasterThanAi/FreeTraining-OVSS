@@ -1,0 +1,16 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+    teacher: 275 maps, 44 MB, 22 s; range 0.0000 .. 0.9961
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 5 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A dlrsd draw 0 (U / Lab / H): P 25.02/36.50/29.69, PA 25.02/39.32/30.58, X 26.29/44.89/33.16, SX 25.24/46.99/32.85, DX 25.22/41.12/31.26, OX 28.61/48.50/35.99; 17 min
+  A dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+    teacher: 275 maps, 44 MB, 22 s; range 0.0000 .. 0.9961
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 5 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A dlrsd draw 1 (U / Lab / H): P 28.18/43.90/34.32, PA 28.18/44.02/34.36, X 28.36/42.14/33.90, SX 21.58/48.09/29.79, DX 28.20/44.91/34.64, OX 32.22/48.01/38.56; 17 min
+  A dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+    teacher: 275 maps, 44 MB, 23 s; range 0.0000 .. 0.9961
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 5 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A dlrsd draw 2 (U / Lab / H): P 31.08/48.93/38.01, PA 31.08/46.91/37.39, X 29.26/61.45/39.65, SX 28.30/63.35/39.13, DX 31.08/57.75/40.41, OX 39.11/69.53/50.06; 17 min

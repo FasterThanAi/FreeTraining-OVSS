@@ -1,0 +1,4 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R vaihingen draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' vaihingen draw 0: the U25 code path with nothing ignored 79.14 vs recorded FT(25) 79.60 (-0.46, limit 1.0) ✅

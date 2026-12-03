@@ -1,0 +1,4 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' dlrsd draw 0: the U25 code path with nothing ignored 42.16 vs recorded FT(25) 43.19 (-1.03, limit 1.0) ⛔

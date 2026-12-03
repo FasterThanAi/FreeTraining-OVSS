@@ -1,0 +1,4 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R loveda draw 0: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' loveda draw 0: the U25 code path with nothing ignored 54.02 vs recorded FT(25) 54.35 (-0.32, limit 1.0) ✅

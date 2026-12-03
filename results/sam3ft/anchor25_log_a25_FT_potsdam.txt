@@ -1,0 +1,10 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT potsdam draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 0 (U / Lab / H): P 81.55/54.53/65.36, PA 81.55/53.61/64.69, X 78.81/70.36/74.35, SX 72.96/67.97/70.38, DX 81.48/71.64/76.24, OX 89.84/72.55/80.27, E 80.85/70.38/75.25, CSf 79.96/71.45/75.47; 10 min
+  FT potsdam draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 1 (U / Lab / H): P 81.83/52.33/63.84, PA 81.83/55.37/66.05, X 84.17/72.85/78.10, SX 83.06/71.50/76.85, DX 81.78/72.67/76.96, OX 88.00/74.17/80.49, E 83.05/71.98/77.12, CSf 81.64/72.72/76.92; 10 min
+  FT potsdam draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 2 (U / Lab / H): P 83.01/57.63/68.03, PA 83.01/56.96/67.56, X 84.09/72.30/77.75, SX 78.64/69.87/74.00, DX 82.98/71.90/77.04, OX 91.72/73.04/81.32, E 83.10/71.50/76.86, CSf 82.12/71.81/76.62; 10 min

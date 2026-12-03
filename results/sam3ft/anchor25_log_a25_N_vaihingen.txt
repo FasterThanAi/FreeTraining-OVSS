@@ -1,0 +1,10 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  N vaihingen draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    N vaihingen draw 0 (U / Lab / H): P 77.96/69.90/73.71, PA 77.96/67.64/72.43, X 79.31/77.92/78.61, SX 81.33/77.54/79.39, DX 78.09/77.43/77.76, OX 84.29/78.59/81.34; 9 min
+  N vaihingen draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    N vaihingen draw 1 (U / Lab / H): P 77.84/69.42/73.39, PA 77.84/67.41/72.25, X 78.30/77.94/78.12, SX 81.24/77.47/79.31, DX 78.04/77.02/77.53, OX 82.91/78.07/80.42; 9 min
+  N vaihingen draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    N vaihingen draw 2 (U / Lab / H): P 77.47/68.93/72.95, PA 77.47/67.05/71.88, X 78.61/75.64/77.10, SX 81.30/75.70/78.40, DX 77.71/75.31/76.49, OX 83.07/76.31/79.55; 9 min

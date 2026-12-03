@@ -1,0 +1,10 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT loveda draw 0: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 0 (U / Lab / H): P 42.13/52.05/46.57, PA 42.13/53.30/47.06, X 35.17/56.77/43.44, SX 25.86/56.69/35.52, DX 42.71/56.66/48.71, OX 49.57/55.57/52.40, E 44.72/58.16/50.56, CSf 43.14/56.65/48.98; 21 min
+  FT loveda draw 1: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 1 (U / Lab / H): P 42.74/51.63/46.76, PA 42.74/51.32/46.64, X 42.83/55.78/48.45, SX 32.73/55.83/41.27, DX 42.86/55.77/48.47, OX 49.83/55.90/52.69, E 45.11/57.76/50.66, CSf 43.51/55.66/48.84; 21 min
+  FT loveda draw 2: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 2 (U / Lab / H): P 43.85/45.07/44.45, PA 43.85/45.77/44.79, X 38.23/53.95/44.75, SX 34.83/53.90/42.32, DX 44.11/53.87/48.50, OX 48.86/53.14/50.91, E 43.57/54.37/48.38, CSf 44.54/53.89/48.77; 20 min
