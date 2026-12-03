@@ -290,7 +290,7 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      +2.43 to +22.13): fine-tuning absorbs the specification. Never-labelled unit: D − P −10.07 never-labelled,
      −3.79 labelled. The extra untrained words drift (road takes clutter/building, vegetation takes tree 25% → 41%).
      Definitions for never-labelled classes are unsafe after fine-tuning. Anchor25 keeps the published words.
-  14. anchor + scope at 25 tiles (`prereg/predict_sam3ft_anchor25.md`, Q1-Q5, G-room hard stop; written 2 Dec,
+  14. anchor + scope at 25 tiles (`prereg/predict_sam3ft_anchor25.md`, Q1-Q5, G-room hard stop; written 2 Dec, `ab0feab`).
      Launched 3 Dec 09:04 (`73ffab5`); stopped at G-rep′ on DLRSD (−1.03, limit 1.0; other four within 0.46). Cause
      (`results/sam3ft/ANCHOR25_GREP_CAUSE.md`): no code fault. Recorded weights through our scoring path 43.20 vs 43.19;
      two same-seed retrains 42.16 / 43.35 (training noise 1.19 > tolerance, gate-design fault). Amendment A2 (`1b85146`):
