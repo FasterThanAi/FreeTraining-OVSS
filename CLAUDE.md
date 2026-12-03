@@ -304,7 +304,7 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      Q1 ✅ (SA − FT on H +3.72 / +5.14 / +13.78 / +6.23) Q2 ⛔ (1 of 4; UAVid +5.21, others ties) Q3 ✅ Q4 ⛔ (DLRSD
      SA − P −0.09, inside noise; scope costs DLRSD's never-labelled classes) Q5 ⛔ (3 of 5). Branch: per dataset, no
      general recipe. No code fault. Descriptive: SN ≥ SA on 3 of 5, SN − FT > 0 on 5 of 5 (known parts; no claim).
-     ~10.6 GPU-hours across three launches.
+     ~11.9 GPU-hours (09:04-10:17, diagnostic 10:25-10:56, 10:58-14:02, 14:05-21:10).
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
