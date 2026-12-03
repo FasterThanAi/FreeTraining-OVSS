@@ -306,6 +306,49 @@ def build():
     put('anStepLo', f"{min(AN[ds]['cost']['A']['s_per_step'] for ds in DS):.2f}", 'anchor A s per step (min)')
     put('anStepHi', f"{max(AN[ds]['cost']['A']['s_per_step'] for ds in DS):.2f}", 'anchor A s per step (max)')
 
+    # the anchor at 25 tiles (prereg/predict_sam3ft_anchor25.md + A1-A3, Q1-Q5; SCORECARD_anchor25.md). Prefix aq.
+    AQ = R('sam3ft/sam3ft_anchor25.json')
+    Q, L25 = AQ['per'], AQ['room']['L']
+    ARMNAME = dict(N='negatives', CSf='calibrated stacking', E='geometric ensemble', DFT='deferral')
+    for ds in DS:
+        t, c = TAG[ds], Q[ds]['ci']
+        for key, nm in [('FT|P|U', 'aqFTPU'), ('SA|FT|H', 'aqSAFTH'), ('SA|P|H', 'aqSAPH'), ('SA|maxNB|H', 'aqSAmaxH'),
+                        ('SA|N|H', 'aqSANH'), ('SN|FT|H', 'aqSNFTH'), ('SA|FT|Lab', 'aqSAFTLab')]:
+            put(nm + t, ci(c[key]), f'sam3ft_anchor25.json {ds} {key}')
+        put('aqMax' + t, ARMNAME[Q[ds]['maxNB']], f'sam3ft_anchor25.json {ds} maxNB (by mean H)')
+        k = Q[ds]['kept']['SA']
+        put('aqKept' + t, f'{k:.2f}' if k is not None else '---', f'sam3ft_anchor25.json {ds} kept(SA), None = undefined')
+        mn = Q[ds]['mean']
+        put('aqDefFTH' + t, sg(mn['DFT']['H'] - mn['FT']['H']), f'sam3ft_anchor25.json {ds} mean H DFT - FT (no interval)')
+        put('aqDefPH' + t, sg(mn['DFT']['H'] - mn['P']['H']), f'sam3ft_anchor25.json {ds} mean H DFT - P (no interval)')
+        put('aqOFTH' + t, ci(c['OFT|FT|H']), f'sam3ft_anchor25.json {ds} OFT|FT|H (G-room bound)')
+    put('aqLose', str(len(L25)), 'G-room losing set size (FT_U25 - P on U < -0.5)')
+    put('aqQone', str(sum(Q[ds]['ci']['SA|FT|H'][0] >= 1.0 and Q[ds]['ci']['SA|FT|H'][1] > 0 for ds in L25)),
+        'Q1: losing datasets with SA - FT on H >= +1.0, interval > 0')
+    put('aqQtwo', str(sum(Q[ds]['ci']['SA|maxNB|H'][0] > 0 and Q[ds]['ci']['SA|maxNB|H'][1] > 0 for ds in L25)),
+        'Q2: losing datasets with SA - max(N, B) on H > 0, interval > 0')
+    put('aqQthree', str(sum(Q[ds]['kept']['SA'] is not None and Q[ds]['kept']['SA'] >= 0.9 for ds in DS)),
+        'Q3: datasets with kept(SA) >= 0.9 (undefined = not kept)')
+    put('aqQfour', str(sum(Q[ds]['ci']['SA|FT|H'][0] >= -0.5 and Q[ds]['ci']['SA|P|H'][0] >= 0 for ds in DS)),
+        'Q4: datasets with SA - FT on H >= -0.5 and SA - P on H >= 0')
+    put('aqQfive', str(sum((Q[ds]['ci']['SA|N|H'][0] > 0) == (AN[ds]['ci']['SA_N_H'][0] > 0) for ds in DS)),
+        'Q5: datasets where the sign of SA - N on H equals the 200-tile sign (sam3ft_anchor.json)')
+    put('aqDefAbove', str(sum(Q[ds]['mean']['DFT']['H'] > Q[ds]['mean']['FT']['H'] for ds in L25)),
+        'descriptive: losing datasets with mean H DFT > FT')
+    rec = [(Q[ds]['mean']['DFT']['U'] - Q[ds]['mean']['FT']['U']) / (Q[ds]['mean']['P']['U'] - Q[ds]['mean']['FT']['U'])
+           for ds in L25]
+    put('aqDefRecLo', f'{min(rec):.2f}', 'descriptive: deferral share of the never-labelled loss won back, (DFT-FT)/(P-FT) on U, min over losing')
+    put('aqDefRecHi', f'{max(rec):.2f}', 'same, max over losing')
+    put('aqSNpos', str(sum(Q[ds]['ci']['SN|FT|H'][1] > 0 for ds in DS)), 'descriptive: SN - FT on H interval above 0')
+    cls = Q['dlrsd']['classes']
+    for name, tag in (('water', 'Water'), ('ship', 'Ship')):
+        i = cls.index(name)
+        for arm in ('A', 'SA', 'P'):
+            put('aq' + tag + arm + 'Dlr', f"{Q['dlrsd']['per_class'][arm][i]:.2f}", f'sam3ft_anchor25.json dlrsd per_class {arm} {name}')
+    put('aqFTLabPDlr', sg(Q['dlrsd']['mean']['FT']['Lab'] - Q['dlrsd']['mean']['P']['Lab']), 'dlrsd mean Lab FT - P')
+    put('aqStepLo', f"{min(Q[ds]['cost']['A']['s_per_step'] for ds in DS):.2f}", 'anchor25 A s per step (min)')
+    put('aqStepHi', f"{max(Q[ds]['cost']['A']['s_per_step'] for ds in DS):.2f}", 'anchor25 A s per step (max)')
+
     # cost
     c = [F[ds]['curve']['25']['cost'] for ds in DS]
     put('ftParams', f"{c[0]['n_trained'] / 1e6:.1f}", 'sam3ft.json cost n_trained (millions)')
@@ -352,6 +395,16 @@ def check(M):
         'anANHLove': r'+1.04 [+0.44, +1.72]', 'anKeptLo': '1.02', 'anKeptHi': '1.96',           # loveda table, A3
         'anAonePass': '3', 'anAtwoPass': '2', 'anAfivePass': '4', 'anANPos': '3',
         'anUALove': '46.53', 'anUSALove': '43.07', 'anBLove': 'CSf', 'anBUav': 'E',
+        # SCORECARD_anchor25.md (Q1-Q5 and the per-dataset lines)
+        'aqLose': '4', 'aqQone': '4', 'aqQtwo': '1', 'aqQthree': '4', 'aqQfour': '4', 'aqQfive': '3',
+        'aqFTPULove': r'\(-\)4.16 [\(-\)5.63, \(-\)2.60]', 'aqFTPUPots': r'+0.23 [\(-\)0.94, +1.48]',
+        'aqSAFTHLove': r'+3.72 [+2.51, +4.81]', 'aqSAFTHUav': r'+13.78 [+11.15, +16.44]',
+        'aqSAmaxHUav': r'+5.21 [+3.62, +6.42]', 'aqSAmaxHDlr': r'\(-\)0.46 [\(-\)2.48, +1.65]',
+        'aqSAPHDlr': r'\(-\)0.09 [\(-\)2.09, +2.06]', 'aqSANHLove': r'+0.60 [\(-\)0.43, +1.62]',
+        'aqSNFTHPots': r'+0.64 [+0.02, +1.27]', 'aqKeptLove': '1.28', 'aqKeptDlr': '---',
+        'aqMaxLove': 'calibrated stacking', 'aqMaxVaih': 'negatives', 'aqWaterADlr': '42.65', 'aqWaterSADlr': '35.00',
+        'aqShipADlr': '24.63', 'aqShipSADlr': '7.91',
+        'aqDefRecLo': '0.97', 'aqDefRecHi': '1.08',     # from the scorecard's U columns: (DFT - FT) / (P - FT)
     }
     bad = [(k, M[k][0], v) for k, v in exp.items() if M[k][0] != v]
     for b in bad:

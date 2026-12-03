@@ -766,6 +766,69 @@ dataset & P & FT & P & FT & P & FT \\
 \end{tabular}
 \end{table}
 
+\paragraph{Classes never labelled at 25 tiles: fine-tuning and its repairs}
+Pre-registration \texttt{predict\_sam3ft\_anchor25.md} with amendments A1--A3. The unit is the 25-tile fine-tune's own
+tiles, order, seed and 250 steps, with the same third of the classes as at 200 tiles never labelled. Three draws; the
+300 evaluation tiles of Stage B (UAVid 70 frames). H is the harmonic mean of never-labelled and labelled land-cover
+mIoU. The arms:
+\begin{itemize}
+\item FT: plain fine-tune with never-labelled pixels ignored;
+\item P: the zero-label model, with thresholds refitted on the 25 tiles for labelled classes;
+\item SA: the anchor (never-labelled training pixels trained towards the zero-label score for each labelled word), with
+  never-labelled words scored by the published weights;
+\item best repair: the better, by mean H, of the negatives and the 200-tile record's best label-free repair on that
+  dataset;
+\item bound: true never-labelled pixels decided by P, others by FT with published scoring of the never-labelled words
+  (peeking).
+\end{itemize}
+Verdicts: Q1 \(\checkmark\) (\aqQone{} of \aqLose), Q2 \(\times\) (\aqQtwo{} of \aqLose), Q3 \(\checkmark\)
+(\aqQthree{} of 5), Q4 \(\times\) (\aqQfour{} of 5), Q5 \(\times\) (\aqQfive{} of 5). Two launches stopped at gates (a
+reproduction tolerance below the training noise; a gradient check that assumed a labelled first tile); both causes
+were in our gate design, the amendments record them, and no score was changed.
+
+\begin{table}[h]\centering\small
+\caption{Classes never labelled at 25 tiles: the damage and the anchor's repair. Mean of three draws, 95\% scene
+intervals (draw-paired).}
+\label{tab:s_aq}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllll}
+\toprule
+dataset & FT \(-\) P, never-labelled IoU & bound \(-\) FT, H & SA \(-\) FT, H & SA \(-\) P, H \\
+\midrule
+LoveDA & \aqFTPULove & \aqOFTHLove & \aqSAFTHLove & \aqSAPHLove \\
+Potsdam & \aqFTPUPots & \aqOFTHPots & \aqSAFTHPots & \aqSAPHPots \\
+Vaihingen & \aqFTPUVaih & \aqOFTHVaih & \aqSAFTHVaih & \aqSAPHVaih \\
+UAVid & \aqFTPUUav & \aqOFTHUav & \aqSAFTHUav & \aqSAPHUav \\
+DLRSD & \aqFTPUDlr & \aqOFTHDlr & \aqSAFTHDlr & \aqSAPHDlr \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Classes never labelled at 25 tiles: the anchor against the other repairs. Best repair: chosen by mean H.
+Kept: share of the fine-tune's labelled gain over P that SA keeps (--- where the fine-tune has no labelled gain).
+Deferral \(-\) FT: mean H, no interval. Scope + negatives \(-\) FT: read from the tables after the run, not a
+prediction.}
+\label{tab:s_aq2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrll}
+\toprule
+dataset & SA \(-\) best repair, H & best repair & kept & deferral \(-\) FT, H & scope + negatives \(-\) FT, H \\
+\midrule
+LoveDA & \aqSAmaxHLove & \aqMaxLove & \aqKeptLove & \aqDefFTHLove & \aqSNFTHLove \\
+Potsdam & \aqSAmaxHPots & \aqMaxPots & \aqKeptPots & \aqDefFTHPots & \aqSNFTHPots \\
+Vaihingen & \aqSAmaxHVaih & \aqMaxVaih & \aqKeptVaih & \aqDefFTHVaih & \aqSNFTHVaih \\
+UAVid & \aqSAmaxHUav & \aqMaxUav & \aqKeptUav & \aqDefFTHUav & \aqSNFTHUav \\
+DLRSD & \aqSAmaxHDlr & \aqMaxDlr & \aqKeptDlr & \aqDefFTHDlr & \aqSNFTHDlr \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Descriptive, not predictions.} On DLRSD, scoring the never-labelled words with the published weights lets the
+fine-tuned labelled words take their pixels: \cls{water} \aqWaterADlr{} \(\to\) \aqWaterSADlr{} and \cls{ship}
+\aqShipADlr{} \(\to\) \aqShipSADlr{} IoU (anchored model without and with that scoring; zero-label model
+\aqWaterPDlr{} and \aqShipPDlr). Training cost of the anchor at 25 tiles: \aqStepLo{} to \aqStepHi{} s per step.
+
 % =====================================================================
 \section{What is released}
 \label{sec:s_release}
@@ -782,7 +845,9 @@ textual inversion (\texttt{predict\_heo\_audit.md}), the five label-free substit
 \texttt{predict\_combiner.md}), tile selection (\texttt{predict\_tile\_select.md}), unlabelled classes and the CLIP
 pipeline (\texttt{predict\_fusion\_ext.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
 \texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), CPR-SAM3 (\texttt{predict\_audit\_wave2.md}), and fine-tuning (\texttt{predict\_sam3\_finetune.md},
-\texttt{predict\_sam3ft\_ensemble.md}, \texttt{predict\_sam3ft\_fuse200.md}).
+\texttt{predict\_sam3ft\_ensemble.md}, \texttt{predict\_sam3ft\_fuse200.md}), and classes never labelled under
+fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md}, \texttt{predict\_sam3ft\_anchor.md},
+\texttt{predict\_sam3ft\_anchor25.md}).
 \end{sloppypar}
 
 \end{document}

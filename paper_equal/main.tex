@@ -173,7 +173,7 @@ prompts, a second network) on multi-class remote-sensing legends: five benchmark
 three draws and scene-level intervals. It shows that adapting the weights after the encoders dominates every frozen
 use, including textual inversion at its published setting and a label-free 2026 method, and that a small network
 fused with the fine-tuned model adds from 25 tiles. (2)~A measurement of what fine-tuning costs the classes nobody
-labelled, against the frozen uses that keep them. (3)~The threshold condition as the reason why the decision rule
+labelled, at 200 and at 25 tiles, against the frozen uses that keep them and the repairs that win them back. (3)~The threshold condition as the reason why the decision rule
 needs target labels, with measured limits of five label-free substitutes. The individual tools are prior work:
 per-class thresholds \cite{lipton2014}, logit adjustment \cite{menon2021}, learned prompts
 \cite{heo2026textinv,m2c2026}, fine-tuning SAM~3 \cite{sam3,blushtein2025sam3ft} and fusing a foundation model with a
@@ -624,6 +624,23 @@ is ahead of the negatives (\anANHLove), and scoring the never-labelled words wit
 away, as it did for the plain fine-tune. We therefore report the anchor and the negatives as two training-time
 repairs and claim neither as a method.
 
+\emph{At 25 tiles.} All of the above is at 200 tiles, but the budget at which we recommend fine-tuning is 25. We
+repeated the unit on the 25-tile fine-tune's own tiles, order and seed, with the same third of the classes ignored
+and predictions fixed in advance. Fine-tuning on 25 tiles already lowers the never-labelled classes on \aqLose{} of
+five datasets (LoveDA \aqFTPULove{} IoU, Vaihingen \aqFTPUVaih, UAVid \aqFTPUUav, DLRSD \aqFTPUDlr; Potsdam
+\aqFTPUPots). The anchor, with the never-labelled words scored by the published weights, raises H over the plain
+fine-tune on all \aqQone{} (from \aqSAFTHLove{} on LoveDA to \aqSAFTHUav{} on UAVid) and keeps the labelled gain on
+\aqQthree{} of five; on DLRSD, with six of seventeen classes ignored, the fine-tune does not raise the labelled classes
+above the zero-label model (\aqFTLabPDlr), so there is no gain to keep. It is not the better repair. Against the best
+of the negatives and the label-free repairs it is clearly ahead only on UAVid (\aqSAmaxHUav) and ties on the other
+three (DLRSD \aqSAmaxHDlr). On DLRSD it ties the zero-label model (\aqSAPHDlr), inside the spread between two
+fine-tunes of the same tiles (Sec.~\ref{sec:limits}). There, the fine-tuned labelled words take pixels from the
+never-labelled words scored with the published weights (\cls{water} \aqWaterADlr{} \(\to\) \aqWaterSADlr{},
+\cls{ship} \aqShipADlr{} \(\to\) \aqShipSADlr{}, anchored model without and with that scoring). Deferral, which needs
+no retraining, wins back \aqDefRecLo{} to \aqDefRecHi{} of the never-labelled loss on the \aqLose{} datasets that
+lose (means; supplement Tables~\ref{tab:s_aq} and~\ref{tab:s_aq2}). The cost to unlabelled classes is therefore a property of fine-tuning
+at the budget we recommend, and a known repair recovers it.
+
 The frozen fused model is different in kind: its network has a fixed list of classes, and under Eq.~(\ref{eq:fuse})
 an unlabelled class gets the network's near-zero probability and is erased (\rvUnaiveHi{} to \rvUnaiveLo{}). Giving
 an unlabelled class the network's largest labelled-class log-probability (\emph{neutral}) keeps it on four datasets
@@ -703,7 +720,7 @@ For a user with SAM~3 and a new dataset:
 \item \textbf{25 tiles or more.} Fine-tune two copies on two halves of the tiles, train a small network on each half,
       and fuse them, fitting the fusion on the held-out halves. Label tiles of the area to be mapped, spread over many
       tiles and scenes.
-\item \textbf{Classes you will not label.} Fine-tuning costs them. Defer to the zero-label model wherever it
+\item \textbf{Classes you will not label.} Fine-tuning costs them, at 25 tiles as at 200. Defer to the zero-label model wherever it
       predicts such a class (no retraining), or keep SAM~3 frozen and fuse with the gated rule, or label every class
       you need, near-synonyms included; deferral costs labelled classes where the zero-label model over-predicts the
       unlabelled ones (UAVid, DLRSD).
@@ -730,11 +747,12 @@ Training the top 8 ViT blocks as well is above the fine-tuned and fused arm on t
 the recommendation names the arm that was run in full; fusing the deeper variant is the natural next arm.
 
 \paragraph*{Unlabelled classes}
-Fine-tuning lowers classes nobody labelled on four datasets. \emph{Analysis:} our training ignores the pixels of those
+Fine-tuning lowers classes nobody labelled on four datasets, at 200 and at 25 tiles. \emph{Analysis:} our training ignores the pixels of those
 classes for every class word, so nothing stops a labelled word from spreading into them; keeping the published
 weights for the unlabelled words does not stop it, and using their pixels as negatives stops most of it on three
 datasets but costs UAVid's labelled classes (Sec.~\ref{sec:unlab}). \emph{Mitigation:} deferral to the zero-label
-model, measured on all five datasets, or the frozen model with the gated rule.
+model, measured on all five datasets at both budgets, or the frozen model with the gated rule. No repair we measured,
+our anchor included, is ahead of the others on every dataset.
 
 \paragraph*{Labels from one region}
 With all LoveDA labels from one region, no use beats zero labels on the others, fine-tuning included (\ftRegPAXXV{} at
@@ -771,7 +789,10 @@ be the safer arm there; neither held. With a third of
 the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. We
 predicted that never-labelled pixels used as negatives would cost the open vocabulary nothing on four datasets; it
 held on three (DLRSD \ngUPDlr). We predicted that the anchor would beat the negatives on three of the four datasets
-that lose never-labelled classes; it did on \anAtwoPass{} (LoveDA \anSANHLove). On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
+that lose never-labelled classes; it did on \anAtwoPass{} (LoveDA \anSANHLove). At 25 tiles we predicted that the anchor would beat the best known
+repair on three of the four datasets that lose; it did on \aqQtwo{} (UAVid). We predicted that it would never fall
+below the zero-label model; it tied it on DLRSD (\aqSAPHDlr). We predicted that its sign against the negatives would
+be the same as at 200 tiles on four datasets; it was on \aqQfive{}. On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
 did not (\dqMfive). In each
 case the pre-registered consequence was applied, and no second variant was tried on the same unit.
 
@@ -785,7 +806,8 @@ SAM~3 after its encoders is the best use of five labelled tiles on four of five 
 fused with a small network trained on the same tiles, it is the best use we measured on all five, ahead of every use
 that keeps the model frozen, including the closest published few-shot method and a recent label-free one. Two
 qualifications travel with this answer: the labelled tiles must come from the area being mapped, and fine-tuning costs
-the classes nobody labelled, which a frozen model fused under a gated rule keeps. Five ways of doing without target
+the classes nobody labelled, already at 25 tiles; deferring to the zero-label model wins most of them back, and a
+frozen model fused under a gated rule keeps them. Five ways of doing without target
 labels do not come close to twenty-five tiles; the information is in the target's own labels.
 
 \bibliographystyle{IEEEtran}
