@@ -135,3 +135,20 @@ Written with the script (`scripts/sam3ft_anchor25.py`), after `results/spec_ft/F
      bit. It was replaced. It also showed that the Q4 test world did not test SA − P alone, so that test was added.
 8. **Budget:** ≈ 13-17 GPU-hours with G-rep′. The stop with ASK_USER at 20 h is unchanged.
    - Order: G-rep′ on five datasets, then FT_U25 on five, then G-room, then N, then A.
+
+## Amendment A2 (3 Dec 2026, after the G-rep′ stop on DLRSD, before any FT_U25, N or A score exists)
+
+Cause: `results/sam3ft/ANCHOR25_GREP_CAUSE.md`.
+
+1. **What stopped.** G-rep′ on DLRSD: 42.16 against the recorded 43.19 (−1.03, limit 1.0). The other four passed (−0.32, +0.09, −0.46, −0.05).
+2. **Root cause: training noise above the gate's tolerance (a gate-design fault), not our code.**
+   - The recorded weights through this script's unchanged scoring path give 43.20 (+0.01; reading fixed in advance: within 0.30 means the scoring path is right).
+   - A second same-seed retrain with the unchanged script gives 43.35. Two runs of the same code and seed differ by 1.19, and the record lies between them. GPU training is not deterministic.
+   - The tolerance 1.0 was below DLRSD's measured same-seed spread. That spread was already in the records before launch (`sam3ft_pixels`, n = 5: up to 1.22), and A1 did not use it.
+3. **G-rep′ on DLRSD is decided by the W-probe.** The recorded FT(25) weights through this script's scoring path, within 0.30 (passed, +0.01). The training call's equality to `train_ft` is already checked bit for bit on the CPU and by G-unit.
+   - Its output file (`diag_w/R_dlrsd_d0.npz`, land 43.20) is copied to `R_dlrsd_d0.npz`, so the runner's step 2 passes over DLRSD.
+   - The passing retrain (43.35) is not used for the gate: picking a rerun because it passed is not a test.
+   - G-rep′ on the other four datasets stands as run.
+4. **Noise statement for the reading (descriptive; no prediction, bar or gate changes).** Training noise is not inside the scene-bootstrap intervals. A single same-seed run on DLRSD at 25 tiles moves land-cover by up to 1.19. Differences between arms on DLRSD smaller than that are reported as within training noise, next to the generated verdicts.
+5. **Budget.** The stopped launch and the diagnostic used ≈ 1.9 GPU-hours. The re-launch's budget stop is set to 18 h, so the total stays ≤ 20 h.
+6. **Re-launch.** The same runner and script (`73ffab5` code, unchanged). The four saved G-rep′ files are kept ("done before"), the self-tests and smoke run again, then FT_U25, G-room, N and A as in A1.

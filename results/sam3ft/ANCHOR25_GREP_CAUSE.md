@@ -31,6 +31,13 @@ Same-seed retrains of FT on DLRSD, same `train_ft`, by `sam3ft_pixels` (n = 5, 2
    - differs from 42.16 → training on the GPU is not deterministic; with test 1 passing, the −1.03 is rerun noise, and the tolerance 1.0 was below DLRSD's measured noise (a gate-design fault);
    - equals 42.16 → training is deterministic now, and the gap to the record is a change between 23 Nov and today; that is investigated before any re-open.
 
-## Results
+## Results (`~/logs/anchor25_repdiag.log`, 3 Dec 10:25-10:56)
 
-(filled in after the run)
+| test | land-cover | vs record 43.19 | reading (fixed in advance) |
+|---|---|---|---|
+| 1. W-probe: recorded weights, this script's scoring | 43.20 | +0.01 (limit 0.30) | the calibration and scoring path is right |
+| 2. same-seed retrain, unchanged script | 43.35 | +0.16 | differs from the first retrain (42.16) by 1.19: training is not deterministic |
+
+**Cause.** No fault in our code. Two runs with the same code and seed differ by 1.19 land-cover on DLRSD, and the record (43.19) lies between them. G-rep′'s tolerance of 1.0 was below DLRSD's same-seed training noise. That is a gate-design fault, and the evidence for it was in the records before launch (`sam3ft_pixels` n = 5: up to 1.22).
+
+**Re-open.** Amendment A2 in `prereg/predict_sam3ft_anchor25.md`: G-rep′ on DLRSD is decided by the W-probe (its file is the gate file, not the passing retrain's). There is a noise statement for the reading, and the budget stop is 18 h for the re-launch.
