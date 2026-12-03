@@ -299,6 +299,12 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      first training tile has no labelled pixel once 6 classes are ignored; G-grad checked only step 0 (our gate logic).
      Amendment A3: G-grad on the first labelled step (old = new bit for bit otherwise). Re-launch budget 15 h, log
      `~/logs/sam3ft_anchor25_r3.log`.
+     ✅⛔ SCORED 3 Dec 21:10 (`310ffa5`, `results/sam3ft/SCORECARD_anchor25.md`, `ANCHOR25_FAIL_CAUSE.md`): G-room ✅
+     (losing: LoveDA, Vaihingen, UAVid, DLRSD; FT_U25 − P on U −4.16 / −6.81 / −10.91 / −7.46; Potsdam +0.23).
+     Q1 ✅ (SA − FT on H +3.72 / +5.14 / +13.78 / +6.23) Q2 ⛔ (1 of 4; UAVid +5.21, others ties) Q3 ✅ Q4 ⛔ (DLRSD
+     SA − P −0.09, inside noise; scope costs DLRSD's never-labelled classes) Q5 ⛔ (3 of 5). Branch: per dataset, no
+     general recipe. No code fault. Descriptive: SN ≥ SA on 3 of 5, SN − FT > 0 on 5 of 5 (known parts; no claim).
+     ~10.6 GPU-hours across three launches.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
