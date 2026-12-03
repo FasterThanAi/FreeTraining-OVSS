@@ -45,6 +45,12 @@ limitation, with the reason).
 - **Paper.** Sec. V "Classes that were never labelled" (rewritten), supplement S6, Limitations.
 - **Open.** The 50%-labelled split. At 25 tiles (part V, second round, point 2) the near-synonym failure is UAVid-only
   and a gated rule, named after it, removes it.
+- **Added after the fine-tuning results (3 Dec).** The same question for fine-tuned SAM 3, at 200 tiles (scope,
+  negatives, anchor; `SCORECARD_scope.md`, `SCORECARD_neg.md`, `SCORECARD_anchor.md`) and at 25 tiles
+  (`SCORECARD_anchor25.md`). At 25 tiles fine-tuning lowers the never-labelled classes on 4 of 5 datasets (−4.16 to
+  −10.91 IoU; Potsdam +0.23). Deferral to the zero-label model wins back 0.97-1.08 of that loss (no retraining). The
+  anchor raises H over the plain fine-tune on 4 of 4 but beats the best known repair only on UAVid (Q2 ⛔), and ties
+  the zero-label model on DLRSD (Q4 ⛔, −0.09). Paper: Sec. V-C "At 25 tiles", supplement Tables S20-S21.
 
 ## W3. The catch-all sentence — done (it was wrong)
 

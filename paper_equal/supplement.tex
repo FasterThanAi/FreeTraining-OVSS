@@ -457,7 +457,9 @@ A second run trained new networks at every budget on Stage~B's draws (10, 15, 50
 fused minus tuned, and the full-set network (one network trained on all \(n\) tiles, used with the fit of the
 halves) minus the fused model. This run's fusion weight is refitted; on LoveDA draw~1 at 25 tiles two weights tied on
 the labelled pixels and the run chose another one than Stage~C, so this table's LoveDA 25-tile row is lower than the
-Stage~C record in Table~\ref{tab:s_table}. Predictions: L1 at 50 \rvPredLOneL{}, at 100
+Stage~C record in Table~\ref{tab:s_table}. The fit can be this flat at small budgets: on that draw, \(\alpha\) from 0.25 to 1 gives
+\rvAlphaLo{} to \rvAlphaHi{} land-cover mIoU on the evaluation tiles, and in this run \rvAlphaTied{} of \rvAlphaFits{} fits had
+their best two weights within 0.05 mIoU on the labelled pixels (\texttt{scripts/g1\_rep\_diag.py}). Predictions: L1 at 50 \rvPredLOneL{}, at 100
 \rvPredLOneC{}; L2 \rvPredLTwo{}; L3 \rvPredLThree{}; L4 \rvPredLFour{}; L5 \rvPredLFive{}; L6 \rvPredLSix{}. Ten
 draws at 25 tiles (D1--D3: \rvPredDOne{} \rvPredDTwo{} \rvPredDThree{}): fused minus tuned, mean of ten draws with
 an interval over draws and scenes, LoveDA \rvTenDrawLove{}, Potsdam \rvTenDrawPots{}, Vaihingen \rvTenDrawVaih{},

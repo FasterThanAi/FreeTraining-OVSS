@@ -409,7 +409,8 @@ with \(p_c\) the network's probability, and the best class is kept if SAM~3's ow
 \(\alpha\) is chosen from six values between 0 and 4, with \(w_c\) and \(\tau_c\) refitted for each. Fitting \(\alpha\)
 on tiles the network was trained on would favour the network, so we split the \(n\) tiles in two halves, train one
 network on each, and fit the rule on each tile with the network that did not see it (cross-fitting); at test time
-\(p_c\) is the average of the two. The search starts at \(\alpha=0\) and moves only on a strict improvement.
+\(p_c\) is the average of the two. The search starts at \(\alpha=0\) and moves only on a strict improvement. With few tiles this fit can be nearly flat, and a rerun
+can then pick another \(\alpha\) (supplement Sec.~\ref{sec:s_curve}).
 
 \paragraph*{7. Fine-tuning SAM~3}
 We train everything after SAM~3's two encoders (the vision neck, the fusion encoder and decoder, the segmentation,
