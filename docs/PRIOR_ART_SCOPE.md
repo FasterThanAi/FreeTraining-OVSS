@@ -85,7 +85,8 @@ phase 0"). Full texts from arXiv (PDF to text). What each paper does, then what 
   fine-tuning does to never-labelled classes inside the same images, split into its routes (the class's own score
   drift vs labelled classes taking its pixels at the argmax), with these remedies compared at equal labels;
   (2) a training-time constraint on the labelled classes' scores over the pixels nobody labelled (the "anchor"). The
-  anchor is related to distillation from the old model in class-incremental segmentation (MiB, PLOP; not read here)
-  and to LwF; whether it is new needs those read before any claim.
+  anchor is related to distillation from the old model in class-incremental segmentation (MiB, PLOP) and to LwF.
+  **Read 3 Dec (`docs/PRIOR_ART_CONTINUAL.md`): the anchor is an LwF-type distillation restricted to never-labelled
+  pixels and labelled words; not new. The diagnosis itself is Yan (arXiv 2611.11926) Sec. 4.2.**
 - So the method claim, if any, can only be the anchor, and only if it beats the best of the known remedies. Phase 0
   (`prereg/predict_sam3ft_scope.md`) measures whether there is room for it before it is built.

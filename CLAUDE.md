@@ -314,7 +314,11 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
     iSAGE (human-in-the-loop remote sensing); Lu et al. (area statistics); OmniOVCD and MemOVCD (change detection).
   - **Caveat on F6:** Stage B and P3 set never-labelled pixels to unlabelled for every word, so labelled words got no
     negatives there. A cheap retrain test is proposed, needing the user's go-ahead.
-  - Yes/no verification at equal human time is new only as a measurement. Feasibility, descriptive:
+  - Yes/no verification at equal human time is new only as a measurement.
+- **Prior art read 3 Dec (`docs/PRIOR_ART_CONTINUAL.md`):** Yan (arXiv 2611.11926, full text) already shows that
+  training with some classes' pixels ignored collapses them into near labelled neighbours (Sec. 4.2): cite it, the
+  diagnosis is not ours. The anchor is an LwF/MiB-type distillation (not new); negatives are the plain loss; AttrSeg's
+  protocol covers "specify the rest". Equal-label paper now cites Yan, LwF, MiB, WiSE-FT, FC-CLIP, DitHub, Chao et al. Feasibility, descriptive:
     `scripts/verify_feasibility.py`, `results/verify/feasibility.json`.
 
 ✅ **REVISION CPU CHECKS SCORED 14 Nov (`6782fc7`, `results/revision_cpu/SCORECARD.md`): R1a–R1d ✅ R2a–R2d ✅ R3a–R3d ✅.**
