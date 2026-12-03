@@ -152,3 +152,19 @@ Cause: `results/sam3ft/ANCHOR25_GREP_CAUSE.md`.
 4. **Noise statement for the reading (descriptive; no prediction, bar or gate changes).** Training noise is not inside the scene-bootstrap intervals. A single same-seed run on DLRSD at 25 tiles moves land-cover by up to 1.19. Differences between arms on DLRSD smaller than that are reported as within training noise, next to the generated verdicts.
 5. **Budget.** The stopped launch and the diagnostic used ≈ 1.9 GPU-hours. The re-launch's budget stop is set to 18 h, so the total stays ≤ 20 h.
 6. **Re-launch.** The same runner and script (`73ffab5` code, unchanged). The four saved G-rep′ files are kept ("done before"), the self-tests and smoke run again, then FT_U25, G-room, N and A as in A1.
+
+## Amendment A3 (3 Dec 2026, after the G-grad stop on DLRSD draw 1 of FT_U25, before G-room, N or A)
+
+Cause: `results/sam3ft/ANCHOR25_GGRAD_CAUSE.md`.
+
+1. **What stopped.** FT_U25 on DLRSD draw 1 stopped at G-grad before its first optimiser step: no gradient reached any trained block. 13 of 15 FT_U25 units were done (DLRSD draw 0 included).
+2. **Root cause: a fault in our gate logic (`sam3_finetune.train_ft`), not in training.**
+   - DLRSD ignores 6 of 17 classes. On draws 1 and 2, 2 of the 25 tiles have no labelled pixel left, and the first tile of the training order is one of them (CPU count over all 15 draws: no other dataset has such a tile; DLRSD draw 0 has 1, not first).
+   - FT_U25 defines a step on such a tile as having no loss (a no-op), as at 200 tiles. G-grad checked only step 0, so it assumed step 0 has a labelled pixel.
+   - N and A are not affected: never-labelled pixels are negatives (N) or anchored (A), so every tile has a loss.
+3. **Fix.** G-grad checks the first step that has a labelled pixel. If no step has one, the run stops at the end of training. The number of empty steps is recorded (`empty_steps`). Training arithmetic is unchanged.
+   - Old vs new `train_ft` on the toy SAM: bit for bit equal weights for ignore sets {}, {2}, {1, 3} and 4 or 9 steps.
+   - New self-tests: an empty first tile is a no-op step that leaves the weights unchanged; a run with no labelled pixel in any step stops at G-grad.
+   - All self-tests pass; the injected-bug check still catches 10 of 10.
+4. **Kept units.** The 13 finished FT_U25 units had a labelled first step, so the old and new code run the same path. They are kept, along with the G-rep′ files.
+5. **Budget.** ≈ 4.8 GPU-hours used so far (two launches, one diagnostic). The re-launch stops at 15 h, so the total stays ≤ 20 h.

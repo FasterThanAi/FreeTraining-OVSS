@@ -594,6 +594,26 @@ def selftest(_a):
             except SystemExit:
                 stops.append(True)
         check(all(stops), 'an empty never-labelled set, or a never-labelled word in training, stops the run')
+        # amendment A3: a first tile with only never-labelled pixels is a no-op step, not a G-grad stop
+        s0 = tiles[ft.tile_seq(len(tiles), spec['steps'], 5)[0]]
+        g2 = dict(gts)
+        g2[s0] = np.where(gts[s0] > 0, U[0] + 1, 0)
+        G.sam = copy.deepcopy(base)
+        _, inf2 = train_arm('FT', G, tiles, idir, lambda s: g2[s], spec, 5, U, skip)
+        G.sam = copy.deepcopy(base)
+        try:      # one step on the empty tile: it stops (no labelled step at all), after a step that must change nothing
+            train_arm('FT', G, tiles, idir, lambda s: g2[s], spec, 5, U, skip, steps=1)
+        except SystemExit:
+            pass
+        noop = all(torch.equal(p.detach(), base.state_dict()[n]) for n, p in G.sam.named_parameters())
+        check(inf2['empty_steps'] >= 1 and inf2['first_grad'] is not None and noop,
+              'A3: an empty first tile is a no-op step (weights unchanged), G-grad checks the first labelled step')
+        try:
+            G.sam = copy.deepcopy(base)
+            train_arm('FT', G, tiles, idir, lambda s: np.where(gts[s] > 0, U[0] + 1, 0), spec, 5, U, skip)
+            check(False, 'A3: no labelled pixel in any step must stop at G-grad')
+        except SystemExit as e:
+            check('G-grad' in str(e), 'A3: no labelled pixel in any step stops at G-grad')
     finally:
         pc.load_image, pc.surrogate = saved
     # 3 scorecard logic on fake units

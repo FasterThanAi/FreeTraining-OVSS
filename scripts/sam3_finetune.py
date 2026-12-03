@@ -218,7 +218,7 @@ def train_ft(G, tiles, img_dir, get_gt, spec, seed, ignore=(), skip=(), log=None
         p.requires_grad_(False)
     qs = [q for q in range(len(G.words)) if q not in skip]
     hist, tot, cnt, t0, gnorms = [], 0.0, 0, time.time(), []
-    first = None
+    first, n_empty = None, 0
     try:
         for step, i in enumerate(seq):
             f = sched(step + 1, steps)
@@ -248,7 +248,9 @@ def train_ft(G, tiles, img_dir, get_gt, spec, seed, ignore=(), skip=(), log=None
                 cnt += 1
                 nq += 1
             nb = backbone_backward(leaves, roots)
-            if step == 0:
+            n_empty += int(nq == 0)
+            if first is None and nq > 0:    # G-grad on the first step with a labelled pixel (anchor25 amendment A3:
+                # with never-labelled classes ignored, a tile can hold no labelled pixel; such a step is a no-op)
                 parts = {}
                 for name, p in trained:
                     key = 'trunk' if '.trunk.' in name else name.split('.')[0] if not name.startswith('backbone.') else 'neck'
@@ -269,6 +271,8 @@ def train_ft(G, tiles, img_dir, get_gt, spec, seed, ignore=(), skip=(), log=None
                 if log:
                     log('      step %d/%d: mean BCE %.5f, grad norm %.3f, lr x%.3f (%.0f s)'
                         % (step + 1, steps, hist[-1], gnorms[-1], f, time.time() - t0))
+        if first is None:
+            raise SystemExit('⛔ G-grad: no training step had a labelled pixel')
     finally:
         for _, p in trained:
             p.requires_grad_(False)
@@ -276,7 +280,7 @@ def train_ft(G, tiles, img_dir, get_gt, spec, seed, ignore=(), skip=(), log=None
         set_dropout(sam, spec['top'], False)
         del opt
     return trained, dict(loss=hist, steps=steps, s_per_step=(time.time() - t0) / max(steps, 1), first_grad=first,
-                         n_trained=int(sum(p.numel() for _, p in trained)), dropout_modules=nd,
+                         empty_steps=n_empty, n_trained=int(sum(p.numel() for _, p in trained)), dropout_modules=nd,
                          grad_norm_median=float(np.median(gnorms)) if gnorms else None)
 
 

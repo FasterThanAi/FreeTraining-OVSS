@@ -295,6 +295,10 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      (`results/sam3ft/ANCHOR25_GREP_CAUSE.md`): no code fault. Recorded weights through our scoring path 43.20 vs 43.19;
      two same-seed retrains 42.16 / 43.35 (training noise 1.19 > tolerance, gate-design fault). Amendment A2 (`1b85146`):
      the W-probe decides DLRSD's G-rep′. Re-launched 10:58, budget 18 h, log `~/logs/sam3ft_anchor25_r2.log`.
+     Second stop 14:02 at G-grad, FT_U25 DLRSD draw 1 (13 of 15 FT units done). Cause (`ANCHOR25_GGRAD_CAUSE.md`): its
+     first training tile has no labelled pixel once 6 classes are ignored; G-grad checked only step 0 (our gate logic).
+     Amendment A3: G-grad on the first labelled step (old = new bit for bit otherwise). Re-launch budget 15 h, log
+     `~/logs/sam3ft_anchor25_r3.log`.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
