@@ -291,7 +291,10 @@ released few-shot one on everything after the two encoders (40.5M parameters), 2
      −3.79 labelled. The extra untrained words drift (road takes clutter/building, vegetation takes tree 25% → 41%).
      Definitions for never-labelled classes are unsafe after fine-tuning. Anchor25 keeps the published words.
   14. anchor + scope at 25 tiles (`prereg/predict_sam3ft_anchor25.md`, Q1-Q5, G-room hard stop; written 2 Dec,
-     `ab0feab`): script and runner owed; ~12-16 GPU-hours, stop at 20 h; launch needs the user's go-ahead.
+     Launched 3 Dec 09:04 (`73ffab5`); stopped at G-rep′ on DLRSD (−1.03, limit 1.0; other four within 0.46). Cause
+     (`results/sam3ft/ANCHOR25_GREP_CAUSE.md`): no code fault. Recorded weights through our scoring path 43.20 vs 43.19;
+     two same-seed retrains 42.16 / 43.35 (training noise 1.19 > tolerance, gate-design fault). Amendment A2 (`1b85146`):
+     the W-probe decides DLRSD's G-rep′. Re-launched 10:58, budget 18 h, log `~/logs/sam3ft_anchor25_r2.log`.
   Scored 29 Nov: scope Z1-Z6 ✅ (`9b42cc1`); negatives N1-N3 ✅ N4 ⛔ N5 ✅ (`fa54567`); legend swap S1 ✅ S2 ✅
   (`49a86f4`); concept bank K1 ✅ K2 ✅ peeking only, split-half Cs_h − P_C −2.07 / +1.10 (`654b55d`; its card step
   had crashed on a JSON tuple/list bug in our code, fixed, no number changed).
