@@ -13,9 +13,9 @@ when every number exists; writing before then would be rewritten.
 | step | item | what | compute | status |
 |---|---|---|---|---|
 | 0 | 4 | Yan's text predictor on our never-labelled classes (`prereg/predict_yan_sc.md`) | CPU, < 1 h | done 4 Dec: Y1 ⛔ Y2 ⛔ Y3 ⛔ Y4 ✅ |
-| 1 | 2 | deeper fine-tune (top 8 ViT blocks) fused with the small network at 25 tiles, FTES (`prereg/predict_sam3ft_ftes.md`) | GPU ~16-19 h | |
-| 2 | 3a | low-rank adaptation (LoRA) at 25 tiles, all classes labelled and the never-labelled unit (`prereg/predict_sam3ft_lora.md`) | GPU ~12-16 h | |
-| 3 | 3b | a released example-image method on our tiles: FSS-SAM3 (Tsai et al., code `WongKinYiu/FSS-SAM3`) (`prereg/predict_fss_sam3.md`) | GPU ~6-10 h; its own env (disk) | |
+| 1 | 2 | deeper fine-tune (top 8 ViT blocks) fused with the small network at 25 tiles, FTES (`prereg/predict_sam3ft_ftes.md`) | GPU ~16-19 h | running from 4 Dec 06:04 (`run_sam3ft_ftes.sh`, log `~/logs/sam3ft_ftes.log`, budget 26 h) |
+| 2 | 3a | low-rank adaptation (LoRA) at 25 tiles, all classes labelled and the never-labelled unit (`prereg/predict_sam3ft_lora.md`) | GPU ~17-20 h | queued after FTES (`run_sam3ft_lora.sh`, log `~/logs/sam3ft_lora.log`, budget 22 h) |
+| 3 | 3b | a released example-image method on our tiles: FSS-SAM3 (Tsai et al., code `WongKinYiu/FSS-SAM3`) (`prereg/predict_fss_sam3.md`) | GPU ~6-10 h; no new env (vendored SAM 3 has the prompt API) | queued after LoRA (`run_fss_sam3.sh`, log `~/logs/fss_sam3.log`, budget 14 h) |
 | 4 | 7 | OpenEarthMap as a sixth dataset, core arms at 25 tiles (`prereg/predict_oem_equal.md`) | GPU ~15-20 h; caches (disk) | |
 | 5 | 1 | benchmark release package: splits, tile lists, baseline scripts, `BENCHMARK.md` (publication is the authors' decision) | CPU | |
 | 6 | 5 | timed labelling study: protocol, timing tool, analysis script (the labelling itself needs people) | CPU + annotators | |
@@ -33,3 +33,12 @@ Disk: 9.9 GB free on 4 Dec; a new environment (step 3) and OpenEarthMap caches (
   that is not a reason to re-run until it passes.
 - No plan can guarantee that reviewers will ask for nothing else. The target is that every point of the 4 Dec
   review is answered by a measurement or a stated, analysed limitation.
+
+## Queue notes (4 Dec)
+
+- Each runner waits with `pgrep -f` on the earlier runners' names and then on any compute process. The shells that
+  launch a runner stay alive while it runs, so a launch command must not contain another runner's name. The first FSS
+  launch did (a `sed` line), and its runner would have waited on its own parent; it was stopped while still waiting
+  (no work done) and relaunched from a clean command line (06:15).
+- `~/.cache/uv` was cleared with the user's approval; it freed 0.2 GB, not 15 GB (its files are hard-linked into
+  environments). 11 GB free on 4 Dec.
