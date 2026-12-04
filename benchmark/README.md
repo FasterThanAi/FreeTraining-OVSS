@@ -1,0 +1,47 @@
+# The equal-label benchmark
+
+A protocol for comparing ways to use a few labelled tiles with an open-vocabulary segmenter in remote sensing.
+Every method gets the **same labelled tiles** (5, 25 or 200, nested), is scored on the **same evaluation tiles**,
+and is compared with the recorded arms by a **scene-bootstrap interval** (draw-paired). Pre-registration and design:
+`paper_equal/`, `docs/DECISIONS.md`. Release of this folder outside the project is the authors' decision.
+
+## What is here
+
+| file | content |
+|---|---|
+| `splits/<dataset>.json` | classes (in score order), the catch-all class (or none), land-cover classes, the published threshold, the scoring grid stride, and for draws 0-2: the 200-tile labelled pool `cal200`, its nested subsets `n5` and `n25`, all evaluation tiles `ev`, the 300 scored tiles `ev300` (UAVid: all 70 frames), and the scene of each scored tile |
+| `arms/arms_<dataset>_d<draw>.npz` | per-tile confusion matrices (`ev` order) of every recorded arm: rows = true class, columns = predicted class (+ one unscored sink column where there is no catch-all) |
+| `BASELINES.md` | the arms' land-cover mIoU, generated from `arms/` by `scripts/bench_score.py baselines` |
+| `../scripts/bench_score.py` | export, scoring, and the two reproduction gates below |
+
+Datasets are not redistributed. Tile names are those of the official releases as prepared by SegEarth-OV-3's
+configs (LoveDA, ISPRS Potsdam and Vaihingen, DLRSD) and UAVid's `img_dir`/`ann_dir` layout (validation frames for
+evaluation, training frames as the labelled pool). Vaihingen's labelled pool is its training split; the other four
+draw pool and evaluation tiles from one split without overlap (`fair_eval.py`, digests in the split files).
+
+## Protocol
+
+- **Labels:** a method may use the labels of `n5`, `n25` or `cal200` of a draw, and nothing else from the target
+  dataset. Unlabelled images of the pool are allowed and must be reported.
+- **Prediction:** one map per `ev300` tile at the label's full resolution; class index in the split file's order,
+  255 = no class. No class goes to the catch-all class where the dataset has one (LoveDA and UAVid `background`,
+  Potsdam and Vaihingen `clutter`); DLRSD has none, so such pixels are an unscored sink (a miss for their true class).
+- **Score:** every `grid_stride`-th pixel in each axis of the official label, pixels with a label only. Land-cover
+  mIoU = mean IoU over `land_cover` (catch-all excluded); full mIoU over all classes. Report both, mean of draws 0-2.
+- **Comparison:** `score --arms` gives the difference to every recorded arm with a 95 % scene-bootstrap interval,
+  draw-paired (scenes: LoveDA blocks of the reassembled layout, Potsdam and Vaihingen areas, UAVid sequences;
+  DLRSD tiles). Potsdam, Vaihingen and UAVid have few scenes; their intervals are wide.
+
+## Reproduction gates (run on the authors' workstation, 4 Dec 2026)
+
+- `gtcheck`: official label files, read with the rule of the records' caches, equal the records' labels on 10 of 10
+  evaluation and 10 of 10 pool tiles of every dataset (UAVid's raw 0 is a class, so its labels are shifted by one).
+- `repcheck`: the published SegEarth-OV3 label maps, scored by `bench_score.py`, reproduce the recorded zero-label
+  arm P_A within 0.05 land-cover mIoU on all five datasets.
+
+## Use
+
+    python scripts/bench_score.py score --dataset potsdam --pred-dir MY_PREDICTIONS --arms benchmark/arms
+
+Arms still running on 4 Dec (FTES, LoRA, FSS-SAM3, OpenEarthMap as a sixth dataset) are added to `arms/` and
+`BASELINES.md` by re-running `bench_score.py arms` and `baselines` when their scorecards are committed.
