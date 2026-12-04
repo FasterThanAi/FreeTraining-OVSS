@@ -789,24 +789,9 @@ thresholds and scales fitted on 200 tiles, but fitted on half of the scenes and 
 \cbHalfLove{} and \cbHalfPots.
 
 \paragraph*{Predictions that failed}
-We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
-the deeper fine-tune; all three failed. We predicted that training the top ViT blocks would not add; it did on all five
-datasets. We predicted that averaging two fine-tuned copies, and adding a per-class scale to a fine-tune, would add on
-three datasets; neither did, and two fine-tunes of the same tiles differed by more than a point on two datasets against
-our bar of one. We predicted that learned words would beat a network trained on the same 25 tiles; they did on one
-dataset of five. We predicted that scales and thresholds would not be clearly behind textual inversion; they are, on
-Potsdam and Vaihingen. We predicted that self-training would reach \(+1.0\) on three datasets; it reached it on one. We
-predicted that the frozen fused model would still lead with labels from one LoveDA region, and that fine-tuning would
-be the safer arm there; neither held. With a third of
-the classes unlabelled, the neutral rule failed on UAVid, and a second rule was named only after that failure. We
-predicted that never-labelled pixels used as negatives would cost the open vocabulary nothing on four datasets; it
-held on three (DLRSD \ngUPDlr). We predicted that the anchor would beat the negatives on three of the four datasets
-that lose never-labelled classes; it did on \anAtwoPass{} (LoveDA \anSANHLove). At 25 tiles we predicted that the anchor would beat the best known
-repair on three of the four datasets that lose; it did on \aqQtwo{} (UAVid). We predicted that it would never fall
-below the zero-label model; it tied it on DLRSD (\aqSAPHDlr). We predicted that its sign against the negatives would
-be the same as at 200 tiles on four datasets; it was on \aqQfive{}. On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
-did not (\dqMfive). In each
-case the pre-registered consequence was applied, and no second variant was tried on the same unit.
+Several of our pre-registered predictions failed, among them the one this study was built to confirm: that the
+frozen model fused with a network would beat fine-tuning. Each failed prediction is listed, with the
+consequence that was applied, in supplement Sec.~\ref{sec:s_failed}.
 
 % =====================================================================
 \section{Conclusion}
