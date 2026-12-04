@@ -68,3 +68,10 @@ FT/FTE, not on LoRA. L2 and L3 enter Sec. V-C as measured repairs whichever way 
 `sam3_finetune.py train` and `sam3ft_anchor25.py run`, `card`), runner `scripts/run_sam3ft_lora.sh`, log
 `~/logs/sam3ft_lora.log`, outputs `~/fable_outputs/sam3ft_lora/` (records are only read), results
 `results/sam3ft/SCORECARD_lora.md`, `sam3ft_lora.json`.
+
+## Amendment A0 (4 Dec 2026, before any LoRA run; written with the code)
+
+The adapters are attached once per dataset process, when the model is loaded (`sb.GPU`), before the draw loop. A is
+therefore drawn once with seed 7000, not 7000 + draw. It is the same initial A for every draw and unit of a dataset,
+and B = 0 as stated. Restore returns B to 0 and A to that initial value, so every unit starts from the same adapters.
+No prediction, bar or gate changes.
