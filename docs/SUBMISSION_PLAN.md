@@ -1,0 +1,35 @@
+# Submission plan: the seven fixes from the 4 Dec self-review of the equal-label paper
+
+Written 4 Dec 2026 before any of the work below. The self-review (session of 4 Dec) scored the paper "major revision"
+for a remote-sensing journal and listed seven fixes. This file fixes their order, cost and stop rules. Every run is
+pre-registered under `prereg/` before it starts; gates are hard stops; every failure gets a root cause.
+
+## Order and why
+
+Items that need the GPU (2, 3, 7) are the long pole, so they are pre-registered and queued first, one job at a time.
+CPU items (4, 1, 5) run while the GPU works. The writing pass (6) and the reframing of the paper's text (1) come last,
+when every number exists; writing before then would be rewritten.
+
+| step | item | what | compute | status |
+|---|---|---|---|---|
+| 0 | 4 | Yan's text predictor on our never-labelled classes (`prereg/predict_yan_sc.md`) | CPU, < 1 h | |
+| 1 | 2 | deeper fine-tune (top 8 ViT blocks) fused with the small network at 25 tiles, FTES (`prereg/predict_sam3ft_ftes.md`) | GPU ~16-19 h | |
+| 2 | 3a | low-rank adaptation (LoRA) at 25 tiles, all classes labelled and the never-labelled unit (`prereg/predict_sam3ft_lora.md`) | GPU ~12-16 h | |
+| 3 | 3b | a released example-image method on our tiles: FSS-SAM3 (Tsai et al., code `WongKinYiu/FSS-SAM3`) (`prereg/predict_fss_sam3.md`) | GPU ~6-10 h; its own env (disk) | |
+| 4 | 7 | OpenEarthMap as a sixth dataset, core arms at 25 tiles (`prereg/predict_oem_equal.md`) | GPU ~15-20 h; caches (disk) | |
+| 5 | 1 | benchmark release package: splits, tile lists, baseline scripts, `BENCHMARK.md` (publication is the authors' decision) | CPU | |
+| 6 | 5 | timed labelling study: protocol, timing tool, analysis script (the labelling itself needs people) | CPU + annotators | |
+| 7 | 6, 1 | writing pass and reframing as an equal-label benchmark; macros; both PDFs; re-review against the seven points | CPU | |
+
+Total GPU ~50-65 h, more than one day: the user's approval is needed before the queue starts (machine rule).
+Disk: 9.9 GB free on 4 Dec; a new environment (step 3) and OpenEarthMap caches (step 4) need more. Nothing in
+`~/outputs` is deleted without the user's approval.
+
+## What this plan cannot promise
+
+- A timed labelling study needs human annotators; the code and protocol can be ready, the times cannot be invented.
+- Public release of code and tiles is the authors' decision.
+- Pre-registered predictions may fail. A failed prediction is reported, and may change the paper's recommendation;
+  that is not a reason to re-run until it passes.
+- No plan can guarantee that reviewers will ask for nothing else. The target is that every point of the 4 Dec
+  review is answered by a measurement or a stated, analysed limitation.
