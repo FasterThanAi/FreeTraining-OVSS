@@ -38,6 +38,16 @@ def ft_seed(d, part):
     return FT_SEED + 100 * d + {'a': 0, 'b': 1}[part]
 
 
+UNITS = {'n25': ('FTS', 'fuse'), 'E25': ('FTES', 'ftes')}   # unit of the halves' fine-tune -> (file prefix, log name)
+
+
+def unit_files(unit):
+    """FTS (n25, everything after the encoders) or FTES (E25, also the top 8 ViT blocks; prereg/predict_sam3ft_ftes.md)."""
+    if unit not in UNITS:
+        raise SystemExit('unknown unit %r' % unit)
+    return UNITS[unit]
+
+
 def mean_scores(Fa, Fb):
     """Test-time score of the two fine-tuned copies: their mean (float32)."""
     return (np.asarray(Fa, np.float32) + np.asarray(Fb, np.float32)) / 2
@@ -71,7 +81,8 @@ def cmd_run(a):
     out = Path(a.out).expanduser()
     tmp = out / 'tmp_fuse'
     tmp.mkdir(parents=True, exist_ok=True)
-    logf = open(out / ('fuse_%s.txt' % a.dataset), 'a')
+    prefix, logname = unit_files(a.unit)
+    logf = open(out / ('%s_%s.txt' % (logname, a.dataset)), 'a')
 
     def log(*x):
         s = ' '.join(str(y) for y in x)
@@ -82,7 +93,7 @@ def cmd_run(a):
     img_ev, img_cal = Path(a.img_ev).expanduser(), Path(a.img_cal or a.img_ev).expanduser()
     first = True
     for d in [int(x) for x in a.draws.split(',')]:
-        f = out / ('FTS_%s_d%d_n%d.npz' % (a.dataset, d, N))
+        f = out / ('%s_%s_d%d_n%d.npz' % (prefix, a.dataset, d, N))
         if f.exists() and not a.limit:
             log('  %s draw %d: done before' % (a.dataset, d))
             continue
@@ -107,7 +118,7 @@ def cmd_run(a):
         # ---- students on each half (Stage C's recipe and seeds)
         stu = {}
         for part in ('a', 'b'):
-            ck = tmp / ('stu_%s_d%d_%s.pt' % (a.dataset, d, part))
+            ck = tmp / ('stu_%s_%s_d%d_%s.pt' % (prefix, a.dataset, d, part))
             if not ck.exists():
                 items = [(sb.img_of(s, img_cal), (lambda f_: lambda: sc.gt_label(f_))(S['files_cal'][s])) for s in halves[part]]
                 args = sc.student_args(a.student_weights, iters=3 if a.limit else None)
@@ -122,8 +133,8 @@ def cmd_run(a):
         # ---- FT copies on each half; each scores the other half's calibration tiles and every evaluation tile
         Fcal, Fev, info_ft = {}, {'a': {}, 'b': {}}, {}
         for part in ('a', 'b'):
-            spec = ft.unit_spec('n25')
-            _, trained = ft.param_groups(G.sam, 0)
+            spec = ft.unit_spec(a.unit)
+            _, trained = ft.param_groups(G.sam, spec['top'])     # the unit's whole trained set is restored
             snap = ft.snapshot(trained)
             cache_gt = lambda s: load_tile(S['files_cal'][s], 1)[1]  # noqa: E731
             torch.cuda.reset_peak_memory_stats()
@@ -196,10 +207,10 @@ def cmd_run(a):
             alpha=dict(FTS=oF[bF][0], FSr=oP[bP][0], stagec=zmeta['alphas']['FS']), objectives=[o_[3] for o_ in oF],
             rep=[now_c, was], fit_s=fit_s, ft=info_ft, halves=[ha, hb], real=real, bg=bg, nc=nc)), **arr)
         for p in ('a', 'b'):
-            (tmp / ('stu_%s_d%d_%s.pt' % (a.dataset, d, p))).unlink(missing_ok=True)
+            (tmp / ('stu_%s_%s_d%d_%s.pt' % (prefix, a.dataset, d, p))).unlink(missing_ok=True)
         del stu
         torch.cuda.empty_cache()
-    log('FUSE %s DONE' % a.dataset)
+    log('%s %s DONE' % ('FUSE' if a.unit == 'n25' else 'FTES', a.dataset))
 
 
 # ============================================================================ scorecard (CPU)
@@ -340,6 +351,12 @@ def selftest(_a):
               'all datasets present: verdicts decided (%s)' % [o for *_, o in P1])
     ft.DATASETS, ft.PCD = old_ds, old_pcd
     sb.SCENE.pop('selftestfuse')
+    check(unit_files('n25') == ('FTS', 'fuse') and unit_files('E25') == ('FTES', 'ftes'),
+          'unit -> file prefix and log name (n25 unchanged: FTS_, fuse_)')
+    check(ft.unit_spec('n25')['top'] == 0 and ft.unit_spec('E25')['top'] == ft.TOP == 8
+          and ft.unit_spec('E25')['n'] == 25 and ft.unit_spec('E25')['steps'] == ft.unit_spec('n25')['steps']
+          and ft.unit_spec('E25')['sb_unit'] == 'n25',
+          'E25 = n25 plus the top 8 ViT blocks (same tiles order, steps, lr)')
     print('SAM3FT-FUSE-SELFTEST', 'PASS' if all(ok) else 'FAIL')
     return all(ok)
 
@@ -357,6 +374,7 @@ def main():
     p.add_argument('--student-weights', required=True)
     p.add_argument('--draws', default='0,1,2')
     p.add_argument('--limit', type=int, default=0)
+    p.add_argument('--unit', default='n25', choices=sorted(UNITS))
     p.add_argument('--fair-dir', default=str(pc.FAIR))
     p.add_argument('--alt-root', default='~/outputs/resolve_hist')
     p = sp.add_parser('card')
