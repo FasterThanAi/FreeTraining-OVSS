@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label timer</title>
+<style>
+  :root { --bg:#16181d; --panel:#20232b; --text:#e8e8ea; --muted:#9aa0aa; --accent:#5aa9ff; --warn:#ffb454; --ok:#5fd38d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--text); display:flex; height:100vh; overflow:hidden; }
+  #side { width:300px; min-width:300px; background:var(--panel); padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  #main { flex:1; position:relative; overflow:hidden; }
+  canvas { display:block; width:100%; height:100%; cursor:crosshair; }
+  button, select, input[type=file] { font:inherit; color:var(--text); background:#2c313c; border:1px solid #3a404d; border-radius:4px; padding:4px 8px; }
+  button:hover { border-color:var(--accent); }
+  button.sel { outline:2px solid var(--accent); }
+  h1 { font-size:15px; margin:0; }
+  .muted { color:var(--muted); font-size:12px; }
+  .task { padding:3px 6px; border-radius:3px; cursor:pointer; display:flex; justify-content:space-between; }
+  .task:hover { background:#2c313c; }
+  .task.cur { background:#2a3a55; }
+  .done { color:var(--ok); }
+  .prog { color:var(--warn); }
+  #palette { display:flex; flex-wrap:wrap; gap:4px; }
+  #palette button { display:flex; align-items:center; gap:5px; padding:3px 6px; }
+  .sw { width:12px; height:12px; border-radius:2px; display:inline-block; border:1px solid #0008; }
+  #clock { font-size:20px; font-variant-numeric:tabular-nums; }
+  #paused { position:absolute; inset:0; background:#000d; display:none; align-items:center; justify-content:center; font-size:28px; }
+  #help { font-size:12px; color:var(--muted); white-space:pre-line; }
+  #defs { font-size:12px; white-space:pre-line; }
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>Label timer <span class="muted">v1</span></h1>
+  <div class="muted">Everything stays on this computer. Nothing is sent anywhere.</div>
+  <label>1. Session file <input type="file" id="fSession" accept=".json"></label>
+  <label>2. Image folder <input type="file" id="fImages" webkitdirectory multiple></label>
+  <div id="who" class="muted"></div>
+  <div id="tasks"></div>
+  <div id="cur" style="display:none; flex-direction:column; gap:8px;">
+    <div><b id="curName"></b> <span id="curMode" class="muted"></span></div>
+    <div id="clock">0:00</div>
+    <div class="muted" id="clockSub"></div>
+    <div style="display:flex; gap:6px;"><button id="bPause">Pause (P)</button><button id="bFinish">Finish and export</button></div>
+    <div id="palette"></div>
+    <div id="denseOnly">
+      <label>Fill everything not covered by a polygon with:
+        <select id="fillRest"><option value="0">(leave unlabelled)</option></select></label>
+      <div class="muted" id="polyCount"></div>
+    </div>
+    <div id="pointOnly" class="muted"></div>
+    <div id="defs"></div>
+    <div id="help"></div>
+  </div>
+  <button id="bAll">Download a backup of all tasks</button>
+</div>
+<div id="main"><canvas id="cv"></canvas><div id="paused">Paused: the image is hidden and the clock is stopped. Press P to continue.</div></div>
+<script>
+'use strict';
+const IDLE_MS = 120000, VERSION = 'label_timer v1';
+let session = null, images = {}, cur = null, st = null;           // st = state of the current task
+let view = { s: 1, ox: 0, oy: 0 }, img = null, drag = null, space = false, poly = [], mouse = null, lastTick = 0;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const key = t => 'lt:' + session.annotator + ':' + t.id;
+
+function now() { return Date.now(); }
+function loadState(t) {
+  try { const s = localStorage.getItem(key(t)); if (s) return JSON.parse(s); } catch (e) { /* private mode */ }
+  return { id: t.id, annotator: session.annotator, polygons: [], fill_rest: 0, labels: [], pi: 0, active_ms: 0, idle_ms: 0,
+           paused_ms: 0, events: [], started: null, finished: null, done: false, opened: [] };
+}
+function saveState() { if (!st) return; try { localStorage.setItem(key(cur), JSON.stringify(st)); } catch (e) { /* ignore */ } }
+function ev(type, detail) { st.events.push([Math.round(st.active_ms), now(), type, detail === undefined ? null : detail]); }
+function touch() { if (!st || st.done) return; const t = now(); if (st.idle && !st.paused) { st.idle = false; ev('idle_end'); } st.lastInput = t; }
+
+// ------------------------------------------------------------------ clock: active time only
+setInterval(() => {
+  const t = now(); const dt = lastTick ? t - lastTick : 0; lastTick = t;
+  if (!st || st.done || !st.started) return;
+  if (st.paused) st.paused_ms += dt;
+  else if (t - (st.lastInput || t) < IDLE_MS) st.active_ms += dt;
+  else { if (!st.idle) { st.idle = true; ev('idle_start'); } st.idle_ms += dt; }
+  showClock(); if (Math.floor(t / 5000) !== Math.floor((t - dt) / 5000)) saveState();
+}, 250);
+function fmt(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function showClock() {
+  $('clock').textContent = fmt(st.active_ms) + (st.paused ? '  (paused)' : st.idle ? '  (idle)' : '');
+  $('clockSub').textContent = 'idle ' + fmt(st.idle_ms) + ', paused ' + fmt(st.paused_ms);
+}
+
+// ------------------------------------------------------------------ session and images
+$('fSession').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  session = JSON.parse(await f.text());
+  if (!session.tasks || !session.annotator) { alert('Not a label-timer session file.'); session = null; return; }
+  $('who').textContent = 'Annotator ' + session.annotator + ', ' + session.tasks.length + ' tasks. Do them in the listed order.';
+  listTasks();
+};
+$('fImages').onchange = e => { images = {}; for (const f of e.target.files) images[f.name] = f; listTasks(); };
+function listTasks() {
+  if (!session) return;
+  const box = $('tasks'); box.innerHTML = '';
+  session.tasks.forEach((t, i) => {
+    const s = loadState(t), d = document.createElement('div');
+    d.className = 'task' + (cur && cur.id === t.id ? ' cur' : '');
+    d.innerHTML = '<span>' + (i + 1) + '. ' + t.dataset + ' ' + t.tile + ' <span class="muted">' + t.mode + '</span></span>' +
+      '<span class="' + (s.done ? 'done' : s.started ? 'prog' : 'muted') + '">' + (s.done ? 'done' : s.started ? fmt(s.active_ms) : (images[t.image] ? '' : 'no image')) + '</span>';
+    d.onclick = () => openTask(t); box.appendChild(d);
+  });
+}
+function openTask(t) {
+  if (!images[t.image]) { alert('Image ' + t.image + ' not in the chosen folder.'); return; }
+  if (st && !st.done) { if (!st.paused) togglePause(true); saveState(); }
+  cur = t; st = loadState(t); st.paused = false; st.idle = false; st.lastInput = now();
+  if (st.done) { alert('This task is finished. Its export can be downloaded again with the backup button.'); }
+  if (!st.started && !st.done) { st.started = new Date().toISOString(); ev('start'); }
+  st.opened.push(new Date().toISOString()); ev('open');
+  poly = [];
+  const url = URL.createObjectURL(images[t.image]); img = new Image();
+  img.onload = () => { if (img.naturalWidth !== t.width || img.naturalHeight !== t.height) alert('Image size differs from the session file: ' + img.naturalWidth + 'x' + img.naturalHeight); fit(); if (t.mode === 'points') centrePoint(); draw(); };
+  img.src = url;
+  $('cur').style.display = 'flex'; $('curName').textContent = t.dataset + ' ' + t.tile; $('curMode').textContent = t.mode;
+  $('denseOnly').style.display = t.mode === 'points' ? 'none' : 'block';
+  $('pointOnly').style.display = t.mode === 'points' ? 'block' : 'none';
+  const pal = $('palette'); pal.innerHTML = ''; const fr = $('fillRest'); fr.innerHTML = '<option value="0">(leave unlabelled)</option>';
+  t.classes.forEach((c, i) => {
+    const b = document.createElement('button'); b.dataset.cls = c.id;
+    b.innerHTML = '<span class="sw" style="background:' + c.color + '"></span>' + (i < 10 ? ((i + 1) % 10) + ' ' : '') + c.name;
+    b.onclick = () => pick(c.id); pal.appendChild(b);
+    const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; fr.appendChild(o);
+  });
+  fr.value = String(st.fill_rest || 0);
+  st.cls = st.cls || t.classes[0].id; markPalette();
+  $('defs').textContent = t.definitions ? 'Class definitions (the benchmark\'s own):\n' + Object.entries(t.definitions).map(([k, v]) => k + ': ' + v).join('\n') : '';
+  $('help').textContent = t.mode === 'points'
+    ? 'Points: the point to label is the ring. Press the class key or click the class button; the next point follows.\nB = back one point. Wheel = zoom, right-drag or Space+drag = pan. P = pause.'
+    : 'Dense: choose a class (keys 1-0 or buttons), click to add corners, Enter or double-click to close the polygon.\nBackspace = remove last corner, Esc = cancel polygon, Ctrl+Z = undo last polygon.\nLater polygons cover earlier ones. H = hide/show polygons. Wheel = zoom, right-drag or Space+drag = pan. P = pause.';
+  updateInfo(); listTasks(); showClock(); saveState();
+}
+function pick(id) {
+  touch(); if (!st || st.done || st.paused) return;
+  if (cur.mode === 'points') { labelPoint(id); return; }
+  st.cls = id; markPalette();
+}
+function markPalette() { for (const b of $('palette').children) b.classList.toggle('sel', cur.mode !== 'points' && +b.dataset.cls === st.cls); }
+$('fillRest').onchange = e => { touch(); st.fill_rest = +e.target.value; ev('fill_rest', st.fill_rest); saveState(); };
+function updateInfo() {
+  if (cur.mode === 'points') $('pointOnly').textContent = 'Point ' + Math.min(st.pi + 1, cur.points.length) + ' of ' + cur.points.length;
+  else $('polyCount').textContent = st.polygons.length + ' polygons';
+}
+
+// ------------------------------------------------------------------ view
+function resize() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; draw(); }
+window.onresize = resize;
+function fit() { const s = Math.min(cv.width / img.width, cv.height / img.height); view = { s, ox: (cv.width - img.width * s) / 2, oy: (cv.height - img.height * s) / 2 }; }
+function centrePoint() {
+  const p = cur.points[Math.min(st.pi, cur.points.length - 1)]; const r = Math.min(200, Math.max(img.width, img.height) / 2);
+  const s = Math.min(cv.width, cv.height) / (2 * r); view = { s, ox: cv.width / 2 - p[0] * s, oy: cv.height / 2 - p[1] * s };
+}
+const toImg = (x, y) => [(x * devicePixelRatio - view.ox) / view.s, (y * devicePixelRatio - view.oy) / view.s];
+const colorOf = id => (cur.classes.find(c => c.id === id) || { color: '#fff' }).color;
+let hide = false;
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#111'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!img || !cur) return;
+  ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy); ctx.imageSmoothingEnabled = view.s < 1;
+  ctx.drawImage(img, 0, 0);
+  const lw = 1.5 / view.s;
+  if (cur.mode !== 'points' && !hide) {
+    for (const p of st.polygons) {
+      ctx.beginPath(); p.pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
+      ctx.globalAlpha = 0.4; ctx.fillStyle = colorOf(p.cls); ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = lw; ctx.strokeStyle = colorOf(p.cls); ctx.stroke();
+    }
+  }
+  if (poly.length) {
+    ctx.beginPath(); poly.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
+    if (mouse) ctx.lineTo(mouse[0], mouse[1]);
+    ctx.lineWidth = lw * 1.5; ctx.strokeStyle = colorOf(st.cls); ctx.stroke();
+    for (const q of poly) { ctx.fillStyle = '#fff'; ctx.fillRect(q[0] - 2 * lw, q[1] - 2 * lw, 4 * lw, 4 * lw); }
+  }
+  if (cur.mode === 'points' && st.pi < cur.points.length) {
+    const p = cur.points[st.pi]; const r = 9 / view.s;
+    ctx.lineWidth = 2.5 / view.s; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(p[0] + 0.5, p[1] + 0.5, r, 0, 7); ctx.stroke();
+    ctx.lineWidth = 1.2 / view.s; ctx.strokeStyle = '#ff0'; ctx.beginPath(); ctx.arc(p[0] + 0.5, p[1] + 0.5, r, 0, 7); ctx.stroke();
+  }
+}
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); touch(); if (!img) return;
+  const [ix, iy] = toImg(e.offsetX, e.offsetY); const f = Math.exp(-e.deltaY * 0.0015);
+  view.s = Math.min(40, Math.max(0.02, view.s * f)); view.ox = e.offsetX * devicePixelRatio - ix * view.s; view.oy = e.offsetY * devicePixelRatio - iy * view.s; draw();
+}, { passive: false });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => {
+  touch(); if (!st || st.done || st.paused) return;
+  if (e.button === 2 || e.button === 1 || space) { drag = [e.offsetX, e.offsetY, view.ox, view.oy]; return; }
+  if (cur.mode === 'points' || e.button !== 0) return;
+  if (e.detail >= 2) { closePoly(); return; }
+  const q = toImg(e.offsetX, e.offsetY).map(v => Math.round(v * 2) / 2);
+  poly.push([Math.min(Math.max(q[0], 0), img.width), Math.min(Math.max(q[1], 0), img.height)]); draw();
+});
+window.addEventListener('mousemove', e => {
+  if (e.target === cv) { mouse = toImg(e.offsetX, e.offsetY); }
+  if (drag) { touch(); view.ox = drag[2] + (e.offsetX - drag[0]) * devicePixelRatio; view.oy = drag[3] + (e.offsetY - drag[1]) * devicePixelRatio; draw(); }
+  else if (poly.length) draw();
+});
+window.addEventListener('mouseup', () => { drag = null; });
+function closePoly() {
+  if (poly.length >= 3) { st.polygons.push({ cls: st.cls, pts: poly }); ev('polygon', [st.cls, poly.length]); }
+  poly = []; updateInfo(); saveState(); draw();
+}
+function labelPoint(id) {
+  if (st.pi >= cur.points.length) return;
+  const p = cur.points[st.pi];
+  st.labels[st.pi] = { i: st.pi, x: p[0], y: p[1], cls: id, t_ms: Math.round(st.active_ms) }; ev('point', [st.pi, id]);
+  st.pi += 1; updateInfo(); saveState();
+  if (st.pi < cur.points.length) centrePoint(); draw();
+  if (st.pi >= cur.points.length) $('pointOnly').textContent = 'All points labelled. Press "Finish and export".';
+}
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  touch(); if (!st) return;
+  if (e.key === 'p' || e.key === 'P') { togglePause(); return; }
+  if (st.paused || st.done) return;
+  if (e.key === ' ') { space = true; e.preventDefault(); return; }
+  const n = '1234567890'.indexOf(e.key);
+  if (n >= 0 && n < cur.classes.length) { pick(cur.classes[n].id); return; }
+  if (cur.mode === 'points') { if ((e.key === 'b' || e.key === 'B') && st.pi > 0) { st.pi -= 1; ev('back', st.pi); updateInfo(); centrePoint(); draw(); saveState(); } return; }
+  if (e.key === 'Enter') closePoly();
+  else if (e.key === 'Escape') { poly = []; draw(); }
+  else if (e.key === 'Backspace') { poly.pop(); draw(); e.preventDefault(); }
+  else if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { if (st.polygons.length) { st.polygons.pop(); ev('undo'); updateInfo(); saveState(); draw(); } }
+  else if (e.key === 'h' || e.key === 'H') { hide = !hide; draw(); }
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') space = false; });
+$('bPause').onclick = () => togglePause();
+function togglePause(force) {
+  if (!st || st.done) return;
+  st.paused = force === undefined ? !st.paused : force; ev(st.paused ? 'pause' : 'resume'); st.lastInput = now(); st.idle = false;
+  $('paused').style.display = st.paused ? 'flex' : 'none'; showClock(); saveState();
+}
+
+// ------------------------------------------------------------------ export
+function record(t, s) {
+  return { tool: VERSION, study: session.study, annotator: session.annotator, task: t.id, dataset: t.dataset, tile: t.tile,
+           mode: t.mode, image: t.image, width: t.width, height: t.height, polygons: s.polygons, fill_rest: s.fill_rest,
+           labels: s.labels.filter(Boolean), active_ms: Math.round(s.active_ms), idle_ms: Math.round(s.idle_ms),
+           paused_ms: Math.round(s.paused_ms), started: s.started, finished: s.finished, done: s.done, opened: s.opened,
+           events: s.events, user_agent: navigator.userAgent };
+}
+function download(name, obj) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+$('bFinish').onclick = () => {
+  if (!st || st.done) return;
+  if (poly.length) { alert('Close or cancel the open polygon first (Enter or Esc).'); return; }
+  if (cur.mode === 'points' && st.pi < cur.points.length) { alert('Some points are not labelled yet.'); return; }
+  if (cur.mode !== 'points' && !confirm('Finish this tile? The clock stops and the result is downloaded.' + (st.fill_rest ? '' : '\n(No "fill the rest" class is chosen: uncovered pixels stay unlabelled.)'))) return;
+  st.done = true; st.finished = new Date().toISOString(); ev('finish'); saveState();
+  download('labeltime_' + session.annotator + '_' + cur.id.replace(/\//g, '_') + '.json', record(cur, st));
+  listTasks(); showClock();
+};
+$('bAll').onclick = () => { if (!session) return; download('labeltime_' + session.annotator + '_backup.json', session.tasks.map(t => record(t, loadState(t)))); };
+window.addEventListener('beforeunload', saveState);
+resize();
+</script>
+</body>
+</html>
