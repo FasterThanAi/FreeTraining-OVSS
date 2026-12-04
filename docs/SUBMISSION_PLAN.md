@@ -16,7 +16,7 @@ when every number exists; writing before then would be rewritten.
 | 1 | 2 | deeper fine-tune (top 8 ViT blocks) fused with the small network at 25 tiles, FTES (`prereg/predict_sam3ft_ftes.md`) | GPU ~16-19 h | running from 4 Dec 06:04 (`run_sam3ft_ftes.sh`, log `~/logs/sam3ft_ftes.log`, budget 26 h) |
 | 2 | 3a | low-rank adaptation (LoRA) at 25 tiles, all classes labelled and the never-labelled unit (`prereg/predict_sam3ft_lora.md`) | GPU ~17-20 h | queued after FTES (`run_sam3ft_lora.sh`, log `~/logs/sam3ft_lora.log`, budget 22 h) |
 | 3 | 3b | a released example-image method on our tiles: FSS-SAM3 (Tsai et al., code `WongKinYiu/FSS-SAM3`) (`prereg/predict_fss_sam3.md`) | GPU ~6-10 h; no new env (vendored SAM 3 has the prompt API) | queued after LoRA (`run_fss_sam3.sh`, log `~/logs/fss_sam3.log`, budget 14 h) |
-| 4 | 7 | OpenEarthMap as a sixth dataset, core arms at 25 tiles (`prereg/predict_oem_equal.md`) | GPU ~15-20 h; caches (disk) | |
+| 4 | 7 | OpenEarthMap as a sixth dataset, core arms at 25 tiles (`prereg/predict_oem_equal.md`) | GPU ~10-15 h; caches ~4 GB at stride 2 | queued after FSS-SAM3 (`run_oem_equal.sh`, log `~/logs/oem_equal.log`, budget 24 h; outputs `~/fable_outputs/oem`; mixed tile sizes handled by declared crop padding) |
 | 5 | 1 | benchmark release package: splits, tile lists, baseline scripts, `BENCHMARK.md` (publication is the authors' decision) | CPU | |
 | 6 | 5 | timed labelling study: protocol, timing tool, analysis script (the labelling itself needs people) | CPU + annotators | |
 | 7 | 6, 1 | writing pass and reframing as an equal-label benchmark; macros; both PDFs; re-review against the seven points | CPU | |
