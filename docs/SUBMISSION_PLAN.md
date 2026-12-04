@@ -12,7 +12,7 @@ when every number exists; writing before then would be rewritten.
 
 | step | item | what | compute | status |
 |---|---|---|---|---|
-| 0 | 4 | Yan's text predictor on our never-labelled classes (`prereg/predict_yan_sc.md`) | CPU, < 1 h | |
+| 0 | 4 | Yan's text predictor on our never-labelled classes (`prereg/predict_yan_sc.md`) | CPU, < 1 h | done 4 Dec: Y1 ⛔ Y2 ⛔ Y3 ⛔ Y4 ✅ |
 | 1 | 2 | deeper fine-tune (top 8 ViT blocks) fused with the small network at 25 tiles, FTES (`prereg/predict_sam3ft_ftes.md`) | GPU ~16-19 h | |
 | 2 | 3a | low-rank adaptation (LoRA) at 25 tiles, all classes labelled and the never-labelled unit (`prereg/predict_sam3ft_lora.md`) | GPU ~12-16 h | |
 | 3 | 3b | a released example-image method on our tiles: FSS-SAM3 (Tsai et al., code `WongKinYiu/FSS-SAM3`) (`prereg/predict_fss_sam3.md`) | GPU ~6-10 h; its own env (disk) | |
