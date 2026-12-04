@@ -42,3 +42,28 @@ Disk: 9.9 GB free on 4 Dec; a new environment (step 3) and OpenEarthMap caches (
   (no work done) and relaunched from a clean command line (06:15).
 - `~/.cache/uv` was cleared with the user's approval; it freed 0.2 GB, not 15 GB (its files are hard-linked into
   environments). 11 GB free on 4 Dec.
+
+## State on 4 Dec, 07:00, and what remains
+
+Done (CPU): Yan test scored and in both papers as concurrent and independent work (supplement Sec. "Does the name
+predict…"); Biderman et al. read (`docs/PRIOR_ART_LORA.md`) and in the bib; benchmark package (`benchmark/`, gates
+PASS); labelling tool, sessions and scorer (`~/label_study/`); failed predictions moved to the supplement; release
+section updated; macro generator `scripts/make_submission_macros.py` (Yan macros; the others appear when scored).
+
+GPU queue (one job at a time, each waits for the previous): FTES (running) → LoRA → FSS-SAM3 → OEM → example maps
+(`run_qual_ft.sh`). Expected end: about 3 days from 4 Dec 06:04 if no gate stops.
+
+Final writing pass, in this order, once the queue is done (every number from macros):
+1. `python scripts/make_submission_macros.py` (extend it for LoRA L1-L4 and FSS V1-V3 using their JSON keys, with
+   `--check` cells from their scorecards); `bench_score.py arms` + `baselines` to add FTES, LR, FSA to `benchmark/`.
+2. Main table `tab:ladder`: add FTE/FTES, LoRA and FSS columns or rows at 25 tiles; OEM as a sixth dataset row (25
+   tiles only); move `tab:head` to the supplement (one main table + the label curve).
+3. Example maps: `fig_qual_main.png` into Sec. "Results at Equal Labels" (one row per dataset), `fig_qual_ft.png`
+   into the supplement next to `fig_qual.png`.
+4. Recommendation and abstract: restate with the FTES rule (`prereg/predict_sam3ft_ftes.md`) and the LoRA
+   consequence (`prereg/predict_sam3ft_lora.md` §4); "on five of six datasets" if OEM fails O1/O2.
+5. Limitations: replace "the deeper fine-tune was not fused", "visual-support methods were not run" and "we measured
+   no annotation time" with the measured results (labelling times only if both annotators finished; else keep it as
+   a stated limitation with the tool released).
+6. Reframe: title/abstract/contributions name the benchmark (splits, arms, scorer) as contribution (1).
+7. Rebuild both PDFs; CLAUDE.md §6 entry; re-review against the seven points; report failed predictions as failed.
