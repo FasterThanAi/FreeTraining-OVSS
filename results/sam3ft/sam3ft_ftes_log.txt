@@ -1,0 +1,619 @@
+######## waiting for other GPU jobs (any compute process)  Fri Dec  4 06:04:47 AM IST 2026
+  GPU free  Fri Dec  4 06:04:47 AM IST 2026
+######## 0 self-tests, files, paths, weights, disk  Fri Dec  4 06:04:47 AM IST 2026
+  MiT-B2 weights: /home/priyanshu/.cache/huggingface/hub/models--nvidia--mit-b2/snapshots/3bb39e8739149c3777d0325349b2a6c32c6413db/pytorch_model.bin
+######## 1 smoke  Fri Dec  4 06:04:56 AM IST 2026
+    iter 2/3 loss 1.3543 (2s, peak 10.7 GiB)
+    iter 3/3 loss 1.4162 (4s, peak 10.7 GiB)
+  loveda d0 student b: 13 tiles, seed 11, 4 s
+      step 1/3: mean BCE 0.39234, grad norm 4.546, lr x0.007 (4 s)
+      step 2/3: mean BCE 0.50068, grad norm 11.538, lr x0.010 (6 s)
+      step 3/3: mean BCE 0.41233, grad norm 4.540, lr x0.007 (9 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1/3: mean BCE 0.30816, grad norm 2.730, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.34200, grad norm 3.671, lr x0.010 (6 s)
+      step 3/3: mean BCE 0.15420, grad norm 1.546, lr x0.007 (10 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 fits: published alpha 1.0 (Stage C 0.0), fine-tuned alpha 1.0; objectives FT 60.25 61.41 61.17 61.41 60.47 51.55
+  loveda d0 G-rep': fused (published) at Stage C's alpha 50.81 vs Stage C 48.77
+    loveda d0 n25: FTS 51.36, FTh 50.88, FSr 51.51 (EV 2 tiles)
+  smoke ok
+######## 2 runs  Fri Dec  4 06:06:24 AM IST 2026
+#### loveda  Fri Dec  4 06:06:24 AM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2769 (186s, peak 10.6 GiB)
+    iter 400/2000 loss 0.1999 (364s, peak 10.6 GiB)
+    iter 600/2000 loss 0.1352 (542s, peak 10.6 GiB)
+    iter 800/2000 loss 0.1188 (721s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0889 (900s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0918 (1076s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0845 (1254s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0776 (1433s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0735 (1612s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0856 (1790s, peak 10.6 GiB)
+  loveda d0 student a: 12 tiles, seed 10, 1790 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+    iter 200/2000 loss 0.2374 (183s, peak 10.7 GiB)
+    iter 400/2000 loss 0.2103 (367s, peak 10.7 GiB)
+    iter 600/2000 loss 0.1117 (547s, peak 10.7 GiB)
+    iter 800/2000 loss 0.1647 (731s, peak 10.7 GiB)
+    iter 1000/2000 loss 0.1479 (924s, peak 10.7 GiB)
+    iter 1200/2000 loss 0.0993 (1118s, peak 10.7 GiB)
+    iter 1400/2000 loss 0.0780 (1310s, peak 10.7 GiB)
+    iter 1600/2000 loss 0.1132 (1502s, peak 10.7 GiB)
+    iter 1800/2000 loss 0.0795 (1689s, peak 10.7 GiB)
+    iter 2000/2000 loss 0.0835 (1877s, peak 10.7 GiB)
+  loveda d0 student b: 13 tiles, seed 11, 1877 s
+      step 50/250: mean BCE 0.20805, grad norm 1.685, lr x0.632 (130 s)
+      step 100/250: mean BCE 0.10827, grad norm 0.254, lr x0.447 (260 s)
+      step 150/250: mean BCE 0.07237, grad norm 0.403, lr x0.365 (389 s)
+      step 200/250: mean BCE 0.06293, grad norm 0.212, lr x0.316 (520 s)
+      step 250/250: mean BCE 0.05059, grad norm 0.216, lr x0.014 (651 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.19278, grad norm 0.728, lr x0.632 (133 s)
+      step 100/250: mean BCE 0.09882, grad norm 0.650, lr x0.447 (267 s)
+      step 150/250: mean BCE 0.07270, grad norm 0.287, lr x0.365 (401 s)
+      step 200/250: mean BCE 0.06023, grad norm 0.327, lr x0.316 (535 s)
+      step 250/250: mean BCE 0.04890, grad norm 0.444, lr x0.014 (666 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 fits: published alpha 0.0 (Stage C 0.0), fine-tuned alpha 0.25; objectives FT 57.91 58.86 58.84 57.87 55.25 50.38
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 53.56, FTh 51.33, FSr 49.78 (EV 300 tiles)
+    iter 200/2000 loss 0.2489 (178s, peak 10.6 GiB)
+    iter 400/2000 loss 0.1653 (388s, peak 10.6 GiB)
+    iter 600/2000 loss 0.1406 (548s, peak 10.6 GiB)
+    iter 800/2000 loss 0.1359 (723s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0738 (877s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0401 (1071s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0672 (1244s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0441 (1419s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0410 (1566s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0222 (1732s, peak 10.6 GiB)
+  loveda d1 student a: 12 tiles, seed 110, 1733 s
+    iter 200/2000 loss 0.2520 (166s, peak 10.7 GiB)
+    iter 400/2000 loss 0.1475 (317s, peak 10.7 GiB)
+    iter 600/2000 loss 0.1799 (473s, peak 10.7 GiB)
+    iter 800/2000 loss 0.1459 (650s, peak 10.7 GiB)
+    iter 1000/2000 loss 0.0712 (828s, peak 10.7 GiB)
+    iter 1200/2000 loss 0.0971 (974s, peak 10.7 GiB)
+    iter 1400/2000 loss 0.1312 (1165s, peak 10.7 GiB)
+    iter 1600/2000 loss 0.0843 (1347s, peak 10.7 GiB)
+    iter 1800/2000 loss 0.1180 (1525s, peak 10.7 GiB)
+    iter 2000/2000 loss 0.0988 (1724s, peak 10.7 GiB)
+  loveda d1 student b: 13 tiles, seed 111, 1724 s
+      step 50/250: mean BCE 0.19841, grad norm 1.764, lr x0.632 (117 s)
+      step 100/250: mean BCE 0.09879, grad norm 0.599, lr x0.447 (247 s)
+      step 150/250: mean BCE 0.07342, grad norm 0.225, lr x0.365 (370 s)
+      step 200/250: mean BCE 0.05193, grad norm 0.344, lr x0.316 (494 s)
+      step 250/250: mean BCE 0.04266, grad norm 0.001, lr x0.014 (610 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.23112, grad norm 1.086, lr x0.632 (122 s)
+      step 100/250: mean BCE 0.12638, grad norm 1.144, lr x0.447 (241 s)
+      step 150/250: mean BCE 0.08846, grad norm 0.345, lr x0.365 (361 s)
+      step 200/250: mean BCE 0.07145, grad norm 0.577, lr x0.316 (480 s)
+      step 250/250: mean BCE 0.06037, grad norm 0.388, lr x0.014 (602 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 fits: published alpha 0.25 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 50.56 52.30 52.57 53.11 52.81 51.57
+  loveda d1 G-rep': fused (published) at Stage C's alpha 52.61 vs Stage C 52.48
+    loveda d1 n25: FTS 56.44, FTh 52.61, FSr 49.69 (EV 300 tiles)
+    iter 200/2000 loss 0.3308 (177s, peak 10.6 GiB)
+    iter 400/2000 loss 0.1661 (345s, peak 10.6 GiB)
+    iter 600/2000 loss 0.1694 (518s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0808 (702s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0827 (850s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.1208 (1036s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.1117 (1202s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0756 (1346s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0522 (1545s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0560 (1711s, peak 10.6 GiB)
+  loveda d2 student a: 12 tiles, seed 210, 1711 s
+    iter 200/2000 loss 0.3191 (180s, peak 10.7 GiB)
+    iter 400/2000 loss 0.2337 (335s, peak 10.7 GiB)
+    iter 600/2000 loss 0.1846 (503s, peak 10.7 GiB)
+    iter 800/2000 loss 0.1634 (670s, peak 10.7 GiB)
+    iter 1000/2000 loss 0.1445 (827s, peak 10.7 GiB)
+    iter 1200/2000 loss 0.1082 (1019s, peak 10.7 GiB)
+    iter 1400/2000 loss 0.1221 (1183s, peak 10.7 GiB)
+    iter 1600/2000 loss 0.0767 (1356s, peak 10.7 GiB)
+    iter 1800/2000 loss 0.0903 (1514s, peak 10.7 GiB)
+    iter 2000/2000 loss 0.0966 (1685s, peak 10.7 GiB)
+  loveda d2 student b: 13 tiles, seed 211, 1686 s
+      step 50/250: mean BCE 0.22881, grad norm 1.904, lr x0.632 (119 s)
+      step 100/250: mean BCE 0.10373, grad norm 0.445, lr x0.447 (247 s)
+      step 150/250: mean BCE 0.07337, grad norm 0.838, lr x0.365 (361 s)
+      step 200/250: mean BCE 0.05099, grad norm 0.440, lr x0.316 (502 s)
+      step 250/250: mean BCE 0.04593, grad norm 0.661, lr x0.014 (622 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.22966, grad norm 0.835, lr x0.632 (118 s)
+      step 100/250: mean BCE 0.11193, grad norm 0.380, lr x0.447 (252 s)
+      step 150/250: mean BCE 0.07588, grad norm 0.274, lr x0.365 (373 s)
+      step 200/250: mean BCE 0.05897, grad norm 0.335, lr x0.316 (493 s)
+      step 250/250: mean BCE 0.05113, grad norm 0.480, lr x0.014 (623 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 51.35 53.01 53.72 52.66 50.76 50.31
+  loveda d2 G-rep': fused (published) at Stage C's alpha 55.02 vs Stage C 55.11
+    loveda d2 n25: FTS 56.11, FTh 52.40, FSr 55.02 (EV 300 tiles)
+FTES loveda DONE
+#### potsdam  Fri Dec  4 10:52:32 AM IST 2026  (4 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0598 (89s, peak 10.5 GiB)
+    iter 400/2000 loss 0.0211 (179s, peak 10.5 GiB)
+    iter 600/2000 loss 0.0133 (267s, peak 10.5 GiB)
+    iter 800/2000 loss 0.0140 (353s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.0032 (444s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.0059 (522s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.0022 (617s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.0038 (713s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.0033 (793s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0014 (885s, peak 10.5 GiB)
+  potsdam d0 student a: 12 tiles, seed 10, 885 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+    iter 200/2000 loss 0.0440 (80s, peak 10.6 GiB)
+    iter 400/2000 loss 0.0114 (175s, peak 10.6 GiB)
+    iter 600/2000 loss 0.0148 (261s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0100 (350s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0070 (435s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0089 (529s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0041 (611s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0027 (702s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0043 (792s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0020 (885s, peak 10.6 GiB)
+  potsdam d0 student b: 13 tiles, seed 11, 885 s
+      step 50/250: mean BCE 0.11865, grad norm 0.182, lr x0.632 (82 s)
+      step 100/250: mean BCE 0.03921, grad norm 0.475, lr x0.447 (153 s)
+      step 150/250: mean BCE 0.02220, grad norm 0.139, lr x0.365 (231 s)
+      step 200/250: mean BCE 0.01537, grad norm 0.460, lr x0.316 (300 s)
+      step 250/250: mean BCE 0.01088, grad norm 0.184, lr x0.014 (379 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.10550, grad norm 0.062, lr x0.632 (79 s)
+      step 100/250: mean BCE 0.04099, grad norm 0.144, lr x0.447 (156 s)
+      step 150/250: mean BCE 0.02240, grad norm 0.242, lr x0.365 (231 s)
+      step 200/250: mean BCE 0.01617, grad norm 0.262, lr x0.316 (301 s)
+      step 250/250: mean BCE 0.00958, grad norm 0.173, lr x0.014 (372 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 0.25 (Stage C 0.5), fine-tuned alpha 0.5; objectives FT 86.42 87.01 87.08 86.48 85.69 84.08
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.68 vs Stage C 76.69
+    potsdam d0 n25: FTS 79.76, FTh 77.70, FSr 75.72 (EV 300 tiles)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+    iter 200/2000 loss 0.0393 (84s, peak 10.5 GiB)
+    iter 400/2000 loss 0.0186 (176s, peak 10.5 GiB)
+    iter 600/2000 loss 0.0103 (254s, peak 10.5 GiB)
+    iter 800/2000 loss 0.0133 (354s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.0049 (442s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.0057 (533s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.0031 (613s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.0025 (702s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.0019 (787s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0036 (869s, peak 10.5 GiB)
+  potsdam d1 student a: 12 tiles, seed 110, 869 s
+    iter 200/2000 loss 0.0546 (82s, peak 10.6 GiB)
+    iter 400/2000 loss 0.0158 (163s, peak 10.6 GiB)
+    iter 600/2000 loss 0.0414 (246s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0072 (338s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0044 (434s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0021 (537s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0032 (634s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0035 (718s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0034 (808s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0024 (886s, peak 10.6 GiB)
+  potsdam d1 student b: 13 tiles, seed 111, 886 s
+      step 50/250: mean BCE 0.10714, grad norm 0.510, lr x0.632 (73 s)
+      step 100/250: mean BCE 0.02987, grad norm 0.096, lr x0.447 (150 s)
+      step 150/250: mean BCE 0.01757, grad norm 0.356, lr x0.365 (224 s)
+      step 200/250: mean BCE 0.01061, grad norm 0.559, lr x0.316 (295 s)
+      step 250/250: mean BCE 0.00679, grad norm 0.254, lr x0.014 (373 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.12497, grad norm 0.796, lr x0.632 (72 s)
+      step 100/250: mean BCE 0.02502, grad norm 0.170, lr x0.447 (147 s)
+      step 150/250: mean BCE 0.01326, grad norm 0.233, lr x0.365 (220 s)
+      step 200/250: mean BCE 0.00874, grad norm 0.103, lr x0.316 (293 s)
+      step 250/250: mean BCE 0.00585, grad norm 0.185, lr x0.014 (366 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 88.89 89.41 89.58 89.30 88.63 86.87
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.59 vs Stage C 75.61
+    potsdam d1 n25: FTS 76.69, FTh 76.13, FSr 75.59 (EV 300 tiles)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+    iter 200/2000 loss 0.0514 (75s, peak 10.5 GiB)
+    iter 400/2000 loss 0.0143 (152s, peak 10.5 GiB)
+    iter 600/2000 loss 0.0102 (227s, peak 10.5 GiB)
+    iter 800/2000 loss 0.0071 (319s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.0044 (419s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.0088 (520s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.0038 (626s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.0019 (724s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.0013 (808s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0019 (901s, peak 10.5 GiB)
+  potsdam d2 student a: 12 tiles, seed 210, 901 s
+    iter 200/2000 loss 0.0614 (86s, peak 10.6 GiB)
+    iter 400/2000 loss 0.0194 (158s, peak 10.6 GiB)
+    iter 600/2000 loss 0.0145 (249s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0083 (342s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0074 (441s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0037 (530s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0027 (635s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0021 (733s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0016 (829s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0028 (917s, peak 10.6 GiB)
+  potsdam d2 student b: 13 tiles, seed 211, 917 s
+      step 50/250: mean BCE 0.10701, grad norm 0.031, lr x0.632 (67 s)
+      step 100/250: mean BCE 0.03595, grad norm 0.012, lr x0.447 (143 s)
+      step 150/250: mean BCE 0.02237, grad norm 0.103, lr x0.365 (214 s)
+      step 200/250: mean BCE 0.01079, grad norm 0.292, lr x0.316 (291 s)
+      step 250/250: mean BCE 0.00730, grad norm 0.135, lr x0.014 (370 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.13965, grad norm 0.256, lr x0.632 (74 s)
+      step 100/250: mean BCE 0.04361, grad norm 0.047, lr x0.447 (142 s)
+      step 150/250: mean BCE 0.02065, grad norm 0.129, lr x0.365 (217 s)
+      step 200/250: mean BCE 0.01245, grad norm 0.316, lr x0.316 (303 s)
+      step 250/250: mean BCE 0.00959, grad norm 0.048, lr x0.014 (383 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 0.25; objectives FT 79.67 80.73 80.19 80.00 79.30 78.24
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.58 vs Stage C 77.49
+    potsdam d2 n25: FTS 78.12, FTh 77.65, FSr 77.58 (EV 300 tiles)
+FTES potsdam DONE
+#### vaihingen  Fri Dec  4 01:24:43 PM IST 2026  (7 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0648 (93s, peak 10.5 GiB)
+    iter 400/2000 loss 0.0317 (168s, peak 10.5 GiB)
+    iter 600/2000 loss 0.0202 (247s, peak 10.5 GiB)
+    iter 800/2000 loss 0.0210 (336s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.0052 (425s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.0080 (521s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.0052 (622s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.0061 (703s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.0047 (808s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0030 (897s, peak 10.5 GiB)
+  vaihingen d0 student a: 12 tiles, seed 10, 897 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+    iter 200/2000 loss 0.0578 (93s, peak 10.6 GiB)
+    iter 400/2000 loss 0.0375 (180s, peak 10.6 GiB)
+    iter 600/2000 loss 0.0171 (286s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0117 (385s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0113 (475s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0116 (555s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0056 (651s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0047 (732s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0061 (831s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0028 (908s, peak 10.6 GiB)
+  vaihingen d0 student b: 13 tiles, seed 11, 909 s
+      step 50/250: mean BCE 0.09303, grad norm 0.584, lr x0.632 (76 s)
+      step 100/250: mean BCE 0.03014, grad norm 0.060, lr x0.447 (151 s)
+      step 150/250: mean BCE 0.01687, grad norm 0.281, lr x0.365 (225 s)
+      step 200/250: mean BCE 0.01201, grad norm 0.186, lr x0.316 (293 s)
+      step 250/250: mean BCE 0.00853, grad norm 0.057, lr x0.014 (360 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.09386, grad norm 0.071, lr x0.632 (80 s)
+      step 100/250: mean BCE 0.03824, grad norm 0.236, lr x0.447 (153 s)
+      step 150/250: mean BCE 0.02128, grad norm 0.466, lr x0.365 (223 s)
+      step 200/250: mean BCE 0.01445, grad norm 0.176, lr x0.316 (300 s)
+      step 250/250: mean BCE 0.01049, grad norm 1.399, lr x0.014 (376 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 80.75 81.70 82.19 82.56 81.19 79.76
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.74 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.26, FTh 80.02, FSr 78.74 (EV 300 tiles)
+  cache meta: bg_idx=5
+    iter 200/2000 loss 0.0658 (91s, peak 10.5 GiB)
+    iter 400/2000 loss 0.0158 (179s, peak 10.5 GiB)
+    iter 600/2000 loss 0.0166 (268s, peak 10.5 GiB)
+    iter 800/2000 loss 0.0100 (369s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.0067 (448s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.0086 (547s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.0068 (631s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.0050 (713s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.0093 (803s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0034 (882s, peak 10.5 GiB)
+  vaihingen d1 student a: 12 tiles, seed 110, 882 s
+    iter 200/2000 loss 0.1179 (77s, peak 10.6 GiB)
+    iter 400/2000 loss 0.0254 (166s, peak 10.6 GiB)
+    iter 600/2000 loss 0.0489 (261s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0216 (352s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0101 (435s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0068 (523s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0047 (621s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0048 (713s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0039 (811s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0044 (895s, peak 10.6 GiB)
+  vaihingen d1 student b: 13 tiles, seed 111, 895 s
+      step 50/250: mean BCE 0.11619, grad norm 0.773, lr x0.632 (73 s)
+      step 100/250: mean BCE 0.03508, grad norm 2.370, lr x0.447 (153 s)
+      step 150/250: mean BCE 0.02026, grad norm 0.149, lr x0.365 (227 s)
+      step 200/250: mean BCE 0.01303, grad norm 0.046, lr x0.316 (304 s)
+      step 250/250: mean BCE 0.00938, grad norm 0.058, lr x0.014 (382 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.08797, grad norm 0.636, lr x0.632 (74 s)
+      step 100/250: mean BCE 0.03568, grad norm 0.343, lr x0.447 (156 s)
+      step 150/250: mean BCE 0.02092, grad norm 0.761, lr x0.365 (233 s)
+      step 200/250: mean BCE 0.01299, grad norm 0.320, lr x0.316 (309 s)
+      step 250/250: mean BCE 0.00951, grad norm 0.063, lr x0.014 (385 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.25; objectives FT 79.43 79.84 79.53 79.40 78.80 77.19
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 76.95 vs Stage C 76.77
+    vaihingen d1 n25: FTS 80.59, FTh 79.83, FSr 76.95 (EV 300 tiles)
+  cache meta: bg_idx=5
+    iter 200/2000 loss 0.0442 (88s, peak 10.5 GiB)
+    iter 400/2000 loss 0.0188 (177s, peak 10.5 GiB)
+    iter 600/2000 loss 0.0135 (264s, peak 10.5 GiB)
+    iter 800/2000 loss 0.0091 (347s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.0059 (431s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.0127 (528s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.0080 (610s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.0023 (694s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.0032 (783s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0025 (876s, peak 10.5 GiB)
+  vaihingen d2 student a: 12 tiles, seed 210, 876 s
+    iter 200/2000 loss 0.0949 (92s, peak 10.6 GiB)
+    iter 400/2000 loss 0.0432 (176s, peak 10.6 GiB)
+    iter 600/2000 loss 0.0253 (264s, peak 10.6 GiB)
+    iter 800/2000 loss 0.0126 (358s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.0080 (450s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.0083 (540s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.0084 (629s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0053 (710s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0035 (795s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.0040 (889s, peak 10.6 GiB)
+  vaihingen d2 student b: 13 tiles, seed 211, 890 s
+      step 50/250: mean BCE 0.08592, grad norm 0.590, lr x0.632 (83 s)
+      step 100/250: mean BCE 0.02642, grad norm 0.141, lr x0.447 (167 s)
+      step 150/250: mean BCE 0.01473, grad norm 0.034, lr x0.365 (241 s)
+      step 200/250: mean BCE 0.00879, grad norm 0.041, lr x0.316 (314 s)
+      step 250/250: mean BCE 0.00707, grad norm 0.060, lr x0.014 (389 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.11547, grad norm 1.428, lr x0.632 (79 s)
+      step 100/250: mean BCE 0.04495, grad norm 0.190, lr x0.447 (160 s)
+      step 150/250: mean BCE 0.02852, grad norm 0.281, lr x0.365 (235 s)
+      step 200/250: mean BCE 0.02177, grad norm 0.578, lr x0.316 (312 s)
+      step 250/250: mean BCE 0.01290, grad norm 0.128, lr x0.014 (386 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 83.25 84.34 84.59 84.76 83.92 82.79
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.36 vs Stage C 78.33
+    vaihingen d2 n25: FTS 80.02, FTh 79.15, FSr 78.36 (EV 300 tiles)
+FTES vaihingen DONE
+#### uavid  Fri Dec  4 03:57:35 PM IST 2026  (9 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2252 (87s, peak 10.5 GiB)
+    iter 400/2000 loss 0.1706 (164s, peak 10.5 GiB)
+    iter 600/2000 loss 0.1465 (244s, peak 10.5 GiB)
+    iter 800/2000 loss 0.1523 (331s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.1302 (417s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.1242 (505s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.1042 (589s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.1034 (680s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.1014 (767s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.0922 (856s, peak 10.5 GiB)
+  uavid d0 student a: 12 tiles, seed 10, 856 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+    iter 200/2000 loss 0.2930 (96s, peak 10.6 GiB)
+    iter 400/2000 loss 0.2042 (189s, peak 10.6 GiB)
+    iter 600/2000 loss 0.1573 (265s, peak 10.6 GiB)
+    iter 800/2000 loss 0.1260 (348s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.1471 (423s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.1393 (515s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.1008 (599s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.1141 (692s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.1156 (780s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.1113 (862s, peak 10.6 GiB)
+  uavid d0 student b: 13 tiles, seed 11, 863 s
+      step 50/250: mean BCE 0.12724, grad norm 0.295, lr x0.632 (112 s)
+      step 100/250: mean BCE 0.05468, grad norm 0.070, lr x0.447 (229 s)
+      step 150/250: mean BCE 0.04286, grad norm 0.081, lr x0.365 (339 s)
+      step 200/250: mean BCE 0.03683, grad norm 0.084, lr x0.316 (454 s)
+      step 250/250: mean BCE 0.03357, grad norm 0.172, lr x0.014 (570 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.14536, grad norm 0.292, lr x0.632 (86 s)
+      step 100/250: mean BCE 0.07116, grad norm 0.805, lr x0.447 (200 s)
+      step 150/250: mean BCE 0.05266, grad norm 0.280, lr x0.365 (301 s)
+      step 200/250: mean BCE 0.04605, grad norm 0.139, lr x0.316 (399 s)
+      step 250/250: mean BCE 0.03946, grad norm 0.123, lr x0.014 (500 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 70.71 71.13 70.95 69.92 68.30 65.86
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.41 vs Stage C 66.39
+    uavid d0 n25: FTS 71.20, FTh 70.11, FSr 66.41 (EV 70 tiles)
+    iter 200/2000 loss 0.2750 (101s, peak 10.5 GiB)
+    iter 400/2000 loss 0.2001 (183s, peak 10.5 GiB)
+    iter 600/2000 loss 0.1788 (264s, peak 10.5 GiB)
+    iter 800/2000 loss 0.1539 (350s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.1254 (429s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.1552 (515s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.1256 (608s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.1379 (693s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.1222 (780s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.1261 (870s, peak 10.5 GiB)
+  uavid d1 student a: 12 tiles, seed 110, 870 s
+    iter 200/2000 loss 0.2705 (101s, peak 10.6 GiB)
+    iter 400/2000 loss 0.2629 (185s, peak 10.6 GiB)
+    iter 600/2000 loss 0.1641 (270s, peak 10.6 GiB)
+    iter 800/2000 loss 0.1476 (360s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.1229 (447s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.1094 (544s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.1402 (625s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.0990 (713s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.1097 (789s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.1202 (877s, peak 10.6 GiB)
+  uavid d1 student b: 13 tiles, seed 111, 877 s
+      step 50/250: mean BCE 0.14086, grad norm 0.505, lr x0.632 (92 s)
+      step 100/250: mean BCE 0.06285, grad norm 0.082, lr x0.447 (191 s)
+      step 150/250: mean BCE 0.04813, grad norm 0.213, lr x0.365 (303 s)
+      step 200/250: mean BCE 0.03983, grad norm 0.232, lr x0.316 (403 s)
+      step 250/250: mean BCE 0.03731, grad norm 0.079, lr x0.014 (505 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.13498, grad norm 0.403, lr x0.632 (104 s)
+      step 100/250: mean BCE 0.06358, grad norm 0.293, lr x0.447 (189 s)
+      step 150/250: mean BCE 0.05096, grad norm 0.463, lr x0.365 (276 s)
+      step 200/250: mean BCE 0.04229, grad norm 0.098, lr x0.316 (376 s)
+      step 250/250: mean BCE 0.03779, grad norm 0.081, lr x0.014 (478 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 69.93 70.67 70.84 70.50 69.61 68.15
+  uavid d1 G-rep': fused (published) at Stage C's alpha 66.86 vs Stage C 66.80
+    uavid d1 n25: FTS 71.88, FTh 70.66, FSr 66.86 (EV 70 tiles)
+    iter 200/2000 loss 0.2492 (90s, peak 10.5 GiB)
+    iter 400/2000 loss 0.1734 (182s, peak 10.5 GiB)
+    iter 600/2000 loss 0.1580 (268s, peak 10.5 GiB)
+    iter 800/2000 loss 0.1528 (354s, peak 10.5 GiB)
+    iter 1000/2000 loss 0.1475 (440s, peak 10.5 GiB)
+    iter 1200/2000 loss 0.1567 (532s, peak 10.5 GiB)
+    iter 1400/2000 loss 0.1231 (626s, peak 10.5 GiB)
+    iter 1600/2000 loss 0.1031 (718s, peak 10.5 GiB)
+    iter 1800/2000 loss 0.1000 (810s, peak 10.5 GiB)
+    iter 2000/2000 loss 0.1146 (887s, peak 10.5 GiB)
+  uavid d2 student a: 12 tiles, seed 210, 887 s
+    iter 200/2000 loss 0.2149 (84s, peak 10.6 GiB)
+    iter 400/2000 loss 0.2159 (182s, peak 10.6 GiB)
+    iter 600/2000 loss 0.1681 (275s, peak 10.6 GiB)
+    iter 800/2000 loss 0.1283 (354s, peak 10.6 GiB)
+    iter 1000/2000 loss 0.1118 (435s, peak 10.6 GiB)
+    iter 1200/2000 loss 0.1195 (518s, peak 10.6 GiB)
+    iter 1400/2000 loss 0.1049 (608s, peak 10.6 GiB)
+    iter 1600/2000 loss 0.1202 (697s, peak 10.6 GiB)
+    iter 1800/2000 loss 0.0887 (783s, peak 10.6 GiB)
+    iter 2000/2000 loss 0.1109 (878s, peak 10.6 GiB)
+  uavid d2 student b: 13 tiles, seed 211, 878 s
+      step 50/250: mean BCE 0.13477, grad norm 1.097, lr x0.632 (103 s)
+      step 100/250: mean BCE 0.06437, grad norm 0.243, lr x0.447 (205 s)
+      step 150/250: mean BCE 0.04695, grad norm 0.066, lr x0.365 (318 s)
+      step 200/250: mean BCE 0.04075, grad norm 0.111, lr x0.316 (433 s)
+      step 250/250: mean BCE 0.03535, grad norm 0.039, lr x0.014 (539 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.13242, grad norm 0.438, lr x0.632 (90 s)
+      step 100/250: mean BCE 0.05845, grad norm 0.927, lr x0.447 (189 s)
+      step 150/250: mean BCE 0.04625, grad norm 0.199, lr x0.365 (293 s)
+      step 200/250: mean BCE 0.04108, grad norm 0.112, lr x0.316 (389 s)
+      step 250/250: mean BCE 0.03742, grad norm 0.131, lr x0.014 (512 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 71.22 72.12 71.70 71.03 69.03 66.50
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.66 vs Stage C 66.65
+    uavid d2 n25: FTS 71.64, FTh 70.67, FSr 66.66 (EV 70 tiles)
+FTES uavid DONE
+#### dlrsd  Fri Dec  4 06:33:50 PM IST 2026  (12 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1622 (35s, peak 5.4 GiB)
+    iter 400/2000 loss 0.0548 (69s, peak 5.4 GiB)
+    iter 600/2000 loss 0.0822 (97s, peak 5.4 GiB)
+    iter 800/2000 loss 0.0749 (128s, peak 5.4 GiB)
+    iter 1000/2000 loss 0.0899 (164s, peak 5.4 GiB)
+    iter 1200/2000 loss 0.0595 (192s, peak 5.4 GiB)
+    iter 1400/2000 loss 0.0407 (216s, peak 5.4 GiB)
+    iter 1600/2000 loss 0.0577 (236s, peak 5.4 GiB)
+    iter 1800/2000 loss 0.0662 (262s, peak 5.4 GiB)
+    iter 2000/2000 loss 0.0291 (286s, peak 5.4 GiB)
+  dlrsd d0 student a: 12 tiles, seed 10, 287 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+    iter 200/2000 loss 0.2691 (38s, peak 5.5 GiB)
+    iter 400/2000 loss 0.0917 (74s, peak 5.5 GiB)
+    iter 600/2000 loss 0.0998 (96s, peak 5.5 GiB)
+    iter 800/2000 loss 0.0538 (130s, peak 5.5 GiB)
+    iter 1000/2000 loss 0.1083 (151s, peak 5.5 GiB)
+    iter 1200/2000 loss 0.0336 (178s, peak 5.5 GiB)
+    iter 1400/2000 loss 0.1214 (210s, peak 5.5 GiB)
+    iter 1600/2000 loss 0.0726 (239s, peak 5.5 GiB)
+    iter 1800/2000 loss 0.0857 (260s, peak 5.5 GiB)
+    iter 2000/2000 loss 0.0735 (284s, peak 5.5 GiB)
+  dlrsd d0 student b: 13 tiles, seed 11, 284 s
+      step 50/250: mean BCE 0.07262, grad norm 0.302, lr x0.632 (171 s)
+      step 100/250: mean BCE 0.02576, grad norm 0.049, lr x0.447 (333 s)
+      step 150/250: mean BCE 0.02124, grad norm 0.273, lr x0.365 (509 s)
+      step 200/250: mean BCE 0.01387, grad norm 0.018, lr x0.316 (670 s)
+      step 250/250: mean BCE 0.01232, grad norm 0.468, lr x0.014 (843 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.07130, grad norm 0.152, lr x0.632 (164 s)
+      step 100/250: mean BCE 0.02355, grad norm 0.068, lr x0.447 (309 s)
+      step 150/250: mean BCE 0.01604, grad norm 0.570, lr x0.365 (476 s)
+      step 200/250: mean BCE 0.01240, grad norm 0.225, lr x0.316 (653 s)
+      step 250/250: mean BCE 0.00981, grad norm 0.002, lr x0.014 (815 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 58.24 54.49 50.01 45.30 38.44 35.64
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.67 vs Stage C 37.68
+    dlrsd d0 n25: FTS 46.80, FTh 46.80, FSr 37.67 (EV 300 tiles)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+    iter 200/2000 loss 0.2048 (21s, peak 8.6 GiB)
+    iter 400/2000 loss 0.1611 (50s, peak 8.6 GiB)
+    iter 600/2000 loss 0.0900 (76s, peak 8.6 GiB)
+    iter 800/2000 loss 0.0771 (97s, peak 8.6 GiB)
+    iter 1000/2000 loss 0.1012 (122s, peak 8.6 GiB)
+    iter 1200/2000 loss 0.0967 (149s, peak 8.6 GiB)
+    iter 1400/2000 loss 0.1117 (182s, peak 8.6 GiB)
+    iter 1600/2000 loss 0.0591 (210s, peak 8.6 GiB)
+    iter 1800/2000 loss 0.0716 (244s, peak 8.6 GiB)
+    iter 2000/2000 loss 0.0656 (281s, peak 8.6 GiB)
+  dlrsd d1 student a: 12 tiles, seed 110, 281 s
+    iter 200/2000 loss 0.1555 (34s, peak 8.6 GiB)
+    iter 400/2000 loss 0.0529 (66s, peak 8.6 GiB)
+    iter 600/2000 loss 0.0563 (94s, peak 8.6 GiB)
+    iter 800/2000 loss 0.0498 (114s, peak 8.6 GiB)
+    iter 1000/2000 loss 0.0180 (144s, peak 8.6 GiB)
+    iter 1200/2000 loss 0.0358 (177s, peak 8.6 GiB)
+    iter 1400/2000 loss 0.0387 (199s, peak 8.6 GiB)
+    iter 1600/2000 loss 0.0407 (227s, peak 8.6 GiB)
+    iter 1800/2000 loss 0.0240 (256s, peak 8.6 GiB)
+    iter 2000/2000 loss 0.0635 (280s, peak 8.6 GiB)
+  dlrsd d1 student b: 13 tiles, seed 111, 281 s
+      step 50/250: mean BCE 0.10152, grad norm 1.191, lr x0.632 (155 s)
+      step 100/250: mean BCE 0.04502, grad norm 0.057, lr x0.447 (314 s)
+      step 150/250: mean BCE 0.03515, grad norm 0.113, lr x0.365 (494 s)
+      step 200/250: mean BCE 0.02465, grad norm 0.410, lr x0.316 (657 s)
+      step 250/250: mean BCE 0.02433, grad norm 0.094, lr x0.014 (820 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.06388, grad norm 0.114, lr x0.632 (175 s)
+      step 100/250: mean BCE 0.01797, grad norm 0.053, lr x0.447 (331 s)
+      step 150/250: mean BCE 0.01091, grad norm 0.055, lr x0.365 (484 s)
+      step 200/250: mean BCE 0.00883, grad norm 0.021, lr x0.316 (655 s)
+      step 250/250: mean BCE 0.00833, grad norm 0.027, lr x0.014 (821 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 40.90 40.51 40.11 40.28 38.74 36.57
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 40.59 vs Stage C 40.22
+    dlrsd d1 n25: FTS 40.64, FTh 40.64, FSr 40.59 (EV 300 tiles)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+    iter 200/2000 loss 0.1222 (21s, peak 8.6 GiB)
+    iter 400/2000 loss 0.0924 (51s, peak 8.6 GiB)
+    iter 600/2000 loss 0.0779 (84s, peak 8.6 GiB)
+    iter 800/2000 loss 0.0978 (109s, peak 8.6 GiB)
+    iter 1000/2000 loss 0.1046 (133s, peak 8.6 GiB)
+    iter 1200/2000 loss 0.0301 (159s, peak 8.6 GiB)
+    iter 1400/2000 loss 0.0543 (198s, peak 8.6 GiB)
+    iter 1600/2000 loss 0.0374 (221s, peak 8.6 GiB)
+    iter 1800/2000 loss 0.0497 (251s, peak 8.6 GiB)
+    iter 2000/2000 loss 0.0294 (279s, peak 8.6 GiB)
+  dlrsd d2 student a: 12 tiles, seed 210, 279 s
+    iter 200/2000 loss 0.2067 (36s, peak 8.6 GiB)
+    iter 400/2000 loss 0.1086 (68s, peak 8.6 GiB)
+    iter 600/2000 loss 0.1372 (97s, peak 8.6 GiB)
+    iter 800/2000 loss 0.1138 (126s, peak 8.6 GiB)
+    iter 1000/2000 loss 0.0796 (153s, peak 8.6 GiB)
+    iter 1200/2000 loss 0.0757 (192s, peak 8.6 GiB)
+    iter 1400/2000 loss 0.1242 (224s, peak 8.6 GiB)
+    iter 1600/2000 loss 0.0670 (251s, peak 8.6 GiB)
+    iter 1800/2000 loss 0.0722 (284s, peak 8.6 GiB)
+    iter 2000/2000 loss 0.0489 (310s, peak 8.6 GiB)
+  dlrsd d2 student b: 13 tiles, seed 211, 310 s
+      step 50/250: mean BCE 0.06836, grad norm 0.496, lr x0.632 (168 s)
+      step 100/250: mean BCE 0.03349, grad norm 0.325, lr x0.447 (346 s)
+      step 150/250: mean BCE 0.01714, grad norm 0.052, lr x0.365 (530 s)
+      step 200/250: mean BCE 0.01444, grad norm 0.014, lr x0.316 (716 s)
+      step 250/250: mean BCE 0.01251, grad norm 0.040, lr x0.014 (880 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.10366, grad norm 0.248, lr x0.632 (159 s)
+      step 100/250: mean BCE 0.04092, grad norm 0.052, lr x0.447 (311 s)
+      step 150/250: mean BCE 0.02578, grad norm 0.230, lr x0.365 (475 s)
+      step 200/250: mean BCE 0.02429, grad norm 0.081, lr x0.316 (642 s)
+      step 250/250: mean BCE 0.01769, grad norm 0.025, lr x0.014 (802 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 42.43 42.06 41.39 40.41 36.97 29.86
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 47.09 vs Stage C 47.08
+    dlrsd d2 n25: FTS 51.85, FTh 51.85, FSr 47.09 (EV 300 tiles)
+FTES dlrsd DONE
+######## 3 scorecard  Fri Dec  4 09:17:02 PM IST 2026
+| E1 | ⭐ | the deeper fine-tune helps inside the fused arm: FTES − FTS > 0 with interval > 0 on ≥ 3 of 5 | loveda -1.00 [-1.58, -0.45], potsdam +0.52 [+0.12, +0.90], vaihingen +0.19 [-0.03, +0.37], uavid +0.54 [+0.28, +0.83], dlrsd +2.66 [+0.90, +4.27] | ✅ |
+| E2 |  | the network still adds to the deeper fine-tune: FTES − FTE > 0 with interval > 0 on ≥ 3 of 5 | loveda -0.30 [-1.06, +0.49], potsdam +0.03 [-0.63, +0.62], vaihingen +0.90 [+0.47, +1.40], uavid +2.23 [+1.52, +2.57], dlrsd -2.62 [-4.40, -0.89] | ⛔ |
+| E3 |  | FTES has the highest mean among P_A, P_C, SS, FS, FT, FTE, FTS, FTES on ≥ 4 of 5 | loveda FTS, potsdam FTES, vaihingen FTES, uavid FTES, dlrsd FTE | ⛔ |
+Recommendation rule (fixed in advance): FTES (datasets where each candidate is best: FT 0, FTE 1, FTS 1, FTES 3).

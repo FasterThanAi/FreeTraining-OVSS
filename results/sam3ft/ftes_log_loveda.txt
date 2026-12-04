@@ -1,0 +1,16 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 fits: published alpha 0.0 (Stage C 0.0), fine-tuned alpha 0.25; objectives FT 57.91 58.86 58.84 57.87 55.25 50.38
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 53.56, FTh 51.33, FSr 49.78 (EV 300 tiles)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 fits: published alpha 0.25 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 50.56 52.30 52.57 53.11 52.81 51.57
+  loveda d1 G-rep': fused (published) at Stage C's alpha 52.61 vs Stage C 52.48
+    loveda d1 n25: FTS 56.44, FTh 52.61, FSr 49.69 (EV 300 tiles)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 51.35 53.01 53.72 52.66 50.76 50.31
+  loveda d2 G-rep': fused (published) at Stage C's alpha 55.02 vs Stage C 55.11
+    loveda d2 n25: FTS 56.11, FTh 52.40, FSr 55.02 (EV 300 tiles)
