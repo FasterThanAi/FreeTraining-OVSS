@@ -21,6 +21,8 @@
 \input{numbers_equal}
 \input{numbers_revision}
 \input{numbers_ft}
+\input{numbers_spec}
+\input{numbers_submission}
 \graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -832,6 +834,25 @@ fine-tuned labelled words take their pixels: \cls{water} \aqWaterADlr{} \(\to\) 
 \aqWaterPDlr{} and \aqShipPDlr). Training cost of the anchor at 25 tiles: \aqStepLo{} to \aqStepHi{} s per step.
 
 % =====================================================================
+\section{Does the name predict which unlabelled class is lost?}
+\label{sec:s_yan}
+Yan (arXiv 2611.11926, cited in the main paper) predicts which classes a readout trained with some classes ignored will lose from one
+number per class, \(s_c\): the highest cosine similarity between the class's text vector and those of the labelled
+classes. We computed \(s_c\) with SAM~3's own text encoder (the mean of its output tokens; the end-of-text vector as a
+second choice, fixed in advance) for the \yanNcls{} never-labelled classes of our unit at 25 and 200 tiles, and
+compared it with each class's IoU change under fine-tuning (fine-tune minus zero-label model), by Spearman's
+\(\rho\) with a permutation test stratified by dataset. Yan's direction is \(\rho<0\).
+
+The prediction failed (\(\rho\) \yanRhoXXV{}, \(p\) \yanPXXV{} at 25 tiles, pooled raw \(\rho\) \yanRhoRawXXV{};
+\(\rho\) \yanRhoCC{}, \(p\) \yanPCC{} at 200). Within the four datasets with two never-labelled classes, the class with
+the higher \(s_c\) lost more on \yanThreeHits{} of \yanThreeOf{}; on DLRSD the within-dataset \(\rho\) is
+\yanRhoDlrWithin{}, in Yan's direction (descriptive). The end-of-text vector gives the same sign. The cause is the
+route the pixels take. At 25 tiles, the share of never-labelled pixels sent to the catch-all rises by \yanToCatchLove{}
+points on LoveDA and \yanToCatchUav{} on UAVid, while the share taken by labelled classes changes by \yanToLabLove{}
+and \yanToLabUav{}: the loss is a threshold effect, not a confusion with a similarly named class. Where pixels do go to
+labelled classes the ranking still fails: on Vaihingen, \emph{car} (\(s_c\) \yanVaihCarS) changes by \yanVaihCarD{}
+IoU and \emph{building} (\(s_c\) \yanVaihBldS) by \yanVaihBldD.
+
 \section{What is released}
 \label{sec:s_release}
 \begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper (an anonymised copy for review). For every

@@ -44,6 +44,7 @@
 \input{numbers_revision}
 \input{numbers_ft}
 \input{numbers_spec}
+\input{numbers_submission}
 
 \newcommand{\best}[1]{\textbf{#1}}
 \newcommand{\bg}{\texttt{background}}
@@ -599,10 +600,13 @@ IoU on LoveDA (\ftUnseenClsLove), \ftUnseenMeanVaih{} on Vaihingen, \ftUnseenMea
 (\ftUnseenMeanPots{}). Learned words, which leave every weight as published, change the same classes by
 \ftWordsUnseenVaih{} to \ftWordsUnseenDlr{}. Fine-tuning moves the shared decoder and heads that read every class word,
 so classes nobody labelled are pushed into the catch-all or taken by labelled classes
-(supplement Sec.~\ref{sec:s_ft}). Yan \cite{yan2026textalone} reports the same loss for a readout trained on natural
-images with half of the classes' pixels ignored, and predicts which classes lose from the text similarity of their
-names to the trained ones; what we add is the measurement at 25 and 200 labelled tiles of SAM~3, with the known
-repairs compared on the same labels.
+(supplement Sec.~\ref{sec:s_ft}). In concurrent and independent work, Yan \cite{yan2026textalone} reports the same
+loss for a readout trained on natural images with half of the classes' pixels ignored, and predicts which classes
+lose from the text similarity of their names to the trained ones. We tested that predictor, with SAM~3's own text
+encoder, on our \yanNcls{} never-labelled classes; it does not rank their losses (Spearman \(\rho\) \yanRhoXXV{},
+permutation \(p\) \yanPXXV{} at 25 tiles; \yanRhoCC{} at 200; supplement Sec.~\ref{sec:s_yan}). On LoveDA and UAVid
+most lost pixels fall below the threshold into the catch-all, a route name similarity cannot predict. What we add is
+the measurement at 25 and 200 labelled tiles of SAM~3, with the known repairs compared on the same labels.
 
 We measured two repairs on the same unit, with predictions fixed in advance. \emph{Without retraining}, deferring to
 the zero-label model wherever it predicts a never-labelled class (a two-stage rule of generalized zero-shot
