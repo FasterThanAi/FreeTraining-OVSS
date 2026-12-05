@@ -382,6 +382,12 @@ def main():
         sys.argv = ['sam3_finetune.py', 'train'] + sys.argv[2:]
         ft.main()
         return
+    if cmd == ['run-fuse']:              # LRS: LoRA halves fused with the networks (prereg/predict_sam3ft_lrs.md)
+        install()
+        import sam3ft_fuse as fu
+        sys.argv = ['sam3ft_fuse.py', 'run', '--unit', 'L25'] + sys.argv[2:]
+        fu.main()
+        return
     if cmd == ['run-u25']:
         install()
         import sam3ft_anchor25 as a25

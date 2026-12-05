@@ -38,7 +38,9 @@ def ft_seed(d, part):
     return FT_SEED + 100 * d + {'a': 0, 'b': 1}[part]
 
 
-UNITS = {'n25': ('FTS', 'fuse'), 'E25': ('FTES', 'ftes')}   # unit of the halves' fine-tune -> (file prefix, log name)
+UNITS = {'n25': ('FTS', 'fuse'), 'E25': ('FTES', 'ftes'),     # unit of the halves' fine-tune -> (file prefix, log name)
+         'L25': ('LRS', 'lrs')}                              # L25 = LoRA halves; only through `sam3ft_lora.py run-fuse`
+DONE_WORD = {'n25': 'FUSE', 'E25': 'FTES', 'L25': 'LRS'}
 
 
 def unit_files(unit):
@@ -82,6 +84,8 @@ def cmd_run(a):
     tmp = out / 'tmp_fuse'
     tmp.mkdir(parents=True, exist_ok=True)
     prefix, logname = unit_files(a.unit)
+    if a.unit == 'L25' and getattr(ft.param_groups, '__name__', '') != 'param_groups_lora':
+        raise SystemExit('⛔ unit L25 needs the LoRA adapters: run it through scripts/sam3ft_lora.py run-fuse')
     logf = open(out / ('%s_%s.txt' % (logname, a.dataset)), 'a')
 
     def log(*x):
@@ -210,7 +214,7 @@ def cmd_run(a):
             (tmp / ('stu_%s_%s_d%d_%s.pt' % (prefix, a.dataset, d, p))).unlink(missing_ok=True)
         del stu
         torch.cuda.empty_cache()
-    log('%s %s DONE' % ('FUSE' if a.unit == 'n25' else 'FTES', a.dataset))
+    log('%s %s DONE' % (DONE_WORD[a.unit], a.dataset))
 
 
 # ============================================================================ scorecard (CPU)
@@ -351,8 +355,9 @@ def selftest(_a):
               'all datasets present: verdicts decided (%s)' % [o for *_, o in P1])
     ft.DATASETS, ft.PCD = old_ds, old_pcd
     sb.SCENE.pop('selftestfuse')
-    check(unit_files('n25') == ('FTS', 'fuse') and unit_files('E25') == ('FTES', 'ftes'),
-          'unit -> file prefix and log name (n25 unchanged: FTS_, fuse_)')
+    check(unit_files('n25') == ('FTS', 'fuse') and unit_files('E25') == ('FTES', 'ftes')
+          and unit_files('L25') == ('LRS', 'lrs') and DONE_WORD == dict(n25='FUSE', E25='FTES', L25='LRS'),
+          'unit -> file prefix, log name and done word (n25 unchanged: FTS_, fuse_, FUSE)')
     check(ft.unit_spec('n25')['top'] == 0 and ft.unit_spec('E25')['top'] == ft.TOP == 8
           and ft.unit_spec('E25')['n'] == 25 and ft.unit_spec('E25')['steps'] == ft.unit_spec('n25')['steps']
           and ft.unit_spec('E25')['sb_unit'] == 'n25',
