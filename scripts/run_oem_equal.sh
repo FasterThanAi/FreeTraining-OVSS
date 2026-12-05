@@ -7,7 +7,7 @@
 set -u -o pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 SEG3=~/SegEarth-OV-3
-D=~/data/openearthmap
+D=~/SegEarth-OV-3/data/OpenEarthMap   # the config's data_root; its val/ and train/ link to ~/data/openearthmap (DECISIONS row 26)
 EVC=$HOME/outputs/openearthmap_full
 CAC=$HOME/outputs/openearthmap_train_full
 O=$HOME/fable_outputs/oem
@@ -48,8 +48,8 @@ for t in oem_equal:OEM-EQUAL-SELFTEST prompt_stageb:PROMPT-STAGEB-SELFTEST promp
     || { tail -n 20 "$O/selftest_$m.txt"; die "self-test $m failed"; }
   echo "  $m self-test PASS"
 done
-for p in "$D/images/val" "$D/label/val" "$D/images/train" "$D/label/train"; do [ -d "$p" ] || die "missing $p"; done
-[ "$(ls "$D/images/val" | grep -c '\.tif$')" = 384 ] || die "expected 384 validation tiles"
+for p in "$D/val/images" "$D/val/labels" "$D/train/images" "$D/train/labels"; do [ -d "$p" ] || die "missing $p"; done
+[ "$(ls "$D/val/images" | grep -c '\.tif$')" = 384 ] || die "expected 384 validation tiles"
 cd "$SEG3" || die "no $SEG3"
 cmp -s "$REPO/reference/segearthov3_segmentor.py" segearthov3_segmentor.py || die "the instrumented segmentor differs from reference/"
 [ -f "$CFG" ] || die "no $CFG"
@@ -67,12 +67,12 @@ cache() {   # out img ann extra...
       --ann-dir "$ann" --tau 0.1 --reduce-zero-label false --cache-full --cache-stride 2 --out "$out" "$@" \
     || die "caching failed for $out"
 }
-cache "$EVC" "$D/images/val" "$D/label/val"
+cache "$EVC" "$D/val/images" "$D/val/labels"
 m=$(grep -oE "mIoU recomputed from confusion matrix: \*\*[0-9.]+\*\*" "$EVC/discard_summary.md" | grep -oE "[0-9]+\.[0-9]+")
 python -c "import sys; v=float('$m'); sys.exit(0 if abs(v-$ANCHOR) <= 0.05 else 1)" \
   || die "G-cache: evaluation mIoU $m vs anchor $ANCHOR (limit 0.05)"
 echo "  G-cache: evaluation mIoU $m vs anchor $ANCHOR ✅  ($(ls "$EVC/cache" | grep -c npz) tiles)"
-cache "$CAC" "$D/images/train" "$D/label/train" --sample 400 --seed 0
+cache "$CAC" "$D/train/images" "$D/train/labels" --sample 400 --seed 0
 [ "$(ls "$CAC/cache" | grep -c npz)" = 400 ] || die "G-cache: calibration cache does not hold 400 tiles"
 echo "  calibration cache: 400 tiles ✅"
 
@@ -89,7 +89,7 @@ echo "######## 3 Stage B: published arms, then learned words at n25  $(date)"
 run sb_published python "$X" stage prompt_stageb published --dataset "$DS" --out "$O/promptb" || die "Stage B published failed"
 grep -q "PUBLISHED $DS DONE" "$O/sb_published.txt" || die "Stage B published did not finish"
 cd "$SEG3" || die "no $SEG3"
-A=(--dataset "$DS" --config "$CFG" --img-ev "$D/images/val" --img-cal "$D/images/train")
+A=(--dataset "$DS" --config "$CFG" --img-ev "$D/val/images" --img-cal "$D/train/images")
 rm -rf "$O/smoke"; mkdir -p "$O/smoke"
 run sb_smoke python "$X" stage prompt_stageb train "${A[@]}" --out "$O/smoke" --draws 0 --limit 2 || die "Stage B smoke failed"
 grep -q "smoke:" "$O/sb_smoke.txt" || die "Stage B smoke did not reach the end of its unit"
@@ -99,7 +99,7 @@ grep -q "TRAIN $DS DONE" "$O/sb_train.txt" || die "Stage B did not finish"
 echo "######## 4 Stage C at n25  $(date)"
 need_disk 2 "Stage C"
 cd "$REPO" || die "no $REPO"
-run sc_students python "$X" stage prompt_stagec students --dataset "$DS" --img-cal "$D/images/train" --out "$O/promptc" \
+run sc_students python "$X" stage prompt_stagec students --dataset "$DS" --img-cal "$D/train/images" --out "$O/promptc" \
     --student-weights "$W" --budgets 25 || die "Stage C students failed"
 grep -q "STUDENTS $DS DONE" "$O/sc_students.txt" || die "Stage C students did not finish"
 cd "$SEG3" || die "no $SEG3"
