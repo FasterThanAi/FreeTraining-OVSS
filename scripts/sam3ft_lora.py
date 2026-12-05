@@ -266,7 +266,7 @@ def cmd_card(a):
         n = r['n25']
         la = n['land']
         i0 = n['info'][0] or {}
-        L.append('| %s | %s | %s | %s | %s | %d / %d | %.0f | %.2f |' % (
+        L.append('| %s | %s | %s | %s | %d / %d | %.0f | %.2f |' % (
             ds, ' | '.join('%.2f' % la[k] for k in ('P_A', 'P_C', 'FS', 'FT', 'FTE', 'LR')), f(n['FT_LR']), f(n['LR_FS']),
             i0.get('n_fired', 0), i0.get('n_weights', 0), n['peak_mb'], n['s_per_step']))
     L += ['', 'Hindsight learning rates, draw 0: ' + '; '.join(
@@ -288,7 +288,8 @@ def cmd_card(a):
         Path(a.md).write_text(txt)
     if a.json:
         Path(a.json).write_text(json.dumps(dict(per=res, recommendation_if_L1_fails=rec, wins=wins, predictions=[
-            dict(id=k, star=s_, prediction=p, measured=m, ok=o) for k, s_, p, m, o in P]), indent=1))
+            dict(id=k, star=s_, prediction=p, measured=m, ok=o) for k, s_, p, m, o in P]), indent=1,
+            default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o)))    # numpy scalars / arrays
 
 
 # ============================================================================ self-test (CPU)

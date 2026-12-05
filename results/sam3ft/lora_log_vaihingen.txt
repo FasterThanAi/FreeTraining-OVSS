@@ -1,0 +1,32 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT vaihingen draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT vaihingen draw 0 (U / Lab / H): P 77.96/69.90/73.71, PA 77.96/67.64/72.43, X 47.63/72.87/57.61, SX 69.37/75.02/72.09, DX 77.97/79.24/78.60, OX 87.81/81.14/84.34, E 75.00/76.26/75.63, CSf 78.14/79.30/78.72; 13 min
+  FT vaihingen draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT vaihingen draw 1 (U / Lab / H): P 77.84/69.42/73.39, PA 77.84/67.41/72.25, X 72.59/76.81/74.64, SX 77.94/76.88/77.40, DX 78.01/77.98/78.00, OX 86.78/79.70/83.09, E 80.47/78.22/79.33, CSf 78.13/78.08/78.10; 12 min
+  FT vaihingen draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT vaihingen draw 2 (U / Lab / H): P 77.47/68.93/72.95, PA 77.47/67.05/71.88, X 44.28/73.78/55.34, SX 74.61/75.03/74.82, DX 77.48/77.85/77.66, OX 86.28/79.60/82.81, E 77.18/76.90/77.04, CSf 77.95/78.06/78.00; 12 min
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 81.91, FT_A 81.90 (EV 300 tiles); 2.00 s/step, peak 13162 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L25: FT_B 80.62, FT_A 80.56 (EV 300 tiles); 2.07 s/step, peak 13164 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L25: FT_B 80.79, FT_A 80.92 (EV 300 tiles); 1.91 s/step, peak 13164 MB
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25lr025: FT_B 80.00, FT_A 80.16 (EV 300 tiles); 2.08 s/step, peak 13162 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25lr4: FT_B 81.83, FT_A 81.88 (EV 300 tiles); 2.02 s/step, peak 13164 MB
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅

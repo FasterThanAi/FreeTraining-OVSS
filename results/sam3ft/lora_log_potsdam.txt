@@ -1,0 +1,32 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT potsdam draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 0 (U / Lab / H): P 81.55/54.53/65.36, PA 81.55/53.61/64.69, X 53.99/71.12/61.38, SX 79.48/71.25/75.14, DX 81.45/73.79/77.43, OX 89.54/74.78/81.50, E 75.34/72.03/73.65, CSf 80.20/73.75/76.84; 12 min
+  FT potsdam draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 1 (U / Lab / H): P 81.83/52.33/63.84, PA 81.83/55.37/66.05, X 77.80/71.46/74.49, SX 79.06/71.34/75.00, DX 81.83/73.73/77.57, OX 88.70/75.45/81.54, E 81.06/73.76/77.24, CSf 81.40/73.75/77.39; 12 min
+  FT potsdam draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 2 (U / Lab / H): P 83.01/57.63/68.03, PA 83.01/56.96/67.56, X 63.16/70.70/66.72, SX 68.09/70.85/69.44, DX 83.01/76.46/79.60, OX 91.64/77.84/84.18, E 74.97/74.26/74.61, CSf 81.63/76.35/78.90; 12 min
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 79.23, FT_A 79.18 (EV 300 tiles); 2.02 s/step, peak 13164 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L25: FT_B 77.42, FT_A 79.06 (EV 300 tiles); 2.02 s/step, peak 13162 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L25: FT_B 80.55, FT_A 81.18 (EV 300 tiles); 1.96 s/step, peak 13162 MB
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25lr025: FT_B 77.89, FT_A 78.06 (EV 300 tiles); 2.04 s/step, peak 13164 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25lr4: FT_B 81.12, FT_A 81.05 (EV 300 tiles); 1.96 s/step, peak 13162 MB
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅

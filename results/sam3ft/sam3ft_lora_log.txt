@@ -1,0 +1,663 @@
+######## waiting for the FTES runner, then for any compute process  Fri Dec  4 06:10:54 AM IST 2026
+  GPU free  Fri Dec  4 09:18:01 PM IST 2026
+######## 0 self-tests, files, paths, disk  Fri Dec  4 09:18:01 PM IST 2026
+######## 1 smoke (n25 and U25 paths)  Fri Dec  4 09:18:06 PM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25: 2 tiles, 3 steps, lr x1, top blocks 0
+      step 1/3: mean BCE 0.29152, grad norm 0.186, lr x0.007 (4 s)
+      step 2/3: mean BCE 0.28500, grad norm 0.799, lr x0.010 (7 s)
+      step 3/3: mean BCE 0.30322, grad norm 0.177, lr x0.007 (11 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 47.42, FT_A 40.97 (EV 2 tiles); 3.70 s/step, peak 13281 MB
+  smoke: s/step 3.70, exact s/tile 1.25, peak 13281 MB
+  smoke peak 13281 MB
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT loveda draw 0: never labelled ['road', 'forest']; 2 calibration tiles (= FT(25)'s), 2 evaluation tiles; G-unit ✅
+      step 1/3: mean BCE 0.41382, grad norm 0.269, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.36237, grad norm 0.982, lr x0.010 (6 s)
+      step 3/3: mean BCE 0.39622, grad norm 0.243, lr x0.007 (8 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 0 (U / Lab / H): P 29.19/60.58/39.39, PA 29.19/47.01/36.01, X 29.19/56.49/38.49, SX 29.19/56.48/38.48, DX 29.19/56.48/38.48, OX 29.19/56.48/38.48, E 29.19/56.47/38.48, CSf 29.19/56.48/38.48; 1 min
+  smoke ok
+######## 2 runs  Fri Dec  4 09:19:49 PM IST 2026
+#### loveda_L25  Fri Dec  4 09:19:49 PM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.25380, grad norm 0.188, lr x0.632 (159 s)
+      step 100/250: mean BCE 0.17931, grad norm 0.188, lr x0.447 (307 s)
+      step 150/250: mean BCE 0.15174, grad norm 0.060, lr x0.365 (470 s)
+      step 200/250: mean BCE 0.12814, grad norm 0.281, lr x0.316 (628 s)
+      step 250/250: mean BCE 0.10757, grad norm 0.133, lr x0.014 (773 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 55.91, FT_A 56.42 (EV 300 tiles); 3.09 s/step, peak 13281 MB
+  loveda draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.27070, grad norm 0.162, lr x0.632 (145 s)
+      step 100/250: mean BCE 0.18607, grad norm 0.214, lr x0.447 (298 s)
+      step 150/250: mean BCE 0.15112, grad norm 0.400, lr x0.365 (438 s)
+      step 200/250: mean BCE 0.12919, grad norm 0.110, lr x0.316 (597 s)
+      step 250/250: mean BCE 0.11300, grad norm 0.105, lr x0.014 (757 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 L25: FT_B 55.37, FT_A 55.33 (EV 300 tiles); 3.03 s/step, peak 13284 MB
+  loveda draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.30570, grad norm 0.166, lr x0.632 (146 s)
+      step 100/250: mean BCE 0.18303, grad norm 0.362, lr x0.447 (283 s)
+      step 150/250: mean BCE 0.14003, grad norm 0.213, lr x0.365 (423 s)
+      step 200/250: mean BCE 0.11744, grad norm 0.483, lr x0.316 (576 s)
+      step 250/250: mean BCE 0.10173, grad norm 0.019, lr x0.014 (721 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 L25: FT_B 55.83, FT_A 55.90 (EV 300 tiles); 2.88 s/step, peak 13283 MB
+TRAIN loveda L25 DONE
+#### loveda_hind  Fri Dec  4 10:19:20 PM IST 2026  (1 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25lr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.30440, grad norm 0.425, lr x0.632 (155 s)
+      step 100/250: mean BCE 0.21377, grad norm 0.286, lr x0.447 (297 s)
+      step 150/250: mean BCE 0.19382, grad norm 0.130, lr x0.365 (444 s)
+      step 200/250: mean BCE 0.18277, grad norm 0.580, lr x0.316 (601 s)
+      step 250/250: mean BCE 0.17585, grad norm 0.192, lr x0.014 (737 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25lr025: FT_B 49.74, FT_A 50.52 (EV 300 tiles); 2.95 s/step, peak 13281 MB
+  loveda draw 0 L25lr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.24103, grad norm 0.366, lr x0.632 (151 s)
+      step 100/250: mean BCE 0.14479, grad norm 0.114, lr x0.447 (302 s)
+      step 150/250: mean BCE 0.10290, grad norm 0.577, lr x0.365 (462 s)
+      step 200/250: mean BCE 0.07830, grad norm 0.101, lr x0.316 (614 s)
+      step 250/250: mean BCE 0.06054, grad norm 0.069, lr x0.014 (765 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25lr4: FT_B 57.26, FT_A 56.92 (EV 300 tiles); 3.06 s/step, peak 13279 MB
+TRAIN loveda L25lr025,L25lr4 DONE
+#### loveda_U25  Fri Dec  4 10:59:31 PM IST 2026  (1 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT loveda draw 0: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.33331, grad norm 0.410, lr x0.632 (125 s)
+      step 100/250: mean BCE 0.22371, grad norm 0.174, lr x0.447 (246 s)
+      step 150/250: mean BCE 0.18526, grad norm 0.087, lr x0.365 (360 s)
+      step 200/250: mean BCE 0.14542, grad norm 1.094, lr x0.316 (471 s)
+      step 250/250: mean BCE 0.11997, grad norm 0.090, lr x0.014 (589 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 0 (U / Lab / H): P 42.13/52.05/46.57, PA 42.13/53.30/47.06, X 22.19/59.93/32.39, SX 22.18/60.22/32.42, DX 42.69/60.33/50.00, OX 50.09/59.43/54.36, E 44.09/59.07/50.49, CSf 42.91/60.33/50.15; 20 min
+  FT loveda draw 1: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.35008, grad norm 0.256, lr x0.632 (122 s)
+      step 100/250: mean BCE 0.22558, grad norm 0.164, lr x0.447 (255 s)
+      step 150/250: mean BCE 0.17835, grad norm 0.107, lr x0.365 (381 s)
+      step 200/250: mean BCE 0.14654, grad norm 0.160, lr x0.316 (502 s)
+      step 250/250: mean BCE 0.11878, grad norm 0.317, lr x0.014 (636 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 1 (U / Lab / H): P 42.74/51.63/46.76, PA 42.74/51.32/46.64, X 32.68/58.13/41.84, SX 27.05/58.57/37.01, DX 43.15/58.55/49.69, OX 49.69/58.75/53.84, E 44.20/58.15/50.22, CSf 43.26/58.43/49.71; 21 min
+  FT loveda draw 2: never labelled ['road', 'forest']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.39863, grad norm 0.339, lr x0.632 (126 s)
+      step 100/250: mean BCE 0.22750, grad norm 0.746, lr x0.447 (250 s)
+      step 150/250: mean BCE 0.16552, grad norm 0.296, lr x0.365 (381 s)
+      step 200/250: mean BCE 0.12916, grad norm 0.758, lr x0.316 (505 s)
+      step 250/250: mean BCE 0.10714, grad norm 0.015, lr x0.014 (633 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 2 (U / Lab / H): P 43.85/45.07/44.45, PA 43.85/45.77/44.79, X 30.98/59.54/40.76, SX 28.05/59.60/38.15, DX 44.04/59.76/50.71, OX 50.33/58.98/54.31, E 43.90/58.23/50.06, CSf 44.48/59.79/51.01; 20 min
+ANCHOR25 FT loveda DONE
+#### potsdam_L25  Sat Dec  5 12:00:27 AM IST 2026  (2 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.14467, grad norm 0.157, lr x0.632 (101 s)
+      step 100/250: mean BCE 0.06033, grad norm 0.126, lr x0.447 (202 s)
+      step 150/250: mean BCE 0.03999, grad norm 0.077, lr x0.365 (304 s)
+      step 200/250: mean BCE 0.02966, grad norm 0.140, lr x0.316 (406 s)
+      step 250/250: mean BCE 0.02313, grad norm 0.176, lr x0.014 (504 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 79.23, FT_A 79.18 (EV 300 tiles); 2.02 s/step, peak 13164 MB
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.13932, grad norm 0.407, lr x0.632 (99 s)
+      step 100/250: mean BCE 0.04681, grad norm 0.214, lr x0.447 (203 s)
+      step 150/250: mean BCE 0.03026, grad norm 0.083, lr x0.365 (310 s)
+      step 200/250: mean BCE 0.02178, grad norm 0.050, lr x0.316 (407 s)
+      step 250/250: mean BCE 0.01667, grad norm 0.268, lr x0.014 (505 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L25: FT_B 77.42, FT_A 79.06 (EV 300 tiles); 2.02 s/step, peak 13162 MB
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.16293, grad norm 0.520, lr x0.632 (96 s)
+      step 100/250: mean BCE 0.08175, grad norm 0.108, lr x0.447 (195 s)
+      step 150/250: mean BCE 0.04758, grad norm 0.184, lr x0.365 (294 s)
+      step 200/250: mean BCE 0.03330, grad norm 0.058, lr x0.316 (391 s)
+      step 250/250: mean BCE 0.02531, grad norm 0.169, lr x0.014 (490 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L25: FT_B 80.55, FT_A 81.18 (EV 300 tiles); 1.96 s/step, peak 13162 MB
+TRAIN potsdam L25 DONE
+#### potsdam_hind  Sat Dec  5 12:39:52 AM IST 2026  (3 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 L25lr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.19187, grad norm 0.361, lr x0.632 (107 s)
+      step 100/250: mean BCE 0.10728, grad norm 0.199, lr x0.447 (207 s)
+      step 150/250: mean BCE 0.08261, grad norm 0.136, lr x0.365 (304 s)
+      step 200/250: mean BCE 0.07135, grad norm 0.154, lr x0.316 (413 s)
+      step 250/250: mean BCE 0.06188, grad norm 0.155, lr x0.014 (511 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25lr025: FT_B 77.89, FT_A 78.06 (EV 300 tiles); 2.04 s/step, peak 13164 MB
+  potsdam draw 0 L25lr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.12359, grad norm 0.181, lr x0.632 (102 s)
+      step 100/250: mean BCE 0.04897, grad norm 0.121, lr x0.447 (199 s)
+      step 150/250: mean BCE 0.02873, grad norm 0.036, lr x0.365 (288 s)
+      step 200/250: mean BCE 0.01779, grad norm 0.024, lr x0.316 (390 s)
+      step 250/250: mean BCE 0.01142, grad norm 0.099, lr x0.014 (490 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25lr4: FT_B 81.12, FT_A 81.05 (EV 300 tiles); 1.96 s/step, peak 13162 MB
+TRAIN potsdam L25lr025,L25lr4 DONE
+#### potsdam_U25  Sat Dec  5 01:06:16 AM IST 2026  (3 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT potsdam draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.23139, grad norm 0.162, lr x0.632 (82 s)
+      step 100/250: mean BCE 0.09007, grad norm 0.238, lr x0.447 (158 s)
+      step 150/250: mean BCE 0.05859, grad norm 0.117, lr x0.365 (239 s)
+      step 200/250: mean BCE 0.04101, grad norm 0.228, lr x0.316 (315 s)
+      step 250/250: mean BCE 0.03123, grad norm 0.183, lr x0.014 (390 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 0 (U / Lab / H): P 81.55/54.53/65.36, PA 81.55/53.61/64.69, X 53.99/71.12/61.38, SX 79.48/71.25/75.14, DX 81.45/73.79/77.43, OX 89.54/74.78/81.50, E 75.34/72.03/73.65, CSf 80.20/73.75/76.84; 12 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  FT potsdam draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.22918, grad norm 1.836, lr x0.632 (85 s)
+      step 100/250: mean BCE 0.08340, grad norm 0.273, lr x0.447 (164 s)
+      step 150/250: mean BCE 0.04871, grad norm 0.078, lr x0.365 (247 s)
+      step 200/250: mean BCE 0.03575, grad norm 0.186, lr x0.316 (334 s)
+      step 250/250: mean BCE 0.02609, grad norm 0.597, lr x0.014 (415 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 1 (U / Lab / H): P 81.83/52.33/63.84, PA 81.83/55.37/66.05, X 77.80/71.46/74.49, SX 79.06/71.34/75.00, DX 81.83/73.73/77.57, OX 88.70/75.45/81.54, E 81.06/73.76/77.24, CSf 81.40/73.75/77.39; 12 min
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  FT potsdam draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.29352, grad norm 3.175, lr x0.632 (80 s)
+      step 100/250: mean BCE 0.12986, grad norm 0.194, lr x0.447 (162 s)
+      step 150/250: mean BCE 0.08563, grad norm 0.168, lr x0.365 (246 s)
+      step 200/250: mean BCE 0.06589, grad norm 0.096, lr x0.316 (328 s)
+      step 250/250: mean BCE 0.04930, grad norm 0.318, lr x0.014 (407 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT potsdam draw 2 (U / Lab / H): P 83.01/57.63/68.03, PA 83.01/56.96/67.56, X 63.16/70.70/66.72, SX 68.09/70.85/69.44, DX 83.01/76.46/79.60, OX 91.64/77.84/84.18, E 74.97/74.26/74.61, CSf 81.63/76.35/78.90; 12 min
+ANCHOR25 FT potsdam DONE
+#### vaihingen_L25  Sat Dec  5 01:42:51 AM IST 2026  (4 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.12583, grad norm 0.136, lr x0.632 (106 s)
+      step 100/250: mean BCE 0.06082, grad norm 0.129, lr x0.447 (203 s)
+      step 150/250: mean BCE 0.04204, grad norm 0.131, lr x0.365 (300 s)
+      step 200/250: mean BCE 0.03082, grad norm 0.050, lr x0.316 (401 s)
+      step 250/250: mean BCE 0.02365, grad norm 0.108, lr x0.014 (500 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 81.91, FT_A 81.90 (EV 300 tiles); 2.00 s/step, peak 13162 MB
+  cache meta: bg_idx=5
+  vaihingen draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.12801, grad norm 0.264, lr x0.632 (102 s)
+      step 100/250: mean BCE 0.06387, grad norm 0.056, lr x0.447 (201 s)
+      step 150/250: mean BCE 0.04451, grad norm 0.107, lr x0.365 (301 s)
+      step 200/250: mean BCE 0.03512, grad norm 0.164, lr x0.316 (409 s)
+      step 250/250: mean BCE 0.02675, grad norm 0.181, lr x0.014 (518 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L25: FT_B 80.62, FT_A 80.56 (EV 300 tiles); 2.07 s/step, peak 13164 MB
+  cache meta: bg_idx=5
+  vaihingen draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.13145, grad norm 0.378, lr x0.632 (100 s)
+      step 100/250: mean BCE 0.06348, grad norm 0.288, lr x0.447 (193 s)
+      step 150/250: mean BCE 0.04276, grad norm 0.105, lr x0.365 (288 s)
+      step 200/250: mean BCE 0.03244, grad norm 0.222, lr x0.316 (381 s)
+      step 250/250: mean BCE 0.02628, grad norm 0.108, lr x0.014 (477 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L25: FT_B 80.79, FT_A 80.92 (EV 300 tiles); 1.91 s/step, peak 13164 MB
+TRAIN vaihingen L25 DONE
+#### vaihingen_hind  Sat Dec  5 02:22:24 AM IST 2026  (5 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 L25lr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.17077, grad norm 0.081, lr x0.632 (106 s)
+      step 100/250: mean BCE 0.10258, grad norm 0.243, lr x0.447 (214 s)
+      step 150/250: mean BCE 0.08400, grad norm 0.147, lr x0.365 (319 s)
+      step 200/250: mean BCE 0.07253, grad norm 0.249, lr x0.316 (413 s)
+      step 250/250: mean BCE 0.06451, grad norm 0.200, lr x0.014 (521 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25lr025: FT_B 80.00, FT_A 80.16 (EV 300 tiles); 2.08 s/step, peak 13162 MB
+  vaihingen draw 0 L25lr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.11360, grad norm 0.070, lr x0.632 (101 s)
+      step 100/250: mean BCE 0.04424, grad norm 0.043, lr x0.447 (203 s)
+      step 150/250: mean BCE 0.02516, grad norm 0.071, lr x0.365 (308 s)
+      step 200/250: mean BCE 0.01656, grad norm 0.028, lr x0.316 (409 s)
+      step 250/250: mean BCE 0.01179, grad norm 0.064, lr x0.014 (505 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25lr4: FT_B 81.83, FT_A 81.88 (EV 300 tiles); 2.02 s/step, peak 13164 MB
+TRAIN vaihingen L25lr025,L25lr4 DONE
+#### vaihingen_U25  Sat Dec  5 02:49:11 AM IST 2026  (5 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT vaihingen draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.22383, grad norm 0.294, lr x0.632 (81 s)
+      step 100/250: mean BCE 0.10544, grad norm 0.213, lr x0.447 (162 s)
+      step 150/250: mean BCE 0.07411, grad norm 0.255, lr x0.365 (248 s)
+      step 200/250: mean BCE 0.05439, grad norm 0.124, lr x0.316 (336 s)
+      step 250/250: mean BCE 0.04008, grad norm 0.401, lr x0.014 (418 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT vaihingen draw 0 (U / Lab / H): P 77.96/69.90/73.71, PA 77.96/67.64/72.43, X 47.63/72.87/57.61, SX 69.37/75.02/72.09, DX 77.97/79.24/78.60, OX 87.81/81.14/84.34, E 75.00/76.26/75.63, CSf 78.14/79.30/78.72; 13 min
+  cache meta: bg_idx=5
+  FT vaihingen draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.21957, grad norm 0.175, lr x0.632 (85 s)
+      step 100/250: mean BCE 0.10560, grad norm 0.046, lr x0.447 (169 s)
+      step 150/250: mean BCE 0.07556, grad norm 0.151, lr x0.365 (256 s)
+      step 200/250: mean BCE 0.05978, grad norm 0.515, lr x0.316 (336 s)
+      step 250/250: mean BCE 0.04448, grad norm 0.213, lr x0.014 (416 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT vaihingen draw 1 (U / Lab / H): P 77.84/69.42/73.39, PA 77.84/67.41/72.25, X 72.59/76.81/74.64, SX 77.94/76.88/77.40, DX 78.01/77.98/78.00, OX 86.78/79.70/83.09, E 80.47/78.22/79.33, CSf 78.13/78.08/78.10; 12 min
+  cache meta: bg_idx=5
+  FT vaihingen draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.23452, grad norm 0.738, lr x0.632 (79 s)
+      step 100/250: mean BCE 0.10295, grad norm 0.646, lr x0.447 (157 s)
+      step 150/250: mean BCE 0.07586, grad norm 0.152, lr x0.365 (244 s)
+      step 200/250: mean BCE 0.05856, grad norm 0.298, lr x0.316 (329 s)
+      step 250/250: mean BCE 0.04420, grad norm 0.339, lr x0.014 (411 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT vaihingen draw 2 (U / Lab / H): P 77.47/68.93/72.95, PA 77.47/67.05/71.88, X 44.28/73.78/55.34, SX 74.61/75.03/74.82, DX 77.48/77.85/77.66, OX 86.28/79.60/82.81, E 77.18/76.90/77.04, CSf 77.95/78.06/78.00; 12 min
+ANCHOR25 FT vaihingen DONE
+#### uavid_L25  Sat Dec  5 03:26:37 AM IST 2026  (6 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.19334, grad norm 0.069, lr x0.632 (137 s)
+      step 100/250: mean BCE 0.12109, grad norm 0.165, lr x0.447 (274 s)
+      step 150/250: mean BCE 0.09021, grad norm 0.051, lr x0.365 (404 s)
+      step 200/250: mean BCE 0.07227, grad norm 0.039, lr x0.316 (547 s)
+      step 250/250: mean BCE 0.06334, grad norm 0.049, lr x0.014 (677 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25: FT_B 67.86, FT_A 67.71 (EV 70 tiles); 2.71 s/step, peak 13200 MB
+  uavid draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.20026, grad norm 0.134, lr x0.632 (141 s)
+      step 100/250: mean BCE 0.11628, grad norm 0.247, lr x0.447 (272 s)
+      step 150/250: mean BCE 0.08453, grad norm 0.127, lr x0.365 (401 s)
+      step 200/250: mean BCE 0.06892, grad norm 0.033, lr x0.316 (533 s)
+      step 250/250: mean BCE 0.06132, grad norm 0.070, lr x0.014 (683 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L25: FT_B 67.84, FT_A 67.75 (EV 70 tiles); 2.73 s/step, peak 13189 MB
+  uavid draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.19263, grad norm 0.143, lr x0.632 (126 s)
+      step 100/250: mean BCE 0.11140, grad norm 0.046, lr x0.447 (254 s)
+      step 150/250: mean BCE 0.08105, grad norm 0.099, lr x0.365 (385 s)
+      step 200/250: mean BCE 0.06494, grad norm 0.150, lr x0.316 (497 s)
+      step 250/250: mean BCE 0.05746, grad norm 0.064, lr x0.014 (624 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L25: FT_B 69.39, FT_A 69.10 (EV 70 tiles); 2.50 s/step, peak 13197 MB
+TRAIN uavid L25 DONE
+#### uavid_hind  Sat Dec  5 04:08:26 AM IST 2026  (6 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 L25lr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.24082, grad norm 0.289, lr x0.632 (146 s)
+      step 100/250: mean BCE 0.15580, grad norm 0.265, lr x0.447 (278 s)
+      step 150/250: mean BCE 0.14114, grad norm 0.063, lr x0.365 (417 s)
+      step 200/250: mean BCE 0.13093, grad norm 0.055, lr x0.316 (551 s)
+      step 250/250: mean BCE 0.12448, grad norm 0.086, lr x0.014 (672 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25lr025: FT_B 64.87, FT_A 64.67 (EV 70 tiles); 2.69 s/step, peak 13200 MB
+  uavid draw 0 L25lr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.15855, grad norm 0.059, lr x0.632 (134 s)
+      step 100/250: mean BCE 0.07564, grad norm 0.098, lr x0.447 (278 s)
+      step 150/250: mean BCE 0.05624, grad norm 0.061, lr x0.365 (412 s)
+      step 200/250: mean BCE 0.04786, grad norm 0.040, lr x0.316 (561 s)
+      step 250/250: mean BCE 0.04279, grad norm 0.019, lr x0.014 (698 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25lr4: FT_B 70.02, FT_A 69.97 (EV 70 tiles); 2.79 s/step, peak 13195 MB
+TRAIN uavid L25lr025,L25lr4 DONE
+#### uavid_U25  Sat Dec  5 04:37:10 AM IST 2026  (7 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT uavid draw 0: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.19881, grad norm 0.081, lr x0.632 (118 s)
+      step 100/250: mean BCE 0.08135, grad norm 0.154, lr x0.447 (234 s)
+      step 150/250: mean BCE 0.06101, grad norm 0.031, lr x0.365 (342 s)
+      step 200/250: mean BCE 0.05233, grad norm 0.032, lr x0.316 (468 s)
+      step 250/250: mean BCE 0.04757, grad norm 0.049, lr x0.014 (584 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT uavid draw 0 (U / Lab / H): P 59.06/57.99/58.52, PA 59.06/56.19/57.59, X 17.77/61.83/27.61, SX 16.90/66.59/26.96, DX 58.84/62.81/60.76, OX 81.01/72.23/76.37, E 61.58/64.50/63.01, CSf 50.12/57.05/53.36; 14 min
+  FT uavid draw 1: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.21147, grad norm 0.103, lr x0.632 (107 s)
+      step 100/250: mean BCE 0.08398, grad norm 0.056, lr x0.447 (226 s)
+      step 150/250: mean BCE 0.06417, grad norm 0.072, lr x0.365 (344 s)
+      step 200/250: mean BCE 0.05607, grad norm 0.035, lr x0.316 (445 s)
+      step 250/250: mean BCE 0.05162, grad norm 0.035, lr x0.014 (561 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT uavid draw 1 (U / Lab / H): P 59.06/57.93/58.49, PA 59.06/56.19/57.59, X 20.44/64.98/31.10, SX 16.70/66.30/26.68, DX 58.89/62.58/60.68, OX 81.26/71.24/75.92, E 62.35/64.11/63.21, CSf 49.55/56.87/52.96; 14 min
+  FT uavid draw 2: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.20732, grad norm 0.085, lr x0.632 (123 s)
+      step 100/250: mean BCE 0.07351, grad norm 0.030, lr x0.447 (240 s)
+      step 150/250: mean BCE 0.05586, grad norm 0.108, lr x0.365 (364 s)
+      step 200/250: mean BCE 0.04795, grad norm 0.064, lr x0.316 (486 s)
+      step 250/250: mean BCE 0.04362, grad norm 0.050, lr x0.014 (606 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT uavid draw 2 (U / Lab / H): P 59.06/57.90/58.47, PA 59.06/56.19/57.59, X 15.20/65.16/24.65, SX 21.07/67.15/32.08, DX 58.77/62.64/60.65, OX 80.56/71.50/75.76, E 61.35/64.51/62.89, CSf 49.74/57.11/53.17; 14 min
+ANCHOR25 FT uavid DONE
+#### dlrsd_L25  Sat Dec  5 05:19:50 AM IST 2026  (8 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.10144, grad norm 0.215, lr x0.632 (203 s)
+      step 100/250: mean BCE 0.05088, grad norm 1.304, lr x0.447 (405 s)
+      step 150/250: mean BCE 0.03177, grad norm 0.031, lr x0.365 (585 s)
+      step 200/250: mean BCE 0.02762, grad norm 0.013, lr x0.316 (780 s)
+      step 250/250: mean BCE 0.02393, grad norm 0.292, lr x0.014 (965 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25: FT_B 49.27, FT_A 50.88 (EV 300 tiles); 3.86 s/step, peak 13161 MB
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.11603, grad norm 0.213, lr x0.632 (201 s)
+      step 100/250: mean BCE 0.05662, grad norm 0.049, lr x0.447 (401 s)
+      step 150/250: mean BCE 0.03821, grad norm 0.333, lr x0.365 (610 s)
+      step 200/250: mean BCE 0.03150, grad norm 0.032, lr x0.316 (812 s)
+      step 250/250: mean BCE 0.02714, grad norm 0.046, lr x0.014 (1019 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L25: FT_B 47.61, FT_A 48.77 (EV 300 tiles); 4.08 s/step, peak 13157 MB
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.12064, grad norm 0.079, lr x0.632 (203 s)
+      step 100/250: mean BCE 0.05687, grad norm 0.148, lr x0.447 (411 s)
+      step 150/250: mean BCE 0.03868, grad norm 0.185, lr x0.365 (601 s)
+      step 200/250: mean BCE 0.03248, grad norm 0.310, lr x0.316 (801 s)
+      step 250/250: mean BCE 0.02826, grad norm 0.016, lr x0.014 (1001 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L25: FT_B 62.04, FT_A 63.28 (EV 300 tiles); 4.00 s/step, peak 13158 MB
+TRAIN dlrsd L25 DONE
+#### dlrsd_hind  Sat Dec  5 06:35:57 AM IST 2026  (9 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 L25lr025: 25 tiles, 250 steps, lr x0.25, top blocks 0
+      step 50/250: mean BCE 0.11698, grad norm 0.190, lr x0.632 (207 s)
+      step 100/250: mean BCE 0.09318, grad norm 0.440, lr x0.447 (411 s)
+      step 150/250: mean BCE 0.07005, grad norm 0.210, lr x0.365 (595 s)
+      step 200/250: mean BCE 0.05603, grad norm 0.131, lr x0.316 (800 s)
+      step 250/250: mean BCE 0.04636, grad norm 0.160, lr x0.014 (1005 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25lr025: FT_B 41.51, FT_A 44.44 (EV 300 tiles); 4.02 s/step, peak 13161 MB
+  dlrsd draw 0 L25lr4: 25 tiles, 250 steps, lr x4, top blocks 0
+      step 50/250: mean BCE 0.10191, grad norm 2.951, lr x0.632 (183 s)
+      step 100/250: mean BCE 0.03647, grad norm 0.445, lr x0.447 (378 s)
+      step 150/250: mean BCE 0.02530, grad norm 0.015, lr x0.365 (568 s)
+      step 200/250: mean BCE 0.02111, grad norm 0.008, lr x0.316 (781 s)
+      step 250/250: mean BCE 0.01679, grad norm 0.055, lr x0.014 (985 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25lr4: FT_B 55.09, FT_A 54.70 (EV 300 tiles); 3.94 s/step, peak 13157 MB
+TRAIN dlrsd L25lr025,L25lr4 DONE
+#### dlrsd_U25  Sat Dec  5 07:26:43 AM IST 2026  (10 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+Traceback (most recent call last):
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 400, in <module>
+    main()
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 388, in main
+    a25.main()
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_anchor25.py", line 721, in main
+    {'run': cmd_run, 'card': cmd_card, 'room': cmd_room, 'filecheck': cmd_filecheck}[a.cmd](a)
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_anchor25.py", line 156, in cmd_run
+    _, info = train_arm(a.arm, G, cal, lambda s: sb.img_of(s, img_cal), lambda s: load_tile(S['files_cal'][s], 1)[1],
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_anchor25.py", line 69, in train_arm
+    return ft.train_ft(G, tiles, img_dir, raw_gt, spec, seed=seed, ignore=U, skip=skip, log=log, steps=steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 107, in train_lora
+    out = inner(G, *a, **k)
+          ^^^^^^^^^^^^^^^^^
+  File "<train_ft_lora>", line 32, in train_ft
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/vl_combiner.py", line 79, in forward_image
+    return activation_ckpt_wrapper(self._forward_image_no_act_ckpt)(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/act_ckpt_utils.py", line 86, in act_ckpt_wrapper
+    ret = module(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/vl_combiner.py", line 86, in _forward_image_no_act_ckpt
+    sam3_features, sam3_pos, sam2_features, sam2_pos = self.vision_backbone.forward(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/necks.py", line 108, in forward
+    xs = self.trunk(tensor_list)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/vitdet.py", line 840, in forward
+    x = blk(x)
+        ^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/vitdet.py", line 605, in forward
+    x = self.ls1(self.attn(x))
+                 ^^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/SegEarth-OV-3/sam3/model/vitdet.py", line 480, in forward
+    qkv = self.qkv(x).reshape(B, L, 3, self.num_heads, -1)
+          ^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1616, in _call_impl
+    hook_result = hook(self, args, result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 73, in hook
+    return out + F.linear(F.linear(x, A.to(x.dtype)), B.to(x.dtype)) * self.scale
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 15.57 GiB of which 37.94 MiB is free. Including non-PyTorch memory, this process has 14.70 GiB memory in use. Of the allocated memory 13.98 GiB is allocated by PyTorch, and 600.18 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+!! dlrsd_U25 stopped or budget reached (see /home/priyanshu/fable_outputs/sam3ft_lora/run_dlrsd_U25.txt)
+SAM3FT_LORA_STOPPED  Sat Dec  5 07:27:52 AM IST 2026
+######## waiting for the FTES runner, then for any compute process  Sat Dec  5 12:40:53 PM IST 2026
+  GPU free  Sat Dec  5 12:40:53 PM IST 2026
+######## 0 self-tests, files, paths, disk  Sat Dec  5 12:40:53 PM IST 2026
+######## 1 smoke (n25 and U25 paths)  Sat Dec  5 12:40:59 PM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25: 2 tiles, 3 steps, lr x1, top blocks 0
+      step 1/3: mean BCE 0.29152, grad norm 0.186, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.28494, grad norm 0.726, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.30384, grad norm 0.176, lr x0.007 (8 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 47.45, FT_A 41.01 (EV 2 tiles); 2.77 s/step, peak 13281 MB
+  smoke: s/step 2.77, exact s/tile 1.26, peak 13281 MB
+  smoke peak 13281 MB
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT loveda draw 0: never labelled ['road', 'forest']; 2 calibration tiles (= FT(25)'s), 2 evaluation tiles; G-unit ✅
+      step 1/3: mean BCE 0.41382, grad norm 0.269, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.36222, grad norm 0.994, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.39588, grad norm 0.244, lr x0.007 (8 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT loveda draw 0 (U / Lab / H): P 29.19/60.58/39.39, PA 29.19/47.01/36.01, X 29.19/56.47/38.49, SX 29.19/56.46/38.48, DX 29.19/56.46/38.48, OX 29.19/56.46/38.48, E 29.19/56.47/38.48, CSf 29.19/56.46/38.48; 1 min
+  smoke ok
+######## 2 runs  Sat Dec  5 12:42:40 PM IST 2026
+#### loveda_L25  Sat Dec  5 12:42:40 PM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25: done before
+  loveda draw 1 L25: done before
+  loveda draw 2 L25: done before
+TRAIN loveda L25 DONE
+#### loveda_hind  Sat Dec  5 12:43:04 PM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25lr025: done before
+  loveda draw 0 L25lr4: done before
+TRAIN loveda L25lr025,L25lr4 DONE
+#### loveda_U25  Sat Dec  5 12:43:27 PM IST 2026  (0 h so far)
+  FT loveda draw 0: done before
+  FT loveda draw 1: done before
+  FT loveda draw 2: done before
+ANCHOR25 FT loveda DONE
+#### potsdam_L25  Sat Dec  5 12:43:51 PM IST 2026  (0 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 L25: done before
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 1 L25: done before
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 2 L25: done before
+TRAIN potsdam L25 DONE
+#### potsdam_hind  Sat Dec  5 12:44:13 PM IST 2026  (0 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 L25lr025: done before
+  potsdam draw 0 L25lr4: done before
+TRAIN potsdam L25lr025,L25lr4 DONE
+#### potsdam_U25  Sat Dec  5 12:44:33 PM IST 2026  (0 h so far)
+  FT potsdam draw 0: done before
+  FT potsdam draw 1: done before
+  FT potsdam draw 2: done before
+ANCHOR25 FT potsdam DONE
+#### vaihingen_L25  Sat Dec  5 12:44:49 PM IST 2026  (0 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 L25: done before
+  cache meta: bg_idx=5
+  vaihingen draw 1 L25: done before
+  cache meta: bg_idx=5
+  vaihingen draw 2 L25: done before
+TRAIN vaihingen L25 DONE
+#### vaihingen_hind  Sat Dec  5 12:45:11 PM IST 2026  (0 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 L25lr025: done before
+  vaihingen draw 0 L25lr4: done before
+TRAIN vaihingen L25lr025,L25lr4 DONE
+#### vaihingen_U25  Sat Dec  5 12:45:30 PM IST 2026  (0 h so far)
+  FT vaihingen draw 0: done before
+  FT vaihingen draw 1: done before
+  FT vaihingen draw 2: done before
+ANCHOR25 FT vaihingen DONE
+#### uavid_L25  Sat Dec  5 12:45:47 PM IST 2026  (0 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 L25: done before
+  uavid draw 1 L25: done before
+  uavid draw 2 L25: done before
+TRAIN uavid L25 DONE
+#### uavid_hind  Sat Dec  5 12:46:14 PM IST 2026  (0 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 L25lr025: done before
+  uavid draw 0 L25lr4: done before
+TRAIN uavid L25lr025,L25lr4 DONE
+#### uavid_U25  Sat Dec  5 12:46:35 PM IST 2026  (0 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  FT uavid draw 0: done before
+  FT uavid draw 1: done before
+  FT uavid draw 2: done before
+ANCHOR25 FT uavid DONE
+#### dlrsd_L25  Sat Dec  5 12:46:49 PM IST 2026  (0 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 L25: done before
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 1 L25: done before
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 2 L25: done before
+TRAIN dlrsd L25 DONE
+#### dlrsd_hind  Sat Dec  5 12:47:18 PM IST 2026  (0 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 L25lr025: done before
+  dlrsd draw 0 L25lr4: done before
+TRAIN dlrsd L25lr025,L25lr4 DONE
+#### dlrsd_U25  Sat Dec  5 12:47:41 PM IST 2026  (0 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.10222, grad norm 0.106, lr x0.632 (144 s)
+      step 100/250: mean BCE 0.03583, grad norm 0.000, lr x0.447 (274 s)
+      step 150/250: mean BCE 0.02231, grad norm 0.020, lr x0.365 (418 s)
+      step 200/250: mean BCE 0.01871, grad norm 0.025, lr x0.316 (555 s)
+      step 250/250: mean BCE 0.01691, grad norm 0.705, lr x0.014 (695 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 0 (U / Lab / H): P 25.02/36.50/29.69, PA 25.02/39.32/30.58, X 15.49/41.02/22.49, SX 18.53/45.50/26.33, DX 26.22/42.08/32.31, OX 30.39/48.27/37.30, E 21.93/40.03/28.34, CSf 24.45/37.06/29.47; 21 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  FT dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.09494, grad norm 0.065, lr x0.632 (124 s)
+      step 100/250: mean BCE 0.04675, grad norm 0.116, lr x0.447 (267 s)
+      step 150/250: mean BCE 0.03560, grad norm 0.325, lr x0.365 (403 s)
+      step 200/250: mean BCE 0.02848, grad norm 0.132, lr x0.316 (530 s)
+      step 250/250: mean BCE 0.01894, grad norm 0.031, lr x0.014 (671 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 1 (U / Lab / H): P 28.18/43.90/34.32, PA 28.18/44.02/34.36, X 16.58/47.08/24.52, SX 22.43/50.90/31.14, DX 29.30/48.17/36.44, OX 33.30/55.00/41.48, E 25.96/48.50/33.82, CSf 26.79/40.43/32.23; 20 min
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  FT dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      step 50/250: mean BCE 0.14957, grad norm 0.087, lr x0.632 (134 s)
+      step 100/250: mean BCE 0.06040, grad norm 0.119, lr x0.447 (271 s)
+      step 150/250: mean BCE 0.03012, grad norm 0.020, lr x0.365 (402 s)
+      step 200/250: mean BCE 0.02334, grad norm 0.000, lr x0.316 (546 s)
+      step 250/250: mean BCE 0.01974, grad norm 0.013, lr x0.014 (695 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 2 (U / Lab / H): P 31.08/48.93/38.01, PA 31.08/46.91/37.39, X 27.48/59.49/37.59, SX 24.84/62.78/35.60, DX 31.78/59.48/41.43, OX 38.36/67.22/48.85, E 30.72/60.76/40.81, CSf 28.56/53.69/37.28; 21 min
+ANCHOR25 FT dlrsd DONE
+######## 3 scorecard  Sat Dec  5 01:49:49 PM IST 2026
+Traceback (most recent call last):
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 400, in <module>
+    main()
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 396, in main
+    cmd_card(ap.parse_args())
+  File "/home/priyanshu/fable-ovss/scripts/sam3ft_lora.py", line 269, in cmd_card
+    L.append('| %s | %s | %s | %s | %s | %d / %d | %.0f | %.2f |' % (
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: not enough arguments for format string
+!! card failed
+SAM3FT_LORA_STOPPED  Sat Dec  5 01:49:53 PM IST 2026

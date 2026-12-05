@@ -1,0 +1,34 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 0 (U / Lab / H): P 25.02/36.50/29.69, PA 25.02/39.32/30.58, X 15.49/41.02/22.49, SX 18.53/45.50/26.33, DX 26.22/42.08/32.31, OX 30.39/48.27/37.30, E 21.93/40.03/28.34, CSf 24.45/37.06/29.47; 21 min
+  FT dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 1 (U / Lab / H): P 28.18/43.90/34.32, PA 28.18/44.02/34.36, X 16.58/47.08/24.52, SX 22.43/50.90/31.14, DX 29.30/48.17/36.44, OX 33.30/55.00/41.48, E 25.96/48.50/33.82, CSf 26.79/40.43/32.23; 20 min
+  FT dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 2 (U / Lab / H): P 31.08/48.93/38.01, PA 31.08/46.91/37.39, X 27.48/59.49/37.59, SX 24.84/62.78/35.60, DX 31.78/59.48/41.43, OX 38.36/67.22/48.85, E 30.72/60.76/40.81, CSf 28.56/53.69/37.28; 21 min
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25: FT_B 49.27, FT_A 50.88 (EV 300 tiles); 3.86 s/step, peak 13161 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L25: FT_B 47.61, FT_A 48.77 (EV 300 tiles); 4.08 s/step, peak 13157 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L25: FT_B 62.04, FT_A 63.28 (EV 300 tiles); 4.00 s/step, peak 13158 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25lr025: FT_B 41.51, FT_A 44.44 (EV 300 tiles); 4.02 s/step, peak 13161 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25lr4: FT_B 55.09, FT_A 54.70 (EV 300 tiles); 3.94 s/step, peak 13157 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
