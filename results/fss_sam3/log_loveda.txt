@@ -1,0 +1,8 @@
+  loveda G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0: supports building<-3542 [126, 447, 391, 577], road<-3555 [233, 0, 224, 1024], water<-2718 [0, 0, 806, 1024], barren<-3563 [78, 0, 825, 828], forest<-3550 [437, 519, 246, 505], agricultural<-2795 [0, 0, 1024, 1024]; text only: []
+    loveda draw 0: FSA 48.34 vs P_A 49.58 (EV 300 tiles), 4.36 s/tile
+  loveda draw 1: supports building<-3510 [0, 145, 575, 755], road<-2649 [0, 165, 1024, 859], water<-3519 [0, 0, 1024, 1024], barren<-3568 [0, 30, 1024, 994], agricultural<-2600 [0, 0, 1024, 1024], forest<-2689 [564, 0, 460, 545]; text only: []
+    loveda draw 1: FSA 43.42 vs P_A 48.46 (EV 300 tiles), 4.36 s/tile
+  loveda draw 2: supports road<-4040 [0, 0, 841, 1024], water<-4081 [0, 0, 1024, 1024], agricultural<-3175 [66, 5, 566, 1019], building<-4029 [637, 688, 280, 192], forest<-3186 [271, 500, 307, 524], barren<-4012 [253, 186, 437, 684]; text only: []
+    loveda draw 2: FSA 42.01 vs P_A 45.13 (EV 300 tiles), 4.40 s/tile
+  loveda G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
