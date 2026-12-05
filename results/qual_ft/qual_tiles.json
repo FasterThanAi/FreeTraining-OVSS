@@ -1,0 +1,95 @@
+{
+ "loveda": {
+  "median": "3863",
+  "p10": "3247",
+  "change_median": 0.029575347900390625,
+  "change_p10": -0.11768341064453125,
+  "n": 300,
+  "classes": [
+   "background",
+   "building",
+   "road",
+   "water",
+   "barren",
+   "forest",
+   "agricultural"
+  ],
+  "bg": 0
+ },
+ "potsdam": {
+  "median": "5_13_3072_4096_3584_4608",
+  "p10": "5_14_3072_3584_3584_4096",
+  "change_median": 0.05122761979989465,
+  "change_p10": -0.024208167166540284,
+  "n": 300,
+  "classes": [
+   "road",
+   "building",
+   "grass",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "bg": 5
+ },
+ "vaihingen": {
+  "median": "area22_1391_0_1903_512",
+  "p10": "area20_0_0_512_512",
+  "change_median": 0.05534152436484796,
+  "change_p10": -0.007902027968588632,
+  "n": 300,
+  "classes": [
+   "road",
+   "building",
+   "grass",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "bg": 5
+ },
+ "uavid": {
+  "median": "seq16_file29-4",
+  "p10": "seq16_000200",
+  "change_median": 0.039491102430555536,
+  "change_p10": 0.008940972222222232,
+  "n": 70,
+  "classes": [
+   "background",
+   "building",
+   "road",
+   "car",
+   "tree",
+   "vegetation",
+   "human"
+  ],
+  "bg": 0
+ },
+ "dlrsd": {
+  "median": "mobilehomepark51",
+  "p10": "intersection46",
+  "change_median": 0.029052734375,
+  "change_p10": -0.0755615234375,
+  "n": 300,
+  "classes": [
+   "airplane",
+   "bare soil",
+   "buildings",
+   "cars",
+   "chaparral",
+   "court",
+   "dock",
+   "field",
+   "grass",
+   "mobile home",
+   "pavement",
+   "sand",
+   "sea",
+   "ship",
+   "tanks",
+   "trees",
+   "water"
+  ],
+  "bg": 17
+ }
+}

@@ -249,6 +249,8 @@ def train_ft(G, tiles, img_dir, get_gt, spec, seed, ignore=(), skip=(), log=None
                 nq += 1
             nb = backbone_backward(leaves, roots)
             n_empty += int(nq == 0)
+            if nq == 0:    # nothing was backpropagated, so this step's graph is still held: release it before the next
+                del bo, bol, leaves, roots, P    # forward (memory only; LoRA DLRSD U25 OOM, 5 Dec, DECISIONS row 25)
             if first is None and nq > 0:    # G-grad on the first step with a labelled pixel (anchor25 amendment A3:
                 # with never-labelled classes ignored, a tile can hold no labelled pixel; such a step is a no-op)
                 parts = {}
