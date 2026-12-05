@@ -1,0 +1,50 @@
+⛔ CONFIG / IMAGE-DIRECTORY MISMATCH -- refusing to run.
+G-scene: 74 / 70 / 72 regions in the evaluation tiles of draws 0-2 (bar ≥ 20): ✅. Evaluation tiles per draw: 300 / 300 / 300.
+| O5 |  | the network adds to the fine-tune: FTS − FT > 0 with interval > 0 | +0.36 [-0.33, +1.12] | ⛔ |
+Fusion α per draw (FTS): 0.5 / 0.25 / 0.25. G-rep′ (fused published at Stage C's α vs Stage C): 53.83 / 53.88; 52.34 / 52.20; 53.60 / 53.52.
+  gate: eval.py 44.16 vs cache 44.17 -> ✅
+FAIR | openearthmap | SegEarth-OV3 | land cover A 47.54 B 49.37 C 50.87 | full A 44.17 C 45.85 | gate ok
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap d0 G-rep': fused (published) at Stage C's alpha 53.83 vs Stage C 53.88
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap d1 G-rep': fused (published) at Stage C's alpha 52.34 vs Stage C 52.20
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap d2 G-rep': fused (published) at Stage C's alpha 53.60 vs Stage C 53.52
+FUSE openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+TRAIN openearthmap n25 DONE
+  openearthmap draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  openearthmap draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  openearthmap draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+PUBLISHED openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000
+TRAIN openearthmap DONE
+  openearthmap draw 0 n25 gates: P_A True P_C True (exact); L_B 46.596 vs Stage B 46.596 (100% of tiles identical); per-pixel L_B True
+  openearthmap draw 1 n25 gates: P_A True P_C True (exact); L_B 45.856 vs Stage B 45.856 (100% of tiles identical); per-pixel L_B True
+  openearthmap draw 2 n25 gates: P_A True P_C True (exact); L_B 46.840 vs Stage B 46.840 (100% of tiles identical); per-pixel L_B True
+SCORE openearthmap DONE
+STUDENTS openearthmap DONE
+  ✅ G-sub′: the unit-loop header and the crop line each occur once in the recorded source
+  ✅ G-pad: tiles >= crop: substituted loop gives the recorded weights bit for bit
+  ✅ G-lev: published_draw reproduces fair_eval's tau_b, w and tau_c exactly on all three draws (w [[0.97, 1.67, 0.92, 0.67], [0.96, 1.68, 0.93, 0.67], [0.96, 1.68, 0.93, 0.67]])
+  ✅ G-lev stops a draw whose recorded scale differs
+| B2 |  | with 5 tiles they do no harm: L_B − P_B ≥ 0 on ≥ 3 of 5 | loveda -0.40 [-0.40, -0.40], potsdam -0.40 [-0.40, -0.40], vaihingen -0.40 [-0.40, -0.40], uavid -0.40 [-0.40, -0.40], dlrsd -0.40 [-0.40, -0.40] | ⛔ |
+| X |  | zero target labels across domains (Potsdam ↔ Vaihingen): prompts learned on one beat the published prompts on the other at the published τ, both directions | potsdam→vaihingen -8.04 [-8.06, -7.99], vaihingen→potsdam +1.61 [+1.60, +1.61] | ⛔ |
+- X ⛔: prompts must be learned on the target domain (as S2 and the word rule predicted); reported as the cross-domain arm, with no transfer claim.
+  ✅ scorer: B1 ✅ (learned > scale at 25), B2 ⛔ (below lever 1 at 5), B3 ✅ (unseen +), X ⛔ (one direction loses)
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 5, bg 0)
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 4, bg 4, sink)
+| n | P_C | L_B | SS | FS | LFS | L_B − SS | LFS − FS | full: LFS − FS | FS − P_C | LFS − L_B | α FS / LFS | ⛔ oracle (L_B or SS right) |
+| n | P_C | L_B | SS | FS | LFS | L_B − SS | LFS − FS | full: LFS − FS | FS − P_C | LFS − L_B | α FS / LFS | ⛔ oracle (L_B or SS right) |
+| n | P_C | L_B | SS | FS | LFS | L_B − SS | LFS − FS | full: LFS − FS | FS − P_C | LFS − L_B | α FS / LFS | ⛔ oracle (L_B or SS right) |
+| n | P_C | L_B | SS | FS | LFS | L_B − SS | LFS − FS | full: LFS − FS | FS − P_C | LFS − L_B | α FS / LFS | ⛔ oracle (L_B or SS right) |
+| n | P_C | L_B | SS | FS | LFS | L_B − SS | LFS − FS | full: LFS − FS | FS − P_C | LFS − L_B | α FS / LFS | ⛔ oracle (L_B or SS right) |
+  ✅ branches: C2 ⛔ -> audit, C1 ⛔ -> closed, C3 ⛔ -> few-label claim only
