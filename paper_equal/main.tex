@@ -600,7 +600,7 @@ above zero on all five; we had predicted it would not), and low-rank adapters in
 above the fine-tune after the encoders by \lrLRFTLo{} to \lrLRFTHi{} on \lrLRFTN{} datasets and level on UAVid
 (\lrFTLRUav{}, fine-tune minus adapters). On \lrOrderN{} of five datasets the score rises in the order fine-tune after
 the encoders, top blocks as well, adapters everywhere. We had predicted that the full fine-tune would beat LoRA, as it
-does in language models \cite{biderman2024lora}; it failed on \lrLRFTN{} datasets. By the rule fixed before these
+does in language models \cite{biderman2024lora}; the prediction failed, with LoRA ahead on \lrLRFTN{} datasets. By the rule fixed before these
 runs, the recommended arm at 25 tiles is the one of the six adapted arms with the best mean on the most datasets:
 LoRA on all 25 tiles, best on \rsWinsRec{}. The fine-tune after the encoders fused with the network is best on
 LoveDA (\rsBestOverLRLove{} above LoRA) and the deeper fine-tune fused on UAVid (\rsBestOverLRUav{}).
@@ -612,11 +612,12 @@ fused model by \ftsFSXXVLo{} to \ftsFSXXVHi{} at 25 tiles and \ftsFSCCLo{} to \f
 above zero. At 200 tiles, where LoRA and the deeper fine-tune were not run, it is the best use measured on all five
 (Table~\ref{tab:ladder}); fine-tuning alone no longer beats the frozen fused model everywhere there (LoveDA
 \ftFTFSciCCLove{}, DLRSD \ftFTFSciCCDlr{}). Fused with LoRA, the network adds on \rsAddN{} dataset only (UAVid
-\rsLRSLRUav{}) and costs the others (LoveDA \rsLRSLRLove{}, DLRSD \rsLRSLRDlr{}). Each fused copy is trained on 12 or
+\rsLRSLRUav{}) and is below LoRA alone on LoveDA (\rsLRSLRLove{}), Potsdam (\rsLRSLRPots{}) and DLRSD
+(\rsLRSLRDlr{}); on Vaihingen the two are level (\rsLRSLRVaih{}). Each fused copy is trained on 12 or
 13 tiles, so that the fusion can be fitted on tiles it did not see. Halving costs both fine-tunes about alike (the
 shallow one \ftFTFThXXVLove{} on LoveDA and \ftFTFThXXVPots{} on Potsdam, LoRA \rsHalveLove{} and \rsHalvePots{}), but
-the network gives back far less on top of LoRA's halves (LoveDA \rsNetLove{}, Potsdam \rsNetPots{}, at most
-\rsNetMax{}) than on top of the shallow fine-tune's (LoveDA \rsNetFTLove{}, Potsdam \rsNetFTPots{}). One reading, which we did
+the network gives back far less on top of LoRA's halves (LoveDA \rsNetLove{}, Potsdam \rsNetPots{}; at most
+\rsNetMax{} on any dataset) than on top of the shallow fine-tune's (LoveDA \rsNetFTLove{}, Potsdam \rsNetFTPots{}). One reading, which we did
 not test, is that the adapters in the image encoder already learn what the network adds. At 200 tiles a half is 100 tiles and the cost is gone
 (LoveDA \ftFTFThCCLove{}); on UAVid the two halves score higher than one copy on all tiles.
 
