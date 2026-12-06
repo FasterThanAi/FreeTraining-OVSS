@@ -12,6 +12,7 @@ Sources (results/):
   fss_sam3/fss_sam3.json          prereg/predict_fss_sam3.md (V1-V3), when scored
   oem_equal/oem_equal.json        prereg/predict_oem_equal.md (O1-O5), when scored
   label_time/label_time.json      prereg/predict_label_time.md (T1-T3), when scored
+  sam3ft/sam3ft_lrs.json          prereg/predict_sam3ft_lrs.md (R1-R3), when scored
 """
 import json
 import os
@@ -20,7 +21,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='Dlr', openearthmap='Oem')
 SRC = dict(yan='yan_sc/yan_sc.json', ftes='sam3ft/sam3ft_ftes.json', lora='sam3ft/sam3ft_lora.json',
-           fss='fss_sam3/fss_sam3.json', oem='oem_equal/oem_equal.json', time='label_time/label_time.json')
+           fss='fss_sam3/fss_sam3.json', oem='oem_equal/oem_equal.json', time='label_time/label_time.json',
+           lrs='sam3ft/sam3ft_lrs.json')
 WORD = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 0: 'none'}
 
 
@@ -69,7 +71,7 @@ def build():
             fl = an['per'][ds]['flow']
             M['yanToCatch' + TAG[ds]] = sg(fl['FT']['discarded'] - fl['P']['discarded'], 1)
             M['yanToLab' + TAG[ds]] = sg(fl['FT']['to_labelled'] - fl['P']['to_labelled'], 1)
-    for k, pre in (('ftes', 'fe'), ('lora', 'lr'), ('fss', 'fs'), ('oem', 'oe'), ('time', 'lt')):
+    for k, pre in (('ftes', 'fe'), ('lora', 'lr'), ('fss', 'fs'), ('oem', 'oe'), ('time', 'lt'), ('lrs', 'rs')):
         r = load(k)
         if r is None:
             continue
@@ -84,6 +86,48 @@ def build():
                 M[pre + 'FTES' + TAG[ds]] = f"{v['land']['FTES']:.2f}"
             if r.get('recommendation'):
                 M[pre + 'Rec'] = r['recommendation']
+        if k == 'lora':
+            lands = {}
+            for ds, v in per.items():
+                n, u = v['n25'], v['u25']['mean']
+                M[pre + 'LR' + TAG[ds]] = f"{n['land']['LR']:.2f}"
+                M[pre + 'FTLR' + TAG[ds]] = ci(n['FT_LR'])
+                M[pre + 'LRFS' + TAG[ds]] = ci(n['LR_FS'])
+                lands[ds] = n['land']['LR'] - n['land']['FTE']
+                for arm in ('P', 'FTU', 'LU', 'DLU'):
+                    M[pre + 'U' + arm + TAG[ds]] = f"{u[arm]['U']:.2f}"
+                    M[pre + 'H' + arm + TAG[ds]] = f"{u[arm]['H']:.2f}"
+                M[pre + 'ULUFT' + TAG[ds]] = ci(v['u25']['U'])
+            M[pre + 'Rec'] = r['recommendation_if_L1_fails']
+            M[pre + 'WinsLR'] = WORD[r['wins']['LR']]
+            M[pre + 'Weights'] = f"{per['loveda']['n25']['info'][0]['n_weights'] / 1e6:.1f}"
+            M[pre + 'LRFTELo'], M[pre + 'LRFTEHi'] = sg(min(lands.values())), sg(max(lands.values()))
+        if k == 'lrs':
+            for ds, v in per.items():
+                la = v['land']
+                M[pre + 'LRS' + TAG[ds]] = f"{la['LRS']:.2f}"
+                M[pre + 'LRSLR' + TAG[ds]] = ci(v['LRS_LR'])
+                M[pre + 'LRSFTES' + TAG[ds]] = ci(v['LRS_FTES'])
+                M[pre + 'Halve' + TAG[ds]] = ci(v['LR_LRSh'])
+                M[pre + 'Net' + TAG[ds]] = sg(la['LRS'] - la['LRSh'])
+                best = max(('LR', 'FT', 'FTE', 'LRS', 'FTS', 'FTES'), key=lambda a_: la[a_])
+                M[pre + 'Best' + TAG[ds]] = best
+                M[pre + 'BestOverLR' + TAG[ds]] = sg(la[best] - la['LR'])
+            M[pre + 'Rec'] = r['recommendation']
+            M[pre + 'WinsRec'] = WORD[r['wins'][r['recommendation']]]
+            M[pre + 'NetMax'] = sg(max(per[d]['land']['LRS'] - per[d]['land']['LRSh'] for d in per))
+        if k == 'fss':
+            for ds, v in per.items():
+                M[pre + 'FSA' + TAG[ds]] = f"{v['land']['FSA']:.2f}"
+                M[pre + 'FSAPA' + TAG[ds]] = ci(v['FSA_PA'])
+                M[pre + 'FTFSA' + TAG[ds]] = ci(v['FT_FSA'])
+                M[pre + 'FSFSA' + TAG[ds]] = ci(v['FS_FSA'])
+            ft4 = [v['FT_FSA'][0] for v in per.values() if v['FT_FSA'][1] > 0]
+            M[pre + 'FTFSALo'], M[pre + 'FTFSAHi'] = sg(min(ft4)), sg(max(ft4))
+            M[pre + 'FTFSAN'] = WORD[len(ft4)]
+            M[pre + 'HelpN'] = WORD[sum(v['FSA_PA'][1] > 0 for v in per.values())]
+            M[pre + 'SecLo'] = f"{min(v['s_per_tile'] for v in per.values()):.1f}"
+            M[pre + 'SecHi'] = f"{max(v['s_per_tile'] for v in per.values()):.1f}"
         if k == 'oem':
             for key in ('FT_PC', 'FTS_FS', 'FT_FS', 'FS_PC', 'FTS_FT'):
                 M[pre + key.replace('_', '')] = ci(per[key])
@@ -122,6 +166,24 @@ def check():
           and M['yanToCatchUav'] == '+12.9', 'flow to the catch-all: LoveDA +19.0 / UAVid +12.9 (FAIL_CAUSE table)')
         t('`car` (s 0.40) loses 11.5' in cause and M['yanVaihCarD'] == r'\(-\)11.5' and M['yanVaihCarS'] == '0.40'
           and M['yanVaihBldD'] == r'\(-\)2.1', 'Vaihingen car / building (FAIL_CAUSE text)')
+    if 'lrs' in have:
+        c = open(os.path.join(ROOT, 'results', 'sam3ft', 'SCORECARD_lrs.md')).read()
+        t('loveda -1.74 [-2.77, -0.66]' in c and M['rsLRSLRLove'] == r'\(-\)1.74 [\(-\)2.77, \(-\)0.66]'
+          and M['rsRec'] == 'LR' and M['rsRoneok'] == 'failed', 'LRS: LoveDA LRS - LR, recommendation LR, R1 failed')
+        t(M['rsBestLove'] == 'FTS' and M['rsBestUav'] == 'FTES' and M['rsBestOverLRUav'] == '+3.21', 'LRS: best arms')
+    if 'lora' in have:
+        c = open(os.path.join(ROOT, 'results', 'sam3ft', 'SCORECARD_lora.md')).read()
+        t('| dlrsd | 38.01 | 38.30 | 41.66 | 43.51 | 49.05 | 52.97 |' in c and M['lrLRDlr'] == '52.97'
+          and M['lrLoneok'] == 'failed' and M['lrLfourok'] == 'held', 'LoRA: DLRSD LR 52.97, L1 failed, L4 held')
+        t('28.62 / 59.20 / 38.33' in c and M['lrULULove'] == '28.62' and M['lrHDLULove'] == '50.13', 'LoRA: U/H table')
+    if 'fss' in have:
+        c = open(os.path.join(ROOT, 'results', 'fss_sam3', 'SCORECARD.md')).read()
+        t('uavid +15.12 [+12.66, +16.98]' in c and M['fsFTFSAUav'] == '+15.12 [+12.66, +16.98]'
+          and M['fsVtwook'] == 'held' and M['fsVoneok'] == 'failed', 'FSS: UAVid FT - FSA, V2 held, V1 failed')
+    if 'oem' in have:
+        c = open(os.path.join(ROOT, 'results', 'oem_equal', 'SCORECARD.md')).read()
+        t('+6.62 [+4.88, +8.44]' in c and M['oeFTPC'] == '+6.62 [+4.88, +8.44]' and M['oeOfiveok'] == 'failed',
+          'OEM: FT - P_C, O5 failed')
     t(all('\\' not in k for k in M), 'macro names are plain')
     print('SUBMISSION-MACROS-CHECK', 'PASS' if ok else 'FAIL')
     return ok

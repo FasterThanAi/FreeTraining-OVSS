@@ -66,6 +66,14 @@ def build():
         assert abs(B[ds]['land']['FT'] - F[ds]['curve']['200']['land']['FT']) < 1e-6, ds
 
     # ---------------- the ladder with the fine-tuned arms ----------------
+    # at 25 tiles: the deeper fine-tune (FTE), LoRA (LR) and their fused arms (FTES, LRS) from the LRS card, which
+    # carries every arm on the same tiles; gate: its shared arms equal the records used above
+    X = R('sam3ft/sam3ft_lrs.json')['per']
+    for ds in DS:
+        a, l25 = F[ds]['curve']['25']['land'], X[ds]['land']
+        for k in ('P_A', 'P_C', 'SS', 'FS', 'FT'):
+            assert abs(a[k] - l25[k]) < 1e-6, (ds, k, a[k], l25[k])
+        assert abs(A1[ds]['land']['FTS'] - l25['FTS']) < 1e-6, ds
     lad = {}
     for ds in DS:
         for n in ['5', '25', '200']:
@@ -74,14 +82,16 @@ def build():
             lad[ds, n] = dict(base=L['P_A'], tuned=L['P_C'] - L['P_A'], words=L['L_B'] - L['P_A'],
                               ti=heo_gain(ds, n) if (ds in H and n in ('5', '25')) else None,
                               student=L['SS'] - L['P_A'], fused=L['FS'] - L['P_A'], ft=L['FT'] - L['P_A'],
-                              fts=None if fts is None else fts - L['P_A'])
+                              fts=None if fts is None else fts - L['P_A'],
+                              **{k: (X[ds]['land'][K] - L['P_A'] if n == '25' else None)
+                                 for k, K in (('fte', 'FTE'), ('ftes', 'FTES'), ('lr', 'LR'), ('lrs', 'LRS'))})
             t = NT[n] + TAG[ds]
             put('ftGain' + t, sg(lad[ds, n]['ft']), 'sam3ft.json land FT - P_A')
             put('ftAbs' + t, f"{L['FT']:.2f}", 'sam3ft.json land FT')
             if fts is not None:
                 put('ftsGain' + t, sg(lad[ds, n]['fts']), 'fuse/f200 land FTS - P_A')
                 put('ftsAbs' + t, f'{fts:.2f}', 'fuse/f200 land FTS')
-    keys = ['tuned', 'words', 'ti', 'student', 'fused', 'ft', 'fts']
+    keys = ['tuned', 'words', 'ti', 'student', 'fused', 'ft', 'fts', 'fte', 'ftes', 'lr', 'lrs']
     rows = []
     for ds in DS:
         for i, n in enumerate(['5', '25', '200']):
@@ -90,8 +100,15 @@ def build():
             cell = lambda k: ('---' if r[k] is None else (r'\textbf{' + sg(r[k]) + '}' if r[k] == best else sg(r[k])))
             lead = (r'\multirow{3}{*}{' + NAME[ds] + '}') if i == 0 else ''
             rows.append(f"{lead} & {n} & {r['base']:.2f} & " + ' & '.join(cell(k) for k in keys) + r' \\')
-        if ds != DS[-1]:
-            rows.append(r'\midrule')
+        rows.append(r'\midrule')
+    # OpenEarthMap, the sixth dataset: 25 tiles, the arms run there (prereg/predict_oem_equal.md)
+    O = R('oem_equal/oem_equal.json')['per']['land']
+    r = dict(tuned=O['P_C'] - O['P_A'], words=O['L_B'] - O['P_A'], ti=None, student=O['SS'] - O['P_A'],
+             fused=O['FS'] - O['P_A'], ft=O['FT'] - O['P_A'], fts=O['FTS'] - O['P_A'], fte=None, ftes=None, lr=None,
+             lrs=None)
+    best = max(r[k] for k in keys if r[k] is not None)
+    cell = lambda k: ('---' if r[k] is None else (r'\textbf{' + sg(r[k]) + '}' if r[k] == best else sg(r[k])))
+    rows.append(f"OpenEarthMap & 25 & {O['P_A']:.2f} & " + ' & '.join(cell(k) for k in keys) + r' \\')
     put('ftLadderRows', '\n'.join(rows), 'sam3ft.json, sam3ft_fuse.json, sam3ft_f200.json, heo.json (gain over P_A)')
     for n in ['5', '25', '200']:
         bestk = [max((k for k in keys if lad[ds, n][k] is not None), key=lambda k: lad[ds, n][k]) for ds in DS]
