@@ -67,3 +67,12 @@ Final writing pass, in this order, once the queue is done (every number from mac
    a stated limitation with the tool released).
 6. Reframe: title/abstract/contributions name the benchmark (splits, arms, scorer) as contribution (1).
 7. Rebuild both PDFs; CLAUDE.md §6 entry; re-review against the seven points; report failed predictions as failed.
+
+## Disk clean-up (6 Dec, user's choice)
+
+Deleted, with the user's approval (all scored; the numbers live in committed results files): `~/outputs/` rskt,
+procsam3_potsdam, procsam3_loveda_full, segearthov_potsdam, coninfer_potsdam_full, coninfer_potsdam_b50, coninfer_oem,
+potsdam_ctx_full, vaihingen_ctx_full, vaihingen_train_ctx_full; `~/fable_outputs/` clip_full, joint, concept_bank,
+combiner, zero. Also pip caches and unused conda tarballs. Free space 3.9 → 74 GB. Re-checking any of those audits
+now means rebuilding its cache on the GPU first. Kept: every SegEarth-OV3 cache the equal-label arms and the benchmark
+read (LoveDA, Potsdam, Vaihingen, UAVid, DLRSD, OpenEarthMap), Stage B/C, the fine-tune and LoRA records.
