@@ -19,7 +19,6 @@ BUDGET_H=${BUDGET_H:-24}
 X="$REPO/scripts/sam3ft_lora.py"
 XF="$REPO/scripts/sam3ft_fuse.py"
 C="$REPO/scripts/sam3ft_lrs.py"
-T0=$(date +%s)
 die() { echo "!! $*"; echo "SAM3FT_LRS_STOPPED  $(date)"; exit 1; }
 left() { echo $(( BUDGET_H * 3600 - ($(date +%s) - T0) )); }
 set +u; source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not found"; conda activate segov3 || die "no segov3 env"; set -u
@@ -29,6 +28,7 @@ echo "######## waiting for the OEM runner, then for any compute process  $(date)
 while pgrep -f "run_[o]em_equal" > /dev/null; do sleep 60; done
 while [ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | tr -d ' ')" ]; do sleep 60; done
 echo "  GPU free  $(date)"
+T0=$(date +%s)    # the budget counts GPU time from here, not the queue wait (DECISIONS row 31)
 
 echo "######## 0 self-tests, files, paths, weights, disk  $(date)"
 cd "$REPO" || die "no $REPO"
