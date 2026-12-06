@@ -409,6 +409,21 @@ undecided); black: no label.}
 \label{fig:s_qual}
 \end{figure}
 
+Fig.~\ref{fig:s_qualft} adds the fine-tune after the encoders (25 tiles, draw 0, the saved weights of the recorded
+run), with its own rule fixed before any fine-tuned map was drawn: the tile at the median and at the 10th percentile
+of the per-tile change in pixel accuracy, fine-tuned minus zero-label. The median tiles are main-text
+Fig.~\ref{M-fig:qual}. Checks: each zero-label map reproduces the recorded zero-label arm on every tile, each
+fine-tuned map gives the recorded per-tile confusion exactly, and the reloaded fine-tune reproduces the recorded score
+within 0.01 on all five datasets (\texttt{scripts/qual\_ft.py}; tile names in \texttt{results/qual\_ft/qual\_tiles.json}).
+The frozen fused maps of Fig.~\ref{fig:s_qual} come from Part~K's retrained networks and are not repeated here.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.80\textwidth]{fig_qual_ft.png}
+\caption{Zero-label and fine-tuned maps (after the encoders, 25 labelled tiles) at the median and the 10th
+percentile of the per-tile change in pixel accuracy. Grey: catch-all (DLRSD: undecided); black: no label.}
+\label{fig:s_qualft}
+\end{figure}
+
 % =====================================================================
 \section{Cost, and the combiner trained on other datasets}
 \label{sec:s_cost}
@@ -702,6 +717,26 @@ Main-text Sec.~\ref{M-sec:ft25} summarises this section. Pre-registrations: \tex
 frozen arms (UAVid: 70 frames); gates check that the zero-label score, the tuned model, the network alone and the frozen
 fused model of these runs equal Stage~C's record exactly, and that the weights restore bit for bit after each fine-tune.
 
+\paragraph{Fine-tuned against frozen SAM~3}
+Table~\ref{tab:head} gives the three comparisons of the fused fine-tune that were the main text's headline before the
+adapted arms of Sec.~\ref{sec:s_new} were run.
+
+\begin{table}[t]\centering\small
+\caption{Fine-tuned against frozen SAM~3, land-cover mIoU, mean of three draws with 95\% scene intervals. FT:
+fine-tuned after the encoders; FS: frozen SAM~3 fused with the network; FTS: fine-tuned and fused. Bold: the interval
+excludes zero.}
+\label{tab:head}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrccc}
+\toprule
+dataset & \(n\) & FT \(-\) FS & FTS \(-\) FT & FTS \(-\) FS \\
+\midrule
+\ftHeadRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \paragraph{The label curve of fine-tuning}
 Table~\ref{tab:s_ftcurve}: the fine-tuned model (thresholds refitted on the same tiles) at every budget, its gain over
 the zero-label model and its difference from the tuned model, learned words and the frozen fused model.
@@ -853,6 +888,105 @@ and \yanToLabUav{}: the loss is a threshold effect, not a confusion with a simil
 labelled classes the ranking still fails: on Vaihingen, \emph{car} (\(s_c\) \yanVaihCarS) changes by \yanVaihCarD{}
 IoU and \emph{building} (\(s_c\) \yanVaihBldS) by \yanVaihBldD.
 
+\section{The runs added for this version}
+\label{sec:s_new}
+\begin{sloppypar}\noindent Five runs were added after review, each pre-registered: the deeper fine-tune fused with the network
+(\texttt{predict\_sam3ft\_ftes.md}, FTES), LoRA alone and on the never-labelled unit (\texttt{predict\_sam3ft\_lora.md},
+LR), LoRA fused with the network (\texttt{predict\_sam3ft\_lrs.md}, LRS), an example-image method
+(\texttt{predict\_fss\_sam3.md}, FSA) and OpenEarthMap (\texttt{predict\_oem\_equal.md}). All use the 25-tile units of
+the other arms: the same tiles, halves, seeds and evaluation tiles, with gates that reproduce the recorded arms
+(fused published model at Stage~C's \(\alpha\) within 0.4 on 15 of 15 draws in both fused runs; weights restored bit for
+bit after every half; every LoRA adapter trained). Generated causes of every failed prediction are in
+\texttt{results/} beside the scorecards.\end{sloppypar}
+
+\paragraph{Six adapted arms}
+Table~\ref{tab:s_adapt}. The recommendation rule, fixed before the LRS run, picks the arm of FT, FTE, LR, FTS, FTES and
+LRS with the best mean on the most datasets: \rsRec{} (best on \rsWinsRec{}). Table~\ref{tab:s_half} splits each fused
+arm against its single counterpart into what halving the tiles costs and what the network adds; the network adds far
+less to LoRA's halves than to the shallow fine-tune's (recorded fused fine-tune: LoveDA \rsNetFTLove{}, Potsdam
+\rsNetFTPots{}).
+
+\begin{table*}[t]\centering\small
+\caption{Six adapted arms at 25 tiles, land-cover mIoU, mean of three draws, with 95\% scene intervals for the
+differences. FT: after the encoders; FTE: also the top 8 ViT blocks; LR: LoRA in every block; FTS, FTES, LRS: each
+fused with the network on two halves.}
+\label{tab:s_adapt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrccc}
+\toprule
+dataset & FT & FTE & LR & FTS & FTES & LRS & FT \(-\) LR & FTES \(-\) FTS & LRS \(-\) LR \\
+\midrule
+\subAdaptRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]\centering\small
+\caption{The fused arms decomposed (25 tiles): the cost of training on half the tiles (single arm on all tiles minus
+the halves without the network, with 95\% interval) and what the network adds to the halves; fitted \(\alpha\) per draw
+(0: the network is not used).}
+\label{tab:s_half}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcrcrcc}
+\toprule
+dataset & FTE \(-\) halves & net.\ on FTE halves & LR \(-\) halves & net.\ on LR halves & \(\alpha\) FTES & \(\alpha\) LRS \\
+\midrule
+\subHalfRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{LoRA and the classes never labelled}
+Table~\ref{tab:s_lrunlab}: the 25-tile never-labelled unit of Sec.~\ref{M-sec:unlab} with LoRA in place of the
+fine-tune, alone, with the never-labelled words scored by the published weights (scope), and with deferral to the
+zero-label model. LoRA loses the never-labelled classes faster than the plain fine-tune on four datasets; deferral
+brings them back.
+
+\begin{table*}[t]\centering\small
+\caption{Never-labelled unit at 25 tiles: never-labelled IoU U / labelled IoU Lab / harmonic mean H, mean of three
+draws. P: zero-label; FT: plain fine-tune; LR: LoRA; +scope, +defer: LoRA with each repair. Last column: LR \(-\) FT on U
+with 95\% interval.}
+\label{tab:s_lrunlab}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+dataset & P & FT & LR & LR + scope & LR + defer & LR \(-\) FT (U) \\
+\midrule
+\subUnlabRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Example images}
+Table~\ref{tab:s_fss}. Per class (\texttt{results/fss\_sam3/V1\_CAUSE.md}, generated) the example image gains where the
+class word is weak (Potsdam \cls{tree}, DLRSD \cls{ship}, \cls{court}, \cls{tanks}) and loses on wide regions and small
+objects (LoveDA \cls{barren} and \cls{agricultural}, Vaihingen \cls{building} and \cls{road}, UAVid \cls{car} and
+\cls{human}); on UAVid the share of pixels sent below the threshold doubles. How much of each loss is the lower
+resolution of the query on the canvas and how much the example itself was not separated.
+
+\begin{table}[t]\centering\small
+\caption{FSS-SAM3 (FSA, one example per class from the draw's 25 tiles, published threshold) against the zero-label
+model, the fine-tune and the frozen fused model; land-cover mIoU, mean of three draws, 95\% scene intervals; seconds per
+tile.}
+\label{tab:s_fss}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrcccr}
+\toprule
+dataset & P\(_A\) & FSA & FSA \(-\) P\(_A\) & FT \(-\) FSA & FS \(-\) FSA & s/tile \\
+\midrule
+\subFssRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{OpenEarthMap}
+Seven arms at 25 tiles on OpenEarthMap, the sixth dataset (land-cover mIoU, mean of three draws; intervals over
+regions in the main text): zero-label, tuned, learned words, network alone, frozen fused, fine-tuned, fine-tuned and
+fused: \subOemRow{}. The run first reproduces the zero-label anchor of the validation tiles (\oeAnchor{} mIoU) and then
+draws its labelled tiles from 400 training tiles; tiles of mixed size are padded to the crop size for the network
+(pixels outside the image are ignored), which leaves equal-sized tiles bit for bit unchanged.
+
 \section{Predictions that failed}
 \label{sec:s_failed}
 We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
@@ -871,8 +1005,15 @@ that lose never-labelled classes; it did on \anAtwoPass{} (LoveDA \anSANHLove). 
 repair on three of the four datasets that lose; it did on \aqQtwo{} (UAVid). We predicted that it would never fall
 below the zero-label model; it tied it on DLRSD (\aqSAPHDlr). We predicted that its sign against the negatives would
 be the same as at 200 tiles on four datasets; it was on \aqQfive{}. On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
-did not (\dqMfive). In each
-case the pre-registered consequence was applied, and no second variant was tried on the same unit.
+did not (\dqMfive). In the runs added for this version (Sec.~\ref{sec:s_new}): we predicted that the network would
+still add to the deeper fine-tune on three datasets and that the deeper fused arm would be the best on four; it added
+on two and was best on three. We predicted that the full fine-tune would beat LoRA on three datasets and that LoRA
+would lose fewer never-labelled classes; LoRA was ahead on \lrLRFTN{} and lost more. We predicted that example images
+would help the zero-label model on three datasets; they did on \fsHelpN{}. On OpenEarthMap we predicted that the
+network would add to the fine-tune; its interval contains zero. We predicted that the network would add to LoRA, that
+LoRA would be the better fine-tune inside the fused arm, and that LoRA fused would be the best arm on three datasets;
+all three failed. In each case the pre-registered consequence was applied, and no second variant was tried on the same
+unit.
 
 \section{What is released}
 \label{sec:s_release}
@@ -891,7 +1032,8 @@ pipeline (\texttt{predict\_fusion\_ext.md}), and the checks of this supplement (
 \texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), CPR-SAM3 (\texttt{predict\_audit\_wave2.md}), and fine-tuning (\texttt{predict\_sam3\_finetune.md},
 \texttt{predict\_sam3ft\_ensemble.md}, \texttt{predict\_sam3ft\_fuse200.md}), and classes never labelled under
 fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md}, \texttt{predict\_sam3ft\_anchor.md},
-\texttt{predict\_sam3ft\_anchor25.md}), the name-similarity test (\texttt{predict\_yan\_sc.md}), the deeper
+\texttt{predict\_sam3ft\_anchor25.md}), LoRA fused with the network (\texttt{predict\_sam3ft\_lrs.md}), the
+name-similarity test (\texttt{predict\_yan\_sc.md}), the deeper
 fine-tune fused (\texttt{predict\_sam3ft\_ftes.md}), LoRA (\texttt{predict\_sam3ft\_lora.md}), an example-image
 method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}) and the labelling times
 (\texttt{predict\_label\_time.md}). Further macro generators: \texttt{scripts/make\_spec\_macros.py},

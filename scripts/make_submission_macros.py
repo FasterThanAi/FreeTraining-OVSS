@@ -102,6 +102,17 @@ def build():
             M[pre + 'WinsLR'] = WORD[r['wins']['LR']]
             M[pre + 'Weights'] = f"{per['loveda']['n25']['info'][0]['n_weights'] / 1e6:.1f}"
             M[pre + 'LRFTELo'], M[pre + 'LRFTEHi'] = sg(min(lands.values())), sg(max(lands.values()))
+            above = [-v['n25']['FT_LR'][0] for v in per.values() if v['n25']['FT_LR'][2] < 0]
+            M[pre + 'LRFTLo'], M[pre + 'LRFTHi'], M[pre + 'LRFTN'] = sg(min(above)), sg(max(above)), WORD[len(above)]
+            M[pre + 'OrderN'] = WORD[sum(v['n25']['land']['FT'] < v['n25']['land']['FTE'] < v['n25']['land']['LR']
+                                         for v in per.values())]
+            M[pre + 'StepLo'] = f"{min(v['n25']['s_per_step'] for v in per.values()):.1f}"
+            M[pre + 'StepHi'] = f"{max(v['n25']['s_per_step'] for v in per.values()):.1f}"
+            M[pre + 'GB'] = f"{max(v['n25']['peak_mb'] for v in per.values()) / 1024:.1f}"
+            M[pre + 'HindFourN'] = WORD[sum(v['n25']['hind']['L25lr4'] > v['n25']['hind']['LR'] for v in per.values())]
+            lose = [v['u25']['U'][0] for v in per.values() if v['u25']['U'][2] < 0]
+            M[pre + 'ULoseN'] = WORD[len(lose)]
+            M[pre + 'ULoseLo'], M[pre + 'ULoseHi'] = sg(max(lose)), sg(min(lose))
         if k == 'lrs':
             for ds, v in per.items():
                 la = v['land']
@@ -116,6 +127,10 @@ def build():
             M[pre + 'Rec'] = r['recommendation']
             M[pre + 'WinsRec'] = WORD[r['wins'][r['recommendation']]]
             M[pre + 'NetMax'] = sg(max(per[d]['land']['LRS'] - per[d]['land']['LRSh'] for d in per))
+            M[pre + 'AddN'] = WORD[sum(per[d]['LRS_LR'][1] > 0 for d in per)]
+            fu = json.load(open(os.path.join(ROOT, 'results', 'sam3ft', 'sam3ft_fuse.json')))['per']
+            for ds in per:                     # what the network adds to the shallow fine-tune's halves (FTS - FTh)
+                M[pre + 'NetFT' + TAG[ds]] = sg(fu[ds]['land']['FTS'] - fu[ds]['land']['FTh'])
         if k == 'fss':
             for ds, v in per.items():
                 M[pre + 'FSA' + TAG[ds]] = f"{v['land']['FSA']:.2f}"
@@ -126,6 +141,7 @@ def build():
             M[pre + 'FTFSALo'], M[pre + 'FTFSAHi'] = sg(min(ft4)), sg(max(ft4))
             M[pre + 'FTFSAN'] = WORD[len(ft4)]
             M[pre + 'HelpN'] = WORD[sum(v['FSA_PA'][1] > 0 for v in per.values())]
+            M[pre + 'FSFSAN'] = WORD[sum(v['FS_FSA'][1] > 0 for v in per.values())]
             M[pre + 'SecLo'] = f"{min(v['s_per_tile'] for v in per.values()):.1f}"
             M[pre + 'SecHi'] = f"{max(v['s_per_tile'] for v in per.values()):.1f}"
         if k == 'oem':
@@ -134,7 +150,59 @@ def build():
             for arm, v in per['land'].items():
                 M[pre + 'Land' + arm.replace('_', '')] = f'{v:.2f}'
             M[pre + 'Regions'] = str(min(per['regions']))
+            # the benchmark table's row: evaluation tiles of draw 0 before sub-sampling, and their regions (scenes),
+            # read from the run's own selection (needs the workstation's caches, as the run did)
+            sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+            import oem_equal as oe_
+            import prompt_ceiling as pc_
+            oe_.register()
+            S_ = pc_.selection(oe_.DS, draw=0)
+            fr = json.load(open(os.path.join(ROOT, 'results', 'fair', 'openearthmap_SegEarth-OV3.json')))
+            M[pre + 'Anchor'] = f"{fr['full_A_all_tiles']:.2f}"        # zero-label full mIoU, all 384 tiles
+            M[pre + 'Ntiles'] = str(len(S_['ev']))
+            M[pre + 'Nscenes'] = str(len(set(oe_.regions([str(x) for x in S_['ev']]))))
+    table_rows(M, have)
     return M, have
+
+
+NAME = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
+
+
+def table_rows(M, have):
+    """Table bodies for the supplement section on the added runs (one LaTeX row per dataset)."""
+    ci1 = lambda v: ci(v, 2)  # noqa: E731
+    if 'lora' in have and 'lrs' in have and 'ftes' in have:
+        lo, rs, fe = load('lora')['per'], load('lrs')['per'], load('ftes')['per']
+        L = []
+        for ds in NAME:
+            la = rs[ds]['land']
+            L.append('%s & %.2f & %.2f & %.2f & %.2f & %.2f & %.2f & %s & %s & %s \\\\' % (
+                NAME[ds], la['FT'], la['FTE'], la['LR'], la['FTS'], la['FTES'], la['LRS'], ci1(lo[ds]['n25']['FT_LR']),
+                ci1(fe[ds]['FTES_FTS']), ci1(rs[ds]['LRS_LR'])))
+        M['subAdaptRows'] = '\n'.join(L)
+        L = []
+        for ds in NAME:
+            la = rs[ds]['land']
+            L.append('%s & %s & %s & %s & %s & %s & %s \\\\' % (
+                NAME[ds], ci1(fe[ds]['FTE_FTEh']), sg(fe[ds]['land']['FTES'] - fe[ds]['land']['FTEh']),
+                ci1(rs[ds]['LR_LRSh']), sg(la['LRS'] - la['LRSh']), ' / '.join(str(x) for x in fe[ds]['alphas']),
+                ' / '.join(str(x) for x in rs[ds]['alphas'])))
+        M['subHalfRows'] = '\n'.join(L)
+        L = []
+        for ds in NAME:
+            m = lo[ds]['u25']['mean']
+            f3 = lambda k: '%.1f / %.1f / %.1f' % (m[k]['U'], m[k]['Lab'], m[k]['H'])  # noqa: E731
+            L.append('%s & %s & %s & %s & %s & %s & %s \\\\' % (NAME[ds], f3('P'), f3('FTU'), f3('LU'), f3('SLU'), f3('DLU'),
+                                                         ci1(lo[ds]['u25']['U'])))
+        M['subUnlabRows'] = '\n'.join(L)
+    if 'fss' in have:
+        fs = load('fss')['per']
+        M['subFssRows'] = '\n'.join('%s & %.2f & %.2f & %s & %s & %s & %.1f \\\\' % (
+            NAME[ds], v['land']['P_A'], v['land']['FSA'], ci1(v['FSA_PA']), ci1(v['FT_FSA']), ci1(v['FS_FSA']),
+            v['s_per_tile']) for ds, v in fs.items())
+    if 'oem' in have:
+        la = load('oem')['per']['land']
+        M['subOemRow'] = ', '.join('%.2f' % la[k] for k in ('P_A', 'P_C', 'L_B', 'SS', 'FS', 'FT', 'FTS'))
 
 
 def write(M, have):
@@ -175,6 +243,8 @@ def check():
         c = open(os.path.join(ROOT, 'results', 'sam3ft', 'SCORECARD_lora.md')).read()
         t('| dlrsd | 38.01 | 38.30 | 41.66 | 43.51 | 49.05 | 52.97 |' in c and M['lrLRDlr'] == '52.97'
           and M['lrLoneok'] == 'failed' and M['lrLfourok'] == 'held', 'LoRA: DLRSD LR 52.97, L1 failed, L4 held')
+        t(M['lrLRFTLo'] == '+1.29' and M['lrLRFTHi'] == '+9.47' and M['lrLRFTN'] == 'four' and M['lrOrderN'] == 'four',
+          'LoRA above FT by +1.29 to +9.47 on four (scorecard L1 cells); FT < FTE < LR on four')
         t('28.62 / 59.20 / 38.33' in c and M['lrULULove'] == '28.62' and M['lrHDLULove'] == '50.13', 'LoRA: U/H table')
     if 'fss' in have:
         c = open(os.path.join(ROOT, 'results', 'fss_sam3', 'SCORECARD.md')).read()
@@ -182,6 +252,7 @@ def check():
           and M['fsVtwook'] == 'held' and M['fsVoneok'] == 'failed', 'FSS: UAVid FT - FSA, V2 held, V1 failed')
     if 'oem' in have:
         c = open(os.path.join(ROOT, 'results', 'oem_equal', 'SCORECARD.md')).read()
+        t(M['oeNtiles'] == '384' and M['oeNscenes'] == '75', 'OEM: 384 evaluation tiles, 75 regions (as the self-test)')
         t('+6.62 [+4.88, +8.44]' in c and M['oeFTPC'] == '+6.62 [+4.88, +8.44]' and M['oeOfiveok'] == 'failed',
           'OEM: FT - P_C, O5 failed')
     t(all('\\' not in k for k in M), 'macro names are plain')

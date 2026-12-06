@@ -37,13 +37,14 @@ ARMS = {'P_A': ('pcd', 'C_%s_d%d_n25.npz', 'P_A'), 'P_C': ('pcd', 'C_%s_d%d_n25.
         'L_B': ('pbd', 'L_%s_d%d_n25.npz', 'L_B'), 'FT': ('ft', 'F_%s_d%d_n25.npz', 'FT_B'),
         'FTE': ('ft', 'F_%s_d%d_E25.npz', 'FT_B'), 'FTS': ('ft', 'FTS_%s_d%d_n25.npz', 'FTS'),
         'FTES': ('ft', 'FTES_%s_d%d_n25.npz', 'FTS'), 'LR': ('lora', 'F_%s_d%d_L25.npz', 'FT_B'),
-        'FSA': ('fss', 'FSS_%s_d%d.npz', 'FSA')}
+        'FSA': ('fss', 'FSS_%s_d%d.npz', 'FSA'), 'LRS': ('lora', 'LRS_%s_d%d_n25.npz', 'FTS')}
 ARM_NOTE = {'P_A': 'published SegEarth-OV3, zero labels', 'P_C': 'per-class scale + thresholds fitted on the 25 tiles',
             'SS': 'SegFormer-B2 trained on the 25 tiles', 'FS': 'published scores fused with cross-fitted networks',
             'L_B': 'learned query words + thresholds', 'FT': 'SAM 3 fine-tuned after the encoders (40.5M parameters)',
             'FTE': 'FT plus the top 8 ViT blocks', 'FTS': 'fine-tuned halves fused with cross-fitted networks',
             'FTES': 'FTE halves fused with cross-fitted networks', 'LR': 'LoRA (r 16) on the trunk and the heads',
-            'FSA': 'FSS-SAM3 example-image canvas, published threshold'}
+            'FSA': 'FSS-SAM3 example-image canvas, published threshold',
+            'LRS': 'LoRA halves fused with cross-fitted networks'}
 
 
 def folders():

@@ -182,6 +182,16 @@ benchmark resolvability (reporting recommendation only); MapCtx per-pixel view a
 
 ## 6. Current state (7 Nov 2026)
 
+**SUBMISSION ITEMS 1-7 DONE 6 Dec (`docs/SUBMISSION_PLAN.md`, DECISIONS rows 21-32).** GPU runs, each pre-registered
+and scored with generated causes for every failed prediction: FTES (E1 ✅ E2 ⛔ E3 ⛔), LoRA (L1 ⛔: LoRA beats FT on 4
+of 5; L2 ⛔ L3 ⛔: it loses never-labelled classes more; L4 ✅), FSS-SAM3 (V1 ⛔ V2 ✅ V3 ✅), OpenEarthMap (O1-O4 ✅
+O5 ⛔), LRS = LoRA fused (R1-R3 ⛔; halving costs more than the network adds). Recommended 25-tile arm by the
+pre-registered rule: LoRA on all 25 tiles (best on 3 of 5; FTS best on LoveDA, FTES on UAVid). Paper rewritten
+(`paper_equal/`, main 11 pp, supplement 21 pp, both compile clean); benchmark package has 12 arms. Our faults found
+and fixed this round: LoRA OOM on empty-label steps (memory only), OEM data path, LRS budget clock, card formatting.
+Disk clean-up 6 Dec (user-approved): old audit caches and closed fable_outputs deleted (list in the plan).
+Open: labelling study (two annotators); release decision (authors).
+
 **The paper.** `paper_audit/main.tex` is the audit paper, 22 pp, compiling clean (abstract 249 words).
 - Review v6 items done:
   - R5: logit-adjustment table `tab:la`;

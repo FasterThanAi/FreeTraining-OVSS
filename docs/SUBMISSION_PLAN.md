@@ -76,3 +76,10 @@ potsdam_ctx_full, vaihingen_ctx_full, vaihingen_train_ctx_full; `~/fable_outputs
 combiner, zero. Also pip caches and unused conda tarballs. Free space 3.9 → 74 GB. Re-checking any of those audits
 now means rebuilding its cache on the GPU first. Kept: every SegEarth-OV3 cache the equal-label arms and the benchmark
 read (LoveDA, Potsdam, Vaihingen, UAVid, DLRSD, OpenEarthMap), Stage B/C, the fine-tune and LoRA records.
+
+## State on 6 Dec, 23:00: all seven items done except the labelling times
+
+1 benchmark ✅ (12 arms, gates PASS) · 2 FTES ✅ · 3 LoRA ✅ + LRS ✅ (added on the user's request), FSS-SAM3 ✅ ·
+4 Yan ✅ · 5 labelling study: tool and tiles ready, needs the two annotators, then `scripts/label_time.py score` and a
+macro hook · 6 writing pass ✅ (one main table + label curve, example maps in main, failed predictions and tab:head in
+the supplement, abstract 249 words) · 7 OpenEarthMap ✅. Every number from macros (`--check` PASS for ft, submission).
