@@ -23,6 +23,7 @@ TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='
 SRC = dict(yan='yan_sc/yan_sc.json', ftes='sam3ft/sam3ft_ftes.json', lora='sam3ft/sam3ft_lora.json',
            fss='fss_sam3/fss_sam3.json', oem='oem_equal/oem_equal.json', time='label_time/label_time.json',
            lrs='sam3ft/sam3ft_lrs.json')
+NAME = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
 WORD = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 0: 'none'}
 
 
@@ -86,6 +87,33 @@ def build():
                 M[pre + 'FTES' + TAG[ds]] = f"{v['land']['FTES']:.2f}"
             if r.get('recommendation'):
                 M[pre + 'Rec'] = r['recommendation']
+        if k == 'time':                  # timed labelling study (label_time.json); only datasets both annotators finished
+            for tid, v in r.get('predictions', {}).items():
+                if isinstance(v, dict) and 'ok' in v:
+                    i = tid.replace('1', 'one').replace('2', 'two').replace('3', 'three')
+                    M[pre + i + 'ok'] = 'held' if v['ok'] else ('failed' if v['ok'] is False else 'pending')
+            done = {ds: v for ds, v in per.items() if v.get('complete')}
+            for ds, v in done.items():
+                tg = TAG[ds]
+                M[pre + 'Min' + tg] = f"{v['min_per_tile']:.1f}"
+                M[pre + 'MinA' + tg], M[pre + 'MinB' + tg] = (f"{v['min_per_tile_by'][x]:.1f}" for x in 'AB')
+                M[pre + 'MinMpx' + tg] = f"{v['min_per_mpx']:.1f}"
+                M[pre + 'AgreeA' + tg], M[pre + 'AgreeB' + tg] = (f"{v['agree_benchmark'][x]:.1f}" for x in 'AB')
+                M[pre + 'Pair' + tg] = f"{v['agree_pair']:.1f}"
+                for n_, w in (('5', 'V'), ('25', 'XXV'), ('200', 'CC')):
+                    M[pre + 'Hours' + w + tg] = f"{v['hours'][n_]:.1f}"
+                if v.get('complete_points'):
+                    M[pre + 'SecPt' + tg] = f"{v['sec_per_point']:.1f}"
+                    M[pre + 'PtAcc' + tg] = f"{v['point_acc']:.1f}"
+            if done:
+                mins = {ds: v['min_per_tile'] for ds, v in done.items()}
+                M[pre + 'Ratio'] = f"{max(mins.values()) / min(mins.values()):.0f}"
+                M[pre + 'Slowest'], M[pre + 'Fastest'] = (NAME[max(mins, key=mins.get)], NAME[min(mins, key=mins.get)])
+                M[pre + 'Ndone'] = WORD[len(done)]
+            ph = r.get('predictions', {}).get('points_hours', {})
+            for n_, w in (('1000', 'M'), ('3000', 'MMM'), ('10000', 'X')):
+                if n_ in ph:
+                    M[pre + 'PtHours' + w] = f"{ph[n_]:.1f}"
         if k == 'lora':
             lands = {}
             for ds, v in per.items():

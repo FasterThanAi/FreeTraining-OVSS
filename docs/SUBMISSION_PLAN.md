@@ -83,3 +83,14 @@ read (LoveDA, Potsdam, Vaihingen, UAVid, DLRSD, OpenEarthMap), Stage B/C, the fi
 4 Yan ✅ · 5 labelling study: tool and tiles ready, needs the two annotators, then `scripts/label_time.py score` and a
 macro hook · 6 writing pass ✅ (one main table + label curve, example maps in main, failed predictions and tab:head in
 the supplement, abstract 249 words) · 7 OpenEarthMap ✅. Every number from macros (`--check` PASS for ft, submission).
+
+## Labelling study: ready, waiting for the two annotators (7 Dec)
+
+Verified 7 Dec, all on the real study tiles: self-test PASS; the tool in headless Chrome 11/11; a scorer dry run in a
+scratch copy (fake times, deleted afterwards) reads every tile and label file; exports rebuilt from the benchmark's own
+labels in the tool's format score 100.0 agreement and 100 % point accuracy on all five datasets for both annotators
+(class numbering of tool and labels agree); backups in `exports/` are not double-counted; progress is stored per
+annotator, so both can share one browser. README now states the tasks, a rough time guess (3-7 h each, not measured)
+and how to split sittings. Macro hook for `label_time.json` in `make_submission_macros.py` (tested on the dry-run file).
+After both finish: `label_time.py score` → `make_submission_macros.py` → replace the limitation "we measured no
+annotation time" in main.tex and add a supplement section with T1-T3 and the per-dataset table; rebuild both PDFs.

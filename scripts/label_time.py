@@ -284,6 +284,20 @@ README = """Timed labelling study (prereg/predict_label_time.md). Two annotators
 7. "Finish and export" downloads one JSON file per task. Put all downloaded files into the folder `exports`.
    The backup button downloads everything at once (also put it into `exports`).
 Do not look at the benchmark's label images, and do not discuss tiles with the other annotator until both are done.
+
+What you will do (each annotator, the same tiles; A and B go through the datasets in opposite orders):
+  1 practice tile (LoveDA, not timed for the study), then 10 dense tiles: LoveDA 2 (1024 x 1024), Potsdam 2 and
+  Vaihingen 2 (512 x 512), UAVid 1 (a 3840 x 2160 video frame), DLRSD 3 (256 x 256); and 5 point tiles of 50 points.
+How long: nobody has timed it yet; that is what the study measures. A rough guess is 3-7 hours of work per person,
+  most of it on the LoveDA and UAVid tiles. Split it over several sittings.
+Sittings: progress is saved in the browser after every action, per annotator, so you can close the tab and continue
+  later in the SAME browser on the SAME computer (do not clear browsing data, do not use a private window). At the end
+  of each sitting press the backup button and put the file into `exports`; if anything is lost, it is in the backup.
+  Two annotators can share one browser: each one's progress is stored under their own letter.
+Label as you would for a training set: careful, but at your normal speed. Do not hurry, and do not go back to
+  "improve" a finished tile. Breaks: press P. The tool's help line shows every key.
+When both of you have finished: tell Claude (or run `python scripts/label_time.py score --study ~/label_study --md
+  results/label_time/SUMMARY.md --json results/label_time/label_time.json`).
 """
 
 
