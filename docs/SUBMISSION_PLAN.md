@@ -94,3 +94,9 @@ annotator, so both can share one browser. README now states the tasks, a rough t
 and how to split sittings. Macro hook for `label_time.json` in `make_submission_macros.py` (tested on the dry-run file).
 After both finish: `label_time.py score` → `make_submission_macros.py` → replace the limitation "we measured no
 annotation time" in main.tex and add a supplement section with T1-T3 and the per-dataset table; rebuild both PDFs.
+
+## Labelling study dropped (11 Dec, user's decision)
+
+The user decided not to run the timed labelling study. The paper keeps the limitation "we measured no annotation
+time" with its mitigation (the timed tool and the study tiles are released); the pre-registration stays in `prereg/`
+unrun, and no time number is claimed anywhere.
