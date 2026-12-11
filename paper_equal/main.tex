@@ -208,7 +208,12 @@ labels from SAM~3's heads, decoder layers and a rotated view with DINOv3 prototy
 methods end in a confidence threshold that differs between datasets (\ctTauLo{} to \ctTauHi{} in SegEarth-OV3's
 released configurations); its paper states that the thresholds ``are slightly adjusted for each dataset to achieve
 roughly optimal performance'', and the selection of the published threshold is not reported. Our zero-label
-reference is this pipeline at its published settings.
+reference is this pipeline at its published settings. Later label-free SAM~3 methods for remote sensing change the
+class words (ROSE-SAM3 \cite{song2026rosesam3}, PhraseSAM \cite{zhu2026phrasesam}), a per-image configuration
+predicted by a vision-language policy (AdaSeg \cite{meng2026adaseg}), or the final class decision (PhraseSAM); their
+settings are chosen on unlabelled images of the evaluated sets or swept on reported benchmarks, and their reruns of
+SegEarth-OV3 differ from each other. We did not run them; they are words, settings and decision rules, the levers this
+study prices with labels, and they can be scored against our arms on the released benchmark.
 
 \paragraph*{Trained on remote-sensing labels}
 A second line trains on seen classes and tests on unseen ones. AerOSeg \cite{aeroseg2025} refines CLIP correlation
@@ -223,8 +228,13 @@ M\(^2\)C \cite{m2c2026} learns a vector added to SAM~3's text embedding for medi
 few-shot fine-tuning on RF100-VL and releases the recipe \cite{sam3}. Blushtein-Livnon et al.\
 \cite{blushtein2025sam3ft} fine-tune its text encoder and mask decoder on 100 to 300 annotated objects of one
 remote-sensing target at a time (buildings, solar panels, dead trees, sinkholes) and find most of the gain between
-zero and 100 objects. That fine-tuning helps is therefore known; how it compares with the other uses of the same
-tiles on a full legend, and what it costs the classes nobody labelled, is what we measure. Fusing a foundation model
+zero and 100 objects. Kazakov et al.\ \cite{kazakov2026sam3adapt} compare full fine-tuning of all of SAM~3's
+weights with LoRA and other adapters on five datasets with their full training sets, LoveDA among them, and find LoRA
+as good as full fine-tuning on most; few-label LoRA of SAM~3 has also been studied for single organs
+\cite{nagaraju2026medsam3} and for structural defects, where the text encoder is kept frozen because adapting it
+erodes prompt discrimination \cite{malaisree2026sam3lora}. That adaptation helps is therefore known; none of these
+studies uses label budgets of a few tiles on a full legend, compares against the uses that keep SAM~3 frozen, or
+measures the classes nobody labelled, and that is what we measure. Fusing a foundation model
 with a supervised network for few-shot remote sensing was proposed in FoMA \cite{foma2024}, which combines CAT-Seg
 with a generalized few-shot learner on OpenEarthMap by per-class weighted probabilities. Methods that give SAM~3
 support \emph{images} instead of words \cite{tsai2026fssam3,bai2026entityfss,dabaja2026pcsabove} use the episodic
@@ -435,7 +445,8 @@ can then pick another \(\alpha\) (supplement Sec.~\ref{sec:s_curve}).
 \paragraph*{7. Fine-tuning SAM~3}
 We train everything after SAM~3's two encoders (the vision neck, the fusion encoder and decoder, the segmentation,
 scoring and geometry heads; \ftParams{}M of its 840.5M parameters) and keep the image encoder and the text encoder
-frozen, which also fits a 16\,GB card. The recipe is SAM~3's released few-shot configuration as shipped (AdamW,
+frozen, which also fits a 16\,GB card; ``full fine-tuning'' elsewhere \cite{kazakov2026sam3adapt} trains all weights,
+which we did not run (on a 16\,GB card its optimiser state alone is the limit; argued, not measured). The recipe is SAM~3's released few-shot configuration as shipped (AdamW,
 learning rates \(8\times10^{-5}\) and \(2.5\times10^{-5}\) on the neck, weight decay 0.1, an inverse-square-root
 schedule, gradient clipping 0.1, bf16, dropout 0.1). The objective is arm~3's: the binary cross-entropy of each class
 word's fused score map, the map the segmentor decides from, against its mask on labelled pixels, one tile per step,
@@ -659,7 +670,10 @@ lose from the text similarity of their names to the trained ones. We tested that
 encoder, on our \yanNcls{} never-labelled classes; it does not rank their losses (Spearman \(\rho\) \yanRhoXXV{},
 permutation \(p\) \yanPXXV{} at 25 tiles; \yanRhoCC{} at 200; supplement Sec.~\ref{sec:s_yan}). On LoveDA and UAVid
 most lost pixels fall below the threshold into the catch-all, a route name similarity cannot predict. What we add is
-the measurement at 25 and 200 labelled tiles of SAM~3, with the known repairs compared on the same labels.
+the measurement at 25 and 200 labelled tiles of SAM~3, with the known repairs compared on the same labels. ConOVS
+\cite{hwang2025conovs} repairs forgetting after fine-tuning an open-vocabulary segmenter on full datasets by mixing
+per-dataset decoders according to which dataset each image resembles; such routing by image cannot see classes left
+unlabelled inside the dataset being mapped, which is the case here.
 
 We measured two repairs on the same unit, with predictions fixed in advance. \emph{Without retraining}, deferring to
 the zero-label model wherever it predicts a never-labelled class (a two-stage rule of generalized zero-shot
