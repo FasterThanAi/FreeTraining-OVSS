@@ -75,15 +75,14 @@ spend them in many ways. We release an equal-label benchmark for this case (five
 budgets from 5 to 200 tiles, fixed evaluation tiles, per-tile results of every arm, a scorer) and
 compare on it thirteen uses of the same tiles: decision rules, learned words, textual inversion, example images, a
 small network alone or fused, and three ways of adapting SAM~3's weights, each also fused with
-the network. The answer: adapt SAM~3 itself. With 5 tiles fine-tuning after the encoders is the best use on
-\ftBestIsFTV{} of five datasets, where fitted thresholds lose on \eqTunedNegV{}. With 25 tiles the gain grows with how
-much of the model is adapted: low-rank adapters in every block beat the fine-tune after the encoders by \lrLRFTLo{} to
-\lrLRFTHi{} land-cover mIoU on \lrLRFTN{} datasets and are the arm a rule fixed in advance recommends; a fused
-network adds to the shallow fine-tune but not to the adapters. At 200 tiles the fused fine-tune is the best use
-measured, and on a sixth dataset, OpenEarthMap, fine-tuning beats tuned thresholds by \oeFTPC{}. Example images do not
-replace training. The price is the open vocabulary: unlabelled classes lose IoU, more under adapters, and deferring to
-the zero-label model wins them back. Every experiment was pre-registered, and failed predictions, including
-two of our central ones, are reported.
+the network. In our runs, adapting SAM~3 itself is the strongest use. With 5 tiles fine-tuning after the encoders is the best use
+on \ftBestIsFTV{} of five datasets, where fitted thresholds lose on \eqTunedNegV{}. With 25 tiles, low-rank adapters in
+every block beat the fine-tune after the encoders by \lrLRFTLo{} to \lrLRFTHi{} land-cover mIoU on \lrLRFTN{} datasets
+and have the best mean on \rsWinsRec{}, the winner a rule fixed in advance recommends; the lead is resolved on \rcLRResolvedBestN{}
+and a tie on \rcLRTiedBestN{}, and fused arms lead on UAVid. At 200 tiles the fused fine-tune is the best use measured;
+on a sixth dataset, OpenEarthMap, fine-tuning beats tuned thresholds by \oeFTPC{}. One example-image method, in our
+adaptation, stays behind training. The price is the open vocabulary: unlabelled classes lose IoU, more under adapters, and deferring to
+the zero-label model wins them back. Experiments were pre-registered; failed predictions are reported.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -135,8 +134,8 @@ Research since then has split into two camps. The first keeps the no-label setti
 better prompts or better use of context; a typical paper reports one to three points of mIoU. The second trains an
 open-vocabulary model on a labelled remote-sensing dataset; AerOSeg \cite{aeroseg2025}, for example, trains on
 \ctAeroIsaid{}, \ctAeroDlrsd{} and \ctAeroOem{} labelled images of its three benchmarks. Both skip the case that is
-most common in practice: \emph{the user can label a few tiles of the dataset that is to be mapped.} A few tiles is
-an afternoon of work, far less than a training set, and not nothing.
+most common in practice: \emph{the user can label a few tiles of the dataset that is to be mapped}, far fewer than
+a training set.
 
 A few recent papers use a few labels with SAM~3, each proposing one way of using them and comparing it with the
 zero-label model: textual inversion of the class word \cite{heo2026textinv}, a vector added to the text embedding
@@ -147,10 +146,10 @@ choose. We could not find a study that puts them side by side.
 This paper is that study, and the benchmark behind it. We fix five datasets, three random draws of labelled tiles,
 nested budgets from 5 to 200 tiles, and one set of evaluation tiles per draw, and compare thirteen uses of the labels
 (Fig.~\ref{fig:teaser}); a sixth dataset is run at 25 tiles. Every arm receives the same labelled tiles and is scored
-on the same pixels; we call this an \emph{equal-label} comparison. The answer is one sentence:
+on the same pixels; we call this an \emph{equal-label} comparison. In one sentence, what we found:
 \begin{quote}
-\emph{With a few labelled tiles of the area to be mapped, adapt SAM~3 itself, and more of it as the labels grow: its
-layers after the encoders with 5 tiles, low-rank adapters in every block with 25.}
+\emph{With a few labelled tiles of the area to be mapped, adapt SAM~3 itself: in our runs, its layers after the
+encoders with 5 tiles, low-rank adapters in every block or a fine-tune fused with a small network with 25.}
 \end{quote}
 \begin{itemize}
 \item \textbf{Adapting the model beats every frozen use.} With 5 tiles fine-tuning after the encoders gains over the
@@ -159,9 +158,10 @@ layers after the encoders with 5 tiles, low-rank adapters in every block with 25
       \ftLBXXVLo{} to \ftLBXXVHi{}, and the frozen model fused with a network by \ftFTFSXXVLo{} to \ftFTFSXXVHi{},
       every interval above zero, and one labelled example image per class, shown to SAM~3 instead of training, is
       \fsFTFSALo{} to \fsFTFSAHi{} behind it on \fsFTFSAN{} datasets (Sec.~\ref{sec:ft25}).
-\item \textbf{More of the model, more gain.} Low-rank adapters in all 32 blocks of the image encoder are above the
-      fine-tune after the encoders by \lrLRFTLo{} to \lrLRFTHi{} on \lrLRFTN{} datasets, and the order fine-tune
-      after the encoders, then also its top blocks, then adapters everywhere holds on \lrOrderN{}. A small network
+\item \textbf{Adapters in the image encoder lead at 25 tiles, with ties.} Low-rank adapters in all 32 blocks are
+      above the fine-tune after the encoders by \lrLRFTLo{} to \lrLRFTHi{} on \lrLRFTN{} datasets, and the order
+      fine-tune after the encoders, then also its top blocks, then adapters everywhere holds on \lrOrderN{}; the
+      adapters differ from the fine-tune both in where they act and in being low-rank, which we did not separate. A small network
       fused with the shallow fine-tune adds on \ftsFTaboveXXV{} datasets at 25 tiles and on all five at 200, where it
       is the best use measured; fused with the adapters it adds on \rsAddN{}, because fusion trains on half of the tiles.
       On OpenEarthMap the same order holds against the frozen uses.
@@ -169,9 +169,9 @@ layers after the encoders with 5 tiles, low-rank adapters in every block with 25
       \ftUnseenLose{} of five datasets, down to \ftUnseenRLo{} on Vaihingen, and more under the adapters; learned
       words never cost more than half a point, and deferring to the zero-label model on those classes wins the loss
       back without retraining (Sec.~\ref{sec:unlab}).
-\item \textbf{Target labels cannot be replaced.} A threshold condition (Sec.~\ref{sec:why}) shows why even the
-      decision rule needs them, and five label-free substitutes, including a combiner trained on four other
-      labelled datasets, gain at most \eqZmDlr{} (Sec.~\ref{sec:other}).
+\item \textbf{The label-free substitutes we tested fall short.} A threshold condition (Sec.~\ref{sec:why}) shows why
+      even the decision rule needs target labels, and five label-free substitutes, including a combiner trained on
+      four other labelled datasets, gain at most \eqZmDlr{} (Sec.~\ref{sec:other}).
 \end{itemize}
 
 \paragraph*{Contributions}
@@ -180,9 +180,9 @@ the paper: per dataset, the labelled tiles of each draw with nested subsets of 5
 their scenes, the per-tile results of every arm in this paper, and a scorer tied to the records by two checks, so a
 new method is compared with all of them by the same scene intervals without rerunning anything. (2)~The comparison it
 supports: thirteen uses of the same tiles on five datasets with a label curve from 5 to 200 tiles, three draws and
-scene-level intervals, and a sixth dataset at 25 tiles. It shows that adapting SAM~3's weights dominates every frozen
-use, including textual inversion at its published setting, an example-image method and a label-free 2026 method, and
-that the gain grows with how much of the model is adapted. (3)~A measurement of what adaptation costs the classes
+scene-level intervals, and a sixth dataset at 25 tiles. In it, adapting SAM~3's weights beats every frozen use we ran,
+including textual inversion at its published setting, an example-image method in our adaptation and a label-free 2026
+method, and the arms that adapt more of the model score higher on \lrOrderN{} of five datasets. (3)~A measurement of what adaptation costs the classes
 nobody labelled, at 200 and at 25 tiles, against the frozen uses that keep them and the repairs that win them back.
 (4)~The threshold condition as the reason why the decision rule needs target labels, with measured limits of five
 label-free substitutes. The individual tools are prior work: per-class thresholds \cite{lipton2014}, logit
@@ -486,7 +486,8 @@ Fig.~\ref{fig:curves} draws the curves.
 
 \begin{table*}[t]\centering\small
 \caption{Uses of \(n\) labelled tiles: gain in land-cover mIoU over the zero-label model (column ``no labels''),
-mean of three draws, same labelled and evaluation tiles for every arm. Bold: the best use in the row. SAM~3 adapted:
+mean of three draws, same labelled and evaluation tiles for every arm. Bold: the best mean in the row, not
+necessarily a resolved difference (supplement Table~\ref{tab:s_rank}). SAM~3 adapted:
 after the encoders (``after enc.''), also its top 8 ViT blocks (``top 8''), or low-rank adapters in every block
 (``LoRA''), each alone and fused with the network (``+ net''); the fused arms need two halves of the tiles. Textual
 inversion (five support tiles per class) was run on three datasets at 5 and 25 tiles; its gain is over its own
@@ -597,13 +598,14 @@ opposite, that the frozen fused model would stay the best use of 25 tiles; the p
 (Sec.~\ref{sec:limits}). The network alone is the exception: it is level with fine-tuning on LoveDA
 (\ftSSciXXVLove{}) and DLRSD (\ftSSciXXVDlr{}). Fig.~\ref{fig:qual} shows typical maps.
 
-\paragraph*{Example images do not replace training}
+\paragraph*{One example-image method stays behind training}
 FSS-SAM3, given one labelled example per class from the same 25 tiles, is behind the fine-tune by \fsFTFSALo{} to
 \fsFTFSAHi{} on \fsFTFSAN{} datasets and level on DLRSD (\fsFTFSADlr{}); it is also behind the frozen fused model on
 \fsFSFSAN{}. Over the zero-label model it gains on \fsHelpN{} datasets (Potsdam \fsFSAPAPots{}, DLRSD \fsFSAPADlr{}) and loses
 on the others (LoveDA \fsFSAPALove{}, UAVid \fsFSAPAUav{}). Per class, the example helps where the class word is weak
 (Potsdam \cls{tree}, DLRSD \cls{ship}) and costs wide regions and small objects, which the canvas shows at 40\% of
-the height (supplement Sec.~\ref{sec:s_new}).
+the height (supplement Sec.~\ref{sec:s_new}). How much of the gap is that lower resolution and how much the example
+itself we did not separate, so this is a result for this method in our adaptation, not for example images in general.
 
 \paragraph*{How much of the model to adapt}
 Training the top 8 ViT blocks as well adds \fteFTLo{} to \fteFTHi{} over the fine-tune after the encoders (interval
@@ -613,8 +615,13 @@ above the fine-tune after the encoders by \lrLRFTLo{} to \lrLRFTHi{} on \lrLRFTN
 the encoders, top blocks as well, adapters everywhere. We had predicted that the full fine-tune would beat LoRA, as it
 does in language models \cite{biderman2024lora}; the prediction failed, with LoRA ahead on \lrLRFTN{} datasets. By the rule fixed before these
 runs, the recommended arm at 25 tiles is the one of the six adapted arms with the best mean on the most datasets:
-LoRA on all 25 tiles, best on \rsWinsRec{}. The fine-tune after the encoders fused with the network is best on
-LoveDA (\rsBestOverLRLove{} above LoRA) and the deeper fine-tune fused on UAVid (\rsBestOverLRUav{}).
+LoRA on all 25 tiles, best on \rsWinsRec{}. These are mean winners; with intervals (supplement
+Table~\ref{tab:s_rank}) the best arm is resolved on \rcResolvedN{} datasets and tied with the runner-up on
+\rcTieN{}: LoRA is resolved best on Potsdam and DLRSD, tied with the fused fine-tune on LoveDA (\rcGapLove{}) and with
+fused LoRA on Vaihingen (\rcGapVaih{}), and behind every fused arm on UAVid (deeper fine-tune fused minus LoRA
+\rsBestOverLRUav{}). LoRA also differs from the fine-tune in two ways at once, where it acts (inside the image encoder)
+and its low-rank form; a control with adapters on the fine-tune's layers only was not run, so we do not attribute the
+gain to depth alone.
 
 \paragraph*{A network adds to the shallow fine-tune, not to the adapters}
 Fused with the fine-tune after the encoders, the network adds on \ftsFTaboveXXV{} datasets at 25 tiles (\ftsFTXXVLo{}
@@ -799,8 +806,8 @@ behind the zero-label pipeline) all stay far below 25 labelled tiles (supplement
 Table~\ref{tab:zero}). \emph{Published progress}: in a separate audit on the same benchmarks, \lvReach{} of \lvPos{}
 published label-free steps are worth at most 200 labelled tiles spent on thresholds, with a median of \lvMedian{}
 (supplement Sec.~\ref{sec:s_price}); twenty-five tiles spent on a fine-tuned and fused model add \ftsGainRXXVLo{} to
-\ftsGainRXXVHi{}. The pattern is one finding seen five times: the information that a few target tiles carry is not in
-the unlabelled images, in other models or in other datasets.
+\ftsGainRXXVHi{}. In each of the five routes we tested, what a few target tiles carried was not recovered from the
+unlabelled images, from other models or from other datasets.
 
 % =====================================================================
 \section{Recommendations}
@@ -811,9 +818,10 @@ For a user with SAM~3 and a new dataset:
 \item \textbf{No labels.} Use the published pipeline; if the real surroundings of each tile are available, use them.
 \item \textbf{About 5 tiles.} Fine-tune SAM~3 after its encoders with its released few-shot recipe and refit the
       thresholds, or leave it alone; do not fit thresholds on their own.
-\item \textbf{About 25 tiles.} Train low-rank adapters in every block of SAM~3 on all the tiles. The alternative,
-      best on LoveDA and (with the top blocks trained) on UAVid, is to fine-tune two copies on two halves of the
-      tiles, train a small network on each half, and fuse them, fitting the fusion on the held-out halves.
+\item \textbf{About 25 tiles.} Train low-rank adapters in every block of SAM~3 on all the tiles, or fine-tune two
+      copies on two halves of the tiles, train a small network on each half and fuse them, fitting the fusion on the
+      held-out halves. The two tie on LoveDA and Vaihingen; the adapters lead on Potsdam and DLRSD, the fused arms on
+      UAVid.
 \item \textbf{About 200 tiles.} Fine-tune and fuse as above, the best use we measured there; adapters were not run at
       this budget. At any budget, label tiles of the area to be mapped, spread over many tiles and scenes.
 \item \textbf{Classes you will not label.} Adaptation costs them, at 25 tiles as at 200, and adapters cost them more.
@@ -838,7 +846,9 @@ on all five datasets (\ftHindPots{} to \ftHindDlr{} on draw 0), and the deeper v
 fine-tune would widen the lead, not close it. Two fine-tunes of the same tiles differ by \ftSeedXXVDlr{} on average on DLRSD and \ftSeedXXVLove{} on LoveDA;
 we report means over three draws. LoRA was run in one configuration (rank 16, \(\alpha=r\)) and only at 25 tiles;
 \emph{analysis:} a four times larger learning rate, chosen with hindsight, is higher on \lrHindFourN{} datasets, so
-its lead is if anything understated; at 200 tiles the recommendation rests on the fused fine-tune.
+its lead is if anything understated; at 200 tiles the recommendation rests on the fused fine-tune. Our intervals cover
+tiles, scenes and draws, not training seeds: two LoRA runs with the same seed can differ widely on classes nobody
+labelled (supplement Sec.~\ref{sec:s_new}), so single runs should not be compared on those classes.
 
 \paragraph*{Fusion needs halves}
 The fused arms split the tiles so that the fusion is fitted on tiles each copy did not see; with the deeper fine-tune
@@ -889,16 +899,17 @@ consequence that was applied, in supplement Sec.~\ref{sec:s_failed}.
 \label{sec:conclusion}
 
 SAM~3 has made the zero-label map good enough that the old question, whether to label thousands of tiles, has given
-way to a new one: what to do with a few. Measured on equal labels, the answer is to adapt the model itself, and more
-of it as the labels grow. Fine-tuning SAM~3 after its encoders is the best use of five labelled tiles on four of five
-benchmarks; at twenty-five tiles low-rank adapters in every block are the best single use, ahead of every use that
-keeps the model frozen, including the closest published few-shot method, an example-image method and a recent
+way to a new one: what to do with a few. Measured on equal labels, in our runs the answer is to adapt the model itself.
+Fine-tuning SAM~3 after its encoders is the best use of five labelled tiles on four of five benchmarks; at twenty-five
+tiles low-rank adapters in every block have the best mean on \rsWinsRec{} of five, tied with a fused arm on
+\rcLRTiedBestN{}, and ahead of every use that keeps the model frozen, including the closest published few-shot method, an example-image method and a recent
 label-free one; at two hundred tiles the fine-tune fused with a small network is the best we measured. The order
 holds on a sixth dataset, and the benchmark that measures it is released. Two qualifications travel with this
 answer: the labelled tiles must come from the area being mapped, and fine-tuning costs
 the classes nobody labelled, already at 25 tiles and more under adapters; deferring to the zero-label model wins most of them back, and a
-frozen model fused under a gated rule keeps them. Five ways of doing without target
-labels do not come close to twenty-five tiles; the information is in the target's own labels.
+frozen model fused under a gated rule keeps them. The five ways of doing without target labels that we tested do not
+come close to twenty-five tiles. These are rankings for the configurations and datasets measured, not general laws;
+the released benchmark lets the next method be placed against them on the same pixels.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}

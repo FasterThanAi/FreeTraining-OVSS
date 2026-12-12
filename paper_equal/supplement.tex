@@ -936,6 +936,52 @@ dataset & FTE \(-\) halves & net.\ on FTE halves & LR \(-\) halves & net.\ on LR
 \end{tabular}
 \end{table*}
 
+\paragraph{Mean winners and resolved winners}
+Table~\ref{tab:s_rank}: among the six adapted arms at 25 tiles, the arm with the best mean and the runner-up, with the
+interval of their difference (\texttt{scripts/rank\_ci.py}, from the benchmark's per-tile confusions). Bold cells in
+the main table mark the best mean only.
+
+\begin{table}[t]\centering\small
+\caption{Is the 25-tile winner resolved? Best and second-best adapted arm (land-cover mIoU, mean of three draws) and
+their difference with a 95\% scene interval; ``tie'' = the interval contains zero.}
+\label{tab:s_rank}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllcl}
+\toprule
+dataset & best & runner-up & best \(-\) runner-up & resolved \\
+\midrule
+\subRankRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{All-class mIoU and cost of the adapted arms}
+Table~\ref{tab:s_full} gives mIoU over all classes (catch-all included) at 25 tiles. Cost per training step and peak
+GPU memory: the fine-tune after the encoders \ftStepLo{}--\ftStepHi{}\,s at \ftGB{}\,GB, the deeper fine-tune
+\fteGB{}\,GB, LoRA \lrStepLo{}--\lrStepHi{}\,s at \lrGB{}\,GB; the fused arms train two copies (FTES
+\feStepLo{}--\feStepHi{}\,s at \feGB{}\,GB, LRS \rsStepLo{}--\rsStepHi{}\,s at \rsGB{}\,GB per step) plus two networks,
+and need two SAM~3 passes per tile at test time.
+
+\begin{table*}[t]\centering\small
+\caption{mIoU over all classes at 25 tiles, mean of three draws. P\(_A\): zero-label; FS: frozen fused; FT, FTE, LR:
+after the encoders, + top 8 blocks, LoRA; FTS, FTES, LRS: each fused with the network.}
+\label{tab:s_full}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+dataset & P\(_A\) & FS & FT & FTE & LR & FTS & FTES & LRS \\
+\midrule
+\subFullRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Training seeds}
+The intervals in this paper cover tiles, scenes and draws, not training seeds. Retraining LoRA with the same seed for
+the per-class-mixing study reproduced its labelled classes within about one point, but classes nobody labelled moved
+widely between the two runs (\texttt{results/lora\_mix/GREP\_VAIH\_CAUSE.md}); never-labelled-class numbers of a single
+run are therefore unreliable, and we report only means over three draws.
+
 \paragraph{LoRA and the classes never labelled}
 Table~\ref{tab:s_lrunlab}: the 25-tile never-labelled unit of Sec.~\ref{M-sec:unlab} with LoRA in place of the
 fine-tune, alone, with the never-labelled words scored by the published weights (scope), and with deferral to the

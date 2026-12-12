@@ -245,6 +245,15 @@ def table_rows(M, have):
             L.append('%s & %s & %s & %s & %s & %s & %s \\\\' % (NAME[ds], f3('P'), f3('FTU'), f3('LU'), f3('SLU'), f3('DLU'),
                                                          ci1(lo[ds]['u25']['U'])))
         M['subUnlabRows'] = '\n'.join(L)
+    if 'lrs' in have and 'ftes' in have:          # all-class mIoU of the adapted arms, and cost of the new ones
+        rs, fe = load('lrs')['per'], load('ftes')['per']
+        M['subFullRows'] = '\n'.join('%s & %s \\\\' % (NAME[ds], ' & '.join('%.2f' % rs[ds]['full'][k] for k in
+                                      ('P_A', 'FS', 'FT', 'FTE', 'LR', 'FTS', 'FTES', 'LRS'))) for ds in NAME)
+        for pre, src in (('fe', fe), ('rs', rs)):
+            st = [x for v in src.values() for x in v['s_per_step']]
+            pk = [x for v in src.values() for x in v['peak_mb']]
+            M[pre + 'StepLo'], M[pre + 'StepHi'] = f'{min(st):.1f}', f'{max(st):.1f}'
+            M[pre + 'GB'] = f'{max(pk) / 1024:.1f}'
     if 'fss' in have:
         fs = load('fss')['per']
         M['subFssRows'] = '\n'.join('%s & %.2f & %.2f & %s & %s & %s & %.1f \\\\' % (
