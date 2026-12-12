@@ -4,6 +4,7 @@
 #   draws 0-2 (resumable), then G-rep (hard stop)   3 scorecard, commit, push.   Budget: 20 h of GPU time.
 #   nohup bash scripts/run_lora_mix.sh > ~/logs/lora_mix.log 2>&1 &
 set -u -o pipefail
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less fragmentation, same computation (DECISIONS row 41)
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 SEG3=~/SegEarth-OV-3
 O=$HOME/fable_outputs/lora_mix

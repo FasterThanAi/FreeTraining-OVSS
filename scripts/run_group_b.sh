@@ -5,6 +5,7 @@
 #   then the card (scripts/group_b.py), commit, push. Budget: 22 h of GPU time from when the GPU is free.
 #   nohup bash scripts/run_group_b.sh > ~/logs/group_b.log 2>&1 &
 set -u -o pipefail
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less fragmentation, same computation (DECISIONS row 41)
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 SEG3=~/SegEarth-OV-3
 OP=$HOME/fable_outputs/lora_place

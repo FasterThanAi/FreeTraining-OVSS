@@ -35,7 +35,13 @@ TARGET_PREFIXES = (TRUNK,) + tuple(t + '.' for t in ft.TRAINED if not t.startswi
 # fine-tune trains after the encoders (no image-encoder blocks); default = the recorded placement
 if os.environ.get('LORA_PLACE', '') == 'after':
     TARGET_PREFIXES = tuple(t + '.' for t in ft.TRAINED if not t.startswith('backbone.'))
-NEED = ['trunk', 'transformer']
+    PLACE_AFTER = True       # the gradient gate then expects no trunk gradient (there are no trunk adapters)
+else:
+    PLACE_AFTER = False
+NEED = ['trunk', 'transformer']    # the gradient gate's modules; ['transformer'] under LORA_PLACE=after
+OLD_NB, NEW_NB = 'if bad or nb == 0:', 'if bad:'
+if PLACE_AFTER:
+    NEED = ['transformer']
 OLD_NEED = "need = ['transformer', 'segmentation_head', 'neck'] + (['trunk'] if spec['top'] else [])"
 UNITS = {'L25': 1.0, 'L25lr025': 0.25, 'L25lr4': 4.0}
 REC = Path('~/fable_outputs/sam3ft').expanduser()
@@ -102,7 +108,12 @@ def make_train():
     if src.count(OLD_NEED) != 1:
         raise SystemExit('⛔ LoRA: the gradient-gate line of train_ft changed; the substitution would not apply once')
     ns = dict(ft.__dict__)
-    exec(compile(src.replace(OLD_NEED, 'need = %r' % NEED), '<train_ft_lora>', 'exec'), ns)
+    src = src.replace(OLD_NEED, 'need = %r' % NEED)
+    if PLACE_AFTER:          # no adapter in the image backbone by design: no backbone gradient is expected
+        if src.count(OLD_NB) != 1:
+            raise SystemExit('⛔ LoRA: the backbone-gradient line of train_ft changed; the substitution would not apply once')
+        src = src.replace(OLD_NB, NEW_NB)
+    exec(compile(src, '<train_ft_lora>', 'exec'), ns)
     inner = ns['train_ft']
 
     def train_lora(G, *a, **k):

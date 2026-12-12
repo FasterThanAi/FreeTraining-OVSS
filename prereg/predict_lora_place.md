@@ -25,3 +25,12 @@ G-loss; budget (shared runner, 22 h).
 **Consequence.** P1 holds: the paper attributes LoRA's lead to adapting the image encoder (with FTE as a second
 witness). P1 fails: the paper says the lead is not explained by placement, and the depth wording is removed.
 Files: `scripts/group_b.py` (card, self-test), runner `scripts/run_group_b.sh`, outputs `~/fable_outputs/lora_place/`.
+
+## Clarification C1 (12 Dec 2026, before any LRA result; found at the smoke test)
+
+LoRA adapts linear layers only. The fine-tune's trained set also includes the vision neck's convolutions, which the
+recorded LoRA never adapted either; LRA therefore has adapters on every linear layer of the fine-tune's modules after
+the encoders and none in the image backbone (trunk or neck). With no backbone adapter, the training loop's check that a
+gradient reaches the backbone is switched off in this mode only (`sam3ft_lora.py`, `PLACE_AFTER`); the check that the
+transformer adapters receive gradients stays. Predictions and bars are unchanged.
+
