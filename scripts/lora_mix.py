@@ -41,7 +41,9 @@ SWEEPS = 2
 def mix(R3, lv):
     """R3: (3, npx, nc) rows of the scores at lambda 0, 0.5, 1; lv: lambda index per class -> (npx, nc)."""
     nc = R3.shape[2]
-    return R3[np.asarray(lv), :, np.arange(nc)].T
+    # float32: decide_rows bins conf * NB, and that product in float16 rounds (a pixel lands in the next bin; the
+    # first run stopped at G-px on LoveDA for this, 12 Dec, DECISIONS row 36)
+    return R3[np.asarray(lv), :, np.arange(nc)].T.astype(np.float32)
 
 
 def hist_rows(M, g, nc):
@@ -366,6 +368,14 @@ def selftest(_a):
     rng = np.random.default_rng(0)
     R3 = rng.random((3, 7, 4)).astype(np.float32)
     M = mix(R3, [0, 2, 1, 0])
+    v16 = next(np.float16(x) for x in np.arange(0.0, 1.0, 1e-4)
+               if int(np.float16(x) * np.float16(pc.NB)) != int(np.float32(np.float16(x)) * pc.NB))
+    Rb = np.zeros((3, 1, 2), np.float16)
+    Rb[:, 0, 0] = v16
+    Mb = mix(Rb, [2, 2])
+    check(Mb.dtype == np.float32 and int(Mb[0, 0] * pc.NB) == int(np.float32(v16) * pc.NB),
+          'mix returns float32, so the confidence bin of a float16 score %.6f is the float32 one, as the histogram route'
+          % float(v16))
     check(np.array_equal(M[:, 0], R3[0, :, 0]) and np.array_equal(M[:, 1], R3[2, :, 1])
           and np.array_equal(M[:, 2], R3[1, :, 2]), 'mix takes class c\'s column from its λ')
     # a synthetic unit: class 1 never labelled; the arms follow their definitions
