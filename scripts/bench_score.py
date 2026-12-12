@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
-DATASETS = ['loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd']
+DATASETS = ['loveda', 'potsdam', 'vaihingen', 'uavid', 'dlrsd', 'openearthmap']
 ABSTAIN = 255
 FT_DIR = Path('~/fable_outputs/sam3ft').expanduser()
 LORA_DIR = Path('~/fable_outputs/sam3ft_lora').expanduser()
@@ -47,9 +47,32 @@ ARM_NOTE = {'P_A': 'published SegEarth-OV3, zero labels', 'P_C': 'per-class scal
             'LRS': 'LoRA halves fused with cross-fitted networks'}
 
 
-def folders():
+OEM = 'openearthmap'                 # sixth dataset, 25 tiles only (prereg/predict_oem_equal.md)
+OEM_DIR = Path('~/fable_outputs/oem').expanduser()
+BUDGETS = ('n25', 'n5', 'n200')       # arm files: arms_<ds>_d<k>.npz is n25 (as first released); others carry _n5/_n200
+# arms recorded at 5 and 200 tiles (Stage B/C and the fine-tune label curve; FTS at 200 only)
+ARMS_B = {'P_A': ('pcd', 'C_%s_d%d_{b}.npz', 'P_A'), 'P_C': ('pcd', 'C_%s_d%d_{b}.npz', 'P_C'),
+          'SS': ('pcd', 'C_%s_d%d_{b}.npz', 'SS'), 'FS': ('pcd', 'C_%s_d%d_{b}.npz', 'FS'),
+          'L_B': ('pbd', 'L_%s_d%d_{b}.npz', 'L_B'), 'FT': ('ft', 'F_%s_d%d_{b}.npz', 'FT_B'),
+          'FTS': ('ft', 'FTS_%s_d%d_{b}.npz', 'FTS')}
+
+
+def setup(ds):
+    """OpenEarthMap is registered through its wrapper (dataset list, scene rule, record folders)."""
+    if ds == OEM:
+        import oem_equal
+        oem_equal.register()
+
+
+def folders(ds=None):
     import sam3_finetune as ft
+    if ds == OEM:
+        return dict(pcd=OEM_DIR / 'promptc', pbd=OEM_DIR / 'promptb', ft=OEM_DIR / 'sam3ft', lora=LORA_DIR, fss=FSS_DIR)
     return dict(pcd=ft.PCD, pbd=ft.PBD, ft=FT_DIR, lora=LORA_DIR, fss=FSS_DIR)
+
+
+def arm_file(out, ds, d, b):
+    return Path(out) / (('arms_%s_d%d.npz' % (ds, d)) if b == 'n25' else ('arms_%s_d%d_%s.npz' % (ds, d, b)))
 
 
 # ============================================================================ pure pieces
@@ -93,6 +116,8 @@ def label_dirs(ds):
         return (Path('~/data/uavid/ann_dir/val').expanduser(), Path('~/data/uavid_train_real/ann').expanduser(), False)
     c = Config.fromfile(str(SEG3 / 'configs' / ('cfg_%s.py' % ds))).test_dataloader.dataset
     ev = Path(os.path.abspath(os.path.join(str(SEG3), c.get('data_root', '') or '', c.data_prefix['seg_map_path'])))
+    if ds == OEM:     # its caches were written with --reduce-zero-label false; calibration tiles from train/labels
+        return ev, Path(str(ev).replace('/val/', '/train/')), False
     cal = Path(str(ev).replace('/val', '/train')) if ds == 'vaihingen' else ev
     return ev, cal, bool(c.get('reduce_zero_label', True))
 
@@ -100,6 +125,7 @@ def label_dirs(ds):
 def split_of(ds, draw):
     import prompt_ceiling as pc
     import prompt_stageb as sb
+    setup(ds)
     S = pc.selection(ds, draw=draw)
     sc = dict(zip(S['ev300'], sb.scene_keys(ds, S['ev300'])))
     return S, dict(draw=draw, seed=S['s0']['seed'], cal200=sorted(S['cal']), n5=sb.cal_subset(S, 5),
@@ -129,10 +155,11 @@ def cmd_export(a):
     print('EXPORT DONE')
 
 
-def arm_table(ds, draw, fo=None):
-    fo = fo or folders()
+def arm_table(ds, draw, fo=None, b='n25'):
+    fo = fo or folders(ds)
+    table = ARMS if b == 'n25' else {k: (fd, pat.format(b=b), key) for k, (fd, pat, key) in ARMS_B.items()}
     out, ev = {}, None
-    for arm, (fd, pat, key) in ARMS.items():
+    for arm, (fd, pat, key) in table.items():
         f = Path(fo[fd]) / (pat % (ds, draw))
         if not f.is_file():
             continue
@@ -152,20 +179,22 @@ def cmd_arms(a):
     out = Path(a.out).expanduser()
     out.mkdir(parents=True, exist_ok=True)
     for ds in a.datasets.split(','):
-        for d in (0, 1, 2):
-            ev, T = arm_table(ds, d)
-            if ev is None:
-                print('  %s draw %d: no arm' % (ds, d))
-                continue
-            np.savez_compressed(out / ('arms_%s_d%d.npz' % (ds, d)), ev=np.array(ev), **T)
-            print('  %s draw %d: %s' % (ds, d, ' '.join(sorted(T))))
+        setup(ds)
+        for b in BUDGETS:
+            for d in (0, 1, 2):
+                ev, T = arm_table(ds, d, b=b)
+                if ev is None:
+                    print('  %s %s draw %d: no arm' % (ds, b, d))
+                    continue
+                np.savez_compressed(arm_file(out, ds, d, b), ev=np.array(ev), **T)
+                print('  %s %s draw %d: %s' % (ds, b, d, ' '.join(sorted(T))))
     print('ARMS DONE')
 
 
-def load_arms(d, ds):
+def load_arms(d, ds, b='n25'):
     draws = []
     for k in (0, 1, 2):
-        f = Path(d).expanduser() / ('arms_%s_d%d.npz' % (ds, k))
+        f = arm_file(Path(d).expanduser(), ds, k, b)
         if not f.is_file():
             return None
         z = np.load(f)
@@ -175,22 +204,31 @@ def load_arms(d, ds):
 
 def cmd_baselines(a):
     import prompt_stageb as sb
-    L = ['# Equal-label benchmark: recorded arms at 25 labelled tiles', '',
+    L = ['# Equal-label benchmark: recorded arms', '',
          'Generated by `scripts/bench_score.py baselines` from the per-tile confusions of the records (no number typed). '
-         'Land-cover mIoU, mean of three draws, on each draw\'s ev300 tiles. Arms present in all three draws only.', '']
-    order = list(ARMS)
-    rows = {}
-    for ds in DATASETS:
-        dr = load_arms(a.arms, ds)
-        if dr is None:
+         'Land-cover mIoU, mean of three draws, on each draw\'s ev300 tiles (UAVid: 70 frames). Arms present in all three '
+         'draws only. OpenEarthMap was run at 25 tiles with the arms shown; the deeper, LoRA, fused-variant and '
+         'example-image arms at 25 tiles only; the fused fine-tune at 25 and 200.', '']
+    for b in BUDGETS:
+        order = list(ARMS) if b == 'n25' else list(ARMS_B)
+        rows = {}
+        for ds in DATASETS:
+            setup(ds)
+            dr = load_arms(a.arms, ds, b)
+            if dr is None:
+                continue
+            real = json.loads((REPO / 'benchmark' / 'splits' / ('%s.json' % ds)).read_text())['land_cover']
+            rows[ds] = {n: float(np.mean([sb.land_of(u[n].sum(0), real) for u in dr])) for n in order
+                        if all(n in u for u in dr)}
+        if not rows:
             continue
-        real = json.loads((REPO / 'benchmark' / 'splits' / ('%s.json' % ds)).read_text())['land_cover']
-        rows[ds] = {n: float(np.mean([sb.land_of(u[n].sum(0), real) for u in dr])) for n in order if all(n in u for u in dr)}
-    L += ['| arm | what it is | ' + ' | '.join(rows) + ' |', '|---|---|' + '---|' * len(rows)]
-    for n in order:
-        if any(n in r for r in rows.values()):
-            L.append('| %s | %s | %s |' % (n, ARM_NOTE[n], ' | '.join(('%.2f' % rows[d][n]) if n in rows[d] else '—'
-                                                                        for d in rows)))
+        L += ['## %s labelled tiles' % b[1:], '', '| arm | what it is | ' + ' | '.join(rows) + ' |',
+              '|---|---|' + '---|' * len(rows)]
+        for n in order:
+            if any(n in r for r in rows.values()):
+                L.append('| %s | %s | %s |' % (n, ARM_NOTE[n], ' | '.join(('%.2f' % rows[d][n]) if n in rows[d] else '—'
+                                                                            for d in rows)))
+        L.append('')
     txt = '\n'.join(L) + '\n'
     print(txt)
     Path(a.md).write_text(txt)
@@ -201,6 +239,7 @@ def cmd_gtcheck(a):
     from fair_eval import cache_stride
     ok = True
     for ds in a.datasets.split(','):
+        setup(ds)
         S = pc.selection(ds, draw=0)
         evd, cald, rzl = label_dirs(ds)
         for part, tiles, files, d, cache in (('ev', S['ev300'][:a.n], S['files_ev'], evd, S['ev_cache']),
@@ -224,6 +263,7 @@ def cmd_repcheck(a):
     import prompt_stageb as sb
     ok = True
     for ds in a.datasets.split(','):
+        setup(ds)
         S = pc.selection(ds, draw=0)
         nc, bg = S['nc'], S['bg']
         sink = bg >= nc
@@ -268,7 +308,7 @@ def cmd_score(a):
         C = np.stack(C)
         u = dict(pub=dict(ev=dr['ev300']), NEW=C)
         if a.arms:
-            ar = load_arms(a.arms, a.dataset)
+            ar = load_arms(a.arms, a.dataset, a.budget)
             if ar is not None:
                 if ar[d]['pub']['ev'] != dr['ev300']:
                     raise SystemExit('⛔ arm tiles differ from the split file')
@@ -356,6 +396,7 @@ def main():
     p.add_argument('--draw', type=int, default=None)
     p.add_argument('--pred-dir', required=True)
     p.add_argument('--arms', default=None)
+    p.add_argument('--budget', default='n25', choices=BUDGETS, help='which recorded arms to compare with')
     p.add_argument('--label-dir', default=None)
     p.add_argument('--rzl', type=lambda v: v.lower() == 'true', default=True)
     a = ap.parse_args()
