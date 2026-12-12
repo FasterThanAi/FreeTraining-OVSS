@@ -17,6 +17,7 @@ compares it at Stage C's recorded alpha with Stage C's FS within 1.0, as G1 did)
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -40,6 +41,7 @@ def ft_seed(d, part):
 
 UNITS = {'n25': ('FTS', 'fuse'), 'E25': ('FTES', 'ftes'),     # unit of the halves' fine-tune -> (file prefix, log name)
          'L25': ('LRS', 'lrs')}                              # L25 = LoRA halves; only through `sam3ft_lora.py run-fuse`
+STU_TAG = os.environ.get('SAM3FT_STU_SHARE', '')   # '' = per-unit students (as recorded); a tag = shared, kept
 DONE_WORD = {'n25': 'FUSE', 'E25': 'FTES', 'L25': 'LRS'}
 
 
@@ -122,7 +124,7 @@ def cmd_run(a):
         # ---- students on each half (Stage C's recipe and seeds)
         stu = {}
         for part in ('a', 'b'):
-            ck = tmp / ('stu_%s_%s_d%d_%s.pt' % (prefix, a.dataset, d, part))
+            ck = tmp / ('stu_%s_%s_d%d_%s.pt' % (STU_TAG or prefix, a.dataset, d, part))
             if not ck.exists():
                 items = [(sb.img_of(s, img_cal), (lambda f_: lambda: sc.gt_label(f_))(S['files_cal'][s])) for s in halves[part]]
                 args = sc.student_args(a.student_weights, iters=3 if a.limit else None)
@@ -143,7 +145,7 @@ def cmd_run(a):
             cache_gt = lambda s: load_tile(S['files_cal'][s], 1)[1]  # noqa: E731
             torch.cuda.reset_peak_memory_stats()
             _, inf = ft.train_ft(G, halves[part], lambda s: sb.img_of(s, img_cal), cache_gt, spec,
-                                 seed=ft_seed(d, part), log=log, steps=3 if a.limit else None)
+                                 seed=ft_seed(d, part) + ft.SEED_OFFSET, log=log, steps=3 if a.limit else None)
             inf['peak_mb'] = torch.cuda.max_memory_allocated() / 2 ** 20
             if not a.limit and not (len(inf['loss']) >= 2 and inf['loss'][-1] < inf['loss'][0]):
                 ft.restore(trained, snap)
@@ -211,7 +213,8 @@ def cmd_run(a):
             alpha=dict(FTS=oF[bF][0], FSr=oP[bP][0], stagec=zmeta['alphas']['FS']), objectives=[o_[3] for o_ in oF],
             rep=[now_c, was], fit_s=fit_s, ft=info_ft, halves=[ha, hb], real=real, bg=bg, nc=nc)), **arr)
         for p in ('a', 'b'):
-            (tmp / ('stu_%s_%s_d%d_%s.pt' % (prefix, a.dataset, d, p))).unlink(missing_ok=True)
+            if not STU_TAG:      # shared students (same seeds for every unit) are kept for the next unit of the draw
+                (tmp / ('stu_%s_%s_d%d_%s.pt' % (prefix, a.dataset, d, p))).unlink(missing_ok=True)
         del stu
         torch.cuda.empty_cache()
     log('%s %s DONE' % (DONE_WORD[a.unit], a.dataset))

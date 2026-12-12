@@ -38,6 +38,7 @@ fine-tuned weights in place. After every unit the original weights are copied ba
 import argparse
 import contextlib
 import json
+import os
 import math
 import sys
 import time
@@ -66,6 +67,7 @@ UNSEEN_HARM = -0.5
 TRAINED = ['backbone.vision_backbone.convs', 'transformer', 'segmentation_head', 'dot_prod_scoring',
            'geometry_encoder']
 PCD = Path('~/outputs/promptc').expanduser()
+SEED_OFFSET = int(os.environ.get('SAM3FT_SEED_OFFSET', '0'))   # 0 = the recorded seeds (prereg/predict_seed2.md)
 PBD = Path('~/outputs/promptb').expanduser()
 LCD = Path('~/fable_outputs/label_curve').expanduser()
 
@@ -384,7 +386,7 @@ def cmd_train(a):
             snap = snapshot(trained)
             torch.cuda.reset_peak_memory_stats()
             cache_gt = lambda s: load_tile(S['files_cal'][s], 1)[1]  # noqa: E731
-            _, info = train_ft(G, cn, lambda s: sb.img_of(s, img_cal), cache_gt, spec, seed=sb_seed(d, spec['sb_unit']),
+            _, info = train_ft(G, cn, lambda s: sb.img_of(s, img_cal), cache_gt, spec, seed=sb_seed(d, spec['sb_unit']) + SEED_OFFSET,
                                ignore=U, skip=skip, log=log, steps=steps)
             info['peak_mb'] = torch.cuda.max_memory_allocated() / 2 ** 20
             lo = info['loss']

@@ -13,7 +13,7 @@ Full training sets; **no label-budget sweep, no few-shot**. LoveDA reported on t
 the checkpoints. LoveDA DSC/IoU: Base .541/.430, Full FT .630/.515, LoRA .615/.495. "LoRA achieves the best DSC on four of
 the five datasets"; "Full Fine-Tuning is strongest on LoveDA". Urban→Rural: Full FT highest cross-domain, LoRA smallest
 drop (numbers only in a figure). **No forgetting measured**: no evaluation of classes absent from fine-tuning labels.
-Single training run per method. → Cite and position: our setting is few-label (5/25/200), measures never-labelled
+Update geometry (Sec. 5.2, Table 4): Full FT's dominant updated component is the DETR on LoveDA (77.15 %), LoRA's the vision backbone (61.99 % on LoveDA, 98.27 % on CT-Colon). Single training run per method. → Cite and position: our setting is few-label (5/25/200), measures never-labelled
 classes, and compares against frozen uses; our FT trains after the encoders only (40.5M), theirs all weights.
 
 **Hwang, Kim, Lee, Oh, Choe, "OVS Meets Continual Learning: Towards Sustainable Open-Vocabulary Segmentation" (ConOVS),

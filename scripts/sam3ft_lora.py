@@ -17,6 +17,7 @@ scoring, the never-labelled unit) runs through the recorded code paths:
 import argparse
 import inspect
 import json
+import os
 import math
 import sys
 from pathlib import Path
@@ -30,6 +31,10 @@ import sam3_finetune as ft    # noqa: E402
 R, ALPHA, LR, SEED = 16, 16, 2e-4, 7000
 TRUNK = 'backbone.vision_backbone.trunk.blocks.'
 TARGET_PREFIXES = (TRUNK,) + tuple(t + '.' for t in ft.TRAINED if not t.startswith('backbone.'))
+# placement control (prereg/predict_lora_place.md): LORA_PLACE=after puts adapters only on the modules the plain
+# fine-tune trains after the encoders (no image-encoder blocks); default = the recorded placement
+if os.environ.get('LORA_PLACE', '') == 'after':
+    TARGET_PREFIXES = tuple(t + '.' for t in ft.TRAINED if not t.startswith('backbone.'))
 NEED = ['trunk', 'transformer']
 OLD_NEED = "need = ['transformer', 'segmentation_head', 'neck'] + (['trunk'] if spec['top'] else [])"
 UNITS = {'L25': 1.0, 'L25lr025': 0.25, 'L25lr4': 4.0}
