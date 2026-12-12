@@ -189,6 +189,28 @@ def build():
             M[pre + 'Anchor'] = f"{fr['full_A_all_tiles']:.2f}"        # zero-label full mIoU, all 384 tiles
             M[pre + 'Ntiles'] = str(len(S_['ev']))
             M[pre + 'Nscenes'] = str(len(set(oe_.regions([str(x) for x in S_['ev']]))))
+    rc = os.path.join(ROOT, 'results', 'rank_ci', 'rank_ci.json')
+    if os.path.isfile(rc):                    # is the 25-tile winner resolved? (scripts/rank_ci.py, descriptive)
+        R = json.load(open(rc))
+        have.append('rank_ci')
+        for ds, r in R.items():
+            tg = TAG[ds]
+            M['rcBest' + tg], M['rcSecond' + tg] = r['best'], r['second']
+            M['rcGap' + tg] = ci(r['best_minus_second'])
+            for b, v in r['rec_vs'].items():
+                M['rcLRvs' + b + tg] = ci(v)
+        M['rcResolvedN'] = WORD[sum(r['resolved'] for r in R.values())]
+        M['rcTieN'] = WORD[sum(not r['resolved'] for r in R.values())]
+        M['rcLRResolvedBestN'] = WORD[sum(r['best'] == 'LR' and r['resolved'] for r in R.values())]
+        M['rcLRTiedBestN'] = WORD[sum((r['best'] == 'LR' and not r['resolved']) or
+                                      (r['second'] == 'LR' and not r['resolved']) for r in R.values())]
+        M['rcLRBehindN'] = WORD[sum(len(r['rec_resolved_losses']) > 0 for r in R.values())]
+        rows = []
+        for ds, r in R.items():
+            rows.append('%s & %s %.2f & %s %.2f & %s & %s \\\\' % (
+                NAME[ds], r['best'], r['land'][r['best']], r['second'], r['land'][r['second']],
+                ci(r['best_minus_second']), 'yes' if r['resolved'] else 'tie'))
+        M['subRankRows'] = '\n'.join(rows)
     table_rows(M, have)
     return M, have
 
@@ -283,6 +305,11 @@ def check():
         t(M['oeNtiles'] == '384' and M['oeNscenes'] == '75', 'OEM: 384 evaluation tiles, 75 regions (as the self-test)')
         t('+6.62 [+4.88, +8.44]' in c and M['oeFTPC'] == '+6.62 [+4.88, +8.44]' and M['oeOfiveok'] == 'failed',
           'OEM: FT - P_C, O5 failed')
+    if 'rank_ci' in have:
+        c = open(os.path.join(ROOT, 'results', 'rank_ci', 'SUMMARY.md')).read()
+        t('| loveda | FTS 56.37 | LR 55.70 | +0.67 [-0.18, +1.48] | no (tie)' in c and M['rcBestLove'] == 'FTS'
+          and M['rcResolvedN'] == 'three' and M['rcLRResolvedBestN'] == 'two' and M['rcLRTiedBestN'] == 'two'
+          and M['rcLRBehindN'] == 'one', 'rank_ci: winner resolved on three; LR resolved best on two, tied on two, behind on one')
     t(all('\\' not in k for k in M), 'macro names are plain')
     print('SUBMISSION-MACROS-CHECK', 'PASS' if ok else 'FAIL')
     return ok
