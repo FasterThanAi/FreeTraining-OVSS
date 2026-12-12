@@ -1,6 +1,6 @@
 # Pre-registration: per-class mixing of the zero-label and LoRA weights (peeking ceiling)
 
-**Written 11 Dec 2026, before any code or run. DRAFT for the authors' approval (GPU, about 12-15 hours).** The commit
+**Written 11 Dec 2026, before any code or run; approved by the user 12 Dec 2026 (GPU, about 12-15 hours).** The commit
 hash is the timestamp. Source: the survey of 11 Dec (`docs/LIT_REVIEW_GAPS_2026-12.md`, gap B), papers read in full in
 `docs/PRIOR_ART_SURVEY_READ.md`. Stage 0 of a possible method; nothing beyond this ceiling runs without a new
 pre-registration.
