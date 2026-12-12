@@ -314,11 +314,22 @@ def cmd_card(a):
 
 
 def cmd_rep(a):
-    """G-rep (hard stop): the retrained LoRA (lambda 1) against the recorded LoRA arm, mean of three draws:
-    L25 land-cover vs the LoRA card's LR; U25 H vs the card's LU."""
+    """G-rep (hard stop), as pre-registered: the retrained LoRA (lambda 1) within 1.5 LAND-COVER mIoU of the recorded
+    LoRA arm, mean of three draws: L25 vs the LoRA card's LR; U25 vs the recorded LU units' land-cover (read from their
+    per-tile confusions). The first version compared H on U25, against the written rule (DECISIONS row 37); H is
+    reported, not gated."""
     r = json.loads((ft.REPO / 'results' / 'sam3ft' / 'sam3ft_lora.json').read_text())['per'][a.dataset]
+    lu = []
+    for k in ft.DRAWS:
+        y = np.load(REC_LORA / ('Y_FT_%s_d%d.npz' % (a.dataset, k)))
+        z = load(a.dir, 'U25', a.dataset)
+        if z is None:
+            break
+        m = z[k]['meta']
+        lu.append(zs.metrics(y['X'].sum(0), m['U'], m['seen'], m['real'])['land'])
     bad = []
-    for unit, rec, key in (('L25', r['n25']['land']['LR'], 'land'), ('U25', r['u25']['mean']['LU']['H'], 'H')):
+    for unit, rec, key in (('L25', r['n25']['land']['LR'], 'land'),
+                           ('U25', float(np.mean(lu)) if len(lu) == len(ft.DRAWS) else float('nan'), 'land')):
         dr = load(a.dir, unit, a.dataset)
         if dr is None:
             print('  G-rep %s %s: missing' % (a.dataset, unit))
