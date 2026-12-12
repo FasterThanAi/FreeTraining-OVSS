@@ -81,3 +81,10 @@ LU's, within 1.5 (mean of three draws); its land-cover is reported, not gated. W
 all-labelled unit reproduce within about 1. A land-cover gate on U25 therefore measures training noise, not our code.
 L25's gate is unchanged. No prediction, bar or arm changes; every arm is computed on the same retrained weights.
 
+## Amendment A2 (13 Dec 2026, after all units finished; written before the scorecard was generated)
+
+G-rep (A1) missed on DLRSD U25 by 0.33 beyond the 1.5 limit (labelled-class mIoU −1.83); the cause is training noise on
+rare labelled classes of a 17-class, 25-tile unit (`results/lora_mix/GREP_DLRSD_CAUSE.md`), with no code fault indicated
+(DLRSD's all-labelled unit on the same code reproduced). The scorecard is generated with the miss flagged beside DLRSD;
+predictions, bars and arms are unchanged.
+

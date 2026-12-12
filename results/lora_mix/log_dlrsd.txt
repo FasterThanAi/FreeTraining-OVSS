@@ -1,0 +1,26 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 dlrsd d0: LR H 20.02 land 30.74, G H 27.08 land 32.25, P H 29.69 land 32.44, SLR H 26.13 land 35.77, DLR H 32.49 land 36.57, PCS H 33.95 land 39.00; lambda* [0, 1, 0, 1, 2, 2, 0, 0, 0, 2, 0, 0, 0, 0, 1, 2, 0] (2844 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 dlrsd d1: LR H 24.28 land 35.02, G H 30.03 land 36.61, P H 34.32 land 38.35, SLR H 30.85 land 40.17, DLR H 36.07 land 40.81, PCS H 37.93 land 44.88; lambda* [0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 1, 1, 0, 0, 1, 2, 0] (2798 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 dlrsd d2: LR H 37.78 land 46.74, G H 39.37 land 43.43, P H 38.01 land 42.63, SLR H 31.81 land 44.68, DLR H 39.71 land 46.32, PCS H 48.81 land 55.69; lambda* [0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 1, 0, 0, 2, 0, 2, 0] (2821 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 dlrsd d0: LR H 0.00 land 52.10, G H 0.00 land 45.26, P H 0.00 land 31.21, PCS H 0.00 land 55.96; lambda* [2, 2, 0, 2, 1, 2, 2, 1, 0, 2, 1, 0, 2, 2, 1, 2, 2] (3179 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 dlrsd d1: LR H 0.00 land 47.44, G H 0.00 land 43.54, P H 0.00 land 35.25, PCS H 0.00 land 53.65; lambda* [2, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 1, 0, 2, 0, 2, 1] (3247 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 dlrsd d2: LR H 0.00 land 60.33, G H 0.00 land 56.15, P H 0.00 land 40.19, PCS H 0.00 land 64.29; lambda* [2, 1, 2, 2, 1, 1, 1, 2, 0, 2, 1, 1, 2, 2, 2, 2, 2] (3257 s)

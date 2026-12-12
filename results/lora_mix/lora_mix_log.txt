@@ -1,0 +1,312 @@
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Sat Dec 12 09:15:12 AM IST 2026
+  GPU free  Sat Dec 12 09:15:12 AM IST 2026
+######## 0 self-tests, records, paths, disk  Sat Dec 12 09:15:12 AM IST 2026
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke  Sat Dec 12 09:15:57 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1/3: mean BCE 0.18894, grad norm 0.262, lr x0.007 (2 s)
+      step 2/3: mean BCE 0.43438, grad norm 0.589, lr x0.010 (4 s)
+      step 3/3: mean BCE 0.19530, grad norm 0.265, lr x0.007 (6 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 0.00 land 43.27, G H 0.00 land 28.84, P H 0.00 land 28.85, SLR H 0.00 land 43.27, DLR H 0.00 land 43.27, PCS H 0.00 land 43.27; lambda* [2, 2, 2, 2, 2, 2] (40 s)
+  smoke ok
+######## 2 runs  Sat Dec 12 09:17:04 AM IST 2026
+#### loveda  Sat Dec 12 09:17:04 AM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+⛔ G-px: per-pixel decisions differ from the histogram route
+!! loveda stopped or budget reached (see /home/priyanshu/fable_outputs/lora_mix/run_loveda.txt)
+LORA_MIX_STOPPED  Sat Dec 12 10:00:39 AM IST 2026
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Sat Dec 12 10:04:20 AM IST 2026
+  GPU free  Sat Dec 12 10:04:20 AM IST 2026
+######## 0 self-tests, records, paths, disk  Sat Dec 12 10:04:20 AM IST 2026
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke  Sat Dec 12 10:05:00 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1/3: mean BCE 0.18894, grad norm 0.262, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.43512, grad norm 0.605, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.19169, grad norm 0.266, lr x0.007 (7 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 0.00 land 28.83, G H 0.00 land 43.23, P H 0.00 land 28.85, SLR H 0.00 land 28.83, DLR H 0.00 land 28.83, PCS H 0.00 land 28.83; lambda* [2, 2, 2, 2, 2, 2] (36 s)
+  smoke ok
+######## 2 runs  Sat Dec 12 10:06:02 AM IST 2026
+#### loveda  Sat Dec 12 10:06:02 AM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 loveda d0: LR H 36.14 land 48.27, G H 48.87 land 52.27, P H 46.57 land 48.75, SLR H 34.64 land 47.95, DLR H 49.71 land 54.01, PCS H 52.74 land 56.54; lambda* [0, 2, 0, 2, 1, 1, 2] (2472 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 loveda d1: LR H 44.48 land 51.61, G H 48.47 land 51.98, P H 46.76 land 48.66, SLR H 38.39 land 49.22, DLR H 50.04 land 54.14, PCS H 50.42 land 53.98; lambda* [0, 2, 0, 2, 2, 1, 2] (2546 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 loveda d2: LR H 42.34 land 50.98, G H 47.14 land 52.18, P H 44.45 land 44.66, SLR H 38.09 land 49.44, DLR H 50.90 land 54.91, PCS H 50.12 land 54.35; lambda* [0, 2, 0, 1, 2, 1, 2] (2579 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 loveda d0: LR H 0.00 land 55.77, G H 0.00 land 53.73, P H 0.00 land 48.67, PCS H 0.00 land 57.34; lambda* [1, 1, 2, 1, 2, 1, 2] (2687 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 loveda d1: LR H 0.00 land 55.22, G H 0.00 land 54.60, P H 0.00 land 48.81, PCS H 0.00 land 55.62; lambda* [0, 1, 2, 2, 2, 2, 2] (2711 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 loveda d2: LR H 0.00 land 56.67, G H 0.00 land 54.90, P H 0.00 land 44.53, PCS H 0.00 land 57.10; lambda* [0, 2, 2, 1, 2, 2, 2] (2658 s)
+LORAMIX loveda DONE
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA H 40.99 vs recorded 38.33 (limit 1.5) ⛔
+!! G-rep failed on loveda (root cause before anything else)
+LORA_MIX_STOPPED  Sat Dec 12 02:27:27 PM IST 2026
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Sat Dec 12 02:30:45 PM IST 2026
+  GPU free  Sat Dec 12 02:30:45 PM IST 2026
+######## 0 self-tests, records, paths, disk  Sat Dec 12 02:30:45 PM IST 2026
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke  Sat Dec 12 02:31:15 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1/3: mean BCE 0.18894, grad norm 0.262, lr x0.007 (2 s)
+      step 2/3: mean BCE 0.43440, grad norm 0.613, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.19455, grad norm 0.265, lr x0.007 (7 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 0.00 land 28.83, G H 0.00 land 28.84, P H 0.00 land 28.85, SLR H 0.00 land 28.83, DLR H 0.00 land 28.83, PCS H 0.00 land 28.83; lambda* [2, 2, 2, 2, 2, 2] (42 s)
+  smoke ok
+######## 2 runs  Sat Dec 12 02:32:33 PM IST 2026
+#### loveda  Sat Dec 12 02:32:33 PM IST 2026  (0 h so far)
+LORAMIX loveda DONE
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA land 50.29 vs recorded 49.01 (limit 1.5) ✅
+#### potsdam  Sat Dec 12 02:33:05 PM IST 2026  (0 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 68.80 land 69.33, G H 75.25 land 74.91, P H 65.36 land 65.34, SLR H 74.34 land 73.81, DLR H 77.62 land 77.05, PCS H 79.22 land 78.49; lambda* [0, 1, 1, 2, 0, 1] (1389 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d1: LR H 73.80 land 73.30, G H 77.59 land 76.99, P H 63.84 land 64.13, SLR H 74.55 land 73.97, DLR H 77.37 land 76.76, PCS H 79.14 land 78.39; lambda* [0, 1, 1, 2, 0, 2] (1364 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d2: LR H 64.45 land 65.89, G H 73.93 land 73.53, P H 68.03 land 67.78, SLR H 68.34 land 68.89, DLR H 79.90 land 79.42, PCS H 81.23 land 80.50; lambda* [0, 0, 1, 2, 0, 1] (1375 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 potsdam d0: LR H 0.00 land 80.28, G H 0.00 land 79.82, P H 0.00 land 65.64, PCS H 0.00 land 81.60; lambda* [1, 1, 1, 2, 2, 2] (1488 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 potsdam d1: LR H 0.00 land 77.27, G H 0.00 land 78.03, P H 0.00 land 63.59, PCS H 0.00 land 79.06; lambda* [2, 1, 1, 2, 0, 2] (1486 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 potsdam d2: LR H 0.00 land 81.29, G H 0.00 land 78.34, P H 0.00 land 66.32, PCS H 0.00 land 81.61; lambda* [2, 1, 2, 2, 2, 2] (1472 s)
+LORAMIX potsdam DONE
+  G-rep potsdam L25: retrained LoRA land 79.61 vs recorded 79.07 (limit 1.5) ✅
+  G-rep potsdam U25: retrained LoRA land 69.51 vs recorded 68.65 (limit 1.5) ✅
+#### vaihingen  Sat Dec 12 04:56:34 PM IST 2026  (2 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 vaihingen d0: LR H 48.06 land 57.70, G H 78.57 land 78.42, P H 73.71 land 73.13, SLR H 71.14 land 71.86, DLR H 78.49 land 78.60, PCS H 79.40 land 79.26; lambda* [1, 0, 1, 2, 1, 1] (1416 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 vaihingen d1: LR H 74.77 land 75.25, G H 79.38 land 79.20, P H 73.39 land 72.79, SLR H 77.39 land 77.32, DLR H 78.08 land 78.10, PCS H 80.14 land 79.90; lambda* [1, 1, 2, 2, 0, 2] (1393 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 vaihingen d2: LR H 52.25 land 59.10, G H 78.57 land 78.60, P H 72.95 land 72.35, SLR H 72.65 land 72.88, DLR H 77.66 land 77.70, PCS H 79.68 land 79.54; lambda* [1, 0, 1, 1, 2, 2] (1341 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 vaihingen d0: LR H 0.00 land 81.49, G H 0.00 land 80.32, P H 0.00 land 73.77, PCS H 0.00 land 81.60; lambda* [2, 1, 2, 2, 2, 2] (1505 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 vaihingen d1: LR H 0.00 land 81.16, G H 0.00 land 79.92, P H 0.00 land 73.51, PCS H 0.00 land 81.37; lambda* [2, 1, 1, 2, 2, 2] (1468 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 vaihingen d2: LR H 0.00 land 80.93, G H 0.00 land 80.20, P H 0.00 land 73.43, PCS H 0.00 land 81.25; lambda* [2, 1, 2, 1, 2, 2] (1478 s)
+LORAMIX vaihingen DONE
+  G-rep vaihingen L25: retrained LoRA land 81.20 vs recorded 81.11 (limit 1.5) ✅
+  G-rep vaihingen U25: retrained LoRA land 64.02 vs recorded 66.63 (limit 1.5) ⛔
+!! G-rep failed on vaihingen (root cause before anything else)
+LORA_MIX_STOPPED  Sat Dec 12 07:20:24 PM IST 2026
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Sat Dec 12 07:22:27 PM IST 2026
+  GPU free  Sat Dec 12 07:22:27 PM IST 2026
+######## 0 self-tests, records, paths, disk  Sat Dec 12 07:22:27 PM IST 2026
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke  Sat Dec 12 07:23:00 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1/3: mean BCE 0.18894, grad norm 0.262, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.43488, grad norm 0.609, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.19452, grad norm 0.265, lr x0.007 (7 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 0.00 land 43.27, G H 0.00 land 28.83, P H 0.00 land 28.85, SLR H 0.00 land 43.27, DLR H 0.00 land 43.27, PCS H 0.00 land 43.27; lambda* [2, 2, 2, 2, 2, 2] (49 s)
+  smoke ok
+######## 2 runs  Sat Dec 12 07:24:22 PM IST 2026
+#### loveda  Sat Dec 12 07:24:22 PM IST 2026  (0 h so far)
+LORAMIX loveda DONE
+  (reported) loveda U25 draw 0: recorded land-cover 47.35, retrained 48.27
+  (reported) loveda U25 draw 1: recorded land-cover 49.65, retrained 51.61
+  (reported) loveda U25 draw 2: recorded land-cover 50.02, retrained 50.98
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA Lab 59.75 vs recorded 59.20 (limit 1.5) ✅
+#### potsdam  Sat Dec 12 07:24:51 PM IST 2026  (0 h so far)
+LORAMIX potsdam DONE
+  (reported) potsdam U25 draw 0: recorded land-cover 64.27, retrained 69.33
+  (reported) potsdam U25 draw 1: recorded land-cover 73.99, retrained 73.30
+  (reported) potsdam U25 draw 2: recorded land-cover 67.68, retrained 65.89
+  G-rep potsdam L25: retrained LoRA land 79.61 vs recorded 79.07 (limit 1.5) ✅
+  G-rep potsdam U25: retrained LoRA Lab 70.63 vs recorded 71.09 (limit 1.5) ✅
+#### vaihingen  Sat Dec 12 07:25:29 PM IST 2026  (0 h so far)
+LORAMIX vaihingen DONE
+  (reported) vaihingen U25 draw 0: recorded land-cover 62.77, retrained 57.70
+  (reported) vaihingen U25 draw 1: recorded land-cover 75.13, retrained 75.25
+  (reported) vaihingen U25 draw 2: recorded land-cover 61.98, retrained 59.10
+  G-rep vaihingen L25: retrained LoRA land 81.20 vs recorded 81.11 (limit 1.5) ✅
+  G-rep vaihingen U25: retrained LoRA Lab 73.34 vs recorded 74.49 (limit 1.5) ✅
+#### uavid  Sat Dec 12 07:26:04 PM IST 2026  (0 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 uavid d0: LR H 25.87 land 46.94, G H 55.64 land 57.83, P H 58.52 land 58.35, SLR H 22.71 land 48.92, DLR H 60.62 land 61.29, PCS H 66.65 land 67.24; lambda* [0, 2, 0, 2, 1, 0, 2] (1762 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 uavid d1: LR H 29.97 land 50.06, G H 57.26 land 59.25, P H 58.49 land 58.31, SLR H 23.20 land 48.96, DLR H 60.74 land 61.44, PCS H 63.51 land 64.66; lambda* [0, 2, 0, 2, 2, 2, 2] (1661 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 uavid d2: LR H 24.75 land 47.94, G H 50.96 land 56.43, P H 58.47 land 58.29, SLR H 30.61 land 51.72, DLR H 60.98 land 61.82, PCS H 67.69 land 68.63; lambda* [0, 2, 0, 2, 1, 0, 2] (1532 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 uavid d0: LR H 0.00 land 67.98, G H 0.00 land 66.78, P H 0.00 land 58.13, PCS H 0.00 land 69.00; lambda* [0, 1, 2, 2, 1, 1, 1] (1726 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 uavid d1: LR H 0.00 land 67.70, G H 0.00 land 67.72, P H 0.00 land 58.18, PCS H 0.00 land 69.45; lambda* [0, 1, 1, 2, 2, 1, 2] (1682 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 uavid d2: LR H 0.00 land 69.47, G H 0.00 land 67.46, P H 0.00 land 58.03, PCS H 0.00 land 70.53; lambda* [0, 2, 2, 2, 2, 2, 2] (1643 s)
+LORAMIX uavid DONE
+  (reported) uavid U25 draw 0: recorded land-cover 47.15, retrained 46.94
+  (reported) uavid U25 draw 1: recorded land-cover 50.13, retrained 50.06
+  (reported) uavid U25 draw 2: recorded land-cover 48.51, retrained 47.94
+  G-rep uavid L25: retrained LoRA land 68.38 vs recorded 68.36 (limit 1.5) ✅
+  G-rep uavid U25: retrained LoRA Lab 63.95 vs recorded 63.99 (limit 1.5) ✅
+#### dlrsd  Sat Dec 12 10:13:19 PM IST 2026  (2 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+!! dlrsd stopped or budget reached (see /home/priyanshu/fable_outputs/lora_mix/run_dlrsd.txt)
+LORA_MIX_STOPPED  Sat Dec 12 10:14:53 PM IST 2026
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Sat Dec 12 10:20:09 PM IST 2026
+  GPU free  Sat Dec 12 10:20:09 PM IST 2026
+######## 0 self-tests, records, paths, disk  Sat Dec 12 10:20:09 PM IST 2026
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke  Sat Dec 12 10:20:52 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1/3: mean BCE 0.18894, grad norm 0.262, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.43465, grad norm 0.600, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.19507, grad norm 0.267, lr x0.007 (7 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 0.00 land 28.85, G H 0.00 land 28.82, P H 0.00 land 28.85, SLR H 0.00 land 28.85, DLR H 0.00 land 28.85, PCS H 0.00 land 28.85; lambda* [2, 2, 2, 2, 2, 2] (47 s)
+  smoke ok
+######## 2 runs  Sat Dec 12 10:22:13 PM IST 2026
+#### loveda  Sat Dec 12 10:22:13 PM IST 2026  (0 h so far)
+LORAMIX loveda DONE
+  (reported) loveda U25 draw 0: recorded land-cover 47.35, retrained 48.27
+  (reported) loveda U25 draw 1: recorded land-cover 49.65, retrained 51.61
+  (reported) loveda U25 draw 2: recorded land-cover 50.02, retrained 50.98
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA Lab 59.75 vs recorded 59.20 (limit 1.5) ✅
+#### potsdam  Sat Dec 12 10:22:55 PM IST 2026  (0 h so far)
+LORAMIX potsdam DONE
+  (reported) potsdam U25 draw 0: recorded land-cover 64.27, retrained 69.33
+  (reported) potsdam U25 draw 1: recorded land-cover 73.99, retrained 73.30
+  (reported) potsdam U25 draw 2: recorded land-cover 67.68, retrained 65.89
+  G-rep potsdam L25: retrained LoRA land 79.61 vs recorded 79.07 (limit 1.5) ✅
+  G-rep potsdam U25: retrained LoRA Lab 70.63 vs recorded 71.09 (limit 1.5) ✅
+#### vaihingen  Sat Dec 12 10:23:20 PM IST 2026  (0 h so far)
+LORAMIX vaihingen DONE
+  (reported) vaihingen U25 draw 0: recorded land-cover 62.77, retrained 57.70
+  (reported) vaihingen U25 draw 1: recorded land-cover 75.13, retrained 75.25
+  (reported) vaihingen U25 draw 2: recorded land-cover 61.98, retrained 59.10
+  G-rep vaihingen L25: retrained LoRA land 81.20 vs recorded 81.11 (limit 1.5) ✅
+  G-rep vaihingen U25: retrained LoRA Lab 73.34 vs recorded 74.49 (limit 1.5) ✅
+#### uavid  Sat Dec 12 10:23:44 PM IST 2026  (0 h so far)
+LORAMIX uavid DONE
+  (reported) uavid U25 draw 0: recorded land-cover 47.15, retrained 46.94
+  (reported) uavid U25 draw 1: recorded land-cover 50.13, retrained 50.06
+  (reported) uavid U25 draw 2: recorded land-cover 48.51, retrained 47.94
+  G-rep uavid L25: retrained LoRA land 68.38 vs recorded 68.36 (limit 1.5) ✅
+  G-rep uavid U25: retrained LoRA Lab 63.95 vs recorded 63.99 (limit 1.5) ✅
+#### dlrsd  Sat Dec 12 10:24:13 PM IST 2026  (0 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 dlrsd d0: LR H 20.02 land 30.74, G H 27.08 land 32.25, P H 29.69 land 32.44, SLR H 26.13 land 35.77, DLR H 32.49 land 36.57, PCS H 33.95 land 39.00; lambda* [0, 1, 0, 1, 2, 2, 0, 0, 0, 2, 0, 0, 0, 0, 1, 2, 0] (2844 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 dlrsd d1: LR H 24.28 land 35.02, G H 30.03 land 36.61, P H 34.32 land 38.35, SLR H 30.85 land 40.17, DLR H 36.07 land 40.81, PCS H 37.93 land 44.88; lambda* [0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 1, 1, 0, 0, 1, 2, 0] (2798 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 dlrsd d2: LR H 37.78 land 46.74, G H 39.37 land 43.43, P H 38.01 land 42.63, SLR H 31.81 land 44.68, DLR H 39.71 land 46.32, PCS H 48.81 land 55.69; lambda* [0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 1, 0, 0, 2, 0, 2, 0] (2821 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 dlrsd d0: LR H 0.00 land 52.10, G H 0.00 land 45.26, P H 0.00 land 31.21, PCS H 0.00 land 55.96; lambda* [2, 2, 0, 2, 1, 2, 2, 1, 0, 2, 1, 0, 2, 2, 1, 2, 2] (3179 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 dlrsd d1: LR H 0.00 land 47.44, G H 0.00 land 43.54, P H 0.00 land 35.25, PCS H 0.00 land 53.65; lambda* [2, 2, 2, 2, 2, 1, 2, 2, 1, 2, 2, 1, 0, 2, 0, 2, 1] (3247 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 dlrsd d2: LR H 0.00 land 60.33, G H 0.00 land 56.15, P H 0.00 land 40.19, PCS H 0.00 land 64.29; lambda* [2, 1, 2, 2, 1, 1, 1, 2, 0, 2, 1, 1, 2, 2, 2, 2, 2] (3257 s)
+LORAMIX dlrsd DONE
+  (reported) dlrsd U25 draw 0: recorded land-cover 32.01, retrained 30.74
+  (reported) dlrsd U25 draw 1: recorded land-cover 36.31, retrained 35.02
+  (reported) dlrsd U25 draw 2: recorded land-cover 48.19, retrained 46.74
+  G-rep dlrsd L25: retrained LoRA land 53.29 vs recorded 52.97 (limit 1.5) ✅
+  G-rep dlrsd U25: retrained LoRA Lab 47.36 vs recorded 49.19 (limit 1.5) ⛔
+!! G-rep failed on dlrsd (root cause before anything else)
+LORA_MIX_STOPPED  Sun Dec 13 03:27:08 AM IST 2026

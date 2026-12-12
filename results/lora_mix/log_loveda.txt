@@ -1,0 +1,29 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 loveda d0: LR H 36.14 land 48.27, G H 48.87 land 52.27, P H 46.57 land 48.75, SLR H 34.64 land 47.95, DLR H 49.71 land 54.01, PCS H 52.74 land 56.54; lambda* [0, 2, 0, 2, 1, 1, 2] (2472 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 loveda d1: LR H 44.48 land 51.61, G H 48.47 land 51.98, P H 46.76 land 48.66, SLR H 38.39 land 49.22, DLR H 50.04 land 54.14, PCS H 50.42 land 53.98; lambda* [0, 2, 0, 2, 2, 1, 2] (2546 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 loveda d2: LR H 42.34 land 50.98, G H 47.14 land 52.18, P H 44.45 land 44.66, SLR H 38.09 land 49.44, DLR H 50.90 land 54.91, PCS H 50.12 land 54.35; lambda* [0, 2, 0, 1, 2, 1, 2] (2579 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 loveda d0: LR H 0.00 land 55.77, G H 0.00 land 53.73, P H 0.00 land 48.67, PCS H 0.00 land 57.34; lambda* [1, 1, 2, 1, 2, 1, 2] (2687 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 loveda d1: LR H 0.00 land 55.22, G H 0.00 land 54.60, P H 0.00 land 48.81, PCS H 0.00 land 55.62; lambda* [0, 1, 2, 2, 2, 2, 2] (2711 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 loveda d2: LR H 0.00 land 56.67, G H 0.00 land 54.90, P H 0.00 land 44.53, PCS H 0.00 land 57.10; lambda* [0, 2, 2, 1, 2, 2, 2] (2658 s)
