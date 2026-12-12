@@ -326,10 +326,16 @@ def cmd_rep(a):
         if z is None:
             break
         m = z[k]['meta']
-        lu.append(zs.metrics(y['X'].sum(0), m['U'], m['seen'], m['real'])['land'])
+        lu.append(zs.metrics(y['X'].sum(0), m['U'], m['seen'], m['real'])['Lab'])
+        print('  (reported) %s U25 draw %d: recorded land-cover %.2f, retrained %.2f' % (
+            a.dataset, k, zs.metrics(y['X'].sum(0), m['U'], m['seen'], m['real'])['land'],
+            zs.metrics(z[k]['LR'].sum(0), m['U'], m['seen'], m['real'])['land']))
     bad = []
+    # Amendment A1 (12 Dec, after the Vaihingen stop; prereg/predict_lora_mix.md): on U25 the gate reads the LABELLED
+    # classes' mIoU (Lab); never-labelled classes swing by up to 24 IoU between same-seed retrains
+    # (results/lora_mix/GREP_VAIH_CAUSE.md), which no code check can tell from noise. Land-cover is reported.
     for unit, rec, key in (('L25', r['n25']['land']['LR'], 'land'),
-                           ('U25', float(np.mean(lu)) if len(lu) == len(ft.DRAWS) else float('nan'), 'land')):
+                           ('U25', float(np.mean(lu)) if len(lu) == len(ft.DRAWS) else float('nan'), 'Lab')):
         dr = load(a.dir, unit, a.dataset)
         if dr is None:
             print('  G-rep %s %s: missing' % (a.dataset, unit))

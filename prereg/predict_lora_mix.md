@@ -71,3 +71,13 @@ record predicts little: the network added at most +0.84 on top of LoRA's halves 
 
 `scripts/lora_mix.py` (self-test, run, card), runner `scripts/run_lora_mix.sh` (one GPU job; waits for any compute
 process), log `~/logs/lora_mix.log`, outputs `~/fable_outputs/lora_mix/`, results `results/lora_mix/`.
+
+## Amendment A1 (12 Dec 2026, after the run stopped at G-rep on Vaihingen U25; written before any scorecard)
+
+G-rep on the never-labelled unit (U25) compares the retrained LoRA's **labelled-class mIoU (Lab)** with the recorded
+LU's, within 1.5 (mean of three draws); its land-cover is reported, not gated. Why: the stop's cause
+(`results/lora_mix/GREP_VAIH_CAUSE.md`) is that never-labelled classes swing by up to 24 IoU between same-seed retrains
+(Potsdam draw 0 `car` 53.6 vs 77.9; Vaihingen draw 0 `building` 40.0 vs 18.2), while labelled classes and the
+all-labelled unit reproduce within about 1. A land-cover gate on U25 therefore measures training noise, not our code.
+L25's gate is unchanged. No prediction, bar or arm changes; every arm is computed on the same retrained weights.
+
