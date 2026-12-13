@@ -1,0 +1,22 @@
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+  uavid d0 student a: 12 tiles, seed 10, 1202 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  uavid d0 student b: 13 tiles, seed 11, 1228 s
+      step 50/250: mean BCE 0.12499, grad norm 0.115, lr x0.632 (162 s)
+      step 100/250: mean BCE 0.05750, grad norm 0.192, lr x0.447 (328 s)
+      step 150/250: mean BCE 0.04519, grad norm 0.308, lr x0.365 (489 s)
+      step 200/250: mean BCE 0.04213, grad norm 0.092, lr x0.316 (649 s)
+      step 250/250: mean BCE 0.03719, grad norm 0.070, lr x0.014 (812 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.15013, grad norm 1.007, lr x0.632 (153 s)
+      step 100/250: mean BCE 0.08020, grad norm 0.326, lr x0.447 (310 s)
+      step 150/250: mean BCE 0.05923, grad norm 1.074, lr x0.365 (464 s)
+      step 200/250: mean BCE 0.05016, grad norm 0.108, lr x0.316 (621 s)
+      step 250/250: mean BCE 0.04681, grad norm 0.077, lr x0.014 (776 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 70.09 70.67 70.55 69.52 68.04 65.04
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.40 vs Stage C 66.39
+    uavid d0 n25: FTS 70.48, FTh 69.71, FSr 66.40 (EV 70 tiles)
+FUSE uavid DONE

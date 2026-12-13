@@ -1,0 +1,187 @@
+######## waiting for the LoRA-mix runner, then for GPU jobs above 1 GB  Sat Dec 12 10:20:11 PM IST 2026
+  GPU free  Sun Dec 13 03:27:49 AM IST 2026
+######## 0 self-tests, records, paths, disk  Sun Dec 13 03:27:49 AM IST 2026
+  group_b self-test PASS
+  sam3ft_lora self-test PASS
+  sam3ft_fuse self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke (placement, seed offset, shared networks)  Sun Dec 13 03:28:09 AM IST 2026
+      step 2/3: mean BCE 0.25137, grad norm 0.166, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.12396, grad norm 0.086, lr x0.007 (7 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 28.84, FT_A 28.94 (EV 2 tiles); 2.25 s/step, peak 4937 MB
+  smoke: s/step 2.25, exact s/tile 0.78, peak 4937 MB
+      step 3/3: mean BCE 0.32449, grad norm 10.709, lr x0.007 (6 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 1.0 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 88.75 88.66 88.70 89.02 88.89 88.34
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 44.42 vs Stage C 48.71
+    potsdam d0 n25: FTS 59.28, FTh 43.25, FSr 60.71 (EV 2 tiles)
+  smoke ok
+######## 2 B1 matched-layer control  Sun Dec 13 03:30:26 AM IST 2026
+#### place_loveda  Sun Dec 13 03:30:26 AM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 47.33, FT_A 46.82 (EV 300 tiles); 3.65 s/step, peak 5052 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 L25: FT_B 48.09, FT_A 48.35 (EV 300 tiles); 3.65 s/step, peak 5052 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 L25: FT_B 45.01, FT_A 43.64 (EV 300 tiles); 3.66 s/step, peak 5052 MB
+TRAIN loveda L25 DONE
+#### place_potsdam  Sun Dec 13 04:48:46 AM IST 2026  (1 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 69.89, FT_A 70.40 (EV 300 tiles); 1.97 s/step, peak 4937 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L25: FT_B 74.61, FT_A 73.41 (EV 300 tiles); 1.96 s/step, peak 4937 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L25: FT_B 72.34, FT_A 71.89 (EV 300 tiles); 1.97 s/step, peak 4937 MB
+TRAIN potsdam L25 DONE
+#### place_vaihingen  Sun Dec 13 05:31:47 AM IST 2026  (2 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 76.60, FT_A 76.80 (EV 300 tiles); 2.00 s/step, peak 4937 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L25: FT_B 76.47, FT_A 76.42 (EV 300 tiles); 1.94 s/step, peak 4937 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L25: FT_B 76.70, FT_A 76.42 (EV 300 tiles); 1.97 s/step, peak 4937 MB
+TRAIN vaihingen L25 DONE
+#### place_uavid  Sun Dec 13 06:14:06 AM IST 2026  (2 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25: FT_B 63.13, FT_A 59.99 (EV 70 tiles); 3.20 s/step, peak 4965 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L25: FT_B 62.67, FT_A 59.60 (EV 70 tiles); 3.10 s/step, peak 4965 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L25: FT_B 63.16, FT_A 61.92 (EV 70 tiles); 3.09 s/step, peak 4965 MB
+TRAIN uavid L25 DONE
+#### place_dlrsd  Sun Dec 13 07:06:27 AM IST 2026  (3 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25: FT_B 36.72, FT_A 34.53 (EV 300 tiles); 4.82 s/step, peak 4933 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L25: FT_B 39.20, FT_A 41.76 (EV 300 tiles); 4.81 s/step, peak 4933 MB
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L25: FT_B 40.23, FT_A 40.81 (EV 300 tiles); 4.80 s/step, peak 4933 MB
+TRAIN dlrsd L25 DONE
+######## 3 B2 second seed, draw 0  Sun Dec 13 08:44:14 AM IST 2026
+#### seed_lr_loveda  Sun Dec 13 08:44:14 AM IST 2026  (5 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 55.31, FT_A 55.20 (EV 300 tiles); 4.29 s/step, peak 13203 MB
+TRAIN loveda L25 DONE
+#### seed_fts_loveda  Sun Dec 13 09:13:58 AM IST 2026  (5 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 53.89, FTh 51.78, FSr 49.78 (EV 300 tiles)
+FUSE loveda DONE
+#### seed_ftes_loveda  Sun Dec 13 11:55:06 AM IST 2026  (8 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 54.31, FTh 51.61, FSr 49.78 (EV 300 tiles)
+FTES loveda DONE
+#### seed_lr_potsdam  Sun Dec 13 12:50:44 PM IST 2026  (9 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 79.73, FT_A 79.32 (EV 300 tiles); 2.63 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
+#### seed_fts_potsdam  Sun Dec 13 01:09:04 PM IST 2026  (9 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.64 vs Stage C 76.69
+    potsdam d0 n25: FTS 77.44, FTh 76.31, FSr 75.68 (EV 300 tiles)
+FUSE potsdam DONE
+#### seed_ftes_potsdam  Sun Dec 13 02:20:38 PM IST 2026  (10 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.64 vs Stage C 76.69
+    potsdam d0 n25: FTS 78.75, FTh 77.92, FSr 75.68 (EV 300 tiles)
+FTES potsdam DONE
+#### seed_lr_vaihingen  Sun Dec 13 02:51:01 PM IST 2026  (11 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 81.14, FT_A 81.16 (EV 300 tiles); 2.60 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE
+#### seed_fts_vaihingen  Sun Dec 13 03:09:00 PM IST 2026  (11 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.64 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.17, FTh 80.10, FSr 78.64 (EV 300 tiles)
+FUSE vaihingen DONE
+#### seed_ftes_vaihingen  Sun Dec 13 04:21:03 PM IST 2026  (12 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.64 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.09, FTh 79.25, FSr 78.64 (EV 300 tiles)
+FTES vaihingen DONE
+#### seed_lr_uavid  Sun Dec 13 04:51:04 PM IST 2026  (13 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25: FT_B 68.23, FT_A 68.15 (EV 70 tiles); 3.83 s/step, peak 13116 MB
+TRAIN uavid L25 DONE
+#### seed_fts_uavid  Sun Dec 13 05:12:08 PM IST 2026  (13 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.40 vs Stage C 66.39
+    uavid d0 n25: FTS 70.48, FTh 69.71, FSr 66.40 (EV 70 tiles)
+FUSE uavid DONE
+#### seed_ftes_uavid  Sun Dec 13 06:30:47 PM IST 2026  (15 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.40 vs Stage C 66.39
+    uavid d0 n25: FTS 71.14, FTh 70.70, FSr 66.40 (EV 70 tiles)
+FTES uavid DONE
+#### seed_lr_dlrsd  Sun Dec 13 07:09:54 PM IST 2026  (15 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25: FT_B 47.47, FT_A 47.25 (EV 300 tiles); 5.54 s/step, peak 13084 MB
+TRAIN dlrsd L25 DONE
+#### seed_fts_dlrsd  Sun Dec 13 07:46:53 PM IST 2026  (16 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.62 vs Stage C 37.68
+    dlrsd d0 n25: FTS 41.02, FTh 41.02, FSr 37.62 (EV 300 tiles)
+FUSE dlrsd DONE
+#### seed_ftes_dlrsd  Sun Dec 13 09:11:48 PM IST 2026  (17 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.62 vs Stage C 37.68
+    dlrsd d0 n25: FTS 47.77, FTh 47.77, FSr 37.62 (EV 300 tiles)
+FTES dlrsd DONE
+######## 4 scorecard  Sun Dec 13 10:20:55 PM IST 2026
+| P1 | ⭐ | placement carries LoRA's lead: LR − LRA > 0 with interval > 0 on ≥ 3 of 5 | ✅ |
+| P2 |  | low rank on the same layers changes little: interval of LRA − FT contains 0 on ≥ 3 of 5 | ⛔ |
+| S1 | ⭐ | the draw-0 winner among LR, FTS, FTES is the same under both seeds on ≥ 4 of 5 | ⛔ |
+| S2 |  | descriptive: seed 2 − seed 1 per arm (land-cover, scene interval) | — |

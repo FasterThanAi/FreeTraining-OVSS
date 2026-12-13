@@ -1,0 +1,30 @@
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.22977, grad norm 0.213, lr x0.632 (165 s)
+      step 100/250: mean BCE 0.16308, grad norm 0.247, lr x0.447 (324 s)
+      step 150/250: mean BCE 0.15247, grad norm 0.059, lr x0.365 (478 s)
+      step 200/250: mean BCE 0.14752, grad norm 0.047, lr x0.316 (637 s)
+      step 250/250: mean BCE 0.14288, grad norm 0.129, lr x0.014 (799 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25: FT_B 63.13, FT_A 59.99 (EV 70 tiles); 3.20 s/step, peak 4965 MB
+  uavid draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.23891, grad norm 0.147, lr x0.632 (154 s)
+      step 100/250: mean BCE 0.17763, grad norm 0.127, lr x0.447 (304 s)
+      step 150/250: mean BCE 0.16214, grad norm 0.236, lr x0.365 (459 s)
+      step 200/250: mean BCE 0.15554, grad norm 0.066, lr x0.316 (617 s)
+      step 250/250: mean BCE 0.14941, grad norm 0.076, lr x0.014 (774 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L25: FT_B 62.67, FT_A 59.60 (EV 70 tiles); 3.10 s/step, peak 4965 MB
+  uavid draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.22307, grad norm 0.175, lr x0.632 (158 s)
+      step 100/250: mean BCE 0.17105, grad norm 0.172, lr x0.447 (319 s)
+      step 150/250: mean BCE 0.16009, grad norm 0.100, lr x0.365 (472 s)
+      step 200/250: mean BCE 0.15107, grad norm 0.126, lr x0.316 (626 s)
+      step 250/250: mean BCE 0.14554, grad norm 0.303, lr x0.014 (771 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L25: FT_B 63.16, FT_A 61.92 (EV 70 tiles); 3.09 s/step, peak 4965 MB
+TRAIN uavid L25 DONE

@@ -1,0 +1,12 @@
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.14115, grad norm 0.340, lr x0.632 (130 s)
+      step 100/250: mean BCE 0.06611, grad norm 0.727, lr x0.447 (260 s)
+      step 150/250: mean BCE 0.04653, grad norm 0.097, lr x0.365 (388 s)
+      step 200/250: mean BCE 0.03291, grad norm 0.043, lr x0.316 (518 s)
+      step 250/250: mean BCE 0.02469, grad norm 0.061, lr x0.014 (649 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 81.14, FT_A 81.16 (EV 300 tiles); 2.60 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE

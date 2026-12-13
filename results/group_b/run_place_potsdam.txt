@@ -1,0 +1,32 @@
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.19121, grad norm 0.290, lr x0.632 (98 s)
+      step 100/250: mean BCE 0.14337, grad norm 0.131, lr x0.447 (196 s)
+      step 150/250: mean BCE 0.12411, grad norm 0.046, lr x0.365 (296 s)
+      step 200/250: mean BCE 0.11236, grad norm 0.106, lr x0.316 (394 s)
+      step 250/250: mean BCE 0.10392, grad norm 0.157, lr x0.014 (493 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 69.89, FT_A 70.40 (EV 300 tiles); 1.97 s/step, peak 4937 MB
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.27620, grad norm 0.085, lr x0.632 (97 s)
+      step 100/250: mean BCE 0.21314, grad norm 0.132, lr x0.447 (196 s)
+      step 150/250: mean BCE 0.17701, grad norm 0.102, lr x0.365 (293 s)
+      step 200/250: mean BCE 0.12971, grad norm 0.214, lr x0.316 (392 s)
+      step 250/250: mean BCE 0.10585, grad norm 0.182, lr x0.014 (490 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L25: FT_B 74.61, FT_A 73.41 (EV 300 tiles); 1.96 s/step, peak 4937 MB
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.19833, grad norm 0.607, lr x0.632 (96 s)
+      step 100/250: mean BCE 0.14858, grad norm 0.074, lr x0.447 (193 s)
+      step 150/250: mean BCE 0.13300, grad norm 0.124, lr x0.365 (293 s)
+      step 200/250: mean BCE 0.12240, grad norm 0.092, lr x0.316 (392 s)
+      step 250/250: mean BCE 0.11674, grad norm 0.135, lr x0.014 (492 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L25: FT_B 72.34, FT_A 71.89 (EV 300 tiles); 1.97 s/step, peak 4937 MB
+TRAIN potsdam L25 DONE

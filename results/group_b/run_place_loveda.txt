@@ -1,0 +1,29 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.28487, grad norm 0.261, lr x0.632 (184 s)
+      step 100/250: mean BCE 0.22798, grad norm 0.201, lr x0.447 (363 s)
+      step 150/250: mean BCE 0.21891, grad norm 0.243, lr x0.365 (546 s)
+      step 200/250: mean BCE 0.21131, grad norm 0.318, lr x0.316 (727 s)
+      step 250/250: mean BCE 0.20886, grad norm 0.137, lr x0.014 (913 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 47.33, FT_A 46.82 (EV 300 tiles); 3.65 s/step, peak 5052 MB
+  loveda draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.29436, grad norm 0.230, lr x0.632 (182 s)
+      step 100/250: mean BCE 0.24294, grad norm 0.263, lr x0.447 (363 s)
+      step 150/250: mean BCE 0.22991, grad norm 0.252, lr x0.365 (545 s)
+      step 200/250: mean BCE 0.22365, grad norm 0.239, lr x0.316 (727 s)
+      step 250/250: mean BCE 0.21777, grad norm 0.227, lr x0.014 (912 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 L25: FT_B 48.09, FT_A 48.35 (EV 300 tiles); 3.65 s/step, peak 5052 MB
+  loveda draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.32407, grad norm 0.140, lr x0.632 (185 s)
+      step 100/250: mean BCE 0.25908, grad norm 0.469, lr x0.447 (369 s)
+      step 150/250: mean BCE 0.24842, grad norm 0.133, lr x0.365 (552 s)
+      step 200/250: mean BCE 0.24002, grad norm 0.444, lr x0.316 (735 s)
+      step 250/250: mean BCE 0.23444, grad norm 0.392, lr x0.014 (916 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 L25: FT_B 45.01, FT_A 43.64 (EV 300 tiles); 3.66 s/step, peak 5052 MB
+TRAIN loveda L25 DONE

@@ -1,0 +1,12 @@
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.14800, grad norm 0.183, lr x0.632 (133 s)
+      step 100/250: mean BCE 0.06198, grad norm 0.253, lr x0.447 (264 s)
+      step 150/250: mean BCE 0.04009, grad norm 0.100, lr x0.365 (394 s)
+      step 200/250: mean BCE 0.02960, grad norm 0.056, lr x0.316 (525 s)
+      step 250/250: mean BCE 0.02404, grad norm 0.076, lr x0.014 (658 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 79.73, FT_A 79.32 (EV 300 tiles); 2.63 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
