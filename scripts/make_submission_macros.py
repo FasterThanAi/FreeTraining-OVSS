@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='Dlr', openearthmap='Oem')
 SRC = dict(yan='yan_sc/yan_sc.json', ftes='sam3ft/sam3ft_ftes.json', lora='sam3ft/sam3ft_lora.json',
            fss='fss_sam3/fss_sam3.json', oem='oem_equal/oem_equal.json', time='label_time/label_time.json',
-           lrs='sam3ft/sam3ft_lrs.json')
+           lrs='sam3ft/sam3ft_lrs.json', gb='group_b/group_b.json', mix='lora_mix/lora_mix.json')
 NAME = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
 WORD = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 0: 'none'}
 
@@ -211,6 +211,51 @@ def build():
                 NAME[ds], r['best'], r['land'][r['best']], r['second'], r['land'][r['second']],
                 ci(r['best_minus_second']), 'yes' if r['resolved'] else 'tie'))
         M['subRankRows'] = '\n'.join(rows)
+    g = load('gb')
+    if g:
+        have.append('gb')
+        pl, se = g['place'], g['seed']
+        a = [v['LR_LRA'][0] for v in pl.values()]
+        b = [v['LRA_FT'][0] for v in pl.values()]
+        M['gbLRLRALo'], M['gbLRLRAHi'] = sg(min(a)), sg(max(a))
+        M['gbLRLRAN'] = WORD[sum(v['LR_LRA'][1] > 0 for v in pl.values())]
+        M['gbLRAFTLo'], M['gbLRAFTHi'] = sg(max(b)), sg(min(b))      # least and most negative
+        M['gbLRAFTBelowN'] = WORD[sum(v['LRA_FT'][2] < 0 for v in pl.values())]
+        M['gbLRALove'] = f"{pl['loveda']['land']['LRA']:.2f}"
+        M['gbFlipN'] = WORD[sum(v['win1'] != v['win2'] for v in se.values())]
+        M['gbFlipNames'] = ' and '.join(NAME[d] for d, v in se.items() if v['win1'] != v['win2'])
+        M['gbSeedMax'] = f"{max(abs(x[0]) for v in se.values() for x in v['diff'].values()):.2f}"
+        rows = []
+        for d, v in pl.items():
+            la = v['land']
+            rows.append('%s & %.2f & %.2f & %.2f & %s & %s \\\\' % (NAME[d], la['FT'], la['LRA'], la['LR'], ci(v['LR_LRA']), ci(v['LRA_FT'])))
+        M['subPlaceRows'] = '\n'.join(rows)
+        rows = []
+        for d, v in se.items():
+            s1, s2 = v['seed1'], v['seed2']
+            rows.append('%s & %.2f / %.2f & %.2f / %.2f & %.2f / %.2f & %s / %s \\\\' % (
+                NAME[d], s1['LR'], s2['LR'], s1['FTS'], s2['FTS'], s1['FTES'], s2['FTES'], v['win1'], v['win2']))
+        M['subSeedRows'] = '\n'.join(rows)
+        preds('gb', g, M)
+    mx = load('mix')
+    if mx:
+        have.append('mix')
+        U = mx['per']['U25']
+        L = mx['per']['L25']
+        gu = {d: U[d]['d'] for d in U}
+        M['mixUN'] = WORD[sum(v[1] > 0 and v[0] >= 1.0 for v in gu.values())]
+        M['mixULo'], M['mixUHi'] = sg(min(v[0] for v in gu.values())), sg(max(v[0] for v in gu.values()))
+        for d in U:
+            M['mixU' + TAG[d]] = ci(U[d]['d'])
+            M['mixL' + TAG[d]] = ci(L[d]['d'])
+        M['mixLLo'], M['mixLHi'] = sg(min(L[d]['d'][0] for d in L)), sg(max(L[d]['d'][0] for d in L))
+        rows = []
+        for d in U:
+            m = U[d]['mean']
+            rows.append('%s & %.2f & %.2f & %.2f & %.2f & %.2f & %s (%s) & %s \\\\' % (
+                NAME[d], m['P'], m['LR'], m['DLR'], m['G'], m['PCS'], ci(U[d]['d']), U[d]['bar'], ci(L[d]['d'])))
+        M['subMixRows'] = '\n'.join(rows)
+        preds('mix', mx, M)
     table_rows(M, have)
     return M, have
 

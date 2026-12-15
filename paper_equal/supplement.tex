@@ -956,6 +956,63 @@ dataset & best & runner-up & best \(-\) runner-up & resolved \\
 \end{tabular}}
 \end{table}
 
+\paragraph{Where LoRA's lead comes from, and the training seed}
+Table~\ref{tab:s_place}: LoRA with the same rank, learning rate, tiles and seeds, placed only on the layers the
+fine-tune trains (LRA: 1.3M adapter weights, none in the image encoder, the vision neck's convolutions not adaptable),
+against LoRA in every block (LR) and the fine-tune (FT); 25 tiles, three draws. Table~\ref{tab:s_seed}: LR and the two
+fused fine-tunes retrained with a second seed on draw 0 (the fused arms' networks were shared between FTS and FTES,
+same seeds; their Stage~C reproduction gate held within 0.06). Both runs were pre-registered
+(\texttt{prereg/predict\_lora\_place.md}, \texttt{prereg/predict\_seed2.md}); causes of the failed predictions in
+\texttt{results/group\_b/FAIL\_CAUSE.md}.
+
+\begin{table}[t]\centering\small
+\caption{Adapter placement at 25 tiles (land-cover mIoU, mean of three draws, 95\% scene intervals).}
+\label{tab:s_place}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+dataset & FT & LRA & LR & LR \(-\) LRA & LRA \(-\) FT \\
+\midrule
+\subPlaceRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]\centering\small
+\caption{Second training seed, draw 0, 25 tiles (land-cover mIoU, seed 1 / seed 2) and the best arm under each.}
+\label{tab:s_seed}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+dataset & LR & FTS & FTES & best \\
+\midrule
+\subSeedRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Mixing zero-label and adapted weights per class (a ceiling)}
+Table~\ref{tab:s_mix}: for each class the score is taken from the zero-label weights, the LoRA weights, or their
+average (\(\lambda\in\{0,0.5,1\}\)), the choice made with hindsight on the evaluation tiles (PC\(^*\), pre-registered
+as a ceiling, \texttt{prereg/predict\_lora\_mix.md}). Never-labelled unit (a third of the classes unlabelled, H) and
+all-labelled unit (land-cover). Bars: zero-label (P), LoRA (LR), LoRA with deferral (DLR), a global \(\lambda\) (G).
+A rule fixed from the labelled pixels alone is pre-registered and running.
+
+\begin{table*}[t]\centering\small
+\caption{Per-class mixing ceiling. Left: never-labelled unit, H, mean of three draws; PC\(^*\) minus the best bar with
+95\% scene interval. Right: all classes labelled, PC\(^*\) minus LoRA (land-cover).}
+\label{tab:s_mix}
+\begin{tabular}{lccccccc}
+\toprule
+dataset & P & LR & DLR & G & PC\(^*\) & PC\(^*\) \(-\) best bar & all labelled: PC\(^*\) \(-\) LR \\
+\midrule
+\subMixRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \paragraph{All-class mIoU and cost of the adapted arms}
 Table~\ref{tab:s_full} gives mIoU over all classes (catch-all included) at 25 tiles. Cost per training step and peak
 GPU memory: the fine-tune after the encoders \ftStepLo{}--\ftStepHi{}\,s at \ftGB{}\,GB, the deeper fine-tune
@@ -1058,7 +1115,10 @@ would lose fewer never-labelled classes; LoRA was ahead on \lrLRFTN{} and lost m
 would help the zero-label model on three datasets; they did on \fsHelpN{}. On OpenEarthMap we predicted that the
 network would add to the fine-tune; its interval contains zero. We predicted that the network would add to LoRA, that
 LoRA would be the better fine-tune inside the fused arm, and that LoRA fused would be the best arm on three datasets;
-all three failed. In each case the pre-registered consequence was applied, and no second variant was tried on the same
+all three failed. In the review-response runs we predicted that low rank on the fine-tune's layers would match the
+fine-tune; it was below it on \gbLRAFTBelowN{} datasets, a comparison of unequal capacity (Sec.~\ref{sec:s_new}).
+We predicted that the 25-tile winner among LoRA and the two fused fine-tunes would be the same under a second seed on
+four datasets; it changed on \gbFlipN{}. In each case the pre-registered consequence was applied, and no second variant was tried on the same
 unit.
 
 \section{What is released}
