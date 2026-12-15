@@ -43,7 +43,8 @@ OLD_NB, NEW_NB = 'if bad or nb == 0:', 'if bad:'
 if PLACE_AFTER:
     NEED = ['transformer']
 OLD_NEED = "need = ['transformer', 'segmentation_head', 'neck'] + (['trunk'] if spec['top'] else [])"
-UNITS = {'L25': 1.0, 'L25lr025': 0.25, 'L25lr4': 4.0}
+UNITS = {'L25': ('n25', 1.0), 'L25lr025': ('n25', 0.25), 'L25lr4': ('n25', 4.0),
+         'L5': ('n5', 1.0), 'L200': ('n200', 1.0)}      # tag -> (FT unit whose tiles, steps and seed are used, lr x)
 REC = Path('~/fable_outputs/sam3ft').expanduser()
 REC_U = Path('~/fable_outputs/sam3ft_anchor25').expanduser()
 LOSING = ['loveda', 'vaihingen', 'uavid', 'dlrsd']
@@ -139,8 +140,8 @@ def make_train():
 
 def unit_spec_lora(tag, _orig=ft.unit_spec):
     if tag in UNITS:
-        s = dict(_orig('n25'))
-        s['lr'] = UNITS[tag]
+        s = dict(_orig(UNITS[tag][0]))
+        s['lr'] = UNITS[tag][1]
         return s
     return _orig(tag)
 

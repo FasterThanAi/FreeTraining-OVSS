@@ -83,6 +83,17 @@ def conf_defer(D):
     return np.stack(out)
 
 
+K_SHARE = 0.01      # rule K (prereg/predict_lora_mix_rule.md): a labelled class under 1 % of the labelled pixels -> 0.5
+
+
+def rule_k(cnt, nc):
+    """Deployable lambda index per class from the 25 tiles' labelled-pixel counts only: 0 (published weights) for a
+    class with no labelled pixel, 1 (lambda 0.5) for a class under K_SHARE of the labelled pixels, else 2 (LoRA)."""
+    cnt = np.asarray(cnt, float)[:nc]
+    tot = max(cnt.sum(), 1.0)
+    return [0 if cnt[c] == 0 else (1 if cnt[c] < K_SHARE * tot else 2) for c in range(nc)]
+
+
 def objective(C, D):
     m = zs.metrics(C.sum(0), D['U'], D['seen'], D['real'])
     return m['H'] if len(D['U']) else m['land']
@@ -131,7 +142,7 @@ def cmd_run(a):
     first = True
     for unit in a.units.split(','):
         for d in [int(x) for x in a.draws.split(',')]:
-            f = out / ('MX_%s_%s_d%d.npz' % (unit, a.dataset, d))
+            f = out / (('MXK_%s_%s_d%d.npz' if a.load else 'MX_%s_%s_d%d.npz') % (unit, a.dataset, d))
             if f.exists() and not a.limit:
                 log('  %s %s draw %d: done before' % (unit, a.dataset, d))
                 continue
@@ -153,14 +164,22 @@ def cmd_run(a):
                 first = False
             _, trained = ft.param_groups(G.sam, 0)
             snap = ft.snapshot(trained)
-            _, info = ft.train_ft(G, cal, lambda s: sb.img_of(s, img_cal), lambda s: load_tile(S['files_cal'][s], 1)[1],
-                                  spec, seed=seed, ignore=U, skip=skip, log=log, steps=3 if a.limit else None)
-            lo = info['loss']
-            if not a.limit and not (len(lo) >= 2 and lo[-1] < lo[0]):
-                ft.restore(trained, snap)
-                raise SystemExit('⛔ G-loss: the training loss did not fall (%s)' % lo)
-            if not a.limit:
-                torch.save({n: p.detach().cpu() for n, p in trained}, out / ('W_%s_%s_d%d.pt' % (unit, a.dataset, d)))
+            if a.load:       # rule run: the saved adapters of the ceiling run (prereg/predict_lora_mix_rule.md)
+                import sam3ft_ens as en
+                wf = Path(a.load).expanduser() / ('W_%s_%s_d%d.pt' % (unit, a.dataset, d))
+                if not wf.is_file():
+                    raise SystemExit('⛔ G-W: no saved adapters %s' % wf)
+                en.load_weights(trained, torch.load(wf, map_location='cpu'))
+                lo, info = [], dict(loaded=str(wf))
+            else:
+                _, info = ft.train_ft(G, cal, lambda s: sb.img_of(s, img_cal), lambda s: load_tile(S['files_cal'][s], 1)[1],
+                                      spec, seed=seed, ignore=U, skip=skip, log=log, steps=3 if a.limit else None)
+                lo = info['loss']
+                if not a.limit and not (len(lo) >= 2 and lo[-1] < lo[0]):
+                    ft.restore(trained, snap)
+                    raise SystemExit('⛔ G-loss: the training loss did not fall (%s)' % lo)
+                if not a.limit:
+                    torch.save({n: p.detach().cpu() for n, p in trained}, out / ('W_%s_%s_d%d.pt' % (unit, a.dataset, d)))
             # ---- G-lambda0: with the trained adapters scaled to 0 the model is the published one
             ad.scale = 0.0
             ft.gate_init(G, S, img_ev, log, 'G-lambda0')
@@ -196,6 +215,9 @@ def cmd_run(a):
                 arms['DLR'] = conf_defer(D)
             lv_star, best = ascend(D, lv_LR)
             arms['PCS'] = conf_cfg(D, lv_star)[0]
+            cnt0 = np.bincount(np.concatenate(D['cal_g']) - 1, minlength=nc)[:nc]
+            lv_K = rule_k(cnt0, nc)
+            arms['K'] = conf_cfg(D, lv_K)[0]
             # G-px on LR: the histogram route equals the per-pixel decisions on every evaluation tile
             _, tLR = conf_cfg(D, lv_LR)
             for R, g, C in zip(D['ev'], D['ev_g'], arms['LR']):
@@ -209,7 +231,7 @@ def cmd_run(a):
                 log('  smoke ok')
                 return
             np.savez_compressed(f, ev=np.array(ev), **arms, meta=json.dumps(dict(
-                U=U, seen=D['seen'], real=real, nc=nc, bg=bg, lam_star=[LAMS[i] for i in lv_star],
+                U=U, seen=D['seen'], real=real, nc=nc, bg=bg, lam_star=[LAMS[i] for i in lv_star], lam_K=[LAMS[i] for i in lv_K],
                 cal_pixels=cnt.tolist(), classes=S['rec']['classes'], info=dict(loss=lo, s_per_step=info.get('s_per_step')),
                 peak_mb=torch.cuda.max_memory_allocated() / 2 ** 20)))
     log('LORAMIX %s DONE' % a.dataset)
@@ -431,6 +453,8 @@ def selftest(_a):
     check(best >= max(grid.values()) - 1.0, 'ascent within 1.0 of the full-grid optimum on the toy (%.2f vs %.2f)'
           % (best, max(grid.values())))
     check(lv[0] in (0, 1), 'the labelled class that steals the never-labelled pixels gets λ < 1 (λ index %d)' % lv[0])
+    check(rule_k([0, 5, 2000, 30], 4) == [0, 1, 2, 2] and rule_k([0, 0, 10, 10], 4) == [0, 0, 2, 2],
+          'rule K: no labelled pixel -> 0, under 1 %% -> 0.5, else 1 (%s)' % rule_k([0, 5, 2000, 30], 4))
     print('LORA-MIX-SELFTEST', 'PASS' if all(ok) else 'FAIL')
     return all(ok)
 
@@ -448,6 +472,7 @@ def main():
     p.add_argument('--units', default='U25,L25')
     p.add_argument('--draws', default='0,1,2')
     p.add_argument('--limit', type=int, default=0)
+    p.add_argument('--load', default='', help='folder of saved adapters W_<unit>_<ds>_d<k>.pt (rule run: no training)')
     p.add_argument('--fair-dir', default=str(pc.FAIR))
     p.add_argument('--alt-root', default='~/outputs/resolve_hist')
     p = sp.add_parser('card')
