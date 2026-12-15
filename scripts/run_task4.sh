@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Task 4 (15 Dec): rule K on saved LoRA adapters (prereg/predict_lora_mix_rule.md), then LoRA at 5 and 200 tiles
-#   (prereg/predict_lora_budgets.md). GPU, segov3. Budgets: rule 6 h, budgets 22 h (GPU time).
+#   (prereg/predict_lora_budgets.md). GPU, segov3. Budgets: rule 11 h (amendment A1), budgets 22 h (GPU time).
 #   nohup bash scripts/run_task4.sh > ~/logs/task4.log 2>&1 &
 set -u -o pipefail
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less fragmentation, same computation (DECISIONS row 41)
@@ -11,7 +11,7 @@ RES=$REPO/results/task4
 ONLY=${ONLY:-loveda potsdam vaihingen uavid dlrsd}
 UAVID_ROOT=${UAVID_ROOT:-$HOME/data/uavid}
 UAVID_REAL=${UAVID_REAL:-$HOME/data/uavid_train_real}
-BUDGET_R=${BUDGET_R:-6}; BUDGET_B=${BUDGET_B:-22}
+BUDGET_R=${BUDGET_R:-11}; BUDGET_B=${BUDGET_B:-22}
 X="$REPO/scripts/lora_mix.py"
 FILT="Warning|warn\(|^ *from |recompute_context|no stride recorded|step [0-9]+/2000"
 die() { echo "!! $*"; echo "TASK4_STOPPED  $(date)"; exit 1; }

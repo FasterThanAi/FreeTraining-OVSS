@@ -26,3 +26,9 @@ ceiling arm PC* reproduces the recorded ceiling run per unit within 0.01 (same w
 **Consequence.** K1 holds: rule K is reported as a method candidate with its limits (one rule, one threshold). K1 fails:
 per-class mixing stays a measured ceiling; no rule is claimed. Files: `scripts/lora_mix.py` (`--load`), card
 `scripts/task4.py`, runner `scripts/run_task4.sh`, outputs `~/fable_outputs/lora_mix/MXK_*`.
+
+## Amendment A1 (15 Dec 2026, 20:10; before any rule result was read)
+Budget only. Scoring takes about 18 min per unit-draw (the ceiling run's pace: every λ configuration is scored on all
+evaluation tiles), so 30 unit-draws need about 9 h, not the 6 h the runner allowed (my estimate, not a run fault).
+The runner was stopped after four completed unit-draws (kept, skipped on restart; no MXK file or rule score was
+opened) and relaunched with a rule budget of 11 h. Predictions, gates, rule and threshold unchanged.
