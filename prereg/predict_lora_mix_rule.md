@@ -32,3 +32,9 @@ Budget only. Scoring takes about 18 min per unit-draw (the ceiling run's pace: e
 evaluation tiles), so 30 unit-draws need about 9 h, not the 6 h the runner allowed (my estimate, not a run fault).
 The runner was stopped after four completed unit-draws (kept, skipped on restart; no MXK file or rule score was
 opened) and relaunched with a rule budget of 11 h. Predictions, gates, rule and threshold unchanged.
+
+## Amendment A2 (16 Dec 2026, 02:05; after the faulty U25 numbers were seen)
+Code fault, not a rule change (`results/task4/RULEK_CAUSE.md`): the first run counted ignored classes' pixels from the
+full ground truth, so U25 never applied the pre-registered rule. U25 is rescored with the rule as written above,
+on the same saved adapters, with the same gates (G-ceil exact). Because the faulty U25 numbers were seen before the
+fix, this is reported; the rule, its 1 % threshold, K1-K3 and the bars are unchanged, and no other variant is tried.

@@ -86,10 +86,13 @@ def conf_defer(D):
 K_SHARE = 0.01      # rule K (prereg/predict_lora_mix_rule.md): a labelled class under 1 % of the labelled pixels -> 0.5
 
 
-def rule_k(cnt, nc):
+def rule_k(cnt, nc, unlabelled=()):
     """Deployable lambda index per class from the 25 tiles' labelled-pixel counts only: 0 (published weights) for a
-    class with no labelled pixel, 1 (lambda 0.5) for a class under K_SHARE of the labelled pixels, else 2 (LoRA)."""
-    cnt = np.asarray(cnt, float)[:nc]
+    class with no labelled pixel, 1 (lambda 0.5) for a class under K_SHARE of the labelled pixels, else 2 (LoRA).
+    `unlabelled`: classes whose pixels the unit ignores in training (U25); they have no labelled pixel, whatever the
+    full ground truth holds (amendment A2: the first rule run counted them from the full ground truth)."""
+    cnt = np.asarray(cnt, float)[:nc].copy()
+    cnt[list(unlabelled)] = 0
     tot = max(cnt.sum(), 1.0)
     return [0 if cnt[c] == 0 else (1 if cnt[c] < K_SHARE * tot else 2) for c in range(nc)]
 
@@ -216,7 +219,7 @@ def cmd_run(a):
             lv_star, best = ascend(D, lv_LR)
             arms['PCS'] = conf_cfg(D, lv_star)[0]
             cnt0 = np.bincount(np.concatenate(D['cal_g']) - 1, minlength=nc)[:nc]
-            lv_K = rule_k(cnt0, nc)
+            lv_K = rule_k(cnt0, nc, U)
             arms['K'] = conf_cfg(D, lv_K)[0]
             # G-px on LR: the histogram route equals the per-pixel decisions on every evaluation tile
             _, tLR = conf_cfg(D, lv_LR)
@@ -453,6 +456,8 @@ def selftest(_a):
     check(best >= max(grid.values()) - 1.0, 'ascent within 1.0 of the full-grid optimum on the toy (%.2f vs %.2f)'
           % (best, max(grid.values())))
     check(lv[0] in (0, 1), 'the labelled class that steals the never-labelled pixels gets λ < 1 (λ index %d)' % lv[0])
+    check(rule_k([500, 5, 2000, 30], 4, [0]) == [0, 1, 2, 2] and rule_k([500, 400, 2000, 30], 4, [0, 1])[:2] == [0, 0],
+          'rule K: classes ignored in training count as unlabelled even if the ground truth holds them (amendment A2)')
     check(rule_k([0, 5, 2000, 30], 4) == [0, 1, 2, 2] and rule_k([0, 0, 10, 10], 4) == [0, 0, 2, 2],
           'rule K: no labelled pixel -> 0, under 1 %% -> 0.5, else 1 (%s)' % rule_k([0, 5, 2000, 30], 4))
     print('LORA-MIX-SELFTEST', 'PASS' if all(ok) else 'FAIL')
