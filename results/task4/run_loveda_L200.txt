@@ -1,0 +1,10 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L200: FT_B 62.66, FT_A 62.11 (EV 300 tiles); 2.90 s/step, peak 13203 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 L200: FT_B 63.02, FT_A 62.92 (EV 300 tiles); 2.89 s/step, peak 13203 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 L200: FT_B 62.21, FT_A 61.88 (EV 300 tiles); 2.92 s/step, peak 13203 MB

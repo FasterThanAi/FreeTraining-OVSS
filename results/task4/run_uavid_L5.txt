@@ -1,0 +1,10 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L5: FT_B 66.33, FT_A 66.26 (EV 70 tiles); 2.78 s/step, peak 13116 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L5: FT_B 64.12, FT_A 64.70 (EV 70 tiles); 2.70 s/step, peak 13116 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L5: FT_B 63.21, FT_A 63.21 (EV 70 tiles); 2.72 s/step, peak 13116 MB
