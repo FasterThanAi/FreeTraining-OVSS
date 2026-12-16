@@ -12,3 +12,10 @@
   loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅

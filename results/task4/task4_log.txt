@@ -1,28 +1,30 @@
-######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Tue Dec 15 08:06:42 PM IST 2026
-  GPU free  Tue Dec 15 08:06:42 PM IST 2026
-######## 0 self-tests, records, paths, disk  Tue Dec 15 08:06:42 PM IST 2026
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Wed Dec 16 07:23:35 PM IST 2026
+  GPU free  Wed Dec 16 07:23:36 PM IST 2026
+######## 0 self-tests, records, paths, disk  Wed Dec 16 07:23:36 PM IST 2026
   task4 self-test PASS
   lora_mix self-test PASS
   sam3ft_lora self-test PASS
   sam3_finetune self-test PASS
-######## 1 smoke: rule K on saved adapters (potsdam U25 draw 0, 2 tiles), LoRA L5 (2 tiles, 3 steps)  Tue Dec 15 08:07:05 PM IST 2026
+######## 1 smoke: rule K on saved adapters (potsdam U25 draw 0, 2 tiles), LoRA L5 (2 tiles, 3 steps)  Wed Dec 16 07:23:59 PM IST 2026
   note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
   potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
   en.load_weights(trained, torch.load(wf, map_location='cpu'))
   potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  U25 potsdam d0: LR H 0.00 land 38.99, G H 0.00 land 40.54, P H 0.00 land 28.85, SLR H 0.00 land 51.97, DLR H 0.00 land 51.97, PCS H 0.00 land 38.99, K H 0.00 land 38.99; lambda* [2, 2, 2, 2, 2, 2] (27 s)
+  U25 potsdam d0: LR H 0.00 land 38.99, G H 0.00 land 40.54, P H 0.00 land 28.85, SLR H 0.00 land 51.97, DLR H 0.00 land 51.97, PCS H 0.00 land 38.99, K H 0.00 land 51.97; lambda* [2, 2, 2, 2, 2, 2] (26 s)
   smoke ok
   potsdam draw 0 L5: 2 tiles, 3 steps, lr x1, top blocks 0
-      step 1/3: mean BCE 0.12498, grad norm 0.173, lr x0.007 (2 s)
-      step 2/3: mean BCE 0.16049, grad norm 0.171, lr x0.010 (4 s)
-      step 3/3: mean BCE 0.12155, grad norm 0.554, lr x0.007 (6 s)
+      step 1/3: mean BCE 0.12498, grad norm 0.173, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.16057, grad norm 0.169, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.12162, grad norm 0.173, lr x0.007 (6 s)
       G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
   potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 0 L5: FT_B 28.76, FT_A 28.91 (EV 2 tiles); 2.03 s/step, peak 13088 MB
-  smoke: s/step 2.03, exact s/tile 0.81, peak 13088 MB
-######## 2 rule K (no training)  Tue Dec 15 08:08:33 PM IST 2026
+    potsdam draw 0 L5: FT_B 28.77, FT_A 28.94 (EV 2 tiles); 2.11 s/step, peak 13088 MB
+  smoke: s/step 2.11, exact s/tile 0.80, peak 13088 MB
+######## 2 rule K (no training)  Wed Dec 16 07:25:25 PM IST 2026
   loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
@@ -30,12 +32,6 @@
 LORAMIX loveda DONE
   G-ceil loveda: PC* equals the ceiling run on 6 of 6 ✅
   potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
-  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
@@ -51,21 +47,9 @@ LORAMIX potsdam DONE
   vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
 LORAMIX vaihingen DONE
   G-ceil vaihingen: PC* equals the ceiling run on 6 of 6 ✅
   uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
-  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
@@ -81,139 +65,14 @@ LORAMIX uavid DONE
   dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
   dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
   dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
 LORAMIX dlrsd DONE
   G-ceil dlrsd: PC* equals the ceiling run on 6 of 6 ✅
-######## 3 LoRA at 5 tiles, then 200 tiles  Wed Dec 16 01:45:23 AM IST 2026
-#### loveda L5  Wed Dec 16 01:45:23 AM IST 2026  (0 h so far)
-  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    loveda draw 0 L5: FT_B 45.04, FT_A 45.59 (EV 300 tiles); 3.02 s/step, peak 13203 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    loveda draw 1 L5: FT_B 45.67, FT_A 46.41 (EV 300 tiles); 2.94 s/step, peak 13203 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    loveda draw 2 L5: FT_B 45.85, FT_A 46.05 (EV 300 tiles); 2.97 s/step, peak 13203 MB
-TRAIN loveda L5 DONE
-#### potsdam L5  Wed Dec 16 02:46:39 AM IST 2026  (1 h so far)
-  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 0 L5: FT_B 75.82, FT_A 75.76 (EV 300 tiles); 1.87 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 1 L5: FT_B 75.53, FT_A 75.29 (EV 300 tiles); 1.92 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 2 L5: FT_B 71.11, FT_A 71.37 (EV 300 tiles); 1.91 s/step, peak 13088 MB
-TRAIN potsdam L5 DONE
-#### vaihingen L5  Wed Dec 16 03:25:18 AM IST 2026  (1 h so far)
-  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    vaihingen draw 0 L5: FT_B 76.94, FT_A 77.22 (EV 300 tiles); 1.98 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    vaihingen draw 1 L5: FT_B 77.74, FT_A 77.76 (EV 300 tiles); 1.85 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    vaihingen draw 2 L5: FT_B 76.74, FT_A 76.91 (EV 300 tiles); 1.97 s/step, peak 13088 MB
-TRAIN vaihingen L5 DONE
-#### uavid L5  Wed Dec 16 04:04:03 AM IST 2026  (2 h so far)
-  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    uavid draw 0 L5: FT_B 66.33, FT_A 66.26 (EV 70 tiles); 2.78 s/step, peak 13116 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    uavid draw 1 L5: FT_B 64.12, FT_A 64.70 (EV 70 tiles); 2.70 s/step, peak 13116 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    uavid draw 2 L5: FT_B 63.21, FT_A 63.21 (EV 70 tiles); 2.72 s/step, peak 13116 MB
-TRAIN uavid L5 DONE
-#### dlrsd L5  Wed Dec 16 04:45:40 AM IST 2026  (3 h so far)
-  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    dlrsd draw 0 L5: FT_B 36.44, FT_A 36.80 (EV 300 tiles); 3.72 s/step, peak 13084 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    dlrsd draw 1 L5: FT_B 42.31, FT_A 42.00 (EV 300 tiles); 3.94 s/step, peak 13084 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    dlrsd draw 2 L5: FT_B 42.08, FT_A 41.86 (EV 300 tiles); 3.59 s/step, peak 13084 MB
-TRAIN dlrsd L5 DONE
-#### loveda L200  Wed Dec 16 05:58:50 AM IST 2026  (4 h so far)
-  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    loveda draw 0 L200: FT_B 62.66, FT_A 62.11 (EV 300 tiles); 2.90 s/step, peak 13203 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    loveda draw 1 L200: FT_B 63.02, FT_A 62.92 (EV 300 tiles); 2.89 s/step, peak 13203 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    loveda draw 2 L200: FT_B 62.21, FT_A 61.88 (EV 300 tiles); 2.92 s/step, peak 13203 MB
-TRAIN loveda L200 DONE
-#### potsdam L200  Wed Dec 16 09:00:57 AM IST 2026  (7 h so far)
-  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 0 L200: FT_B 84.33, FT_A 84.40 (EV 300 tiles); 1.91 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 1 L200: FT_B 83.07, FT_A 83.28 (EV 300 tiles); 1.93 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    potsdam draw 2 L200: FT_B 85.45, FT_A 85.39 (EV 300 tiles); 1.93 s/step, peak 13088 MB
-TRAIN potsdam L200 DONE
-#### vaihingen L200  Wed Dec 16 11:00:14 AM IST 2026  (9 h so far)
-  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    vaihingen draw 0 L200: FT_B 83.90, FT_A 83.83 (EV 300 tiles); 1.97 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    vaihingen draw 1 L200: FT_B 84.11, FT_A 84.15 (EV 300 tiles); 1.88 s/step, peak 13088 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    vaihingen draw 2 L200: FT_B 83.15, FT_A 83.19 (EV 300 tiles); 1.92 s/step, peak 13088 MB
-TRAIN vaihingen L200 DONE
-#### uavid L200  Wed Dec 16 12:59:37 PM IST 2026  (11 h so far)
-  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    uavid draw 0 L200: FT_B 71.66, FT_A 71.59 (EV 70 tiles); 2.71 s/step, peak 13116 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    uavid draw 1 L200: FT_B 71.42, FT_A 71.37 (EV 70 tiles); 2.68 s/step, peak 13116 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    uavid draw 2 L200: FT_B 71.21, FT_A 71.19 (EV 70 tiles); 2.43 s/step, peak 13116 MB
-TRAIN uavid L200 DONE
-#### dlrsd L200  Wed Dec 16 03:34:23 PM IST 2026  (13 h so far)
-  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    dlrsd draw 0 L200: FT_B 69.95, FT_A 69.60 (EV 300 tiles); 3.72 s/step, peak 13084 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    dlrsd draw 1 L200: FT_B 70.96, FT_A 71.16 (EV 300 tiles); 3.72 s/step, peak 13084 MB
-      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
-  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
-    dlrsd draw 2 L200: FT_B 73.90, FT_A 74.18 (EV 300 tiles); 3.70 s/step, peak 13084 MB
-TRAIN dlrsd L200 DONE
-######## 4 scorecard  Wed Dec 16 07:22:27 PM IST 2026
-| K1 | ⭐ | never-labelled unit: K − best bar on H > 0 with interval > 0 on ≥ 3 of 5 | — |
-| K2 |  | all labelled: K − LR on land-cover ≥ −0.3 on ≥ 4 of 5 | — |
-| K3 |  | K recovers ≥ half of the ceiling's gain over the best bar on ≥ 3 of 5 | — |
+######## 3 LoRA at 5 tiles, then 200 tiles  Wed Dec 16 10:50:23 PM IST 2026
+  budget of 0 h reached before loveda L5: card scores what is done
+######## 4 scorecard  Wed Dec 16 10:50:23 PM IST 2026
+| K1 | ⭐ | never-labelled unit: K − best bar on H > 0 with interval > 0 on ≥ 3 of 5 | ⛔ |
+| K2 |  | all labelled: K − LR on land-cover ≥ −0.3 on ≥ 4 of 5 | ⛔ |
+| K3 |  | K recovers ≥ half of the ceiling's gain over the best bar on ≥ 3 of 5 | ⛔ |
 | C1 | ⭐ | at 200 tiles LR − FT > 0 with interval > 0 on ≥ 3 of 5 | ✅ |
 | C2 |  | at 200 tiles FTS − LR > 0 with interval > 0 on ≥ 3 of 5 | ✅ |
 | C3 |  | at 5 tiles LR − FT ≥ −0.5 on ≥ 3 of 5 | ✅ |
