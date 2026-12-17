@@ -42,3 +42,14 @@ sparse-label or annotation-time benchmark. Wording: claims are about access to d
   calibration cache covers all 344 train tiles.
 - HELD: partitions 0 and 2 mod 3 of the real classes (current = 1 mod 3); FT and LR U25 units with deferral, three
   executions; to be built on `sam3ft_anchor25` (FT U25) and `sam3ft_lora run-u25`.
+
+## Code freeze while the queue runs (17 Dec 2026, 20:20)
+The seed runner re-imports `sam3_finetune.py`, `sam3ft_fuse.py`, `sam3ft_lora.py` and `prompt_stageb.py` at every
+step for ~3 days; ConceptBank and FSS runners import `bench_score.py`, `fss_sam3.py`, `prompt_stageb.py`,
+`sam3_finetune.py`. These files are frozen in `~/fable-ovss` until the FSS runner has finished. GEO and HELD code is
+built and tested in the worktree `~/fable-geo` (local branch `tgrs-geo`, never pushed) and merged into
+`fable/research` only after the queue ends; their pre-registrations are committed before the merge.
+Planned GEO code (worktree): `prompt_stageb.cal_subset` override from `SB_SUBSET_FILE` (key `ds|draw|n`, tiles must be
+in the pool, G-override); Stage-B/C comparison gates in `sam3_finetune` and `sam3ft_fuse` skipped only under the
+override (logged as not applicable); `SAM3FT_FUSE_FS_ONLY=1` in `sam3ft_fuse` (students + published fusion, no FT
+halves); defaults unchanged (self-tests + a bit-identical smoke against a recorded unit before use).
