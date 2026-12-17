@@ -235,6 +235,7 @@ DLRSD & 200 & fused & +31.37 [+29.23, +33.25] & 1.80 & +31.37 [+29.23, +33.25] \
 DLRSD & 200 & fused - tuned & +25.47 [+23.26, +27.47] & 1.42 & +25.47 [+23.26, +27.47] \\
 DLRSD & 200 & fused - network & \(-\)2.83 [\(-\)4.31, \(-\)1.39] & 1.22 & \(-\)2.83 [\(-\)4.31, \(-\)1.39] \\
 DLRSD & 200 & fused - learned words & +15.46 [+13.37, +17.70] & 2.49 & +15.46 [+13.37, +17.70] \\}
+\newcommand{\rvTIVLoveCI}{\(-\)5.53 [\(-\)6.81, \(-\)4.11]}  % revision_cpu table TI|5 LoveDA
 % revision_cpu matched coverage
 \newcommand{\rvMatchedRows}{%
 LoveDA & 5 & 68.8 & 68.8 & \(-\)0.10 & +0.48 [\(-\)0.04, +1.05] & \(-\)0.76 \\
@@ -807,14 +808,66 @@ Vaihingen & 71.52 & 73.11 & +1.59 [+1.18, +2.00] & +1.29 [+0.02, +2.50] & +4.92 
 Potsdam & 66.04 & 68.26 & +2.22 [+1.78, +2.64] & +2.55 [+1.60, +3.40] & +8.04 [+6.94, +9.13] & 5 \\
 LoveDA & 47.72 & 50.03 & +2.31 [+1.82, +2.86] & \(-\)5.50 [\(-\)6.41, \(-\)4.56] & +1.45 [+0.47, +2.49] & 25 \\}
 \newcommand{\rvPredFOne}{\(\times\)}  % sam3ft prediction F1
-\newcommand{\rvPredFTwo}{pending}  % sam3ft prediction F2
+\newcommand{\rvPredFTwo}{\(\times\)}  % sam3ft prediction F2
 \newcommand{\rvPredFThree}{\(\checkmark\)}  % sam3ft prediction F3
 \newcommand{\rvPredFFour}{\(\checkmark\)}  % sam3ft prediction F4
-\newcommand{\rvPredFFive}{pending}  % sam3ft prediction F5
-\newcommand{\rvPredFSix}{pending}  % sam3ft prediction F6
-\newcommand{\rvPredFSeven}{pending}  % sam3ft prediction F7
-\newcommand{\rvPredFEight}{pending}  % sam3ft prediction F8
-\newcommand{\rvPredFNine}{pending}  % sam3ft prediction F9
+\newcommand{\rvPredFFive}{\(\checkmark\)}  % sam3ft prediction F5
+\newcommand{\rvPredFSix}{\(\checkmark\)}  % sam3ft prediction F6
+\newcommand{\rvPredFSeven}{\(\checkmark\)}  % sam3ft prediction F7
+\newcommand{\rvPredFEight}{\(\times\)}  % sam3ft prediction F8
+\newcommand{\rvPredFNine}{\(\times\)}  % sam3ft prediction F9
+\newcommand{\rvFtFSFTVLove}{\(-\)2.57 [\(-\)3.66, \(-\)1.53]}  % sam3ft FS_FT n = 5
+\newcommand{\rvFtFSFTVPots}{\(-\)1.94 [\(-\)3.01, \(-\)1.00]}  % sam3ft FS_FT n = 5
+\newcommand{\rvFtFSFTVVaih}{\(-\)1.66 [\(-\)2.71, \(-\)0.73]}  % sam3ft FS_FT n = 5
+\newcommand{\rvFtFSFTVUav}{\(-\)2.47 [\(-\)3.21, \(-\)1.56]}  % sam3ft FS_FT n = 5
+\newcommand{\rvFtFSFTVDlr}{\(-\)6.97 [\(-\)8.72, \(-\)5.28]}  % sam3ft FS_FT n = 5
+\newcommand{\rvFtFSFTposV}{0}  % sam3ft FS_FT n = 5: intervals > 0
+\newcommand{\rvFtFSFTnegV}{5}  % sam3ft FS_FT n = 5: intervals < 0
+\newcommand{\rvFtFTPCVLove}{+2.47 [+1.42, +3.62]}  % sam3ft FT_PC n = 5
+\newcommand{\rvFtFTPCVPots}{+2.69 [+1.79, +3.77]}  % sam3ft FT_PC n = 5
+\newcommand{\rvFtFTPCVVaih}{+3.63 [+2.73, +4.73]}  % sam3ft FT_PC n = 5
+\newcommand{\rvFtFTPCVUav}{+2.26 [+1.30, +2.95]}  % sam3ft FT_PC n = 5
+\newcommand{\rvFtFTPCVDlr}{+7.46 [+5.64, +9.25]}  % sam3ft FT_PC n = 5
+\newcommand{\rvFtFTPCposV}{5}  % sam3ft FT_PC n = 5: intervals > 0
+\newcommand{\rvFtFTPCnegV}{0}  % sam3ft FT_PC n = 5: intervals < 0
+\newcommand{\rvFtFTLBVLove}{+1.84 [+0.81, +2.89]}  % sam3ft FT_LB n = 5
+\newcommand{\rvFtFTLBVPots}{+3.73 [+2.86, +4.66]}  % sam3ft FT_LB n = 5
+\newcommand{\rvFtFTLBVVaih}{+1.44 [+0.48, +2.40]}  % sam3ft FT_LB n = 5
+\newcommand{\rvFtFTLBVUav}{+1.14 [+0.30, +2.67]}  % sam3ft FT_LB n = 5
+\newcommand{\rvFtFTLBVDlr}{+1.83 [+0.36, +3.45]}  % sam3ft FT_LB n = 5
+\newcommand{\rvFtFTLBposV}{5}  % sam3ft FT_LB n = 5: intervals > 0
+\newcommand{\rvFtFTLBnegV}{0}  % sam3ft FT_LB n = 5: intervals < 0
+\newcommand{\rvFtFTSSVLove}{+7.39 [+6.03, +8.90]}  % sam3ft FT_SS n = 5
+\newcommand{\rvFtFTSSVPots}{+14.61 [+12.32, +16.57]}  % sam3ft FT_SS n = 5
+\newcommand{\rvFtFTSSVVaih}{+12.19 [+11.06, +13.35]}  % sam3ft FT_SS n = 5
+\newcommand{\rvFtFTSSVUav}{+13.40 [+11.98, +15.79]}  % sam3ft FT_SS n = 5
+\newcommand{\rvFtFTSSVDlr}{+25.09 [+23.20, +27.13]}  % sam3ft FT_SS n = 5
+\newcommand{\rvFtFTSSposV}{5}  % sam3ft FT_SS n = 5: intervals > 0
+\newcommand{\rvFtFTSSnegV}{0}  % sam3ft FT_SS n = 5: intervals < 0
+\newcommand{\rvFtFTPAVLove}{\(-\)0.62 [\(-\)1.57, +0.44]}  % sam3ft FT_PA n = 5
+\newcommand{\rvFtFTPAVPots}{+6.71 [+5.61, +7.87]}  % sam3ft FT_PA n = 5
+\newcommand{\rvFtFTPAVVaih}{+4.53 [+3.43, +5.70]}  % sam3ft FT_PA n = 5
+\newcommand{\rvFtFTPAVUav}{+8.72 [+6.63, +10.56]}  % sam3ft FT_PA n = 5
+\newcommand{\rvFtFTPAVDlr}{+1.47 [\(-\)0.38, +3.32]}  % sam3ft FT_PA n = 5
+\newcommand{\rvFtFTPAposV}{3}  % sam3ft FT_PA n = 5: intervals > 0
+\newcommand{\rvFtFTPAnegV}{0}  % sam3ft FT_PA n = 5: intervals < 0
+\newcommand{\rvFtFSFTfullVLove}{\(-\)2.56 [\(-\)3.57, \(-\)1.59]}  % sam3ft full_FS_FT n = 5
+\newcommand{\rvFtFSFTfullVPots}{\(-\)3.03 [\(-\)4.68, \(-\)1.67]}  % sam3ft full_FS_FT n = 5
+\newcommand{\rvFtFSFTfullVVaih}{\(-\)1.95 [\(-\)3.08, \(-\)1.00]}  % sam3ft full_FS_FT n = 5
+\newcommand{\rvFtFSFTfullVUav}{\(-\)2.82 [\(-\)3.70, \(-\)1.80]}  % sam3ft full_FS_FT n = 5
+\newcommand{\rvFtFSFTfullVDlr}{\(-\)6.97 [\(-\)8.72, \(-\)5.28]}  % sam3ft full_FS_FT n = 5
+\newcommand{\rvFtFSFTfullposV}{0}  % sam3ft full_FS_FT n = 5: intervals > 0
+\newcommand{\rvFtFSFTfullnegV}{5}  % sam3ft full_FS_FT n = 5: intervals < 0
+\newcommand{\rvFtLandVLove}{47.11}  % sam3ft FT land-cover n = 5
+\newcommand{\rvFsLandVLove}{44.54}  % FS land-cover n = 5
+\newcommand{\rvFtLandVPots}{72.75}  % sam3ft FT land-cover n = 5
+\newcommand{\rvFsLandVPots}{70.81}  % FS land-cover n = 5
+\newcommand{\rvFtLandVVaih}{76.06}  % sam3ft FT land-cover n = 5
+\newcommand{\rvFsLandVVaih}{74.40}  % FS land-cover n = 5
+\newcommand{\rvFtLandVUav}{65.87}  % sam3ft FT land-cover n = 5
+\newcommand{\rvFsLandVUav}{63.40}  % FS land-cover n = 5
+\newcommand{\rvFtLandVDlr}{39.48}  % sam3ft FT land-cover n = 5
+\newcommand{\rvFsLandVDlr}{32.50}  % FS land-cover n = 5
 \newcommand{\rvFtFSFTXXVLove}{\(-\)1.96 [\(-\)3.00, \(-\)0.84]}  % sam3ft FS_FT n = 25
 \newcommand{\rvFtFSFTXXVPots}{\(-\)1.06 [\(-\)1.91, \(-\)0.24]}  % sam3ft FS_FT n = 25
 \newcommand{\rvFtFSFTXXVVaih}{\(-\)0.93 [\(-\)1.45, \(-\)0.42]}  % sam3ft FS_FT n = 25
@@ -867,10 +920,189 @@ LoveDA & 47.72 & 50.03 & +2.31 [+1.82, +2.86] & \(-\)5.50 [\(-\)6.41, \(-\)4.56]
 \newcommand{\rvFsLandXXVUav}{66.61}  % FS land-cover n = 25
 \newcommand{\rvFtLandXXVDlr}{43.51}  % sam3ft FT land-cover n = 25
 \newcommand{\rvFsLandXXVDlr}{41.66}  % FS land-cover n = 25
+\newcommand{\rvFtFSFTLLove}{\(-\)1.47 [\(-\)2.35, \(-\)0.55]}  % sam3ft FS_FT n = 50
+\newcommand{\rvFtFSFTLPots}{\(-\)1.34 [\(-\)2.17, \(-\)0.44]}  % sam3ft FS_FT n = 50
+\newcommand{\rvFtFSFTLVaih}{+0.17 [\(-\)0.65, +1.15]}  % sam3ft FS_FT n = 50
+\newcommand{\rvFtFSFTLUav}{\(-\)2.29 [\(-\)3.10, \(-\)1.42]}  % sam3ft FS_FT n = 50
+\newcommand{\rvFtFSFTLDlr}{\(-\)11.84 [\(-\)13.98, \(-\)9.67]}  % sam3ft FS_FT n = 50
+\newcommand{\rvFtFSFTposL}{0}  % sam3ft FS_FT n = 50: intervals > 0
+\newcommand{\rvFtFSFTnegL}{4}  % sam3ft FS_FT n = 50: intervals < 0
+\newcommand{\rvFtFTPCLLove}{+8.40 [+7.25, +9.57]}  % sam3ft FT_PC n = 50
+\newcommand{\rvFtFTPCLPots}{+7.93 [+6.91, +8.93]}  % sam3ft FT_PC n = 50
+\newcommand{\rvFtFTPCLVaih}{+6.02 [+5.39, +6.73]}  % sam3ft FT_PC n = 50
+\newcommand{\rvFtFTPCLUav}{+5.30 [+4.17, +5.96]}  % sam3ft FT_PC n = 50
+\newcommand{\rvFtFTPCLDlr}{+16.00 [+13.84, +18.14]}  % sam3ft FT_PC n = 50
+\newcommand{\rvFtFTPCposL}{5}  % sam3ft FT_PC n = 50: intervals > 0
+\newcommand{\rvFtFTPCnegL}{0}  % sam3ft FT_PC n = 50: intervals < 0
+\newcommand{\rvFtFTLBLLove}{+8.92 [+7.57, +10.31]}  % sam3ft FT_LB n = 50
+\newcommand{\rvFtFTLBLPots}{+7.12 [+6.14, +8.12]}  % sam3ft FT_LB n = 50
+\newcommand{\rvFtFTLBLVaih}{+3.76 [+3.09, +4.45]}  % sam3ft FT_LB n = 50
+\newcommand{\rvFtFTLBLUav}{+4.04 [+3.54, +5.61]}  % sam3ft FT_LB n = 50
+\newcommand{\rvFtFTLBLDlr}{+13.92 [+11.84, +16.02]}  % sam3ft FT_LB n = 50
+\newcommand{\rvFtFTLBposL}{5}  % sam3ft FT_LB n = 50: intervals > 0
+\newcommand{\rvFtFTLBnegL}{0}  % sam3ft FT_LB n = 50: intervals < 0
+\newcommand{\rvFtFTPALLove}{+9.42 [+8.14, +10.71]}  % sam3ft FT_PA n = 50
+\newcommand{\rvFtFTPALPots}{+13.25 [+12.01, +14.55]}  % sam3ft FT_PA n = 50
+\newcommand{\rvFtFTPALVaih}{+7.80 [+6.92, +8.81]}  % sam3ft FT_PA n = 50
+\newcommand{\rvFtFTPALUav}{+12.98 [+10.86, +14.73]}  % sam3ft FT_PA n = 50
+\newcommand{\rvFtFTPALDlr}{+19.79 [+17.77, +21.67]}  % sam3ft FT_PA n = 50
+\newcommand{\rvFtFTPAposL}{5}  % sam3ft FT_PA n = 50: intervals > 0
+\newcommand{\rvFtFTPAnegL}{0}  % sam3ft FT_PA n = 50: intervals < 0
+\newcommand{\rvFtFSFTfullLLove}{\(-\)1.71 [\(-\)2.59, \(-\)0.79]}  % sam3ft full_FS_FT n = 50
+\newcommand{\rvFtFSFTfullLPots}{\(-\)3.19 [\(-\)4.55, \(-\)1.65]}  % sam3ft full_FS_FT n = 50
+\newcommand{\rvFtFSFTfullLVaih}{+0.09 [\(-\)0.91, +1.20]}  % sam3ft full_FS_FT n = 50
+\newcommand{\rvFtFSFTfullLUav}{\(-\)2.93 [\(-\)3.89, \(-\)1.97]}  % sam3ft full_FS_FT n = 50
+\newcommand{\rvFtFSFTfullLDlr}{\(-\)11.84 [\(-\)13.98, \(-\)9.67]}  % sam3ft full_FS_FT n = 50
+\newcommand{\rvFtFSFTfullposL}{0}  % sam3ft full_FS_FT n = 50: intervals > 0
+\newcommand{\rvFtFSFTfullnegL}{4}  % sam3ft full_FS_FT n = 50: intervals < 0
+\newcommand{\rvFtLandLLove}{57.14}  % sam3ft FT land-cover n = 50
+\newcommand{\rvFsLandLLove}{55.67}  % FS land-cover n = 50
+\newcommand{\rvFtLandLPots}{79.29}  % sam3ft FT land-cover n = 50
+\newcommand{\rvFsLandLPots}{77.95}  % FS land-cover n = 50
+\newcommand{\rvFtLandLVaih}{79.33}  % sam3ft FT land-cover n = 50
+\newcommand{\rvFsLandLVaih}{79.49}  % FS land-cover n = 50
+\newcommand{\rvFtLandLUav}{70.13}  % sam3ft FT land-cover n = 50
+\newcommand{\rvFsLandLUav}{67.84}  % FS land-cover n = 50
+\newcommand{\rvFtLandLDlr}{57.79}  % sam3ft FT land-cover n = 50
+\newcommand{\rvFsLandLDlr}{45.96}  % FS land-cover n = 50
+\newcommand{\rvFtFSFTCLove}{+1.26 [+0.54, +1.99]}  % sam3ft FS_FT n = 100
+\newcommand{\rvFtFSFTCPots}{\(-\)1.09 [\(-\)1.97, \(-\)0.10]}  % sam3ft FS_FT n = 100
+\newcommand{\rvFtFSFTCVaih}{\(-\)0.17 [\(-\)0.67, +0.36]}  % sam3ft FS_FT n = 100
+\newcommand{\rvFtFSFTCUav}{\(-\)2.15 [\(-\)2.96, \(-\)1.32]}  % sam3ft FS_FT n = 100
+\newcommand{\rvFtFSFTCDlr}{\(-\)6.18 [\(-\)8.27, \(-\)4.30]}  % sam3ft FS_FT n = 100
+\newcommand{\rvFtFSFTposC}{1}  % sam3ft FS_FT n = 100: intervals > 0
+\newcommand{\rvFtFSFTnegC}{3}  % sam3ft FS_FT n = 100: intervals < 0
+\newcommand{\rvFtFTPCCLove}{+9.58 [+8.30, +10.82]}  % sam3ft FT_PC n = 100
+\newcommand{\rvFtFTPCCPots}{+8.00 [+6.90, +9.13]}  % sam3ft FT_PC n = 100
+\newcommand{\rvFtFTPCCVaih}{+7.03 [+6.18, +7.95]}  % sam3ft FT_PC n = 100
+\newcommand{\rvFtFTPCCUav}{+5.53 [+4.39, +6.16]}  % sam3ft FT_PC n = 100
+\newcommand{\rvFtFTPCCDlr}{+22.95 [+20.95, +25.21]}  % sam3ft FT_PC n = 100
+\newcommand{\rvFtFTPCposC}{5}  % sam3ft FT_PC n = 100: intervals > 0
+\newcommand{\rvFtFTPCnegC}{0}  % sam3ft FT_PC n = 100: intervals < 0
+\newcommand{\rvFtFTLBCLove}{+9.07 [+7.61, +10.54]}  % sam3ft FT_LB n = 100
+\newcommand{\rvFtFTLBCPots}{+6.67 [+5.83, +7.50]}  % sam3ft FT_LB n = 100
+\newcommand{\rvFtFTLBCVaih}{+3.96 [+3.32, +4.73]}  % sam3ft FT_LB n = 100
+\newcommand{\rvFtFTLBCUav}{+3.58 [+3.02, +5.51]}  % sam3ft FT_LB n = 100
+\newcommand{\rvFtFTLBCDlr}{+14.92 [+13.00, +17.17]}  % sam3ft FT_LB n = 100
+\newcommand{\rvFtFTLBposC}{5}  % sam3ft FT_LB n = 100: intervals > 0
+\newcommand{\rvFtFTLBnegC}{0}  % sam3ft FT_LB n = 100: intervals < 0
+\newcommand{\rvFtFTPACLove}{+10.79 [+9.41, +12.06]}  % sam3ft FT_PA n = 100
+\newcommand{\rvFtFTPACPots}{+14.56 [+13.17, +15.94]}  % sam3ft FT_PA n = 100
+\newcommand{\rvFtFTPACVaih}{+9.18 [+8.21, +10.19]}  % sam3ft FT_PA n = 100
+\newcommand{\rvFtFTPACUav}{+13.22 [+10.99, +15.03]}  % sam3ft FT_PA n = 100
+\newcommand{\rvFtFTPACDlr}{+27.90 [+25.87, +29.86]}  % sam3ft FT_PA n = 100
+\newcommand{\rvFtFTPAposC}{5}  % sam3ft FT_PA n = 100: intervals > 0
+\newcommand{\rvFtFTPAnegC}{0}  % sam3ft FT_PA n = 100: intervals < 0
+\newcommand{\rvFtFSFTfullCLove}{+0.81 [+0.11, +1.55]}  % sam3ft full_FS_FT n = 100
+\newcommand{\rvFtFSFTfullCPots}{\(-\)3.69 [\(-\)5.04, \(-\)2.01]}  % sam3ft full_FS_FT n = 100
+\newcommand{\rvFtFSFTfullCVaih}{\(-\)0.13 [\(-\)1.05, +0.78]}  % sam3ft full_FS_FT n = 100
+\newcommand{\rvFtFSFTfullCUav}{\(-\)2.78 [\(-\)3.75, \(-\)1.86]}  % sam3ft full_FS_FT n = 100
+\newcommand{\rvFtFSFTfullCDlr}{\(-\)6.18 [\(-\)8.27, \(-\)4.30]}  % sam3ft full_FS_FT n = 100
+\newcommand{\rvFtFSFTfullposC}{1}  % sam3ft full_FS_FT n = 100: intervals > 0
+\newcommand{\rvFtFSFTfullnegC}{3}  % sam3ft full_FS_FT n = 100: intervals < 0
+\newcommand{\rvFtLandCLove}{58.51}  % sam3ft FT land-cover n = 100
+\newcommand{\rvFsLandCLove}{59.78}  % FS land-cover n = 100
+\newcommand{\rvFtLandCPots}{80.59}  % sam3ft FT land-cover n = 100
+\newcommand{\rvFsLandCPots}{79.50}  % FS land-cover n = 100
+\newcommand{\rvFtLandCVaih}{80.70}  % sam3ft FT land-cover n = 100
+\newcommand{\rvFsLandCVaih}{80.53}  % FS land-cover n = 100
+\newcommand{\rvFtLandCUav}{70.37}  % sam3ft FT land-cover n = 100
+\newcommand{\rvFsLandCUav}{68.22}  % FS land-cover n = 100
+\newcommand{\rvFtLandCDlr}{65.91}  % sam3ft FT land-cover n = 100
+\newcommand{\rvFsLandCDlr}{59.73}  % FS land-cover n = 100
+\newcommand{\rvFtFSFTCCLove}{+1.37 [+0.44, +2.19]}  % sam3ft FS_FT n = 200
+\newcommand{\rvFtFSFTCCPots}{\(-\)0.53 [\(-\)1.44, +0.30]}  % sam3ft FS_FT n = 200
+\newcommand{\rvFtFSFTCCVaih}{\(-\)0.34 [\(-\)0.83, +0.21]}  % sam3ft FS_FT n = 200
+\newcommand{\rvFtFSFTCCUav}{\(-\)2.23 [\(-\)2.82, \(-\)1.55]}  % sam3ft FS_FT n = 200
+\newcommand{\rvFtFSFTCCDlr}{+2.07 [\(-\)0.24, +3.94]}  % sam3ft FS_FT n = 200
+\newcommand{\rvFtFSFTposCC}{1}  % sam3ft FS_FT n = 200: intervals > 0
+\newcommand{\rvFtFSFTnegCC}{1}  % sam3ft FS_FT n = 200: intervals < 0
+\newcommand{\rvFtFTPCCCLove}{+10.71 [+9.42, +11.92]}  % sam3ft FT_PC n = 200
+\newcommand{\rvFtFTPCCCPots}{+9.12 [+8.10, +10.25]}  % sam3ft FT_PC n = 200
+\newcommand{\rvFtFTPCCCVaih}{+7.70 [+6.84, +8.68]}  % sam3ft FT_PC n = 200
+\newcommand{\rvFtFTPCCCUav}{+6.40 [+5.13, +7.17]}  % sam3ft FT_PC n = 200
+\newcommand{\rvFtFTPCCCDlr}{+23.40 [+21.33, +25.69]}  % sam3ft FT_PC n = 200
+\newcommand{\rvFtFTPCposCC}{5}  % sam3ft FT_PC n = 200: intervals > 0
+\newcommand{\rvFtFTPCnegCC}{0}  % sam3ft FT_PC n = 200: intervals < 0
+\newcommand{\rvFtFTLBCCLove}{+10.26 [+8.70, +11.62]}  % sam3ft FT_LB n = 200
+\newcommand{\rvFtFTLBCCPots}{+6.66 [+5.90, +7.44]}  % sam3ft FT_LB n = 200
+\newcommand{\rvFtFTLBCCVaih}{+4.68 [+4.04, +5.43]}  % sam3ft FT_LB n = 200
+\newcommand{\rvFtFTLBCCUav}{+4.15 [+3.50, +6.44]}  % sam3ft FT_LB n = 200
+\newcommand{\rvFtFTLBCCDlr}{+13.40 [+11.75, +15.58]}  % sam3ft FT_LB n = 200
+\newcommand{\rvFtFTLBposCC}{5}  % sam3ft FT_LB n = 200: intervals > 0
+\newcommand{\rvFtFTLBnegCC}{0}  % sam3ft FT_LB n = 200: intervals < 0
+\newcommand{\rvFtFTSSCCLove}{\(-\)0.70 [\(-\)1.49, +0.10]}  % sam3ft FT_SS n = 200
+\newcommand{\rvFtFTSSCCPots}{+2.20 [+1.26, +3.14]}  % sam3ft FT_SS n = 200
+\newcommand{\rvFtFTSSCCVaih}{+1.91 [+1.14, +2.67]}  % sam3ft FT_SS n = 200
+\newcommand{\rvFtFTSSCCUav}{+4.82 [+4.10, +6.21]}  % sam3ft FT_SS n = 200
+\newcommand{\rvFtFTSSCCDlr}{\(-\)4.89 [\(-\)6.84, \(-\)2.51]}  % sam3ft FT_SS n = 200
+\newcommand{\rvFtFTSSposCC}{3}  % sam3ft FT_SS n = 200: intervals > 0
+\newcommand{\rvFtFTSSnegCC}{1}  % sam3ft FT_SS n = 200: intervals < 0
+\newcommand{\rvFtFTPACCLove}{+12.22 [+10.89, +13.61]}  % sam3ft FT_PA n = 200
+\newcommand{\rvFtFTPACCPots}{+15.10 [+13.73, +16.46]}  % sam3ft FT_PA n = 200
+\newcommand{\rvFtFTPACCVaih}{+10.16 [+9.13, +11.21]}  % sam3ft FT_PA n = 200
+\newcommand{\rvFtFTPACCUav}{+14.08 [+11.66, +16.12]}  % sam3ft FT_PA n = 200
+\newcommand{\rvFtFTPACCDlr}{+29.31 [+27.31, +31.40]}  % sam3ft FT_PA n = 200
+\newcommand{\rvFtFTPAposCC}{5}  % sam3ft FT_PA n = 200: intervals > 0
+\newcommand{\rvFtFTPAnegCC}{0}  % sam3ft FT_PA n = 200: intervals < 0
+\newcommand{\rvFtFSFTfullCCLove}{+1.09 [+0.17, +1.88]}  % sam3ft full_FS_FT n = 200
+\newcommand{\rvFtFSFTfullCCPots}{\(-\)2.69 [\(-\)3.80, \(-\)1.46]}  % sam3ft full_FS_FT n = 200
+\newcommand{\rvFtFSFTfullCCVaih}{\(-\)0.19 [\(-\)1.27, +0.70]}  % sam3ft full_FS_FT n = 200
+\newcommand{\rvFtFSFTfullCCUav}{\(-\)2.72 [\(-\)3.42, \(-\)1.99]}  % sam3ft full_FS_FT n = 200
+\newcommand{\rvFtFSFTfullCCDlr}{+2.07 [\(-\)0.24, +3.94]}  % sam3ft full_FS_FT n = 200
+\newcommand{\rvFtFSFTfullposCC}{1}  % sam3ft full_FS_FT n = 200: intervals > 0
+\newcommand{\rvFtFSFTfullnegCC}{2}  % sam3ft full_FS_FT n = 200: intervals < 0
+\newcommand{\rvFtLandCCLove}{59.95}  % sam3ft FT land-cover n = 200
+\newcommand{\rvFsLandCCLove}{61.32}  % FS land-cover n = 200
+\newcommand{\rvFtLandCCPots}{81.13}  % sam3ft FT land-cover n = 200
+\newcommand{\rvFsLandCCPots}{80.61}  % FS land-cover n = 200
+\newcommand{\rvFtLandCCVaih}{81.68}  % sam3ft FT land-cover n = 200
+\newcommand{\rvFsLandCCVaih}{81.34}  % FS land-cover n = 200
+\newcommand{\rvFtLandCCUav}{71.22}  % sam3ft FT land-cover n = 200
+\newcommand{\rvFsLandCCUav}{69.00}  % FS land-cover n = 200
+\newcommand{\rvFtLandCCDlr}{67.32}  % sam3ft FT land-cover n = 200
+\newcommand{\rvFsLandCCDlr}{69.38}  % FS land-cover n = 200
 \newcommand{\rvFtParams}{40.5}  % sam3ft trained parameters (millions)
 \newcommand{\rvFtStepLo}{1.3}  % sam3ft s per training step, min over datasets
 \newcommand{\rvFtStepHi}{3.1}  % sam3ft s per training step, max
 \newcommand{\rvFtGB}{5.7}  % sam3ft peak GPU memory (GB)
+\newcommand{\rvFtEvsFTLove}{+1.26 [+0.68, +1.83]}  % FTE - FT, 25 tiles
+\newcommand{\rvFtFSvsELove}{\(-\)3.22 [\(-\)4.19, \(-\)2.21]}  % FS - FTE, 25 tiles
+\newcommand{\rvFtEvsFTPots}{+0.50 [+0.07, +0.94]}  % FTE - FT, 25 tiles
+\newcommand{\rvFtFSvsEPots}{\(-\)1.56 [\(-\)2.48, \(-\)0.72]}  % FS - FTE, 25 tiles
+\newcommand{\rvFtEvsFTVaih}{+0.55 [+0.32, +0.80]}  % FTE - FT, 25 tiles
+\newcommand{\rvFtFSvsEVaih}{\(-\)1.48 [\(-\)2.03, \(-\)0.97]}  % FS - FTE, 25 tiles
+\newcommand{\rvFtEvsFTUav}{+0.66 [+0.33, +1.07]}  % FTE - FT, 25 tiles
+\newcommand{\rvFtFSvsEUav}{\(-\)2.73 [\(-\)3.56, \(-\)1.73]}  % FS - FTE, 25 tiles
+\newcommand{\rvFtEvsFTDlr}{+5.55 [+4.17, +6.77]}  % FTE - FT, 25 tiles
+\newcommand{\rvFtFSvsEDlr}{\(-\)7.39 [\(-\)9.32, \(-\)5.82]}  % FS - FTE, 25 tiles
+\newcommand{\rvFtEParams}{151.8}  % FTE trained parameters (M)
+\newcommand{\rvFtEGB}{8.5}  % FTE peak GB
+\newcommand{\rvFtUunLove}{\(-\)10.48 [\(-\)12.29, \(-\)8.64]}  % FT_U - P_U, unseen classes
+\newcommand{\rvFtUseenLove}{+13.47 [+11.56, +15.29]}  % FT_U - P_U, seen classes
+\newcommand{\rvFtLUunLove}{+1.31 [+0.45, +2.18]}  % L_U - P_U, unseen classes (Stage B)
+\newcommand{\rvFtUvsLLove}{\(-\)11.79 [\(-\)13.41, \(-\)10.06]}  % FT_U - L_U, unseen classes
+\newcommand{\rvFtUunPots}{+0.65 [\(-\)0.85, +2.26]}  % FT_U - P_U, unseen classes
+\newcommand{\rvFtUseenPots}{+17.98 [+15.79, +20.11]}  % FT_U - P_U, seen classes
+\newcommand{\rvFtLUunPots}{\(-\)0.01 [\(-\)1.34, +1.23]}  % L_U - P_U, unseen classes (Stage B)
+\newcommand{\rvFtUvsLPots}{+0.66 [\(-\)1.07, +2.49]}  % FT_U - L_U, unseen classes
+\newcommand{\rvFtUunVaih}{\(-\)18.41 [\(-\)21.27, \(-\)15.46]}  % FT_U - P_U, unseen classes
+\newcommand{\rvFtUseenVaih}{+6.65 [+5.08, +8.38]}  % FT_U - P_U, seen classes
+\newcommand{\rvFtLUunVaih}{\(-\)0.44 [\(-\)1.11, +0.08]}  % L_U - P_U, unseen classes (Stage B)
+\newcommand{\rvFtUvsLVaih}{\(-\)17.98 [\(-\)20.76, \(-\)15.07]}  % FT_U - L_U, unseen classes
+\newcommand{\rvFtUunUav}{\(-\)4.89 [\(-\)7.60, \(-\)2.59]}  % FT_U - P_U, unseen classes
+\newcommand{\rvFtUseenUav}{+8.71 [+6.05, +10.11]}  % FT_U - P_U, seen classes
+\newcommand{\rvFtLUunUav}{+3.46 [+1.47, +5.40]}  % L_U - P_U, unseen classes (Stage B)
+\newcommand{\rvFtUvsLUav}{\(-\)8.35 [\(-\)10.56, \(-\)6.34]}  % FT_U - L_U, unseen classes
+\newcommand{\rvFtUunDlr}{\(-\)4.81 [\(-\)6.70, \(-\)3.01]}  % FT_U - P_U, unseen classes
+\newcommand{\rvFtUseenDlr}{+7.48 [+5.37, +9.48]}  % FT_U - P_U, seen classes
+\newcommand{\rvFtLUunDlr}{+4.00 [+2.64, +5.74]}  % L_U - P_U, unseen classes (Stage B)
+\newcommand{\rvFtUvsLDlr}{\(-\)8.81 [\(-\)11.03, \(-\)6.70]}  % FT_U - L_U, unseen classes
+\newcommand{\rvFtHgapLove}{\(-\)4.57}  % FS - best hindsight fine-tune, draw 0, 25
+\newcommand{\rvFtHgapPots}{\(-\)1.80}  % FS - best hindsight fine-tune, draw 0, 25
+\newcommand{\rvFtHgapVaih}{\(-\)1.97}  % FS - best hindsight fine-tune, draw 0, 25
+\newcommand{\rvFtHgapUav}{\(-\)2.10}  % FS - best hindsight fine-tune, draw 0, 25
+\newcommand{\rvFtHgapDlr}{\(-\)11.68}  % FS - best hindsight fine-tune, draw 0, 25
 \newcommand{\rvPredAoneOne}{\(\checkmark\)}  % sam3ft_fuse prediction A1-1
 \newcommand{\rvPredAoneTwo}{\(\checkmark\)}  % sam3ft_fuse prediction A1-2
 \newcommand{\rvPredAoneThree}{\(\checkmark\)}  % sam3ft_fuse prediction A1-3

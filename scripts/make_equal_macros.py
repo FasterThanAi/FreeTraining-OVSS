@@ -236,6 +236,9 @@ def build():
             cells.append(s)
         return f"{label} & " + ' & '.join(cells) + r' \\'
     short = lambda v: [v[0], v[1], v[2]]
+    # the largest single gain of any label-free route (review, 17 Dec: 'at most +1.02' was self-training only)
+    put('eqTreeAddPots', ci(short(tree_rule['potsdam'])), 'tree specialist add-only, Potsdam (conflict F)')
+    put('eqTreeAddUav', ci(short(tree_rule['uavid'])), 'tree specialist add-only, UAVid')
     rows = [
         row('self-training (teacher \\(\\to\\) student, fused)', lambda ds: short(zr[ds]['Z'])),
         row('tree specialist, may add only', lambda ds: short(tree_rule[ds])),

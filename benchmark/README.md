@@ -16,8 +16,8 @@ and is compared with the recorded arms by a **scene-bootstrap interval** (draw-p
 | `../scripts/bench_score.py` | export, scoring, and the two reproduction gates below |
 
 **Coverage, exactly:** five datasets (LoveDA, Potsdam, Vaihingen, UAVid, DLRSD) at 5, 25 and 200 tiles, and
-OpenEarthMap at 25 tiles only. The deeper fine-tune, LoRA, their fused arms and the example-image arm exist at 25 tiles
-only; the fused fine-tune at 25 and 200. Nothing else is promised.
+OpenEarthMap at 25 tiles only. LoRA exists at 5, 25 and 200 tiles; the deeper fine-tune, the fused LoRA and deeper
+arms and the example-image arm at 25 tiles only; the fused fine-tune at 25 and 200. Nothing else is promised.
 
 Datasets are not redistributed. Tile names are those of the official releases as prepared by SegEarth-OV-3's
 configs (LoveDA, ISPRS Potsdam and Vaihingen, DLRSD, OpenEarthMap) and UAVid's `img_dir`/`ann_dir` layout (validation

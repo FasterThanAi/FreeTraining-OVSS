@@ -35,14 +35,20 @@
 \maketitle
 
 This supplement gives the material that the main text summarises: how labelled and evaluation tiles are kept apart
-(S1), every cell of the main comparison with its interval (S2), the abstention check (S3), the LoveDA neighbourhood
-check (S4), what a labelled tile contains (S5), classes that were never labelled, at 200 and at 25 tiles (S6), the textual-inversion
-configuration (S7), the label value of published steps that Sec.~IX of the main text cites (S8), the 25-tile
-comparison on a CLIP pipeline (S9), example maps (S10), cost and the cross-dataset combiner (S11), the label curve
-at seven budgets with ten draws and the full-set network (S12), CPR-SAM3 on the same tiles (S13), the threshold
-condition (S14), which tiles to label and points in place of tiles (S15), the five label-free routes in full (S16), and
-what is released (S17). Every analysis here was pre-registered before it was computed, except those marked descriptive; the files are named in S12. Land-cover
-mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included.
+(Sec.~\ref{sec:s_split}), every cell of the main comparison with its interval (Sec.~\ref{sec:s_table}), the abstention
+check (Sec.~\ref{sec:s_abst}), the LoveDA neighbourhood check (Sec.~\ref{sec:s_leak}), what a labelled tile contains
+(Sec.~\ref{sec:s_effort}), classes that were never labelled, at 200 and at 25 tiles (Sec.~\ref{sec:s_unlab}), the
+textual-inversion configuration (Sec.~\ref{sec:s_ti}), the label value of published steps (Sec.~\ref{sec:s_price}), the
+25-tile comparison on a CLIP pipeline (Sec.~\ref{sec:s_clip}), example maps (Sec.~\ref{sec:s_qual}), cost and the
+cross-dataset combiner (Sec.~\ref{sec:s_cost}), the label curve at seven budgets with ten draws and the full-set network
+(Sec.~\ref{sec:s_curve}), CPR-SAM3 on the same tiles (Sec.~\ref{sec:s_cpr}), the threshold condition
+(Sec.~\ref{sec:s_law}), which tiles to label and points in place of tiles (Sec.~\ref{sec:s_which}), the five label-free
+routes in full (Sec.~\ref{sec:s_nolabels}), every cell of the fine-tuned arms (Sec.~\ref{sec:s_ft}), the name-similarity
+test (Sec.~\ref{sec:s_yan}), the runs added after review (Sec.~\ref{sec:s_new}), the predictions that failed
+(Sec.~\ref{sec:s_failed}) and what is released (Sec.~\ref{sec:s_release}). Every analysis here was pre-registered before
+it was computed, except those marked descriptive; the pre-registration files are named in Sec.~\ref{sec:s_release}. Land-cover
+mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included. DLRSD has
+no catch-all class, so its all-class and land-cover values are equal by definition.
 
 % =====================================================================
 \section{Labelled and evaluation tiles}
@@ -369,7 +375,7 @@ Pre-registered as part K of \texttt{predict\_fusion\_ext.md}. SegEarth-OV (CLIP)
 (a regenerated map must match the recorded histogram within 0.25\%), the same 25 labelled tiles and 300 evaluation
 tiles per draw (UAVid 70), and the same networks, retrained from Stage~C's seeds (gate: they reproduce the recorded
 fused SAM~3 score within 1.0; largest difference \rvKrepMax). Tuned: scales and thresholds fitted on the 25 tiles;
-fused: Eq.~(4) of the main text with \(\alpha\) fitted on the held-out halves. Predictions passed: K1 (fused \(-\)
+fused: Eq.~(\ref{M-eq:fuse}) of the main text with \(\alpha\) fitted on the held-out halves. Predictions passed: K1 (fused \(-\)
 tuned \(\ge +1.0\), interval above zero) on \rvKpassOne{} of 5; K2 (larger than on SAM~3) \rvKpassTwo{}; K3 (fused
 SAM~3 above fused CLIP) \rvKpassThree{}; K4 (fused CLIP not more than 1.0 below the network alone) \rvKpassFour{};
 K5 (all-class mIoU agrees) \rvKpassFive{}.
@@ -444,6 +450,13 @@ learned words & \eqWordsStepLo{}--\eqWordsStepHi{}\,s per step, 250--1000 steps 
 textual inversion & \eqTImin{}--\eqTImax{}\,min & \eqTIgbLo{}--\eqTIgbHi{}\,GB & none (\eqTIstLo{}--\eqTIstHi{}\,s per tile in total) \\
 network alone & \eqStudMinLo{}--\eqStudMinHi{}\,min & \eqStudGb{}\,GB & \eqStudStLo{}--\eqStudStHi{}\,s, without SAM~3 \\
 fused & three networks, \eqStudMinLo{}--\eqStudMinHi{}\,min each & \eqStudGb{}\,GB & two passes of \eqStudStLo{}--\eqStudStHi{}\,s \\
+\midrule
+fine-tune after the encoders (FT) & \ftStepLo{}--\ftStepHi{}\,s per step, 250 steps (5, 25 tiles), 1000 (200) & \ftGB{}\,GB & none (one SAM~3 pass) \\
+deeper fine-tune (FTE) & 250 steps, 25 tiles & \fteGB{}\,GB & none (one SAM~3 pass) \\
+LoRA (LR) & \lrStepLo{}--\lrStepHi{}\,s per step, steps as FT & \lrGB{}\,GB & none once merged (one SAM~3 pass) \\
+fused fine-tunes (FTS, FTES) & two copies on halves, \feStepLo{}--\feStepHi{}\,s per step (FTES), plus three networks & \feGB{}\,GB & two SAM~3 passes plus two networks \\
+fused LoRA (LRS) & two copies on halves, \rsStepLo{}--\rsStepHi{}\,s per step, plus three networks & \rsGB{}\,GB & two SAM~3 passes plus two networks \\
+example images (FSA) & none & --- & \fsSecLo{}--\fsSecHi{}\,s per tile in total (one canvas per class) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -890,14 +903,17 @@ IoU and \emph{building} (\(s_c\) \yanVaihBldS) by \yanVaihBldD.
 
 \section{The runs added for this version}
 \label{sec:s_new}
-\begin{sloppypar}\noindent Five runs were added after review, each pre-registered: the deeper fine-tune fused with the network
+\begin{sloppypar}\noindent Five runs were added after the first review, each pre-registered: the deeper fine-tune fused with the network
 (\texttt{predict\_sam3ft\_ftes.md}, FTES), LoRA alone and on the never-labelled unit (\texttt{predict\_sam3ft\_lora.md},
 LR), LoRA fused with the network (\texttt{predict\_sam3ft\_lrs.md}, LRS), an example-image method
 (\texttt{predict\_fss\_sam3.md}, FSA) and OpenEarthMap (\texttt{predict\_oem\_equal.md}). All use the 25-tile units of
 the other arms: the same tiles, halves, seeds and evaluation tiles, with gates that reproduce the recorded arms
 (fused published model at Stage~C's \(\alpha\) within 0.4 on 15 of 15 draws in both fused runs; weights restored bit for
 bit after every half; every LoRA adapter trained). Generated causes of every failed prediction are in
-\texttt{results/} beside the scorecards.\end{sloppypar}
+\texttt{results/} beside the scorecards. Answering a second review, further runs were pre-registered and added: the
+adapter-placement control and a second training seed (paragraph ``Where LoRA's lead comes from''), the per-class
+mixing search and a rule fixed from label counts (``Mixing zero-label and adapted weights per class''), and LoRA at
+5 and 200 tiles (main-text Table~\ref{M-tab:ladder}).\end{sloppypar}
 
 \paragraph{Six adapted arms}
 Table~\ref{tab:s_adapt}. The recommendation rule, fixed before the LRS run, picks the arm of FT, FTE, LR, FTS, FTES and
@@ -957,13 +973,13 @@ dataset & best & runner-up & best \(-\) runner-up & resolved \\
 \end{table}
 
 \paragraph{Where LoRA's lead comes from, and the training seed}
-Table~\ref{tab:s_place}: LoRA with the same rank, learning rate, tiles and seeds, placed only on the layers the
+\begin{sloppypar}\noindent Table~\ref{tab:s_place}: LoRA with the same rank, learning rate, tiles and seeds, placed only on the layers the
 fine-tune trains (LRA: 1.3M adapter weights, none in the image encoder, the vision neck's convolutions not adaptable),
 against LoRA in every block (LR) and the fine-tune (FT); 25 tiles, three draws. Table~\ref{tab:s_seed}: LR and the two
 fused fine-tunes retrained with a second seed on draw 0 (the fused arms' networks were shared between FTS and FTES,
 same seeds; their Stage~C reproduction gate held within 0.06). Both runs were pre-registered
 (\texttt{prereg/predict\_lora\_place.md}, \texttt{prereg/predict\_seed2.md}); causes of the failed predictions in
-\texttt{results/group\_b/FAIL\_CAUSE.md}.
+\texttt{results/group\_b/FAIL\_CAUSE.md}.\end{sloppypar}
 
 \begin{table}[t]\centering\small
 \caption{Adapter placement at 25 tiles (land-cover mIoU, mean of three draws, 95\% scene intervals).}
@@ -1130,6 +1146,30 @@ unit.
 
 \section{What is released}
 \label{sec:s_release}
+
+\paragraph{How the protocol differs from other benchmarks}
+Table~\ref{tab:s_protocol} sets the protocol of this benchmark beside those of the closest methods and benchmarks
+(main text Sec.~\ref{M-sec:related}). Scores across these protocols are not comparable and are not tabulated.
+
+\begin{table}[t]\centering\small
+\caption{Protocols, not scores: what labels each work uses and what it compares.}
+\label{tab:s_protocol}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{2.6cm}p{3.4cm}p{3.6cm}}
+\toprule
+work & labels used & question \\
+\midrule
+SegEarth-OV, SegEarth-OV3 & none at inference; thresholds and words set per benchmark by the authors & a label-free method against others \\
+AerOSeg & each benchmark's training split (seen classes) & a trained model on unseen classes \\
+Pi-Seg & about 95K annotated images from other sources; no target labels & transfer to ten downstream datasets \\
+OVEarth-Bench & none (unified zero-shot protocol) & category breadth and query diversity \\
+Heo and Park & 1, 5 or 10 support masks per class & textual inversion against zero-shot \\
+ConceptBank & \ctCBK{} ground-truth crops per class & weighted synonym prompts on frozen SAM~3 \\
+this benchmark & 5 to 200 target tiles, three nested draws, fixed evaluation tiles & which use of the same tiles is best \\
+\bottomrule
+\end{tabular}}
+\end{table}
 \begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper (an anonymised copy for review). For every
 result: the pre-registration (\texttt{prereg/predict\_*.md}, committed before the run, with any amendment dated
 inside it), the script and its CPU self-test (\texttt{scripts/}), the generated scorecard and record

@@ -117,6 +117,9 @@ def build():
                 continue
             rows.append(f"{NAME[ds]} & {n} & {name} & {cid(v['land'])} & {v['land']['sd']:.2f} & {cid(v['full'])} \\\\")
     put('rvTableRows', '\n'.join(rows), 'revision_cpu table')
+    # one source for the LoveDA 5-tile textual-inversion interval in both documents (review, 17 Dec): the paper's
+    # standard Stage-B scene resamples, as every other interval (heo_audit drew its own resamples: [-7.01, -4.11])
+    put('rvTIVLoveCI', cid(X['loveda']['table']['textual inversion|5']['land']), 'revision_cpu table TI|5 LoveDA')
     rows = []
     for ds in DS:
         r = X[ds]
