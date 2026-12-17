@@ -16,3 +16,18 @@ result stands). The ceiling arm PC* and every bar (gates G-ceil exact on 30 of 3
 case reproduces the bug (a class with ground-truth pixels but ignored → must get λ = 0). The faulty U25 files are kept
 in `~/fable_outputs/lora_mix/MXK_bug_A2/`, not scored. U25 is rescored on the same saved adapters after the LoRA budget
 run (`scripts/run_rulek_a2.sh`). No rule, threshold, prediction or bar changed.
+
+# Rerun under A2 (16 Dec 19:25-22:50): K1 ⛔ K2 ⛔ K3 ⛔ — cause of the failure (no code fault)
+
+**Code check.** The fixed rule now runs as written: LoveDA draw 0 λ_K = [1, 1, 0, 1, 1, 0, 1] with U = [2, 5]; UAVid
+[1, 1, 0, 1, 1, 0, 0.5]. G-ceil exact on 30 of 30. K now equals scope on LoRA (SLR) within 0.1-1.1 on every dataset,
+which is what the rule implies when rare labelled classes are few.
+
+**Cause (the rule's premise).** Rule K acts only on the classes without labels; the hindsight ceiling acts on
+*labelled* classes as well. Ceiling λ* on LoveDA draw 0: [0, 1, 0, 1, 0.5, 0.5, 1] — the labelled catch-all gets
+λ = 0 and a labelled class 0.5; UAVid the same pattern. The never-labelled classes lose pixels because the adapted
+*labelled* classes claim them (Yan, Sec. 4.2); restoring the never-labelled words' own scores (λ = 0) does not stop
+that, so K ≈ scope, far below deferral, which replaces the whole decision on uncertain pixels. M3's direction
+(rare classes prefer low λ) was real but the wrong lever: the room is in the labelled classes next to the unlabelled
+ones, which no label count identifies. Pre-registered consequence: per-class mixing stays a measured ceiling; no rule
+is claimed, and no second rule is tried on these units.
