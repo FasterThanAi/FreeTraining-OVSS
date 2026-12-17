@@ -3,8 +3,8 @@
 %
 %  The claim (revised 6 Dec 2026 with the LoRA, deeper-fusion, example-image and OpenEarthMap runs): with a few
 %  labelled tiles of the area to be mapped, adapt SAM 3 itself, and more of it with more tiles. Fine-tuning after its
-%  encoders or LoRA is the best use of 5 tiles on every benchmark (17 Dec: LoRA at 5/200 tiles added); at 25 tiles
-%  LoRA and the two fused fine-tunes are equivalent leaders; at 200 tiles the fused fine-tune leads on three, LoRA
+%  encoders or LoRA is the best label-using arm at 5 tiles on every benchmark (17 Dec: LoRA at 5/200 tiles added); at 25
+%  tiles LoRA and the two fused fine-tunes are unresolved leaders; at 200 tiles the fused fine-tune leads on three, LoRA
 %  on two. The price is the open vocabulary: classes nobody labelled lose. Released: the equal-label benchmark.
 %
 %  EVERY NUMBER COMES FROM A NUMBERS FILE:
@@ -75,11 +75,11 @@ spend them in many ways. We release an equal-label benchmark for this case (five
 budgets from 5 to 200 tiles, fixed evaluation tiles, per-tile results of every arm, a scorer) and
 compare on it thirteen uses of the same tiles: decision rules, learned words, textual inversion, example images, a
 small network alone or fused, and three ways of adapting SAM~3's weights, each also fused with
-the network. In our runs, adapting SAM~3 itself is the strongest use: with 5 tiles it is the best use
-on \ftBestIsAdaptV{} of five datasets, where fitted thresholds lose on \eqTunedNegV{}. With 25 tiles, low-rank adapters in
+the network. In our runs, adapting SAM~3 itself is the strongest use: with 5 tiles it is the best of the label-using
+arms on \ftBestIsAdaptV{} of five datasets, where fitted thresholds lose on \eqTunedNegV{}. With 25 tiles, low-rank adapters in
 every block beat the fine-tune after the encoders by \lrLRFTLo{} to \lrLRFTHi{} land-cover mIoU on \lrLRFTN{} datasets
 and have the best mean on \rsWinsRec{}, the winner a rule fixed in advance recommends, a lead carried by the adapters inside the image encoder; under a
-second training seed it is level with the two fused fine-tunes. At 200 tiles the fused fine-tune leads on \tfFTSLRN{} datasets and adapters on \tfLRFTSN{};
+second training seed its lead over the two fused fine-tunes is not resolved. At 200 tiles the fused fine-tune leads on \tfFTSLRN{} datasets and adapters on \tfLRFTSN{};
 on a sixth dataset, OpenEarthMap, fine-tuning beats tuned thresholds by \oeFTPC{}. The price is the open vocabulary: unlabelled classes lose IoU, more under adapters, and deferring to
 the zero-label model wins them back. Experiments were pre-registered; failed predictions are reported.
 \end{abstract}
@@ -163,7 +163,7 @@ and 200.}
       fine-tune after the encoders, then also its top blocks, then adapters everywhere holds on \lrOrderN{}; the
       adapters differ from the fine-tune both in where they act and in being low-rank, which we did not separate. A small network
       fused with the shallow fine-tune adds on \ftsFTaboveXXV{} datasets at 25 tiles and on all five at 200, where it
-      is the best use measured; fused with the adapters it adds on \rsAddN{}, because fusion trains on half of the tiles.
+      is the best use measured on \tfFTSLRN{} datasets and the adapters on \tfLRFTSN{}; fused with the adapters it adds on \rsAddN{}, because fusion trains on half of the tiles.
       On OpenEarthMap the same order holds against the frozen uses.
 \item \textbf{The price is the open vocabulary.} Classes left unlabelled lose IoU after fine-tuning on
       \ftUnseenLose{} of five datasets, down to \ftUnseenRLo{} on Vaihingen, and more under the adapters; learned
@@ -598,7 +598,8 @@ slightly higher (\eqTIVPots{} against \ftGainVPots{}, gains over different bases
 UAVid is the interval above zero; DLRSD's includes zero. Low-rank adapters in every block, trained on the same five
 tiles with the same steps and seed (pre-registered), are level with this fine-tune: above it on Potsdam
 (\tfLRFTVPots{}) and Vaihingen (\tfLRFTVVaih{}), below on LoveDA (\tfLRFTVLove{}) and UAVid (\tfLRFTVUav{}),
-DLRSD level (\tfLRFTVDlr{}); an adapted arm is best on all five, LoRA on \ftBestIsLRV{}. \textbf{With about five labelled tiles, adapt SAM~3 (either
+DLRSD level (\tfLRFTVDlr{}); among the label-using arms an adapted one has the best mean on all five, LoRA on
+\ftBestIsLRV{} (on LoveDA every use, adapted or not, stays below zero labels). \textbf{With about five labelled tiles, adapt SAM~3 (either
 form) or leave it alone; do not fit its thresholds.}
 
 \subsection{From 25 tiles: adapt more of the model}
@@ -678,8 +679,9 @@ four times larger learning rate, chosen with hindsight on draw 0, is higher stil
 the sign of fine-tune minus LoRA only on UAVid, where the two were level. Retraining LoRA, the fused fine-tune and the
 fused deeper fine-tune with a second seed on draw 0 (pre-registered) moves a single arm by up to \gbSeedMax{}, and the
 best of the three changes on \gbFlipN{} datasets (\gbFlipNames{}), where the three were within a point. At 25
-tiles we therefore treat these three as equivalent choices; what is robust to the seed is that each of them is above
-every use that keeps the model frozen.
+tiles we therefore do not rank these three: their differences are unresolved, which is not the same as equivalent
+(we set no equivalence margin); what is robust to the seed is that each of them is above every use that keeps the
+model frozen.
 
 \paragraph*{Which pixels fine-tuning changes}
 We followed every labelled evaluation pixel from the zero-label model to the fine-tuned one, in a pre-registered
@@ -895,7 +897,7 @@ we report means over three draws. LoRA was run in one configuration (rank 16, \(
 \emph{analysis:} a four times larger learning rate, chosen with hindsight at 25 tiles, is higher on \lrHindFourN{}
 datasets, so its standing is if anything understated. Our intervals cover
 tiles, scenes and draws, not training seeds; \emph{analysis:} a second seed on draw 0 moves single arms by up to
-\gbSeedMax{} and changes the leader on \gbFlipN{} datasets, which is why we state the 25-tile leaders as equivalent
+\gbSeedMax{} and changes the leader on \gbFlipN{} datasets, which is why we leave the 25-tile leaders unranked
 (Sec.~\ref{sec:ft25}). Two LoRA runs with the same seed can differ widely on classes nobody
 labelled (supplement Sec.~\ref{sec:s_new}), so single runs should not be compared on those classes.
 
@@ -949,10 +951,10 @@ consequence that was applied, in supplement Sec.~\ref{sec:s_failed}.
 
 SAM~3 has made the zero-label map good enough that the old question, whether to label thousands of tiles, has given
 way to a new one: what to do with a few. Measured on equal labels, in our runs the answer is to adapt the model itself.
-Adapting SAM~3, after its encoders or with low-rank adapters, is the best use of five labelled tiles on every
-benchmark; at twenty-five
+Adapting SAM~3, after its encoders or with low-rank adapters, is the best label-using arm with five labelled tiles on
+every benchmark (on LoveDA none beats zero labels); at twenty-five
 tiles low-rank adapters in every block have the best mean on \rsWinsRec{} of five, tied with a fused arm on
-\rcLRTiedBestN{}, and level with the two fused fine-tunes under a change of training seed, all three ahead of every use that keeps the model frozen, including the closest published few-shot method, an example-image method and a recent
+\rcLRTiedBestN{}, and not resolved from the two fused fine-tunes under a change of training seed, all three ahead of every use that keeps the model frozen, including the closest published few-shot method, an example-image method and a recent
 label-free one; at two hundred tiles the fine-tune fused with a small network leads on three benchmarks and the
 adapters on two. The order
 holds on a sixth dataset, and the benchmark that measures it is released. Two qualifications travel with this
