@@ -53,3 +53,14 @@ Planned GEO code (worktree): `prompt_stageb.cal_subset` override from `SB_SUBSET
 in the pool, G-override); Stage-B/C comparison gates in `sam3_finetune` and `sam3ft_fuse` skipped only under the
 override (logged as not applicable); `SAM3FT_FUSE_FS_ONLY=1` in `sam3ft_fuse` (students + published fusion, no FT
 halves); defaults unchanged (self-tests + a bit-identical smoke against a recorded unit before use).
+
+## Status (17 Dec 2026, 23:40) — the whole GPU programme is queued
+Queue (one job at a time, each waits for the previous): SEED (running, s2 d0 Potsdam) -> CB -> FSS -> GEO -> HELD.
+- PI scored 20:08: Q1 ⛔ Q2 ✅ Q3 ⛔ (cause in `results/pair_iso/FAIL_CAUSE.md`); deferral stays the recommendation.
+- GEO: pre-registered (`prereg/predict_geo_sampling.md`); selections written and P_C fitted on CPU
+  (`~/fable_outputs/geo`); runner `~/fable-geo/scripts/run_geo_sampling.sh` queued (`~/logs/geo.log`).
+- HELD: pre-registered (`prereg/predict_held_partitions.md`); runner `~/fable-geo/scripts/run_held.sh` queued
+  (`~/logs/held.log`).
+- GEO and HELD run from the worktree (branch `tgrs-geo`, commits 0be8d8b, b7c8b1f); after HELD: merge `tgrs-geo` into
+  `fable/research`, copy `results/geo` and `results/held` from the worktree, commit, push.
+- Then WP B/C: figures, supplement moves, artifact package, final paper rebuild.
