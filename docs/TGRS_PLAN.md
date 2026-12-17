@@ -19,3 +19,12 @@ One GPU job at a time. Disk is tight (7 GB free on 17 Dec): runners delete their
 
 Deferred (review): new preservation architectures, another mixing rule, rank / learning-rate sweeps, new budgets,
 sparse-label or annotation-time benchmark. Wording: claims are about access to densely labelled tiles, not hours.
+
+## Status (17 Dec 2026, 19:50)
+- PI: DLRSD rerun running (C1 fix); 4 datasets done with G-rep exact.
+- SEED: pre-registered (`prereg/predict_seeds3.md`), card self-tested and checked on real seed-1 records, runner queued
+  (`~/logs/seeds3.log`), starts after PI. Group B tmp students (1.1 GB) deleted.
+- CB: pre-registered (`prereg/predict_conceptbank_equal.md`); authors' code pinned 3c890c7, v0.2 RS bank downloaded
+  (sha256 f41bdd88...); imports work in segov3; wrapper self-tested and support folders checked on real tiles; runner
+  queued after SEED (`~/logs/cb_equal.log`).
+- Next to prepare: FSS controls, GEO (Vaihingen), HELD (partitions 0 and 2 mod 3), then text/figures/artifact.

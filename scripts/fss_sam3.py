@@ -103,21 +103,32 @@ def fss_view(self, image):
     without a support follow the published code line for line (gate G-pub)."""
     import torch
     import torch.nn.functional as F
+    from PIL import Image
     if self.proto is not None:
         raise SystemExit('⛔ fss: the prototype head must be off')
     sup = getattr(self, '_fss', {})
-    w, h = image.size
+    mode = getattr(self, '_fss_mode', 'fss')     # controls (prereg/predict_fss_controls.md): 'small' = the query alone at
+    w, h = image.size                            # the canvas's query size; 'empty' = every word on a canvas, black support
     seg_logits = torch.zeros((self.num_queries, h, w), device=self.device)
     fused_logits = torch.zeros((self.num_queries, h, w), device=self.device)
     inst_logits = torch.full((self.num_queries, h, w), float('-inf'), device=self.device)
     sem_logits_all = torch.full((self.num_queries, h, w), float('-inf'), device=self.device)
     view_presence = np.full(self.num_queries, np.nan, dtype=np.float32)
     with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-        inference_state = self.processor.set_image(image)
+        if mode == 'small':
+            (_, _, qw, qh) = rects()[1]
+            inference_state = self.processor.set_image(image.convert('RGB').resize((qw, qh), Image.BILINEAR))
+        else:
+            inference_state = self.processor.set_image(image)
         for query_idx, query_word in enumerate(self.query_words):
             c = int(self.query_idx[query_idx])
-            canvas = c in sup
-            if canvas:
+            canvas = (c in sup) or mode == 'empty'
+            if canvas and mode == 'empty':
+                sw, sh = rects()[0][2:]
+                st = self.processor.set_image(make_canvas(Image.new('RGB', (sw, sh), (0, 0, 0)), image))
+                self.processor.reset_all_prompts(st)
+                st = self.processor.set_text_prompt(state=st, prompt=query_word)
+            elif canvas:
                 st = self.processor.set_image(make_canvas(sup[c][0], image))
                 self.processor.reset_all_prompts(st)
                 st = self.processor.set_text_prompt(state=st, prompt=query_word)
@@ -181,7 +192,8 @@ def cmd_run(a):
     img_ev, img_cal = Path(a.img_ev).expanduser(), Path(a.img_cal or a.img_ev).expanduser()
     first = True
     for d in [int(x) for x in a.draws.split(',')]:
-        f = out / ('FSS_%s_d%d.npz' % (a.dataset, d))
+        PRE, KEY = dict(fss=('FSS', 'FSA'), small=('FSSM', 'FSM'), empty=('FSSE', 'FSE'))[a.mode]
+        f = out / ('%s_%s_d%d.npz' % (PRE, a.dataset, d))
         if f.exists() and not a.limit:
             log('  %s draw %d: done before' % (a.dataset, d))
             continue
@@ -189,6 +201,7 @@ def cmd_run(a):
         G.check_cls(S)
         nc, bg, real = S['nc'], S['bg'], S['real']
         G.model._fss = {}
+        G.model._fss_mode = 'fss'
         if first:
             ft.gate_init(G, S, img_ev, log, 'G-pub (patched view, no support)')
             first = False
@@ -199,7 +212,9 @@ def cmd_run(a):
         pub = np.load(ft.PBD / ('pub_%s_d%d.npz' % (a.dataset, d)))
         if list(pub['ev']) != list(S['ev300']) or list(zr['ev']) != list(S['ev300']):
             raise SystemExit('⛔ G-sub: evaluation tiles differ from Stage B / FT(25)')
-        sups = choose_supports(cn, lambda s: load_tile(S['files_cal'][s], 1)[1], [c for c in range(nc) if c != bg])
+        sups = {} if a.mode != 'fss' else choose_supports(cn, lambda s: load_tile(S['files_cal'][s], 1)[1],
+                                                           [c for c in range(nc) if c != bg])
+        G.model._fss_mode = a.mode
         for c, (s, box, shp, npx) in sups.items():
             if s not in cn or box is None or box[2] <= 0 or box[3] <= 0:
                 raise SystemExit('⛔ G-sup: class %d support %s box %s' % (c, s, box))
@@ -220,16 +235,19 @@ def cmd_run(a):
                 raise SystemExit('⛔ G-zero: %s: the published decision differs from the recorded P_A' % s)
             conf.append(sb.conf_of(pc.hist_of(L, gt), tau_pub, bg))
         land = sb.land_of(np.sum(conf, 0), real)
-        log('    %s draw %d: FSA %.2f vs P_A %.2f (EV %d tiles), %.2f s/tile' % (
-            a.dataset, d, land, sb.land_of(pub['P_A'][:len(ev)].sum(0), real), len(ev), float(np.mean(sec))))
+        log('    %s draw %d: %s %.2f vs P_A %.2f (EV %d tiles), %.2f s/tile' % (
+            a.dataset, d, KEY, land, sb.land_of(pub['P_A'][:len(ev)].sum(0), real), len(ev), float(np.mean(sec))))
         G.model._fss = {}
+        G.model._fss_mode = 'fss'
         if a.limit:
             log('  smoke ok')
             return
-        np.savez_compressed(f, ev=np.array(ev), FSA=np.stack(conf), meta=json.dumps(dict(
-            s_per_tile=float(np.mean(sec)), real=real, bg=bg, nc=nc, cal=cn, classes=S['rec']['classes'],
+        w0, h0 = Image.open(sb.img_of(ev[0], img_ev)).size
+        np.savez_compressed(f, ev=np.array(ev), **{KEY: np.stack(conf)}, meta=json.dumps(dict(
+            mode=a.mode, query_rect=list(rects()[1][2:]), tile_wh=[w0, h0], s_per_tile=float(np.mean(sec)), real=real, bg=bg, nc=nc, cal=cn, classes=S['rec']['classes'],
             supports={int(c): [s, list(b), list(shp), n] for c, (s, b, shp, n) in sups.items()})))
     G.model._fss = {}
+    G.model._fss_mode = 'fss'
     ft.gate_init(G, S, img_ev, log, 'G-pub after the run (supports cleared)')
     log('FSS %s DONE' % a.dataset)
 
@@ -355,6 +373,7 @@ def main():
     p.add_argument('--img-cal')
     p.add_argument('--out', required=True)
     p.add_argument('--draws', default='0,1,2')
+    p.add_argument('--mode', default='fss', choices=['fss', 'small', 'empty'], help='fss = as recorded; controls: small, empty (prereg/predict_fss_controls.md)')
     p.add_argument('--limit', type=int, default=0)
     p.add_argument('--fair-dir', default=str(pc.FAIR))
     p.add_argument('--alt-root', default='~/outputs/resolve_hist')
