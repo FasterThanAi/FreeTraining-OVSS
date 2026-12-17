@@ -53,9 +53,14 @@ CROSS = [('potsdam', 'vaihingen'), ('vaihingen', 'potsdam')]
 UNSEEN_HARM = -0.5
 
 
+UNSEEN_PART = int(os.environ.get('SB_UNSEEN_PART', '1'))   # 1 = the recorded partition; 0, 2 = the other two thirds
+#   (prereg/predict_held_partitions.md): with 0, 1, 2 every real class is never labelled exactly once
+
+
 def unseen_classes(real):
-    """Fixed now: every third real class, starting with the second (positions 1, 4, 7, ... of the real list)."""
-    return [c for i, c in enumerate(real) if i % 3 == 1]
+    """Fixed now: every third real class, starting with the second (positions 1, 4, 7, ... of the real list).
+    SB_UNSEEN_PART = 0 or 2 starts at the first or the third position instead."""
+    return [c for i, c in enumerate(real) if i % 3 == UNSEEN_PART]
 
 
 SUBSET_FILE = os.environ.get('SB_SUBSET_FILE', '')   # '' = the recorded subsets; a JSON {"ds|draw|n": [tiles]} file
