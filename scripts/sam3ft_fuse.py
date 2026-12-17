@@ -41,6 +41,8 @@ def ft_seed(d, part):
 
 UNITS = {'n25': ('FTS', 'fuse'), 'E25': ('FTES', 'ftes'),     # unit of the halves' fine-tune -> (file prefix, log name)
          'L25': ('LRS', 'lrs')}                              # L25 = LoRA halves; only through `sam3ft_lora.py run-fuse`
+STU_OFFSET = int(os.environ.get('SAM3FT_STU_SEED_OFFSET', '0'))   # 0 = Stage C's student seeds (recorded); the seed
+#   study (prereg/predict_seeds3.md) varies the networks with the seed; G-rep' then has no record to match and is logged
 STU_TAG = os.environ.get('SAM3FT_STU_SHARE', '')   # '' = per-unit students (as recorded); a tag = shared, kept
 DONE_WORD = {'n25': 'FUSE', 'E25': 'FTES', 'L25': 'LRS'}
 
@@ -124,14 +126,15 @@ def cmd_run(a):
         # ---- students on each half (Stage C's recipe and seeds)
         stu = {}
         for part in ('a', 'b'):
-            ck = tmp / ('stu_%s_%s_d%d_%s.pt' % (STU_TAG or prefix, a.dataset, d, part))
+            ck = tmp / ('stu_%s_%s_d%d_%s%s.pt' % (STU_TAG or prefix, a.dataset, d, part,
+                                                   ('_o%d' % STU_OFFSET) if STU_OFFSET else ''))
             if not ck.exists():
                 items = [(sb.img_of(s, img_cal), (lambda f_: lambda: sc.gt_label(f_))(S['files_cal'][s])) for s in halves[part]]
                 args = sc.student_args(a.student_weights, iters=3 if a.limit else None)
                 t0 = time.time()
-                model, bs = sc.train_one(items, nc, sc.student_seed(d, N, part), args, log)
+                model, bs = sc.train_one(items, nc, sc.student_seed(d, N, part) + STU_OFFSET, args, log)
                 log('  %s d%d student %s: %d tiles, seed %d, %.0f s' % (a.dataset, d, part, len(halves[part]),
-                                                                       sc.student_seed(d, N, part), time.time() - t0))
+                                                                       sc.student_seed(d, N, part) + STU_OFFSET, time.time() - t0))
                 torch.save(model.state_dict(), ck)
                 del model
                 torch.cuda.empty_cache()
@@ -204,7 +207,10 @@ def cmd_run(a):
         log('  %s d%d G-rep\': fused (published) at Stage C\'s alpha %.2f vs Stage C %.2f' % (a.dataset, d, now_c, was))
         log('    %s d%d n%d: FTS %.2f, FTh %.2f, FSr %.2f (EV %d tiles)' % (a.dataset, d, N, lands['FTS'], lands['FTh'],
                                                                          lands['FSr'], nev))
-        if abs(now_c - was) > REP_TOL and not a.limit:
+        if STU_OFFSET:
+            log("    G-rep' not applicable: students retrained with seed offset %d (FSr %.2f at Stage C's alpha vs Stage C %.2f, "
+                "descriptive)" % (STU_OFFSET, now_c, was))
+        elif abs(now_c - was) > REP_TOL and not a.limit:
             raise SystemExit('⛔ G-rep\': retrained students at Stage C\'s alpha do not reproduce Stage C within %.1f' % REP_TOL)
         if a.limit:
             log('  smoke ok')
