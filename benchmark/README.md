@@ -11,7 +11,7 @@ and is compared with the recorded arms by a **scene-bootstrap interval** (draw-p
 |---|---|
 | `splits/<dataset>.json` | classes (in score order), the catch-all class (or none), land-cover classes, the published threshold, the scoring grid stride, and for draws 0-2: the 200-tile labelled pool `cal200`, its nested subsets `n5` and `n25`, all evaluation tiles `ev`, the 300 scored tiles `ev300` (UAVid: all 70 frames), and the scene of each scored tile |
 | `arms/arms_<dataset>_d<draw>.npz` | 25 labelled tiles: per-tile confusion matrices (`ev300` order) of every recorded arm (rows = true class, columns = predicted class, + one unscored sink column where there is no catch-all): P_A, P_C, SS, FS, L_B, FT, FTE, FTS, FTES, LR, LRS, FSA on the five datasets; P_A, P_C, SS, FS, L_B, FT, FTS on OpenEarthMap |
-| `arms/arms_<dataset>_d<draw>_n5.npz`, `_n200.npz` | the same at 5 and 200 tiles for the arms recorded there (P_A, P_C, SS, FS, L_B, FT; FTS at 200 only), five datasets |
+| `arms/arms_<dataset>_d<draw>_n5.npz`, `_n200.npz` | the same at 5 and 200 tiles for the arms recorded there (P_A, P_C, SS, FS, L_B, FT, LR; FTS at 200 only), five datasets |
 | `BASELINES.md` | the arms' land-cover mIoU per budget, generated from `arms/` by `scripts/bench_score.py baselines` |
 | `../scripts/bench_score.py` | export, scoring, and the two reproduction gates below |
 

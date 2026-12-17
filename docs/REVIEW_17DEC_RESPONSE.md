@@ -21,3 +21,10 @@ Every review claim was checked against the source before any change. "Done" item
 
 Not done in step 1 (need GPU or the authors): more training seeds; ConceptBank at equal labels; a second region-held-out
 dataset; resolution-matched FSS-SAM3; the public release (archive, DOI, checksums) is the authors' decision; venue template.
+
+## Second review of the same day (02_dec_main.pdf), remaining text items
+| item | checked | action |
+|---|---|---|
+| "three networks" (cost table) vs two half-set networks (main text) | real: a fused arm trains two networks; the third is the separate network-alone arm | cost rows and caption corrected |
+| supplement S14 still claims labels are needed in general and gives 0.05 without its evidence | real | S14 now defines the curve error (`agreement_calibration.curve_error`: pixel-weighted mean absolute difference of q over pooled score bins) and the measured tolerance (±0.05 bias costs ≤ 0.08 mIoU over seven caches, ±0.10 ≤ 0.31; THRESHOLD_LAW_RESULTS R3), scoped to the tested estimators |
+| README file table omits LR at n5/n200 | real (coverage line was fixed, table row was not) | row updated |

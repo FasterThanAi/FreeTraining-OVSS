@@ -437,7 +437,8 @@ Table~\ref{tab:cost} lists what each use of the labelled tiles costs on one 16\,
 the combiner network of the main text's Sec.~\ref{M-sec:other}.
 
 \begin{table}[h]\centering\small
-\caption{Cost of each use on one 16\,GB card (ranges over datasets and budgets). SAM~3 inference itself takes
+\caption{Cost of each use on one 16\,GB card (ranges over datasets and budgets). The fused arms train one network
+per half of the tiles; the network-alone arm is a separate network on all of them. SAM~3 inference itself takes
 \eqSamStLo{} to \eqSamStHi{}\,s per tile and is common to all arms.}
 \label{tab:cost}
 \setlength{\tabcolsep}{3pt}\footnotesize
@@ -449,13 +450,13 @@ tuned & seconds, on cached scores & --- & none \\
 learned words & \eqWordsStepLo{}--\eqWordsStepHi{}\,s per step, 250--1000 steps & \eqWordsGbLo{}--\eqWordsGbHi{}\,GB & none \\
 textual inversion & \eqTImin{}--\eqTImax{}\,min & \eqTIgbLo{}--\eqTIgbHi{}\,GB & none (\eqTIstLo{}--\eqTIstHi{}\,s per tile in total) \\
 network alone & \eqStudMinLo{}--\eqStudMinHi{}\,min & \eqStudGb{}\,GB & \eqStudStLo{}--\eqStudStHi{}\,s, without SAM~3 \\
-fused & three networks, \eqStudMinLo{}--\eqStudMinHi{}\,min each & \eqStudGb{}\,GB & two passes of \eqStudStLo{}--\eqStudStHi{}\,s \\
+fused & two networks, one per half, \eqStudMinLo{}--\eqStudMinHi{}\,min each & \eqStudGb{}\,GB & two passes of \eqStudStLo{}--\eqStudStHi{}\,s \\
 \midrule
 fine-tune after the encoders (FT) & \ftStepLo{}--\ftStepHi{}\,s per step, 250 steps (5, 25 tiles), 1000 (200) & \ftGB{}\,GB & none (one SAM~3 pass) \\
 deeper fine-tune (FTE) & 250 steps, 25 tiles & \fteGB{}\,GB & none (one SAM~3 pass) \\
 LoRA (LR) & \lrStepLo{}--\lrStepHi{}\,s per step, steps as FT & \lrGB{}\,GB & none once merged (one SAM~3 pass) \\
-fused fine-tunes (FTS, FTES) & two copies on halves, \feStepLo{}--\feStepHi{}\,s per step (FTES), plus three networks & \feGB{}\,GB & two SAM~3 passes plus two networks \\
-fused LoRA (LRS) & two copies on halves, \rsStepLo{}--\rsStepHi{}\,s per step, plus three networks & \rsGB{}\,GB & two SAM~3 passes plus two networks \\
+fused fine-tunes (FTS, FTES) & two copies on halves, \feStepLo{}--\feStepHi{}\,s per step (FTES), plus the two networks & \feGB{}\,GB & two SAM~3 passes plus two networks \\
+fused LoRA (LRS) & two copies on halves, \rsStepLo{}--\rsStepHi{}\,s per step, plus the two networks & \rsGB{}\,GB & two SAM~3 passes plus two networks \\
 example images (FSA) & none & --- & \fsSecLo{}--\fsSecHi{}\,s per tile in total (one canvas per class) \\
 \bottomrule
 \end{tabular}
@@ -571,10 +572,14 @@ the target \(\mathrm{IoU}/(1+\mathrm{IoU})\). The IoU peaks (dotted line) where 
 \end{figure}
 
 \paragraph*{What the condition tells us}
-The curve \(q(\tau)\) is a statement about which pixels are correct. It can be measured only with labels. We tried
-to estimate it from the scores alone; the best of the estimators we built reached an error of \lawBestErr{} where
-about 0.05 is needed for a useful threshold. The decision rule of a frozen model is therefore the first thing a
-few labels can fix, and it is the cheapest: no weight is trained. Main-text Sec.~\ref{M-sec:uses} sets it beside the other uses.
+The curve \(q(\tau)\) is a statement about which pixels are correct, so it is measured with labels. We tried to
+estimate it from the scores alone with four hand-made estimators and one learned across datasets. The curve error is
+the mean absolute difference between the estimated and the true \(q\) over score bins (ten bins pooled), weighted by
+the pixels each land-cover class wins in a bin. The tolerance was measured before any estimator was built: adding a
+bias of \(\pm0.05\) to the true curve costs at most 0.08 mIoU over seven sets of cached scores, \(\pm0.10\) at most
+0.31. The best estimator reached a curve error of \lawBestErr{}, the others up to 0.529. For the estimators we tested,
+therefore, the decision rule of a frozen model needs target labels; this is not an impossibility result. It is the
+first thing a few labels can fix, and the cheapest: no weight is trained. Main-text Sec.~\ref{M-sec:uses} sets it beside the other uses.
 
 
 % =====================================================================
