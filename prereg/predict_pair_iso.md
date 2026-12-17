@@ -48,3 +48,11 @@ no claim of method novelty; PhraseSAM and deferral cited). Q1 fails: deferral st
 competition-isolation idea is closed for this project; no second variant is tried on these units.
 Runner `scripts/run_pair_iso.sh`, log `~/logs/pair_iso.log`, budget 6 h GPU; card `scripts/pair_iso.py`, results
 `results/pair_iso/`.
+
+## Clarification C1 (17 Dec 2026, 19:40; before any DLRSD PI number existed)
+The run stopped on DLRSD with an IndexError (`results/pair_iso/DLRSD_STOP_CAUSE.md`): DLRSD has no catch-all class,
+so a rejected pixel goes to a sink index outside the score columns, and the rule read a score there. Our code fault.
+The rule above compares u* with a* "including the catch-all"; for a sink a rejection has no score, so u* beats it iff
+u* passes its own zero-label threshold. Implemented with self-tests (sink datasets, sink a*); the four completed
+datasets do not reach this branch (they have a catch-all column) and their G-rep passed exactly. DLRSD is rerun alone;
+nothing else changes.

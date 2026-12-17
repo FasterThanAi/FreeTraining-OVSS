@@ -96,7 +96,10 @@ def decide_pi(R, tP, tS, U, bg):
     a = zs.decide_rows(RL, tS, bg)
     ui = np.asarray(U)[np.argmax(R0[:, U], axis=1)]
     idx = np.arange(len(a))
-    su, sa = R0[idx, ui], R0[idx, a]
+    # a* can be the catch-all; on a dataset without one (DLRSD) the catch-all index is a sink outside the score
+    # columns: a rejection has no score, so u* beats it iff u* passes its own threshold (clarification C1)
+    sink = a >= R0.shape[1]
+    su, sa = R0[idx, ui], np.where(sink, -np.inf, R0[idx, np.minimum(a, R0.shape[1] - 1)])
     nb = pc.NB
     edge = np.clip(np.rint(np.asarray(tP, float) * nb).astype(int), 0, nb)
     passes = np.clip((su * nb).astype(np.int32), 0, nb - 1) >= edge[ui]
@@ -523,6 +526,14 @@ def selftest(_a):
     dP = zs.decide_rows(R0, tz, 0)
     m = np.isin(dP, [3])
     check(np.array_equal(np.asarray(got)[m], dP[m]), 'G-sup holds on the toy rows')
+    # sink datasets (no catch-all column, bg = number of columns): rejected pixels go to the sink; u* wins iff it passes
+    R0s, RLs = R0[:, 1:], RL[:, 1:]                       # columns 0..2 = labelled 1, 2 and never-labelled 3; bg = 3
+    Rts = np.stack([R0s, (R0s + RLs) / 2, RLs])
+    gs = decide_pi(Rts, tz[1:], tz[1:], [2], 3).tolist()
+    check(gs == [2, 2, 0, 1, 0], 'pair-isolated deferral on a sink dataset (no catch-all column) (%s)' % gs)
+    RLr = RLs.copy(); RLr[:] = 0.05                      # LoRA rejects everything -> a* = sink
+    gr = decide_pi(np.stack([R0s, R0s, RLr]), tz[1:], tz[1:], [2], 3).tolist()
+    check(gr == [2, 2, 2, 3, 2], 'sink a*: u* wins exactly where it passes its threshold (%s)' % gr)
     print('LORA-MIX-SELFTEST', 'PASS' if all(ok) else 'FAIL')
     return all(ok)
 
