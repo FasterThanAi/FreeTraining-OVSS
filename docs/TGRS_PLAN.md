@@ -28,3 +28,17 @@ sparse-label or annotation-time benchmark. Wording: claims are about access to d
   (sha256 f41bdd88...); imports work in segov3; wrapper self-tested and support folders checked on real tiles; runner
   queued after SEED (`~/logs/cb_equal.log`).
 - Next to prepare: FSS controls, GEO (Vaihingen), HELD (partitions 0 and 2 mod 3), then text/figures/artifact.
+
+## Status (17 Dec 2026, 20:15)
+- FSS controls: pre-registered (`prereg/predict_fss_controls.md`), `--mode small|empty` added to `fss_sam3.py` (recorded
+  mode unchanged, self-test passes), card self-tested and checked on real records (FSA, P_A reproduce), runner queued
+  after CB (`~/logs/fss_controls.log`). Queue: PI -> SEED -> CB -> FSS.
+- GEO design facts (decided on metadata, before any run): Vaihingen train has 344 tiles in 16 areas; tiles per area
+  30 (area13), 24 (areas 1, 3, 11, 15, 26, 28, 30), 20 (5, 7, 21, 23, 32), 16 (37), 15 (17, 34). Only one area holds
+  25 tiles, so the budget is **24 tiles**: concentrated = 24 tiles of one area (8 eligible areas; 4 source areas by a
+  fixed seeded rule; area13 takes a seeded 24 of its 30), dispersed = 24 tiles over all 16 areas (8 areas get 2;
+  4 seeded repetitions). Evaluation fixed: draw 0's 300 validation tiles (17 val areas), per-area report.
+  Needed: a tile-list override for the trainers (FT, LR, FS students, P_C fit) with its own gate; check that the
+  calibration cache covers all 344 train tiles.
+- HELD: partitions 0 and 2 mod 3 of the real classes (current = 1 mod 3); FT and LR U25 units with deferral, three
+  executions; to be built on `sam3ft_anchor25` (FT U25) and `sam3ft_lora run-u25`.
