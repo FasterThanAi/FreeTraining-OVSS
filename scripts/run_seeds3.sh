@@ -19,15 +19,15 @@ die() { echo "!! $*"; echo "SEEDS3_STOPPED  $(date)"; exit 1; }
 set +u; source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not found"; conda activate segov3 || die "no segov3 env"; set -u
 declare -A CFG=([loveda]=cfg_loveda.py [potsdam]=cfg_potsdam.py [vaihingen]=cfg_vaihingen.py [uavid]=cfg_uavid.py [dlrsd]=cfg_dlrsd.py)
 
-######## waiting for the LoRA-mix runner, then for GPU jobs above 1 GB  $(date)"
+echo "######## waiting for the pair-isolation runner, then for GPU jobs above 1 GB  $(date)"
 while pgrep -f "run_[p]air_iso" > /dev/null; do sleep 60; done
 big() { nvidia-smi --query-compute-apps=used_memory --format=csv,noheader,nounits | awk '$1 > 1000' | wc -l; }
 while [ "$(big)" -gt 0 ]; do sleep 60; done
-  GPU free  $(date)"
+echo "  GPU free  $(date)"
 T0=$(date +%s)
 left() { echo $(( BUDGET_H * 3600 - ($(date +%s) - T0) )); }
 
-######## 0 self-tests, records, paths, disk  $(date)"
+echo "######## 0 self-tests, records, paths, disk  $(date)"
 cd "$REPO" || die "no $REPO"
 [ "$(git rev-parse --abbrev-ref HEAD)" = fable/research ] || die "not on fable/research"
 for f in prereg/predict_seeds3.md; do [ -f "$f" ] || die "missing $f"; done

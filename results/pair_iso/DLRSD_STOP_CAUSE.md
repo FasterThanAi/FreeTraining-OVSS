@@ -7,3 +7,8 @@ zero-label score of column 17. Our code fault: the self-test covered only datase
 Gates before the crash passed on DLRSD (G-init, G-lambda0, G-restore exact). Fix: a* = sink has no score, so u* wins iff
 it passes its threshold (clarification C1 in the pre-registration); two self-test cases added. LoveDA, Potsdam,
 Vaihingen, UAVid completed with G-rep exact and are unaffected (catch-all column present).
+
+## Second stop (17 Dec 19:05), before any GPU work
+The DLRSD-only relaunch (`ONLY=dlrsd`) stopped in its smoke step: the smoke always used Potsdam, whose image paths
+are set only when Potsdam is selected (`EV[$1]: unbound variable`). Runner fault; the smoke now uses the first
+selected dataset. No code path of the rule changed.

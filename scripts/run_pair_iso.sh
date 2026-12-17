@@ -62,11 +62,12 @@ for ds in $ONLY; do for k in 0 1 2; do
   [ -f "$O/W_U25_${ds}_d${k}.pt" ] || die "saved adapters W_U25_${ds}_d${k}.pt missing"
   [ -f "$O/MX_U25_${ds}_d${k}.npz" ] || die "ceiling record MX_U25_${ds}_d${k}.npz missing (G-rep needs it)"; done; done
 
-echo "######## 1 smoke: PI on saved adapters (potsdam U25 draw 0, 2 tiles)  $(date)"
+echo "######## 1 smoke: PI on saved adapters (first selected dataset, U25 draw 0, 2 tiles)  $(date)"
 rm -rf "$O/smokePI"; mkdir -p "$O/smokePI"
-python "$X" run $(args potsdam) --out "$O/smokePI" --load "$O" --pi --units U25 --draws 0 --limit 2 2>&1 | grep --line-buffered -vE "$FILT" | tail -n 8
-grep -q "smoke ok" "$O/smokePI/log_potsdam.txt" || die "smoke failed"
-grep -q "G-sup.*✅" "$O/smokePI/log_potsdam.txt" || die "G-sup not passed in the smoke"
+SM=${ONLY%% *}      # the smoke runs on the first selected dataset (its paths are the ones set above)
+python "$X" run $(args "$SM") --out "$O/smokePI" --load "$O" --pi --units U25 --draws 0 --limit 2 2>&1 | grep --line-buffered -vE "$FILT" | tail -n 8
+grep -q "smoke ok" "$O/smokePI/log_${SM}.txt" || die "smoke failed"
+grep -q "G-sup.*✅" "$O/smokePI/log_${SM}.txt" || die "G-sup not passed in the smoke"
 
 echo "######## 2 runs  $(date)"
 for ds in $ONLY; do
