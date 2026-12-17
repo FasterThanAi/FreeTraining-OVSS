@@ -372,7 +372,9 @@ def cmd_train(a):
             spec = unit_spec(tag)
             cn = sb.cal_subset(S, spec['n'])
             lb = np.load(PBD / ('L_%s_d%d_%s.npz' % (a.dataset, d, spec['sb_unit'])))
-            if sorted(json.loads(str(lb['meta']))['cal']) != sorted(cn):
+            if sb.subset_override(S, spec['n']) is not None:
+                log('  G-sub not applicable: tile subset from %s (G-override passed)' % sb.SUBSET_FILE)
+            elif sorted(json.loads(str(lb['meta']))['cal']) != sorted(cn):
                 raise SystemExit('⛔ G-sub: calibration subset differs from Stage B (%s draw %d %s)' % (a.dataset, d, tag))
             if a.limit:
                 cn = cn[:a.limit]
