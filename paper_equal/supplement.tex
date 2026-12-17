@@ -993,10 +993,12 @@ dataset & LR & FTS & FTES & best \\
 \end{tabular}}
 \end{table}
 
-\paragraph{Mixing zero-label and adapted weights per class (a ceiling)}
+\paragraph{Mixing zero-label and adapted weights per class (a hindsight search)}
 Table~\ref{tab:s_mix}: for each class the score is taken from the zero-label weights, the LoRA weights, or their
 average (\(\lambda\in\{0,0.5,1\}\)), the choice made with hindsight on the evaluation tiles (PC\(^*\), pre-registered
-as a ceiling, \texttt{prereg/predict\_lora\_mix.md}). Never-labelled unit (a third of the classes unlabelled, H) and
+as a hindsight search, \texttt{prereg/predict\_lora\_mix.md}). The search is coordinate ascent over classes (two
+sweeps), so PC\(^*\) is a lower bound on the best per-class mixture of the three weight settings, not a bound on other
+families of rules. Never-labelled unit (a third of the classes unlabelled, H) and
 all-labelled unit (land-cover). Bars: zero-label (P), LoRA (LR), LoRA with deferral (DLR), a global \(\lambda\) (G).
 A rule fixed in advance from the labelled pixels alone (rule K: \(\lambda=0\) for a class without labelled
 pixels, 0.5 under 1\% of them, else 1; \texttt{prereg/predict\_lora\_mix\_rule.md}) failed: it is \tfKDLRLo{} to
@@ -1005,7 +1007,7 @@ the never-labelled unit counted ignored classes from the full ground truth (our 
 equalled LoRA exactly); the fixed rerun is the one reported (\texttt{results/task4/RULEK\_CAUSE.md}).
 
 \begin{table*}[t]\centering\small
-\caption{Per-class mixing ceiling. Left: never-labelled unit, H, mean of three draws; PC\(^*\) minus the best bar with
+\caption{Per-class mixing found with hindsight (PC\(^*\), coordinate ascent). Left: never-labelled unit, H, mean of three draws; PC\(^*\) minus the best bar with
 95\% scene interval. Right: all classes labelled, PC\(^*\) minus LoRA (land-cover).}
 \label{tab:s_mix}
 \begin{tabular}{lccccccc}

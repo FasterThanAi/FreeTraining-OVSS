@@ -350,7 +350,10 @@ benchmark's own name for a class is also a better query than the published word 
 above thresholds and scales fitted on 200 labelled frames (\dqArmPCCC). The definitions still add
 \dqMthree{} on top of 25 labelled frames, while the excluded nouns used as vetoes add nothing (\dqMfive). This is one
 dataset with seven evaluation scenes; it shows what a written specification is worth where one exists, not a
-general method.
+general method. Exclusion is the harder half of a specification: Tsai et al.\ \cite{tsai2026case} report that
+frozen SAM~3 does not consistently treat negative example boxes as exclusion, and adapt it with LoRA on
+specifications built from COCO and PACO masks by union, exclusion and isolation; the composition we use here, a
+maximum over included classes, needs no training but cannot express what a class excludes.
 
 % =====================================================================
 \section{The Uses of \(n\) Labelled Tiles}
@@ -749,7 +752,8 @@ labels. Deferral works for LoRA too: it brings the never-labelled classes back t
 \lrUDLUUav{} against \lrUPUav{}) and gives a higher H than the plain fine-tune on all five datasets (LoveDA
 \lrHDLULove{} against \lrHFTULove{}, DLRSD \lrHDLUDlr{} against \lrHFTUDlr{}; supplement Sec.~\ref{sec:s_new}).
 Deferral is one point on a line: per class, the scores can come from any mixture of the zero-label and the adapted
-weights. Choosing the mixture per class with hindsight on the evaluation tiles (a pre-registered ceiling, not a
+weights. Choosing the mixture per class with hindsight on the evaluation tiles (a pre-registered hindsight search by
+coordinate ascent, so a lower bound on the best per-class mixture, not a
 method) is above the best of the repairs by \mixULo{} to \mixUHi{} in H, at least one point with interval above zero
 on \mixUN{} datasets (UAVid \mixUUav{}, DLRSD \mixUDlr{}), and above LoRA by \mixLLo{} to \mixLHi{} when every
 class is labelled. Classes with fewer labelled pixels preferred more of the zero-label weights. Whether a rule fixed
@@ -757,7 +761,7 @@ from the labels alone reaches part of this room was tested, pre-registered: a cl
 zero-label weights, a class under 1\% of the labelled pixels gets the average, every other class LoRA. It failed
 (\tfKDLRLo{} to \tfKDLRHi{} in H below deferral; supplement Sec.~\ref{sec:s_failed}): it behaves like scope, because
 the hindsight mixture also turns down \emph{labelled} classes next to the unlabelled ones, which no label count
-identifies. Mixing stays a measured ceiling.
+identifies. Mixing stays a measured opportunity, not a rule.
 
 The frozen fused model is different in kind: its network has a fixed list of classes, and under Eq.~(\ref{eq:fuse})
 an unlabelled class gets the network's near-zero probability and is erased (\rvUnaiveHi{} to \rvUnaiveLo{}). Giving
