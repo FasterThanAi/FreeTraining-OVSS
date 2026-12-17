@@ -83,6 +83,47 @@ def conf_defer(D):
     return np.stack(out)
 
 
+def decide_pi(R, tP, tS, U, bg):
+    """Pair-isolated deferral (prereg/predict_pair_iso.md), per pixel. a* = LoRA's decision among the labelled classes
+    (never-labelled columns zeroed, the scope thresholds tS); u* = the zero-label model's best never-labelled class
+    (first index on ties). The pixel goes to u* iff u* passes its zero-label threshold tP AND the zero-label model
+    ranks u* above a* (np.argmax order: higher score, ties to the lower index); else a*. Labelled-vs-labelled
+    comparisons are LoRA's; every comparison with a never-labelled class is the zero-label model's."""
+    U = list(U)
+    R0 = np.asarray(R[0], np.float32)
+    RL = np.asarray(R[2], np.float32).copy()
+    RL[:, U] = 0.0
+    a = zs.decide_rows(RL, tS, bg)
+    ui = np.asarray(U)[np.argmax(R0[:, U], axis=1)]
+    idx = np.arange(len(a))
+    su, sa = R0[idx, ui], R0[idx, a]
+    nb = pc.NB
+    edge = np.clip(np.rint(np.asarray(tP, float) * nb).astype(int), 0, nb)
+    passes = np.clip((su * nb).astype(np.int32), 0, nb - 1) >= edge[ui]
+    wins = (su > sa) | ((su == sa) & (ui < a))
+    return np.where(passes & wins, ui, a).astype(np.int64)
+
+
+def conf_pi(D):
+    """Evaluation confusions of pair-isolated deferral, plus G-sup: every pixel the zero-label model alone gives a
+    never-labelled class (deferral's own rule) is given that class by PI too."""
+    nc, ncp, U, bg = D['nc'], D['ncp'], D['U'], D['bg']
+    l0 = [0] * nc
+    ls = [0 if c in U else 2 for c in range(nc)]
+    _, tP = conf_cfg(D, l0)
+    _, tS = conf_cfg(D, ls)
+    out, nsup = [], 0
+    for R, g in zip(D['ev'], D['ev_g']):
+        dP = zs.decide_rows(mix(R, l0), tP, bg)
+        dI = decide_pi(R, tP, tS, U, bg)
+        m = np.isin(dP, U)
+        if not np.array_equal(dI[m], dP[m]):
+            raise SystemExit('⛔ G-sup: PI does not keep every never-labelled decision of the zero-label model')
+        nsup += int(m.sum())
+        out.append(zs.conf_from(g - 1, dI, nc, ncp))
+    return np.stack(out), nsup
+
+
 K_SHARE = 0.01      # rule K (prereg/predict_lora_mix_rule.md): a labelled class under 1 % of the labelled pixels -> 0.5
 
 
@@ -145,7 +186,8 @@ def cmd_run(a):
     first = True
     for unit in a.units.split(','):
         for d in [int(x) for x in a.draws.split(',')]:
-            f = out / (('MXK_%s_%s_d%d.npz' if a.load else 'MX_%s_%s_d%d.npz') % (unit, a.dataset, d))
+            f = out / (('PI_%s_%s_d%d.npz' if a.pi else 'MXK_%s_%s_d%d.npz' if a.load else 'MX_%s_%s_d%d.npz')
+                       % (unit, a.dataset, d))
             if f.exists() and not a.limit:
                 log('  %s %s draw %d: done before' % (unit, a.dataset, d))
                 continue
@@ -216,11 +258,16 @@ def cmd_run(a):
             if nU:
                 arms['SLR'] = conf_cfg(D, lv_S)[0]
                 arms['DLR'] = conf_defer(D)
-            lv_star, best = ascend(D, lv_LR)
-            arms['PCS'] = conf_cfg(D, lv_star)[0]
-            cnt0 = np.bincount(np.concatenate(D['cal_g']) - 1, minlength=nc)[:nc]
-            lv_K = rule_k(cnt0, nc, U)
-            arms['K'] = conf_cfg(D, lv_K)[0]
+            if a.pi:         # pair-isolated deferral run (prereg/predict_pair_iso.md): no search, no rule K
+                arms['PI'], nsup = conf_pi(D)
+                log('  G-sup %s %s d%d: %d zero-label never-labelled decisions kept by PI ✅' % (unit, a.dataset, d, nsup))
+                lv_star = lv_K = lv_LR
+            else:
+                lv_star, best = ascend(D, lv_LR)
+                arms['PCS'] = conf_cfg(D, lv_star)[0]
+                cnt0 = np.bincount(np.concatenate(D['cal_g']) - 1, minlength=nc)[:nc]
+                lv_K = rule_k(cnt0, nc, U)
+                arms['K'] = conf_cfg(D, lv_K)[0]
             # G-px on LR: the histogram route equals the per-pixel decisions on every evaluation tile
             _, tLR = conf_cfg(D, lv_LR)
             for R, g, C in zip(D['ev'], D['ev_g'], arms['LR']):
@@ -460,6 +507,22 @@ def selftest(_a):
           'rule K: classes ignored in training count as unlabelled even if the ground truth holds them (amendment A2)')
     check(rule_k([0, 5, 2000, 30], 4) == [0, 1, 2, 2] and rule_k([0, 0, 10, 10], 4) == [0, 0, 2, 2],
           'rule K: no labelled pixel -> 0, under 1 %% -> 0.5, else 1 (%s)' % rule_k([0, 5, 2000, 30], 4))
+    # pair-isolated deferral: classes 0 = catch-all, 1, 2 labelled, 3 never-labelled; thresholds 0.3 everywhere
+    tz = np.full(4, 0.3)
+    R0 = np.array([[0.1, 0.2, 0.1, 0.8],    # zero-label: 3 first -> PI keeps 3 (deferral too)
+                   [0.1, 0.7, 0.2, 0.5],    # zero-label: 1 > 3 > 2; LoRA picks 2 -> 3 beats 2 -> PI gives 3, deferral 2
+                   [0.1, 0.7, 0.2, 0.5],    # same zero-label; LoRA picks 1 -> 1 beats 3 -> PI 1
+                   [0.1, 0.2, 0.1, 0.25],   # 3 below its threshold -> LoRA's decision
+                   [0.1, 0.4, 0.2, 0.4]],   # tie 3 vs 1 at 0.4, LoRA picks 1 -> tie to the lower index -> 1
+                  np.float32)
+    RL = np.array([[0.1, 0.9, 0.1, 0.0], [0.1, 0.2, 0.9, 0.0], [0.1, 0.9, 0.2, 0.0], [0.1, 0.1, 0.9, 0.0],
+                   [0.1, 0.9, 0.1, 0.0]], np.float32)
+    Rt = np.stack([R0, (R0 + RL) / 2, RL])
+    got = decide_pi(Rt, tz, tz, [3], 0).tolist()
+    check(got == [3, 3, 1, 2, 1], 'pair-isolated deferral: keeps, extends, yields, thresholds, ties as specified (%s)' % got)
+    dP = zs.decide_rows(R0, tz, 0)
+    m = np.isin(dP, [3])
+    check(np.array_equal(np.asarray(got)[m], dP[m]), 'G-sup holds on the toy rows')
     print('LORA-MIX-SELFTEST', 'PASS' if all(ok) else 'FAIL')
     return all(ok)
 
@@ -478,6 +541,7 @@ def main():
     p.add_argument('--draws', default='0,1,2')
     p.add_argument('--limit', type=int, default=0)
     p.add_argument('--load', default='', help='folder of saved adapters W_<unit>_<ds>_d<k>.pt (rule run: no training)')
+    p.add_argument('--pi', action='store_true', help='pair-isolated deferral run (needs --load; prereg/predict_pair_iso.md)')
     p.add_argument('--fair-dir', default=str(pc.FAIR))
     p.add_argument('--alt-root', default='~/outputs/resolve_hist')
     p = sp.add_parser('card')
