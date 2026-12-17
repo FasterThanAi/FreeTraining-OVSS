@@ -22,7 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='Dlr', openearthmap='Oem')
 SRC = dict(yan='yan_sc/yan_sc.json', ftes='sam3ft/sam3ft_ftes.json', lora='sam3ft/sam3ft_lora.json',
            fss='fss_sam3/fss_sam3.json', oem='oem_equal/oem_equal.json', time='label_time/label_time.json',
-           lrs='sam3ft/sam3ft_lrs.json', gb='group_b/group_b.json', mix='lora_mix/lora_mix.json')
+           lrs='sam3ft/sam3ft_lrs.json', gb='group_b/group_b.json', mix='lora_mix/lora_mix.json',
+           t4='task4/task4.json')
 NAME = dict(loveda='LoveDA', potsdam='Potsdam', vaihingen='Vaihingen', uavid='UAVid', dlrsd='DLRSD')
 WORD = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 0: 'none'}
 
@@ -256,6 +257,26 @@ def build():
                 NAME[d], m['P'], m['LR'], m['DLR'], m['G'], m['PCS'], ci(U[d]['d']), U[d]['bar'], ci(L[d]['d'])))
         M['subMixRows'] = '\n'.join(rows)
         preds('mix', mx, M)
+    t4 = load('t4')
+    if t4:
+        have.append('t4')
+        bu, ru = t4['budgets'], t4['rule']
+        b200 = {d: v['200'] for d, v in bu.items()}
+        b5 = {d: v['5'] for d, v in bu.items()}
+        M['tfLRFTCCN'] = WORD[sum(v['LR_FT'][1] > 0 for v in b200.values())]
+        M['tfLRFTCCLo'] = sg(min(v['LR_FT'][0] for d, v in b200.items() if v['LR_FT'][1] > 0))
+        M['tfLRFTCCHi'] = sg(max(v['LR_FT'][0] for v in b200.values()))
+        M['tfFTSLRN'] = WORD[sum(v['FTS_LR'][1] > 0 for v in b200.values())]
+        M['tfLRFTSN'] = WORD[sum(v['FTS_LR'][2] < 0 for v in b200.values())]
+        M['tfLRaboveVN'] = WORD[sum(v['LR_FT'][0] > 0 for v in b5.values())]
+        for d in bu:
+            M['tfLRFTCC' + TAG[d]] = ci(b200[d]['LR_FT'])
+            M['tfFTSLRCC' + TAG[d]] = ci(b200[d]['FTS_LR'])
+            M['tfLRFTV' + TAG[d]] = ci(b5[d]['LR_FT'])
+        M['tfKDLRLo'] = sg(max(v['K_bar'][0] for v in ru.values()))
+        M['tfKDLRHi'] = sg(min(v['K_bar'][0] for v in ru.values()))
+        M['tfKLRDlr'] = sg(ru['dlrsd']['K_LR_land'])
+        preds('tf', t4, M)
     table_rows(M, have)
     return M, have
 

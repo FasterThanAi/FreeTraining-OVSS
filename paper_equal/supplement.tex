@@ -998,7 +998,11 @@ Table~\ref{tab:s_mix}: for each class the score is taken from the zero-label wei
 average (\(\lambda\in\{0,0.5,1\}\)), the choice made with hindsight on the evaluation tiles (PC\(^*\), pre-registered
 as a ceiling, \texttt{prereg/predict\_lora\_mix.md}). Never-labelled unit (a third of the classes unlabelled, H) and
 all-labelled unit (land-cover). Bars: zero-label (P), LoRA (LR), LoRA with deferral (DLR), a global \(\lambda\) (G).
-A rule fixed from the labelled pixels alone is pre-registered and running.
+A rule fixed in advance from the labelled pixels alone (rule K: \(\lambda=0\) for a class without labelled
+pixels, 0.5 under 1\% of them, else 1; \texttt{prereg/predict\_lora\_mix\_rule.md}) failed: it is \tfKDLRLo{} to
+\tfKDLRHi{} below the best bar in H, and costs \tfKLRDlr{} on DLRSD when every class is labelled. Its first run on
+the never-labelled unit counted ignored classes from the full ground truth (our code fault, found because the rule
+equalled LoRA exactly); the fixed rerun is the one reported (\texttt{results/task4/RULEK\_CAUSE.md}).
 
 \begin{table*}[t]\centering\small
 \caption{Per-class mixing ceiling. Left: never-labelled unit, H, mean of three draws; PC\(^*\) minus the best bar with
@@ -1118,7 +1122,8 @@ LoRA would be the better fine-tune inside the fused arm, and that LoRA fused wou
 all three failed. In the review-response runs we predicted that low rank on the fine-tune's layers would match the
 fine-tune; it was below it on \gbLRAFTBelowN{} datasets, a comparison of unequal capacity (Sec.~\ref{sec:s_new}).
 We predicted that the 25-tile winner among LoRA and the two fused fine-tunes would be the same under a second seed on
-four datasets; it changed on \gbFlipN{}. In each case the pre-registered consequence was applied, and no second variant was tried on the same
+four datasets; it changed on \gbFlipN{}. We predicted that a per-class mixing rule fixed from label counts would beat
+the best repair on three datasets; it beat it on none. In each case the pre-registered consequence was applied, and no second variant was tried on the same
 unit.
 
 \section{What is released}

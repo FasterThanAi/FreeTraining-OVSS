@@ -23,6 +23,9 @@ TAG = dict(loveda='Love', potsdam='Pots', vaihingen='Vaih', uavid='Uav', dlrsd='
 NT = {'5': 'V', '25': 'XXV', '50': 'L', '100': 'C', '200': 'CC'}
 
 
+WORDS = {0: 'none', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}
+
+
 def sg(x, d=2):
     s = f'{abs(x):.{d}f}'
     return ('+' if x >= 0 else r'\(-\)') + s
@@ -74,6 +77,12 @@ def build():
         for k in ('P_A', 'P_C', 'SS', 'FS', 'FT'):
             assert abs(a[k] - l25[k]) < 1e-6, (ds, k, a[k], l25[k])
         assert abs(A1[ds]['land']['FTS'] - l25['FTS']) < 1e-6, ds
+    # LoRA at 5 and 200 tiles (task 4, prereg/predict_lora_budgets.md); gate: its FT and FTS equal the records above
+    T4 = R('task4/task4.json')['budgets']
+    for ds in DS:
+        assert abs(T4[ds]['5']['land']['FT'] - F[ds]['curve']['5']['land']['FT']) < 1e-6, ds
+        assert abs(T4[ds]['200']['land']['FT'] - F[ds]['curve']['200']['land']['FT']) < 1e-6, ds
+        assert abs(T4[ds]['200']['land']['FTS'] - B[ds]['land']['FTS']) < 1e-6, ds
     lad = {}
     for ds in DS:
         for n in ['5', '25', '200']:
@@ -85,6 +94,8 @@ def build():
                               fts=None if fts is None else fts - L['P_A'],
                               **{k: (X[ds]['land'][K] - L['P_A'] if n == '25' else None)
                                  for k, K in (('fte', 'FTE'), ('ftes', 'FTES'), ('lr', 'LR'), ('lrs', 'LRS'))})
+            if n in T4[ds]:
+                lad[ds, n]['lr'] = T4[ds][n]['land']['LR'] - L['P_A']
             t = NT[n] + TAG[ds]
             put('ftGain' + t, sg(lad[ds, n]['ft']), 'sam3ft.json land FT - P_A')
             put('ftAbs' + t, f"{L['FT']:.2f}", 'sam3ft.json land FT')
@@ -113,6 +124,10 @@ def build():
     for n in ['5', '25', '200']:
         bestk = [max((k for k in keys if lad[ds, n][k] is not None), key=lambda k: lad[ds, n][k]) for ds in DS]
         put('ftBestIsFT' + NT[n], str(sum(b in ('ft', 'fts') for b in bestk)), 'datasets where a fine-tuned arm is best')
+        put('ftBestIsAdapt' + NT[n], WORDS[sum(b in ('ft', 'fts', 'fte', 'ftes', 'lr', 'lrs') for b in bestk)],
+            'datasets where an arm that adapts SAM 3 is best')
+        put('ftBestIsLR' + NT[n], WORDS[sum(b == 'lr' for b in bestk)], 'datasets where LoRA is the best arm')
+        put('ftBestIsFTonly' + NT[n], WORDS[sum(b == 'ft' for b in bestk)], 'datasets where FT is the best arm')
         if n != '5':
             put('ftBestIsFTS' + NT[n], str(sum(b == 'fts' for b in bestk)), 'datasets where FTS is the best arm')
         rng('ftGainR' + NT[n], [lad[ds, n]['ft'] for ds in DS], 'FT - P_A')
