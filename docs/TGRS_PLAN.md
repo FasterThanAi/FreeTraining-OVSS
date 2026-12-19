@@ -64,3 +64,8 @@ Queue (one job at a time, each waits for the previous): SEED (running, s2 d0 Pot
 - GEO and HELD run from the worktree (branch `tgrs-geo`, commits 0be8d8b, b7c8b1f); after HELD: merge `tgrs-geo` into
   `fable/research`, copy `results/geo` and `results/held` from the worktree, commit, push.
 - Then WP B/C: figures, supplement moves, artifact package, final paper rebuild.
+
+## Paper item added 19 Dec
+- Never-labelled section: deferral keeps every frozen never-labelled decision and can add more through scope
+  (`results/defer_added/SUMMARY.md`): small on 12 of 14 class-units, DLRSD ship +4.58 IoU, UAVid vegetation −0.46.
+  Macros from `results/defer_added/defer_added.json` at the final rewrite (WP B/C).
