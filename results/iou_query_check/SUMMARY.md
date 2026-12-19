@@ -22,3 +22,14 @@ C/10 (0.15, 0.1833, 0.175, 0.15), as the note predicts ("query rarely and divide
 **Limits.** The LP covers N ≤ 3 only (N = 4 already has 238,145 deterministic trees); the algorithm check covers N ≤ 6.
 The general-N lower bound rests on the note's coupling argument, which was not contradicted anywhere it could be tested.
 The query model (unit cost per distinct site, no priors, nested masks, unbiased and range-bounded output) is the note's.
+
+## Independent check and literature (19 Dec 2026)
+- A second, independently written exact minimax LP (over the 3^N query states; `research_notes/IoU query cost check/
+  minimax_lp.py`) agrees with C for every (N, a, b) with a ≥ 1 and N ≤ 5, and six cases at N = 6.
+- With A = ∅ the formula does not give the optimum ((N+1)/2 vs (N+2)/2 with IoU(∅,∅) = 1). The note already states
+  0 < a and excludes empty A (pages 4 and 6), so this is outside the theorem, not a counterexample; the statement must
+  keep that condition explicit.
+- Literature: no source states the result. Known ingredients to cite, not claim: MinHash (Broder 1997, 1998); the
+  (N+1)/(s+1) first-position identity (negative hypergeometric / inverse sampling); the lower bound is Nisan's (1991)
+  block-sensitivity coupling in real-valued, unbiased, bounded form (cf. Nacu & Peres 2005, Prop. 23); Kaniewski, Lee &
+  de Wolf (2014) bound worst-case depth, not expected count, and are not this result.
