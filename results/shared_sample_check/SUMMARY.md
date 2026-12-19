@@ -31,3 +31,12 @@ Thm 3.1), closure under linear combinations (Thm 5.1), unbiased coordinated Jacc
 minimax query cost for unbiased, range-bounded Jaccard *differences* against an unknown truth; exact attainment of the
 per-site maximum for first-element (MinHash-type) coordinates, the case Cohen–Kaplan–Sen say is not generally
 attainable for bottom-k; the envelope construction.
+
+## Step 2, first extension: overlapping additions (descriptive, `scripts/shared_sample_extend.py`)
+
+Anchor bound: at Y = A every requested addition U must be hit with probability 1 (Y = A and Y = A ∪ U force opposite
+range endpoints), so min E|Q| over random query sets that hit every U with P(i ∈ Q) ≥ the per-site sensitivity
+requirement is a lower bound. Exact minimax LP vs this bound: **equal in 63 of 63 cases at N = 5 and 33 of 33 at N = 6**
+(`overlap_N5.txt`, `overlap_N6.txt`), including the 5 cases where it exceeds the per-site bound (triangle at N = 5
+2.25 → 2.50, at N = 6 2.48 → 2.73). Conjecture only: optimum = anchor bound for additions to a common core. No
+construction attaining it under overlap yet; random families, small N.

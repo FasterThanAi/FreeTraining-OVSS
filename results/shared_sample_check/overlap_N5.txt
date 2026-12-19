@@ -1,0 +1,63 @@
+triangle A=[0, 1] U=[[2, 3], [2, 4], [3, 4]] disjoint=False  sens 2.2500  anchor 2.5000  opt 2.5000  opt-anchor 0.0000
+chain    A=[0, 1] U=[[2], [2, 3], [2, 3, 4]] disjoint=False  sens 2.5278  anchor 2.5278  opt 2.5278  opt-anchor -0.0000
+star     A=[0, 1] U=[[2, 3], [2, 4], [2]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor 0.0000
+pairs0   A=[0] U=[[1, 2], [1, 4], [2], [2, 4]] disjoint=False  sens 3.0833  anchor 3.0833  opt 3.0833  opt-anchor 0.0000
+pairs1   A=[0] U=[[1], [2, 4], [3], [3, 4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor -0.0000
+pairs2   A=[0] U=[[1], [1, 3], [3, 4], [4]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor 0.0000
+pairs3   A=[0] U=[[1, 3], [1, 4], [2], [4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor 0.0000
+pairs4   A=[0] U=[[1], [1, 4], [3], [3, 4]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor 0.0000
+pairs5   A=[0] U=[[1, 3], [2], [3], [3, 4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor -0.0000
+pairs6   A=[0] U=[[1], [1, 4], [2], [4]] disjoint=False  sens 3.8333  anchor 3.8333  opt 3.8333  opt-anchor -0.0000
+pairs7   A=[0] U=[[1, 2], [1, 3], [2, 3], [3]] disjoint=False  sens 3.0833  anchor 3.0833  opt 3.0833  opt-anchor -0.0000
+pairs8   A=[0] U=[[1], [1, 4], [2], [2, 4]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor 0.0000
+pairs9   A=[0] U=[[1], [1, 2], [2], [2, 3]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor 0.0000
+pairs10  A=[0] U=[[1], [1, 2], [2], [3]] disjoint=False  sens 3.8333  anchor 3.8333  opt 3.8333  opt-anchor -0.0000
+pairs11  A=[0] U=[[1], [1, 4], [2, 4], [4]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor -0.0000
+pairs12  A=[0] U=[[1, 3], [2], [3], [3, 4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor -0.0000
+pairs13  A=[0] U=[[1, 2], [2, 3], [3, 4], [4]] disjoint=False  sens 3.3750  anchor 3.3750  opt 3.3750  opt-anchor 0.0000
+pairs14  A=[0] U=[[1], [2], [3], [3, 4]] disjoint=False  sens 4.1250  anchor 4.1250  opt 4.1250  opt-anchor 0.0000
+pairs15  A=[0] U=[[1, 4], [2], [3], [4]] disjoint=False  sens 4.1250  anchor 4.1250  opt 4.1250  opt-anchor 0.0000
+pairs16  A=[0] U=[[1, 2], [2], [3, 4], [4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor -0.0000
+pairs17  A=[0] U=[[1], [1, 2], [1, 4], [2, 3]] disjoint=False  sens 3.3750  anchor 3.3750  opt 3.3750  opt-anchor 0.0000
+pairs18  A=[0] U=[[1], [2], [2, 4], [3, 4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor -0.0000
+pairs19  A=[0] U=[[1], [1, 4], [2, 3], [3, 4]] disjoint=False  sens 3.3750  anchor 3.3750  opt 3.3750  opt-anchor 0.0000
+pairs20  A=[0] U=[[1, 4], [2], [2, 3], [4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor 0.0000
+pairs21  A=[0] U=[[1, 3], [2], [2, 3], [2, 4]] disjoint=False  sens 3.3750  anchor 3.3750  opt 3.3750  opt-anchor 0.0000
+pairs22  A=[0] U=[[1], [1, 2], [2, 3], [3]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor -0.0000
+pairs23  A=[0] U=[[1], [2, 3], [3], [4]] disjoint=False  sens 4.1250  anchor 4.1250  opt 4.1250  opt-anchor 0.0000
+pairs24  A=[0] U=[[1, 2], [1, 4], [2, 3], [2, 4]] disjoint=False  sens 3.0000  anchor 3.1250  opt 3.1250  opt-anchor -0.0000
+pairs25  A=[0] U=[[1, 2], [1, 4], [2], [4]] disjoint=False  sens 3.4583  anchor 3.4583  opt 3.4583  opt-anchor -0.0000
+pairs26  A=[0] U=[[1], [1, 4], [2, 3], [2, 4]] disjoint=False  sens 3.3750  anchor 3.3750  opt 3.3750  opt-anchor -0.0000
+pairs27  A=[0] U=[[1], [2, 4], [3], [4]] disjoint=False  sens 4.1250  anchor 4.1250  opt 4.1250  opt-anchor 0.0000
+pairs28  A=[0] U=[[1], [2], [2, 3], [2, 4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor 0.0000
+pairs29  A=[0] U=[[1], [2], [2, 3], [3, 4]] disjoint=False  sens 3.7500  anchor 3.7500  opt 3.7500  opt-anchor -0.0000
+rand0    A=[0, 1] U=[[2, 3, 4], [2, 4], [3, 4], [4]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor 0.0000
+rand1    A=[0] U=[[1, 2], [1, 2, 3], [1, 3], [2, 3]] disjoint=False  sens 2.6875  anchor 2.8125  opt 2.8125  opt-anchor 0.0000
+rand2    A=[0, 1] U=[[2, 3], [2, 4], [3, 4], [4]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor -0.0000
+rand3    A=[0] U=[[1, 2, 3], [1, 3, 4], [3], [3, 4]] disjoint=False  sens 3.1250  anchor 3.1250  opt 3.1250  opt-anchor 0.0000
+rand4    A=[0, 1] U=[[3, 4], [4]] disjoint=False  sens 2.3333  anchor 2.3333  opt 2.3333  opt-anchor 0.0000
+rand5    A=[0, 1] U=[[2], [3, 4]] disjoint=True  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor 0.0000
+rand6    A=[0] U=[[1, 2], [1, 2, 4], [1, 3]] disjoint=False  sens 2.8750  anchor 2.8750  opt 2.8750  opt-anchor 0.0000
+rand7    A=[0, 1] U=[[2, 3], [2, 3, 4], [3], [3, 4]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor -0.0000
+rand8    A=[0, 1] U=[[2, 3], [2, 3, 4], [3], [3, 4]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor -0.0000
+rand9    A=[0, 1] U=[[2, 3, 4], [3]] disjoint=False  sens 2.3889  anchor 2.3889  opt 2.3889  opt-anchor 0.0000
+rand10   A=[0, 1] U=[[2, 3, 4], [3]] disjoint=False  sens 2.3889  anchor 2.3889  opt 2.3889  opt-anchor 0.0000
+rand11   A=[0] U=[[1, 2, 3, 4], [1, 2, 4]] disjoint=False  sens 2.4375  anchor 2.4375  opt 2.4375  opt-anchor 0.0000
+rand12   A=[0] U=[[1, 2], [1, 2, 3], [1, 2, 4], [2]] disjoint=False  sens 3.1250  anchor 3.1250  opt 3.1250  opt-anchor -0.0000
+rand13   A=[0, 1] U=[[2, 3, 4], [2, 4], [3]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor 0.0000
+rand14   A=[0] U=[[1], [1, 3], [1, 4]] disjoint=False  sens 3.0833  anchor 3.0833  opt 3.0833  opt-anchor -0.0000
+rand15   A=[0] U=[[1], [2, 3], [2, 3, 4], [2, 4]] disjoint=False  sens 3.3750  anchor 3.3750  opt 3.3750  opt-anchor -0.0000
+rand16   A=[0] U=[[1, 3, 4], [2, 3]] disjoint=False  sens 2.7500  anchor 2.7500  opt 2.7500  opt-anchor 0.0000
+rand17   A=[0, 1] U=[[2], [2, 3], [3]] disjoint=False  sens 2.7500  anchor 2.7500  opt 2.7500  opt-anchor 0.0000
+rand18   A=[0] U=[[2, 3, 4], [2, 4]] disjoint=False  sens 2.5625  anchor 2.5625  opt 2.5625  opt-anchor -0.0000
+rand19   A=[0, 1] U=[[2, 3], [2, 4], [3]] disjoint=False  sens 2.6667  anchor 2.6667  opt 2.6667  opt-anchor -0.0000
+rand20   A=[0, 1] U=[[2], [3], [4]] disjoint=True  sens 3.5000  anchor 3.5000  opt 3.5000  opt-anchor -0.0000
+rand21   A=[0] U=[[1, 2, 3, 4], [2, 4]] disjoint=False  sens 2.6250  anchor 2.6250  opt 2.6250  opt-anchor 0.0000
+rand22   A=[0, 1] U=[[2, 4], [3], [3, 4], [4]] disjoint=False  sens 3.0833  anchor 3.0833  opt 3.0833  opt-anchor 0.0000
+rand23   A=[0] U=[[1, 2], [1, 4]] disjoint=False  sens 2.6875  anchor 2.6875  opt 2.6875  opt-anchor 0.0000
+rand24   A=[0] U=[[1, 3, 4], [4]] disjoint=False  sens 2.8333  anchor 2.8333  opt 2.8333  opt-anchor 0.0000
+rand25   A=[0, 1] U=[[2, 3, 4], [4]] disjoint=False  sens 2.3889  anchor 2.3889  opt 2.3889  opt-anchor 0.0000
+rand26   A=[0] U=[[1, 2, 4], [3], [3, 4]] disjoint=False  sens 3.1250  anchor 3.1250  opt 3.1250  opt-anchor 0.0000
+rand27   A=[0] U=[[1, 2, 4], [2, 3], [3]] disjoint=False  sens 3.1250  anchor 3.1250  opt 3.1250  opt-anchor -0.0000
+rand28   A=[0] U=[[1, 2, 3], [1, 3], [2, 3, 4]] disjoint=False  sens 2.7500  anchor 2.7500  opt 2.7500  opt-anchor 0.0000
+rand29   A=[0, 1] U=[[3], [3, 4]] disjoint=False  sens 2.3333  anchor 2.3333  opt 2.3333  opt-anchor -0.0000
