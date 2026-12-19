@@ -1,0 +1,30 @@
+  B single edit N=2 a=1 d=1: LP 1.500000, C1 1.500000 ✅
+  B single edit N=3 a=1 d=1: LP 1.833333, C1 1.833333 ✅
+  B single edit N=3 a=1 d=2: LP 1.750000, C1 1.750000 ✅
+  B single edit N=3 a=2 d=1: LP 1.500000, C1 1.500000 ✅
+  B single edit N=4 a=2 d=2: LP 1.666667, C1 1.666667 ✅
+  B single edit N=5 a=2 d=1: LP 2.000000, C1 2.000000 ✅
+  B N=3 a=1 d=1 k=2 (3 unions): singletons 2.500000, all unions 2.500000, C_k 2.500000 ✅
+  B N=4 a=1 d=1 k=2 (3 unions): singletons 2.833333, all unions 2.833333, C_k 2.833333 ✅
+  B N=4 a=1 d=1 k=3 (7 unions): singletons 3.500000, all unions 3.500000, C_k 3.500000 ✅
+  B N=4 a=2 d=1 k=2 (3 unions): singletons 2.500000, all unions 2.500000, C_k 2.500000 ✅
+  B N=5 a=1 d=1 k=2 (3 unions): singletons 3.166667, all unions 3.166667, C_k 3.166667 ✅
+  B N=5 a=1 d=1 k=3 (7 unions): singletons 3.833333, all unions 3.833333, C_k 3.833333 ✅
+  B N=5 a=1 d=1 k=4 (15 unions): singletons 4.500000, all unions 4.500000, C_k 4.500000 ✅
+  B N=5 a=1 d=2 k=2 (3 unions): singletons 3.000000, all unions 3.000000, C_k 3.000000 ✅
+  B N=5 a=2 d=1 k=2 (3 unions): singletons 2.750000, all unions 2.750000, C_k 2.750000 ✅
+  B N=5 a=2 d=1 k=3 (7 unions): singletons 3.500000, all unions 3.500000, C_k 3.500000 ✅
+  B N=5 a=3 d=1 k=2 (3 unions): singletons 2.500000, all unions 2.500000, C_k 2.500000 ✅
+  B N=6 a=1 d=1 k=2 (3 unions): singletons 3.500000, all unions 3.500000, C_k 3.500000 ✅
+  B N=6 a=1 d=1 k=3 (7 unions): singletons 4.166667, all unions 4.166667, C_k 4.166667 ✅
+  B N=6 a=1 d=1 k=4 (15 unions): singletons 4.833333, all unions 4.833333, C_k 4.833333 ✅
+  B N=6 a=1 d=1 k=5 (31 unions): singletons 5.500000, all unions 5.500000, C_k 5.500000 ✅
+  B N=6 a=1 d=2 k=2 (3 unions): singletons 3.312500, all unions 3.312500, C_k 3.312500 ✅
+  B N=6 a=2 d=1 k=2 (3 unions): singletons 3.000000, all unions 3.000000, C_k 3.000000 ✅
+  B N=6 a=2 d=1 k=3 (7 unions): singletons 3.750000, all unions 3.750000, C_k 3.750000 ✅
+  B N=6 a=2 d=1 k=4 (15 unions): singletons 4.500000, all unions 4.500000, C_k 4.500000 ✅
+  B N=6 a=2 d=2 k=2 (3 unions): singletons 2.833333, all unions 2.833333, C_k 2.833333 ✅
+  B N=6 a=3 d=1 k=2 (3 unions): singletons 2.700000, all unions 2.700000, C_k 2.700000 ✅
+  B N=6 a=3 d=1 k=3 (7 unions): singletons 3.500000, all unions 3.500000, C_k 3.500000 ✅
+  B N=6 a=4 d=1 k=2 (3 unions): singletons 2.500000, all unions 2.500000, C_k 2.500000 ✅
+SHARED-SAMPLE-VERIFY PASS
