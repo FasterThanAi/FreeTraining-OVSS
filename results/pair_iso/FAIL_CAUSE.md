@@ -15,3 +15,12 @@ zero-label model wins outright, and the remaining room lies in labelled classes'
 
 **Consequence (pre-registered).** Deferral stays the recommended repair; competition isolation is closed for this
 project; no second variant is tried on these units.
+
+## Correction (19 Dec 2026, after external review)
+The sentence "PI differs from deferral only on pixels where the zero-label model does not rank the class first" is
+narrower than the code. Deferral is `where(dP ∈ U, dP, dS)` with dS the **scope** decision (zero-label rows for the
+never-labelled words compete with LoRA rows for the labelled ones), so deferral can also *add* never-labelled pixels
+where dP ∉ U (protected IoU: DLRSD 28.09 frozen vs 28.96 deferral; LoveDA 42.91 vs 43.22). PI and deferral therefore
+also differ where scope assigns a never-labelled class and PI does not, or the reverse. The scored differences and the
+consequence are unchanged; only the verbal explanation was too narrow. Deferral is not an exact lock of the frozen
+never-labelled masks ({frozen = u} ⊆ {deferral = u}, strictly on some datasets).
