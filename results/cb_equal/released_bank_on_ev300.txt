@@ -1,0 +1,2 @@
+loveda ev300 (n25 records): P_A 47.72  CB(n25 bank) 48.57  CB(released bank, whole train split) 49.78  FT 54.42 | CBrel - P_A +2.06 [+1.18, +2.96] | FT(n25) - CBrel +4.63 [+3.40, +5.82]
+loveda ev300 (n200 records): P_A 47.72  CB(n200 bank) 47.06  CB(released bank, whole train split) 49.78  FT 59.95 | CBrel - P_A +2.06 [+1.18, +2.96] | FT(n200) - CBrel +10.16 [+9.03, +11.34]
