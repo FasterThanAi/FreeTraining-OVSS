@@ -18,8 +18,8 @@ FILT="Warning|warn\(|^ *from |FutureWarning|it/s\]|s/it\]"
 die() { echo "!! $*"; echo "CB_EQUAL_STOPPED  $(date)"; exit 1; }
 set +u; source "$(conda info --base)/etc/profile.d/conda.sh" || die "conda not found"; conda activate segov3 || die "no segov3 env"; set -u
 
-echo "######## waiting for the seed runner, then for GPU jobs above 1 GB  $(date)"
-while pgrep -f "run_[s]eeds3" > /dev/null; do sleep 120; done
+echo "######## waiting for the seed and FSS-control runners, then for GPU jobs above 1 GB  $(date)"
+while pgrep -f "run_[s]eeds3|run_[f]ss_controls" > /dev/null; do sleep 120; done
 big() { nvidia-smi --query-compute-apps=used_memory --format=csv,noheader,nounits | awk '$1 > 1000' | wc -l; }
 while [ "$(big)" -gt 0 ]; do sleep 60; done
 echo "  GPU free  $(date)"

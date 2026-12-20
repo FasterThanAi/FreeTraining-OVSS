@@ -94,6 +94,9 @@ def build_model(ds, bank):
     m = dict(cfg.model)
     m.update(concept_path=str(bank), checkpoint_path=str(CKPT), bpe_path=str(BPE), compile=False, device='cuda')
     model = MODELS.build(m)
+    # their eval.py (mmengine Runner) and app.py both move the built model to the device; registered buffers such as
+    # bg_thr_per_class stay on the CPU otherwise (smoke stop 20 Dec, results/cb_equal/SMOKE_STOP_CAUSE.md)
+    model.to(torch.device('cuda'))
     model.eval()
     return model, torch
 
@@ -259,6 +262,15 @@ def selftest(_a):
     C = full_res_conf(p, g, 3)
     check(C.sum() == 3 and C[0, 0] == 1 and C[1, 2] == 1 and C[2, 2] == 1, 'full-resolution confusion ignores 255')
     check(abs(miou(C) - 100 * (1 + 0 + 0.5) / 3) < 1e-9, 'mIoU over all classes (%.3f)' % miou(C))
+    import inspect
+    import torch
+    src = inspect.getsource(build_model)
+    check("model.to(torch.device('cuda'))" in src and src.index('model.to(') < src.index('model.eval()'),
+          'build_model moves the model (and its buffers) to the GPU, as their Runner does')
+    lin = torch.nn.Module()
+    lin.register_buffer('bg', torch.zeros(3))
+    lin.bg = torch.ones(3)            # their re-assignment branch keeps it a buffer, so .to() moves it
+    check('bg' in dict(lin.named_buffers()), 'a re-assigned buffer stays a registered buffer')
     print('CB-EQUAL-SELFTEST', 'PASS' if all(ok) else 'FAIL')
     return all(ok)
 

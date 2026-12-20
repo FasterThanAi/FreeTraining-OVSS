@@ -42,3 +42,9 @@ split's n5 / n25 / cal200 list, checked before every build); G-ev (scored tiles 
 **Consequence.** B1 holds: the frozen-versus-adapted conclusion includes ConceptBank on its three datasets. B1 fails:
 the recommendation names ConceptBank where it ties or wins (an accuracy–compute trade-off), and the abstract says so.
 Every outcome is reported. Wrapper `scripts/cb_equal.py`, runner `scripts/run_cb_equal.sh`, results `results/cb_equal/`.
+
+## Amendment A1 (20 Dec, after the smoke stop, before any prediction map or score)
+The first launch stopped at the smoke step on a fault in our wrapper (the built model was not moved to the GPU, so
+their registered buffer `bg_thr_per_class` stayed on the CPU; `results/cb_equal/SMOKE_STOP_CAUSE.md`). Fix: move the
+model to the device as their own `eval.py` (mmengine Runner) and `app.py` do. The runner now also waits for the
+FSS-control runner. Predictions, bars, gates, arms and budget are unchanged.
