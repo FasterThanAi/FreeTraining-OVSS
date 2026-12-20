@@ -1,0 +1,5 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.60 vs Stage C 78.62
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 78.60 at Stage C's alpha vs Stage C 78.62, descriptive)

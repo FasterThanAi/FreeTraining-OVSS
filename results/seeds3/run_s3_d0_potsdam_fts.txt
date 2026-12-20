@@ -1,0 +1,7 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 student a: 12 tiles, seed 2010, 834 s
+  potsdam d0 student b: 13 tiles, seed 2011, 885 s
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.55 vs Stage C 76.69
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 76.55 at Stage C's alpha vs Stage C 76.69, descriptive)

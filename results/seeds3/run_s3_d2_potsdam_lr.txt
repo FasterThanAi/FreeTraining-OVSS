@@ -1,0 +1,3 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅

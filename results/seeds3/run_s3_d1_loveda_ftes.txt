@@ -1,0 +1,5 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-rep': fused (published) at Stage C's alpha 51.59 vs Stage C 52.48
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 51.59 at Stage C's alpha vs Stage C 52.48, descriptive)
