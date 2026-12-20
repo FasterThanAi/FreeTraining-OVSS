@@ -1,0 +1,5 @@
+  loveda G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0: FSM 49.20 vs P_A 49.58 (EV 300 tiles), 1.08 s/tile
+    loveda draw 1: FSM 47.57 vs P_A 48.46 (EV 300 tiles), 1.02 s/tile
+    loveda draw 2: FSM 45.28 vs P_A 45.13 (EV 300 tiles), 1.02 s/tile
+  loveda G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
