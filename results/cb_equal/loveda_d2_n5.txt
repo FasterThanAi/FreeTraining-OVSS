@@ -1,0 +1,3 @@
+PREP loveda d2 n5: 5 tiles in /home/priyanshu/fable_outputs/cb_equal/support/loveda_d2_n5 ✅ (G-budget)
+[PROFILE][loveda] S1 0.07m (15 crops) | S2 0.15m (68 crops) | S3 1.22m (68 crops) | Total 1.44m
+PREDICT loveda d2: 300 tiles, 0.67 s/tile, peak 6.5 GB

@@ -1,0 +1,1 @@
+PILOT loveda: 1669 tiles, full-resolution mIoU 49.38 (all 7 classes)
