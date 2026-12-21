@@ -345,31 +345,13 @@ a finding about the estimators we tested (four hand-made and one learned across 
 result; with them, even the cheapest use of a few labels, the decision rule, needs labels of the target, and the
 question is what else they should be spent on.
 
-Labels also carry the benchmark's \emph{convention}: where annotators put each class boundary. We tested this
-directly by changing only the convention. On LoveDA, Potsdam and Vaihingen we merged two classes into one
-(\cls{vegetation} = \cls{forest} + \cls{agricultural} or \cls{grass} + \cls{tree}; \cls{built-up area} =
-\cls{building} + \cls{road}), so that the pixels and the model stay the same. Querying SAM~3 with the merged name
-loses to a one-line definition, the maximum over the two members' maps, on \lsSone{} of \lsCells{} cells, by
-\lsGapLo{} to \lsGapHi{} land-cover mIoU (Potsdam \cls{built-up area} \lsGapPotsBuilt{}); with 200 labelled tiles
-spent on thresholds and scales for both, the definition still leads on \lsStwo{} of \lsCells{} (\lsGapCCLo{} to
-\lsGapCCHi{}). Recognition is not the limit here, the specification is, and a few tiles of thresholds do not
-transmit it.
-
-Of our five benchmarks only UAVid writes its class definitions down \cite{uavid}, as lists of what each class
-includes and excludes; ISPRS describes only its clutter class, and LoveDA and DLRSD give names only. On UAVid we
-queried each included noun separately and took the maximum, as in the legend swap, with the nouns fixed from the text
-before any map existed. With no labels, this lifts SegEarth-OV3 from \dqArmPA{} to \dqArmD{} land-cover mIoU
-(\dqMtwo; \cls{car} \dqCarPA{} to \dqCarD{} through \emph{bus} and \emph{truck}, \cls{human} \dqHumPA{} to
-\dqHumD{} through \emph{pedestrian} and \emph{biker}), and no class loses more than a fifth of a point. The
-benchmark's own name for a class is also a better query than the published word (\cls{low vegetation} for
-\cls{vegetation}: \cls{tree} \dqTreePA{} to \dqTreeN{}); names and included nouns together reach \dqArmDOnly{},
-above thresholds and scales fitted on 200 labelled frames (\dqArmPCCC). The definitions still add
-\dqMthree{} on top of 25 labelled frames, while the excluded nouns used as vetoes add nothing (\dqMfive). This is one
-dataset with seven evaluation scenes; it shows what a written specification is worth where one exists, not a
-general method. Exclusion is the harder half of a specification: Tsai et al.\ \cite{tsai2026case} report that
-frozen SAM~3 does not consistently treat negative example boxes as exclusion, and adapt it with LoRA on
-specifications built from COCO and PACO masks by union, exclusion and isolation; the composition we use here, a
-maximum over included classes, needs no training but cannot express what a class excludes.
+Labels also carry the benchmark's \emph{convention}: where annotators put each class boundary. Two pre-registered
+tests that change only the specification show it (supplement Sec.~\ref{sec:s_spec}). With two classes merged into
+one, a one-line definition beats the merged name on \lsSone{} of \lsCells{} cells (\lsGapLo{} to \lsGapHi{}
+land-cover mIoU), and still on \lsStwo{} after 200 labelled tiles are spent on thresholds and scales. On UAVid, the
+one benchmark that writes its definitions down \cite{uavid}, querying the nouns each class includes lifts the
+zero-label model from \dqArmPA{} to \dqArmD{} with no labels. Recognition is not the limit there, the specification
+is, and a few tiles of thresholds do not transmit it.
 
 % =====================================================================
 \section{The Uses of \(n\) Labelled Tiles}
@@ -679,6 +661,14 @@ the network gives back far less on top of LoRA's halves (LoveDA \rsNetLove{}, Po
 not test, is that the adapters in the image encoder already learn what the network adds. At 200 tiles a half is 100 tiles and the cost is gone
 (LoveDA \ftFTFThCCLove{}); on UAVid the two halves score higher than one copy on all tiles.
 
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{fig_seed25}
+\caption{25 tiles, three training seeds on each of three draws: each adapted arm minus the frozen fused model, with
+95\% intervals over evaluation scenes and seeds. Every arm is above the frozen model on every dataset; which adapted arm
+leads depends on the dataset (Sec.~\ref{sec:ft25}).}
+\label{fig:seed25}
+\end{figure}
+
 \paragraph*{Training noise}
 A second fine-tune of the same tiles with another seed differs by \ftSeedXXVLove{} on LoveDA and \ftSeedXXVDlr{} on
 DLRSD in the mean; averaging two copies adds on DLRSD only, and the best of four learning-rate and step settings,
@@ -688,7 +678,7 @@ the sign of fine-tune minus LoRA only on UAVid, where the two were level. Retrai
 fused deeper fine-tune with a second seed on draw 0 (pre-registered) moves a single arm by up to \gbSeedMax{}, and the
 best of the three changes on \gbFlipN{} datasets (\gbFlipNames{}). We therefore retrained every 25-tile adapted arm
 and the frozen fused model with two more seeds on all three draws (pre-registered; the seed changes SAM~3's adaptation
-and the networks), and compared arms with intervals over scenes and seeds. The best adapted arm is above the frozen
+and the networks), and compared arms with intervals over scenes and seeds. Fig.~\ref{fig:seed25} shows every arm. The best adapted arm is above the frozen
 fused model by \tgSeedBestFSMin{} to \tgSeedBestFSMax{} on every dataset, and the fine-tune after the encoders by
 \tgSeedFTFSMin{} to \tgSeedFTFSMax{}, every interval above zero; the fine-tune and LoRA fall below the zero-label model in
 \tgSeedBelowFT{} and \tgSeedBelowLR{} of the 45 seed-draw-dataset cells. Averaged over three draws, the leader among LoRA and the
@@ -716,6 +706,14 @@ Except on LoveDA, fine-tuning's gain is therefore mainly corrected class confusi
 
 \subsection{The price: classes nobody labelled}
 \label{sec:unlab}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{fig_tradeoff}
+\caption{The price of adapting at 25 tiles. Each point is one choice of the never-labelled third of the classes (three
+per dataset, mean of three training runs, draw 0): change in labelled-class IoU (horizontal) and never-labelled IoU
+(vertical) over the zero-label model. Filled: the adapted model; open: the same model deferring to the zero-label model
+wherever it predicts a never-labelled class. Deferral moves the points up to zero and keeps most of the labelled gain.}
+\label{fig:tradeoff}
+\end{figure*}
 An open-vocabulary model should not lose the classes a user did not label. At 200 tiles we left a fixed third of the
 classes of each dataset unlabelled (their pixels ignored, their thresholds published) and compared each use with the
 zero-label model on those classes. Fine-tuning lowers them on \ftUnseenLose{} of five datasets: \ftUnseenMeanLove{}
@@ -778,7 +776,7 @@ never-labelled words scored with the published weights (\cls{water} \aqWaterADlr
 \cls{ship} \aqShipADlr{} \(\to\) \aqShipSADlr{}, anchored model without and with that scoring). Deferral, which needs
 no retraining, wins back \aqDefRecLo{} to \aqDefRecHi{} of the never-labelled loss on the \aqLose{} datasets that
 lose (means; supplement Tables~\ref{tab:s_aq} and~\ref{tab:s_aq2}). The cost to unlabelled classes is therefore a property of fine-tuning
-at 25 tiles, and a known repair recovers it. It does not hinge on which third was left out: with two more choices of
+at 25 tiles, and a known repair recovers it. It does not hinge on which third was left out (Fig.~\ref{fig:tradeoff}): with two more choices of
 the never-labelled classes and three training runs each (pre-registered, draw 0), fine-tuning lowers them with an
 interval below zero in \tgHeldFTHarmN{} of \tgHeldCells{} dataset-choice cells (\tgHeldFTPUMin{} to
 \tgHeldFTPUMax{} IoU), LoRA more on most, and deferral keeps them within one point of the zero-label model in
@@ -833,7 +831,7 @@ evaluation is on the others, the lead is gone (\rvRegFTXXV{}) and no frozen use 
 network learns the look of the labelled region. Fine-tuning does not escape this: with the same regions it is
 \ftRegPAXXV{} against zero labels at 25 tiles and \ftRegPACC{} at 200, and at 25 tiles it is \emph{below} the frozen fused
 model (\ftRegFSXXV{}; we had predicted the opposite). The mean is carried by one region (\ftRegPADrawsXXV{} for the
-three regions at 25 tiles), but no region gains more than half a point at 25 tiles. \emph{Concentrated labels}: on Vaihingen, \tgGeoTiles{}
+three regions at 25 tiles), but no region gains more than half a point at 25 tiles. \emph{Concentrated labels} (supplement Fig.~\ref{fig:s_geo}): on Vaihingen, \tgGeoTiles{}
 labelled tiles taken from one training area were compared with \tgGeoTiles{} spread over the areas, four selections of
 each, on fixed held-out areas (pre-registered). Spread labels win for every label-using arm: by \tgGeoFT{}
 \tgGeoFTCI{} for the fine-tune, \tgGeoLR{} for LoRA, \tgGeoFS{} for the frozen fused model and \tgGeoPC{}
@@ -889,13 +887,11 @@ every table. \emph{Which tiles}: over 200 random sets of 25 tiles, \eqTSbelowLov
 LoveDA, \eqTScvDlr{} on DLRSD), and no label-free rule we tried finds it (supplement Table~\ref{tab:tiles}).
 \emph{Points instead of tiles}: one thousand labelled points recover \eqPtShareLove\% to \eqPtSharePots\% of the dense
 200-tile gain of the tuned model, and spreading points over many tiles matters more than their count.
-\emph{No target labels}: self-training on pseudo-labels (at most \eqZmDlr{}), released specialist models (one tree
-model allowed only to add its class gains \eqTreeAddPots{} on Potsdam, where it is better than SAM~3 on trees; a panel
-of them lowers every dataset, \eqPanelLove{} to \eqPanelUav{}), a joint query of all class names, a combiner trained on
-four other labelled datasets (\eqCombXmLove{} to \eqCombXmUav{}, although the same network gains up to \eqCombWPots{} on
-the target's own tiles) and a model trained for open-vocabulary remote sensing (RSKT-Seg, \eqRsktLo{} to \eqRsktHi{}
-behind the zero-label pipeline) all stay far below 25 labelled tiles (supplement Sec.~\ref{sec:s_nolabels},
-Table~\ref{tab:zero}). \emph{Published progress}: in a separate audit on the same benchmarks, \lvReach{} of \lvPos{}
+\emph{No target labels}: five substitutes (self-training on pseudo-labels, released specialist models, a joint
+query of all class names, a combiner trained on four other labelled datasets, and RSKT-Seg, a model trained for
+open-vocabulary remote sensing) all stay far below 25 labelled tiles; the combiner loses on every dataset
+(\eqCombXmLove{} to \eqCombXmUav{}) although the same network gains up to \eqCombWPots{} trained on the target's own
+tiles (supplement Sec.~\ref{sec:s_nolabels}, Table~\ref{tab:zero}). \emph{Published progress}: in a separate audit on the same benchmarks, \lvReach{} of \lvPos{}
 published label-free steps are worth at most 200 labelled tiles spent on thresholds, with a median of \lvMedian{}
 (supplement Sec.~\ref{sec:s_price}); twenty-five tiles spent on a fine-tuned and fused model add \ftsGainRXXVLo{} to
 \ftsGainRXXVHi{}. In each of the five routes we tested, what a few target tiles carried was not recovered from the
@@ -912,8 +908,8 @@ For a user with SAM~3 and a new dataset:
       low-rank adapters in every block (the two are level), or leave it alone; do not fit thresholds on their own.
 \item \textbf{About 25 tiles.} Train low-rank adapters in every block of SAM~3 on all the tiles, or fine-tune two
       copies on two halves of the tiles, train a small network on each half and fuse them, fitting the fusion on the
-      held-out halves. The two tie on LoveDA and Vaihingen; the adapters lead on Potsdam and DLRSD, the fused arms on
-      UAVid.
+      held-out halves. Over three training seeds the adapters lead on Potsdam, Vaihingen and DLRSD and the fused deeper
+      fine-tune on UAVid; on LoveDA the leader is not resolved. Label tiles spread over the map, not from one area.
 \item \textbf{About 200 tiles.} Fine-tune and fuse as above (best on LoveDA, UAVid, DLRSD) or train low-rank
       adapters (best on Potsdam, Vaihingen); both beat the plain fine-tune. At any budget, label tiles of the area to be mapped, spread over many tiles and scenes.
 \item \textbf{Classes you will not label.} Adaptation costs them, at 25 tiles as at 200, and adapters cost them more.

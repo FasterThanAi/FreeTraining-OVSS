@@ -537,6 +537,38 @@ dataset & no labels & CPR-SAM3 & CPR \(-\) no labels & fused(5) \(-\) CPR & fuse
 \end{table}
 
 % =====================================================================
+\section{The specification: merged classes and written definitions}
+\label{sec:s_spec}
+
+Main-text Sec.~\ref{M-sec:why} summarises this section.
+
+Labels also carry the benchmark's \emph{convention}: where annotators put each class boundary. We tested this
+directly by changing only the convention. On LoveDA, Potsdam and Vaihingen we merged two classes into one
+(\cls{vegetation} = \cls{forest} + \cls{agricultural} or \cls{grass} + \cls{tree}; \cls{built-up area} =
+\cls{building} + \cls{road}), so that the pixels and the model stay the same. Querying SAM~3 with the merged name
+loses to a one-line definition, the maximum over the two members' maps, on \lsSone{} of \lsCells{} cells, by
+\lsGapLo{} to \lsGapHi{} land-cover mIoU (Potsdam \cls{built-up area} \lsGapPotsBuilt{}); with 200 labelled tiles
+spent on thresholds and scales for both, the definition still leads on \lsStwo{} of \lsCells{} (\lsGapCCLo{} to
+\lsGapCCHi{}). Recognition is not the limit here, the specification is, and a few tiles of thresholds do not
+transmit it.
+
+Of our five benchmarks only UAVid writes its class definitions down (the UAVid paper, main-text references), as lists of what each class
+includes and excludes; ISPRS describes only its clutter class, and LoveDA and DLRSD give names only. On UAVid we
+queried each included noun separately and took the maximum, as in the legend swap, with the nouns fixed from the text
+before any map existed. With no labels, this lifts SegEarth-OV3 from \dqArmPA{} to \dqArmD{} land-cover mIoU
+(\dqMtwo; \cls{car} \dqCarPA{} to \dqCarD{} through \emph{bus} and \emph{truck}, \cls{human} \dqHumPA{} to
+\dqHumD{} through \emph{pedestrian} and \emph{biker}), and no class loses more than a fifth of a point. The
+benchmark's own name for a class is also a better query than the published word (\cls{low vegetation} for
+\cls{vegetation}: \cls{tree} \dqTreePA{} to \dqTreeN{}); names and included nouns together reach \dqArmDOnly{},
+above thresholds and scales fitted on 200 labelled frames (\dqArmPCCC). The definitions still add
+\dqMthree{} on top of 25 labelled frames, while the excluded nouns used as vetoes add nothing (\dqMfive). This is one
+dataset with seven evaluation scenes; it shows what a written specification is worth where one exists, not a
+general method. Exclusion is the harder half of a specification: Tsai et al.\ (CASE; main-text references) report that
+frozen SAM~3 does not consistently treat negative example boxes as exclusion, and adapt it with LoRA on
+specifications built from COCO and PACO masks by union, exclusion and isolation; the composition we use here, a
+maximum over included classes, needs no training but cannot express what a class excludes.
+
+% =====================================================================
 \section{The threshold condition}
 \label{sec:s_law}
 
@@ -1117,6 +1149,21 @@ regions in the main text): zero-label, tuned, learned words, network alone, froz
 fused: \subOemRow{}. The run first reproduces the zero-label anchor of the validation tiles (\oeAnchor{} mIoU) and then
 draws its labelled tiles from 400 training tiles; tiles of mixed size are padded to the crop size for the network
 (pixels outside the image are ignored), which leaves equal-sized tiles bit for bit unchanged.
+
+\section{Labels from one area or spread over the map}
+\label{sec:s_geo}
+Main-text Sec.~\ref{M-sec:robust} reports the differences; Fig.~\ref{fig:s_geo} shows each selection. Vaihingen,
+\tgGeoTiles{} labelled tiles from one of four training areas (open) or spread over the areas (filled), four selections
+of each, evaluated on fixed held-out areas (draw 0's validation tiles). Pre-registration
+\texttt{predict\_geo\_sampling.md}; scorecard \texttt{results/geo/SCORECARD.md}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.6\textwidth]{fig_geo}
+\caption{Concentrated against dispersed labelled tiles on Vaihingen. Markers: one selection each; bars: the mean of
+the four. Dashed: the zero-label model (\tgGeoPA). Spread labels win for every arm (fine-tune \tgGeoFT{}
+\tgGeoFTCI{}); the area with the lowest score for every arm is the only concentrated selection missing a class.}
+\label{fig:s_geo}
+\end{figure}
 
 \section{Predictions that failed}
 \label{sec:s_failed}
