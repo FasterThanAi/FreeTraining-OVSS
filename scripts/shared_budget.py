@@ -396,6 +396,154 @@ def card(res, out_dir):
     print('\n'.join(L[:10]))
 
 
+# ------------------------------------------------------------------ IND (prereg/predict_shared_followup.md, part 3)
+def _sites_of(sc, S):
+    """Identities (stratum, index) of D_S, in group order."""
+    return [(1 + j, i) for j in S for i in range(sc.d)]
+
+
+def ind_rep(sc, S, rng, query_only=False):
+    """One run of the single-edit construction for union S alone: A, D = D_S (size s = |S| d), outside = every other
+    site (other groups and O). Returns (queried ids, Z_S)."""
+    a, d = sc.a, sc.d
+    s = len(S) * d
+    r = s / (a + s)
+    V = rng.random()
+    T = Finv(V, a, s)
+    j0 = int(rng.integers(a))
+    coin = rng.random() < 0.5
+    perm = rng.permutation(s)
+    Dsites = _sites_of(sc, S)
+    K = q_pos(rng.random(), s, T)
+    others = [j for j in range(sc.k) if j not in S]
+    ret = []                                         # retained outside sites: other groups' sites and O, uniform < T
+    for j in others:
+        nr_ = rng.binomial(d, T)
+        ret += [(1 + j, int(i)) for i in rng.choice(d, size=nr_, replace=False)] if nr_ else []
+    nr_ = rng.binomial(sc.nO, T)
+    ret += [(1 + sc.k, int(i)) for i in rng.choice(sc.nO, size=nr_, replace=False)] if nr_ else []
+    first = Dsites[perm[0]]
+    if coin:
+        q = {first}
+    else:
+        q = {(0, j0)} | {Dsites[perm[i]] for i in range(K)} | set(ret)
+    if query_only:
+        return q, None
+    y = lambda st: int(sc.y[st[0]][st[1]])  # noqa: E731
+    yi = y(first)
+    if coin:
+        return q, r * (1 if yi else -1)
+    # long branch: prefix = first K of D_S (internal order) interleaved uniformly with the retained outside sites;
+    # the earliest D_S site is `first`; I_B = earliest of (D_S ∪ positives) is a positive D_S site.
+    nD, nO_ = K, len(ret)
+    keysD = np.sort(rng.random(nD))
+    keysO = rng.random(nO_)
+    yD = np.array([y(Dsites[perm[i]]) for i in range(K)])
+    yO = np.array([y(st) for st in ret]) if nO_ else np.zeros(0, int)
+    candD = keysD[0]                                 # D_S sites are all in the R set; the first one is the earliest D site
+    posO = keysO[yO == 1]
+    if len(posO) and posO.min() < candD:
+        IB = 0                                       # an outside positive comes first
+    else:
+        IB = int(yD[0] == 1)
+    IA = 0 if (yD == 1).any() or (yO == 1).any() else int(sc.y[0][j0])
+    return q, r * ((2 * IB - 1) if yi else (1 - 2 * IA))
+
+
+def ind_rounds_for_budget(sc, budgets, seed, trials=20, nmax=400):
+    rng = np.random.default_rng(seed)
+    seen = [set() for _ in range(trials)]
+    mean = []
+    for _ in range(nmax):
+        for s_ in seen:
+            for S in sc.subsets:
+                s_ |= ind_rep(sc, S, rng, query_only=True)[0]
+        sizes = [len(s_) for s_ in seen]
+        mean.append(float(np.mean(sizes)))
+        if min(sizes) > 1.5 * max(budgets):
+            break
+    mean = np.array(mean)
+    return {m: int((mean <= m).sum()) for m in budgets}, mean
+
+
+def replicate_ind(args):
+    a, k, variant, scen_seed, rep, n_for, r_for = args
+    base = replicate((a, k, variant, scen_seed, rep, n_for))        # the recorded arms, same seeds (G-rep)
+    sc = Scenario(a, k, variant, scen_seed)
+    rng = np.random.default_rng(7_000_000 + 10_000 * scen_seed + rep)
+    rmax = max(r_for.values())
+    sums, seen, distinct = np.zeros(len(sc.subsets)), set(), {}
+    hist = []
+    for rd in range(rmax):
+        for m_, S in enumerate(sc.subsets):
+            q, z = ind_rep(sc, S, rng)
+            seen |= q
+            sums[m_] += z
+        hist.append(sums.copy())
+        for m, n in r_for.items():
+            if n == rd + 1:
+                distinct[m] = len(seen)
+    for m in BUDGETS:
+        n = r_for[m]
+        est = hist[n - 1] / n if n else np.zeros(len(sc.subsets))
+        base[('IND', m)] = metrics(sc, est)
+        base[('IND', m)]['labels'] = distinct.get(m, 0)
+    return base
+
+
+def run_ind(out_dir, reps, workers):
+    from multiprocessing import Pool
+    out_dir = Path(out_dir)
+    rec = json.loads((out_dir / 'budget.json').read_text())['per']
+    res = {}
+    for (a, k, v, s) in SCENARIOS + SCENARIOS_A1:
+        sc = Scenario(a, k, v, s)
+        n_for = {int(m): n for m, n in rec[sc.name]['n_reps_SH'].items()}
+        r_for, _ = ind_rounds_for_budget(sc, BUDGETS, seed=99 + s)
+        with Pool(workers) as p:
+            rows = p.map(replicate_ind, [(a, k, v, s, r, n_for, r_for) for r in range(reps)], chunksize=4)
+        cell = {}
+        for key in rows[0]:
+            arm, m = key
+            sq = np.mean([r[key]['sq'] for r in rows], 0)
+            cell['%s|%d' % (arm, m)] = dict(rmse=float(np.mean(np.sqrt(sq))), regret=float(np.mean([r[key]['regret'] for r in rows])),
+                                           correct=float(np.mean([r[key]['correct'] for r in rows])),
+                                           labels=float(np.mean([r[key].get('labels', m) for r in rows])))
+        grep = all(abs(cell['%s|%d' % (arm, m)][key] - rec[sc.name]['cells']['%s|%d' % (arm, m)][key]) < 1e-12
+                   for arm in ('SH', 'SRS', 'STRpi', 'MA') for m in BUDGETS for key in ('rmse', 'regret'))
+        res[sc.name] = dict(cells=cell, ind_rounds=r_for, G_rep=grep)
+        print(sc.name, 'IND rounds', r_for, 'G-rep', grep,
+              'regret@1000 IND %.4f SH %.4f best-comp %.4f' % (cell['IND|1000']['regret'], cell['SH|1000']['regret'],
+                                                              min(cell['%s|1000' % x]['regret'] for x in ('SRS', 'STRpi', 'MA'))), flush=True)
+        (out_dir / 'budget_ind.json').write_text(json.dumps(res, indent=1))
+    names = list(res)
+    i1 = sum(res[n]['cells']['SH|1000']['regret'] < res[n]['cells']['IND|1000']['regret'] for n in names)
+    i2 = sum(res[n]['cells']['IND|1000']['regret'] > min(res[n]['cells']['%s|1000' % x]['regret'] for x in ('SRS', 'STRpi', 'MA'))
+             for n in names)
+    grep_all = all(res[n]['G_rep'] for n in names)
+    preds = [dict(id='I1', star='⭐', prediction='at m = 1000 SH has lower mean regret than IND on ≥ 9 of 16', count=i1, ok=i1 >= 9),
+             dict(id='I2', star='', prediction='at m = 1000 IND is behind the best of SRS, STR-π, MA on ≥ 9 of 16', count=i2, ok=i2 >= 9)]
+    L = ['# Fixed budgets: the independent-estimates comparator (part 3 of `prereg/predict_shared_followup.md`)', '',
+         'Generated by `scripts/shared_budget.py ind`. IND = one independent single-edit run per union per round, answers '
+         'cached; rounds fixed from expected distinct labels. G-rep (the Stage-0b arms reproduce their recorded table with '
+         'the same seeds): %s.' % ('✅' if grep_all else '⛔'), '',
+         '| | | prediction | count | |', '|---|---|---|---|---|']
+    L += ['| %s | %s | %s | %d of %d | %s |' % (p_['id'], p_['star'], p_['prediction'], p_['count'], len(names), '✅' if p_['ok'] else '⛔')
+          for p_ in preds]
+    L += ['', '| scenario | IND rounds (100/500/1000) | IND labels @1000 | regret @1000: IND | SH | best of SRS/STR-π/MA | RMSE @1000: IND | SH |',
+          '|---|---|---|---|---|---|---|---|']
+    for n in names:
+        c = res[n]['cells']
+        rf = res[n]['ind_rounds']
+        L.append('| %s | %s | %.0f | %.4f | %.4f | %.4f | %.4f | %.4f |' % (
+            n, '/'.join(str(rf[m] if m in rf else rf[str(m)]) for m in BUDGETS), c['IND|1000']['labels'], c['IND|1000']['regret'],
+            c['SH|1000']['regret'], min(c['%s|1000' % x]['regret'] for x in ('SRS', 'STRpi', 'MA')), c['IND|1000']['rmse'], c['SH|1000']['rmse']))
+    (out_dir / 'BUDGET_IND.md').write_text('\n'.join(L) + '\n')
+    js = dict(per=res, predictions=preds, G_rep=grep_all)
+    (out_dir / 'budget_ind.json').write_text(json.dumps(js, indent=1))
+    print('\n'.join(L[:8]))
+
+
 # ------------------------------------------------------------------ gates and self-test
 def gate(n=20000):
     ok = True
@@ -463,6 +611,10 @@ def selftest(_a=None):
     Zm = np.array([sh_rep(sc, rngm, mutation='no_condition')[1] for _ in range(3000)])
     sem = Zm.std(0) / np.sqrt(len(Zm))
     check(np.max(np.abs(Zm.mean(0) - sc.delta) / np.maximum(sem, 1e-12)) > 4.5, 'mutation (no positive conditioning) is biased')
+    rngi = np.random.default_rng(4)
+    Si = sc.subsets[5]
+    zi = np.array([ind_rep(sc, Si, rngi)[1] for _ in range(3000)])
+    check(abs(zi.mean() - sc.delta[5]) / (zi.std() / np.sqrt(len(zi))) < 4.5, 'IND unbiased for its union (3000 runs)')
     n_for, curve = sh_reps_for_budget(sc, (20, 60, 120), seed=2, trials=20)
     check(n_for[20] <= n_for[60] <= n_for[120] and n_for[120] > n_for[60] and curve[n_for[120] - 1] <= 120 < curve[n_for[120]],
           'budget calibration: n grows with m and the expected labels of n repetitions just fit (%s)' % n_for)
@@ -483,7 +635,14 @@ def main():
     p.add_argument('--a1', action='store_true', help='amendment A1: the second precision draw, appended')
     p = sp.add_parser('card')
     p.add_argument('--out', required=True)
+    p = sp.add_parser('ind')
+    p.add_argument('--out', required=True)
+    p.add_argument('--reps', type=int, default=400)
+    p.add_argument('--workers', type=int, default=16)
     a = ap.parse_args()
+    if a.cmd == 'ind':
+        run_ind(a.out, a.reps, a.workers)
+        return
     if a.cmd == 'selftest':
         sys.exit(0 if selftest() else 1)
     if a.cmd == 'gate':

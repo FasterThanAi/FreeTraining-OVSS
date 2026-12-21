@@ -7,7 +7,9 @@ verification (`results/shared_sample_check/`).
 - The equal-group theorem (exact minimax expected labels C_k for one unbiased, range-bounded estimate of every
   union's IoU change): no counterexample; exact checks N ≤ 8, vector LP N ≤ 6, construction exact and Monte Carlo,
   failing mutations fail. Not a proof certificate (LP numerical).
-- Overlap conjecture: exact optimum = the anchor hitting bound in 96 of 96 small cases. No proof, no construction.
+- Overlap (anchor) conjecture: **false** (21 Dec, `results/shared_followup/COUNTEREXAMPLE.md`). N = 6, a = 2, the five
+  pairs of two triangles sharing an edge: anchor bound 37/12 exactly, optimum ≥ 31/10 by an exact dual (gap ≥ 1/60).
+  No counterexample among all 175 N = 5 families (up to relabelling). Truths two flips from A already force the gap.
 - Unequal groups: exact optimum = per-site bound in 7 of 7 small cases (stronger than the note's factor 2; conjecture).
 
 ## What Stage 0 showed
@@ -37,3 +39,15 @@ Coordinated multi-objective sampling: Cohen-Kaplan-Sen (arXiv 0906.4560), Cohen 
 - Not started, and not recommended before a decision: the overlap proof (open research problem), the multiclass
   extension, a real-data experiment (would first need a nested family with measured room, e.g. per-class threshold
   bands, plus the Sawade-style comparator).
+
+## Follow-up (21 Dec, `prereg/predict_shared_followup.md`)
+- C1 ✅: exact certificates (primal and dual exactly feasible, equal objective) for six cases: single edit 11/6; equal
+  groups 17/6, 7/2, 11/4; unequal groups 37/12 (= the per-site bound); triangle 5/2 (= the anchor bound).
+  `results/shared_followup/CERTIFICATES.md`.
+- O1 ⛔ (predicted to hold): the counterexample above; O2: the anchor bound exceeds the per-site bound on 17 of 193.
+- I1 ✅ I2 ✅: the independent-estimates comparator (one single-edit run per union, cached) affords 0-7 rounds at 1,000
+  labels and is worse than the shared construction on 15 of 16 cells and behind the best plug-in on 16 of 16; the
+  Stage-0b arms reproduce exactly with the same seeds. `results/shared_stage0/BUDGET_IND.md`.
+- Updated theory claim: for disjoint equal (and, in the certified case, unequal) additions the sensitivity bound is the
+  exact optimum and sharing makes all unions free; for overlapping additions neither the per-site nor the anchor bound
+  is tight in general.
