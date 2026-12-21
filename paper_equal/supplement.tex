@@ -42,14 +42,19 @@ check (Sec.~\ref{sec:s_abst}), the LoveDA neighbourhood check (Sec.~\ref{sec:s_l
 textual-inversion configuration (Sec.~\ref{sec:s_ti}), the label value of published steps (Sec.~\ref{sec:s_price}), the
 25-tile comparison on a CLIP pipeline (Sec.~\ref{sec:s_clip}), example maps (Sec.~\ref{sec:s_qual}), cost and the
 cross-dataset combiner (Sec.~\ref{sec:s_cost}), the label curve at seven budgets with ten draws and the full-set network
-(Sec.~\ref{sec:s_curve}), CPR-SAM3 on the same tiles (Sec.~\ref{sec:s_cpr}), the threshold condition
+(Sec.~\ref{sec:s_curve}), CPR-SAM3 on the same tiles (Sec.~\ref{sec:s_cpr}), merged classes and written definitions
+(Sec.~\ref{sec:s_spec}), the threshold condition
 (Sec.~\ref{sec:s_law}), which tiles to label and points in place of tiles (Sec.~\ref{sec:s_which}), the five label-free
 routes in full (Sec.~\ref{sec:s_nolabels}), every cell of the fine-tuned arms (Sec.~\ref{sec:s_ft}), the name-similarity
-test (Sec.~\ref{sec:s_yan}), the runs added after review (Sec.~\ref{sec:s_new}), the predictions that failed
+test (Sec.~\ref{sec:s_yan}), the arms that adapt more of the model and the example-image method (Sec.~\ref{sec:s_new}), labels from one area
+(Sec.~\ref{sec:s_geo}), training seeds, ConceptBank, canvas controls and further never-labelled classes
+(Sec.~\ref{sec:s_more}), the predictions that failed
 (Sec.~\ref{sec:s_failed}) and what is released (Sec.~\ref{sec:s_release}). Every analysis here was pre-registered before
 it was computed, except those marked descriptive; the pre-registration files are named in Sec.~\ref{sec:s_release}. Land-cover
 mIoU (catch-all excluded) unless marked; ``all-class'' is the mIoU over every class, catch-all included. DLRSD has
-no catch-all class, so its all-class and land-cover values are equal by definition.
+no catch-all class, so its all-class and land-cover values are equal by definition. Names such as ``Stage~B'' (label curve
+of learned words; it fixed the 300 evaluation tiles per draw used throughout), ``Stage~C'' (the networks and their fusion) and
+``part~K'' are the names of runs in the released records.
 
 % =====================================================================
 \section{Labelled and evaluation tiles}
@@ -276,7 +281,8 @@ the neutral rule \rvUworstShareUav\% of its pixels are given to the unlabelled \
 (\rvUworstShareRefUav\% under the reference), and its IoU falls from \rvUworstRefUav{} to \rvUworstKeepUav{}. On
 DLRSD the same happens on a smaller scale (\cls{\rvUworstClsDlr} \(\to\) \cls{\rvUworstToDlr}, IoU
 \rvUworstRefDlr{} \(\to\) \rvUworstKeepDlr{}). On LoveDA, Potsdam and Vaihingen no labelled class loses. Both
-failures pair a labelled class with an unlabelled near-synonym. No second rule was tried.
+failures pair a labelled class with an unlabelled near-synonym. No second rule was tried on this unit;
+the gated rule below was fixed before new units were run.
 
 \paragraph{At 25 tiles (pre-registered part V)} Three draws, Stage B's 300 evaluation tiles per draw, new networks
 (seeds of Stage C plus 2000 for the third unit and plus 3000 for the near-synonym unit). The near-synonym unit was
@@ -344,7 +350,7 @@ LoveDA \rvTItenFSLove{}, Potsdam \rvTItenFSPots{}, Vaihingen \rvTItenFSVaih{} (f
 % =====================================================================
 \section{Label value of published steps}
 \label{sec:s_price}
-Table~\ref{tab:s_price} is the table behind the main text's Sec.~IX (generated from the same records as the
+Table~\ref{tab:s_price} is the table behind the main text's Sec.~\ref{M-sec:other} (generated from the same records as the
 separate audit). For each step from an older to a newer published method that is positive at their published
 settings on our tiles (``step'', newer minus older, land-cover mIoU), LEV is the number of labelled tiles at which
 the older pipeline, with per-class thresholds fitted on those tiles, matches the newer one at its published setting;
@@ -567,6 +573,16 @@ general method. Exclusion is the harder half of a specification: Tsai et al.\ (C
 frozen SAM~3 does not consistently treat negative example boxes as exclusion, and adapt it with LoRA on
 specifications built from COCO and PACO masks by union, exclusion and isolation; the composition we use here, a
 maximum over included classes, needs no training but cannot express what a class excludes.
+
+\paragraph{After fine-tuning} Does the specification still matter once SAM~3 is fine-tuned? We fine-tuned on 25 tiles with
+only the query words differing: the published words against the included nouns on UAVid, and the merged name against the
+definition on the six merged-class cells (\texttt{predict\_spec\_ft.md}, F1--F6). Table~\ref{tab:s_specft}: the gap is gone, on
+\tgSpecNullN{} of \tgSpecCells{} cells the interval contains zero, and with 5 UAVid frames it is not resolved either
+(\tgSpecV{} \tgSpecVCI{}). A few labelled tiles teach the fine-tuned model the legend. Definitions are not safe for classes left
+unlabelled: with \cls{road} and \cls{vegetation} never labelled on UAVid (200 frames), fine-tuning with the longer word list
+changes them by \tgSpecNever{} \tgSpecNeverCI{} against the short one, and the labelled classes by \tgSpecNeverLab{}
+\tgSpecNeverLabCI{}, because the added untrained words drift and take pixels.
+\input{tab_tgrs_spec}
 
 % =====================================================================
 \section{The threshold condition}
@@ -939,16 +955,16 @@ and \yanToLabUav{}: the loss is a threshold effect, not a confusion with a simil
 labelled classes the ranking still fails: on Vaihingen, \emph{car} (\(s_c\) \yanVaihCarS) changes by \yanVaihCarD{}
 IoU and \emph{building} (\(s_c\) \yanVaihBldS) by \yanVaihBldD.
 
-\section{The runs added for this version}
+\section{Adapting more of the model, and an example-image method}
 \label{sec:s_new}
-\begin{sloppypar}\noindent Five runs were added after the first review, each pre-registered: the deeper fine-tune fused with the network
+\begin{sloppypar}\noindent Five runs, each pre-registered: the deeper fine-tune fused with the network
 (\texttt{predict\_sam3ft\_ftes.md}, FTES), LoRA alone and on the never-labelled unit (\texttt{predict\_sam3ft\_lora.md},
 LR), LoRA fused with the network (\texttt{predict\_sam3ft\_lrs.md}, LRS), an example-image method
 (\texttt{predict\_fss\_sam3.md}, FSA) and OpenEarthMap (\texttt{predict\_oem\_equal.md}). All use the 25-tile units of
 the other arms: the same tiles, halves, seeds and evaluation tiles, with gates that reproduce the recorded arms
 (fused published model at Stage~C's \(\alpha\) within 0.4 on 15 of 15 draws in both fused runs; weights restored bit for
 bit after every half; every LoRA adapter trained). Generated causes of every failed prediction are in
-\texttt{results/} beside the scorecards. Answering a second review, further runs were pre-registered and added: the
+\texttt{results/} beside the scorecards. Further pre-registered runs in this section: the
 adapter-placement control and a second training seed (paragraph ``Where LoRA's lead comes from''), the per-class
 mixing search and a rule fixed from label counts (``Mixing zero-label and adapted weights per class''), and LoRA at
 5 and 200 tiles (main-text Table~\ref{M-tab:ladder}).\end{sloppypar}
@@ -1094,10 +1110,11 @@ dataset & P\(_A\) & FS & FT & FTE & LR & FTS & FTES & LRS \\
 \end{table*}
 
 \paragraph{Training seeds}
-The intervals in this paper cover tiles, scenes and draws, not training seeds. Retraining LoRA with the same seed for
+Outside the three-seed study of Sec.~\ref{sec:s_more} and the never-labelled partitions there, the intervals in this paper
+cover tiles, scenes and draws, not training seeds. Retraining LoRA with the same seed for
 the per-class-mixing study reproduced its labelled classes within about one point, but classes nobody labelled moved
 widely between the two runs (\texttt{results/lora\_mix/GREP\_VAIH\_CAUSE.md}); never-labelled-class numbers of a single
-run are therefore unreliable, and we report only means over three draws.
+run are therefore unreliable, and we report only means over three draws or three training runs.
 
 \paragraph{LoRA and the classes never labelled}
 Table~\ref{tab:s_lrunlab}: the 25-tile never-labelled unit of Sec.~\ref{M-sec:unlab} with LoRA in place of the
@@ -1124,8 +1141,8 @@ dataset & P & FT & LR & LR + scope & LR + defer & LR \(-\) FT (U) \\
 Table~\ref{tab:s_fss}. Per class (\texttt{results/fss\_sam3/V1\_CAUSE.md}, generated) the example image gains where the
 class word is weak (Potsdam \cls{tree}, DLRSD \cls{ship}, \cls{court}, \cls{tanks}) and loses on wide regions and small
 objects (LoveDA \cls{barren} and \cls{agricultural}, Vaihingen \cls{building} and \cls{road}, UAVid \cls{car} and
-\cls{human}); on UAVid the share of pixels sent below the threshold doubles. How much of each loss is the lower
-resolution of the query on the canvas and how much the example itself was not separated.
+\cls{human}); on UAVid the share of pixels sent below the threshold doubles. Table~\ref{tab:s_fssc} separates
+the resolution of the query on the canvas, the canvas layout and the example itself.
 
 \begin{table}[t]\centering\small
 \caption{FSS-SAM3 (FSA, one example per class from the draw's 25 tiles, published threshold) against the zero-label
@@ -1165,6 +1182,33 @@ the four. Dashed: the zero-label model (\tgGeoPA). Spread labels win for every a
 \label{fig:s_geo}
 \end{figure}
 
+\section{Training seeds, ConceptBank, canvas controls and further never-labelled classes}
+\label{sec:s_more}
+Four pre-registered runs that the main text reports in Secs.~\ref{M-sec:ft25}, \ref{M-sec:unlab} and~\ref{M-sec:ti}, in full.
+
+\paragraph{Training seeds} Table~\ref{tab:s_seed3} (\texttt{predict\_seeds3.md}). Seed 1 is the recorded run; seeds 2 and 3
+change SAM~3's adaptation and the small networks, which the fused arms of one seed share. The interval resamples scenes
+jointly for all arms and the three seeds within each draw; with three seeds it understates seed variance somewhat, which
+is why the text also says whether the leader wins for every seed.
+\input{tab_tgrs_seed}
+
+\paragraph{ConceptBank} Table~\ref{tab:s_cb} (\texttt{predict\_conceptbank\_equal.md}). The authors' code and released settings;
+the support folder holds exactly the budget's labelled tiles. The run first had to reproduce the authors' LoveDA result
+with their released bank (\tgCbRepro{} against \tgCbReported{}, limit 1.0). On our LoveDA evaluation tiles that bank, built from
+the whole training split, reaches \tgCbRelLand{} land-cover mIoU against \tgCbPALand{} for the zero-label model. Building a bank
+took \tgCbMinLo{} to \tgCbMinHi{} minutes, inference \tgCbSecLo{} to \tgCbSecHi{} s per tile at a peak of \tgCbGB{}\,GB.
+\input{tab_tgrs_cb}
+
+\paragraph{Canvas controls for the example-image method} Table~\ref{tab:s_fssc} (\texttt{predict\_fss\_controls.md}). The canvas
+gives the query a \tgFssQueryW{}\(\times\)\tgFssQueryH{} strip. The resolution control resizes the query to that strip, but SAM~3
+then stretches it back to a square, so it matches the resolution and not the squashed shape; the black-example control
+matches both and was run on the first draw only.
+\input{tab_tgrs_fss}
+
+\paragraph{Three choices of the never-labelled classes} Table~\ref{tab:s_held} (\texttt{predict\_held\_partitions.md}). The real
+classes are split by position modulo three; the choice at position one is the one used elsewhere in this paper.
+\input{tab_tgrs_held}
+
 \section{Predictions that failed}
 \label{sec:s_failed}
 We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
@@ -1183,18 +1227,18 @@ that lose never-labelled classes; it did on \anAtwoPass{} (LoveDA \anSANHLove). 
 repair on three of the four datasets that lose; it did on \aqQtwo{} (UAVid). We predicted that it would never fall
 below the zero-label model; it tied it on DLRSD (\aqSAPHDlr). We predicted that its sign against the negatives would
 be the same as at 200 tiles on four datasets; it was on \aqQfive{}. On UAVid we predicted that vetoes from a definition's excluded nouns would add; they
-did not (\dqMfive). In the runs added for this version (Sec.~\ref{sec:s_new}): we predicted that the network would
+did not (\dqMfive). For the arms that adapt more of the model (Sec.~\ref{sec:s_new}): we predicted that the network would
 still add to the deeper fine-tune on three datasets and that the deeper fused arm would be the best on four; it added
 on two and was best on three. We predicted that the full fine-tune would beat LoRA on three datasets and that LoRA
 would lose fewer never-labelled classes; LoRA was ahead on \lrLRFTN{} and lost more. We predicted that example images
 would help the zero-label model on three datasets; they did on \fsHelpN{}. On OpenEarthMap we predicted that the
 network would add to the fine-tune; its interval contains zero. We predicted that the network would add to LoRA, that
 LoRA would be the better fine-tune inside the fused arm, and that LoRA fused would be the best arm on three datasets;
-all three failed. In the review-response runs we predicted that low rank on the fine-tune's layers would match the
+all three failed. We predicted that low rank on the fine-tune's layers would match the
 fine-tune; it was below it on \gbLRAFTBelowN{} datasets, a comparison of unequal capacity (Sec.~\ref{sec:s_new}).
 We predicted that the 25-tile winner among LoRA and the two fused fine-tunes would be the same under a second seed on
 four datasets; it changed on \gbFlipN{}. We predicted that a per-class mixing rule fixed from label counts would beat
-the best repair on three datasets; it beat it on none. In the final-review runs: with three seeds on all draws we
+the best repair on three datasets; it beat it on none. With three seeds on all draws we
 predicted that the leader among LoRA and the two fused fine-tunes would stay unresolved on three datasets; it was
 resolved on \tgSeedResolvedN{}. We predicted that ConceptBank, given a budget's tiles, would beat the zero-label
 model at 25 tiles on two of its three datasets; it did on one (Vaihingen). We predicted that FSS-SAM3's canvas would
@@ -1202,8 +1246,14 @@ cost resolution on both LoveDA and UAVid; it did on UAVid only (LoveDA \tgFssGeo
 example would help at matched resolution on three datasets; it did on \tgFssSupPosN{}. We predicted that fine-tuning
 would be more sensitive than thresholds and scales to labels taken from one area; the difference is not resolved
 (\tgGeoFTPC{} \tgGeoFTPCCI{}). With two more choices of never-labelled classes we predicted that deferral would raise H
-over the fine-tune on four datasets in every choice; it did on \tgHeldQFourCounts{} in the three choices. The cause of
-each failure is written in the released results; none was a code fault. In each case the pre-registered consequence was applied, and no second variant was tried on the same
+over the fine-tune on four datasets in every choice; it did on \tgHeldQFourCounts{} in the three choices. We predicted that a definition
+would still add to a fine-tune on four of six merged-class cells, and on UAVid with 25 and with 5 frames; it added on none
+(Sec.~\ref{sec:s_spec}). We predicted that definitions would help classes left unlabelled after fine-tuning and cost the
+labelled ones at most one point; they lowered both (\tgSpecNever{} and \tgSpecNeverLab{}). We tried one more repair for LoRA on the
+never-labelled unit, deferring every pairwise comparison with a never-labelled class to the zero-label model instead of
+the pixel's decision, and predicted that it would beat deferral in H on three datasets and reach half of the
+hindsight mixture's room; it changed H by \tgPairLo{} to \tgPairHi{} and did neither. The cause of
+each failure is written in the released results; for the failures from the three-seed study on, no code fault was found. In each case the pre-registered consequence was applied, and no second variant was tried on the same
 unit.
 
 \section{What is released}
@@ -1232,7 +1282,7 @@ this benchmark & 5 to 200 target tiles, three nested draws, fixed evaluation til
 \bottomrule
 \end{tabular}}
 \end{table}
-\begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper (an anonymised copy for review). For every
+\begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper. For every
 result: the pre-registration (\texttt{prereg/predict\_*.md}, committed before the run, with any amendment dated
 inside it), the script and its CPU self-test (\texttt{scripts/}), the generated scorecard and record
 (\texttt{results/*/SCORECARD.md} and \texttt{.json}), the per-draw tile lists and seeds (inside the records), and the
@@ -1251,7 +1301,9 @@ fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md
 name-similarity test (\texttt{predict\_yan\_sc.md}), the deeper
 fine-tune fused (\texttt{predict\_sam3ft\_ftes.md}), LoRA (\texttt{predict\_sam3ft\_lora.md}), an example-image
 method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}) and the labelling times
-(\texttt{predict\_label\_time.md}), and the final-review runs: training seeds (\texttt{predict\_seeds3.md}),
+(\texttt{predict\_label\_time.md}), the specification after fine-tuning
+(\texttt{predict\_spec\_ft.md}), pair-isolated deferral (\texttt{predict\_pair\_iso.md}), training seeds
+(\texttt{predict\_seeds3.md}),
 ConceptBank (\texttt{predict\_conceptbank\_equal.md}), FSS-SAM3's geometry (\texttt{predict\_fss\_controls.md}),
 concentrated labels (\texttt{predict\_geo\_sampling.md}), never-labelled partitions
 (\texttt{predict\_held\_partitions.md}) and deferral-added pixels (\texttt{predict\_defer\_added.md}). Further
@@ -1262,7 +1314,8 @@ macro generators: \texttt{scripts/make\_spec\_macros.py}, \texttt{scripts/make\_
 \paragraph*{The benchmark package}
 For each dataset, a split file lists the labelled pool of each draw, its nested subsets of 5 and 25 tiles, the
 evaluation tiles and the scene of each, the class order, the catch-all class and the scoring grid. A second file
-holds the per-tile confusion matrix of every arm in this paper, so that a new method is compared with each of
+holds the per-tile confusion matrices of the zero-label model and of every use of the labels except textual inversion, whose
+released code has its own zero-label score (its gains are in Table~\ref{tab:s_table}), so that a new method is compared with each of
 them by the same scene-bootstrap interval without rerunning anything. The scorer reads the official label files;
 two checks tie it to the records: on every dataset the official labels, read as the scorer reads them, equal the
 labels the records were computed on, and the published SegEarth-OV3 maps scored by it reproduce the zero-label

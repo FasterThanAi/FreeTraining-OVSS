@@ -154,3 +154,8 @@ first (its value depends on S0), real-data estimation before the ceiling (the no
 representative small cases; exhaustive (N = 5, up to relabelling) and targeted (N = 6) search for a counterexample to
 the anchor conjecture; the missing fixed-budget comparator (independent single-edit estimates with caching). Not
 taken: an exact rational simplex (would need an install), random overlap families again.
+59. Read-through corrections (22 Dec; list in `docs/TGRS_PLAN.md`). Why the specification-after-fine-tuning result enters
+the main text: Sec. IV said a few tiles do not transmit a definition, which holds for thresholds only; our own run shows
+that fine-tuning on 25 tiles does. Why ConceptBank is counted and thresholds alone are not: every counted use has a
+reported number. Not taken: adding textual inversion to the benchmark package (its own zero-label base would need a second
+reference arm); rerunning FTE and fused LoRA with three seeds (GPU; stated as not retrained).
