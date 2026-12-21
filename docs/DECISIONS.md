@@ -144,3 +144,9 @@ no code fault in a scored run; one wrapper fault (CB, before any output) fixed u
 arms per dataset (no general winner); ConceptBank below fine-tuning at equal labels; the FSS sentence on visual
 support changes (helps on 2 of 5 at matched resolution); "every label-using arm prefers dispersed labels"; deferral's
 gain is where fine-tuning damages. Not taken: re-running any failed prediction under a new rule (not pre-registered).
+57. Paper 2 Stage 0 (21 Dec, `prereg/predict_shared_stage0.md`, S0a/S0b): before any further theory, (a) a peeking
+ceiling on our records for the note's family (frozen mask + deferral additions grouped by tile; stop rule ≥ +1.0
+protected mIoU on 3 of 5), (b) a synthetic fixed-budget comparison of the theorem's construction against SRS,
+theorem-allocated stratified and model-assisted plug-ins at 100/500/1000 labels. Both predicted to fail (closed
+results: per-class switch room 0.23; small deferral additions; point budget). Not taken: proving the overlap theorem
+first (its value depends on S0), real-data estimation before the ceiling (the note's stop rule).
