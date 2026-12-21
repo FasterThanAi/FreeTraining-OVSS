@@ -1,0 +1,83 @@
+{
+ "rows": [
+  {
+   "float_opt": 1.8333333333333335,
+   "target": "11/6",
+   "den": 1000000,
+   "dual": "dual feasible",
+   "primal": "primal feasible",
+   "dual_value": "11/6",
+   "primal_value": "11/6",
+   "certified": true,
+   "value": "11/6",
+   "equals_target": true,
+   "case": "single edit N=3 a=1 d=1"
+  },
+  {
+   "float_opt": 2.8333333333333326,
+   "target": "17/6",
+   "den": 1000000,
+   "dual": "dual feasible",
+   "primal": "primal feasible",
+   "dual_value": "17/6",
+   "primal_value": "17/6",
+   "certified": true,
+   "value": "17/6",
+   "equals_target": true,
+   "case": "equal groups N=4 a=1 d=1 k=2"
+  },
+  {
+   "float_opt": 3.5,
+   "target": "7/2",
+   "den": 1000000,
+   "dual": "dual feasible",
+   "primal": "primal feasible",
+   "dual_value": "7/2",
+   "primal_value": "7/2",
+   "certified": true,
+   "value": "7/2",
+   "equals_target": true,
+   "case": "equal groups N=4 a=1 d=1 k=3"
+  },
+  {
+   "float_opt": 2.75,
+   "target": "11/4",
+   "den": 1000000,
+   "dual": "dual feasible",
+   "primal": "primal feasible",
+   "dual_value": "11/4",
+   "primal_value": "11/4",
+   "certified": true,
+   "value": "11/4",
+   "equals_target": true,
+   "case": "equal groups N=5 a=2 d=1 k=2"
+  },
+  {
+   "float_opt": 3.0833333333333335,
+   "target": "37/12",
+   "den": 1000000,
+   "dual": "dual feasible",
+   "primal": "primal feasible",
+   "dual_value": "37/12",
+   "primal_value": "37/12",
+   "certified": true,
+   "value": "37/12",
+   "equals_target": true,
+   "case": "unequal groups N=5 a=1 sizes 1,2"
+  },
+  {
+   "float_opt": 2.5000000000000004,
+   "target": "5/2",
+   "den": 1000000,
+   "dual": "dual feasible",
+   "primal": "primal feasible",
+   "dual_value": "5/2",
+   "primal_value": "5/2",
+   "certified": true,
+   "value": "5/2",
+   "equals_target": true,
+   "case": "overlap triangle N=5 a=2"
+  }
+ ],
+ "C1": true
+}
