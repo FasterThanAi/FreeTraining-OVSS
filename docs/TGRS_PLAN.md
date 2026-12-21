@@ -85,3 +85,16 @@ All five runs done and scored; every failed prediction has a cause file (no code
 - `tgrs-geo` merged into `fable/research` 21 Dec; all ten touched scripts' self-tests pass after the merge. Code freeze
   lifted.
 Next: WP B/C (paper text, figures, supplement moves, artifact package, final rebuild).
+
+## WP B/C done (21 Dec 2026)
+- Figures (`scripts/fig_tgrs.py`, self-test; palette validated, markers as second encoding): main Fig. seed25 (25-tile
+  paired effects, scenes x seeds intervals), main Fig. tradeoff (labelled vs never-labelled IoU, deferral arrows, three
+  partitions); supplement Fig. s_geo (concentrated vs dispersed). Accuracy-vs-cost figure skipped: the cost table
+  already carries it.
+- Moved to the supplement: legend swap and UAVid definitions (new Sec. s_spec); label-free routes compressed to one
+  sentence pointing to s_nolabels; the threshold condition stays as one main paragraph (it motivates the labels).
+- Benchmark package: ConceptBank arm added (27 arrays, 0 existing arrays changed, CB scores equal the card);
+  BASELINES.md regenerated; README coverage updated. All six macro generators' checks pass; regenerating them changed
+  no number. Main 13 pp, supplement 25 pp, abstract 239 words.
+- Not done (authors' decisions): anonymised copy, public release, venue page-length check.
+- Theory track (fixed budgets, multiclass) deferred: separate paper, not needed for this submission.

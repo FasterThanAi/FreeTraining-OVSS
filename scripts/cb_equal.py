@@ -275,6 +275,29 @@ def selftest(_a):
     return all(ok)
 
 
+def cmd_confs(a):
+    """Per-tile confusions of the CB arm, the card's scoring, for the benchmark package: CB_<ds>_d<k>_<b>.npz (ev, CB)."""
+    import bench_score as bs
+    from PIL import Image
+    root = Path(a.root).expanduser()
+    out = Path(a.out).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    for ds in DATASETS:
+        sp = split(ds)
+        nc, grid = len(sp['classes']), sp['grid_stride']
+        bg = sp['catch_all'] if sp['catch_all'] is not None else nc
+        sink = sp['catch_all'] is None
+        _, _, evl, _, rzl = dirs(ds)
+        for b in BUDGETS:
+            for d in (0, 1, 2):
+                pd = root / 'pred' / ('%s_d%d_%s' % (ds, d, b))
+                ev = sp['draws'][d]['ev300']
+                C = np.stack([bs.tile_conf(np.array(Image.open(pd / (t + '.png')))[::grid, ::grid],
+                                           bs.load_label(find(evl, t), rzl)[::grid, ::grid], nc, bg, sink) for t in ev])
+                np.savez_compressed(out / ('CB_%s_d%d_%s.npz' % (ds, d, b)), ev=np.array(ev), CB=C)
+                print('  %s %s d%d: %d tiles' % (ds, b, d, len(ev)))
+
+
 def cmd_released(a):
     """Descriptive (B2_FAIL_CAUSE.md): the released bank's pilot maps (whole LoveDA validation) scored on the records'
     evaluation tiles with the card's rule, against P_A, the budget banks and FT."""
@@ -334,13 +357,16 @@ def main():
     p.add_argument('--root', required=True)
     p.add_argument('--md', required=True)
     p.add_argument('--json', required=True)
+    p = sp.add_parser('confs')
+    p.add_argument('--root', required=True)
+    p.add_argument('--out', required=True)
     p = sp.add_parser('released')
     p.add_argument('--root', required=True)
     p.add_argument('--json', required=True)
     a = ap.parse_args()
     if a.cmd == 'selftest':
         sys.exit(0 if selftest(a) else 1)
-    dict(prep=cmd_prep, predict=cmd_predict, pilot=cmd_pilot, card=cmd_card, released=cmd_released)[a.cmd](a)
+    dict(prep=cmd_prep, predict=cmd_predict, pilot=cmd_pilot, card=cmd_card, released=cmd_released, confs=cmd_confs)[a.cmd](a)
 
 
 if __name__ == '__main__':
