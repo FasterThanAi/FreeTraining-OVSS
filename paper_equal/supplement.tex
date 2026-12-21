@@ -1147,7 +1147,16 @@ all three failed. In the review-response runs we predicted that low rank on the 
 fine-tune; it was below it on \gbLRAFTBelowN{} datasets, a comparison of unequal capacity (Sec.~\ref{sec:s_new}).
 We predicted that the 25-tile winner among LoRA and the two fused fine-tunes would be the same under a second seed on
 four datasets; it changed on \gbFlipN{}. We predicted that a per-class mixing rule fixed from label counts would beat
-the best repair on three datasets; it beat it on none. In each case the pre-registered consequence was applied, and no second variant was tried on the same
+the best repair on three datasets; it beat it on none. In the final-review runs: with three seeds on all draws we
+predicted that the leader among LoRA and the two fused fine-tunes would stay unresolved on three datasets; it was
+resolved on \tgSeedResolvedN{}. We predicted that ConceptBank, given a budget's tiles, would beat the zero-label
+model at 25 tiles on two of its three datasets; it did on one (Vaihingen). We predicted that FSS-SAM3's canvas would
+cost resolution on both LoveDA and UAVid; it did on UAVid only (LoveDA \tgFssGeoLove{} \tgFssGeoLoveCI{}), and that its
+example would help at matched resolution on three datasets; it did on \tgFssSupPosN{}. We predicted that fine-tuning
+would be more sensitive than thresholds and scales to labels taken from one area; the difference is not resolved
+(\tgGeoFTPC{} \tgGeoFTPCCI{}). With two more choices of never-labelled classes we predicted that deferral would raise H
+over the fine-tune on four datasets in every choice; it did on \tgHeldQFourCounts{} in the three choices. The cause of
+each failure is written in the released results; none was a code fault. In each case the pre-registered consequence was applied, and no second variant was tried on the same
 unit.
 
 \section{What is released}
@@ -1195,8 +1204,12 @@ fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md
 name-similarity test (\texttt{predict\_yan\_sc.md}), the deeper
 fine-tune fused (\texttt{predict\_sam3ft\_ftes.md}), LoRA (\texttt{predict\_sam3ft\_lora.md}), an example-image
 method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}) and the labelling times
-(\texttt{predict\_label\_time.md}). Further macro generators: \texttt{scripts/make\_spec\_macros.py},
-\texttt{scripts/make\_submission\_macros.py}.
+(\texttt{predict\_label\_time.md}), and the final-review runs: training seeds (\texttt{predict\_seeds3.md}),
+ConceptBank (\texttt{predict\_conceptbank\_equal.md}), FSS-SAM3's geometry (\texttt{predict\_fss\_controls.md}),
+concentrated labels (\texttt{predict\_geo\_sampling.md}), never-labelled partitions
+(\texttt{predict\_held\_partitions.md}) and deferral-added pixels (\texttt{predict\_defer\_added.md}). Further
+macro generators: \texttt{scripts/make\_spec\_macros.py}, \texttt{scripts/make\_submission\_macros.py},
+\texttt{scripts/make\_tgrs\_macros.py}.
 \end{sloppypar}
 
 \paragraph*{The benchmark package}

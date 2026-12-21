@@ -67,6 +67,20 @@ def build():
         put_ci('tgSeedFTFS' + t, r['FT_FS'])
         res += r['lead_run'][1] > 0 or r['lead_run'][2] < 0
     put('tgSeedResolvedN', str(res))
+    every = 0
+    for ds, _ in DS:
+        r = s['per'][ds]
+        if not (r['lead_run'][1] > 0):
+            continue
+        per = r['per']['land']
+        every += all(sum(per['%s|d%d|s%d' % (r['leader'], d, sd)] - per['%s|d%d|s%d' % (r['runner'], d, sd)]
+                         for d in (0, 1, 2)) > 0 for sd in (1, 2, 3))
+    put('tgSeedEverySeedN', str(every))
+    for arm in ('LR', 'FTES', 'FTS'):
+        put('tgSeedLead%sN' % arm, str(sum(s['per'][ds]['leader'] == arm and s['per'][ds]['lead_run'][1] > 0 for ds, _ in DS)))
+    put('tgSeedUnresolved', ', '.join(dict(DS)[ds] if False else {'loveda': 'LoveDA', 'potsdam': 'Potsdam', 'vaihingen': 'Vaihingen',
+                                               'uavid': 'UAVid', 'dlrsd': 'DLRSD'}[ds]
+                                      for ds, _ in DS if s['per'][ds]['lead_run'][1] <= 0 <= s['per'][ds]['lead_run'][2]))
     bfs = [s['per'][ds]['best_FS'][0] for ds, _ in DS]
     ftfs = [s['per'][ds]['FT_FS'][0] for ds, _ in DS]
     put('tgSeedBestFSMin', sg(min(bfs)))
@@ -199,7 +213,7 @@ def check():
     card = open(os.path.join(ROOT, 'results/seeds3/SCORECARD.md')).read()
     chk('+1.36 [+0.48, +2.35] (LR − FTES)' in card and M['tgSeedLeadDiffPots'] == '+1.36' and M['tgSeedLeadPots'] == 'LR',
         'seed: Potsdam leader and difference equal the scorecard')
-    chk(M['tgSeedResolvedN'] == '4', 'seed: leader resolved on 4 of 5')
+    chk(M['tgSeedResolvedN'] == '4' and M['tgSeedEverySeedN'] == '4', 'seed: leader resolved on 4 of 5, winning every seed there')
     chk(M['tgSeedEThree'] == 'failed' and M['tgSeedEOne'] == 'passed', 'seed verdicts as in the card')
     cb = open(os.path.join(ROOT, 'results/cb_equal/SCORECARD.md')).read()
     chk('+5.85 [+4.59, +7.07]' in cb and M['tgCbFTCBLoveXXV'] == '+5.85', 'CB: LoveDA FT − CB at 25 equals the card')
