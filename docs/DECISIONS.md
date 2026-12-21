@@ -150,3 +150,7 @@ protected mIoU on 3 of 5), (b) a synthetic fixed-budget comparison of the theore
 theorem-allocated stratified and model-assisted plug-ins at 100/500/1000 labels. Both predicted to fail (closed
 results: per-class switch room 0.23; small deferral additions; point budget). Not taken: proving the overlap theorem
 first (its value depends on S0), real-data estimation before the ceiling (the note's stop rule).
+58. Shared-label follow-up (21 Dec, `prereg/predict_shared_followup.md`, C1, O1-O2, I1-I2): exact LP certificates for
+representative small cases; exhaustive (N = 5, up to relabelling) and targeted (N = 6) search for a counterexample to
+the anchor conjecture; the missing fixed-budget comparator (independent single-edit estimates with caching). Not
+taken: an exact rational simplex (would need an install), random overlap families again.
