@@ -152,6 +152,19 @@ def selftest(_a):
     return all(ok)
 
 
+def cmd_support(a):
+    """Descriptive (FAIL_CAUSE.md, not a prediction): draw 0, support content FSA − FSE, FSA − FSM, canvas FSE − P_A."""
+    out = {}
+    for ds in DATASETS:
+        real = json.loads((HERE.parent / 'benchmark' / 'splits' / ('%s.json' % ds)).read_text())['land_cover']
+        U = load_units(ds, a.dir, (0,))
+        out[ds] = dict(FSA_FSE=diff(ds, U, 'FSA', 'FSE', real, (0,)), FSA_FSM=diff(ds, U, 'FSA', 'FSM', real, (0,)),
+                       FSE_PA=diff(ds, U, 'FSE', 'P_A', real, (0,)))
+        print('%-9s FSA-FSE %+.2f [%+.2f, %+.2f]  FSA-FSM %+.2f  FSE-P_A %+.2f [%+.2f, %+.2f]' % (
+            ds, *out[ds]['FSA_FSE'][:3], out[ds]['FSA_FSM'][0], *out[ds]['FSE_PA'][:3]))
+    Path(a.json).write_text(json.dumps(dict(descriptive=True, draw=0, per=out), indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -160,10 +173,13 @@ def main():
     p.add_argument('--dir', required=True)
     p.add_argument('--md', required=True)
     p.add_argument('--json', required=True)
+    p = sp.add_parser('support')
+    p.add_argument('--dir', required=True)
+    p.add_argument('--json', required=True)
     a = ap.parse_args()
     if a.cmd == 'selftest':
         sys.exit(0 if selftest(a) else 1)
-    cmd_card(a)
+    (cmd_support if a.cmd == 'support' else cmd_card)(a)
 
 
 if __name__ == '__main__':

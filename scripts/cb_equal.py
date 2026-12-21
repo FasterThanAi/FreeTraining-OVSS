@@ -275,6 +275,42 @@ def selftest(_a):
     return all(ok)
 
 
+def cmd_released(a):
+    """Descriptive (B2_FAIL_CAUSE.md): the released bank's pilot maps (whole LoveDA validation) scored on the records'
+    evaluation tiles with the card's rule, against P_A, the budget banks and FT."""
+    import bench_score as bs
+    import prompt_stageb as sb
+    from PIL import Image
+    ds = 'loveda'
+    sp = split(ds)
+    nc, real, grid = len(sp['classes']), sp['land_cover'], sp['grid_stride']
+    bg = sp['catch_all'] if sp['catch_all'] is not None else nc
+    sink = sp['catch_all'] is None
+    _, _, evl, _, rzl = dirs(ds)
+    root = Path(a.root).expanduser()
+    conf = lambda pd, ev: np.stack([bs.tile_conf(np.array(Image.open(pd / (t + '.png')))[::grid, ::grid],  # noqa: E731
+                                                 bs.load_label(find(evl, t), rzl)[::grid, ::grid], nc, bg, sink) for t in ev])
+    res = {}
+    for b in ('n25', 'n200'):
+        arms = bs.load_arms(REPO / 'benchmark' / 'arms', ds, ARM_BUDGET[b])
+        units = []
+        for d in (0, 1, 2):
+            ev = sp['draws'][d]['ev300']
+            if arms[d]['pub']['ev'] != ev:
+                raise SystemExit('⛔ G-ev: %s %s draw %d' % (ds, b, d))
+            u = dict(arms[d])
+            u['CBrel'] = conf(root / 'pilot', ev)
+            u['CB'] = conf(root / 'pred' / ('%s_d%d_%s' % (ds, d, b)), ev)
+            units.append(u)
+        land = {k: float(np.mean([sb.land_of(u[k].sum(0), real) for u in units])) for k in ('P_A', 'CB', 'CBrel', 'FT')}
+        res[b] = dict(land=land,
+                      CBrel_PA=list(sb.diff_ci(ds, units, lambda u: u['CBrel'], lambda u: u['P_A'], real)),
+                      FT_CBrel=list(sb.diff_ci(ds, units, lambda u: u['FT'], lambda u: u['CBrel'], real)))
+        print(b, {k: round(v, 2) for k, v in land.items()}, 'CBrel-P_A %+.2f [%+.2f, %+.2f]' % tuple(res[b]['CBrel_PA'][:3]),
+              'FT-CBrel %+.2f [%+.2f, %+.2f]' % tuple(res[b]['FT_CBrel'][:3]))
+    Path(a.json).write_text(json.dumps(dict(descriptive=True, dataset=ds, per=res), indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -298,10 +334,13 @@ def main():
     p.add_argument('--root', required=True)
     p.add_argument('--md', required=True)
     p.add_argument('--json', required=True)
+    p = sp.add_parser('released')
+    p.add_argument('--root', required=True)
+    p.add_argument('--json', required=True)
     a = ap.parse_args()
     if a.cmd == 'selftest':
         sys.exit(0 if selftest(a) else 1)
-    dict(prep=cmd_prep, predict=cmd_predict, pilot=cmd_pilot, card=cmd_card)[a.cmd](a)
+    dict(prep=cmd_prep, predict=cmd_predict, pilot=cmd_pilot, card=cmd_card, released=cmd_released)[a.cmd](a)
 
 
 if __name__ == '__main__':
