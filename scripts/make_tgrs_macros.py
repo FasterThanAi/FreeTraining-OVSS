@@ -247,6 +247,47 @@ def build():
     put('tgCbSecLo', '%.2f' % min(sec))
     put('tgCbSecHi', '%.2f' % max(sec))
     put('tgCbGB', '%.1f' % max(gb))
+
+    # ---------------- headline: is the best use of the labels an adapted SAM 3 on every dataset at every budget?
+    B, cur = {}, None
+    for line in open(os.path.join(ROOT, 'benchmark/BASELINES.md')):
+        m_ = re.match(r'## (\d+) labelled tiles', line)
+        if m_:
+            cur = m_.group(1)
+        elif cur and line.startswith('| ') and not line.startswith('| arm'):
+            c_ = [x.strip() for x in line.strip().strip('|').split('|')]
+            B[(cur, c_[0])] = c_[2:]
+    ADAPT = ('FT', 'FTE', 'FTS', 'FTES', 'LR', 'LRS')
+    FROZEN = ('P_C', 'SS', 'FS', 'L_B', 'FSA', 'CB')
+    ti = {}
+    eq = open(os.path.join(ROOT, 'paper_equal/numbers_equal.tex')).read()
+    for b_, tb in (('5', 'V'), ('25', 'XXV')):
+        for i_, t_ in enumerate(('Love', 'Pots', 'Vaih')):
+            v_ = re.search(r'\\newcommand\{\\eqTI%s%s\}\{([^}]*)\}' % (tb, t_), eq).group(1)
+            ti[(b_, i_)] = float(v_.replace('\\(-\\)', '-').replace('$-$', '-'))
+    val = lambda b_, arm, i_: (float(B[(b_, arm)][i_]) if (b_, arm) in B and B[(b_, arm)][i_] not in ('—', '') else None)  # noqa: E731
+    wins = cells_ = 0
+    lost = []
+    for b_, tb in (('5', 'V'), ('25', 'XXV'), ('200', 'CC')):
+        g_ = []
+        for i_ in range(5):
+            pa_ = val(b_, 'P_A', i_)
+            ad = max(val(b_, a_, i_) - pa_ for a_ in ADAPT if val(b_, a_, i_) is not None)
+            fr = [val(b_, a_, i_) - pa_ for a_ in FROZEN if val(b_, a_, i_) is not None] + ([ti[(b_, i_)]] if (b_, i_) in ti else [])
+            wins += ad > max(fr)
+            if ad <= max(fr):
+                lost.append((b_, i_, ad, max(fr)))
+            cells_ += 1
+            g_.append(ad)
+        put('tgBestGain%sLo' % tb, sg(min(g_)))
+        put('tgBestGain%sHi' % tb, sg(max(g_)))
+    # the text says: 14 of 15; in the remaining cell (LoveDA, 5 tiles) no use of the labels beats the zero-label model
+    if len(lost) != 1 or lost[0][:2] != ('5', 0) or lost[0][3] >= 0:
+        raise SystemExit('headline changed: cells not won by an adapted arm: %s' % lost)
+    put('tgBestWins', str(wins))
+    put('tgBestCells', str(cells_))
+    dl = [r['DLR_P_U'][0] for r in rows]
+    put('tgHeldDLRKeepN', str(sum(x >= -1.0 for x in dl)))
     return M
 
 

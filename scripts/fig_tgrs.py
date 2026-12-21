@@ -14,8 +14,8 @@ OUT = os.path.join(ROOT, 'paper_equal')
 DS = [('loveda', 'LoveDA'), ('potsdam', 'Potsdam'), ('vaihingen', 'Vaihingen'), ('uavid', 'UAVid'), ('dlrsd', 'DLRSD')]
 COL = dict(FT='#A40000', LR='#7B3FA0', FTS='#CC5200', FTES='#3465A4', FS='#3465A4', P_C='#4E9A06')
 MRK = dict(FT='o', LR='D', FTS='s', FTES='^', FS='^', P_C='v')
-NAME = dict(FT='fine-tune', LR='LoRA', FTS='fine-tune fused', FTES='deeper fine-tune fused', FS='frozen fused',
-            P_C='thresholds + scales')
+NAME = dict(FT='fine-tune', LR='LoRA', FTS='fine-tune + network', FTES='deep fine-tune + network', FS='frozen fusion',
+            P_C='tuned rule')
 INK, GRID = '#222222', '#d9d9d9'
 
 
@@ -52,7 +52,7 @@ def fig_seed(plt):
     ax.set_yticks(ticks)
     ax.set_yticklabels(labels)
     ax.tick_params(axis='y', length=0)
-    ax.set_xlabel('adapted arm $-$ frozen fused model (land-cover mIoU)')
+    ax.set_xlabel('gain over frozen fusion (points of land-cover mIoU)')
     ax.grid(axis='x', color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     for sp in ('top', 'right'):
@@ -96,8 +96,8 @@ def fig_tradeoff(plt):
         ax.set_axisbelow(True)
         for sp in ('top', 'right'):
             ax.spines[sp].set_visible(False)
-    axs[0].set_ylabel('never-labelled IoU change')
-    fig.text(0.5, 0.015, 'labelled-class IoU change over the zero-label model', ha='center', fontsize=7)
+    axs[0].set_ylabel('unlabelled classes (points)')
+    fig.text(0.5, 0.015, 'labelled classes (points), change against the zero-label model', ha='center', fontsize=7)
     h = [plt.Line2D([], [], color=COL['FT'], marker='o', lw=0, ms=4, label='fine-tune'),
          plt.Line2D([], [], color=COL['LR'], marker='D', lw=0, ms=4, label='LoRA'),
          plt.Line2D([], [], color='#555555', marker='o', mfc='white', lw=0, ms=4, label='with deferral (open)')]

@@ -159,3 +159,9 @@ the main text: Sec. IV said a few tiles do not transmit a definition, which hold
 that fine-tuning on 25 tiles does. Why ConceptBank is counted and thresholds alone are not: every counted use has a
 reported number. Not taken: adding textual inversion to the benchmark package (its own zero-label base would need a second
 reference arm); rerunning FTE and fused LoRA with three seeds (GPU; stated as not retrained).
+60. Readability rewrite of the main text (22 Dec, user's request; `docs/WRITING_GUIDE.md`). Why three messages: a central
+contribution said once per section is what readers keep (Mensh and Kording). Why rounded unsigned numbers in prose and exact
+ones in tables: 16 numbers per 100 words made the results unreadable; the generator checks each sign. Why the headline is "14
+of 15" and no longer "all five at 5 tiles": ConceptBank loses least on LoveDA at 5 tiles, where no use of the labels helps.
+Why ConceptBank and the example image are in the main table: the text says it compares thirteen uses. Not taken: a new
+title (authors' decision); dropping intervals altogether (Fig. 4 and the supplement keep them).

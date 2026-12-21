@@ -83,6 +83,8 @@ def build():
         assert abs(T4[ds]['5']['land']['FT'] - F[ds]['curve']['5']['land']['FT']) < 1e-6, ds
         assert abs(T4[ds]['200']['land']['FT'] - F[ds]['curve']['200']['land']['FT']) < 1e-6, ds
         assert abs(T4[ds]['200']['land']['FTS'] - B[ds]['land']['FTS']) < 1e-6, ds
+    CBJ = R('cb_equal/cb_equal.json')['per']            # ConceptBank at equal labels (three datasets)
+    FSJ = R('fss_controls/fss_controls.json')['per']    # FSS-SAM3, 25 tiles (land: P_A, FSA)
     lad = {}
     for ds in DS:
         for n in ['5', '25', '200']:
@@ -90,10 +92,16 @@ def build():
             fts = {'25': A1[ds]['land'].get('FTS'), '200': B[ds]['land'].get('FTS')}.get(n)
             lad[ds, n] = dict(base=L['P_A'], tuned=L['P_C'] - L['P_A'], words=L['L_B'] - L['P_A'],
                               ti=heo_gain(ds, n) if (ds in H and n in ('5', '25')) else None,
+                              cb=(CBJ[ds]['n' + n]['land']['CB'] - L['P_A']) if ds in CBJ else None,
+                              ex=(FSJ[ds]['land']['FSA'] - L['P_A']) if n == '25' else None,
                               student=L['SS'] - L['P_A'], fused=L['FS'] - L['P_A'], ft=L['FT'] - L['P_A'],
                               fts=None if fts is None else fts - L['P_A'],
                               **{k: (X[ds]['land'][K] - L['P_A'] if n == '25' else None)
                                  for k, K in (('fte', 'FTE'), ('ftes', 'FTES'), ('lr', 'LR'), ('lrs', 'LRS'))})
+            if ds in CBJ:
+                assert abs(CBJ[ds]['n' + n]['land']['P_A'] - L['P_A']) < 1e-6, (ds, n, 'CB run: other P_A')
+            if n == '25':
+                assert abs(FSJ[ds]['land']['P_A'] - L['P_A']) < 1e-6, (ds, 'FSS run: other P_A')
             if n in T4[ds]:
                 lad[ds, n]['lr'] = T4[ds][n]['land']['LR'] - L['P_A']
             t = NT[n] + TAG[ds]
@@ -102,7 +110,7 @@ def build():
             if fts is not None:
                 put('ftsGain' + t, sg(lad[ds, n]['fts']), 'fuse/f200 land FTS - P_A')
                 put('ftsAbs' + t, f'{fts:.2f}', 'fuse/f200 land FTS')
-    keys = ['tuned', 'words', 'ti', 'student', 'fused', 'ft', 'fts', 'fte', 'ftes', 'lr', 'lrs']
+    keys = ['tuned', 'words', 'ti', 'cb', 'ex', 'student', 'fused', 'ft', 'fts', 'fte', 'ftes', 'lr', 'lrs']
     rows = []
     for ds in DS:
         for i, n in enumerate(['5', '25', '200']):
@@ -114,7 +122,7 @@ def build():
         rows.append(r'\midrule')
     # OpenEarthMap, the sixth dataset: 25 tiles, the arms run there (prereg/predict_oem_equal.md)
     O = R('oem_equal/oem_equal.json')['per']['land']
-    r = dict(tuned=O['P_C'] - O['P_A'], words=O['L_B'] - O['P_A'], ti=None, student=O['SS'] - O['P_A'],
+    r = dict(tuned=O['P_C'] - O['P_A'], words=O['L_B'] - O['P_A'], ti=None, cb=None, ex=None, student=O['SS'] - O['P_A'],
              fused=O['FS'] - O['P_A'], ft=O['FT'] - O['P_A'], fts=O['FTS'] - O['P_A'], fte=None, ftes=None, lr=None,
              lrs=None)
     best = max(r[k] for k in keys if r[k] is not None)
