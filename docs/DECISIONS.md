@@ -165,3 +165,10 @@ ones in tables: 16 numbers per 100 words made the results unreadable; the genera
 of 15" and no longer "all five at 5 tiles": ConceptBank loses least on LoveDA at 5 tiles, where no use of the labels helps.
 Why ConceptBank and the example image are in the main table: the text says it compares thirteen uses. Not taken: a new
 title (authors' decision); dropping intervals altogether (Fig. 4 and the supplement keep them).
+61. Second base model (22 Dec, user's request; `prereg/predict_clip_base.md`, C1-C8): SegEarth-OV (CLIP ViT-B/16) adapted by full
+fine-tuning, LoRA and learned words on the paper's tiles. Why this model: a different foundation model with three arms already
+recorded on these tiles (they become gates), and no download (6 GB of disk left). Why learning rates are chosen on 30 pool tiles
+per dataset: CLIP has no released recipe for this task, and the evaluation tiles must not choose it. Why one upsampling matrix per
+window: the published upsampler is linear in the features, and this is about five times faster (checked by G-pub). Not taken:
+Grounding DINO / DINOv3-text (download), RSKT-Seg (trained on DLRSD), a rate per dataset (more labels, more freedom). The
+200-tile stage waits for the user's approval (the total passes a day of GPU).
