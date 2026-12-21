@@ -69,3 +69,19 @@ Queue (one job at a time, each waits for the previous): SEED (running, s2 d0 Pot
 - Never-labelled section: deferral keeps every frozen never-labelled decision and can add more through scope
   (`results/defer_added/SUMMARY.md`): small on 12 of 14 class-units, DLRSD ship +4.58 IoU, UAVid vegetation −0.46.
   Macros from `results/defer_added/defer_added.json` at the final rewrite (WP B/C).
+
+## GPU programme finished (21 Dec 2026, 15:14)
+All five runs done and scored; every failed prediction has a cause file (no code fault in any scored run).
+- SEED (`results/seeds3/`): E1 ✅ E2 ✅ E3 ⛔ E4 ✅ E5 ✅. Leader resolved on 4 of 5 (LR Potsdam, Vaihingen, DLRSD; FTES
+  UAVid; LoveDA unresolved); `E3_FAIL_CAUSE.md`.
+- CB (`results/cb_equal/`): G-repro 49.38 vs 49.4; B1 ✅ B2 ⛔ B3 ✅ B4 ✅. First launch stopped at the smoke step on our
+  wrapper (model not moved to GPU; A1, `SMOKE_STOP_CAUSE.md`); `B2_FAIL_CAUSE.md` (gain needs the whole-split bank).
+- FSS (`results/fss_controls/`): F1 ⛔ F2 ⛔; `FAIL_CAUSE.md` (FSM matches resolution, not the canvas squash; draw-0
+  FSA − FSE descriptive).
+- GEO (`results/geo/`): G1 ✅ G2 ⛔ G3 ✅ G4 ✅; `G2_FAIL_CAUSE.md`.
+- HELD (`results/held/`): Q1 ✅ Q2 ✅ Q3 ✅ Q4 ⛔; `Q4_FAIL_CAUSE.md` (ρ = −0.94 between FT damage and deferral gain).
+- Queue stall 20 Dec 19:00-19:05: HELD's wait matched the 17 Dec launch shell's command line (it named the GEO
+  runner); that shell ended, runner unaffected. Our launch fault, ~5 min lost.
+- `tgrs-geo` merged into `fable/research` 21 Dec; all ten touched scripts' self-tests pass after the merge. Code freeze
+  lifted.
+Next: WP B/C (paper text, figures, supplement moves, artifact package, final rebuild).
