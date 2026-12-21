@@ -86,3 +86,11 @@ Every outcome is reported; a failed prediction gets a cause.
 | SH with fixed n from expected cost | nonadaptive design, so n cannot depend on labels; avoids truncation bias (note p. 9) | stop when the budget runs out (biased; argued) |
 | plug-in ratio estimators for comparators | what "estimate the confusion table" means in practice | unbiased HT for J (not available for a ratio; argued) |
 | synthetic 0b first | exact truth, many replicates, no data leakage | real maps (only after 0a; branch) |
+
+## Amendment A1 (21 Dec, after the first 8 cells of 0b were scored, before the next 8 were run)
+The grid as written (a ∈ {2,000, 10,000} × k ∈ {4, 8} × 2 score variants) has 8 cells, not 16: "8 scenarios" was an
+arithmetic error in this pre-registration (there are 4 (a, k) scenarios). The bars ("≥ 9 of 16") were written for 16
+cells and cannot be met by 8. Fix, chosen to restore the stated design rather than to rescore: the same grid with a
+second, independent draw of group precisions (scenario seeds 8-15), run with the code, seeds and settings unchanged;
+the bars stay "≥ 9 of 16" over all 16 cells. The first 8 cells' results (S0b 0 of 8, S0b-est 0 of 8, S0b-pi 8 of 8)
+are reported as they are; the scorecard also shows each half separately.
