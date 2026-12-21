@@ -53,12 +53,38 @@ CROSS = [('potsdam', 'vaihingen'), ('vaihingen', 'potsdam')]
 UNSEEN_HARM = -0.5
 
 
+UNSEEN_PART = int(os.environ.get('SB_UNSEEN_PART', '1'))   # 1 = the recorded partition; 0, 2 = the other two thirds
+#   (prereg/predict_held_partitions.md): with 0, 1, 2 every real class is never labelled exactly once
+
+
 def unseen_classes(real):
-    """Fixed now: every third real class, starting with the second (positions 1, 4, 7, ... of the real list)."""
-    return [c for i, c in enumerate(real) if i % 3 == 1]
+    """Fixed now: every third real class, starting with the second (positions 1, 4, 7, ... of the real list).
+    SB_UNSEEN_PART = 0 or 2 starts at the first or the third position instead."""
+    return [c for i, c in enumerate(real) if i % 3 == UNSEEN_PART]
+
+
+SUBSET_FILE = os.environ.get('SB_SUBSET_FILE', '')   # '' = the recorded subsets; a JSON {"ds|draw|n": [tiles]} file
+#   replaces a subset (prereg/predict_geo_sampling.md); the tiles must be in the dataset's pool (G-override)
+
+
+def subset_override(S, n):
+    if not SUBSET_FILE:
+        return None
+    m = json.loads(Path(SUBSET_FILE).read_text())
+    key = '%s|%d|%d' % (S['ds'], S['draw'], n)
+    if key not in m:
+        return None
+    tiles = sorted(str(x) for x in m[key])
+    missing = [x for x in tiles if x not in S['files_cal']]
+    if missing or len(set(tiles)) != len(tiles):
+        raise SystemExit('⛔ G-override: %s: %d tiles not in the pool or repeated (%s)' % (key, len(missing), missing[:3]))
+    return tiles
 
 
 def cal_subset(S, n):
+    o = subset_override(S, n)
+    if o is not None:
+        return o
     perm = [str(x) for x in np.random.default_rng([SEED, S['draw'], 7]).permutation(sorted(S['cal']))]
     return sorted(perm[:n])
 

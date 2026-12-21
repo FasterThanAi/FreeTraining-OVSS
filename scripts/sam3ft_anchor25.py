@@ -119,12 +119,12 @@ def cmd_run(a):
         skip = [q for q in range(len(G.words)) if int(G.qidx[q]) in U]
         qs = [q for q in range(len(G.words)) if q not in skip]
         spec = ft.unit_spec(UNIT)
-        seed = ft.sb_seed(d, spec['sb_unit'])
+        seed = ft.sb_seed(d, spec['sb_unit']) + ft.SEED_OFFSET     # offset 0 = the recorded seed (held partitions vary it)
         cn = sb.cal_subset(S, spec['n'])
         zr = np.load(rec_dir / ('F_%s_d%d_n25.npz' % (a.dataset, d)))
         mr = json.loads(str(zr['meta']))
         pub = np.load(ft.PBD / ('pub_%s_d%d.npz' % (a.dataset, d)))
-        if not check_unit(cn, spec, seed, mr, d):
+        if not check_unit(cn, spec, seed - ft.SEED_OFFSET, mr, d):     # G-unit on the recorded base seed
             raise SystemExit('⛔ G-unit: tiles / seed / recipe differ from the recorded FT(25) (%s draw %d)' % (a.dataset, d))
         if not (list(zr['ev']) == list(pub['ev']) == list(S['ev300'])):
             raise SystemExit('⛔ G-sub: evaluation tiles differ from FT(25) / Stage B (%s draw %d)' % (a.dataset, d))
@@ -138,8 +138,9 @@ def cmd_run(a):
         tau_A = np.full(nc, S['tau'])
         cal = cn[:a.limit] if a.limit else cn
         ev = S['ev300'][:a.limit] if a.limit else S['ev300']
-        log('  %s %s draw %d: never labelled %s; %d calibration tiles (= FT(25)\'s), %d evaluation tiles; G-unit ✅'
-            % (a.arm, a.dataset, d, [S['rec']['classes'][c] for c in U], len(cal), len(ev)))
+        log('  %s %s draw %d: never labelled %s (partition %d); %d calibration tiles (= FT(25)\'s), %d evaluation tiles; '
+            'seed offset %d; G-unit ✅' % (a.arm, a.dataset, d, [S['rec']['classes'][c] for c in U], sb.UNSEEN_PART, len(cal),
+                                          len(ev), ft.SEED_OFFSET))
         _, trained = ft.param_groups(G.sam, 0)
         snap_pub = ft.snapshot(trained)
         Tm, tmb, tmin, tmax = None, 0.0, None, None

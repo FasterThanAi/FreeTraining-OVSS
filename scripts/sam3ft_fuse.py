@@ -43,6 +43,7 @@ UNITS = {'n25': ('FTS', 'fuse'), 'E25': ('FTES', 'ftes'),     # unit of the halv
          'L25': ('LRS', 'lrs')}                              # L25 = LoRA halves; only through `sam3ft_lora.py run-fuse`
 STU_OFFSET = int(os.environ.get('SAM3FT_STU_SEED_OFFSET', '0'))   # 0 = Stage C's student seeds (recorded); the seed
 #   study (prereg/predict_seeds3.md) varies the networks with the seed; G-rep' then has no record to match and is logged
+FS_ONLY = os.environ.get('SAM3FT_FUSE_FS_ONLY', '') == '1'   # GEO: students + published fusion only (no FT halves)
 STU_TAG = os.environ.get('SAM3FT_STU_SHARE', '')   # '' = per-unit students (as recorded); a tag = shared, kept
 DONE_WORD = {'n25': 'FUSE', 'E25': 'FTES', 'L25': 'LRS'}
 
@@ -116,7 +117,10 @@ def cmd_run(a):
         z = np.load(ft.PCD / ('C_%s_d%d_n%d.npz' % (a.dataset, d, N)))
         zmeta = json.loads(str(z['meta']))
         ha, hb = sc.halves(cn, d, N)
-        if [sorted(x) for x in zmeta['halves']] != [sorted(ha), sorted(hb)]:
+        OVR = sb.subset_override(S, N) is not None
+        if OVR:
+            log('  G-sub (halves) not applicable: tile subset from %s (G-override passed)' % sb.SUBSET_FILE)
+        elif [sorted(x) for x in zmeta['halves']] != [sorted(ha), sorted(hb)]:
             raise SystemExit('⛔ G-sub: halves differ from Stage C')
         if list(z['ev']) != list(S['ev300']):
             raise SystemExit('⛔ G-sub: evaluation tiles differ from Stage C')
@@ -141,7 +145,7 @@ def cmd_run(a):
             stu[part] = sc.load_student(ck, nc, torch)
         # ---- FT copies on each half; each scores the other half's calibration tiles and every evaluation tile
         Fcal, Fev, info_ft = {}, {'a': {}, 'b': {}}, {}
-        for part in ('a', 'b'):
+        for part in (() if FS_ONLY else ('a', 'b')):
             spec = ft.unit_spec(a.unit)
             _, trained = ft.param_groups(G.sam, spec['top'])     # the unit's whole trained set is restored
             snap = ft.snapshot(trained)
@@ -169,18 +173,19 @@ def cmd_run(a):
             A, gt = load_tile(S['files_cal'][s], kc)
             full = np.load(S['files_cal'][s])['gt'].shape
             lp = predict_logp(stu[oth], sb.img_of(s, img_cal), torch, full)[:, ::kc, ::kc]
-            Fs = Fcal[s].astype(np.float32)
+            Fs = (A if FS_ONLY else Fcal[s]).astype(np.float32)    # FS_ONLY: F unused (no FT arm is fitted or saved)
             if lp.shape[1:] != gt.shape or Fs.shape[1:] != gt.shape:
                 raise SystemExit('⛔ G-gt: %s student %s, FT %s, gt %s' % (s, lp.shape, Fs.shape, gt.shape))
             return dict(P=A, F=Fs.astype(np.float16).astype(np.float32), L=lp, gt=gt)
         X, Gs = sample_pixels(cal_t, ha, getters, np.random.default_rng([sc.SEED, d, N, 17]))
         t0 = time.time()
         oP, bP = sc.fit_fusion(X['P'], X['L'], Gs, bg, nc)
-        oF, bF = sc.fit_fusion(X['F'], X['L'], Gs, bg, nc)
+        oF, bF = (None, None) if FS_ONLY else sc.fit_fusion(X['F'], X['L'], Gs, bg, nc)
         fit_s = time.time() - t0
         ic = [o_[0] for o_ in oP].index(zmeta['alphas']['FS'])
         log('  %s d%d fits: published alpha %s (Stage C %s), fine-tuned alpha %s; objectives FT %s' % (
-            a.dataset, d, oP[bP][0], zmeta['alphas']['FS'], oF[bF][0], ' '.join('%.2f' % o_[3] for o_ in oF)))
+            a.dataset, d, oP[bP][0], zmeta['alphas']['FS'], '-' if FS_ONLY else oF[bF][0],
+            '-' if FS_ONLY else ' '.join('%.2f' % o_[3] for o_ in oF)))
         # ---- evaluation tiles
         acc = {}
         for s in ev:
@@ -189,14 +194,15 @@ def cmd_run(a):
             g1 = gt[m].astype(np.int64)
             full = np.load(S['files_ev'][s])['gt'].shape
             lps = [predict_logp(stu[p], sb.img_of(s, img_ev), torch, full)[:, ::S['k'], ::S['k']] for p in ('a', 'b')]
-            Fm = mean_scores(Fev['a'][s], Fev['b'][s])
+            Fm = A if FS_ONLY else mean_scores(Fev['a'][s], Fev['b'][s])
             if Fm.shape[1:] != gt.shape or any(x.shape[1:] != gt.shape for x in lps):
                 raise SystemExit('⛔ G-gt: %s' % s)
             lpx = mean_logp(lps[0][:, m].T, lps[1][:, m].T)
             A16 = A.astype(np.float16).astype(np.float32)[:, m].T
             F16 = Fm.astype(np.float16).astype(np.float32)[:, m].T
-            o = dict(FTS=sc.fused_conf(F16, lpx, g1, oF[bF], bg, nc), FTh=sc.fused_conf(F16, lpx, g1, oF[0], bg, nc),
-                     FSr=sc.fused_conf(A16, lpx, g1, oP[bP], bg, nc), FSc=sc.fused_conf(A16, lpx, g1, oP[ic], bg, nc))
+            o = dict(FSr=sc.fused_conf(A16, lpx, g1, oP[bP], bg, nc), FSc=sc.fused_conf(A16, lpx, g1, oP[ic], bg, nc))
+            if not FS_ONLY:
+                o.update(FTS=sc.fused_conf(F16, lpx, g1, oF[bF], bg, nc), FTh=sc.fused_conf(F16, lpx, g1, oF[0], bg, nc))
             for k_, v in o.items():
                 acc.setdefault(k_, []).append(v)
         arr = {k_: np.stack(v) for k_, v in acc.items()}
@@ -205,9 +211,12 @@ def cmd_run(a):
         now_c = sb.land_of(arr['FSc'].sum(0), real)
         lands = {k_: sb.land_of(arr[k_].sum(0), real) for k_ in arr}
         log('  %s d%d G-rep\': fused (published) at Stage C\'s alpha %.2f vs Stage C %.2f' % (a.dataset, d, now_c, was))
-        log('    %s d%d n%d: FTS %.2f, FTh %.2f, FSr %.2f (EV %d tiles)' % (a.dataset, d, N, lands['FTS'], lands['FTh'],
-                                                                         lands['FSr'], nev))
-        if STU_OFFSET:
+        log('    %s d%d n%d: %s (EV %d tiles)' % (a.dataset, d, N, ', '.join('%s %.2f' % (k_, lands[k_]) for k_ in
+                                                                    ('FTS', 'FTh', 'FSr') if k_ in lands), nev))
+        if OVR:
+            log("    G-rep' not applicable: tile subset from %s (FSr %.2f at Stage C's alpha vs Stage C %.2f, descriptive)"
+                % (sb.SUBSET_FILE, now_c, was))
+        elif STU_OFFSET:
             log("    G-rep' not applicable: students retrained with seed offset %d (FSr %.2f at Stage C's alpha vs Stage C %.2f, "
                 "descriptive)" % (STU_OFFSET, now_c, was))
         elif abs(now_c - was) > REP_TOL and not a.limit:
@@ -216,7 +225,8 @@ def cmd_run(a):
             log('  smoke ok')
             return
         np.savez_compressed(f, ev=np.array(ev), meta=json.dumps(dict(
-            alpha=dict(FTS=oF[bF][0], FSr=oP[bP][0], stagec=zmeta['alphas']['FS']), objectives=[o_[3] for o_ in oF],
+            alpha=dict(FTS=None if FS_ONLY else oF[bF][0], FSr=oP[bP][0], stagec=zmeta['alphas']['FS']),
+            objectives=[] if FS_ONLY else [o_[3] for o_ in oF], fs_only=FS_ONLY,
             rep=[now_c, was], fit_s=fit_s, ft=info_ft, halves=[ha, hb], real=real, bg=bg, nc=nc)), **arr)
         for p in ('a', 'b'):
             if not STU_TAG:      # shared students (same seeds for every unit) are kept for the next unit of the draw
