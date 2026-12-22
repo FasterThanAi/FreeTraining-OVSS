@@ -555,7 +555,7 @@ def cmd_dev(a):
     out, log = setup(a, a.dataset)
     f = out / ('dev_%s.json' % a.dataset)
     if f.exists():
-        return log('  dev %s: done before' % a.dataset)
+        return log('  dev %s: done before\nDEV %s DONE' % (a.dataset, a.dataset))
     M = Clip(a.dataset)
     SA = [draw_sel(a.dataset, d, M) for d in DRAWS]
     tr, dv = dev_split(a.dataset, SA)
