@@ -171,4 +171,4 @@ recorded on these tiles (they become gates), and no download (6 GB of disk left)
 per dataset: CLIP has no released recipe for this task, and the evaluation tiles must not choose it. Why one upsampling matrix per
 window: the published upsampler is linear in the features, and this is about five times faster (checked by G-pub). Not taken:
 Grounding DINO / DINOv3-text (download), RSKT-Seg (trained on DLRSD), a rate per dataset (more labels, more freedom). The
-200-tile stage waits for the user's approval (the total passes a day of GPU).
+200-tile stage was approved by the user on 22 Dec and is queued behind stage 1.

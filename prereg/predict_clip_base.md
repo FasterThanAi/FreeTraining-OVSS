@@ -85,3 +85,9 @@ diverges is a result (the rate is too high), not a fault; the same code trains n
 section 4 G-loss stays a hard stop. Also, on resuming, the choice uses only rates that every dataset has run.
 **It cannot change the choice:** at 3.2e-3 LoRA is at -34.85, -46.19 and -6.35 on the first three datasets, so its mean stays below
 that of 8e-4 even with perfect scores on the other two.
+
+## Amendment A2 (22 Dec 2026, after LoveDA draw 0 of stage 1, before any 200-tile unit)
+
+The user approved stage 2 (200 tiles, all five datasets, three draws). It is queued behind stage 1
+(`scripts/queue_clip_stage2.sh`, a 2-tile smoke test first, stop at 20 h). Prediction C8, the recipe, the learning rates and the
+gates are unchanged. Also since the start: the networks' training tiles are kept in memory (same arrays, read-only; `75491a2`).
