@@ -610,6 +610,37 @@ def cmd_pick(a):
     print('PICK DONE')
 
 
+class kept_tiles:
+    """student_distill re-reads its tiles from disk for every sample (about 100 ms per LoveDA tile, 16000 samples). Inside this
+    context each loaded image is kept, read-only, so the training sees the same arrays and any in-place change would fail."""
+
+    def __enter__(self):
+        import student_distill as sd
+        self.sd, self.old, keep = sd, sd.load_img, {}
+
+        def load(path, shape=None):
+            k = (str(path), None if shape is None else tuple(shape))
+            if k not in keep:
+                keep[k] = self.old(path, shape)
+                keep[k].setflags(write=False)
+            return keep[k]
+        sd.load_img = load
+
+    def __exit__(self, *_):
+        self.sd.load_img = self.old
+
+
+def kept_label(fn):
+    box = []
+
+    def f():
+        if not box:
+            box.append(fn())
+            box[0].setflags(write=False)
+        return box[0]
+    return f
+
+
 def cmd_draw(a):
     """Every arm of one dataset, one draw at a time (module docstring; prereg section 3)."""
     from student_distill import fit_rule, predict_logp
@@ -645,10 +676,11 @@ def cmd_draw(a):
         for part, tiles in ((('a', ha), ('b', hb)) if core else ()):
             ck = out / ('stu_%s_d%d_%s%s.pt' % (ds, d, part, '_smoke' if a.limit else ''))
             if not ck.exists():
-                items = [(ic(s), fx.label_fn(S['files_cal'][s], [])) for s in tiles]
+                items = [(ic(s), kept_label(fx.label_fn(S['files_cal'][s], []))) for s in tiles]
                 t0 = time.time()
-                m, _ = sc.train_one(items, nc, sc.student_seed(d, 25, part),
-                                    sc.student_args(a.student_weights, iters=20 if a.limit else None), lambda *x: None)
+                with kept_tiles():
+                    m, _ = sc.train_one(items, nc, sc.student_seed(d, 25, part),
+                                        sc.student_args(a.student_weights, iters=20 if a.limit else None), lambda *x: None)
                 torch.save(m.state_dict(), ck)
                 log('    network %s draw %d %s: %.0f s' % (ds, d, part, time.time() - t0))
                 del m
@@ -984,6 +1016,17 @@ def selftest(_a):
     ref = {s: r.choice(np.flatnonzero(gts[s].ravel() > 0), sc.PX, replace=False) for s in 'abc'}
     got = cal_index(gts, list('abc'), 1, 25)
     ok(all(np.array_equal(got[s], ref[s]) for s in 'abc'), 'calibration pixels')
+    # kept tiles: the same arrays as the plain loader, read-only, loader restored afterwards
+    import tempfile
+    from PIL import Image
+    import student_distill as sd
+    with tempfile.TemporaryDirectory() as td:
+        f_ = str(Path(td) / 'x.png')
+        Image.fromarray(np.random.default_rng(3).integers(0, 255, (20, 30, 3), dtype=np.uint8)).save(f_)
+        plain, was = sd.load_img(f_, (20, 30)), sd.load_img
+        with kept_tiles():
+            k1, k2 = sd.load_img(f_, (20, 30)), sd.load_img(f_, (20, 30))
+        ok(np.array_equal(plain, k1) and k1 is k2 and not k1.flags.writeable and sd.load_img is was, 'kept tiles')
     # fused mean of two networks
     a, b = np.log(np.array([[.2], [.8]])), np.log(np.array([[.6], [.4]]))
     ok(np.allclose(np.exp(sc_mean([a, b])), [[.4], [.6]]), 'network mean')
