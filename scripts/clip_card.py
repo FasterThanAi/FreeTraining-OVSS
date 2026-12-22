@@ -106,10 +106,16 @@ def cmd_card(a):
             for x, y in pairs:
                 if x in C and y in C:
                     T['diff'].setdefault('%s-%s' % (x, y), {})[ds] = fx.ci_diff(ds, [(evs[i], C[x][i], C[y][i]) for i in range(3)], real)
+            if stage == 1:                       # amendment A3: the same differences against the recorded reference arms
+                K = [np.load(Path('~/fable_outputs/fusion_ext').expanduser() / ('K_%s_d%d.npz' % (ds, d))) for d in DRAWS]
+                for x, y in (('FT_25', 'K_C'), ('LR_25', 'K_C'), ('FTS', 'K_FS'), ('LRS', 'K_FS')):
+                    T['diff'].setdefault('%s-recorded %s' % (x, {'K_C': 'P_C_25', 'K_FS': 'FS'}[y]), {})[ds] = fx.ci_diff(
+                        ds, [(evs[i], C[x][i], K[i][y]) for i in range(3)], real)
             info[ds] = dict(info.get(ds, {}), **{'classes': Zs[0][1]['classes'], 'gates%d' % stage: [m['gates'] for _, m, _ in Zs],
                                                  'moved%d' % stage: [m['moved'] for _, m, _ in Zs]})
             if stage == 1:
                 info[ds]['alpha'] = [m['alpha'] for _, m, _ in Zs]
+                info[ds]['absent'] = [m.get('absent') for _, m, _ in Zs]
                 for p in (0, 1, 2):
                     U = Zs[0][1]['parts'][str(p)]
                     seen = [c for c in real if c not in U]

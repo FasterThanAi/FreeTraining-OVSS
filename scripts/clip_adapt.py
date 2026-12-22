@@ -55,6 +55,7 @@ IMG = {'loveda': (D3 / 'LoveDA/img_dir/val',) * 2, 'potsdam': (D3 / 'Potsdam/img
        'vaihingen': (D3 / 'Vaihingen/img_dir/val', D3 / 'Vaihingen/img_dir/train'), 'uavid': (UAV, UAVT),
        'dlrsd': (D3 / 'DLRSD/img_dir/val',) * 2}            # (evaluation, labelled), the recorded runners' folders
 REC_K = Path('~/fable_outputs/fusion_ext').expanduser()
+TOL_OBJ = 0.25                                             # points of the fit's objective on the labelled tiles (A3)
 TOL_A, TOL_C, MOVED = 0.10, 0.50, 0.02     # points, points, share of a tile's labelled pixels
 FWD_AGREE, PUB_AGREE = 0.98, 0.98
 ALIAS = {'road': 'impervious_surface', 'grass': 'low_vegetation'}   # the two ISPRS records name these classes differently
@@ -641,6 +642,30 @@ def kept_label(fn):
     return f
 
 
+def rec_fit(ds, d):
+    """The recorded CLIP fusion fit of a draw: (chosen alpha, objective of the tuned rule on the 25 tiles), from its log."""
+    import re
+    t = (REC_K / ('score_K_%s.txt' % ds)).read_text()
+    m = re.findall(r'%s part K draw %d fit K: alpha ([\d.]+), objective ([\d.]+)' % (ds, d), t)
+    if not m:
+        raise SystemExit('⛔ no recorded fit for %s draw %d' % (ds, d))
+    return float(m[-1][0]), float(m[-1][1])
+
+
+def gate_fails(pairs, absent, ob_now, ob_rec, al_now, al_rec):
+    """The gates against the record that fail. Amendment A3: when a class has no labelled pixel, its scale is not determined
+    by the fit, so the evaluation score of the tuned rule need not repeat; the objective on the labelled tiles must. Fusion
+    with alpha 0 on both sides IS the tuned rule and follows it."""
+    bad = [k for k, tol in (('G-rec', TOL_A), ('G-tuned', TOL_C), ('G-fuse', fx.REP_TOL)) if k in pairs
+           and abs(pairs[k][0] - pairs[k][1]) > tol]
+    same_fit = bool(absent) and abs(ob_now - ob_rec) <= TOL_OBJ
+    if same_fit and 'G-tuned' in bad:
+        bad.remove('G-tuned')
+    if same_fit and 'G-fuse' in bad and al_now == 0 and al_rec == 0:
+        bad.remove('G-fuse')
+    return bad
+
+
 def cmd_draw(a):
     """Every arm of one dataset, one draw at a time (module docstring; prereg section 3)."""
     from student_distill import fit_rule, predict_logp
@@ -802,12 +827,22 @@ def cmd_draw(a):
                                                                   ('G-fuse', 'FS', 'K_FS')) if x in arr}
         log('  %s draw %d ' % (ds, d) + '  '.join('%s %.2f (record %.2f)' % (k, *v) for k, v in pairs.items())
             + '; pixels moved, zero labels: mean %.3f%%, largest tile %.3f%%' % (100 * mv.mean(), 100 * mv.max()))
+        fails, absent = [], []
         if not a.limit:
-            for k, tol in (('G-rec', TOL_A), ('G-tuned', TOL_C), ('G-fuse', fx.REP_TOL)):
-                if k in pairs and abs(pairs[k][0] - pairs[k][1]) > tol:
-                    raise SystemExit('⛔ %s: %.3f against the record %.3f (limit %.2f)' % (k, *pairs[k], tol))
+            if core:
+                absent = [c for c in real if not (g_[25] == c + 1).any()]
+                al_rec, ob_rec = rec_fit(ds, d)
+                ob_now = tuned[25][3]
+                log('    fit on the 25 tiles: objective %.2f (record %.2f), fusion alpha %s (record %s), classes without a labelled pixel: %s' % (
+                    ob_now, ob_rec, alpha['FS'], al_rec, [S['rec']['classes'][c] for c in absent]))
+                fails = gate_fails(pairs, absent, ob_now, ob_rec, alpha['FS'], al_rec)
+            else:
+                fails = gate_fails(pairs, [], 0, 0, 0, 0)
         if mv.max() > MOVED:
-            raise SystemExit('⛔ G-rec: %.2f%% of one tile\'s pixels differ from the record (limit %.1f%%)' % (100 * mv.max(), 100 * MOVED))
+            fails.append('G-rec (one tile, %.2f%% of pixels)' % (100 * mv.max()))
+        if fails:
+            np.savez_compressed(out / ('held_%s_s%d_d%d.npz' % (ds, a.stage, d)), ev=np.array(ev), **arr)     # kept for the diagnosis
+            raise SystemExit('⛔ %s: %s' % (' '.join(fails), {k: '%.3f against %.3f' % v for k, v in pairs.items()}))
         for n in BS:
             log('    n%-3d zero %.2f  tuned %.2f  ' % (n, land(arr['P_A']), land(arr['P_C_%d' % n])) + '  '.join(
                 '%s %.2f' % (k, land(arr['%s_%d' % (k, n)])) for k in ARMS))
@@ -825,7 +860,7 @@ def cmd_draw(a):
             return
         meta = dict(real=real, bg=bg, nc=nc, classes=S['rec']['classes'], lr=LR, info=info, alpha=alpha, gates=pairs, parts=parts,
                     moved=[float(mv.mean()), float(mv.max())], tau={k: list(map(float, v)) for k, v in tau.items()},
-                    cal={n: CN[n] for n in BS}, ev_s=ev_s, stage=a.stage)
+                    cal={n: CN[n] for n in BS}, ev_s=ev_s, stage=a.stage, absent=absent)
         np.savez_compressed(f, ev=np.array(ev), meta=json.dumps(meta), **arr)
         for ck in stu.values():
             ck.unlink()
@@ -1027,6 +1062,13 @@ def selftest(_a):
         with kept_tiles():
             k1, k2 = sd.load_img(f_, (20, 30)), sd.load_img(f_, (20, 30))
         ok(np.array_equal(plain, k1) and k1 is k2 and not k1.flags.writeable and sd.load_img is was, 'kept tiles')
+    # gates against the record (amendment A3)
+    P_ = dict({'G-rec': (30.8, 30.8), 'G-tuned': (26.9, 28.5), 'G-fuse': (26.9, 28.5)})
+    ok(gate_fails(P_, [13], 45.1, 45.2, 0, 0) == [], 'an unlabelled class explains the miss')
+    ok(gate_fails(P_, [], 45.1, 45.2, 0, 0) == ['G-tuned', 'G-fuse'], 'every class labelled: the gate stands')
+    ok(gate_fails(P_, [13], 45.1, 45.6, 0, 0) == ['G-tuned', 'G-fuse'], 'another fit: the gate stands')
+    ok(gate_fails(P_, [13], 45.1, 45.2, 1.0, 0) == ['G-fuse'] and gate_fails(P_, [13], 45.1, 45.2, 0, 1.0) == ['G-fuse'], 'real fusion keeps its gate')
+    ok(gate_fails({'G-rec': (30.8, 31.0)}, [13], 45, 45, 0, 0) == ['G-rec'], 'the scores themselves are never excused')
     # fused mean of two networks
     a, b = np.log(np.array([[.2], [.8]])), np.log(np.array([[.6], [.4]]))
     ok(np.allclose(np.exp(sc_mean([a, b])), [[.4], [.6]]), 'network mean')

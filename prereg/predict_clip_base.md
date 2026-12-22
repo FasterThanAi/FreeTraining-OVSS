@@ -91,3 +91,21 @@ that of 8e-4 even with perfect scores on the other two.
 The user approved stage 2 (200 tiles, all five datasets, three draws). It is queued behind stage 1
 (`scripts/queue_clip_stage2.sh`, a 2-tile smoke test first, stop at 20 h). Prediction C8, the recipe, the learning rates and the
 gates are unchanged. Also since the start: the networks' training tiles are kept in memory (same arrays, read-only; `75491a2`).
+
+## Amendment A3 (22 Dec 2026, 20:00, after draws 0 and 1 except DLRSD draw 1; stage 1 stopped at G-tuned there)
+
+**What happened.** DLRSD draw 1: tuned rule 26.92 against its record 28.54 (limit 0.50). Fusion chose alpha 0, so G-fuse shows the
+same numbers. Zero labels 30.79 against 30.78.
+**Cause (`scripts/clip_gtuned_diag.py`, `clip_gtuned_diag2.py`, results in `results/clip_base/`):** not the scores and not the code.
+The fit on the published segmentor's own scores gives 26.84, with the record's objective (45.15 against 45.16). This draw's 25
+tiles hold no pixel of five classes. For `ship` the fit leaves the scale undetermined: 0.41 to 1.82 over 25 refits with score
+noise of 0.0003 to 0.001, at objectives 45.06 to 45.18. Land-cover then lies anywhere in 26.80 to 28.52. `ship` (18.53 in the
+record, 5.35 now) and its competitor `sea` (64.97, 52.10) carry the miss. The gate asked for a number that the labels do not
+determine: gate design.
+**Change.** G-tuned and G-fuse stay as they are, except that when a real class has no labelled pixel, a miss of G-tuned is
+accepted if the fit's objective on the 25 labelled tiles is within 0.25 of the recorded one; a miss of G-fuse is accepted only if,
+in addition, alpha is 0 in both runs (fusion is then the tuned rule itself). G-rec is never excused. A stopped draw's confusions are
+now kept for the diagnosis.
+**Effect on the predictions.** The references of C1 and C2 on DLRSD would be up to 0.5 lower in the mean than the record. The
+scorecard therefore also prints the differences against the RECORDED tuned rule and frozen fusion; if a verdict of C1 or C2
+differs between the two, the less favourable one is reported.
