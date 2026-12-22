@@ -256,7 +256,7 @@ class Clip:
         return lg.transpose(1, 2).reshape(len(f), -1, CROP, CROP)
 
     # ---- training
-    def train_group(self, specs, tiles, img, get_gt, steps, seed, log=None, cache=None):
+    def train_group(self, specs, tiles, img, get_gt, steps, seed, log=None, cache=None, search=False):
         """Models that share labelled tiles, order and steps, trained side by side. specs {name: (arm, lr, ignore)}.
         One optimiser step per model and tile (Stage B's order), all of the tile's published windows, log-loss of the class
         score. `ignore`: classes never labelled: their pixels are unlabelled and their queries leave the softmax."""
@@ -346,7 +346,9 @@ class Clip:
         for name, m in N.items():
             if m['ok'] is None:
                 raise SystemExit('⛔ G-grad: no training step of %s had a labelled pixel' % name)
-            if steps >= 50 and not m['hist'][-1] < m['hist'][0]:
+            if steps >= 50 and not m['hist'][-1] < m['hist'][0] and search and log:
+                log('        %s: the loss did not fall (%s): a losing rate, still scored (amendment A1)' % (name, m['hist']))
+            elif steps >= 50 and not m['hist'][-1] < m['hist'][0]:
                 raise SystemExit('⛔ G-loss: the training loss of %s did not fall (%s)' % (name, m['hist']))
             with torch.no_grad():
                 par = {n: p for n, p in m['v'].named_parameters()} if m['arm'] == 'FT' else \
@@ -531,7 +533,7 @@ def cmd_timing(a):
 def dev_run(M, S, tr, dv, specs, log):
     """Land-cover mIoU on the dev tiles, tau refitted on the training tiles, for every spec; and the zero-label score."""
     im = img_fn(S['ds'], True)
-    res, _ = M.train_group(specs, tr, im, full_gt(S), STEPS[25], ft.sb_seed(0, 'n25'), log)
+    res, _ = M.train_group(specs, tr, im, full_gt(S), STEPS[25], ft.sb_seed(0, 'n25'), log, search=True)
     H = {k: 0 for k in res}
     for s in tr:
         gt = gt_of(S, s, True)
@@ -593,7 +595,7 @@ def cmd_pick(a):
     J = [json.loads((out / ('dev_%s.json' % d)).read_text()) for d in DATASETS]
     chosen, edge, mean = {}, {}, {}
     for arm in ARMS:
-        tried = sorted({float(x) for x in J[0]['gain'][arm]})
+        tried = sorted(float(x) for x in set.intersection(*(set(j['gain'][arm]) for j in J)))     # run on every dataset
         mean[arm] = {x: float(np.mean([j['gain'][arm]['%g' % x] for j in J])) for x in tried}
         chosen[arm] = pick_lr(mean[arm], tried)
         i3 = {x: i for i, x in enumerate(GRID[arm])}

@@ -74,3 +74,14 @@ Descriptive only: learned words, scope, full mIoU, per-class tables, FT against 
 
 One more base model, one recipe per arm, one training seed per draw. The learning rates used 30 extra labelled tiles per
 dataset (once). CLIP ViT-B/16 at 448 pixels is far below SAM 3, so levels of the two models are not compared as if equal.
+
+## Amendment A1 (22 Dec 2026, 05:40, after the learning-rate step on pool tiles, before any evaluation tile was scored)
+
+**What happened.** The first choice was FT 1e-5 (inside its grid), LoRA 8e-4 and LW 3e-3 (both at the upper edge), so one further
+rate was run for LoRA (3.2e-3) and LW (1e-2). On UAVid LoRA at 3.2e-3 diverged and gate G-loss stopped the runner.
+**Cause:** the logic of our gate. G-loss protects a scored unit from a broken training loop. In a rate search a rate that
+diverges is a result (the rate is too high), not a fault; the same code trains normally at the grid's three rates on 5 of 5.
+**Change:** in the rate search only, a rate whose loss does not fall is logged and scored like any other. For every unit of
+section 4 G-loss stays a hard stop. Also, on resuming, the choice uses only rates that every dataset has run.
+**It cannot change the choice:** at 3.2e-3 LoRA is at -34.85, -46.19 and -6.35 on the first three datasets, so its mean stays below
+that of 8e-4 even with perfect scores on the other two.
