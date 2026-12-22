@@ -92,7 +92,7 @@ The user approved stage 2 (200 tiles, all five datasets, three draws). It is que
 (`scripts/queue_clip_stage2.sh`, a 2-tile smoke test first, stop at 20 h). Prediction C8, the recipe, the learning rates and the
 gates are unchanged. Also since the start: the networks' training tiles are kept in memory (same arrays, read-only; `75491a2`).
 
-## Amendment A3 (22 Dec 2026, 20:00, after draws 0 and 1 except DLRSD draw 1; stage 1 stopped at G-tuned there)
+## Amendment A3 (22 Dec 2026, 19:15, after draws 0 and 1 except DLRSD draw 1; stage 1 stopped at G-tuned there)
 
 **What happened.** DLRSD draw 1: tuned rule 26.92 against its record 28.54 (limit 0.50). Fusion chose alpha 0, so G-fuse shows the
 same numbers. Zero labels 30.79 against 30.78.
