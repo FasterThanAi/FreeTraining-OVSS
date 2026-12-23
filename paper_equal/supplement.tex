@@ -19,6 +19,7 @@
 \usepackage[hidelinks]{hyperref}
 \externaldocument[M-]{main}
 \newcommand{\cls}[1]{\textit{#1}}
+\newcommand{\nw}[1]{\ifcase#1 zero\or one\or two\or three\or four\or five\else #1\fi}   % a generated digit as a word
 \input{../paper/numbers}
 \let\vaiPub\relax \let\vaiTiles\relax
 \input{../paper_context/numbers}
@@ -31,6 +32,7 @@
 \input{numbers_spec}
 \input{numbers_submission}
 \input{numbers_tgrs}
+\input{numbers_clip}
 \graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -48,7 +50,7 @@ the main text rounds (Sec.~\ref{sec:s_full}), every cell of the main comparison 
 check (Sec.~\ref{sec:s_abst}), the LoveDA neighbourhood check (Sec.~\ref{sec:s_leak}), what a labelled tile contains
 (Sec.~\ref{sec:s_effort}), classes that were never labelled, at 200 and at 25 tiles (Sec.~\ref{sec:s_unlab}), the
 textual-inversion configuration (Sec.~\ref{sec:s_ti}), the label value of published steps (Sec.~\ref{sec:s_price}), the
-25-tile comparison on a CLIP pipeline (Sec.~\ref{sec:s_clip}), example maps (Sec.~\ref{sec:s_qual}), cost and the
+25-tile comparison on a CLIP pipeline (Sec.~\ref{sec:s_clip}), CLIP itself adapted (Sec.~\ref{sec:s_clipft}), example maps (Sec.~\ref{sec:s_qual}), cost and the
 cross-dataset combiner (Sec.~\ref{sec:s_cost}), the label curve at seven budgets with ten draws and the full-set network
 (Sec.~\ref{sec:s_curve}), CPR-SAM3 on the same tiles (Sec.~\ref{sec:s_cpr}), merged classes and written definitions
 (Sec.~\ref{sec:s_spec}), the threshold condition
@@ -873,6 +875,43 @@ All-class mIoU, fused \(-\) tuned on CLIP: LoveDA \rvKfcFullLove{}, Potsdam \rvK
 \rvKfcFullVaih{}, UAVid \rvKfcFullUav{}, DLRSD \rvKfcFullDlr{}. On CLIP the fused model is close to the network
 alone, and below it on DLRSD: the single weight \(\alpha\) cannot select ``network alone'' there, as on SAM~3 at 200
 tiles.
+
+% =====================================================================
+\section{CLIP itself adapted}
+\label{sec:s_clipft}
+Pre-registered in \texttt{predict\_clip\_base.md}, with three amendments; main-text Sec.~\ref{M-sec:clip}. The base is the
+published SegEarth-OV: CLIP ViT-B/16, its feature upsampler, words, thresholds and catch-all, unchanged.
+
+\paragraph{Recipe}
+The fine-tune trains the whole image encoder with AdamW, a layer decay of 0.9 and a weight decay of 0.1. LoRA adds rank-16 updates to
+the attention and MLP weights of all 12 blocks. Learned words add a correction to each word's text feature. The text encoder and the upsampler
+stay frozen. The loss is the cross-entropy of the score that the published rule compares, over all \(224\times224\) windows of a tile. Steps, tile order, draws and seeds
+are those of the SAM~3 runs. The network and its halves are those of Sec.~\ref{sec:s_clip}, retrained from the same seeds.
+
+\paragraph{Learning rates}
+For each dataset we trained on the 25 tiles of the first draw and scored 30 other tiles of its labelled pool, none of which is in any
+draw's evaluation set. The rate with the best mean gain over the five datasets was used everywhere: \clRateFT{} for the fine-tune, \clRateLR{} for LoRA
+and \clRateLW{} for learned words. So this choice used labels beyond the 25 tiles, once per method. LoRA diverged at the next higher rate we tried.
+
+\paragraph{Checks}
+The upsampler is linear in the features, so we applied it as one matrix per window. The zero-label scores repeat the earlier record within
+\clRecMax{} points on every draw, and at most \clMovedMax\% of any tile's pixels change. Adapted models agree with the published code run on the same weights on at least
+98\% of the pixels of a test tile in every draw. The tuned rule missed its record once, on the second draw of DLRSD. No
+\cls{ship} pixel is in those 25 tiles, so the labels do not fix the scale of that class. Refits with rounding-sized noise in the scores changed the fit's objective by at most
+\clShipObj{} points and the evaluation score from \clShipLo{} to \clShipHi{}. The run's stopping rule was amended for this case, and the two
+predictions that compare with this rule or with frozen fusion hold against the recorded values as well.
+
+\paragraph{Results}
+Tables~\ref{tab:s_cliplv} to~\ref{tab:s_clipun} give every arm. Of \clNpred{} predictions, \clNpass{} held. The one that failed: at 25 tiles the
+fine-tune and LoRA would each beat the network on three datasets; each did on one, and each was clearly below it on \nw{\clFTNetXXVlose}. Without \cls{car} and \cls{human}, the gap
+of the fine-tune shrinks from \clAllCarFTVaih{} to \clNoCarFTVaih{} points on Vaihingen and from \clAllCarFTUav{} to \clNoCarFTUav{} on UAVid, and
+becomes \clNoCarFTPots{} on Potsdam; for LoRA the values are \clNoCarLRVaih{}, \clNoCarLRUav{} and \clNoCarLRPots{} (computed after the result was known). With
+25 tiles from one LoveDA region, scored outside it, the change from the zero-label model is \clRegPC{} \clRegPCCI{} for the tuned rule, \clRegFT{} \clRegFTCI{}
+for the fine-tune, \clRegLR{} \clRegLRCI{} for LoRA, \clRegLW{} \clRegLWCI{} for learned words and \clRegSS{} \clRegSSCI{} for the network.
+
+\input{tab_clip_levels}
+\input{tab_clip_diffs}
+\input{tab_clip_held}
 
 % =====================================================================
 \section{Example maps}
@@ -1708,7 +1747,8 @@ We predicted that the 25-tile winner among LoRA and the two fused fine-tunes wou
 four datasets; it changed on \gbFlipN{}. We predicted that a per-class mixing rule fixed from label counts would beat
 the best repair on three datasets; it beat it on none. With three seeds on all draws we
 predicted that the leader among LoRA and the two fused fine-tunes would stay unresolved on three datasets; it was
-resolved on \tgSeedResolvedN{}. We predicted that ConceptBank, given a budget's tiles, would beat the zero-label
+resolved on \tgSeedResolvedN{}. We predicted that adapted CLIP would beat the small network on three datasets
+at 25 tiles; it did on one (Sec.~\ref{sec:s_clipft}). We predicted that ConceptBank, given a budget's tiles, would beat the zero-label
 model at 25 tiles on two of its three datasets; it did on one (Vaihingen). We predicted that FSS-SAM3's canvas would
 cost resolution on both LoveDA and UAVid; it did on UAVid only (LoveDA \tgFssGeoLove{} \tgFssGeoLoveCI{}), and that its
 example would help at matched resolution on three datasets; it did on \tgFssSupPosN{}. We predicted that fine-tuning
@@ -1761,7 +1801,7 @@ learned words (\texttt{predict\_prompt\_stageb.md}), networks and fusion (\textt
 textual inversion (\texttt{predict\_heo\_audit.md}), the five label-free substitutes (\texttt{predict\_zero\_label.md},
 \texttt{predict\_specialist\_panel.md}, \texttt{predict\_conflict.md}, \texttt{predict\_joint\_query.md},
 \texttt{predict\_combiner.md}), tile selection (\texttt{predict\_tile\_select.md}), unlabelled classes and the CLIP
-pipeline (\texttt{predict\_fusion\_ext.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
+pipeline (\texttt{predict\_fusion\_ext.md}, \texttt{predict\_clip\_base.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
 \texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), CPR-SAM3 (\texttt{predict\_audit\_wave2.md}), and fine-tuning (\texttt{predict\_sam3\_finetune.md},
 \texttt{predict\_sam3ft\_ensemble.md}, \texttt{predict\_sam3ft\_fuse200.md}), and classes never labelled under
 fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md}, \texttt{predict\_sam3ft\_anchor.md},

@@ -192,6 +192,16 @@ and fixed this round: LoRA OOM on empty-label steps (memory only), OEM data path
 Disk clean-up 6 Dec (user-approved): old audit caches and closed fable_outputs deleted (list in the plan).
 Open: labelling study (two annotators); release decision (authors).
 
+**SECOND BASE MODEL (SegEarth-OV, CLIP ViT-B/16) SCORED 23 Dec (`prereg/predict_clip_base.md` + A1-A3, `results/clip_base/SCORECARD.md`,
+DECISIONS rows 61-62): C1 ✅ C2 ✅ C3 ⛔ C4 ✅ C5 ✅ C6 ✅ C7 ✅ C8 ✅.** Same tiles, draws and seeds as SAM 3; ~33 GPU-hours.
+- 25 tiles, fine-tune / LoRA − tuned rule: +4.91 to +25.08 on 5 of 5. With the network − frozen fusion: 4 of 5 (+1.39 to +6.48), UAVid tie.
+- C3 ⛔: adapted CLIP alone beats the small network on DLRSD only (25 tiles); at 200 tiles the network leads on 5 of 5. Mostly `car`
+  (−15 to −46 IoU points); cause file `C3_CAUSE.md`.
+- Never-labelled classes: FT lowers 13 of 15 cells, LoRA 15 of 15; deferral within 1.0 on 30 of 30.
+- One LoveDA region: adaptation loses, but the tuned rule gains +2.87 on CLIP. Say "nothing helps" of SAM 3 only.
+- Speed trick: one upsampling matrix per window (`scripts/clip_adapt.py`, gate G-pub). Numbers: `scripts/make_clip_macros.py`.
+  Benchmark: `benchmark/arms_clip/`.
+
 **The paper.** `paper_audit/main.tex` is the audit paper, 22 pp, compiling clean (abstract 249 words).
 - Review v6 items done:
   - R5: logit-adjustment table `tab:la`;

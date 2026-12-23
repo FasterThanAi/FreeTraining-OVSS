@@ -45,6 +45,7 @@
 \input{numbers_spec}
 \input{numbers_submission}
 \input{numbers_tgrs}
+\input{numbers_clip}
 \input{numbers_round}
 
 \newcommand{\best}[1]{\textbf{#1}}
@@ -79,8 +80,9 @@ findings stand out. First, adapt the model: an adapted SAM~3 is the best use of 
 \tgBestCells{} comparisons, and with 25 tiles the best adapted model gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
 of mean intersection over union over using no labels. Second, protect what was not labelled: adaptation makes the model forget classes
 that nobody labelled, in \tgHeldFTHarmN{} of \tgHeldCells{} tests, and letting the original model decide those classes repairs
-the loss without retraining. Third, label where you map: on one dataset, tiles taken from a single region gave no gain
-elsewhere with any use we tried. None of five label-free substitutes matched 25 labelled tiles. We release the tiles,
+the loss without retraining. Third, label where you map: on one dataset, tiles taken from a single region gave SAM~3 no gain
+elsewhere, whatever the use. On a weaker base model, CLIP, adaptation again beats tuning and again needs this protection,
+but a small network alone often does better. None of five label-free substitutes matched 25 labelled tiles. We release the tiles,
 splits, scores and scorer as a benchmark, so that a new method can be compared on equal labels. All experiments were
 pre-registered, and we report the predictions that failed.
 \end{abstract}
@@ -143,14 +145,16 @@ how the labels are used. We find:
       the dataset (Secs.~\ref{sec:adapt} and~\ref{sec:ft25}).
 \item \textbf{Protect what you did not label.} Adaptation lowers the scores of classes that nobody labelled. Letting
       the original model decide those classes restores them, with no retraining (Sec.~\ref{sec:unlab}).
-\item \textbf{Label where you map.} Tiles from one region did not help another. Tiles spread over the map are worth more than
+\item \textbf{Label where you map.} Tiles from one region did not help SAM~3 in another. Tiles spread over the map are worth more than
       tiles from one area (Sec.~\ref{sec:region}).
 \end{enumerate}
+We then repeat the comparison on a second base model, CLIP. The first two findings carry over, with one limit: when the base
+model is weak, a small network trained on the same tiles is often better than the adapted model alone (Sec.~\ref{sec:clip}).
 
 \paragraph*{Contributions}
 (1)~An equal-label benchmark for adapting SAM~3 to remote-sensing maps: labelled tiles in nested budgets, fixed evaluation tiles,
 per-tile results, and a scorer. A new method can be compared with ours without rerunning anything. (2)~A controlled comparison of
-thirteen uses of the same labels on five datasets, with a sixth as a check. (3)~A measurement of what adaptation costs the
+thirteen uses of the same labels on five datasets, with a sixth as a check and the main uses repeated on a second base model. (3)~A measurement of what adaptation costs the
 classes nobody labelled, and of the repairs that win them back. The tools we compare are prior work; we claim no new
 network, loss or training recipe.
 
@@ -502,7 +506,7 @@ practical advice is short. Label every class you need. If you cannot, defer to t
 \label{sec:region}
 
 So far, labelled and evaluation tiles came from the same kind of area. What if a team labels one place and maps another? We
-tested this on LoveDA by taking all labels from one connected region and evaluating on the other regions. Nothing we tried
+tested this on LoveDA by taking all labels from one connected region and evaluating on the other regions. With SAM~3, nothing we tried
 beat the zero-label model. With 25 tiles the fine-tune lost \rnftRegPAXXV{} points, frozen fusion \rnrvRegFusedXXV{} and the tuned rule
 \rnrvRegTunedXXV{}; with 200 tiles the fine-tune still gained nothing. Each region is either rural or urban, and the models learned
 the look of the region they saw.
@@ -551,7 +555,35 @@ one class of one dataset. The correction network is instructive. Trained on the 
 \rpeqCombWPots{} points; trained on the other datasets, it lowers the score on all five. What it learns does not travel (supplement
 Sec.~\ref{sec:s_nolabels}).
 
-\subsection{The main result passes six checks}
+\subsection{On a weaker base model, adaptation still wins over tuning, but needs the network}
+\label{sec:clip}
+
+\input{tab_clip_main}
+
+Which of these findings are about adaptation, and which are about SAM~3? To find out, we repeated the main uses on CLIP, with the
+same tiles, splits and scoring. The base is now SegEarth-OV \cite{segearthov}, whose zero-label maps score \rpclZeroGapLo{} to
+\rpclZeroGapHi{} points below those of SAM~3. We trained CLIP's image encoder on the labelled tiles, either in full or through
+LoRA. CLIP has no released recipe for this task, so we chose one learning rate per method for all datasets, on labelled tiles that are in no evaluation
+set (supplement Sec.~\ref{sec:s_clipft}).
+
+\paragraph*{What carries over}
+Adaptation again beats tuning. With 25 tiles, the fine-tune and LoRA both beat the tuned rule on all five datasets, by
+\rpclAdPCXXVLo{} to \rpclAdPCXXVHi{} points (Table~\ref{tab:clip}), and they do so again with 200. Fused with the network, both also beat
+frozen fusion on \nw{\clFuseN} datasets, by \rpclFuseLo{} to \rpclFuseHi{} points; UAVid is a tie. The cost carries over too. Adaptation lowers the
+unlabelled classes in \clFTHarmN{} of \clCells{} tests for the fine-tune and in all \clLRHarmN{} for LoRA, and deferral brings them back to within
+one point of the zero-label model in every one.
+
+\paragraph*{What does not}
+Adapted CLIP is not enough on its own. We had predicted that it would beat the small network on three datasets at 25 tiles. It does so only on
+DLRSD, and with 200 tiles the network is ahead on all five, by \rpclNetCCLo{} to \rpclNetCCHi{} points. Small objects explain much of the gap at
+25 tiles. On \cls{car}, the fine-tune trails the network by \rpclCarLo{} to \rpclCarHi{} points on the three datasets that have the class. Without that
+class, both adapted models beat the network on Potsdam. A likely reason, which we did not test, is that SegEarth-OV shrinks every image to 448 pixels.
+
+Two details also differ. Adding the network is not always safe: on DLRSD it lowers LoRA by \rnclLRSLRDlr{} points. And labels from
+a single LoveDA region, which gave SAM~3 nothing, raise CLIP by \rpclRegPC{} points when they only set the tuned rule. Adapting on them
+still hurts.
+
+\subsection{The main result passes five checks}
 \label{sec:robust}
 
 \begin{itemize}
@@ -563,10 +595,9 @@ Sec.~\ref{sec:s_nolabels}).
       tuned rule on all five datasets, and still leads when both label the same number.
 \item \emph{Neighbouring tiles.} On LoveDA, some evaluation tiles touch a labelled one. Without them, the lead of frozen
       fusion over the tuned rule changes from \rprvLeakAllXXV{} to \rprvLeakCleanXXV{} points.
-\item \emph{Another foundation model.} With CLIP in place of SAM~3, frozen fusion again beats the tuned rule on all five datasets.
 \end{itemize}
-The last four checks were designed for frozen fusion, the method we studied first (supplement Secs.~\ref{sec:s_abst},
-\ref{sec:s_leak}, \ref{sec:s_clip} and~\ref{sec:s_curve}).
+The last three checks were designed for frozen fusion, the method we studied first (supplement Secs.~\ref{sec:s_abst},
+\ref{sec:s_leak} and~\ref{sec:s_curve}).
 
 \subsection{Cost}
 \label{sec:cost}
@@ -589,6 +620,9 @@ For a user who has SAM~3 and a new area to map, our results suggest:
       datasets.
 \item \textbf{If some classes stay unlabelled,} keep the original model and let it decide those classes.
 \end{enumerate}
+If the base model is weaker than SAM~3, train the small network first. In our tests with CLIP and 25 tiles, fusing it with the adapted model
+helped on three datasets of five.
+
 Researchers who propose a new few-label method should compare it with three cheap baselines on the same tiles: the released
 fine-tuning recipe, LoRA, and a small network. In our tests, each of them beat a more elaborate method on some dataset. A paper should also
 state how many labels of the target dataset it used for anything, thresholds included.
@@ -597,12 +631,13 @@ state how many labels of the target dataset it used for anything, thresholds inc
 \section{Limitations}
 \label{sec:limits}
 
-\paragraph*{One base model}
-Every adapted model starts from SAM~3 inside one pipeline, SegEarth-OV3. Whether the same order holds for another promptable model is
-open. Only the comparison between frozen fusion and the tuned rule was repeated on CLIP.
+\paragraph*{Two base models, one studied in full}
+The full comparison uses SAM~3 inside one pipeline, SegEarth-OV3. On CLIP we repeated the main uses only, with one training seed, and we did
+not fuse the adapted model at 5 or 200 tiles. CLIP is also much weaker here, so the two models show a contrast and not a trend. Another model
+as strong as SAM~3 remains to be tested.
 
 \paragraph*{One recipe per method}
-We ran each method with one configuration, fixed in advance, and did not tune it on the evaluation tiles. In a check made with hindsight, other settings gave
+We ran each method with one configuration and did not tune it on the evaluation tiles. In a check made with hindsight, other settings gave
 both the fine-tune and LoRA higher scores on some datasets. Their lead over the frozen uses is therefore more likely too small than too large, but the
 order among the adapted models could change.
 
@@ -628,7 +663,8 @@ adapted SAM~3 beat new thresholds, better prompts, example images and a separate
 graphics card.
 
 Two conditions come with this advice. The labels must come from the area to be mapped, and the classes left unlabelled must be protected, because
-adaptation makes the model forget them. A simple rule, deferring to the original model on those classes, does so without retraining. How to
+adaptation makes the model forget them. A simple rule, deferring to the original model on those classes, does so without retraining. Both the
+gain over tuning and this cost appeared again on CLIP, where the adapted model also needed a small network beside it. How to
 adapt a promptable model without this loss is, in our view, the most useful question left open. The released benchmark lets the
 next method answer it on the same tiles.
 

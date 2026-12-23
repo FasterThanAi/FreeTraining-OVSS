@@ -172,3 +172,11 @@ per dataset: CLIP has no released recipe for this task, and the evaluation tiles
 window: the published upsampler is linear in the features, and this is about five times faster (checked by G-pub). Not taken:
 Grounding DINO / DINOv3-text (download), RSKT-Seg (trained on DLRSD), a rate per dataset (more labels, more freedom). The
 200-tile stage was approved by the user on 22 Dec and is queued behind stage 1.
+62. Second base model results and the paper (23 Dec; `results/clip_base/SCORECARD.md`, C1 C2 C4 C5 C6 C7 C8 passed, C3 failed, cause in
+`C3_CAUSE.md`). In the paper: main Sec. "On a weaker base model..." with Table IV, supplement Sec. S12 with three tables, abstract,
+introduction, advice, limitations and conclusion changed; "nothing helps with labels of one region" is now said of SAM 3 only,
+because on CLIP the tuned rule gains +2.87 there. Why a contrast and not "it generalises": adapted CLIP alone loses to the small
+network on three datasets at 25 tiles and on all five at 200. Why the car / human analysis is marked as made afterwards: it was not
+pre-registered. Two gate faults of ours (A1: a diverging rate stopped the search; A3: G-tuned asked for a number that 25 tiles without
+a `ship` pixel do not determine) are written into the pre-registration. Not taken: a new title; other learning rates or a higher input resolution on
+the same evaluation tiles (a second recipe after seeing the results); fused CLIP arms at 5 and 200 tiles.

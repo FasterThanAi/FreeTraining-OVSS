@@ -13,3 +13,6 @@ Written 23 Dec, after the stage 1 scorecard. Descriptive; no new prediction. Num
 - **What it does not explain:** the other UAVid classes are still about 8 points behind, and LoveDA `building` is 7.3 behind.
 - **The other side:** on DLRSD adapted CLIP beats the network (+3.84, +4.03), mostly on `airplane` (+31.2), which is absent from the
   labelled tiles of at least one draw.
+- **At 200 tiles (stage 2):** the network leads on 5 of 5. Without `car`, FT and LoRA are ahead of it on Potsdam (+0.67, +1.50) and
+  0.6 to 1.4 behind on Vaihingen; UAVid stays about 10 behind. Eight times the labels did not close the gap, which fits a limit
+  in the input and not in the labels.
