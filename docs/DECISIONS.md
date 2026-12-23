@@ -180,3 +180,8 @@ network on three datasets at 25 tiles and on all five at 200. Why the car / huma
 pre-registered. Two gate faults of ours (A1: a diverging rate stopped the search; A3: G-tuned asked for a number that 25 tiles without
 a `ship` pixel do not determine) are written into the pre-registration. Not taken: a new title; other learning rates or a higher input resolution on
 the same evaluation tiles (a second recipe after seeing the results); fused CLIP arms at 5 and 200 tiles.
+
+63. The paper's advice tested on OpenEarthMap (23 Dec, user's go-ahead; `prereg/predict_oem_confirm.md`, A1-A9). Why: the advice (LoRA at 25 tiles,
+deferral for unlabelled classes) was chosen on the five datasets that report it; LoRA and never-labelled classes were never run on the sixth.
+Three class partitions × three draws, FT and LoRA, recorded recipes. Not taken: a rate for this dataset (tuning), more seeds and 200 tiles
+(over one day of GPU), a smaller test on one partition (one choice of classes would not show a repeatable loss).
