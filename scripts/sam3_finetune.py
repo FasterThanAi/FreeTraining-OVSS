@@ -242,7 +242,8 @@ def train_ft(G, tiles, img_dir, get_gt, spec, seed, ignore=(), skip=(), log=None
                 g_ = torch.as_tensor(pc.nearest(gt, tuple(P.shape)), device=P.device)
                 m = g_ > 0
                 if not bool(m.any()):
-                    continue
+                    P = None    # no backward will free this query's graph: release it before the next query (memory
+                    continue    # only; OpenEarthMap partition 1 OOM, 23 Dec, DECISIONS row 64)
                 y = (g_ == int(G.qidx[q]) + 1).float()
                 loss = torch.nn.functional.binary_cross_entropy(P.float().clamp(1e-6, 1 - 1e-6)[m], y[m])
                 (loss / len(qs)).backward()

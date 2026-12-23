@@ -56,3 +56,8 @@ deferral is no longer called safe in general. No further recipe, rank, rate or r
 ## 4. Files
 `scripts/oem_confirm.py` (`selftest`, `gold`, `run`, `card`), runner `scripts/run_oem_confirm.sh`, log `~/logs/oem_confirm.log`, units
 `~/fable_outputs/oem_confirm/`, results `results/oem_confirm/`. Estimate: 27 units of 35-45 min, ~18-19 GPU-hours.
+
+## Amendment A1 (23 Dec, after the memory stop at 18:34; no never-labelled score existed)
+Cause and fix in `results/oem_confirm/OOM_CAUSE.md`: a graph held on a step without a labelled pixel (memory only; no computed value changes). Design,
+predictions, gates and consequences are unchanged. Already printed in the log when this was written: the land-cover scores of LoRA (A1-A4) and G-rep
+(+0.30, passed). Re-launch with the remaining budget: 20 h.

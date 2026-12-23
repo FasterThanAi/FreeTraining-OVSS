@@ -185,3 +185,7 @@ the same evaluation tiles (a second recipe after seeing the results); fused CLIP
 deferral for unlabelled classes) was chosen on the five datasets that report it; LoRA and never-labelled classes were never run on the sixth.
 Three class partitions × three draws, FT and LoRA, recorded recipes. Not taken: a rate for this dataset (tuning), more seeds and 200 tiles
 (over one day of GPU), a smaller test on one partition (one choice of classes would not show a repeatable loss).
+
+64. OpenEarthMap stop 23 Dec 18:34 (`results/oem_confirm/OOM_CAUSE.md`): our loop kept a query's graph on a step with no labelled pixel; +0.97 GiB,
+fixed in `sam3_finetune.train_ft` (memory only, measured before and after). Not taken: asking the user to close desktop programs (hides the fault);
+dropping the empty tile (changes the recorded recipe).
