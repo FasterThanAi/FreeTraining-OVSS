@@ -61,3 +61,9 @@ deferral is no longer called safe in general. No further recipe, rank, rate or r
 Cause and fix in `results/oem_confirm/OOM_CAUSE.md`: a graph held on a step without a labelled pixel (memory only; no computed value changes). Design,
 predictions, gates and consequences are unchanged. Already printed in the log when this was written: the land-cover scores of LoRA (A1-A4) and G-rep
 (+0.30, passed). Re-launch with the remaining budget: 20 h.
+
+## Amendment A2 (24 Dec, after the stop at 07:05, before any 5-tile model was trained)
+The 5-tile units stopped before training: their tile check reads Stage B's learned-words file at 5 tiles, which was never made here (only n25 was trained).
+A fault of our setup; the smoke test covered 25 tiles only. The check now reads the 5 tiles from the record of the tuned rule at 5
+tiles, the arm A9 compares with. Nothing else changes. All 18 never-labelled units had finished and their per-draw scores were printed in the log; no 5-tile
+score existed. Budget left: 7 h of the 23.

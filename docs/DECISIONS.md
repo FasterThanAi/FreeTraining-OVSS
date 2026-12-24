@@ -189,3 +189,6 @@ Three class partitions × three draws, FT and LoRA, recorded recipes. Not taken:
 64. OpenEarthMap stop 23 Dec 18:34 (`results/oem_confirm/OOM_CAUSE.md`): our loop kept a query's graph on a step with no labelled pixel; +0.97 GiB,
 fixed in `sam3_finetune.train_ft` (memory only, measured before and after). Not taken: asking the user to close desktop programs (hides the fault);
 dropping the empty tile (changes the recorded recipe).
+
+65. OpenEarthMap stop 24 Dec 07:05 (amendment A2): the tile check of the 5-tile units had no reference file on this dataset; it now uses the tiles of the
+recorded tuned rule at 5 tiles. Not taken: training Stage B's learned words at 5 tiles only to make the file (2 h, unused); switching the check off.

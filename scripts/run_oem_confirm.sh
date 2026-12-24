@@ -71,6 +71,11 @@ for p in 1 0 2; do for ad in LR FT; do
 done; done
 echo "######## 5 five tiles  $(date)"
 if [ "$(left)" -gt $(( 5 * 3600 )) ]; then
+  for ad in LR FT; do u=n5; [ $ad = LR ] && u=L5    # smoke of the 5-tile path (amendment A2)
+    rm -rf "$O/smoke5"; mkdir -p "$O/smoke5"
+    python "$X" run full $ad "${A[@]}" --out "$O/smoke5" --units $u --draws 0 --limit 2 2>&1 | grep -vE "$FILT" > "$O/logs/smoke5_$ad.txt"
+    grep -q "smoke:" "$O/logs/smoke5_$ad.txt" || die "smoke of the 5-tile $ad unit failed"; echo "  5-tile $ad smoke ok"
+  done; rm -rf "$O/smoke5"
   run lr5 "TRAIN openearthmap L5 DONE" python "$X" run full LR "${A[@]}" --out "$O/lr5" --units L5
   run ft5 "TRAIN openearthmap n5 DONE" python "$X" run full FT "${A[@]}" --out "$O/ft5" --units n5
 else echo "  not run: less than 5 h of the budget left"; fi

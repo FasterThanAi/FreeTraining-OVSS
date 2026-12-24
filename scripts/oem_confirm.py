@@ -35,6 +35,8 @@ def cmd_run(kind, adapt, rest):
     if adapt == 'LR':
         import sam3ft_lora as lr
         lr.install()
+    if kind == 'full' and rest[rest.index('--units') + 1] in ('n5', 'L5'):
+        ft.PBD = tile_reference()
     if kind == 'full':
         sys.argv = ['sam3_finetune.py', 'train'] + rest
         ft.main()
@@ -46,6 +48,22 @@ def cmd_run(kind, adapt, rest):
         raise SystemExit('⛔ G-rep is defined on the fine-tune')
     sys.argv = ['sam3ft_anchor25.py', 'run', '--arm', arm, '--rec-dir', str(oe.FTD)] + rest
     a25.main()
+
+
+def tile_reference(src=oe.PBD, base=OUT):
+    """Amendment A2. Stage B trained only n25 here, so the tile check (G-sub) of the 5-tile units has no L_*_n5 file. Its reference is taken
+    from the record of the tuned rule at 5 tiles (P_C_5), the arm these units are compared with. The files hold tile names only."""
+    d = Path(base) / 'tiles5'
+    d.mkdir(parents=True, exist_ok=True)
+    for k in DRAWS:
+        name = 'pub_%s_d%d.npz' % (DS, k)
+        cal = json.loads(str(np.load(Path(src) / name)['meta']))['params']['5']['cal']
+        if len(cal) != 5:
+            raise SystemExit('⛔ the tuned rule at 5 tiles was fitted on %d tiles' % len(cal))
+        np.savez(d / ('L_%s_d%d_n5.npz' % (DS, k)), meta=json.dumps(dict(cal=cal)))
+        if not (d / name).exists():
+            (d / name).symlink_to(Path(src) / name)
+    return d
 
 
 # ============================================================================ loading
@@ -285,6 +303,11 @@ def selftest():
             check(False, 'G-part stops on a wrong partition')
         except SystemExit:
             check(True, 'G-part stops on a wrong partition')
+        for k in DRAWS:
+            np.savez(td / ('pub_%s_d%d.npz' % (DS, k)), ev=ev, P_A=conf(0), P_C_5=conf(10), meta=json.dumps(dict(params={'5': dict(cal=['t%d' % i for i in range(5)])})))
+        r5 = tile_reference(td, td)
+        check(json.loads(str(np.load(r5 / ('L_%s_d1_n5.npz' % DS))['meta']))['cal'] == ['t0', 't1', 't2', 't3', 't4']
+              and np.load(r5 / ('pub_%s_d1.npz' % DS))['ev'].shape == (50,), '5-tile reference: the tiles of the recorded tuned rule')
         write(td)
         (td / 'lr5' / ('F_%s_d2_L5.npz' % DS)).unlink()
         (td / 'ft_p0' / ('Y_FT_%s_d2.npz' % DS)).unlink()
