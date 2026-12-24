@@ -46,6 +46,7 @@
 \input{numbers_submission}
 \input{numbers_tgrs}
 \input{numbers_clip}
+\input{numbers_oem}
 \input{numbers_round}
 
 \newcommand{\best}[1]{\textbf{#1}}
@@ -75,7 +76,7 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 Foundation models such as SAM~3 can now map aerial images from class names alone. In practice, a mapping team can often
 label a few image tiles as well, but we found no study that compares what those labels are best spent on: the decision
 thresholds, the prompts, a small extra network, or the foundation model itself. Here we compare thirteen uses of the same
-labelled tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and check the main result on a sixth. Three
+labelled tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the resulting advice on a sixth. Three
 findings stand out. First, adapt the model: an adapted SAM~3 is the best use of the labels in \tgBestWins{} of
 \tgBestCells{} comparisons, and with 25 tiles the best adapted model gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
 of mean intersection over union over using no labels. Second, protect what was not labelled: adaptation makes the model forget classes
@@ -214,7 +215,7 @@ different split; DLRSD has no published score.
 \paragraph*{Datasets}
 We use five datasets that differ in sensor, resolution and classes (Table~\ref{tab:data}): LoveDA \cite{loveda}, ISPRS Potsdam and
 Vaihingen \cite{potsdam}, UAVid \cite{uavid} and DLRSD \cite{dlrsd}. A sixth, OpenEarthMap \cite{openearthmap}, covers many
-regions; we use it at 25 tiles to check the main result.
+regions; we use it at 5 and 25 tiles to check the main result and the advice.
 
 \begin{table}[t]\centering\small
 \caption{The datasets. Tiles and scenes: one draw's evaluation set. A scene is the large image, video or region that a tile was cut from.}
@@ -228,7 +229,7 @@ Potsdam   & \eqNtilesPots{} & \eqNscenesPots{} & city, 5\,cm \\
 Vaihingen & \eqNtilesVaih{} & \eqNscenesVaih{} & city, 9\,cm, infrared bands \\
 UAVid     & \eqNtilesUav{}  & \eqNscenesUav{}  & oblique drone video \\
 DLRSD     & \eqNtilesDlr{}  & \eqNscenesDlr{}  & 17 classes, small images \\
-OpenEarthMap & \oeNtiles{} & \oeNscenes{} & many regions; 25 tiles only \\
+OpenEarthMap & \oeNtiles{} & \oeNscenes{} & many regions; 5 and 25 tiles only \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -587,16 +588,18 @@ still hurts.
 \label{sec:robust}
 
 \begin{itemize}
-\item \emph{Another dataset.} On OpenEarthMap, with tiles from many regions, the fine-tune beats the tuned rule by \rpoeFTPC{}
-      points and frozen fusion by \rpoeFTFS{}. We did not run LoRA there.
+\item \emph{Another dataset.} After writing the advice of Sec.~\ref{sec:rec}, we fixed \ocNpred{} predictions and tested it with new runs on OpenEarthMap;
+      \ocNpass{} held (supplement Sec.~\ref{sec:s_oem}). With 25 tiles, LoRA beats the tuned rule by \rpocLRPC{} points and frozen fusion by \rpocLRFS{}. With 5, the fine-tune and
+      LoRA beat the tuned rule by about four points. Both lose \rnocFTULo{} to \rnocLRUHi{} points on unlabelled classes, and deferral restores them in all \ocDefN{} tests.
+      The failed one: LoRA's lead over the fine-tune (\rpocLRFT{}) is not resolved.
 \item \emph{Other seeds.} The best adapted model beats frozen fusion on all five datasets over nine training runs (Fig.~\ref{fig:seed25}).
 \item \emph{Other draws.} Over ten draws of 25 tiles, frozen fusion beats the tuned rule in \rvTenPos{} of \rvTenN{} cases.
-\item \emph{Blank pixels.} Our score can reward a model for leaving hard pixels blank. Frozen fusion labels more pixels than the
-      tuned rule on all five datasets, and still leads when both label the same number.
+\item \emph{Blank pixels.} Our score can reward leaving hard pixels blank. Frozen fusion labels more pixels than the tuned rule on all
+      five datasets, and still leads when both label equally many.
 \item \emph{Neighbouring tiles.} On LoveDA, some evaluation tiles touch a labelled one. Without them, the lead of frozen
       fusion over the tuned rule changes from \rprvLeakAllXXV{} to \rprvLeakCleanXXV{} points.
 \end{itemize}
-The last three checks were designed for frozen fusion, the method we studied first (supplement Secs.~\ref{sec:s_abst},
+The last three checks concern frozen fusion, which we studied first (supplement Secs.~\ref{sec:s_abst},
 \ref{sec:s_leak} and~\ref{sec:s_curve}).
 
 \subsection{Cost}
@@ -615,7 +618,8 @@ For a user who has SAM~3 and a new area to map, our results suggest:
       will need.
 \item \textbf{With about 5 tiles,} fine-tune SAM~3 with its released recipe, or use LoRA, or leave the model alone. Do not tune
       thresholds.
-\item \textbf{With about 25 tiles,} train LoRA in every block, on all the tiles.
+\item \textbf{With about 25 tiles,} train LoRA in every block, on all the tiles. On OpenEarthMap the plain
+      fine-tune did about as well.
 \item \textbf{With about 200 tiles,} use LoRA, or fuse the fine-tune with a small network. Try both if you can: each wins on some
       datasets.
 \item \textbf{If some classes stay unlabelled,} keep the original model and let it decide those classes.
@@ -648,7 +652,7 @@ rankings.
 
 \paragraph*{Tiles are not hours}
 We count labels in tiles, and tiles differ. A LoveDA tile holds \rvTilePxLove{} million labelled pixels, a DLRSD tile
-\rvTilePxDlr{} million. We did not measure how long annotators need. The release includes a timing tool for such a study.
+\rvTilePxDlr{} million. We did not measure annotation time; the release includes a tool for it.
 
 \paragraph*{Unlabelled classes remain hard}
 Deferral restores what the original model knew, and no more. A search with hindsight shows room for a better mixture of the two models
@@ -665,8 +669,7 @@ graphics card.
 Two conditions come with this advice. The labels must come from the area to be mapped, and the classes left unlabelled must be protected, because
 adaptation makes the model forget them. A simple rule, deferring to the original model on those classes, does so without retraining. Both the
 gain over tuning and this cost appeared again on CLIP, where the adapted model also needed a small network beside it. How to
-adapt a promptable model without this loss is, in our view, the most useful question left open. The released benchmark lets the
-next method answer it on the same tiles.
+adapt a promptable model without this loss is, in our view, the most useful question left open. The benchmark can test the answers.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}

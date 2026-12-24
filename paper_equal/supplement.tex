@@ -33,6 +33,7 @@
 \input{numbers_submission}
 \input{numbers_tgrs}
 \input{numbers_clip}
+\input{numbers_oem}
 \graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -1674,6 +1675,27 @@ fused: \subOemRow{}. The run first reproduces the zero-label anchor of the valid
 draws its labelled tiles from 400 training tiles; tiles of mixed size are padded to the crop size for the network
 (pixels outside the image are ignored), which leaves equal-sized tiles bit for bit unchanged.
 
+\subsection{The advice, tested on OpenEarthMap}
+\label{sec:s_oem}
+The advice of main-text Sec.~\ref{M-sec:rec} was written from the other five datasets. We then fixed nine predictions and ran, on OpenEarthMap, LoRA at 25
+tiles, both adaptation methods at 5 tiles, and both at 25 tiles with each of three groups of classes left unlabelled (three draws each;
+\texttt{predict\_oem\_confirm.md}, scorecard \texttt{results/oem\_confirm/SCORECARD.md}). The seven scores
+listed above were already known when we wrote the predictions; the adapted scores of the new runs were not. \ocNpass{} of the \ocNpred{} predictions held.
+
+\emph{Every class labelled} (Table~\ref{tab:s_oemfull}). LoRA minus the tuned rule is \ocLRPC{} \ocLRPCCI{}, and minus frozen fusion \ocLRFS{} \ocLRFSCI{}. Against the
+fine-tune (\ocLRFT{} \ocLRFTCI{}) and the fused fine-tune (\ocLRFTS{} \ocLRFTSCI{}) the intervals include zero, so we do not call LoRA the best use here. With 5 tiles, the
+fine-tune gains \ocVFTPA{} \ocVFTPACI{} over the zero-label model and LoRA \ocVLRPA{} \ocVLRPACI{}.
+
+\emph{A third of the classes never labelled} (Table~\ref{tab:s_oemheld}). On those classes the fine-tune changes the score by \ocFTULo{} to \ocFTUHi{} and LoRA by \ocLRULo{} to
+\ocLRUHi{}, below zero in all three groups. When \cls{grass}, \cls{tree} and \cls{building} are unlabelled, plain LoRA ends below the zero-label model
+over all land-cover classes (\ocLRnoD{}). With deferral, the never-labelled classes change by \ocDefLo{} to \ocDefHi{}, and LoRA gains
+\ocDLRLo{} to \ocDLRHi{} over all land-cover classes.
+
+The run stopped twice for faults in our own code, a memory error and a missing tile list. Both were repaired under dated amendments, and neither
+repair changes the recipe.
+\input{tab_oem_full}
+\input{tab_oem_held}
+
 \section{Labels from one area or spread over the map}
 \label{sec:s_geo}
 Main-text Sec.~\ref{M-sec:robust} reports the differences; Fig.~\ref{fig:s_geo} shows each selection. Vaihingen,
@@ -1739,7 +1761,8 @@ still add to the deeper fine-tune on three datasets and that the deeper fused ar
 on two and was best on three. We predicted that the full fine-tune would beat LoRA on three datasets and that LoRA
 would lose fewer never-labelled classes; LoRA was ahead on \lrLRFTN{} and lost more. We predicted that example images
 would help the zero-label model on three datasets; they did on \fsHelpN{}. On OpenEarthMap we predicted that the
-network would add to the fine-tune; its interval contains zero. We predicted that the network would add to LoRA, that
+network would add to the fine-tune; its interval contains zero. We also predicted there that LoRA would beat the
+fine-tune; its interval contains zero too (Sec.~\ref{sec:s_oem}). We predicted that the network would add to LoRA, that
 LoRA would be the better fine-tune inside the fused arm, and that LoRA fused would be the best arm on three datasets;
 all three failed. We predicted that low rank on the fine-tune's layers would match the
 fine-tune; it was below it on \gbLRAFTBelowN{} datasets, a comparison of unequal capacity (Sec.~\ref{sec:s_new}).
@@ -1808,7 +1831,7 @@ fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md
 \texttt{predict\_sam3ft\_anchor25.md}), LoRA fused with the network (\texttt{predict\_sam3ft\_lrs.md}), the
 name-similarity test (\texttt{predict\_yan\_sc.md}), the deeper
 fine-tune fused (\texttt{predict\_sam3ft\_ftes.md}), LoRA (\texttt{predict\_sam3ft\_lora.md}), an example-image
-method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}) and the labelling times
+method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}, \texttt{predict\_oem\_confirm.md}) and the labelling times
 (\texttt{predict\_label\_time.md}), the specification after fine-tuning
 (\texttt{predict\_spec\_ft.md}), pair-isolated deferral (\texttt{predict\_pair\_iso.md}), training seeds
 (\texttt{predict\_seeds3.md}),

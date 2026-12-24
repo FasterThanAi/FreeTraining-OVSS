@@ -202,6 +202,13 @@ DECISIONS rows 61-62): C1 ✅ C2 ✅ C3 ⛔ C4 ✅ C5 ✅ C6 ✅ C7 ✅ C8 ✅.*
 - Speed trick: one upsampling matrix per window (`scripts/clip_adapt.py`, gate G-pub). Numbers: `scripts/make_clip_macros.py`.
   Benchmark: `benchmark/arms_clip/`.
 
+**THE ADVICE TESTED ON OPENEARTHMAP, SCORED 24 Dec (`prereg/predict_oem_confirm.md` + A1-A2, `results/oem_confirm/SCORECARD.md`, DECISIONS rows 63-66):
+A1 ✅ A2 ✅ A3 ⛔ A4 ✅ A5 ✅ A6 ✅ A7 ✅ A8 ✅ A9 ✅.** Two stops were faults in our code (graph kept on an empty step; missing 5-tile list), both fixed.
+- 25 tiles: LoRA 56.36; − tuned rule +7.62, − frozen fusion +3.17; − fine-tune +0.99 [−0.35, +2.50] (A3; `water` in draw 1, `A3_CAUSE.md`). Never say LoRA is best here.
+- A third of the classes never labelled (three groups): FT −4.43 to −17.31, LoRA −6.64 to −24.65 on them; deferral within 1.0 in 6 of 6; LoRA + deferral
+  +4.09 to +7.12 over all land-cover classes. 5 tiles: FT / LoRA − tuned rule +4.22 / +3.95.
+- Numbers: `scripts/make_oem_macros.py` (`--check`). Benchmark: LR at 25, and P_A, P_C, FT, LR at 5 on OpenEarthMap. No further recipe on these tiles.
+
 **The paper.** `paper_audit/main.tex` is the audit paper, 22 pp, compiling clean (abstract 249 words).
 - Review v6 items done:
   - R5: logit-adjustment table `tab:la`;

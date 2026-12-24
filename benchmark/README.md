@@ -10,14 +10,14 @@ and is compared with the recorded arms by a **scene-bootstrap interval** (draw-p
 | file | content |
 |---|---|
 | `splits/<dataset>.json` | classes (in score order), the catch-all class (or none), land-cover classes, the published threshold, the scoring grid stride, and for draws 0-2: the 200-tile labelled pool `cal200`, its nested subsets `n5` and `n25`, all evaluation tiles `ev`, the 300 scored tiles `ev300` (UAVid: all 70 frames), and the scene of each scored tile |
-| `arms/arms_<dataset>_d<draw>.npz` | 25 labelled tiles: per-tile confusion matrices (`ev300` order) of every recorded arm (rows = true class, columns = predicted class, + one unscored sink column where there is no catch-all): P_A, P_C, SS, FS, L_B, FT, FTE, FTS, FTES, LR, LRS, FSA on the five datasets; P_A, P_C, SS, FS, L_B, FT, FTS on OpenEarthMap |
-| `arms/arms_<dataset>_d<draw>_n5.npz`, `_n200.npz` | the same at 5 and 200 tiles for the arms recorded there (P_A, P_C, SS, FS, L_B, FT, LR, CB; FTS at 200 only), five datasets |
+| `arms/arms_<dataset>_d<draw>.npz` | 25 labelled tiles: per-tile confusion matrices (`ev300` order) of every recorded arm (rows = true class, columns = predicted class, + one unscored sink column where there is no catch-all): P_A, P_C, SS, FS, L_B, FT, FTE, FTS, FTES, LR, LRS, FSA on the five datasets; P_A, P_C, SS, FS, L_B, FT, FTS, LR on OpenEarthMap |
+| `arms/arms_<dataset>_d<draw>_n5.npz`, `_n200.npz` | the same at 5 and 200 tiles for the arms recorded there (P_A, P_C, SS, FS, L_B, FT, LR, CB; FTS at 200 only), five datasets; P_A, P_C, FT, LR at 5 tiles on OpenEarthMap |
 | `arms_clip/arms_<dataset>_d<draw>[_n5|_n200].npz` | the same tiles with **CLIP** (SegEarth-OV) as the base model: P_A, P_C, L_B, FT, LR at 5, 25 and 200 tiles; FS, FTS, LRS at 25. Use `score --arms benchmark/arms_clip`. The network alone (SS) does not depend on the base model and is in `arms/`. Export and check: `scripts/bench_export_clip.py` |
 | `BASELINES.md` | the arms' land-cover mIoU per budget, generated from `arms/` by `scripts/bench_score.py baselines` |
 | `../scripts/bench_score.py` | export, scoring, and the two reproduction gates below |
 
 **Coverage, exactly:** five datasets (LoveDA, Potsdam, Vaihingen, UAVid, DLRSD) at 5, 25 and 200 tiles, and
-OpenEarthMap at 25 tiles only. LoRA exists at 5, 25 and 200 tiles; the deeper fine-tune, the fused LoRA and deeper
+OpenEarthMap at 25 tiles and, for four arms, at 5. LoRA exists at 5, 25 and 200 tiles; the deeper fine-tune, the fused LoRA and deeper
 arms and the example-image arm at 25 tiles only; the fused fine-tune at 25 and 200; ConceptBank (CB, its released
 code with banks built from the labelled tiles) at 5, 25 and 200 tiles on LoveDA, Potsdam and Vaihingen only. Nothing
 else is promised.

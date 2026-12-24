@@ -192,3 +192,8 @@ dropping the empty tile (changes the recorded recipe).
 
 65. OpenEarthMap stop 24 Dec 07:05 (amendment A2): the tile check of the 5-tile units had no reference file on this dataset; it now uses the tiles of the
 recorded tuned rule at 5 tiles. Not taken: training Stage B's learned words at 5 tiles only to make the file (2 h, unused); switching the check off.
+
+66. OpenEarthMap test in the paper (24 Dec, `results/oem_confirm/SCORECARD.md`, 8 of 9): the fixed consequence for A1, A2, A6 and A7 is used (Sec. V-H, supplement
+"The advice, tested on OpenEarthMap"); A3 failed, so the 25-tile advice says that the plain fine-tune did about as well there. Not taken: calling LoRA the best use on
+this dataset (its lead over FT and FTS is not resolved); leaving out `water`, which would resolve it (chosen after the result, `A3_CAUSE.md`); a further
+seed or rate on these tiles (excluded in the pre-registration).
