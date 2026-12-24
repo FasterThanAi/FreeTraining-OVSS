@@ -1,0 +1,5 @@
+  potsdam G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0: FSM 64.32 vs P_A 64.79 (EV 300 tiles), 0.73 s/tile
+    potsdam draw 1: FSM 64.97 vs P_A 65.95 (EV 300 tiles), 0.69 s/tile
+    potsdam draw 2: FSM 66.68 vs P_A 67.38 (EV 300 tiles), 0.69 s/tile
+  potsdam G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

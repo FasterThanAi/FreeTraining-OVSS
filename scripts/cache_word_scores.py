@@ -50,8 +50,9 @@ import numpy as np
 from PIL import Image
 
 
-def word_list(pool, classes):
-    """Flat word order: classes in dataset order, words in pool order."""
+def word_list(pool, classes, bank=()):
+    """Flat word order: classes in dataset order, words in pool order, then the optional concept bank
+    (owner -1: a channel that belongs to no class; prereg/predict_concept_bank.md)."""
     words, owner = [], []
     for c, name in enumerate(classes):
         for w in pool[name]:
@@ -59,6 +60,11 @@ def word_list(pool, classes):
                 raise SystemExit(f'pool word {w!r} contains a comma; one word per line')
             words.append(w)
             owner.append(c)
+    for w in bank:
+        if ',' in w:
+            raise SystemExit(f'bank word {w!r} contains a comma; one word per line')
+        words.append(w)
+        owner.append(-1)
     if len(set(words)) != len(words):
         raise SystemExit('duplicate word in the pool')
     return words, owner
@@ -81,6 +87,20 @@ def compose(L, idx):
     """numpy (n_words, ...) -> (n_classes, ...): max over each class's words,
     the segmentor's synonym collapse."""
     return np.stack([L[ix].max(0) for ix in idx])
+
+
+def encode_gt(mask, enc, nc):
+    """Stored label = class index + 1, 0 = no-data (what confusion_tile and the recorded caches use).
+    enc 'one': the mask already is that (reduce_zero_label=True datasets, e.g. LoveDA; the default).
+    enc 'zero': mask 0..nc-1 are classes and 255 is ignore (UAVid: reduce_zero_label=False on the dataset class,
+    found 29 Nov when the first UAVid smoke run scored 1.01 mIoU with every class shifted by one)."""
+    if enc == 'one':
+        return mask
+    g = np.asarray(mask).astype(np.int64)
+    bad = g >= nc
+    if np.any(bad & (g != 255)):
+        raise SystemExit(f'⛔ mask values {sorted(set(np.unique(g[bad]).tolist()) - {255})} are neither a class nor 255')
+    return np.where(bad, 0, g + 1).astype(np.uint8)
 
 
 def confusion_tile(S, gt, tau, bg, nc):
@@ -112,12 +132,20 @@ def main():
     ap.add_argument('--stride', type=int, default=4,
                     help='cache stride only; the gates are computed at full resolution')
     ap.add_argument('--limit', type=int, default=0, help='smoke test: first n tiles')
+    ap.add_argument('--tiles', default='', help='optional file of tile stems (one per line): cache only these')
+    ap.add_argument('--self-test', action='store_true', help='CPU check of the word order and composition')
+    ap.add_argument('--gt-encoding', choices=('one', 'zero'), default='one',
+                    help="'one': mask 0 = no-data (default, LoveDA-style); 'zero': mask 0 is a class, 255 ignore (UAVid)")
+    ap.add_argument('--max-side', type=int, default=0,
+                    help='segmentor max_side (0 = the config default); the recorded UAVid cache used 1008')
     args = ap.parse_args()
+    if args.self_test:
+        return self_test()
 
     P = json.loads(Path(args.pool).expanduser().read_text())
     classes, bg, tau = P['classes'], int(P['bg']), float(P['tau'])
     nc = len(classes)
-    words, owner = word_list(P['pool'], classes)
+    words, owner = word_list(P['pool'], classes, P.get('bank', ()))
     refs = {n: vocab_index(v, classes, words)
             for n, v in P.get('reference_vocabularies', {}).items()}
     out = Path(args.out).expanduser()
@@ -129,6 +157,13 @@ def main():
     names = sorted(p.stem for p in Path(args.img_dir).glob('*.png'))
     if not names:
         raise SystemExit(f'no .png under {args.img_dir}')
+    if args.tiles:
+        want = [t.strip() for t in Path(args.tiles).expanduser().read_text().split() if t.strip()]
+        miss = sorted(set(want) - set(names))
+        if miss:
+            raise SystemExit(f'⛔ {len(miss)} listed tiles have no image under {args.img_dir}, e.g. {miss[0]}')
+        names = sorted(set(want))
+        print(f'{len(names)} tiles from {args.tiles}')
     if args.limit:
         names = names[:args.limit]
         print(f'⚠️ --limit {args.limit}: a SMOKE TEST (first files in sorted order), '
@@ -152,7 +187,11 @@ def main():
     if not cfg.test_dataloader['dataset'].get('reduce_zero_label', True):
         raise SystemExit('this script assumes reduce_zero_label=True (mask 0 = no-data)')
     cfg.model.classname_path = str(wfile)
+    if args.max_side:
+        cfg.model.max_side = args.max_side
     model = init_model(cfg, device='cuda')
+    if args.max_side and int(getattr(model, 'max_side', 0) or 0) != args.max_side:
+        raise SystemExit(f'⛔ not the instrumented segmentor, or max_side != {args.max_side}')
     if model.num_queries != len(words) or model.num_cls != len(words):
         raise SystemExit(f'model built {model.num_queries} queries / {model.num_cls} classes '
                          f'from {len(words)} words -- the word file was not one word per line')
@@ -161,7 +200,7 @@ def main():
 
     (out / '_meta.json').write_text(json.dumps(dict(
         pool_file=str(args.pool), classes=classes, bg=bg, tau=tau, words=words,
-        owner=owner, stride=args.stride, config=args.config, img_dir=args.img_dir,
+        owner=owner, stride=args.stride, config=args.config, img_dir=args.img_dir, max_side=args.max_side, gt_encoding=args.gt_encoding,
         prereg=P.get('prereg')), indent=1))
 
     t0, done = time.time(), 0
@@ -169,7 +208,7 @@ def main():
         f = out / f'{name}.npz'
         if f.exists():
             continue
-        gt = np.array(Image.open(f'{args.ann_dir}/{name}.png'))
+        gt = encode_gt(np.array(Image.open(f'{args.ann_dir}/{name}.png')), args.gt_encoding, nc)
         res = inference_model(model, f'{args.img_dir}/{name}.png')
         L = res.seg_logits.data.float()                         # (n_words, H, W) on GPU
         if L.shape[0] != len(words) or tuple(L.shape[1:]) != gt.shape:
@@ -209,6 +248,27 @@ def main():
         miou=res, recorded=rec, tiles=len(names), limited=bool(args.limit)), indent=1))
     if args.limit:
         print('  (a --limit run: these are NOT comparable with the recorded numbers)')
+
+
+def self_test():
+    pool = {'a': ['a1', 'a2'], 'b': ['b1']}
+    m = np.array([[0, 1, 2, 255]], np.uint8)
+    assert encode_gt(m, 'one', 3) is m
+    assert encode_gt(m, 'zero', 3).tolist() == [[1, 2, 3, 0]]
+    w, o = word_list(pool, ['a', 'b'], ['x', 'y'])
+    assert w == ['a1', 'a2', 'b1', 'x', 'y'] and o == [0, 0, 1, -1, -1], (w, o)
+    for bad in (dict(pool=pool, classes=['a', 'b'], bank=['a1']), dict(pool=pool, classes=['a', 'b'], bank=['p,q'])):
+        try:
+            word_list(**bad)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(f'word_list accepted {bad}')
+    idx = vocab_index({'a': ['a1', 'a2'], 'b': ['b1']}, ['a', 'b'], w)
+    L = np.random.default_rng(0).random((5, 3, 4)).astype(np.float32)
+    S = compose(L, idx)
+    assert np.array_equal(S[0], np.maximum(L[0], L[1])) and np.array_equal(S[1], L[2])
+    print('self-test passed: word order with a bank, duplicate/comma refusal, max composition')
 
 
 if __name__ == '__main__':

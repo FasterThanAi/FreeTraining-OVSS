@@ -1,0 +1,5 @@
+  vaihingen G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0: FSM 71.89 vs P_A 71.77 (EV 300 tiles), 0.69 s/tile
+    vaihingen draw 1: FSM 71.31 vs P_A 71.58 (EV 300 tiles), 0.66 s/tile
+    vaihingen draw 2: FSM 71.22 vs P_A 71.22 (EV 300 tiles), 0.66 s/tile
+  vaihingen G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

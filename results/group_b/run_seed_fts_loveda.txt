@@ -1,0 +1,21 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+  loveda d0 student a: 12 tiles, seed 10, 3186 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  loveda d0 student b: 13 tiles, seed 11, 3203 s
+      step 50/250: mean BCE 0.20795, grad norm 0.484, lr x0.632 (177 s)
+      step 100/250: mean BCE 0.11742, grad norm 0.409, lr x0.447 (354 s)
+      step 150/250: mean BCE 0.08316, grad norm 0.844, lr x0.365 (537 s)
+      step 200/250: mean BCE 0.06668, grad norm 0.966, lr x0.316 (717 s)
+      step 250/250: mean BCE 0.05833, grad norm 0.335, lr x0.014 (897 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.20362, grad norm 1.692, lr x0.632 (178 s)
+      step 100/250: mean BCE 0.10812, grad norm 0.537, lr x0.447 (361 s)
+      step 150/250: mean BCE 0.07505, grad norm 0.881, lr x0.365 (541 s)
+      step 200/250: mean BCE 0.06282, grad norm 0.373, lr x0.316 (723 s)
+      step 250/250: mean BCE 0.05515, grad norm 0.245, lr x0.014 (904 s)
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 fits: published alpha 0.0 (Stage C 0.0), fine-tuned alpha 0.25; objectives FT 55.51 55.73 55.70 55.19 53.08 48.53
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 53.89, FTh 51.78, FSr 49.78 (EV 300 tiles)
+FUSE loveda DONE

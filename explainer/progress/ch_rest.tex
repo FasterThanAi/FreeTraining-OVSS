@@ -1,0 +1,320 @@
+%==================================================================================================
+\section{Statistical checks requested by the reviews}\label{sec:stats}
+\meta{3--5 November}{review v3/v5 responses; A3 pre-registered}{results/stat\_checks/, results/calib\_draws\_b2000/, results/price\_interp/}
+
+\subsection{Monte Carlo error of the bootstrap intervals}
+With 400 resamples, an interval endpoint is itself uncertain. For each endpoint, the order
+statistics spanning a 95\% binomial interval for its rank were computed.
+\begin{itemize}
+\item In 3 of 22 steps, an endpoint could fall on the other side of the 200-tile budget.
+\item The pooled-median 97.5th percentile (22) could lie anywhere in 20.8--29.5. That is still
+  far below the pre-registered bar of 50.
+\end{itemize}
+
+\hd{Amendment A3: 2,000 resamples.} To settle this directly, the bootstrap was re-run with 2,000
+resamples. B1--B3 held:
+\begin{itemize}
+\item all 22 point prices were unchanged;
+\item 42 of 44 endpoints fell inside the predicted Monte Carlo range;
+\item the pooled 97.5th percentile came out at 24.
+\end{itemize}
+The paper keeps 400 resamples and reports the check.
+
+\subsection{Multiple testing}
+A Holm correction was applied within each of the three confirmatory families. The p-values come
+from a normal approximation to the nested interval and are described as approximate in the paper.
+
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+family & raw & after Holm\\\midrule
+equal-budget gaps (newer ahead at $n=200$) & 19 of 22 & 19 of 22 (and with every SE doubled)\\
+context gain c $-$ a, SAM~3 pipelines & 4 of 4 & 4 of 4\\
+challenger leads under equal calibration & 0 resolved & 0 resolved\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Interpolation rule}
+Review v5 asked whether the interpolation between grid points moves the prices. Every price was
+recomputed from the stored curves under four rules.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+rule & steps $\le$ 200 & median of reachable & prices below 5\\\midrule
+recorded: linear on [0, 5], log-linear after & 17 of 22 & 4.6 & 9\\
+linear in $n$ everywhere & 17 of 22 & 4.6 & 9\\
+linear in $\log(1+n)$ everywhere & 17 of 22 & 4.2 & 9\\
+no interpolation (upper grid point) & 17 of 22 & 5.0 & 0\\\bottomrule
+\end{tabular}\end{center}
+The two grid points that bracket a price never change, so a price can only move inside its
+bracket. The headline count (17 of 22) is identical under all four rules.
+
+%==================================================================================================
+\section{The batch as a hidden choice: ConInfer's batch order}\label{sec:batch}
+\meta{4--5 November}{prereg/predict\_coninfer\_batch\_permutation.md (+ A2)}{results/batchperm/SCORECARD.md}
+
+\hd{Motivation.} ConInfer fits its mixture over the batch, and its released dataloader feeds tiles
+in sorted filename order. On Potsdam, sorted batches of 50 hold tiles from one source image. The
+question is whether the batch-size effect of Section~\ref{sec:audit} is a property of batch
+\emph{size}, or of which tiles share a batch.
+
+\hd{Design.} Three quantities were measured:
+\begin{itemize}
+\item the size effect S: batch 50 against batch 8, both in random orders;
+\item the composition spread R: the range of scores over random orders;
+\item the order effect O: the sorted order minus the mean of the random orders, at batch 50.
+\end{itemize}
+The first run used three random orders. Amendment A2 added 20 more at batch 50, so 23 in total.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+Q1 & size effect survives random composition: S $>$ 0 and S $>$ 2 max(R) & LoveDA +2.86, Potsdam +2.38 & \ok\\
+Q2 & composition matters little at batch 50: R$_{50}$ $<$ 1.0 & 0.75, 0.13 & \ok\\
+Q3 & Potsdam's equal-calibration lead stays positive in every order & +1.13 to +1.71 & \ok\\
+Q4 & sorted order not special on LoveDA: $|O| < 0.5$ & +1.78 & \no\\
+Q5 & sorted order special on Potsdam: $O > +0.5$ & +0.69 & \ok\\
+O6 & LoveDA: sorted beats every one of 23 random orders & yes, by +1.60 (sd 0.26) & \ok\\
+O7 & Potsdam: sorted beats $\ge$ 22 of 23 & yes, by +0.75 (sd 0.20) & \ok\\
+O8 & order spread sd $<$ 0.5 on both & 0.26, 0.20 & \ok\\
+O9 & LoveDA's equal-calibration reversal holds in all 23 & $-2.45$ to $-1.54$ & \ok\\
+O10 & Potsdam's lead holds in all 23 & +0.75 to +1.77 & \ok\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p13_batch_orders}
+\caption{ConInfer's full mIoU over all tiles for every random batch order (grey) and the released
+sorted order (orange).}\label{fig:batch}
+\end{figure}
+
+\hd{Reading (Figure~\ref{fig:batch}).}
+\begin{itemize}
+\item \textbf{Size matters beyond composition.} Batch size changes ConInfer's score by about +2.4
+  to +2.9 mIoU even when the tiles in each batch are random.
+\item \textbf{The released sorted order is itself an advantage.} It beats all 23 random orders on
+  both datasets. Random batches of 50 score 37.69--38.67 on LoveDA, \emph{below} the published 39.33.
+\item \textbf{The equal-calibration verdicts do not depend on the order.} The LoveDA lead reverses
+  in every order, and the Potsdam lead holds in every order.
+\item \textbf{A hypothesis, not tested.} Sorted LoveDA batches may stay within one domain (urban or
+  rural).
+\end{itemize}
+The batch is reported in the paper as ``Choice 4''. ConInfer's paper does state its batch size;
+what is not reported is how much the score depends on it and on the order.
+
+\begin{caveat}{A scorer bug found while writing}
+The first A2 scorecard printed \texttt{True} in its ``measured'' column because two fields were
+swapped in the scoring function. It was fixed, and the verdicts were unchanged.
+\end{caveat}
+
+%==================================================================================================
+\section{Tooling, reproducibility and quality control}\label{sec:tools}
+
+\subsection{The \texttt{eqcal} tool}
+The equal-calibration protocol is released as a numpy-only package
+(\texttt{pip install ./tools/eqcal}; \texttt{python -m eqcal report|compare|selftest}). It
+produces a report card for each method:
+\begin{itemize}
+\item rungs A, B and C on shared draws;
+\item catch-all share and pixel recovery;
+\item scene-unit standard error and DEFF;
+\item the fitted thresholds and scales;
+\item a checklist of the six evaluation choices.
+\end{itemize}
+The \texttt{compare} command refuses to compare runs whose tiles, labels or draws differ.
+
+The tool was checked against the project's own evaluation code in two ways:
+\begin{itemize}
+\item \textbf{Synthetic data.} Exact agreement with \texttt{fair\_eval.py} in three split modes.
+\item \textbf{Nine recorded runs.} Exact agreement on draws, per-class IoU at every rung, and the
+  fitted thresholds and scales.
+\end{itemize}
+On four runs the rung-C pixel-recovery counts differ from the 18 October records by at most 34
+pixels out of millions. \texttt{fair\_eval.py} re-run today differs from those records in exactly
+the same way, and \texttt{eqcal} equals today's run. The likely cause (not tested) is argmax ties
+in float16 scores. The recovery counts are not quoted in the paper.
+
+\subsection{Reproduction record}
+\begin{itemize}
+\item \texttt{scripts/record\_env.sh} writes \texttt{results/env/record.md}, the exact commits of
+  every external codebase used: SegEarth-OV-3, SegEarth-OV, ConInfer, ProC-SAM3 and SAM~3.
+\item The supplement's reproduction table (S-XVII) lists, for every method and dataset, the
+  published number, our number and the gap, with the reason wherever the gap exceeds 0.1.
+  Examples: the ConInfer batch size; UAVid's published protocol, which evaluates the test split in
+  1,020 crops while we evaluate the 70 full validation frames.
+\item It also lists the five repairs that ProC-SAM3's released code needed before it reproduced
+  its published LoveDA (46.06 against 46.1) and Potsdam (58.83 against 58.8) numbers.
+\end{itemize}
+
+\subsection{Errors caught by the gates}
+Recording these is part of the method: each was caught by a gate or a cross-check before any number
+reached the paper.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+where & what was caught\\\midrule
+UAVid equal calibration & a ground-truth digest refused a comparison: SAM~3's stride-4 caches lacked a metadata file and were read at stride 1 (scored on a 16$\times$ coarser grid)\\
+Vaihingen family scorer & the run printed Potsdam's predictions and tile counts; the scorecard is now selected by dataset\\
+GSD tile gate & prompt words were compared instead of label identity (cosmetic; corrected after the outcome, stated as such)\\
+Resolvability, phase 2 & the printed branch used the phase-1 rule; the phase-2 branch is in the committed scorecard\\
+Certified maps & our own ``rated'' rule counted vacuous certificates as valid; recorded as a flaw of the pre-registration\\
+Batch order, A2 & two fields swapped in the scorecard; verdicts unchanged\\
+LoveDA blocks & the assumption that id blocks are spatial was tested and refuted; the wording of every LoveDA split was corrected\\\bottomrule
+\end{tabularx}\end{center}
+
+%==================================================================================================
+\section{The paper and the external reviews}\label{sec:paper}
+
+\subsection{The paper as it stands}
+\textbf{Title:} \emph{A Handful of Labelled Tiles: Pricing Method Progress and the Evaluation Choices
+Behind It in Training-Free Open-Vocabulary Remote-Sensing Segmentation}. The main paper is 20 pages
+and the supplement 11. Every number is generated into macro files from the result files, so no
+number is typed by hand.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+section & content\\\midrule
+The price of a method step & the price measure; 17 of 22 steps $\le$ 200 tiles, median 5; free choices $>$ 200\\
+Choice 1: the threshold & levers, the threshold law, equal-calibration ranking, challengers absorbed, the label-free bound, the student\\
+Choice 2: the vocabulary & one word worth +3.53 on UAVid; the same rule costs 2.71 on Potsdam\\
+Choice 3: the crop & context gain, controls, four pipelines, rescales, LoveDA, spillover\\
+Choice 4: the batch & ConInfer's batch size and order\\
+Choice 5: the statistical unit & DEFF 3.2--8.2, 7 of 26 steps, UAVid's minimum detectable effect\\
+Choice 6: the GSD & simulated GSD and real GID\\
+Recommendations & report the six choices, equal-calibration rungs, scene-unit intervals, both metrics\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{What changed after each external review}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+review & response\\\midrule
+v2 (two external reviews) & price robustness with scene bootstrap; ConInfer at batch 50; train-split prices; ten calibration draws with nested bootstrap; LoveDA spatial units\\
+v3 (3 Nov) & every metric labelled (full vs land cover); Monte Carlo error and Holm correction; per-dataset prices in tiles, megapixels and hectares; batch permutations pre-registered\\
+v4 (4 Nov) & new title (the word ``unreported'' kept out of the title); price defined formally; measured grid brackets in the price table; terminology for ``operating-point calibration''; supplement sections on batch orders and reproduction\\
+v5 (5 Nov, minor revision) & SegFormer numbers reconciled between tables; interpolation rule stated and its sensitivity measured; Holm p-values called approximate; ProC-SAM3 reference completed; 20 more batch orders run (A2), which removed the ``preliminary'' qualifier\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{What is new, and what is not}
+\begin{itemize}
+\item \textbf{Not new, and cited:}
+  \begin{itemize}
+  \item the IoU-optimal threshold condition (Lipton et al.\ 2014);
+  \item per-class logit scaling (long-tail prior correction);
+  \item predicting on a larger window and keeping the centre (U-Net overlap-tile);
+  \item tile isolation as a problem inside a benchmark image (Lim et al.\ 2026);
+  \item coarsening scenes as a method (GEO-Bench-2);
+  \item the equal-budget evaluation design (Oliver et al.\ 2018).
+  \end{itemize}
+\item \textbf{New, as far as we found:}
+  \begin{itemize}
+  \item a price for method steps in labelled tiles, measured on five benchmarks with ten draws and
+    a nested bootstrap;
+  \item a priced list of label-free evaluation choices, each worth more than the 200-tile budget;
+  \item an equal-calibration evaluation of the whole training-free family;
+  \item the cost of the benchmark crop measured from outside the benchmark image across four
+    pipelines, with controls;
+  \item the spillover hazard and its two opposite forms (assimilation and contrast);
+  \item ConInfer's batch-size and batch-order dependence;
+  \item the scene-unit resolvability of published steps;
+  \item the finding that LoveDA's id blocks are not spatial.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Wording rules fixed by the evidence}
+\begin{itemize}
+\item ``The selection of the published threshold is not reported'', never ``tuned on labels''.
+\item No claim to be first to observe tile isolation.
+\item For LoveDA, never ``calibration and evaluation never share a scene''.
+\item ``No challenger keeps a \emph{resolved} lead'', with ConInfer-b50 on Potsdam named.
+\item Always label the metric: full or land cover.
+\end{itemize}
+
+%==================================================================================================
+\section{Limitations and open items}\label{sec:limits}
+\begin{itemize}
+\item Prices use lever~1 only, so they are upper bounds. They hold for calibration labels from the
+  evaluated distribution. Labels from another region of LoveDA make three of five steps cost more
+  than 200 tiles.
+\item UAVid val has only 7 flights. Its intervals are wide, and one method's score is uncertain by
+  about $\pm6.5$.
+\item GID: sensor, region and labels are confounded, and our vocabulary differs from the
+  unreleased published one.
+\item ConInfer at matched scale breaks for an architectural reason (no sliding window), so its
+  context gain cannot be separated from scale.
+\item The CPR-SAM3 arm of audit wave 2 is paused.
+\item One bibliographic item is open: the DOI of ConInfer's CVPR Findings 2026 paper. It is not on
+  arXiv or in the CVF supplement and must be read from IEEE Xplore; the reference is complete
+  without it.
+\item Content freeze: 1 January 2027.
+\end{itemize}
+
+%==================================================================================================
+\appendix
+\section{Pre-registrations covered by this report}\label{app:prereg}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}\toprule
+file (\texttt{prereg/}) & date & outcome\\\midrule
+predict\_adaptive\_fusion.md & 10 Oct & D4 held; D1, D2, D3, D5 failed; closed\\
+predict\_crossdata\_student.md & 12 Oct & X0, X1, X3, X4 held; X2, X5 failed\\
+predict\_realistic\_eval.md & 12 Oct & R3--R6 held; R1, R2 failed (5 datasets)\\
+predict\_residual\_check.md & 13 Oct & Q1--Q3 held\\
+predict\_certified\_maps.md & 17 Oct & P2, P3, P4, P7 held; P1, P5, P6 failed; closed\\
+predict\_resolvability(\_phase2).md & 17 Oct & P1, P3, P5 held; P2b, P4, P6, P8 failed; narrowed\\
+predict\_geo\_disparity.md & 17 Oct & P0 failed; closed\\
+predict\_context\_spillover.md & 18 Oct & P2--P4, P6 held; P1 failed (partial)\\
+predict\_spillover\_vaihingen.md & 18 Oct & V1, V2, V4 held; V3 failed\\
+predict\_spillover\_clip.md & 19 Oct & C1 held; C2, C3 failed\\
+predict\_context\_family.md & 19 Oct & F1--F3 held; F4 failed\\
+predict\_context\_family\_vaihingen.md & 20 Oct & VF4, VF6 held; VF1--VF3, VF5 failed\\
+predict\_clip\_rescale.md & 20 Oct & R1--R5 held\\
+predict\_coninfer\_rescale.md & 21 Oct & Q1--Q4 failed\\
+predict\_context\_loveda.md & 22 Oct & L1, L4, L5 held; L2, L3 failed\\
+predict\_gsd.md & 25 Oct & G4 held; G1--G3, G1v failed\\
+predict\_audit\_wave2.md & 28 Oct & R1--R4 held (RSCLIP); CPR-SAM3 paused\\
+predict\_label\_value.md / \_v2.md & 31 Oct / 1 Nov & L1--L8 held\\
+predict\_price\_list.md & 1 Nov & Q1--Q4 held\\
+predict\_price\_robustness.md & 1 Nov & B1--B5 held\\
+predict\_coninfer\_b50\_loveda\_trainsplit.md & 1 Nov & C1, C3, T1--T3 held; C2 failed\\
+predict\_gid.md & 2 Nov & H1, H3, H4 held; H2 failed\\
+predict\_loveda\_blocks.md & 2 Nov & B5 held; B1--B4 failed\\
+predict\_calibration\_draws.md & 2 Nov & N1--N4, S1, S3, S4, P1 held; S2 failed\\
+predict\_coninfer\_batch\_permutation.md & 4--5 Nov & Q1--Q3, Q5, O6--O10 held; Q4 failed\\\bottomrule
+\end{tabularx}\end{center}
+Every failed prediction listed here is reported as failed; the paper collects them in its section
+``Limitations and Failed Predictions''.
+
+\section{Glossary}
+\begin{description}[leftmargin=1.2em,itemsep=1pt]
+\item[argmax] the class with the highest score at a pixel.
+\item[catch-all] a class meaning ``none of the others'' (LoveDA \emph{background}, ISPRS
+  \emph{clutter}).
+\item[DEFF] design effect: the variance of a score with scenes as the unit divided by its
+  variance with tiles as the unit.
+\item[equal calibration] every compared method fitted on the same labelled tiles and scored on the
+  same held-out tiles.
+\item[jackknife] an interval obtained by leaving out one scene at a time.
+\item[land-cover mIoU] mean IoU over real classes, excluding the catch-all.
+\item[lever 1 / lever 2] a per-class threshold after the argmax / a per-class score scale before
+  it.
+\item[MDE] minimum detectable effect: the smallest step a benchmark can resolve at 95\%.
+\item[price (LEV)] labelled calibration tiles the older method needs to match the newer one.
+\item[spillover $S_k$] change in the share of a tile's non-$k$ pixels labelled $k$, between a
+  $k$-rich and a $k$-poor surround.
+\item[transductive] a method whose prediction for one input depends on the other inputs processed
+  with it (ConInfer's batch).
+\end{description}
+
+\section{Sources}\label{app:sources}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+section & result files in the repository\\\midrule
+\ref{sec:student} & \texttt{STUDENT\_RESULTS.md}; \texttt{results/crossdata/}\\
+\ref{sec:fair} & \texttt{prereg/predict\_realistic\_eval.md} (outcome sections); \texttt{results/fair/}\\
+\ref{sec:audit} & \texttt{B50\_TRAINSPLIT\_RESULTS.md}; \texttt{results/b50\_trainsplit/}; \texttt{results/audit\_wave2/}; \texttt{AUDIT\_*\_RESULTS.md}\\
+\ref{sec:dirs} & \texttt{CERTIFIED\_MAPS\_RESULTS.md}; \texttt{RESOLVABILITY\_RESULTS.md}; \texttt{GEO\_RESULTS.md}\\
+\ref{sec:context} & \texttt{CONTEXT\_PADDING\_RESULTS.md}; \texttt{SPILLOVER\_RESULTS.md}; \texttt{results/context/}; \texttt{results/spill/}\\
+\ref{sec:gsd} & \texttt{results/gsd/gsd.md}; \texttt{prereg/predict\_gsd.md} \S6; \texttt{GID\_RESULTS.md}; \texttt{results/gid/}\\
+\ref{sec:price} & \texttt{LABEL\_VALUE\_RESULTS.md}; \texttt{PRICE\_LIST\_RESULTS.md}; \texttt{PRICE\_ROBUSTNESS\_RESULTS.md}; \texttt{results/label\_value/}\\
+\ref{sec:blocks} & \texttt{results/loveda\_blocks/}; \texttt{CALIB\_DRAWS\_RESULTS.md}; \texttt{results/calib\_draws/}\\
+\ref{sec:stats} & \texttt{results/stat\_checks/}; \texttt{results/calib\_draws\_b2000/}; \texttt{results/price\_interp/}\\
+\ref{sec:batch} & \texttt{results/batchperm/SCORECARD.md}\\
+\ref{sec:tools} & \texttt{tools/eqcal/}; \texttt{results/eqcal/check.md}; \texttt{results/env/record.md}\\\bottomrule
+\end{tabularx}\end{center}
+Figures were generated by \texttt{explainer/make\_progress\_figures.py} from these files.
+Figures~\ref{fig:ctxqual} and~\ref{fig:gsd} are reproduced from the paper.

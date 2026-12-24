@@ -1,0 +1,53 @@
+#### vaihingen__vegetation_NAME: 5 words over 5 classes
+  vaihingen__vegetation_NAME G-zero (draw 0, stride 4): 75.46 vs record 75.46 ✅
+  vaihingen__vegetation_NAME draw 0: zero-label land-cover 75.48 (0.61 s/tile)
+      step 50/250: mean BCE 0.09380, grad norm 0.576, lr x0.632 (69 s)
+      step 100/250: mean BCE 0.03759, grad norm 0.359, lr x0.447 (131 s)
+      step 150/250: mean BCE 0.02572, grad norm 0.234, lr x0.365 (190 s)
+      step 200/250: mean BCE 0.01827, grad norm 0.060, lr x0.316 (244 s)
+      step 250/250: mean BCE 0.01399, grad norm 0.342, lr x0.014 (310 s)
+  vaihingen__vegetation_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  vaihingen__vegetation_NAME draw 0 n25: FT 85.81 (25 tiles, 250 steps, 1.24 s/step, peak 5752 MB)
+  vaihingen__vegetation_NAME draw 1: zero-label land-cover 75.65 (0.60 s/tile)
+      step 50/250: mean BCE 0.12109, grad norm 1.256, lr x0.632 (65 s)
+      step 100/250: mean BCE 0.03941, grad norm 0.256, lr x0.447 (130 s)
+      step 150/250: mean BCE 0.02716, grad norm 0.201, lr x0.365 (195 s)
+      step 200/250: mean BCE 0.01891, grad norm 0.125, lr x0.316 (249 s)
+      step 250/250: mean BCE 0.01490, grad norm 0.522, lr x0.014 (305 s)
+  vaihingen__vegetation_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  vaihingen__vegetation_NAME draw 1 n25: FT 84.88 (25 tiles, 250 steps, 1.22 s/step, peak 5749 MB)
+  vaihingen__vegetation_NAME draw 2: zero-label land-cover 74.98 (0.59 s/tile)
+      step 50/250: mean BCE 0.09510, grad norm 1.386, lr x0.632 (61 s)
+      step 100/250: mean BCE 0.03616, grad norm 0.398, lr x0.447 (119 s)
+      step 150/250: mean BCE 0.02568, grad norm 0.619, lr x0.365 (181 s)
+      step 200/250: mean BCE 0.01928, grad norm 0.158, lr x0.316 (243 s)
+      step 250/250: mean BCE 0.01507, grad norm 1.865, lr x0.014 (307 s)
+  vaihingen__vegetation_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  vaihingen__vegetation_NAME draw 2 n25: FT 85.28 (25 tiles, 250 steps, 1.23 s/step, peak 5748 MB)
+#### vaihingen__vegetation_DEF: 6 words over 5 classes
+  vaihingen__vegetation_DEF G-zero (draw 0, stride 4): 78.91 vs record 78.91 ✅
+  vaihingen__vegetation_DEF draw 0: zero-label land-cover 78.93 (0.62 s/tile)
+      step 50/250: mean BCE 0.12985, grad norm 1.117, lr x0.632 (58 s)
+      step 100/250: mean BCE 0.04381, grad norm 0.335, lr x0.447 (116 s)
+      step 150/250: mean BCE 0.02885, grad norm 0.343, lr x0.365 (184 s)
+      step 200/250: mean BCE 0.02047, grad norm 0.068, lr x0.316 (253 s)
+      step 250/250: mean BCE 0.01571, grad norm 0.391, lr x0.014 (324 s)
+  vaihingen__vegetation_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  vaihingen__vegetation_DEF draw 0 n25: FT 85.53 (25 tiles, 250 steps, 1.30 s/step, peak 9041 MB)
+  vaihingen__vegetation_DEF draw 1: zero-label land-cover 78.64 (0.67 s/tile)
+      step 50/250: mean BCE 0.15450, grad norm 2.086, lr x0.632 (75 s)
+      step 100/250: mean BCE 0.05239, grad norm 0.339, lr x0.447 (141 s)
+      step 150/250: mean BCE 0.03528, grad norm 0.209, lr x0.365 (206 s)
+      step 200/250: mean BCE 0.02374, grad norm 0.135, lr x0.316 (279 s)
+      step 250/250: mean BCE 0.01811, grad norm 1.371, lr x0.014 (347 s)
+  vaihingen__vegetation_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  vaihingen__vegetation_DEF draw 1 n25: FT 84.77 (25 tiles, 250 steps, 1.39 s/step, peak 9037 MB)
+  vaihingen__vegetation_DEF draw 2: zero-label land-cover 78.49 (0.64 s/tile)
+      step 50/250: mean BCE 0.13567, grad norm 1.365, lr x0.632 (66 s)
+      step 100/250: mean BCE 0.04481, grad norm 0.506, lr x0.447 (143 s)
+      step 150/250: mean BCE 0.03137, grad norm 0.692, lr x0.365 (214 s)
+      step 200/250: mean BCE 0.02219, grad norm 0.197, lr x0.316 (279 s)
+      step 250/250: mean BCE 0.01836, grad norm 0.409, lr x0.014 (347 s)
+  vaihingen__vegetation_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  vaihingen__vegetation_DEF draw 2 n25: FT 85.33 (25 tiles, 250 steps, 1.39 s/step, peak 9041 MB)
+SPECFT vaihingen__vegetation DONE

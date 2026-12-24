@@ -1,0 +1,8 @@
+  vaihingen G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0: supports road<-area32_512_1536_1024_2048 [0, 0, 512, 512], building<-area3_1024_1536_1536_2048 [2, 120, 280, 333], grass<-area37_1484_512_1996_1024 [0, 41, 512, 471], tree<-area13_512_512_1024_1024 [0, 21, 512, 491], car<-area32_512_1536_1024_2048 [56, 224, 37, 42]; text only: []
+    vaihingen draw 0: FSA 71.93 vs P_A 71.77 (EV 300 tiles), 2.28 s/tile
+  vaihingen draw 1: supports road<-area32_1024_0_1536_512 [0, 0, 512, 512], grass<-area17_1824_512_2336_1024 [0, 0, 512, 512], tree<-area11_0_1024_512_1536 [0, 0, 512, 512], car<-area26_2048_512_2560_1024 [51, 472, 56, 40], building<-area26_1536_0_2048_512 [0, 0, 512, 472]; text only: []
+    vaihingen draw 1: FSA 67.11 vs P_A 71.58 (EV 300 tiles), 2.30 s/tile
+  vaihingen draw 2: supports road<-area1_0_512_512_1024 [0, 0, 512, 512], building<-area5_0_512_512_1024 [0, 21, 512, 491], grass<-area37_0_1483_512_1995 [26, 0, 486, 512], tree<-area21_1024_1536_1536_2048 [0, 0, 512, 512], car<-area32_1024_1024_1536_1536 [153, 226, 38, 45]; text only: []
+    vaihingen draw 2: FSA 69.57 vs P_A 71.22 (EV 300 tiles), 2.26 s/tile
+  vaihingen G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

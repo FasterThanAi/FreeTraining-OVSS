@@ -1,0 +1,141 @@
+G-old: O1-O5 recomputed, max |Δ| 0.00e+00 ✅
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 0 L25: FT_B 56.25, FT_A 56.30 (EV 300 tiles); 3.32 s/step, peak 13231 MB
+  openearthmap draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 1 L25: FT_B 55.93, FT_A 55.88 (EV 300 tiles); 3.34 s/step, peak 13231 MB
+  openearthmap draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 2 L25: FT_B 56.91, FT_A 56.53 (EV 300 tiles); 3.41 s/step, peak 13231 MB
+TRAIN openearthmap L25 DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap draw 0 L25: done before
+  openearthmap draw 1 L25: done before
+  openearthmap draw 2 L25: done before
+TRAIN openearthmap L25 DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap draw 0 L25: done before
+  openearthmap draw 1 L25: done before
+  openearthmap draw 2 L25: done before
+TRAIN openearthmap L25 DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R openearthmap draw 0: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' openearthmap draw 0: the U25 code path with nothing ignored 57.08 vs recorded FT(25) 56.78 (+0.30, limit 2.0) ✅
+ANCHOR25 R openearthmap DONE
+ANCHOR25 R openearthmap DONE
+ANCHOR25 R openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['bareland', 'road', 'cropland'] (partition 0); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 0 (U / Lab / H): P 33.49/55.79/41.86, PA 33.49/54.24/41.41, X 21.13/63.54/31.72, SX 15.54/63.23/24.95, DX 33.52/61.30/43.34, OX 51.17/67.01/58.03, E 29.29/63.80/40.15, CSf 37.80/62.95/47.24; 48 min
+  FT openearthmap draw 1: never labelled ['bareland', 'road', 'cropland'] (partition 0); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 1 (U / Lab / H): P 34.58/55.84/42.71, PA 34.58/54.83/42.41, X 25.87/63.84/36.81, SX 16.01/62.36/25.47, DX 34.53/60.47/43.96, OX 53.14/65.97/58.87, E 34.49/63.27/44.64, CSf 38.93/61.81/47.77; 50 min
+  FT openearthmap draw 2: never labelled ['bareland', 'road', 'cropland'] (partition 0); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 2 (U / Lab / H): P 32.71/55.96/41.29, PA 32.71/54.55/40.90, X 21.48/63.11/32.05, SX 16.61/63.66/26.35, DX 32.87/61.38/42.81, OX 47.88/67.12/55.89, E 29.25/64.44/40.24, CSf 36.44/63.42/46.28; 45 min
+ANCHOR25 FT openearthmap DONE
+ANCHOR25 FT openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 0 (U / Lab / H): P 60.07/40.37/48.29, PA 60.07/38.29/46.77, X 33.88/42.36/37.65, SX 29.13/41.58/34.26, DX 60.22/42.11/49.56, OX 68.51/50.22/57.96, E 59.67/47.84/53.10, CSf 59.77/37.39/46.00; 43 min
+  FT openearthmap draw 1: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 1 (U / Lab / H): P 60.80/39.93/48.20, PA 60.80/39.10/47.59, X 35.11/43.67/38.92, SX 27.99/40.54/33.12, DX 60.86/46.25/52.55, OX 69.29/55.79/61.81, E 57.73/45.61/50.96, CSf 60.75/41.56/49.36; 43 min
+  FT openearthmap draw 2: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 2 (U / Lab / H): P 60.31/39.14/47.47, PA 60.31/37.99/46.62, X 38.23/43.74/40.80, SX 30.90/41.40/35.39, DX 60.31/46.88/52.76, OX 68.84/55.82/61.65, E 59.19/48.89/53.55, CSf 60.15/43.16/50.26; 42 min
+ANCHOR25 FT openearthmap DONE
+ANCHOR25 FT openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['pavement', 'water'] (partition 2); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 0 (U / Lab / H): P 45.50/48.04/46.74, PA 45.50/46.78/46.13, X 36.83/57.67/44.95, SX 31.92/56.09/40.68, DX 45.20/56.85/50.36, OX 47.51/59.49/52.83, E 40.77/57.02/47.55, CSf 40.32/51.23/45.12; 45 min
+  FT openearthmap draw 1: never labelled ['pavement', 'water'] (partition 2); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 1 (U / Lab / H): P 45.88/48.57/47.19, PA 45.88/47.69/46.76, X 41.23/57.91/48.16, SX 35.57/57.04/43.81, DX 46.79/57.60/51.64, OX 48.85/57.66/52.89, E 42.38/56.53/48.44, CSf 39.82/52.90/45.44; 44 min
+  FT openearthmap draw 2: never labelled ['pavement', 'water'] (partition 2); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 2 (U / Lab / H): P 45.90/47.34/46.61, PA 45.90/46.51/46.21, X 39.30/54.41/45.64, SX 36.96/53.66/43.77, DX 47.66/54.24/50.74, OX 48.94/59.34/53.64, E 43.31/54.23/48.16, CSf 41.65/48.82/44.95; 45 min
+ANCHOR25 FT openearthmap DONE
+ANCHOR25 FT openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['bareland', 'road', 'cropland'] (partition 0); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 0 (U / Lab / H): P 33.49/55.79/41.86, PA 33.49/54.24/41.41, X 30.28/61.46/40.57, SX 18.75/62.80/28.88, DX 33.49/60.90/43.21, OX 49.38/65.95/56.47, E 29.91/62.24/40.40, CSf 39.78/63.10/48.80; 40 min
+  FT openearthmap draw 1: never labelled ['bareland', 'road', 'cropland'] (partition 0); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 1 (U / Lab / H): P 34.58/55.84/42.71, PA 34.58/54.83/42.41, X 28.91/60.56/39.14, SX 15.61/61.50/24.90, DX 34.59/59.87/43.85, OX 51.06/64.91/57.16, E 31.33/61.99/41.63, CSf 36.79/60.94/45.88; 37 min
+  FT openearthmap draw 2: never labelled ['bareland', 'road', 'cropland'] (partition 0); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 2 (U / Lab / H): P 32.71/55.96/41.29, PA 32.71/54.55/40.90, X 28.31/61.02/38.68, SX 12.52/61.87/20.83, DX 32.75/60.36/42.46, OX 47.06/65.90/54.91, E 28.89/61.95/39.40, CSf 36.20/62.10/45.74; 37 min
+ANCHOR25 FT openearthmap DONE
+ANCHOR25 FT openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 0 (U / Lab / H): P 60.07/40.37/48.29, PA 60.07/38.29/46.77, X 30.44/42.10/35.34, SX 22.07/40.31/28.52, DX 60.21/44.52/51.19, OX 69.11/53.54/60.34, E 60.57/47.83/53.45, CSf 59.94/40.20/48.13; 36 min
+  FT openearthmap draw 1: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 1 (U / Lab / H): P 60.80/39.93/48.20, PA 60.80/39.10/47.59, X 49.80/44.44/46.97, SX 31.33/40.89/35.48, DX 61.08/44.57/51.54, OX 68.93/53.41/60.18, E 61.25/45.25/52.05, CSf 60.96/41.20/49.17; 36 min
+  FT openearthmap draw 2: never labelled ['grass', 'tree', 'building'] (partition 1); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 2 (U / Lab / H): P 60.31/39.14/47.47, PA 60.31/37.99/46.62, X 49.02/45.78/47.35, SX 31.91/42.56/36.47, DX 60.55/45.92/52.23, OX 68.14/53.63/60.02, E 61.07/48.35/53.97, CSf 60.24/41.95/49.46; 35 min
+ANCHOR25 FT openearthmap DONE
+ANCHOR25 FT openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT openearthmap draw 0: never labelled ['pavement', 'water'] (partition 2); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 0 (U / Lab / H): P 45.50/48.04/46.74, PA 45.50/46.78/46.13, X 43.17/51.80/47.09, SX 38.15/52.70/44.26, DX 47.09/52.99/49.87, OX 45.86/55.32/50.15, E 42.17/53.09/47.00, CSf 40.95/49.07/44.64; 39 min
+  FT openearthmap draw 1: never labelled ['pavement', 'water'] (partition 2); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 1 (U / Lab / H): P 45.88/48.57/47.19, PA 45.88/47.69/46.76, X 31.59/48.71/38.32, SX 34.63/50.89/41.22, DX 46.09/51.15/48.49, OX 46.14/53.99/49.76, E 42.76/54.02/47.73, CSf 37.15/47.05/41.52; 38 min
+  FT openearthmap draw 2: never labelled ['pavement', 'water'] (partition 2); 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; seed offset 0; G-unit ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT openearthmap draw 2 (U / Lab / H): P 45.90/47.34/46.61, PA 45.90/46.51/46.21, X 32.50/52.63/40.19, SX 37.21/52.17/43.44, DX 46.78/52.49/49.47, OX 47.64/55.90/51.44, E 42.60/52.86/47.18, CSf 41.38/48.40/44.61; 38 min
+ANCHOR25 FT openearthmap DONE
+ANCHOR25 FT openearthmap DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap draw 0 L5: 5 tiles, 250 steps, lr x1, top blocks 0
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 0 L5: FT_B 51.48, FT_A 51.85 (EV 300 tiles); 3.17 s/step, peak 13231 MB
+  openearthmap draw 1 L5: 5 tiles, 250 steps, lr x1, top blocks 0
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 1 L5: FT_B 48.60, FT_A 48.80 (EV 300 tiles); 3.42 s/step, peak 13231 MB
+  openearthmap draw 2 L5: 5 tiles, 250 steps, lr x1, top blocks 0
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 2 L5: FT_B 50.40, FT_A 50.29 (EV 300 tiles); 3.27 s/step, peak 13231 MB
+TRAIN openearthmap L5 DONE
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap draw 0 n5: 5 tiles, 250 steps, lr x1, top blocks 0
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 0 n5: FT_B 50.94, FT_A 50.38 (EV 300 tiles); 2.55 s/step, peak 5852 MB
+  openearthmap draw 1 n5: 5 tiles, 250 steps, lr x1, top blocks 0
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 1 n5: FT_B 49.32, FT_A 50.22 (EV 300 tiles); 2.55 s/step, peak 5852 MB
+  openearthmap draw 2 n5: 5 tiles, 250 steps, lr x1, top blocks 0
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 2 n5: FT_B 51.04, FT_A 50.61 (EV 300 tiles); 2.60 s/step, peak 5852 MB
+TRAIN openearthmap n5 DONE

@@ -1,0 +1,12 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT dlrsd draw 0: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 0 (U / Lab / H): P 25.02/36.50/29.69, PA 25.02/39.32/30.58, X 19.14/36.81/25.19, SX 14.22/36.94/20.53, DX 25.19/35.98/29.63, OX 29.37/47.32/36.24, E 24.07/39.55/29.93, CSf 23.46/29.84/26.27; 18 min
+  FT dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT dlrsd draw 1: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 1 (U / Lab / H): P 28.18/43.90/34.32, PA 28.18/44.02/34.36, X 22.82/41.49/29.45, SX 20.29/45.18/28.01, DX 28.76/43.50/34.63, OX 32.67/49.29/39.29, E 27.90/46.38/34.84, CSf 25.00/36.65/29.72; 20 min
+  FT dlrsd draw 2: never labelled ['bare soil', 'chaparral', 'field', 'pavement', 'ship', 'water']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT dlrsd draw 2 (U / Lab / H): P 31.08/48.93/38.01, PA 31.08/46.91/37.39, X 19.92/49.55/28.42, SX 27.15/53.80/36.09, DX 31.16/51.19/38.74, OX 37.63/60.07/46.27, E 29.46/54.98/38.37, CSf 27.95/46.07/34.79; 19 min

@@ -1,0 +1,3 @@
+  dlrsd G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0: FSE 34.18 vs P_A 34.27 (EV 300 tiles), 6.07 s/tile
+  dlrsd G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

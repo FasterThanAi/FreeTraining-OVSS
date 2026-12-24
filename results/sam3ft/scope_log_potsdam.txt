@@ -1,0 +1,13 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    potsdam draw 0 G-rep: retrained FT land-cover 76.99 vs P3 76.81 (+0.19, limit 2.0); never-labelled mIoU 81.83 vs 81.57; labelled 73.77 vs 73.63
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 (U / Lab mIoU): P 81.55/54.49, FT 81.83/73.77, S 71.36/71.13, E 81.01/72.87, W 81.51/70.79, D 81.51/74.93, CSf 79.68/74.73, O 90.22/76.22; gamma_free 1.8 (share P 0.2684, S 0.1566, CSf 0.2685); 29 min
+  potsdam draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    potsdam draw 1 G-rep: retrained FT land-cover 76.24 vs P3 76.84 (-0.59, limit 2.0); never-labelled mIoU 81.30 vs 82.14; labelled 72.87 vs 73.30
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 (U / Lab mIoU): P 81.83/55.35, FT 81.30/72.87, S 64.16/68.41, E 82.74/73.28, W 83.80/72.53, D 81.83/74.30, CSf 81.26/74.33, O 88.96/75.41; gamma_free 1.8 (share P 0.2840, S 0.1345, CSf 0.2837); 29 min
+  potsdam draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    potsdam draw 2 G-rep: retrained FT land-cover 78.72 vs P3 78.83 (-0.11, limit 2.0); never-labelled mIoU 84.36 vs 84.64; labelled 74.97 vs 74.96
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 (U / Lab mIoU): P 83.01/58.11, FT 84.36/74.97, S 65.50/70.40, E 82.99/73.04, W 84.24/71.38, D 83.01/75.52, CSf 81.54/75.36, O 92.30/76.80; gamma_free 1.7 (share P 0.2577, S 0.1180, CSf 0.2560); 29 min

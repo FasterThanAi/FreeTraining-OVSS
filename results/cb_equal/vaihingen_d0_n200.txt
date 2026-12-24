@@ -1,0 +1,3 @@
+PREP vaihingen d0 n200: 200 tiles in /home/priyanshu/fable_outputs/cb_equal/support/vaihingen_d0_n200 ✅ (G-budget)
+[PROFILE][vaihingen] S1 1.27m (264 crops) | S2 1.34m (292 crops) | S3 2.84m (292 crops) | Total 5.45m
+PREDICT vaihingen d0: 300 tiles, 0.59 s/tile, peak 6.1 GB

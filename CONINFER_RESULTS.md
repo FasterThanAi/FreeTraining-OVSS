@@ -55,6 +55,11 @@ the comparison row is unaffected by the comparison row's imperfection.**
 Their code, their configs, their hyperparameters, on **our exact tiles** — the same
 1669 LoveDA and 384 OpenEarthMap images behind every other number in this project.
 Only the dataloader batch size was overridden (8 instead of 50, for one 16 GB card);
+⚠️ **19 Oct: that override is NOT neutral.** ConInfer's GMM is fitted over the batch, so a tile's prediction
+depends on its batch-mates: alone vs in its batch of 8 agree on only ~79% of pixels (deterministic; 3 tiles,
+`prereg/predict_context_family.md` A1). Every ConInfer number here is ConInfer at batch 8, and the batch-50
+difference is an untested candidate for the reproduction gap below.
+
 nothing about the method, the thresholds or the data was altered.
 
 | | LoveDA | OpenEarthMap |

@@ -1,0 +1,6 @@
+background
+built-up
+farmland
+forest
+meadow
+water

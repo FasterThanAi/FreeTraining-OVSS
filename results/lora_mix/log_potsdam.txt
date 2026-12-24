@@ -1,0 +1,25 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 68.80 land 69.33, G H 75.25 land 74.91, P H 65.36 land 65.34, SLR H 74.34 land 73.81, DLR H 77.62 land 77.05, PCS H 79.22 land 78.49; lambda* [0, 1, 1, 2, 0, 1] (1389 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d1: LR H 73.80 land 73.30, G H 77.59 land 76.99, P H 63.84 land 64.13, SLR H 74.55 land 73.97, DLR H 77.37 land 76.76, PCS H 79.14 land 78.39; lambda* [0, 1, 1, 2, 0, 2] (1364 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d2: LR H 64.45 land 65.89, G H 73.93 land 73.53, P H 68.03 land 67.78, SLR H 68.34 land 68.89, DLR H 79.90 land 79.42, PCS H 81.23 land 80.50; lambda* [0, 0, 1, 2, 0, 1] (1375 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 potsdam d0: LR H 0.00 land 80.28, G H 0.00 land 79.82, P H 0.00 land 65.64, PCS H 0.00 land 81.60; lambda* [1, 1, 1, 2, 2, 2] (1488 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 potsdam d1: LR H 0.00 land 77.27, G H 0.00 land 78.03, P H 0.00 land 63.59, PCS H 0.00 land 79.06; lambda* [2, 1, 1, 2, 0, 2] (1486 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 potsdam d2: LR H 0.00 land 81.29, G H 0.00 land 78.34, P H 0.00 land 66.32, PCS H 0.00 land 81.61; lambda* [2, 1, 2, 2, 2, 2] (1472 s)

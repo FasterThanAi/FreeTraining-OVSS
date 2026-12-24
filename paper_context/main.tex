@@ -1,0 +1,672 @@
+% =====================================================================
+%  What the Tile Leaves Out -- the context paper (draft, 19 Oct 2026)
+%
+%  EVERY NUMBER COMES FROM numbers.tex, and each macro there names the results
+%  file and section it was copied from (CONTEXT_PADDING_RESULTS.md,
+%  SPILLOVER_RESULTS.md, BASELINE_NUMBERS.md). Do not type a figure inline.
+%
+%  Pre-registrations cited by file name live in ../prereg/. Their commits are
+%  the timestamps; the paper quotes failed predictions as failed.
+% =====================================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../docs/}}
+\input{numbers}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\arm}[1]{\textsf{#1}}
+\newcommand{\pp}{\,pp}
+
+\title{What the Tile Leaves Out: Context, Its Value and Its Hazard\\
+       in Training-Free Open-Vocabulary Remote-Sensing Segmentation}
+
+\author{Priyanshu~Kumar%
+\thanks{The author is with the Indian Institute of Information Technology Design and
+Manufacturing Kurnool, India. \todo{confirm the author list and affiliation}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benchmarks for open-vocabulary remote-sensing segmentation ship orthophotos cut into \(512^2\) tiles,
+and training-free methods are evaluated one tile at a time. We measure what that protocol removes and
+what restoring it costs. Giving SAM~3, through the published SegEarth-OV3 pipeline, the real
+orthophoto window around each tile and scoring only the tile's pixels raises mIoU from \potRep{} to
+\potCeval{} on Potsdam and from \vaiRep{} to \vaiCeval{} on Vaihingen, by the unmodified evaluator, with
+no labels and no change to the model. Controls place the gain in the neighbourhood: a flat surround
+of the same size is worth \potFA{} and \vaiFA{}, and the tile's own neighbourhood beats realistic
+imagery from another image by \potCE{} and \vaiCE{}. The gain composes with per-class calibration
+(Potsdam \potLevTile{}~\(\to\)~\potHeldCtxC{} on held-out tiles). Across four training-free pipelines
+and two datasets the real neighbourhood beats a neutral surround in all eight cells, but whether the
+deployed window helps depends on how each pipeline resizes its input: SegEarth-OV loses
+\fvOca{} on Vaihingen because its fixed input size halves the tile, and keeping the tile at its own
+scale turns this into \roVca{}; ConInfer's gain does not survive the same correction. The same channel
+is a hazard, with two opposite signatures. SAM~3 pipelines assimilate: a misleading surround paints
+its class onto the tile, \spGrassHal{}\pp{} of grass on grass-free Potsdam tiles. ConInfer contrasts:
+a grass-rich surround cuts the tile's own grass recall by \cnGrassRecAbs{} points. ConInfer's predictions
+also depend on which tiles share its batch (\bpAbA{} mIoU). On LoveDA, which ships no orthophoto, we reassemble the val tiles by edge matching: the real
+neighbourhood again beats a neutral surround (\ldCF{}), but the window does not beat the tile alone,
+because its \(1024^2\) tiles already fill SAM~3's input. Every experiment was pre-registered; failed
+predictions are reported as failed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Open-vocabulary semantic segmentation, remote sensing, SAM~3, spatial context, evaluation
+protocol, training-free.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Aerial benchmarks such as ISPRS Potsdam and Vaihingen~\cite{potsdam} distribute orthophotos of
+several thousand pixels on a side, and the preparation scripts used by the open-vocabulary
+remote-sensing literature cut them into \(512^2\) tiles. Training-free pipelines are then
+evaluated tile by tile: SegEarth-OV~\cite{segearthov}, its SAM~3 successor
+SegEarth-OV3~\cite{segearthov3}, ConInfer~\cite{coninfer} and ProC-SAM3~\cite{procsam3} all
+report numbers on isolated tiles, because that is how the benchmark ships. In a real deployment the
+orthophoto exists before anyone tiles it, so the neighbourhood is available at inference.
+
+Whether that neighbourhood matters depends on the pipeline. SAM~3~\cite{sam3} is a frame-level
+concept segmenter: one presence score per prompt gates every pixel and its encoder attends over the
+whole frame, so anything in the frame can change what it says about any pixel. ConInfer fits a
+Gaussian mixture over the DINOv3 features of the whole input. SegEarth-OV classifies \(224^2\)
+sliding windows with CLIP. Each also resizes its input differently, so a larger frame changes the
+scale at which the tile is seen, and that interacts with context in ways we show must be controlled.
+
+This paper asks four questions, each answered by a pre-registered experiment:
+\begin{enumerate}
+\item \emph{What does tiling cost SAM~3?} We give it the real \(1024^2\) window around each tile and
+  score only the tile (\S\ref{sec:context}), with controls that separate scale, realistic
+  surroundings and the tile's own neighbourhood (\S\ref{sec:controls}), test whether the gain
+  survives per-class calibration (\S\ref{sec:levers}) and locate it inside the model
+  (\S\ref{sec:where}).
+\item \emph{Is the gain general?} We repeat the measurement on four pipelines from two backbone
+  families on both datasets (\S\ref{sec:family}).
+\item \emph{Is it context or scale?} We keep the tile at its own resolution inside the window for the
+  two CLIP pipelines, whose fixed input size otherwise halves it (\S\ref{sec:scale}).
+\item \emph{Can the neighbourhood mislead?} We surround each tile with imagery rich or poor in one
+  class, taken from other source images, and measure how the tile's labels move (\S\ref{sec:spill}).
+\end{enumerate}
+
+\textbf{Contributions.}
+\begin{itemize}
+\item A protocol finding for SAM~3: tile-isolated evaluation understates it by \potCevalGain{} and
+  \vaiCevalGain{} mIoU on Potsdam and Vaihingen (unmodified evaluator), the gain is the
+  neighbourhood rather than the input scale, and it composes with per-class calibration. On LoveDA,
+  reassembled from its tiles, the neighbourhood's content gain replicates but the window's does not
+  (\S\ref{sec:loveda}).
+\item A four-pipeline, two-dataset measurement: the real neighbourhood beats a neutral surround of
+  the same size in all eight cells, and the deployed window helps in seven; the one failure is
+  explained by the pipeline's input resize, which we test directly. A context-aware protocol must
+  therefore fix the tile's resolution, and not every pipeline accepts a larger input.
+\item A hazard with two opposite signatures: SAM~3 pipelines assimilate a misleading surround
+  (they label absent classes), ConInfer contrasts with it (it erases present ones), and a
+  sliding-window CLIP pipeline moves little. Both signatures replicate on a second sensor with
+  pre-registered predictions.
+\item A second protocol finding: ConInfer's predictions for a tile depend on the other tiles in its
+  batch, by more than its context gain.
+\end{itemize}
+
+The technique itself is not new. Predicting on a larger window and keeping the centre is the
+overlap-tile strategy of U-Net~\cite{unet}, standard in supervised inference, and supervised
+remote-sensing segmenters already look beyond the window~\cite{ding2022wide,liu2023beyond,zhu2024global}.
+Nor is the observation that isolated tiles lose context new for training-free pipelines: Lim et
+al.~\cite{lim2026dual} add context from the other sliding windows of a benchmark image and from
+the whole image. What is new, to our knowledge, is that the benchmark image is itself a crop:
+we measure what the orthophoto \emph{outside} it is worth to four training-free pipelines on the
+benchmarks they are ranked on, what controls that measurement needs, and the hazard the same
+channel carries.
+
+% =====================================================================
+\section{Related work}
+\label{sec:related}
+
+\textbf{Training-free open-vocabulary segmentation.} CLIP~\cite{clip}-based methods extract
+dense predictions by modifying attention (MaskCLIP~\cite{maskclip}, SCLIP~\cite{sclip},
+ClearCLIP~\cite{clearclip}) or adding a vision foundation model
+(ProxyCLIP~\cite{proxyclip}). SegEarth-OV~\cite{segearthov} adapts this line to remote
+sensing with a feature upsampler and global bias subtraction. SegEarth-OV3~\cite{segearthov3}
+replaces the CLIP stack with SAM~3, fusing its semantic and instance heads and gating each
+class by its presence score. OVRSISBench~\cite{ovrsisbench} standardises evaluation across
+eight datasets. All of these are evaluated on isolated tiles.
+
+\textbf{Context at inference.} ConInfer~\cite{coninfer} fits a per-scene Gaussian mixture over
+DINOv3 features and fuses it with a CLIP prior, which is context \emph{within} a tile. Lim et
+al.~\cite{lim2026dual} are the closest work: they name tile isolation as a failure of
+training-free remote-sensing segmentation and fuse, inside CLIP's last attention layer, features
+from neighbouring sliding windows and from the downsampled whole image. Their tiles are the
+\(224^2\) windows inside each benchmark image, and their whole image is the benchmark image; the
+context they add stops at its border. Classical context models (EncNet~\cite{encnet}, fully
+connected CRFs~\cite{densecrf}) likewise operate inside the input. Supervised segmenters look
+beyond the window~\cite{ding2022wide,liu2023beyond,zhu2024global}, and the cost of tiling and
+stitching is known for supervised models~\cite{huang2018tiling}. We study context from outside the
+\emph{benchmark image}, which the benchmark's preparation removes; it is complementary to all of
+these, and a method such as Lim et al.'s could take our window as its whole image.
+
+\textbf{Context as a confound.} Context can help and mislead recognition. Shetty et
+al.~\cite{shetty2019} quantified context dependence in segmentation by removing objects;
+Beery et al.~\cite{beery2018} and Xiao et al.~\cite{xiao2021} showed classifiers relying on
+backgrounds; Dvornik et al.~\cite{dvornik2018} showed that placing objects in plausible
+context matters for detection. Our spillover experiment transplants natural aerial
+surroundings from other images and asks the remote-sensing version of the same question:
+what does a frame-level concept segmenter conclude about a tile from what surrounds it.
+
+% =====================================================================
+\section{Setup}
+\label{sec:setup}
+
+\textbf{Data.} Potsdam~\cite{potsdam}: \potTiles{} validation tiles of \(512^2\) at 5\,cm
+from \potImgs{} source images (RGB). Vaihingen: \vaiTiles{} validation tiles from
+\vaiImgs{} areas at 9\,cm, in near-infrared/red/green. Both are prepared with
+mmsegmentation's converters at stride 512, so tiles reassemble into the source images; we
+verify the reassembly exactly (overlapping pixels must agree, 0 disagree on both datasets).
+The experiments that need a full \(1024^2\) window inside the image use the interior tiles:
+\spTiles{} on Potsdam (\fpTiles{}, every second one, when four pipelines are compared) and
+\fvTiles{} on Vaihingen from \fvImgs{} images of the validation and training splits. Both use six classes: impervious surface (``road''), building, low vegetation (``grass''),
+tree, car, and the catch-all clutter.
+
+\textbf{Pipelines.} Four training-free pipelines, each through its own published configuration,
+vocabulary and threshold, in separate environments; no model weights are trained in this paper.
+\emph{SegEarth-OV3}~\cite{segearthov3} (SAM~3, semantic and instance heads fused, each class gated
+by its presence score), reproduced at \potRep{} (published \potPub{}) and \vaiRep{} (published
+\vaiPub{}); we write ``SAM~3'' for it. \emph{ProC-SAM3}~\cite{procsam3}, SAM~3 with an expanded
+prompt pool, run with the pool its authors ship. \emph{SegEarth-OV}~\cite{segearthov}, CLIP
+ViT-B/16 with a feature upsampler on \(224^2\) sliding windows. \emph{ConInfer}~\cite{coninfer},
+CLIP and a satellite-pretrained DINOv3 fused by a Gaussian mixture fitted over the whole input.
+
+\textbf{How each sees a larger frame.} The SAM~3 pipelines resize every input to \(1008^2\), so a
+tile alone is upsampled about two-fold while inside a \(1024^2\) window it is seen at about native
+scale. Both CLIP pipelines resize every input to \ccClipRes{}\,px, so a tile alone is seen at
+\ccClipScaleA{} of native and inside the window at \ccClipScaleC{}. In every pipeline the window
+therefore changes the tile's scale as well as its surroundings; the flat-surround arm \arm{f}
+(\S\ref{sec:controls}) prices that change, and \S\ref{sec:scale} removes it for the CLIP pipelines.
+
+\textbf{Metrics and intervals.} mIoU over all six classes as published, and over the five real
+classes beside it, because a catch-all owns one sixth of the metric. Pixels outside the tile
+are never scored. Intervals are clustered at the source image: a paired bootstrap over source
+images for the context arms, and a delete-one-source-image jackknife~\cite{efron1981} with a
+\(t\) interval from \S\ref{sec:family} on. Comparisons across pipelines use identical tiles,
+frames and labels (checked: 0 tiles differ), and each pipeline's recomputation of its own decision
+rule must reproduce its predictions (0 pixels differ).
+
+\textbf{Pre-registration.} Each experiment's predictions, bars and branch table were
+committed before its first run (files in \texttt{prereg/}). We report the outcome of every
+prediction in \S\ref{sec:discussion}, including those that failed.
+
+% =====================================================================
+\section{The value of the tile's neighbourhood}
+\label{sec:context}
+
+For every tile we run three arms and score the same \(512^2\) pixels in each:
+\arm{a}, the tile alone (the published protocol);
+\arm{b}, the tile mirror-padded to \(1024^2\);
+\arm{c}, the real \(1024^2\) window of the orthophoto centred on the tile.
+Edge tiles take the window shifted to stay inside the image. The prediction is cropped back
+to the tile before scoring.
+
+\begin{table}[t]
+\centering
+\caption{Context padding. mIoU (all six classes / five real classes) on the same pixels.
+Intervals: paired bootstrap over source images.}
+\label{tab:context}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+ & Potsdam & Vaihingen \\
+\midrule
+\arm{a} tile (published) & \potA{} / \potAx{} & \vaiA{} / \vaiAx{} \\
+\arm{b} mirror-padded     & \potB{} / \potBx{} & \vaiB{} / \vaiBx{} \\
+\arm{c} real window       & \textbf{\potC{}} / \textbf{\potCx{}} & \textbf{\vaiC{}} / \textbf{\vaiCx{}} \\
+\midrule
+\arm{c}$-$\arm{a} & \potCA{} [\potCAlo{}, \potCAhi{}] & \vaiCA{} [\vaiCAlo{}, \vaiCAhi{}] \\
+source images improved & \potCAwin{} & \vaiCAwin{} \\
+\arm{c}$-$\arm{a}, evaluator & \potCevalGain{} (\potCeval{}) & \vaiCevalGain{} (\vaiCeval{}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:context} gives the result. The real window adds \potCA{} mIoU on Potsdam and
+\vaiCA{} on Vaihingen, \potCAx{} and \vaiCAx{} over the real classes, and improves
+\potCAwin{} and \vaiCAwin{} source images. We verified arm \arm{c} end to end: the windows
+were written to disk with labels set to ignore outside the tile, and the unmodified
+\texttt{eval.py} reads \potCeval{} and \vaiCeval{}, within \potCevalMax{} and
+\vaiCevalMax{} IoU of the prediction on every class. Pixel accuracy rises as well
+(Vaihingen \vaiAacc{}~\(\to\)~\vaiCaacc{}).
+
+\textbf{Which classes gain.} On Potsdam tree gains \potTreeCA{} IoU, grass \potGrassCA{}, car
+\potCarCA{}, building \potBldCA{}, road \potRoadCA{} and clutter \potClutCA{}. On Vaihingen
+grass gains \vaiGrassCA{}, building \vaiBldCA{}, tree \vaiTreeCA{}, car \vaiCarCA{}, road
+\vaiRoadCA{} and clutter \vaiClutCA{}. The largest gain on each dataset falls on that
+dataset's recall-starved green class (Potsdam tree, Vaihingen grass), the pair whose
+confusion SAM~3's own scores separate worst. Every real class gains on both datasets.
+
+\textbf{Mirror padding is not a neutral control.} Arm \arm{b} costs \potBA{} and \vaiBA{},
+heavily on road and building. Since arm \arm{f} below shows that input scale alone is
+harmless, the likely cause is the mirrored content, which creates roads and buildings that
+do not exist. The pre-registration fixed this arm before the run, so it is reported as run,
+and no claim rests on it.
+
+% =====================================================================
+\section{It is the neighbourhood, not the scale}
+\label{sec:controls}
+
+Two further arms keep the true tile at exactly arm \arm{c}'s position and change only what
+surrounds it: \arm{f}, a single flat colour (the apparent object size of arm \arm{c}, no
+content), and \arm{e}, real imagery cut from a \emph{different} source image of the same
+city (realistic, wrong neighbourhood). The gain then splits into three steps
+(Table~\ref{tab:controls}).
+
+\begin{table}[t]
+\centering
+\caption{Decomposing \arm{c}$-$\arm{a} with surround controls (full mIoU).}
+\label{tab:controls}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+step & Potsdam & Vaihingen \\
+\midrule
+\arm{f}$-$\arm{a} (size) & \potFA{} [\potFAlo{}, \potFAhi{}] & \vaiFA{} [\vaiFAlo{}, \vaiFAhi{}] \\
+\arm{e}$-$\arm{f} (any scene) & \potEF{} [\potEFlo{}, \potEFhi{}] & \vaiEF{} [\vaiEFlo{}, \vaiEFhi{}] \\
+\arm{c}$-$\arm{e} (own scene) & \textbf{\potCE{}} [\potCElo{}, \potCEhi{}] & \textbf{\vaiCE{}} [\vaiCElo{}, \vaiCEhi{}] \\
+\arm{c} beats \arm{e}, images & \potCEwin{} & \vaiCEwin{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The apparent size contributes nothing. The largest single step on both datasets is having the
+tile's own neighbourhood rather than someone else's. Because the donors come from the same
+city and sensor, \arm{c}$-$\arm{e} is a conservative estimate of what the specific
+neighbourhood is worth.
+
+\textbf{Two kinds of context.} The per-class split is sharper than the total.
+Tree and grass recover most of their gain from \emph{any} realistic surroundings
+(\arm{e}$-$\arm{f}: tree \treeEF{}, grass \grassEF{} on Potsdam; grass \grassEFv{} on
+Vaihingen) and little more from their own (\arm{c}$-$\arm{e}: \treeCE{}, \grassCE{}).
+Building and road are the opposite: a wrong neighbourhood makes them \emph{worse} than a flat
+one (\arm{e}$-$\arm{f}: building \bldEF{}, road \roadEF{}), and their own neighbourhood helps
+most (\arm{c}$-$\arm{e}: building \bldCE{}, road \roadCE{}; on Vaihingen road
+\roadCEv{}). A plausible reading, not measured here, is that roofs and roads are the objects
+cut by tile borders, and only the real neighbourhood completes them across the edge, while a
+patch of vegetation is judged differently once it sits among other aerial imagery at all.
+
+% =====================================================================
+\section{Context composes with calibration}
+\label{sec:levers}
+
+Fitting one threshold and one argmax scale per class on about 200 labelled tiles is a strong
+baseline for this pipeline; on Potsdam it lifts SegEarth-OV3 from \potHeldA{} to
+\potLevTile{} on held-out tiles. Input-side changes have been absorbed by such calibration
+before (test-time augmentation, box exemplars). Context is not.
+
+\textbf{Potsdam.} Under the same five folds, context with both calibrations reaches
+\potFoldCtx{} against \potFoldTile{} on tiles, a difference of \potFoldDiff{}~\(\pm\)~\potFoldSd{}
+with every fold positive. A deployment fit on 200 calibration tiles, evaluated by the
+unmodified evaluator on the remaining 1816, reads \potHeldA{} (published), \potHeldCtx{}
+(context alone) and \potHeldCtxC{} (context with both calibrations, predicted
+\potHeldPred{}, every class within \potHeldMaxCls{}), a total of \potHeldTotal{} and
+\potHeldOverLev{} above the best tile-based configuration. Pixel accuracy reads
+\potHeldAacc{}, \potCtxAacc{} and \potCtxLevAacc{} (tiles with calibration: \potLevAacc{}).
+The argmax scale still adds \potLevTwoCtx{} on top of context (\potLevTwoTile{} on tiles),
+tree still gaining \potTreeLevCtx{}, while the threshold adds \potLevOneCtx{}: once context is
+present there is little left below the threshold.
+
+\textbf{Vaihingen.} Fitted on the 344 training tiles and applied unchanged to all
+\vaiTiles{} validation tiles, context with both calibrations reads \vaiCtxLev{} by the
+evaluator (\vaiCtxLevGain{} over the published pipeline, \vaiCtxOverLev{} over calibration
+alone), with pixel accuracy \vaiCtxLevAacc{} against \vaiLevAacc{}. Here the threshold, not
+the scale, does the work (\vaiLevOneOnCtx{} and \vaiLevTwoOnCtx{}; \vaiPermMatch{}\% of random reassignments of the
+fitted scale vector do as well as the fitted one). The two datasets thus need
+different calibrations on top of context, mirroring their behaviour on tiles: Potsdam's
+deficit is lost at the argmax, Vaihingen's below the threshold.
+
+% =====================================================================
+\section{Where context acts inside SAM~3}
+\label{sec:where}
+
+SegEarth-OV3 scores class \(k\) at a pixel as \(P_{\text{fused},k}\cdot S_{\text{pres},k}\),
+the fused dense evidence times one presence score for the whole input. We recombined the two
+factors across the tile run and the context run on Potsdam, with a gate that the own-run
+recombination reproduces the pipeline exactly. Dense evidence from the tile with presence
+from the window scores \swapPone{}; dense evidence from the window with presence from the tile
+scores \swapPtwo{}; the endpoints are \swapA{} and \swapC{}. A Shapley~\cite{shapley1953}
+split gives presence \shapPres{}, dense evidence \shapDense{} and an interaction of
+\shapInt{}, larger than the total.
+
+The pre-registered hypothesis, that context helps mainly by giving the presence gate a scene,
+is therefore refuted. Context acts through the dense evidence, and only when the gate sees
+the same frame. Giving tile-only dense maps the window's presence is harmful (car falls from
+\swapCarA{} to \swapCarPone{} IoU): window-level presence is high whenever a class is
+anywhere in the window, and the tile's dense maps fire on things that are not in it. The gate
+and the dense evidence have to describe the same view. A practical consequence is that a
+cheap variant, a wider view for the gate only, does not work.
+
+% =====================================================================
+\section{Four pipelines, two datasets}
+\label{sec:family}
+
+We repeated arms \arm{a}, \arm{f} and \arm{c} for all four pipelines on identical tiles and frames,
+pre-registering on Potsdam that the window helps every pipeline (\(\arm{c}-\arm{a}>0\) with its
+interval above 0) and that the four gains lie within 3 points of each other, and then the same
+predictions for Vaihingen. Table~\ref{tab:family} gives real-class mIoU.
+
+\begin{table*}[t]
+\centering
+\caption{Context across four pipelines (real-class mIoU; jackknife 95\% intervals over source
+images). \arm{a} tile alone, \arm{f} tile on a flat surround of the source image's mean colour,
+\arm{c} the tile's real \(1024^2\) window; only the tile is scored. Potsdam \fpTiles{} tiles,
+Vaihingen \fvTiles{}.}
+\label{tab:family}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc c c | ccc c c}
+\toprule
+ & \multicolumn{5}{c|}{Potsdam} & \multicolumn{5}{c}{Vaihingen} \\
+ & \arm{a} & \arm{f} & \arm{c} & \arm{c}$-$\arm{a} & \arm{c}$-$\arm{f}
+ & \arm{a} & \arm{f} & \arm{c} & \arm{c}$-$\arm{a} & \arm{c}$-$\arm{f} \\
+\midrule
+SAM~3 (SegEarth-OV3) & \fpSa{} & \fpSf{} & \fpSc{} & \fpSca{} [\fpScaLo{}, \fpScaHi{}] & \fpScf{}
+  & \fvSa{} & \fvSf{} & \fvSc{} & \fvSca{} [\fvScaLo{}, \fvScaHi{}] & \fvScf{} \\
+ProC-SAM3 & \fpPa{} & \fpPf{} & \fpPc{} & \fpPca{} [\fpPcaLo{}, \fpPcaHi{}] & \fpPcf{}
+  & \fvPa{} & \fvPf{} & \fvPc{} & \fvPca{} [\fvPcaLo{}, \fvPcaHi{}] & \fvPcf{} \\
+SegEarth-OV (CLIP) & \fpOa{} & \fpOf{} & \fpOc{} & \fpOca{} [\fpOcaLo{}, \fpOcaHi{}] & \fpOcf{}
+  & \fvOa{} & \fvOf{} & \fvOc{} & \textbf{\fvOca{}} [\fvOcaLo{}, \fvOcaHi{}] & \fvOcf{} \\
+ConInfer (CLIP+DINOv3) & \fpCa{} & \fpCf{} & \fpCc{} & \fpCca{} [\fpCcaLo{}, \fpCcaHi{}] & \fpCcf{}
+  & \fvCa{} & \fvCf{} & \fvCc{} & \fvCca{} [\fvCcaLo{}, \fvCcaHi{}] & \fvCcf{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Potsdam.} Both predictions held: the window raises real-class mIoU in all four pipelines,
+every interval above 0, and the spread is \fpSpread{} points. Two pipelines that share neither
+backbone, resolution, windowing nor gating lose about the same to tile isolation (SAM~3
+\fpSca{}, SegEarth-OV \fpOca{}).
+
+\textbf{Vaihingen.} The general prediction failed. Three pipelines gain, but SegEarth-OV
+\emph{loses} \fvOca{}, and the spread is \fvSpread{} points. Its flat surround already costs
+\fvOfa{} there (SAM~3: \fvSfa{}), so most of its loss is the frame, not the neighbourhood, which
+\S\ref{sec:scale} tests. Reading the table post hoc, the content gain \arm{c}$-$\arm{f}, the real
+neighbourhood against a neutral surround of the same size, is positive with its interval above 0 in
+all eight cells (\fvOcf{} to \fvCcf{}). This is a statistic we listed, not a prediction we made, so
+it does not replace the failed one; it says what the failure is about.
+
+\textbf{ConInfer's batch.} ConInfer fits its mixture over the whole batch it is given, so a tile's
+labels depend on its batch-mates: alone and inside its recorded batch of \cnBatch{} the same tile
+agrees on about \cnAgree{}\% of pixels. Read inside its recorded batch, ConInfer scores \bpAb{} on
+Potsdam against \fpCa{} alone (\bpAbA{} [\bpAbALo{}, \bpAbAHi{}]), more than its context gain, and the
+real window does not beat the batch (\bpCab{}). On Vaihingen the batch adds \bvAbA{}
+[\bvAbALo{}, \bvAbAHi{}], as pre-registered. ConInfer's published numbers use a batch of
+\cnBatchPub{}; every ConInfer number in this paper is per tile (\arm{a}, \arm{f}, \arm{c} run alone)
+unless marked otherwise. Context for this pipeline is therefore already present in its own
+evaluation, supplied by whichever tiles the dataloader happens to group.
+
+% =====================================================================
+\section{Context or scale?}
+\label{sec:scale}
+
+Both CLIP pipelines resize every input to \ccClipRes{}\,px, so inside the window the tile is seen at
+half its tile-alone scale. We changed only that resize to a factor of \rsF{}, which maps the tile to
+\ccClipRes{}\,px exactly as published and the window to \(896^2\), and re-ran \arm{a}, \arm{f},
+\arm{c} on the same tiles. Arm \arm{a} reproduces the recorded run on every tile (0 tiles differ),
+which shows the change leaves the published tile input untouched. ConInfer has a second, fixed
+resize inside its DINOv3 branch; it was given the same factor, the run's one amendment, committed
+before any frame (otherwise its two patch grids no longer pair).
+
+\begin{table}[t]
+\centering
+\caption{The CLIP pipelines with the tile kept at its own scale inside the window (real-class
+mIoU; \arm{a} identical to Table~\ref{tab:family}).}
+\label{tab:scale}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l cc cc}
+\toprule
+ & \multicolumn{2}{c}{SegEarth-OV} & \multicolumn{2}{c}{ConInfer} \\
+ & Vaih. & Pots. & Vaih. & Pots. \\
+\midrule
+\arm{c}$-$\arm{a}, published & \fvOca{} & \fpOca{} & \fvCca{} & \fpCca{} \\
+\arm{c}$-$\arm{a}, tile scale & \textbf{\roVca{}} & \textbf{\roPca{}} & \textbf{\rcVca{}} & \textbf{\rcPca{}} \\
+\quad lower 95\% & \roVcaLo{} & \roPcaLo{} & \rcVcaLo{} & \rcPcaLo{} \\
+\quad upper 95\% & \roVcaHi{} & \roPcaHi{} & \rcVcaHi{} & \rcPcaHi{} \\
+\arm{f}$-$\arm{a}, tile scale & \roVfa{} & \roPfa{} & \rcVfa{} & \rcPfa{} \\
+\arm{c}$-$\arm{f}, tile scale & \roVcf{} & \roPcf{} & \rcVcf{} & \rcPcf{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{SegEarth-OV: the Vaihingen loss was resolution.} Every prediction held
+(Table~\ref{tab:scale}). With the tile at its own scale, the window helps on Vaihingen (\roVca{}) and
+the flat-surround cost almost vanishes (\fvOfa{}~\(\to\)~\roVfa{}). On Potsdam the gain holds
+(\roPca{}) but is smaller than at the published resize, which we did not predict: there the
+half-resolution window beats the matched one (\roPcc{} [\roPccLo{}, \roPccHi{}]). The coarse view
+helps the large classes (building \roPbldHalf{} against \roPbldRs{} IoU) and hurts the smallest (car
+\roPcarHalf{} against \roPcarRs{}), so the recorded Potsdam gain of \fpOca{} is part neighbourhood,
+part a coarser view.
+
+\textbf{ConInfer: the gain does not survive.} Both main predictions failed. At matched scale the
+window costs \rcVca{} on Vaihingen and \rcPca{} on Potsdam. The flat surround falls far below its
+published-resize value too (\rcVff{} and \rcPff{}), although it carries no information about the
+tile: on Vaihingen building drops from \rcVbldA{} to \rcVbldF{} IoU and car from \rcVcarA{} to
+\rcVcarF{}. Our reading, not tested: ConInfer has no sliding window, so at \(896^2\) its two
+encoders and its mixture run on twice the patch grid they were configured for, and the larger
+input degrades ConInfer by itself. Inside that regime the real neighbourhood still beats a flat
+surround (\rcVcf{}, \rcPcf{}). For ConInfer, matched tile scale and its own operating point cannot
+be had at once, and its recorded context gain cannot be separated from the change of scale.
+
+\textbf{What this means for the SAM~3 pipelines.} Their window also lowers the tile's scale, from a
+two-fold upsampling to about native, and nothing equivalent can be tested because they resize every
+input to \(1008^2\). Arm \arm{f} prices it: \potFA{} and \vaiFA{} for SAM~3 on the full splits (both
+intervals include 0), \fpPfa{} and \fvPfa{} for ProC-SAM3. Their window gains are measured despite
+this cost, not at matched scale.
+
+\subsection{A third benchmark without a released layout: LoveDA}
+\label{sec:loveda}
+
+LoveDA ships \(1024^2\) tiles with no positions. We reassembled its \ldVal{} val tiles by matching
+tile edges (mutual best match with a ratio test, the threshold fixed on two controls with known
+answers, LoveDA tiles cut into quadrants and Potsdam, before any real tile was matched): \ldTwoByTwo\%
+of val tiles lie in a complete \(2\times2\) block and all \ldSquares{} closed squares are consistent.
+Context comes from val tiles only. The \ldN{} tiles with a complete \(3\times3\) val neighbourhood
+were run through SAM~3 with windows of \(2048^2\) (arms \arm{a}, \arm{f}, \arm{c}) and \(1536^2\)
+(\arm{f}, \arm{c}); arm \arm{a} reproduces the recorded cache exactly (\ldA{} against \ldA{}).
+Intervals use \ldBlocks{} spatial blocks of \(4\times4\) tiles, since only four reassembled components
+hold eligible tiles.
+
+\begin{table}[t]
+\centering
+\caption{SAM~3 on LoveDA val, \ldN{} tiles, real-class mIoU (catch-all excluded) and full mIoU.
+Intervals: delete-one-block jackknife, 95\%.}
+\label{tab:loveda}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c c}
+\toprule
+ & real-class & full \\
+\midrule
+\arm{a} tile alone & \ldA{} & \ldAfull{} \\
+\arm{c} real window, \(2048^2\) & \ldC{} & \ldCfull{} \\
+\arm{c} real window, \(1536^2\) & \ldCs{} & \ldCsfull{} \\
+\arm{c}$-$\arm{f}, \(2048^2\) & \textbf{\ldCF{}} [\ldCFlo{}, \ldCFhi{}] & \\
+\arm{c}$-$\arm{a}, \(2048^2\) & \ldCA{} [\ldCAlo{}, \ldCAhi{}] & \ldCAfull{} [\ldCAfullLo{}, \ldCAfullHi{}] \\
+\arm{c}$-$\arm{a}, \(1536^2\) & \ldCsA{} [\ldCsAlo{}, \ldCsAhi{}] & \\
+\arm{f}$-$\arm{a}, \(2048^2\) & \ldFA{} [\ldFAlo{}, \ldFAhi{}] & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pre-registered content gain holds (Table~\ref{tab:loveda}): the real neighbourhood beats a flat
+surround by \ldCF{}, in all four components and at \(1536^2\) too (\ldCsFs{}). It lands on road
+(\ldRoadCF{} IoU), water (\ldWaterCF{}) and barren land (\ldBarrenCF{}). The window does not beat the
+tile alone at either size. SAM~3 sees a LoveDA tile at about native scale and a \(2048^2\) window at
+half, so the flat surround already costs \ldFA{}, mostly on the large-area classes (agricultural
+\ldAgriFA{}, forest \ldForestFA{}). On Potsdam and Vaihingen the same two-fold window moved the
+\(512^2\) tile from a two-fold upsampling to about native scale, which is why it paid there. On the
+full metric the window is worse than the tile alone (\ldCAfull{}), because the catch-all
+\emph{background} falls from \ldBgA{} to \ldBgC{} IoU: \ldBgFA{} with the flat surround and a further
+\ldBgCF{} from the real neighbourhood. We read the second part as the assimilation of
+\S\ref{sec:spill}, real classes in the window claiming pixels the tile alone leaves as background,
+but the run did not record presence scores, so this is not measured.
+
+% =====================================================================
+\section{The hazard: a misleading surround}
+\label{sec:spill}
+
+If the frame changes what a pipeline says about the tile, a misleading frame should change it
+wrongly. For each interior tile and each real class \(k\) we build two frames: \(H_k\), the tile
+inside a ring rich in \(k\), and \(L_k\), the tile inside a ring with at most 1\% of \(k\). Rings are
+cut from \emph{other} source images; their labels are used only to choose them. Only the tile's
+pixels are scored. Spillover is
+\[
+S_k = \mathrm{FP}_k(H_k) - \mathrm{FP}_k(L_k),
+\]
+where \(\mathrm{FP}_k\) is the share of the tile's non-\(k\) pixels labelled \(k\). For SAM~3 we
+record \(P_{\text{fused}}\) and \(S_{\text{pres}}\) for every frame, which splits \(S_k\) exactly into a
+presence part and a dense part (0 pixels differ from the pipeline).
+
+\begin{table*}[t]
+\centering
+\caption{Spillover \(S_k\) (percentage points) for four pipelines on identical tiles and surrounds.
+Bold: 95\% jackknife interval excludes 0. Positive: the surround's class is painted onto the tile;
+negative: it is suppressed.}
+\label{tab:spillfam}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l cccc | cccc}
+\toprule
+ & \multicolumn{4}{c|}{Potsdam (\fpTiles{} tiles)} & \multicolumn{4}{c}{Vaihingen (\fvTiles{} tiles)} \\
+class & SAM~3 & ProC-SAM3 & SegEarth-OV & ConInfer & SAM~3 & ProC-SAM3 & SegEarth-OV & ConInfer \\
+\midrule
+road     & \kpSroad{} & \kpProad{} & \kpOroad{} & \kpCroad{} & \kvSroad{} & \kvProad{} & \kvOroad{} & \kvCroad{} \\
+building & \kpSbld{} & \kpPbld{} & \kpObld{} & \kpCbld{} & \kvSbld{} & \kvPbld{} & \kvObld{} & \kvCbld{} \\
+grass    & \kpSgrass{} & \kpPgrass{} & \kpOgrass{} & \kpCgrass{} & \kvSgrass{} & \kvPgrass{} & \kvOgrass{} & \kvCgrass{} \\
+tree     & \kpStree{} & \kpPtree{} & \kpOtree{} & \kpCtree{} & \kvStree{} & \kvPtree{} & \kvOtree{} & \kvCtree{} \\
+car      & \kpScar{} & \kpPcar{} & \kpOcar{} & \kpCcar{} & \kvScar{} & \kvPcar{} & \kvOcar{} & \kvCcar{} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{SAM~3 assimilates.} On the full Potsdam pilot (\spTiles{} tiles) grass spills by \spGrass{}\pp{}
+[\spGrassLo{}, \spGrassHi{}] and building by \spBld{} [\spBldLo{}, \spBldHi{}]; road, tree and car do
+not, so the pre-registered headline, three spilling classes, failed with two. The effect is as large
+in the inner \(256^2\), at least 128\,px from any transplanted pixel (grass \spGrassIn{}, building
+\spBldIn{}), so it is not a seam effect. It creates absent classes: on the \spGrassHalN{} tiles with
+no grass, a grass-rich ring raises the grass-labelled share of the tile by \spGrassHal{}\pp{}; on the
+\spBldHalN{} building-free tiles, a building-rich ring adds \spBldHal{}\pp{} of building. The same
+frames raise grass recall by \spGrassRec{}: the lever that real context pulls in \S\ref{sec:context}
+is the one a misleading context pulls the wrong way. Building's spillover goes through the presence
+gate (\spBldGate{} gate, \spBldDense{} dense), grass's mostly through the dense evidence
+(\spGrassGate{} gate, \spGrassDense{} dense). Tree and car do not spill, although a tree-rich ring
+raises tree's presence most (\spTreePres{}).
+
+On Vaihingen the pre-registered prediction, grass and building spill while tree and car do not, held:
+the class pattern replicates across a sensor and city change with identical prompts. The size and
+route do not. Effects are \svSmaller{} times smaller, partly from dose (no Vaihingen window is free of
+road or building, so their poor surrounds keep \svPoorShare{}\% of the class), and the route flips:
+building now spills through the dense evidence (\svBldDense{} dense, \svBldGate{} gate, its presence
+moving by \svBldPres{}), grass through the gate (\svGrassGate{} gate, \svGrassDense{} dense). The
+helpful side replicates exactly: a grass-rich ring raises grass recall by \svGrassRec{}.
+
+\textbf{ProC-SAM3 assimilates too,} so the hazard belongs to SAM~3 rather than to SegEarth-OV3's code:
+on Potsdam it spills the same two classes by similar amounts and leaves the same two immune, as
+pre-registered. On Vaihingen it spills building and road but not grass, so that prediction, written
+as ``grass and building'', failed.
+
+\textbf{ConInfer contrasts.} We had predicted, with low confidence, that ConInfer would spill grass.
+It does the opposite for every class on Potsdam: a surround rich in \(k\) makes it predict \(k\)
+\emph{less} on the tile, by up to \kpCtree{}\pp{} for tree. The effect is a hazard of its own: a
+grass-rich surround cuts the tile's own grass recall by \cnGrassRecAbs{} points and a tree-rich one
+its tree recall by \cnTreeRecAbs{} (building \cnBldRec{}), and the suppression is as large in the
+inner \(256^2\) (tree \cnTreeInP{}). We
+then pre-registered it for Vaihingen, where four of five classes contrast (tree \kvCtree{}, its own
+building recall \cnBldRecV{}). Our reading, not tested: a mixture fitted over the whole frame lets
+the surround dominate the components, and the tile's pixels are assigned to them.
+
+\textbf{SegEarth-OV moves little.} On Potsdam no class moves by more than \ccCmax{}\pp{} and none is
+significant, and its recall of the surround's class moves by at most \ovRecMax{} points. On Vaihingen
+it spills grass slightly (\kvOgrass{}) and contrasts building (\kvObld{}), so our pre-registered
+``no class spills'' failed there. Its effects remain the smallest of the four.
+
+\textbf{Reading across pipelines} (post hoc). The two pipelines with a frame-level component, SAM~3's
+presence gate and global attention, ConInfer's whole-frame mixture, are the two whose tile labels
+follow the surround, in opposite directions. The pipeline that only classifies local windows is
+nearly unaffected, although at \ccClipRes{}\,px each of its \(224^2\) windows spans the whole tile and
+the rings fall inside them. The difference is not how much surround a pipeline sees but whether
+evidence from the surround becomes a label inside the tile.
+
+% =====================================================================
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+\textbf{What should change in evaluation.} Tile-isolated scores on these benchmarks understate what
+the SAM~3 pipelines achieve when the orthophoto is available, by several mIoU, and the real
+neighbourhood beats a neutral surround for all four pipelines we tested. Benchmarks could report a
+context-aware protocol beside the tile protocol: predict on the surrounding window, score the tile.
+Three conditions follow from \S\ref{sec:family} and \S\ref{sec:scale}. The protocol must say at what
+scale the tile is seen, because a fixed input size silently halves it (SegEarth-OV on Vaihingen,
+\fvOca{} at the published resize, \roVca{} at the tile's scale). It must report a neutral-surround
+arm, which prices the scale change. And it cannot be applied blindly to every pipeline: ConInfer
+degrades on the larger input whatever surrounds the tile. No label crosses a tile boundary in this
+protocol, but it is a different inference protocol, to be reported beside the published numbers
+rather than mixed into a leaderboard with them.
+
+\textbf{A batch is context too.} ConInfer's per-tile predictions depend on the tiles batched with
+it (\bpAbA{} on Potsdam, \bvAbA{} on Vaihingen). Any method that fits statistics over its input
+batch is evaluated under a context set by the dataloader, and its numbers should state the batch
+size and order.
+
+\textbf{What should change in deployment.} Context should come from the real neighbourhood. For
+SAM~3 a wrong neighbourhood is worse than none for buildings and roads (\S\ref{sec:controls}) and can
+paint absent classes; for ConInfer a surround rich in a class erases that class on the tile
+(\S\ref{sec:spill}). Any scheme that supplies context by retrieval or mosaicking inherits these
+risks; the random same-city surround of arm \arm{e} is the measured reference for such schemes with
+SAM~3 on Potsdam, \potEF{} over a flat surround and \potCE{} short of the true one.
+
+\textbf{Predictions that failed.} The point estimate for SAM~3's context gain on Potsdam was
+\kOneLow{} times too low; mirror padding was predicted to be neutral and cost \potBAabs{}; car was
+predicted not to gain and gained \potCarCA{}; tree was predicted to need its own neighbourhood most
+and needs it least; presence was predicted to carry half the gain and carries none of it; three
+spilling classes were predicted on Potsdam and two were found; building's gate route did not
+replicate on Vaihingen; the CLIP pipeline was predicted to gain less than half as much as SAM~3
+on Potsdam and gains about as much; ConInfer was predicted to spill and contrasts instead; on
+Vaihingen the window was predicted to help all four pipelines and fails for SegEarth-OV, ProC-SAM3
+was predicted to spill grass and does not, and SegEarth-OV was predicted not to spill and spills
+grass slightly; ConInfer's gain was predicted to survive matched scale on both datasets and survives
+on neither; on LoveDA the window was predicted (with low confidence) to beat the tile alone at
+\(2048^2\) and at \(1536^2\), and does at neither. One gate failed narrowly (the search-subsample check of the Potsdam calibration fit,
+\gOneVal{} against a \gOneBar{} bar, which affects the search and not the scores). All are recorded
+in the pre-registration files.
+
+\textbf{Limitations.} Two orthophoto datasets from one benchmark family, and one benchmark (LoveDA)
+whose layout we recovered ourselves, for SAM~3 only; on LoveDA only 4 reassembled components hold
+eligible tiles, so its intervals use spatial blocks and may be anti-conservative. The window gain for the SAM~3
+pipelines is measured at the scale their resize imposes, not at the tile's own scale, which they do
+not allow. ConInfer's context gain cannot be separated from scale with its unmodified code. The
+architectural readings (frame-level gating, global attention and a whole-frame mixture as the source
+of the hazard; ConInfer's degradation at \(896^2\)) are interpretations of differences between
+pipelines, not ablations of components. Spillover on Vaihingen is weakened for road and building by
+the absence of class-free surrounds. Spillover surrounds are chosen with donor labels; this is a
+measurement device, never an inference input.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Cutting an orthophoto into tiles removes information that training-free open-vocabulary pipelines
+use. Restoring the true neighbourhood is worth \potCevalGain{} mIoU on Potsdam and \vaiCevalGain{} on
+Vaihingen for SAM~3 with no labels, and composes with calibration. Across four pipelines the real
+neighbourhood beats a neutral surround everywhere, but what a pipeline gains from a larger frame
+depends on how it resizes that frame, so a context-aware protocol must fix the tile's scale. The
+neighbourhood is also a channel for error, with opposite signatures: SAM~3 reports classes the tile
+does not contain, and ConInfer loses classes it does. On a benchmark whose tiles already fill the
+model's input (LoveDA), the neighbourhood still carries information but a larger window spends it on
+resolution. Benchmarks should measure both the gain and the hazard.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

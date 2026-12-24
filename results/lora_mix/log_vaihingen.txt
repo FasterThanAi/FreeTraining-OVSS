@@ -1,0 +1,25 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 vaihingen d0: LR H 48.06 land 57.70, G H 78.57 land 78.42, P H 73.71 land 73.13, SLR H 71.14 land 71.86, DLR H 78.49 land 78.60, PCS H 79.40 land 79.26; lambda* [1, 0, 1, 2, 1, 1] (1416 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 vaihingen d1: LR H 74.77 land 75.25, G H 79.38 land 79.20, P H 73.39 land 72.79, SLR H 77.39 land 77.32, DLR H 78.08 land 78.10, PCS H 80.14 land 79.90; lambda* [1, 1, 2, 2, 0, 2] (1393 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 vaihingen d2: LR H 52.25 land 59.10, G H 78.57 land 78.60, P H 72.95 land 72.35, SLR H 72.65 land 72.88, DLR H 77.66 land 77.70, PCS H 79.68 land 79.54; lambda* [1, 0, 1, 1, 2, 2] (1341 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 vaihingen d0: LR H 0.00 land 81.49, G H 0.00 land 80.32, P H 0.00 land 73.77, PCS H 0.00 land 81.60; lambda* [2, 1, 2, 2, 2, 2] (1505 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 vaihingen d1: LR H 0.00 land 81.16, G H 0.00 land 79.92, P H 0.00 land 73.51, PCS H 0.00 land 81.37; lambda* [2, 1, 1, 2, 2, 2] (1468 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 vaihingen d2: LR H 0.00 land 80.93, G H 0.00 land 80.20, P H 0.00 land 73.43, PCS H 0.00 land 81.25; lambda* [2, 1, 2, 1, 2, 2] (1478 s)

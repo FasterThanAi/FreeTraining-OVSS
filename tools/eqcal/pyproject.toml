@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eqcal"
+version = "0.1.0"
+description = "Equal-calibration evaluation of training-free open-vocabulary segmentation"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["numpy"]
+license = {text = "MIT"}
+
+[project.scripts]
+eqcal = "eqcal.__main__:main"
+
+[tool.setuptools]
+packages = ["eqcal"]

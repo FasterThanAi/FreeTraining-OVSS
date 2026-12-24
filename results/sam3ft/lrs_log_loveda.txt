@@ -1,0 +1,22 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 fits: published alpha 0.0 (Stage C 0.0), fine-tuned alpha 0.0; objectives FT 56.19 56.08 54.61 53.13 50.28 46.82
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 56.79, FTh 56.79, FSr 49.78 (EV 300 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 51.24 52.40 53.17 53.50 52.55 51.38
+  loveda d1 G-rep': fused (published) at Stage C's alpha 52.61 vs Stage C 52.48
+    loveda d1 n25: FTS 53.15, FTh 52.81, FSr 52.61 (EV 300 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.0; objectives FT 56.99 56.76 56.28 55.30 53.59 51.46
+  loveda d2 G-rep': fused (published) at Stage C's alpha 55.06 vs Stage C 55.11
+    loveda d2 n25: FTS 51.95, FTh 51.95, FSr 55.06 (EV 300 tiles)

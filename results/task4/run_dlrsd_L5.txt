@@ -1,0 +1,10 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L5: FT_B 36.44, FT_A 36.80 (EV 300 tiles); 3.72 s/step, peak 13084 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L5: FT_B 42.31, FT_A 42.00 (EV 300 tiles); 3.94 s/step, peak 13084 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L5: FT_B 42.08, FT_A 41.86 (EV 300 tiles); 3.59 s/step, peak 13084 MB

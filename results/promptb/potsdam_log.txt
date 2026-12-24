@@ -1,0 +1,148 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000
+  potsdam draw 0 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.17350 (47 s)
+      step 100/250: mean BCE 0.14611 (95 s)
+      step 150/250: mean BCE 0.13447 (142 s)
+      step 200/250: mean BCE 0.12570 (190 s)
+      step 250/250: mean BCE 0.11824 (237 s)
+    potsdam draw 0 n5: L_B 69.36, L_A 69.58 (EV 300 tiles)
+  potsdam draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.21066 (47 s)
+      step 100/250: mean BCE 0.17602 (95 s)
+      step 150/250: mean BCE 0.16251 (142 s)
+      step 200/250: mean BCE 0.15501 (189 s)
+      step 250/250: mean BCE 0.14932 (236 s)
+    potsdam draw 0 n25: L_B 69.64, L_A 69.51 (EV 300 tiles)
+  potsdam draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.24184 (94 s)
+      step 200/500: mean BCE 0.19678 (188 s)
+      step 300/500: mean BCE 0.17434 (283 s)
+      step 400/500: mean BCE 0.16081 (377 s)
+      step 500/500: mean BCE 0.15522 (472 s)
+    potsdam draw 0 n50: L_B 72.53, L_A 72.45 (EV 300 tiles)
+  potsdam draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.21359 (189 s)
+      step 400/1000: mean BCE 0.17424 (378 s)
+      step 600/1000: mean BCE 0.16092 (566 s)
+      step 800/1000: mean BCE 0.15295 (754 s)
+      step 1000/1000: mean BCE 0.14654 (944 s)
+    potsdam draw 0 n100: L_B 72.86, L_A 73.67 (EV 300 tiles)
+  potsdam draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.22072 (188 s)
+      step 400/1000: mean BCE 0.17605 (377 s)
+      step 600/1000: mean BCE 0.16334 (565 s)
+      step 800/1000: mean BCE 0.15616 (753 s)
+      step 1000/1000: mean BCE 0.15072 (942 s)
+    potsdam draw 0 n200: L_B 73.87, L_A 73.88 (EV 300 tiles)
+  potsdam draw 0 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.38823 (144 s)
+      step 400/1000: mean BCE 0.30411 (288 s)
+      step 600/1000: mean BCE 0.28306 (433 s)
+      step 800/1000: mean BCE 0.27100 (577 s)
+      step 1000/1000: mean BCE 0.26171 (722 s)
+    potsdam draw 0 U: L_B 72.21, L_A 72.18 (EV 300 tiles)
+  potsdam draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.20066 (47 s)
+      step 100/250: mean BCE 0.16945 (93 s)
+      step 150/250: mean BCE 0.15533 (140 s)
+      step 200/250: mean BCE 0.14672 (187 s)
+      step 250/250: mean BCE 0.13933 (235 s)
+    potsdam draw 1 n5: L_B 73.00, L_A 72.66 (EV 300 tiles)
+  potsdam draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.28282 (47 s)
+      step 100/250: mean BCE 0.25002 (93 s)
+      step 150/250: mean BCE 0.23169 (140 s)
+      step 200/250: mean BCE 0.19332 (186 s)
+      step 250/250: mean BCE 0.18528 (233 s)
+    potsdam draw 1 n25: L_B 68.36, L_A 71.09 (EV 300 tiles)
+  potsdam draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.25126 (94 s)
+      step 200/500: mean BCE 0.21518 (187 s)
+      step 300/500: mean BCE 0.19961 (281 s)
+      step 400/500: mean BCE 0.17710 (375 s)
+      step 500/500: mean BCE 0.16970 (468 s)
+    potsdam draw 1 n50: L_B 71.69, L_A 73.87 (EV 300 tiles)
+  potsdam draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.23547 (188 s)
+      step 400/1000: mean BCE 0.20018 (375 s)
+      step 600/1000: mean BCE 0.18192 (562 s)
+      step 800/1000: mean BCE 0.17067 (748 s)
+      step 1000/1000: mean BCE 0.16253 (936 s)
+    potsdam draw 1 n100: L_B 74.37, L_A 74.69 (EV 300 tiles)
+  potsdam draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.24428 (188 s)
+      step 400/1000: mean BCE 0.19812 (377 s)
+      step 600/1000: mean BCE 0.18380 (564 s)
+      step 800/1000: mean BCE 0.17387 (752 s)
+      step 1000/1000: mean BCE 0.16720 (939 s)
+    potsdam draw 1 n200: L_B 74.61, L_A 74.40 (EV 300 tiles)
+  potsdam draw 1 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.37967 (144 s)
+      step 400/1000: mean BCE 0.30576 (288 s)
+      step 600/1000: mean BCE 0.28366 (432 s)
+      step 800/1000: mean BCE 0.26881 (575 s)
+      step 1000/1000: mean BCE 0.25704 (719 s)
+    potsdam draw 1 U: L_B 74.20, L_A 74.14 (EV 300 tiles)
+  potsdam draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.19737 (47 s)
+      step 100/250: mean BCE 0.16429 (95 s)
+      step 150/250: mean BCE 0.15241 (142 s)
+      step 200/250: mean BCE 0.14504 (190 s)
+      step 250/250: mean BCE 0.13997 (237 s)
+    potsdam draw 2 n5: L_B 64.71, L_A 69.91 (EV 300 tiles)
+  potsdam draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.22347 (47 s)
+      step 100/250: mean BCE 0.18075 (94 s)
+      step 150/250: mean BCE 0.16163 (141 s)
+      step 200/250: mean BCE 0.15504 (188 s)
+      step 250/250: mean BCE 0.15107 (236 s)
+    potsdam draw 2 n25: L_B 71.02, L_A 70.95 (EV 300 tiles)
+  potsdam draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.21731 (94 s)
+      step 200/500: mean BCE 0.17586 (188 s)
+      step 300/500: mean BCE 0.16096 (282 s)
+      step 400/500: mean BCE 0.15330 (377 s)
+      step 500/500: mean BCE 0.14968 (470 s)
+    potsdam draw 2 n50: L_B 72.29, L_A 72.33 (EV 300 tiles)
+  potsdam draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.20249 (189 s)
+      step 400/1000: mean BCE 0.15950 (378 s)
+      step 600/1000: mean BCE 0.14671 (568 s)
+      step 800/1000: mean BCE 0.14117 (757 s)
+      step 1000/1000: mean BCE 0.13641 (947 s)
+    potsdam draw 2 n100: L_B 74.55, L_A 74.40 (EV 300 tiles)
+  potsdam draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.19609 (189 s)
+      step 400/1000: mean BCE 0.16154 (379 s)
+      step 600/1000: mean BCE 0.15168 (567 s)
+      step 800/1000: mean BCE 0.14624 (756 s)
+      step 1000/1000: mean BCE 0.14148 (945 s)
+    potsdam draw 2 n200: L_B 74.96, L_A 74.77 (EV 300 tiles)
+  potsdam draw 2 U: 200 tiles, 1000 steps, unseen ['building', 'car']
+      step 200/1000: mean BCE 0.34747 (144 s)
+      step 400/1000: mean BCE 0.27280 (289 s)
+      step 600/1000: mean BCE 0.25619 (434 s)
+      step 800/1000: mean BCE 0.24650 (579 s)
+      step 1000/1000: mean BCE 0.23720 (724 s)
+    potsdam draw 2 U: L_B 72.25, L_A 72.29 (EV 300 tiles)
+TRAIN potsdam DONE
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000
+  potsdam draw 0 n5: done before
+  potsdam draw 0 n25: done before
+  potsdam draw 0 n50: done before
+  potsdam draw 0 n100: done before
+  potsdam draw 0 n200: done before
+  potsdam draw 0 U: done before
+  potsdam draw 1 n5: done before
+  potsdam draw 1 n25: done before
+  potsdam draw 1 n50: done before
+  potsdam draw 1 n100: done before
+  potsdam draw 1 n200: done before
+  potsdam draw 1 U: done before
+  potsdam draw 2 n5: done before
+  potsdam draw 2 n25: done before
+  potsdam draw 2 n50: done before
+  potsdam draw 2 n100: done before
+  potsdam draw 2 n200: done before
+  potsdam draw 2 U: done before
+TRAIN potsdam DONE

@@ -52,7 +52,12 @@ from mmengine.runner import Runner
 # configs use paths relative to it and because the repo VENDORS open_clip and
 # dinov3 -- the local copies must win over anything pip installed.
 sys.path.insert(0, str(Path.cwd()))
-import segearth_segmentor          # noqa: F401,E402  (registers SegEarthSegmentation)
+if (Path.cwd() / 'segearth_segmentor.py').is_file():
+    import segearth_segmentor      # noqa: F401,E402  (registers SegEarthSegmentation)
+elif (Path.cwd() / 'segmentor.py').is_file():
+    import segmentor               # noqa: F401,E402  (RSCLIP's repo: registers RSCLIPSegmentation)
+else:
+    raise SystemExit('run from a SegEarth-OV, ConInfer or RSCLIP checkout (no segmentor module in cwd)')
 import custom_datasets             # noqa: F401,E402
 try:                               # absent in the upstream SegEarth-OV repo
     import ConInfer_segmentor      # noqa: F401,E402
@@ -156,6 +161,19 @@ def dump(ds):
     if k_ > 1:                      # cache-only subsample; everything above stayed full-res
         conf, vals, idxs, gt_ours, lg = (conf[::k_, ::k_], vals[:, ::k_, ::k_], idxs[:, ::k_, ::k_],
                                          gt_ours[::k_, ::k_], lg[:, ::k_, ::k_])
+    if st.get('hist_only'):
+        # ⭐ HISTOGRAM-ONLY (prereg/predict_resolvability_phase2.md). Exactly what
+        # resolve_test.py derives from a --cache-full cache: scores rounded to float16 (as
+        # the full cache stores them), argmax, raw winner score binned into 200, on this
+        # grid. ~40 KB per tile instead of a (C, H, W) stack. Observation-only as before.
+        from resolve_test import tile_hist
+        H, digest = tile_hist(lg.cpu().numpy(), gt_ours.cpu().numpy())
+        np.savez_compressed(st['out'] / f'{stem}.npz', hist=H.astype(np.int32), gt_digest=digest,
+                            classes=np.array(st['classes']))
+        st['n'] += 1
+        if st['n'] % 250 == 0:
+            print(f'  cached {st["n"]}')
+        return
     np.savez_compressed(
         st['out'] / f'{stem}.npz',
         conf=conf.cpu().numpy().astype(np.float16),
@@ -194,7 +212,14 @@ def main():
                          'The reported mIoU and the rule check stay at full resolution. A uniform '
                          'subsample of the (score, label) joint distribution: no interpolation. '
                          'Verified on UAVid at k=4: published-tau row 55.49 vs 55.48.')
+    ap.add_argument('--hist-only', action='store_true',
+                    help='write only each tile\'s (gt, pred, 200-bin conf) histogram on the --cache-stride '
+                         'grid, from float16-rounded scores: what a published-setting (rung A) comparison '
+                         'needs, ~40 KB/tile. Exclusive with --cache-full. Default behaviour unchanged.')
     args = ap.parse_args()
+    if args.hist_only and args.cache_full:
+        raise SystemExit('--hist-only and --cache-full are exclusive')
+    STATE['hist_only'] = args.hist_only
     if args.cache_stride < 1:
         raise SystemExit('--cache-stride must be >= 1')
     STATE['full'] = args.cache_full
@@ -292,6 +317,7 @@ def main():
     import json
     (out / '_meta.json').write_text(json.dumps(dict(
         bg_idx=st['bg'], prob_thd=st['thd'], classes=st['classes'], stride=st.get('stride', 1),
+        hist_only=bool(st.get('hist_only')),
         cfg_options=args.cfg_options,
         config=args.config, tiles=st['n'], source=cls.__name__,
         adaptive_conv=ADAPTIVE_CONV), indent=1))

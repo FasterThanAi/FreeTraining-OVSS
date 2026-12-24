@@ -1,0 +1,79 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.05357, grad norm 0.175, lr x0.014 (525 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n25: FT_B 68.49, FT_A 68.36 (EV 70 tiles); 2.10 s/step, peak 5780 MB
+      step 250/250: mean BCE 0.05341, grad norm 0.690, lr x0.014 (485 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n25: FT_B 68.95, FT_A 68.93 (EV 70 tiles); 1.94 s/step, peak 5777 MB
+      step 250/250: mean BCE 0.05310, grad norm 0.220, lr x0.014 (503 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n25: FT_B 68.61, FT_A 68.45 (EV 70 tiles); 2.01 s/step, peak 5777 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.02210, grad norm 0.117, lr x0.014 (497 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n5: FT_B 67.08, FT_A 66.77 (EV 70 tiles); 1.99 s/step, peak 5779 MB
+      step 1000/1000: mean BCE 0.06251, grad norm 0.180, lr x0.007 (1947 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n200: FT_B 71.75, FT_A 71.74 (EV 70 tiles); 1.95 s/step, peak 5777 MB
+      step 250/250: mean BCE 0.02360, grad norm 0.098, lr x0.014 (477 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n5: FT_B 65.56, FT_A 65.96 (EV 70 tiles); 1.91 s/step, peak 5778 MB
+      step 1000/1000: mean BCE 0.06192, grad norm 1.295, lr x0.007 (2103 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n200: FT_B 71.09, FT_A 70.95 (EV 70 tiles); 2.10 s/step, peak 5777 MB
+      step 250/250: mean BCE 0.02227, grad norm 0.023, lr x0.014 (467 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n5: FT_B 64.96, FT_A 64.92 (EV 70 tiles); 1.87 s/step, peak 5777 MB
+      step 1000/1000: mean BCE 0.06263, grad norm 2.748, lr x0.007 (2034 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n200: FT_B 70.83, FT_A 70.88 (EV 70 tiles); 2.03 s/step, peak 5777 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1000/1000: mean BCE 0.04903, grad norm 0.163, lr x0.007 (1793 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 U: FT_B 63.69, FT_A 63.68 (EV 70 tiles); 1.79 s/step, peak 5779 MB
+      step 1000/1000: mean BCE 0.04892, grad norm 0.192, lr x0.007 (1417 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 U: FT_B 61.76, FT_A 61.76 (EV 70 tiles); 1.42 s/step, peak 5776 MB
+      step 1000/1000: mean BCE 0.04872, grad norm 0.371, lr x0.007 (1512 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 U: FT_B 62.08, FT_A 62.10 (EV 70 tiles); 1.51 s/step, peak 5776 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.04724, grad norm 0.212, lr x0.014 (550 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 E25: FT_B 68.67, FT_A 68.54 (EV 70 tiles); 2.20 s/step, peak 8597 MB
+      step 250/250: mean BCE 0.04810, grad norm 0.090, lr x0.014 (508 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 E25: FT_B 69.62, FT_A 69.59 (EV 70 tiles); 2.03 s/step, peak 8572 MB
+      step 250/250: mean BCE 0.04623, grad norm 0.126, lr x0.014 (520 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 E25: FT_B 69.76, FT_A 69.61 (EV 70 tiles); 2.08 s/step, peak 8572 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.07955, grad norm 0.276, lr x0.014 (516 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 Hlr025: FT_B 67.76, FT_A 67.37 (EV 70 tiles); 2.06 s/step, peak 5779 MB
+      step 250/250: mean BCE 0.04167, grad norm 0.086, lr x0.014 (551 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 Hlr4: FT_B 68.29, FT_A 68.19 (EV 70 tiles); 2.20 s/step, peak 5776 MB
+      step 1000/1000: mean BCE 0.03489, grad norm 0.062, lr x0.007 (1817 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 Hs1000: FT_B 68.46, FT_A 68.39 (EV 70 tiles); 1.82 s/step, peak 5778 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 500/500: mean BCE 0.05711, grad norm 0.185, lr x0.010 (1085 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n50: FT_B 69.71, FT_A 69.65 (EV 70 tiles); 2.17 s/step, peak 5779 MB
+      step 1000/1000: mean BCE 0.05632, grad norm 0.163, lr x0.007 (2148 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n100: FT_B 70.29, FT_A 70.31 (EV 70 tiles); 2.15 s/step, peak 5776 MB
+      step 500/500: mean BCE 0.05322, grad norm 0.406, lr x0.010 (974 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n50: FT_B 69.76, FT_A 69.77 (EV 70 tiles); 1.95 s/step, peak 5777 MB
+      step 1000/1000: mean BCE 0.05461, grad norm 0.211, lr x0.007 (2119 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n100: FT_B 70.15, FT_A 70.20 (EV 70 tiles); 2.12 s/step, peak 5777 MB
+      step 500/500: mean BCE 0.05420, grad norm 0.397, lr x0.010 (893 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n50: FT_B 70.91, FT_A 70.82 (EV 70 tiles); 1.79 s/step, peak 5776 MB
+      step 1000/1000: mean BCE 0.05551, grad norm 0.859, lr x0.007 (2063 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n100: FT_B 70.67, FT_A 70.67 (EV 70 tiles); 2.06 s/step, peak 5776 MB

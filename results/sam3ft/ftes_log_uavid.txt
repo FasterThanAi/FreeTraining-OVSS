@@ -1,0 +1,16 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 70.71 71.13 70.95 69.92 68.30 65.86
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.41 vs Stage C 66.39
+    uavid d0 n25: FTS 71.20, FTh 70.11, FSr 66.41 (EV 70 tiles)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 69.93 70.67 70.84 70.50 69.61 68.15
+  uavid d1 G-rep': fused (published) at Stage C's alpha 66.86 vs Stage C 66.80
+    uavid d1 n25: FTS 71.88, FTh 70.66, FSr 66.86 (EV 70 tiles)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 71.22 72.12 71.70 71.03 69.03 66.50
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.66 vs Stage C 66.65
+    uavid d2 n25: FTS 71.64, FTh 70.67, FSr 66.66 (EV 70 tiles)

@@ -1,0 +1,87 @@
+%==================================================================================================
+\section{Pre-registrations covered by this report}\label{app:prereg}
+Every file below was committed before its run; the commit is the timestamp. Failed predictions are reported as
+failed in the text and in the papers' ``failed predictions'' sections.
+\input{app_prereg_part1}
+\subsection{Part II (5 -- 30 November)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}\toprule
+file (\texttt{prereg/predict\_\dots.md}) & date & outcome\\\midrule
+mapctx\_phase0 / 0b / 1 & 5--6 Nov & P1, P2, P5 held, P3, P4 failed; B3--B5 held, B1, B2 failed; I1--I6 failed; closed\\
+audit\_finish & 6 Nov & LA1, LA2, LA4 held; LA3 failed; cost table\\
+amortcal & 6 Nov & P5 held; P1--P4 failed; closed\\
+xtile\_attn & 6--7 Nov & K1, K2, K4, K6 held; K3, K5 failed\\
+stage0\_ceiling & 7 Nov & S1, C1, C2, S2, Z failed; closed\\
+prompt\_ceiling (Stage A) & 7 Nov & A1, A2 held\\
+prompt\_stageb & 8--9 Nov & B1--B4 held; X failed\\
+prompt\_stagec & 9--11 Nov & C4 held; C1--C3 failed; prompts closed as a method\\
+zero\_label & 10--11 Nov & Z2, Z3, Z6, Z7 held; Z1, Z4, Z5 failed\\
+point\_budget & 11 Nov & P1b--P6 held; P1 failed; closed as a method\\
+specialist\_room & 11 Nov & O1, O4 held; O2, O3 failed\\
+specialist\_tree & 11 Nov & T1--T6 failed\\
+conflict\_rules & 12 Nov & F2--F4 held; F1, F5 failed\\
+specialist\_panel & 12 Nov & M3 held; M1, M2, M4--M6 failed; closed\\
+tile\_select & 12 Nov & S1, S3 held; S2, S4--S7 failed\\
+joint\_fill & 12 Nov & K2, K3 held; K1 failed\\
+joint\_query & 13 Nov & Q5, Q6 held; Q1--Q4 failed; closed\\
+rskt\_price & 12 Nov & T1, T2, T4 held; T3 failed\\
+heo\_audit (Stage D) & 13 Nov & D1, D3, D5 held; D2, D4, D6 failed\\
+combiner & 13 Nov & H0 held; X1--X9 failed; closed\\
+fusion\_ext & 13--14 Nov & K1--K5, U1--U4 held\\
+revision\_cpu & 14 Nov & R1a--R3d held\\
+revision\_gpu (G3, G1, D) & 15--22 Nov & L1--L3, L5, L6, X3, D1--D3 held; L4, X1, X2 failed; amendment A2 (G-rep$'$)\\
+revision\_gpu2 (V, T10) & 15--22 Nov & V1, V5, V6, T1--T5 held; V2--V4 failed; amendments A1--A3 (G-off$'$, G-chunk$'$)\\
+audit\_wave2 amendment A1 (CPR-SAM3) & 16--21 Nov & K0--K4, H, E1, E2 held\\
+sam3\_finetune (F1--F9, A1) & 23--26 Nov & F3--F7 held; F1, F2, F8, F9 failed; A1-1--A1-3 held\\
+sam3ft\_ensemble & 26 Nov & E1, E4, E6 held; E2, E3, E5 failed\\
+sam3ft\_fuse200 & 26--27 Nov & B1--B5 held\\
+sam3ft\_region & 27 Nov & R2--R4 held; R1 failed\\
+sam3ft\_pixels & 27 Nov & X1--X3 held (descriptive)\\
+sam3ft\_scope (phase 0) & 28--29 Nov & Z1--Z6 held\\
+sam3ft\_neg & 29 Nov & N1--N3, N5 held; N4 failed\\
+legend\_swap & 29 Nov & S1, S2 held\\
+concept\_bank & 29 Nov & K1, K2 held (peeking only)\\
+definition\_queries & 29 Nov & M1--M4 held; M5 failed\\
+sam3ft\_anchor (phase 1) & 30 Nov & A1, A3--A5 held; A2 failed; no method claim\\\bottomrule
+\end{tabularx}\end{center}
+
+\section{Sources}\label{app:sources}
+\input{app_sources_part1}
+\subsection{Part II}
+Each Part~II chapter lists its source files on a \texttt{\% SOURCES:} line; \texttt{report\_full/check\_numbers.py}
+verifies that every decimal number in the chapter occurs in one of them.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y@{}}\toprule
+section & result files in the repository\\\midrule
+\ref{sec:v6} & \texttt{results/mapctx/SCORECARD.md}; \texttt{RESEARCH\_DIRECTION\_MAPCTX.md}; \texttt{docs/PROJECT\_HISTORY.md} (review v6)\\
+\ref{sec:la} & \texttt{results/logit\_adjust/SCORECARD.md}; \texttt{results/cost/}; \texttt{results/amortcal/SCORECARD.md}\\
+\ref{sec:xtile} & \texttt{results/xtile/SCORECARD.md}; \texttt{results/stage0/SCORECARD.md}\\
+\ref{sec:stageb} & \texttt{results/prompt/}, \texttt{results/promptb/}, \texttt{results/promptc/}, \texttt{results/zero\_label/} (SCORECARD.md); \texttt{docs/PRIOR\_ART\_PROMPTS.md}\\
+\ref{sec:labels} & \texttt{results/pointbudget/SCORECARD.md}; \texttt{results/tile\_select/SCORECARD.md}\\
+\ref{sec:spec} & \texttt{results/specialist/}, \texttt{results/specialist\_tree/}, \texttt{results/conflict/}, \texttt{results/specialist\_panel/}\\
+\ref{sec:joint} & \texttt{results/joint\_fill/CEILING.md}; \texttt{results/joint\_query/SCORECARD.md}\\
+\ref{sec:ext} & \texttt{results/heo/}, \texttt{results/combiner/}, \texttt{results/rskt/} (SCORECARD.md)\\
+\ref{sec:equal} & \texttt{results/fusion\_ext/}, \texttt{results/revision\_cpu/}; \texttt{docs/REVISION\_PLAN.md}; \texttt{paper\_equal/RESPONSE.md}\\
+\ref{sec:revgpu} & \texttt{results/label\_curve/} (SCORECARD.md, T10\_GATE.md, T10\_GATE2.md, G1\_GATE.md, ALPHA0\_NOTE.md); \texttt{results/unseen25/}; \texttt{results/audit\_wave2/}\\
+\ref{sec:ft} & \texttt{results/sam3ft/} (SCORECARD.md, SCORECARD\_fuse.md, FUSE\_READING.md, P2/P4/P5\_NOTE.md, SCORECARD\_ens.md, SCORECARD\_f200.md, SCORECARD\_region.md, SCORECARD\_pixels.md)\\
+\ref{sec:never} & \texttt{results/sam3ft/} (SCORECARD\_scope.md, SCORECARD\_neg.md, SCORECARD\_anchor.md, ANCHOR\_A2\_CAUSE.md); \texttt{docs/PRIOR\_ART\_SCOPE.md}\\
+\ref{sec:defs} & \texttt{docs/NOVELTY\_ROUND2.md}; \texttt{results/legend\_swap/}, \texttt{results/concept\_bank/}, \texttt{results/definition\_queries/}\\
+\ref{sec:state} & \texttt{docs/DECISIONS.md}; the papers' generated macro files\\\bottomrule
+\end{tabularx}\end{center}
+Figure~\ref{fig:curve} is generated by \texttt{report\_full/make\_figs.py}; Part~I's figures by
+\texttt{explainer/make\_progress\_figures.py}.
+
+\input{app_glossary_part1}
+\subsection*{Terms added in Part II}
+\begin{description}[leftmargin=1.2em,itemsep=1pt]
+\item[cross-fitted] a network trained on one half of the labelled tiles scores the other half, so the fusion weights
+  are fitted on honest (out-of-sample) scores.
+\item[FS / FT / FTS] the network fused with published SAM~3; SAM~3 fine-tuned on the labelled tiles; the fine-tuned
+  model (two halves) fused with the network.
+\item[H] harmonic mean of never-labelled and labelled mIoU.
+\item[kept / recovered] the share of the fine-tune's labelled gain an arm keeps / of its never-labelled loss it wins back.
+\item[never-labelled unit] 200 labelled tiles in which a fixed third of the classes is never labelled.
+\item[peeking] fitted on the tiles it is scored on; used only for ceilings.
+\item[scope] labelled words use the fine-tuned weights, other words the published ones (DitHub's design, two modules).
+\item[anchor] on never-labelled training pixels, the labelled words are trained towards the published model's score.
+\end{description}

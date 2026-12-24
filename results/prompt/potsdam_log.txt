@@ -1,0 +1,20 @@
+  potsdam cache vs record (all 1728 evaluation tiles of seed 0): A 66.003/66.003  B 66.582/66.582  C 71.939/71.939
+  potsdam: 6 classes, 6 query words, conf_thr 0.20, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 0.9967 (bar >= 0.95)
+    peek epoch 1/10: mean BCE 0.24030 (141 s)
+    peek epoch 2/10: mean BCE 0.19666 (283 s)
+    peek epoch 3/10: mean BCE 0.18291 (425 s)
+    peek epoch 4/10: mean BCE 0.17504 (567 s)
+    peek epoch 5/10: mean BCE 0.16914 (709 s)
+    peek epoch 6/10: mean BCE 0.16537 (850 s)
+    peek epoch 7/10: mean BCE 0.16083 (992 s)
+    peek epoch 8/10: mean BCE 0.15755 (1134 s)
+    peek epoch 9/10: mean BCE 0.15475 (1276 s)
+    peek epoch 10/10: mean BCE 0.15238 (1417 s)
+    few epoch 1/5: mean BCE 0.21702 (189 s)
+    few epoch 2/5: mean BCE 0.17585 (377 s)
+    few epoch 3/5: mean BCE 0.16330 (566 s)
+    few epoch 4/5: mean BCE 0.15595 (754 s)
+    few epoch 5/5: mean BCE 0.15183 (943 s)
+PROMPT-CEILING potsdam DONE

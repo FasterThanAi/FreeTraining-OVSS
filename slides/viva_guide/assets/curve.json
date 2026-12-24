@@ -1,0 +1,336 @@
+{
+ "npx_per_tile": 40000,
+ "tiles": 200,
+ "rows": {
+  "water": [
+   {
+    "tau": 0.1,
+    "kept": 728005,
+    "correct": 610911,
+    "truth": 855651,
+    "iou": 62.8,
+    "local_precision": 0.226,
+    "target": 0.386
+   },
+   {
+    "tau": 0.15,
+    "kept": 710882,
+    "correct": 606590,
+    "truth": 855651,
+    "iou": 63.19,
+    "local_precision": 0.263,
+    "target": 0.387
+   },
+   {
+    "tau": 0.175,
+    "kept": 701896,
+    "correct": 604600,
+    "truth": 855651,
+    "iou": 63.45,
+    "local_precision": 0.362,
+    "target": 0.388
+   },
+   {
+    "tau": 0.2,
+    "kept": 692874,
+    "correct": 600529,
+    "truth": 855651,
+    "iou": 63.35,
+    "local_precision": 0.509,
+    "target": 0.388
+   },
+   {
+    "tau": 0.25,
+    "kept": 670439,
+    "correct": 588449,
+    "truth": 855651,
+    "iou": 62.76,
+    "local_precision": 0.64,
+    "target": 0.386
+   },
+   {
+    "tau": 0.3,
+    "kept": 644212,
+    "correct": 567833,
+    "truth": 855651,
+    "iou": 60.92,
+    "local_precision": 0.872,
+    "target": 0.379
+   },
+   {
+    "tau": 0.4,
+    "kept": 612486,
+    "correct": 540025,
+    "truth": 855651,
+    "iou": 58.19,
+    "local_precision": 0.876,
+    "target": 0.368
+   },
+   {
+    "tau": 0.5,
+    "kept": 580116,
+    "correct": 513444,
+    "truth": 855651,
+    "iou": 55.67,
+    "local_precision": 0.727,
+    "target": 0.358
+   },
+   {
+    "tau": 0.565,
+    "kept": 538510,
+    "correct": 478875,
+    "truth": 855651,
+    "iou": 52.32,
+    "local_precision": 0.643,
+    "target": 0.343
+   },
+   {
+    "tau": 0.6,
+    "kept": 500262,
+    "correct": 459399,
+    "truth": 855651,
+    "iou": 51.24,
+    "local_precision": 0.641,
+    "target": 0.339
+   },
+   {
+    "tau": 0.675,
+    "kept": 436523,
+    "correct": 401921,
+    "truth": 855651,
+    "iou": 45.15,
+    "local_precision": 0.94,
+    "target": 0.311
+   },
+   {
+    "tau": 0.75,
+    "kept": 381043,
+    "correct": 351966,
+    "truth": 855651,
+    "iou": 39.78,
+    "local_precision": 0.87,
+    "target": 0.285
+   }
+  ],
+  "road": [
+   {
+    "tau": 0.1,
+    "kept": 502922,
+    "correct": 287185,
+    "truth": 361581,
+    "iou": 49.74,
+    "local_precision": 0.15,
+    "target": 0.332
+   },
+   {
+    "tau": 0.15,
+    "kept": 458704,
+    "correct": 279884,
+    "truth": 361581,
+    "iou": 51.79,
+    "local_precision": 0.21,
+    "target": 0.341
+   },
+   {
+    "tau": 0.175,
+    "kept": 445172,
+    "correct": 276463,
+    "truth": 361581,
+    "iou": 52.13,
+    "local_precision": 0.265,
+    "target": 0.343
+   },
+   {
+    "tau": 0.2,
+    "kept": 435195,
+    "correct": 273715,
+    "truth": 361581,
+    "iou": 52.33,
+    "local_precision": 0.291,
+    "target": 0.344
+   },
+   {
+    "tau": 0.25,
+    "kept": 421393,
+    "correct": 269561,
+    "truth": 361581,
+    "iou": 52.5,
+    "local_precision": 0.307,
+    "target": 0.344
+   },
+   {
+    "tau": 0.3,
+    "kept": 408516,
+    "correct": 264892,
+    "truth": 361581,
+    "iou": 52.43,
+    "local_precision": 0.408,
+    "target": 0.344
+   },
+   {
+    "tau": 0.4,
+    "kept": 390023,
+    "correct": 258151,
+    "truth": 361581,
+    "iou": 52.32,
+    "local_precision": 0.22,
+    "target": 0.343
+   },
+   {
+    "tau": 0.5,
+    "kept": 370909,
+    "correct": 254115,
+    "truth": 361581,
+    "iou": 53.12,
+    "local_precision": 0.194,
+    "target": 0.347
+   },
+   {
+    "tau": 0.565,
+    "kept": 353898,
+    "correct": 249661,
+    "truth": 361581,
+    "iou": 53.6,
+    "local_precision": 0.316,
+    "target": 0.349
+   },
+   {
+    "tau": 0.6,
+    "kept": 346595,
+    "correct": 247612,
+    "truth": 361581,
+    "iou": 53.76,
+    "local_precision": 0.318,
+    "target": 0.35
+   },
+   {
+    "tau": 0.675,
+    "kept": 334371,
+    "correct": 243522,
+    "truth": 361581,
+    "iou": 53.83,
+    "local_precision": 0.331,
+    "target": 0.35
+   },
+   {
+    "tau": 0.75,
+    "kept": 318667,
+    "correct": 237883,
+    "truth": 361581,
+    "iou": 53.78,
+    "local_precision": 0.44,
+    "target": 0.35
+   }
+  ],
+  "agricultural": [
+   {
+    "tau": 0.1,
+    "kept": 3039425,
+    "correct": 1578900,
+    "truth": 2037995,
+    "iou": 45.13,
+    "local_precision": 0.427,
+    "target": 0.311
+   },
+   {
+    "tau": 0.15,
+    "kept": 2953277,
+    "correct": 1548004,
+    "truth": 2037995,
+    "iou": 44.96,
+    "local_precision": 0.111,
+    "target": 0.31
+   },
+   {
+    "tau": 0.175,
+    "kept": 2921944,
+    "correct": 1545128,
+    "truth": 2037995,
+    "iou": 45.25,
+    "local_precision": 0.13,
+    "target": 0.312
+   },
+   {
+    "tau": 0.2,
+    "kept": 2857216,
+    "correct": 1536061,
+    "truth": 2037995,
+    "iou": 45.73,
+    "local_precision": 0.261,
+    "target": 0.314
+   },
+   {
+    "tau": 0.25,
+    "kept": 2707114,
+    "correct": 1497664,
+    "truth": 2037995,
+    "iou": 46.12,
+    "local_precision": 0.158,
+    "target": 0.316
+   },
+   {
+    "tau": 0.3,
+    "kept": 2579009,
+    "correct": 1470242,
+    "truth": 2037995,
+    "iou": 46.72,
+    "local_precision": 0.264,
+    "target": 0.318
+   },
+   {
+    "tau": 0.4,
+    "kept": 2351792,
+    "correct": 1414534,
+    "truth": 2037995,
+    "iou": 47.54,
+    "local_precision": 0.211,
+    "target": 0.322
+   },
+   {
+    "tau": 0.5,
+    "kept": 2048876,
+    "correct": 1358799,
+    "truth": 2037995,
+    "iou": 49.81,
+    "local_precision": 0.174,
+    "target": 0.332
+   },
+   {
+    "tau": 0.565,
+    "kept": 1836977,
+    "correct": 1306771,
+    "truth": 2037995,
+    "iou": 50.88,
+    "local_precision": 0.35,
+    "target": 0.337
+   },
+   {
+    "tau": 0.6,
+    "kept": 1733586,
+    "correct": 1267223,
+    "truth": 2037995,
+    "iou": 50.6,
+    "local_precision": 0.377,
+    "target": 0.336
+   },
+   {
+    "tau": 0.675,
+    "kept": 1397616,
+    "correct": 1129989,
+    "truth": 2037995,
+    "iou": 49.01,
+    "local_precision": 0.554,
+    "target": 0.329
+   },
+   {
+    "tau": 0.75,
+    "kept": 1116206,
+    "correct": 950743,
+    "truth": 2037995,
+    "iou": 43.15,
+    "local_precision": 0.704,
+    "target": 0.301
+   }
+  ]
+ }
+}

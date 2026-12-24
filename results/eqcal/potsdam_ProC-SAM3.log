@@ -1,0 +1,38 @@
+  draw 0: scene-disjoint, calibration from 2 of 14 scenes; 200 calibration, 1728 evaluation tiles
+  draw 1: scene-disjoint, calibration from 2 of 14 scenes; 200 calibration, 1728 evaluation tiles
+  draw 2: scene-disjoint, calibration from 2 of 14 scenes; 200 calibration, 1728 evaluation tiles
+  pass 1: 250/2016
+  pass 1: 500/2016
+  pass 1: 750/2016
+  pass 1: 1000/2016
+  pass 1: 1250/2016
+  pass 1: 1500/2016
+  pass 1: 1750/2016
+  pass 1: 2000/2016
+  pass 1: 2016/2016
+  draw 0: w = [0.59, 0.49, 0.49, 4.16, 0.49, 3.46]
+  draw 1: w = [0.43, 1.25, 0.52, 3.13, 0.43, 2.68]
+  draw 2: w = [0.49, 1.03, 0.52, 3.05, 0.41, 3.05]
+  pass 2: 250/2016
+  pass 2: 500/2016
+  pass 2: 750/2016
+  pass 2: 1000/2016
+  pass 2: 1250/2016
+  pass 2: 1500/2016
+  pass 2: 1750/2016
+  pass 2: 2000/2016
+  pass 2: 2016/2016
+  draw 0: land cover A 66.56 | B 66.97 | C 72.16  (full 58.85 / 59.30 / 63.73)
+  draw 1: land cover A 66.92 | B 66.06 | C 71.82  (full 59.20 / 58.41 / 62.90)
+  draw 2: land cover A 66.32 | B 66.40 | C 72.25  (full 58.41 / 57.48 / 62.79)
+  full mIoU, rung A, all tiles: recorded 58.8287  eqcal 58.8287
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 72.16 eqcal 72.16
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery ≠; land cover C recorded 71.82 eqcal 71.82
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery ≠; land cover C recorded 72.25 eqcal 72.25
+  three-way, per draw: recorded vs fair_eval today vs eqcal
+    draw 1 rung C disc: recorded 7521392  fair_eval today 7521395  eqcal 7521395  (+0.0000% vs recorded)
+    draw 1 rung C newly: recorded 4830828  fair_eval today 4830831  eqcal 4830831  (+0.0001% vs recorded)
+    draw 2 rung C disc: recorded 2753702  fair_eval today 2753701  eqcal 2753701  (-0.0000% vs recorded)
+    draw 2 rung C newly: recorded 714249  fair_eval today 714248  eqcal 714248  (-0.0001% vs recorded)
+EQCAL-THREEWAY tool = fair_eval today: yes | fair_eval today = recorded: NO
+EQCAL-RECORDED FAIL

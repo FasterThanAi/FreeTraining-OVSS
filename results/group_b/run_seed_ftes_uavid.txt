@@ -1,0 +1,19 @@
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+      step 50/250: mean BCE 0.11900, grad norm 0.086, lr x0.632 (161 s)
+      step 100/250: mean BCE 0.05294, grad norm 0.163, lr x0.447 (329 s)
+      step 150/250: mean BCE 0.04142, grad norm 0.073, lr x0.365 (498 s)
+      step 200/250: mean BCE 0.03884, grad norm 0.119, lr x0.316 (659 s)
+      step 250/250: mean BCE 0.03361, grad norm 0.055, lr x0.014 (825 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.14443, grad norm 0.314, lr x0.632 (167 s)
+      step 100/250: mean BCE 0.07176, grad norm 0.240, lr x0.447 (335 s)
+      step 150/250: mean BCE 0.05237, grad norm 0.248, lr x0.365 (496 s)
+      step 200/250: mean BCE 0.04413, grad norm 0.076, lr x0.316 (659 s)
+      step 250/250: mean BCE 0.04052, grad norm 0.074, lr x0.014 (826 s)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 70.65 70.87 70.78 69.63 68.08 65.62
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.40 vs Stage C 66.39
+    uavid d0 n25: FTS 71.14, FTh 70.70, FSr 66.40 (EV 70 tiles)
+FTES uavid DONE

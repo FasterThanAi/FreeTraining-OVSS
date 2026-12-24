@@ -1,0 +1,10 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  N uavid draw 0: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    N uavid draw 0 (U / Lab / H): P 59.06/57.99/58.52, PA 59.06/56.19/57.59, X 53.86/55.53/54.68, SX 67.36/66.89/67.12, DX 58.62/61.51/60.03, OX 70.74/67.83/69.25; 10 min
+  N uavid draw 1: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    N uavid draw 1 (U / Lab / H): P 59.06/57.93/58.49, PA 59.06/56.19/57.59, X 56.13/55.28/55.70, SX 66.55/66.91/66.73, DX 58.52/61.50/59.98, OX 69.16/67.84/68.49; 10 min
+  N uavid draw 2: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    N uavid draw 2 (U / Lab / H): P 59.06/57.90/58.47, PA 59.06/56.19/57.59, X 57.42/58.81/58.11, SX 66.82/67.81/67.31, DX 58.43/62.27/60.29, OX 70.49/68.81/69.64; 10 min

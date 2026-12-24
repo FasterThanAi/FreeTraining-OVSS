@@ -1,0 +1,35 @@
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.11805, grad norm 0.093, lr x0.632 (243 s)
+      step 100/250: mean BCE 0.10391, grad norm 0.611, lr x0.447 (486 s)
+      step 150/250: mean BCE 0.09403, grad norm 0.140, lr x0.365 (728 s)
+      step 200/250: mean BCE 0.08701, grad norm 0.194, lr x0.316 (963 s)
+      step 250/250: mean BCE 0.08126, grad norm 0.151, lr x0.014 (1205 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25: FT_B 36.72, FT_A 34.53 (EV 300 tiles); 4.82 s/step, peak 4933 MB
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.12869, grad norm 0.100, lr x0.632 (241 s)
+      step 100/250: mean BCE 0.11147, grad norm 0.087, lr x0.447 (481 s)
+      step 150/250: mean BCE 0.10224, grad norm 0.257, lr x0.365 (721 s)
+      step 200/250: mean BCE 0.09482, grad norm 0.126, lr x0.316 (962 s)
+      step 250/250: mean BCE 0.08655, grad norm 0.312, lr x0.014 (1202 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L25: FT_B 39.20, FT_A 41.76 (EV 300 tiles); 4.81 s/step, peak 4933 MB
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.14565, grad norm 0.053, lr x0.632 (238 s)
+      step 100/250: mean BCE 0.12772, grad norm 0.097, lr x0.447 (478 s)
+      step 150/250: mean BCE 0.11548, grad norm 0.135, lr x0.365 (718 s)
+      step 200/250: mean BCE 0.10456, grad norm 0.334, lr x0.316 (959 s)
+      step 250/250: mean BCE 0.09617, grad norm 0.229, lr x0.014 (1201 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L25: FT_B 40.23, FT_A 40.81 (EV 300 tiles); 4.80 s/step, peak 4933 MB
+TRAIN dlrsd L25 DONE

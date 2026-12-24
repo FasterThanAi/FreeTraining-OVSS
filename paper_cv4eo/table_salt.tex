@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.6pt}
+\caption{\textbf{SALT: the same 200 labelled tiles, spent on a student and fused with calibrated SAM\,3.} Land-cover mIoU, SegFormer-B2 student, mean of 3 draws $\times$ 2 seeds (UAVid: 1 draw, 70 val frames, corrected vocabulary). A, C: SegEarth-OV3 published and calibrated; \emph{student}: the network alone.}
+\label{tab:salt}
+\begin{tabular}{lrrrrr}\toprule
+Dataset & A & C & student & SALT & SALT$-$C\\\midrule
+LoveDA & 47.7 & 49.9 & 60.8 & \textbf{61.7} & $+11.78$\,{\scriptsize$\pm$0.83}\\
+Potsdam & 66.0 & 72.2 & 79.2 & \textbf{81.0} & $+8.85$\,{\scriptsize$\pm$0.35}\\
+Vaihingen & 71.6 & 74.1 & 79.6 & \textbf{81.4} & $+7.38$\,{\scriptsize$\pm$0.40}\\
+DLRSD & 37.9 & 43.8 & \textbf{68.5} & 68.0 & $+24.20$\,{\scriptsize$\pm$1.68}\\
+UAVid & -- & 64.9 & 66.6 & \textbf{69.1} & $+4.20$\\
+\bottomrule\end{tabular}\end{table}

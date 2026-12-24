@@ -1,0 +1,4 @@
+  G-leg: gt equal True, max|Δ| 0.0000, agreement 1.00000 -> ✅
+    vegetation     gate-def ✅ | A_name 49.36  A_def 53.61  (gap +4.25 [+3.00, +5.44]; alt +2.86) | C_name 5/25/200 50.20 51.46 52.54 | C_def 5/25/200 50.61 53.79 54.72 | price >200
+    built-up area  gate-def ✅ | A_name 40.97  A_def 48.04  (gap +7.08 [+5.98, +8.28]; alt +5.42) | C_name 5/25/200 41.27 43.78 45.69 | C_def 5/25/200 44.80 48.54 49.83 | price >200
+SCORED loveda -> /home/priyanshu/fable-ovss/results/legend_swap/loveda.json

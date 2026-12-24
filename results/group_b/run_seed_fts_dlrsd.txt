@@ -1,0 +1,23 @@
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+  dlrsd d0 student a: 12 tiles, seed 10, 505 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  dlrsd d0 student b: 13 tiles, seed 11, 503 s
+      step 50/250: mean BCE 0.07523, grad norm 0.638, lr x0.632 (246 s)
+      step 100/250: mean BCE 0.03620, grad norm 0.720, lr x0.447 (489 s)
+      step 150/250: mean BCE 0.02008, grad norm 0.040, lr x0.365 (730 s)
+      step 200/250: mean BCE 0.01886, grad norm 0.038, lr x0.316 (969 s)
+      step 250/250: mean BCE 0.01654, grad norm 0.130, lr x0.014 (1213 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.08089, grad norm 0.135, lr x0.632 (241 s)
+      step 100/250: mean BCE 0.03346, grad norm 2.352, lr x0.447 (482 s)
+      step 150/250: mean BCE 0.01678, grad norm 0.005, lr x0.365 (722 s)
+      step 200/250: mean BCE 0.01489, grad norm 0.140, lr x0.316 (964 s)
+      step 250/250: mean BCE 0.01211, grad norm 0.040, lr x0.014 (1208 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.0; objectives FT 59.33 56.72 51.54 45.35 38.37 34.78
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.62 vs Stage C 37.68
+    dlrsd d0 n25: FTS 41.02, FTh 41.02, FSr 37.62 (EV 300 tiles)
+FUSE dlrsd DONE

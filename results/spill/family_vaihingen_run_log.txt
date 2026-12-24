@@ -1,0 +1,713 @@
+nohup: ignoring input
+=== /home/priyanshu/ProC-SAM3/configs/cfg_vaihingen.py -> /home/priyanshu/ProC-SAM3/configs/cfg_vaihingen_local.py
+0a1
+> # written by FreeTraining-OVSS/scripts/make_procsam3_local_cfg.sh from cfg_vaihingen.py: pool path only
+65c66
+<     './prompt_pools/cfg_vaihingen_pgrf_max_expanded_prompt_pool_hybrid_strict.pkl',
+---
+>     './prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl',
+e60b421b20d6e69fc1791728ee11d483936e4aafe50be7d319bd19b6dc8a0ff5  ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+  dataset vaihingen · splits val,train · every 1th sampled tile
+  SegEarth-OV config configs/cfg_vaihingen.py
+  ConInfer config  configs_ConInfer/cfg_vaihingen.py   reference cache /home/priyanshu/outputs/coninfer_vaihingen_ref/cache (batch 8)
+  ProC-SAM3 config configs/cfg_vaihingen_local.py   reference cache /home/priyanshu/outputs/procsam3_vaihingen_ref/cache
+######## 0 checks before any long step  Mon Oct 19 05:12:39 PM IST 2026
+  tiles /home/priyanshu/data/vaihingen/img_dir/val  labels /home/priyanshu/data/vaihingen/ann_dir/val  reduce_zero_label 1
+######## 0b reference caches, val split, each pipeline's own evaluation code  Mon Oct 19 05:15:32 PM IST 2026
+  ConInfer reference: done
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/ProC-SAM3
+  dataset paths set to {'img_path': '/home/priyanshu/data/vaihingen/img_dir/val', 'seg_map_path': '/home/priyanshu/data/vaihingen/ann_dir/val'}
+[frozen] using SHIPPED prompt pool ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+[frozen] sha256 e60b421b20d6e69fc1791728ee11d483936e4aafe50be7d319bd19b6dc8a0ff5
+Model does not require prompt pool, skipping check.
+10/19 17:15:35 - mmengine - INFO - 
+------------------------------------------------------------
+System environment:
+    sys.platform: linux
+    Python: 3.11.15 | packaged by conda-forge | (main, Aug 11 2026, 10:26:29) [GCC 14.4.0]
+    CUDA available: True
+    MUSA available: False
+    numpy_random_seed: 1869287278
+    GPU 0: NVIDIA RTX 2000 Ada Generation
+    CUDA_HOME: /home/priyanshu/miniforge3/envs/procsam3
+    NVCC: Cuda compilation tools, release 13.3, V13.3.73
+    GCC: gcc (conda-forge gcc 15.3.0-1) 15.3.0
+    PyTorch: 2.4.1+cu121
+    PyTorch compiling details: PyTorch built with:
+  - GCC 9.3
+  - C++ Version: 201703
+  - Intel(R) oneAPI Math Kernel Library Version 2022.2-Product Build 20220804 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v3.4.2 (Git Hash 1137e04ec0b5251ca2b4400a4fd3c667ce843d67)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - LAPACK is enabled (usually provided by MKL)
+  - NNPACK is enabled
+  - CPU capability usage: AVX512
+  - CUDA Runtime 12.1
+  - NVCC architecture flags: -gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_90,code=sm_90
+  - CuDNN 90.1  (built against CUDA 12.4)
+  - Magma 2.6.1
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=12.1, CUDNN_VERSION=9.1.0, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=0 -fabi-version=11 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOROCTRACER -DUSE_FBGEMM -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=pedantic -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=2.4.1, USE_CUDA=ON, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, 
+
+    TorchVision: 0.19.1+cu121
+    OpenCV: 4.10.0
+    MMEngine: 0.11.0rc0
+
+Runtime environment:
+    cudnn_benchmark: True
+    dist_cfg: {'backend': 'nccl'}
+    mp_cfg: {'mp_start_method': 'fork', 'opencv_num_threads': 0}
+    seed: 1869287278
+    Distributed launcher: none
+    Distributed training: False
+    GPU number: 1
+------------------------------------------------------------
+
+10/19 17:15:36 - mmengine - INFO - Config:
+class_names = [
+    'impervious_surface',
+    'building',
+    'low_vegetation',
+    'tree',
+    'car',
+    'clutter',
+]
+data = dict(
+    samples_per_gpu=4,
+    val=dict(
+        ann_dir='ann_dir/val',
+        data_root='/data/public/Vaihingen',
+        img_dir='img_dir/val',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='ISPRSDataset'),
+    workers_per_gpu=8)
+data_root = '/data/public/Vaihingen'
+dataset_type = 'ISPRSDataset'
+default_hooks = dict(
+    checkpoint=dict(by_epoch=False, interval=2000, type='CheckpointHook'),
+    logger=dict(interval=50, log_metric_by_epoch=False, type='LoggerHook'),
+    param_scheduler=dict(type='ParamSchedulerHook'),
+    sampler_seed=dict(type='DistSamplerSeedHook'),
+    timer=dict(type='IterTimerHook'),
+    visualization=dict(interval=1, type='SegVisualizationHook'))
+default_scope = 'mmseg'
+env_cfg = dict(
+    cudnn_benchmark=True,
+    dist_cfg=dict(backend='nccl'),
+    mp_cfg=dict(mp_start_method='fork', opencv_num_threads=0))
+launcher = 'none'
+load_from = None
+log_level = 'INFO'
+log_processor = dict(by_epoch=False)
+model = dict(
+    auto_tune_slot_batch=False,
+    bg_idx=5,
+    cache_text_embeddings=True,
+    class_aggregation='max',
+    class_aggregation_boost_agreement_threshold=0.8,
+    class_aggregation_boost_max_coverage=0.3,
+    class_aggregation_consensus_beta=8.0,
+    class_aggregation_consensus_boost=0.3,
+    class_aggregation_coverage_penalty=0.2,
+    class_aggregation_gem_power=6.0,
+    class_aggregation_keep_ratio=0.85,
+    class_aggregation_max_selected=0,
+    class_aggregation_reliability_alpha=0.7,
+    class_aggregation_second_boost_scale=0.18,
+    class_aggregation_second_suppress_scale=0.0,
+    class_aggregation_support_ratio=0.7,
+    class_aggregation_temperature=0.4,
+    class_aggregation_topk=2,
+    classname_path='./configs/cls_vaihingen.txt',
+    compile_model=False,
+    confidence_threshold=0.4,
+    enable_expanded_prompt=True,
+    execution_mode='per_image',
+    expanded_prompt_pool_path=
+    './prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl',
+    group_images_by_size=True,
+    image_batch_size=4,
+    image_encoder_dtype='bf16',
+    inference_dtype='fp32',
+    mask_query_chunk_size=32,
+    max_cross_image_slots=15,
+    max_mask_tensor_mb=1024,
+    model_type='SAM3',
+    optimize_method='hybrid_strict',
+    prob_thd=0.1,
+    processor_resolution=1008,
+    prompt_batch_size=15,
+    router_enabled=False,
+    semantic_instance_fusion='pgrf',
+    shared_image_encoder_batch=True,
+    slide_crop=0,
+    slide_stride=0,
+    slot_batch_size=0,
+    slot_chunk_size=4,
+    type='CachedSAM3OpenSegmentor',
+    use_presence_score=True,
+    use_sem_seg=True,
+    use_transformer_decoder=True)
+resume = False
+test_cfg = dict(type='TestLoop')
+test_dataloader = dict(
+    batch_size=4,
+    dataset=dict(
+        data_prefix=dict(
+            img_path='/home/priyanshu/data/vaihingen/img_dir/val',
+            seg_map_path='/home/priyanshu/data/vaihingen/ann_dir/val'),
+        data_root='/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='ISPRSDataset'),
+    num_workers=8,
+    persistent_workers=True,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+test_evaluator = dict(
+    ignore_index=255,
+    iou_metrics=[
+        'mIoU',
+    ],
+    iou_thresholds=[
+        0.5,
+        0.75,
+    ],
+    type='CombinedMetrics')
+vis_backends = [
+    dict(type='LocalVisBackend'),
+]
+visualizer = dict(
+    alpha=0.7,
+    name='visualizer',
+    type='SegLocalVisualizer',
+    vis_backends=[
+        dict(type='LocalVisBackend'),
+    ])
+work_dir = './work_dirs/cfg_vaihingen_local'
+
+Initial query words from ./configs/cls_vaihingen.txt: 6
+  1. road (index 0)
+  2. building (index 1)
+  3. grass (index 2)
+  4. tree (index 3)
+  5. car (index 4)
+  6. clutter (index 5)
+Looking for expanded prompt pool at: ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+Loading expanded prompt pool from ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+Loaded expanded prompt pool with 6 classes:
+  road: ['road', 'paved', 'connected']
+  building: ['building', 'yellow roof']
+  grass: ['grass', 'red lawn', 'yard']
+  tree: ['tree', 'forests', 'red tree']
+  car: ['car', 'small vehicle']
+  clutter: ['clutter', 'background']
+Using expanded prompt pool with 15 query words:
+   1. road (class 0)
+   2. paved (class 0)
+   3. connected (class 0)
+   4. building (class 1)
+   5. yellow roof (class 1)
+   6. grass (class 2)
+   7. red lawn (class 2)
+   8. yard (class 2)
+   9. tree (class 3)
+  10. forests (class 3)
+  11. red tree (class 3)
+  12. car (class 4)
+  13. small vehicle (class 4)
+  14. clutter (class 5)
+  15. background (class 5)
+Computing text embeddings for 15 query words...
+Computed text embeddings: language_features torch.Size([32, 15, 256]), language_mask torch.Size([15, 32])
+Cached text embeddings for ./configs/cls_vaihingen.txt_b1c85231891d3c35185e150b6a1be8a0_cuda
+GroundingExecutionEngine configured with image_batch_size=4, prompt_batch_size=15, slot_batch_size=auto, auto_tune_slot_batch=False, execution_mode=per_image, shared_image_encoder_batch=True, inference_dtype=fp32, image_encoder_dtype=bf16, group_images_by_size=True
+10/19 17:15:43 - mmengine - INFO - Distributed training is not used, all SyncBatchNorm (SyncBN) layers in the model will be automatically reverted to BatchNormXd layers if they are used.
+/home/priyanshu/ProC-SAM3/mmseg/engine/hooks/visualization_hook.py:61: UserWarning: The draw is False, it means that the hook for visualization will not take effect. The results will NOT be visualized or stored.
+  warnings.warn('The draw is False, it means that the '
+10/19 17:15:43 - mmengine - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+before_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DistSamplerSeedHook                
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) IterTimerHook                      
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_val_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_val_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_test_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_test_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_test_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_run:
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+Model is not ImprovedEnhancedSegEarthOV3Segmentation, skipping concept pool building.
+10/19 17:15:43 - mmengine - WARNING - The prefix is not set in metric class CombinedMetrics.
+10/19 17:15:43 - mmengine - WARNING - The prefix is not set in metric class IoUMetric.
+10/19 17:15:43 - mmengine - WARNING - The prefix is not set in metric class SegAPMetric.
+  CachedSAM3OpenSegmentor.predict wrapped (read-only); prob_thd 0.1, bg_idx 5; 6 classes
+Resolved effective prompt batch size 15 for 1 images at (512, 512)
+10/19 17:23:14 - mmengine - INFO - Iter(test) [ 50/100]    eta: 0:07:30  time: 9.0195  data_time: 0.0036  memory: 12007  
+  cached 250
+10/19 17:30:40 - mmengine - INFO - Iter(test) [100/100]    eta: 0:00:00  time: 8.6190  data_time: 0.0038  memory: 9832  
+10/19 17:30:40 - mmengine - INFO - per class results:
+10/19 17:30:40 - mmengine - INFO - 
++--------------------+-------+-------+
+|       Class        |  IoU  |  Acc  |
++--------------------+-------+-------+
+| impervious_surface | 78.89 | 85.61 |
+|      building      | 86.09 |  92.1 |
+|   low_vegetation   | 60.89 | 75.58 |
+|        tree        | 73.83 | 85.51 |
+|        car         |  70.4 | 92.21 |
+|      clutter       | 16.61 | 50.94 |
++--------------------+-------+-------+
+10/19 17:30:40 - mmengine - INFO - Iter(test) [100/100]    aAcc: 84.8600  mIoU: 64.4500  mAcc: 80.3200  AP50: 72.8100  AP75: 47.6300  data_time: 0.0073  time: 8.9721
+Counting analysis not enabled, skipping.
+
+  cached 398 tiles -> /home/priyanshu/outputs/procsam3_vaihingen_ref/cache  (test passes wrapped: 1, repeated tiles skipped: 0)
+  conf range [0.0011, 0.9997]  ✅ inside [0,1]
+  RULE CHECK: model pred vs thresholded argmax of seg_logits differ on 0 of 94,897,010 valid px (0.0000%)  ✅
+  GATE: the mmengine mIoU above must equal the uninstrumented run (LoveDA 46.06).
+ALL_DONE
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  SegEarthSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 224, slide_stride 112, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale': (448, 448), 'keep_ratio': True}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.000, 0.997], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 4.2 s
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.000, 1.000], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 4.3 s
+SMOKE PASS
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale': (448, 448), 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  arm ab: each tile inside its batch of 8 in sorted file order (the recorded cache's batches)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.007, 0.967], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 0.3 s
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.007, 0.967], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 0.5 s
+  reference holds 113 of the 207 sampled tiles; checking those
+  area10_1024_1024_1536_1536: tile alone agrees with the cache on 78.91% (batch-dependent pipeline: reported, not gated)
+  same-model check area10_1024_1024_1536_1536: 99.95% of pixels agree with cache (stride 1)
+  area27_512_1536_1024_2048: tile alone agrees with the cache on 91.02% (batch-dependent pipeline: reported, not gated)
+  same-model check area27_512_1536_1024_2048: 99.94% of pixels agree with cache (stride 1)
+  area8_512_512_1024_1024: tile alone agrees with the cache on 86.00% (batch-dependent pipeline: reported, not gated)
+  same-model check area8_512_512_1024_1024: 99.90% of pixels agree with cache (stride 1)
+SMOKE PASS
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  [frozen] shipped prompt pool ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl, sha256 e60b421b20d6e69fc1791728ee11d483936e4aafe50be7d319bd19b6dc8a0ff5
+Initial query words from ./configs/cls_vaihingen.txt: 6
+  1. road (index 0)
+  2. building (index 1)
+  3. grass (index 2)
+  4. tree (index 3)
+  5. car (index 4)
+  6. clutter (index 5)
+Looking for expanded prompt pool at: ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+Loading expanded prompt pool from ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+Loaded expanded prompt pool with 6 classes:
+  road: ['road', 'paved', 'connected']
+  building: ['building', 'yellow roof']
+  grass: ['grass', 'red lawn', 'yard']
+  tree: ['tree', 'forests', 'red tree']
+  car: ['car', 'small vehicle']
+  clutter: ['clutter', 'background']
+Using expanded prompt pool with 15 query words:
+   1. road (class 0)
+   2. paved (class 0)
+   3. connected (class 0)
+   4. building (class 1)
+   5. yellow roof (class 1)
+   6. grass (class 2)
+   7. red lawn (class 2)
+   8. yard (class 2)
+   9. tree (class 3)
+  10. forests (class 3)
+  11. red tree (class 3)
+  12. car (class 4)
+  13. small vehicle (class 4)
+  14. clutter (class 5)
+  15. background (class 5)
+Computing text embeddings for 15 query words...
+Computed text embeddings: language_features torch.Size([32, 15, 256]), language_mask torch.Size([15, 32])
+Cached text embeddings for ./configs/cls_vaihingen.txt_b1c85231891d3c35185e150b6a1be8a0_cuda
+GroundingExecutionEngine configured with image_batch_size=4, prompt_batch_size=15, slot_batch_size=auto, auto_tune_slot_batch=False, execution_mode=per_image, shared_image_encoder_batch=True, inference_dtype=fp32, image_encoder_dtype=bf16, group_images_by_size=True
+  CachedSAM3OpenSegmentor: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['road', 'building', 'grass', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+Resolved effective prompt batch size 15 for 1 images at (512, 512)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.000, 0.998], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 2.5 s
+Resolved effective prompt batch size 15 for 1 images at (1024, 1024)
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.000, 1.000], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 3.3 s
+  reference holds 113 of the 207 sampled tiles; checking those
+  same-model check area10_1024_1024_1536_1536: 99.96% of pixels agree with cache (stride 1)
+  same-model check area27_512_1536_1024_2048: 99.98% of pixels agree with cache (stride 1)
+  same-model check area8_512_512_1024_1024: 99.92% of pixels agree with cache (stride 1)
+SMOKE PASS
+######## 1a SAM 3: tile-alone and real-window arms (segov3)  Mon Oct 19 05:31:38 PM IST 2026
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 398 tiles from data/Vaihingen/img_dir/val
+  split train: 344 tiles from data/Vaihingen/img_dir/train
+742 tiles, classes ['road', 'building', 'grass', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+  [10/207] 0.3 min, gate on this tile 0.0e+00
+  [20/207] 0.6 min, gate on this tile 0.0e+00
+  [30/207] 0.9 min, gate on this tile 0.0e+00
+  [40/207] 1.2 min, gate on this tile 0.0e+00
+  [50/207] 1.4 min, gate on this tile 0.0e+00
+  [60/207] 1.7 min, gate on this tile 0.0e+00
+  [70/207] 2.0 min, gate on this tile 0.0e+00
+  [80/207] 2.3 min, gate on this tile 0.0e+00
+  [90/207] 2.6 min, gate on this tile 0.0e+00
+  [100/207] 2.9 min, gate on this tile 0.0e+00
+  [110/207] 3.2 min, gate on this tile 0.0e+00
+  [120/207] 3.5 min, gate on this tile 0.0e+00
+  [130/207] 3.8 min, gate on this tile 0.0e+00
+  [140/207] 4.1 min, gate on this tile 0.0e+00
+  [150/207] 4.4 min, gate on this tile 0.0e+00
+  [160/207] 4.7 min, gate on this tile 0.0e+00
+  [170/207] 5.0 min, gate on this tile 0.0e+00
+  [180/207] 5.3 min, gate on this tile 0.0e+00
+  [190/207] 5.5 min, gate on this tile 0.0e+00
+  [200/207] 5.8 min, gate on this tile 0.0e+00
+  [207/207] 6.0 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen_ac
+######## 1b SegEarth-OV (CLIP): every arm (coninfer)  Mon Oct 19 05:37:53 PM IST 2026
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  SegEarthSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 224, slide_stride 112, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale': (448, 448), 'keep_ratio': True}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+  [10/207] 9.3 min, gate on this tile 0.0e+00
+  [20/207] 18.5 min, gate on this tile 0.0e+00
+  [30/207] 27.7 min, gate on this tile 0.0e+00
+  [40/207] 36.9 min, gate on this tile 0.0e+00
+  [50/207] 46.1 min, gate on this tile 0.0e+00
+  [60/207] 55.3 min, gate on this tile 0.0e+00
+  [70/207] 64.5 min, gate on this tile 0.0e+00
+  [80/207] 73.7 min, gate on this tile 0.0e+00
+  [90/207] 82.9 min, gate on this tile 0.0e+00
+  [100/207] 92.1 min, gate on this tile 0.0e+00
+  [110/207] 101.3 min, gate on this tile 0.0e+00
+  [120/207] 110.6 min, gate on this tile 0.0e+00
+  [130/207] 119.8 min, gate on this tile 0.0e+00
+  [140/207] 129.0 min, gate on this tile 0.0e+00
+  [150/207] 138.2 min, gate on this tile 0.0e+00
+  [160/207] 147.5 min, gate on this tile 0.0e+00
+  [170/207] 156.7 min, gate on this tile 0.0e+00
+  [180/207] 165.9 min, gate on this tile 0.0e+00
+  [190/207] 175.1 min, gate on this tile 0.0e+00
+  [200/207] 184.3 min, gate on this tile 0.0e+00
+  [207/207] 190.8 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen_clip
+######## 1 ConInfer: every arm (coninfer)  Mon Oct 19 08:48:50 PM IST 2026
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale': (448, 448), 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  arm ab: each tile inside its batch of 8 in sorted file order (the recorded cache's batches)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+  [10/207] 1.0 min, gate on this tile 0.0e+00
+  [20/207] 2.0 min, gate on this tile 0.0e+00
+  [30/207] 3.0 min, gate on this tile 0.0e+00
+  [40/207] 4.0 min, gate on this tile 0.0e+00
+  [50/207] 4.9 min, gate on this tile 0.0e+00
+  [60/207] 5.9 min, gate on this tile 0.0e+00
+  [70/207] 6.9 min, gate on this tile 0.0e+00
+  [80/207] 7.8 min, gate on this tile 0.0e+00
+  [90/207] 8.8 min, gate on this tile 0.0e+00
+  [100/207] 9.7 min, gate on this tile 0.0e+00
+  [110/207] 10.7 min, gate on this tile 0.0e+00
+  [120/207] 11.7 min, gate on this tile 0.0e+00
+  [130/207] 12.7 min, gate on this tile 0.0e+00
+  [140/207] 13.7 min, gate on this tile 0.0e+00
+  [150/207] 14.7 min, gate on this tile 0.0e+00
+  [160/207] 15.7 min, gate on this tile 0.0e+00
+  [170/207] 16.7 min, gate on this tile 0.0e+00
+  [180/207] 17.7 min, gate on this tile 0.0e+00
+  [190/207] 18.7 min, gate on this tile 0.0e+00
+  [200/207] 19.6 min, gate on this tile 0.0e+00
+  [207/207] 20.3 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen_coninfer
+######## 2 ProC-SAM3: every arm (procsam3)  Mon Oct 19 09:09:19 PM IST 2026
+/home/priyanshu/ProC-SAM3/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  [frozen] shipped prompt pool ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl, sha256 e60b421b20d6e69fc1791728ee11d483936e4aafe50be7d319bd19b6dc8a0ff5
+Initial query words from ./configs/cls_vaihingen.txt: 6
+  1. road (index 0)
+  2. building (index 1)
+  3. grass (index 2)
+  4. tree (index 3)
+  5. car (index 4)
+  6. clutter (index 5)
+Looking for expanded prompt pool at: ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+Loading expanded prompt pool from ./prompt_pools/cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl
+Loaded expanded prompt pool with 6 classes:
+  road: ['road', 'paved', 'connected']
+  building: ['building', 'yellow roof']
+  grass: ['grass', 'red lawn', 'yard']
+  tree: ['tree', 'forests', 'red tree']
+  car: ['car', 'small vehicle']
+  clutter: ['clutter', 'background']
+Using expanded prompt pool with 15 query words:
+   1. road (class 0)
+   2. paved (class 0)
+   3. connected (class 0)
+   4. building (class 1)
+   5. yellow roof (class 1)
+   6. grass (class 2)
+   7. red lawn (class 2)
+   8. yard (class 2)
+   9. tree (class 3)
+  10. forests (class 3)
+  11. red tree (class 3)
+  12. car (class 4)
+  13. small vehicle (class 4)
+  14. clutter (class 5)
+  15. background (class 5)
+Computing text embeddings for 15 query words...
+Computed text embeddings: language_features torch.Size([32, 15, 256]), language_mask torch.Size([15, 32])
+Cached text embeddings for ./configs/cls_vaihingen.txt_b1c85231891d3c35185e150b6a1be8a0_cuda
+GroundingExecutionEngine configured with image_batch_size=4, prompt_batch_size=15, slot_batch_size=auto, auto_tune_slot_batch=False, execution_mode=per_image, shared_image_encoder_batch=True, inference_dtype=fp32, image_encoder_dtype=bf16, group_images_by_size=True
+  CachedSAM3OpenSegmentor: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['road', 'building', 'grass', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+Resolved effective prompt batch size 15 for 1 images at (1024, 1024)
+Resolved effective prompt batch size 15 for 1 images at (512, 512)
+  [10/207] 6.9 min, gate on this tile 0.0e+00
+  [20/207] 13.7 min, gate on this tile 0.0e+00
+  [30/207] 20.5 min, gate on this tile 0.0e+00
+  [40/207] 27.3 min, gate on this tile 0.0e+00
+  [50/207] 34.0 min, gate on this tile 0.0e+00
+  [60/207] 40.8 min, gate on this tile 0.0e+00
+  [70/207] 47.6 min, gate on this tile 0.0e+00
+  [80/207] 54.4 min, gate on this tile 0.0e+00
+  [90/207] 61.2 min, gate on this tile 0.0e+00
+  [100/207] 68.0 min, gate on this tile 0.0e+00
+  [110/207] 74.8 min, gate on this tile 0.0e+00
+  [120/207] 81.6 min, gate on this tile 0.0e+00
+  [130/207] 88.5 min, gate on this tile 0.0e+00
+  [140/207] 95.3 min, gate on this tile 0.0e+00
+  [150/207] 102.1 min, gate on this tile 0.0e+00
+  [160/207] 108.9 min, gate on this tile 0.0e+00
+  [170/207] 115.8 min, gate on this tile 0.0e+00
+  [180/207] 122.6 min, gate on this tile 0.0e+00
+  [190/207] 129.5 min, gate on this tile 0.0e+00
+  [200/207] 136.3 min, gate on this tile 0.0e+00
+  [207/207] 141.1 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen_procsam3
+######## 3 score  Mon Oct 19 11:30:40 PM IST 2026
+# Context gain and spillover across four pipelines, same tiles and surrounds
+
+207 Potsdam tiles from 33 source images. Real-class mIoU; spillover in pp; jackknife 95% intervals over source images.
+
+| pipeline | a | f | c | c − a | c − f |
+|---|---|---|---|---|---|
+| SAM 3 | 70.90 | 70.63 | 73.93 | **+3.03 [+1.75, +4.31]** | +3.30 [+1.99, +4.62] |
+| SegEarth-OV | 33.03 | 28.06 | 29.46 | **-3.57 [-4.33, -2.81]** | +1.39 [+0.76, +2.03] |
+| ConInfer | 32.24 | 24.28 | 35.76 | **+3.52 [+1.78, +5.26]** | +11.48 [+9.50, +13.47] |
+| ProC-SAM3 | 75.19 | 72.69 | 76.75 | **+1.56 [+0.58, +2.54]** | +4.07 [+2.59, +5.55] |
+
+| S_k (pp) | SAM 3 | SegEarth-OV | ConInfer | ProC-SAM3 |
+|---|---|---|---|---|
+| road | -0.02 [-0.14, +0.11] | +0.29 [-0.00, +0.58] | -0.84 [-1.71, +0.03] | +0.46 [+0.26, +0.66] |
+| building | +1.49 [+0.95, +2.02] | -1.37 [-2.11, -0.62] | -2.29 [-4.38, -0.21] | +1.00 [+0.71, +1.30] |
+| grass | +1.03 [+0.74, +1.32] | +0.47 [+0.22, +0.71] | -1.78 [-3.02, -0.55] | +0.42 [-0.17, +1.00] |
+| tree | -0.06 [-0.79, +0.67] | +0.34 [-0.52, +1.21] | -13.86 [-16.19, -11.53] | +0.27 [-0.27, +0.80] |
+| car | +0.05 [+0.02, +0.09] | +0.21 [-0.09, +0.50] | -1.16 [-1.83, -0.50] | +0.04 [-0.03, +0.10] |
+
+## What a surround does besides false positives — descriptive, NOT scored
+
+Rich (H) minus poor (L) surround in class k. S_k inner: the spill in the tile's central 256². Δ recall: of the tile's own k pixels. Δ mIoU: real-class mIoU of the whole tile. Absent: tiles with no k, change in the share of the tile labelled k (pp).
+
+f − a (flat surround vs tile alone): SAM 3 -0.27 [-1.54, +1.00]; SegEarth-OV -4.96 [-5.54, -4.39]; ConInfer -7.96 [-9.55, -6.36]; ProC-SAM3 -2.51 [-3.77, -1.24]
+
+| pipeline | class | S_k inner | Δ recall of k | Δ real mIoU | absent tiles: Δ k-share |
+|---|---|---|---|---|---|
+| SAM 3 | road | -0.03 [-0.18, +0.12] | +0.05 [-2.56, +2.66] | -0.59 [-1.60, +0.42] | +0.17 (1 tiles) |
+| SAM 3 | building | +0.91 [+0.33, +1.49] | +0.68 [+0.28, +1.08] | -0.31 [-1.47, +0.85] | +0.53 (1 tiles) |
+| SAM 3 | grass | +0.75 [+0.32, +1.18] | +11.97 [+8.63, +15.31] | +2.95 [+1.63, +4.28] | +0.06 (3 tiles) |
+| SAM 3 | tree | +0.19 [-0.39, +0.76] | +0.55 [-0.13, +1.23] | -1.92 [-2.75, -1.09] | +0.48 (1 tiles) |
+| SAM 3 | car | +0.02 [-0.03, +0.06] | -1.38 [-5.91, +3.14] | -1.46 [-2.48, -0.44] | +0.07 (52 tiles) |
+| SegEarth-OV | road | +0.28 [-0.03, +0.60] | +2.94 [+1.01, +4.88] | +0.91 [+0.41, +1.40] | -0.05 (1 tiles) |
+| SegEarth-OV | building | -2.01 [-3.13, -0.89] | -0.44 [-1.46, +0.58] | +1.42 [+0.92, +1.92] | +0.13 (1 tiles) |
+| SegEarth-OV | grass | +0.17 [-0.03, +0.37] | +2.10 [+0.26, +3.94] | -1.05 [-1.63, -0.47] | +0.21 (3 tiles) |
+| SegEarth-OV | tree | +0.27 [-0.72, +1.26] | -0.12 [-0.61, +0.38] | -2.56 [-3.21, -1.92] | +0.46 (1 tiles) |
+| SegEarth-OV | car | +0.07 [-0.45, +0.59] | +3.54 [+1.28, +5.79] | +0.71 [+0.24, +1.18] | +0.24 (52 tiles) |
+| ConInfer | road | -0.59 [-1.88, +0.69] | -2.11 [-6.26, +2.05] | +0.19 [-1.40, +1.78] | +0.09 (1 tiles) |
+| ConInfer | building | -3.88 [-6.36, -1.41] | -32.72 [-38.77, -26.67] | -5.76 [-7.18, -4.34] | -3.22 (1 tiles) |
+| ConInfer | grass | -2.01 [-3.94, -0.09] | +10.47 [+6.15, +14.78] | +5.06 [+3.47, +6.66] | -1.78 (3 tiles) |
+| ConInfer | tree | -15.00 [-17.89, -12.11] | -9.90 [-12.04, -7.75] | +6.68 [+5.02, +8.34] | -3.75 (1 tiles) |
+| ConInfer | car | -1.49 [-2.51, -0.46] | +12.15 [+7.29, +17.00] | +0.24 [-1.01, +1.49] | -0.99 (52 tiles) |
+| ProC-SAM3 | road | +0.27 [+0.06, +0.49] | +5.05 [+3.85, +6.26] | +0.55 [-0.19, +1.29] | +0.15 (1 tiles) |
+| ProC-SAM3 | building | +0.14 [-0.17, +0.45] | +0.51 [+0.18, +0.84] | +0.21 [-0.96, +1.38] | +0.35 (1 tiles) |
+| ProC-SAM3 | grass | -0.25 [-0.92, +0.43] | +5.16 [+2.66, +7.65] | +0.60 [-0.04, +1.24] | -0.11 (3 tiles) |
+| ProC-SAM3 | tree | +0.53 [+0.16, +0.89] | +2.17 [+1.25, +3.09] | -1.12 [-1.94, -0.31] | -0.01 (1 tiles) |
+| ProC-SAM3 | car | +0.01 [-0.09, +0.11] | -1.17 [-4.86, +2.52] | -0.56 [-1.54, +0.43] | +0.05 (52 tiles) |
+
+## Batch dependence — descriptive, NOT scored (amendment A1)
+
+| pipeline | a (tile alone) | ab (tile in its recorded batch) | ab − a |
+|---|---|---|---|
+| ConInfer | 32.24 | 34.17 | +1.93 [+0.23, +3.63] |
+
+| | prediction | measured | |
+|---|---|---|---|
+| **G** | own decision rule reproduces each prediction (≤ 0.0001) | SAM 3 0.0e+00, SegEarth-OV 0.0e+00, ConInfer 0.0e+00, ProC-SAM3 0.0e+00 | ✅ |
+| **G3** | identical labels across pipelines | SAM 3 0, SegEarth-OV 0, ConInfer 0, ProC-SAM3 0 | ✅ |
+| **G0** | arm a reproduces each new pipeline's recorded cache (|Δ| ≤ 0.5) | SAM 3 70.77 vs cache 70.77 (Δ +0.00, 113 tiles); SegEarth-OV no cache; ConInfer 32.89 (in its batch, A1) vs cache 32.89 (Δ -0.00, 113 tiles); ProC-SAM3 75.13 vs cache 75.15 (Δ -0.02, 113 tiles) | ✅ |
+| **F1** | context gain c − a > 0 with CI > 0 in all four pipelines | SAM 3 +3.03 [+1.75, +4.31]; SegEarth-OV -3.57 [-4.33, -2.81]; ConInfer +3.52 [+1.78, +5.26]; ProC-SAM3 +1.56 [+0.58, +2.54] | ⛔ |
+| **F2** | max − min of the four c − a ≤ 3.0 | 7.09 | ⛔ |
+| **F3** | ProC-SAM3: grass AND building spill (S_k ≥ +0.25 pp, CI > 0) | grass +0.42 [-0.17, +1.00]; building +1.00 [+0.71, +1.30] | ⛔ |
+| **F4** | ConInfer: grass spills (S_k ≥ +0.25 pp, CI > 0) | -1.78 [-3.02, -0.55] | ⛔ |
+
+## Branch (fixed in advance)
+
+⚠️ F1 fails: the claim narrows to SAM 3, ConInfer, ProC-SAM3. ⛔ F3 fails: the hazard is SegEarth-OV3-specific. F4 fails: consistent with local evidence not spilling; not evidence on its own.
+ALL_DONE

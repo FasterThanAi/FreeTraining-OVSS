@@ -1,0 +1,16 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  A vaihingen draw 0: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+    teacher: 100 maps, 16 MB, 13 s; range 0.0000 .. 0.9883
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 5 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A vaihingen draw 0 (U / Lab / H): P 77.96/69.90/73.71, PA 77.96/67.64/72.43, X 79.21/77.56/78.37, SX 80.45/76.84/78.60, DX 78.00/77.09/77.54, OX 84.55/78.39/81.35; 9 min
+  A vaihingen draw 1: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+    teacher: 100 maps, 16 MB, 12 s; range 0.0000 .. 0.9648
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 5 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A vaihingen draw 1 (U / Lab / H): P 77.84/69.42/73.39, PA 77.84/67.41/72.25, X 78.15/77.53/77.84, SX 80.16/76.92/78.51, DX 77.89/76.97/77.43, OX 83.09/78.22/80.58; 9 min
+  A vaihingen draw 2: never labelled ['building', 'car']; 25 calibration tiles (= FT(25)'s), 300 evaluation tiles; G-unit ✅
+    teacher: 100 maps, 16 MB, 13 s; range 0.0000 .. 0.9805
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 5 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    A vaihingen draw 2 (U / Lab / H): P 77.47/68.93/72.95, PA 77.47/67.05/71.88, X 78.44/75.60/77.00, SX 80.49/75.50/77.91, DX 77.54/75.27/76.39, OX 82.78/76.35/79.44; 8 min

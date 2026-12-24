@@ -1,0 +1,94 @@
+nohup: ignoring input
+######## 0. self-tests  Sat Oct 31 04:54:58 PM IST 2026
+   AUDIT-WAVE2-SELFTEST PASS
+
+######## R. loveda  Sat Oct 31 04:56:56 PM IST 2026   free disk: 33G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+   RSCLIP-ovvocab: eqcal report exists, skipped
+PAIR | loveda | RSCLIP - SegEarth-OV | A +0.95 [+0.77, +1.13] | C -0.88 [-1.11, -0.65] | 17 scenes
+PAIR | loveda | RSCLIP - RSCLIP-ovvocab | A +0.73 [+0.52, +0.93] | C -1.00 [-1.22, -0.78] | 17 scenes
+G0-R | loveda | RSCLIP full A 38.01 vs its log 38.02 | -0.01 | ok
+
+######## R. potsdam  Sat Oct 31 04:56:57 PM IST 2026   free disk: 33G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+PAIR | potsdam | RSCLIP - SegEarth-OV | A +0.57 [+0.33, +0.81] | C +0.11 [-0.05, +0.27] | 14 scenes
+G0-R | potsdam | RSCLIP full A 47.39 vs its log 47.40 | -0.01 | ok
+
+######## R. vaihingen  Sat Oct 31 04:56:57 PM IST 2026   free disk: 33G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+PAIR | vaihingen | RSCLIP - SegEarth-OV | A -0.58 [-0.76, -0.39] | C -0.64 [-0.90, -0.39] | 17 scenes
+G0-R | vaihingen | RSCLIP full A 28.88 vs its log 28.91 | -0.03 | ok
+
+######## R. uavid  Sat Oct 31 04:56:57 PM IST 2026   free disk: 33G
+!! uavid needs UAVID_VAL_IMG/ANN, UAVID_TRN_IMG/ANN; skipped
+
+######## R. dlrsd  Sat Oct 31 04:56:57 PM IST 2026   free disk: 33G
+   SegEarth-OV: eqcal report exists, skipped
+   RSCLIP: eqcal report exists, skipped
+PAIR | dlrsd | RSCLIP - SegEarth-OV | A +0.28 [-0.12, +0.67] | C +0.25 [-0.28, +0.78] | 21 scenes
+
+######## C. vaihingen  Sat Oct 31 04:56:58 PM IST 2026
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/multi_axis_consensus_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.adaptive_branch_balance_sam3.segmentor import (
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/adaptive_branch_balance_sam3/segmentor.py", line 9, in <module>
+    from cpr_sam3.research.temp_consensus_p3c_sam3.segmentor import (
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/temp_consensus_p3c_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.branch_p3c_sam3.segmentor import BranchP3CSegmentor
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/branch_p3c_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.p3c_sam3.segmentor import P3CSegmentor
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/p3c_sam3/segmentor.py", line 9, in <module>
+    from segearthov3_segmentor import SegEarthOV3Segmentation
+ModuleNotFoundError: No module named 'segearthov3_segmentor'
+ERROR conda.cli.main_run:execute(148): `conda run python /home/priyanshu/FreeTraining-OVSS/scripts/cpr_cache.py --dataset vaihingen --paths paths.json --img-dir /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val --ann-dir /home/priyanshu/SegEarth-OV-3/data/Vaihingen/ann_dir/val --bank /home/priyanshu/outputs/wave2/cpr_banks/vaihingen_all.pt --out /home/priyanshu/outputs/wave2/cpr_vaihingen_smoke --limit 3` failed. (See above for error)
+!! CPR smoke test failed on vaihingen
+
+######## C. potsdam  Sat Oct 31 04:58:02 PM IST 2026
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/multi_axis_consensus_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.adaptive_branch_balance_sam3.segmentor import (
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/adaptive_branch_balance_sam3/segmentor.py", line 9, in <module>
+    from cpr_sam3.research.temp_consensus_p3c_sam3.segmentor import (
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/temp_consensus_p3c_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.branch_p3c_sam3.segmentor import BranchP3CSegmentor
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/branch_p3c_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.p3c_sam3.segmentor import P3CSegmentor
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/p3c_sam3/segmentor.py", line 9, in <module>
+    from segearthov3_segmentor import SegEarthOV3Segmentation
+ModuleNotFoundError: No module named 'segearthov3_segmentor'
+ERROR conda.cli.main_run:execute(148): `conda run python /home/priyanshu/FreeTraining-OVSS/scripts/cpr_cache.py --dataset potsdam --paths paths.json --img-dir /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val --ann-dir /home/priyanshu/SegEarth-OV-3/data/Potsdam/ann_dir/val --bank /home/priyanshu/outputs/wave2/cpr_banks/potsdam_all.pt --out /home/priyanshu/outputs/wave2/cpr_potsdam_smoke --limit 3` failed. (See above for error)
+!! CPR smoke test failed on potsdam
+
+######## C. loveda  Sat Oct 31 04:59:06 PM IST 2026
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/multi_axis_consensus_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.adaptive_branch_balance_sam3.segmentor import (
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/adaptive_branch_balance_sam3/segmentor.py", line 9, in <module>
+    from cpr_sam3.research.temp_consensus_p3c_sam3.segmentor import (
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/temp_consensus_p3c_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.branch_p3c_sam3.segmentor import BranchP3CSegmentor
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/branch_p3c_sam3/segmentor.py", line 8, in <module>
+    from cpr_sam3.research.p3c_sam3.segmentor import P3CSegmentor
+  File "/home/priyanshu/CPR-SAM3/cpr_sam3/research/p3c_sam3/segmentor.py", line 9, in <module>
+    from segearthov3_segmentor import SegEarthOV3Segmentation
+ModuleNotFoundError: No module named 'segearthov3_segmentor'
+ERROR conda.cli.main_run:execute(148): `conda run python /home/priyanshu/FreeTraining-OVSS/scripts/cpr_cache.py --dataset loveda --paths paths.json --img-dir /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val --ann-dir /home/priyanshu/SegEarth-OV-3/data/LoveDA/ann_dir/val --bank /home/priyanshu/outputs/wave2/cpr_banks/loveda_all.pt --out /home/priyanshu/outputs/wave2/cpr_loveda_smoke --limit 3` failed. (See above for error)
+!! CPR smoke test failed on loveda
+
+######## S. scorecard  Sat Oct 31 05:00:47 PM IST 2026
+|---|---|---|---|---|---|---|---|---|---|
+
+## Predictions
+
+| | prediction | measured | |
+|---|---|---|---|
+| R1 ⭐ | RSCLIP lead does not survive C on ≥ 2 of 3 | 3 of 3 | ✅ |
+| R2 | \|A\| ≤ 1.5 on all 3 | 3 of 3 | ✅ |
+| R3 | LoveDA RSCLIP − RSCLIP-ovvocab at A ≥ +0.3 | 0.73 | ✅ |
+| R4 | lever-1 gains within ±1.0 on each | 3 of 3 | ✅ |
+| K0 | CPR-pub − A ≥ +1.0 on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K1 ⭐ | CPR-cal − C does not survive on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K2 | CPR-pub − C does not survive on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K3 | CPR-cal − CPR-pub ≤ +0.3 on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| K4 | \|trans − disj\| < 0.5 on ≥ 2 of 3 | 0 of 0 | ⏳ 0 of 3 datasets scored |
+| H ⭐ | ≤ 2 of 6 primary pairs keep a surviving lead | 0 of 3 | ⚠️ only 3 pairs scored |

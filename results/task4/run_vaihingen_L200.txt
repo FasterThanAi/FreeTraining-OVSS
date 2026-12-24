@@ -1,0 +1,10 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L200: FT_B 83.90, FT_A 83.83 (EV 300 tiles); 1.97 s/step, peak 13088 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L200: FT_B 84.11, FT_A 84.15 (EV 300 tiles); 1.88 s/step, peak 13088 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L200: FT_B 83.15, FT_A 83.19 (EV 300 tiles); 1.92 s/step, peak 13088 MB

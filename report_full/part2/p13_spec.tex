@@ -1,0 +1,101 @@
+% SOURCES: docs/NOVELTY_ROUND2.md, results/legend_swap/SCORECARD.md, results/concept_bank/SCORECARD.md, results/concept_bank/L_NOTE.md, results/definition_queries/SCORECARD.md, CLAUDE.md
+%==================================================================================================
+\section{The search for something new, and what a class \emph{means} (25--29 November)}\label{sec:defs}
+
+\subsection{Novelty round 2: is there a task nobody has done?}
+On 25 November, after scope turned out to be prior art, the user asked for a new major task never done before.
+Seven candidates were checked (\texttt{docs/NOVELTY\_ROUND2.md}); each has close prior work, and the closest four
+were read. None survives as ``never done before'':
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Y Y l@{}}\toprule
+candidate & closest prior work & verdict\\\midrule
+keep never-labelled classes when fine-tuning & DitHub, FC-CLIP, ZiRa, WiSE-FT, calibrated stacking (full texts) & scope is prior art\\
+class-area statistics from a map plus a few labels & prediction-powered inference for map products (Lu, Bates and Wang) & not new\\
+open-vocabulary change detection with SAM~3 & OmniOVCD; MemOVCD; SegEarth-OV3 v2 & taken\\
+adapt SAM~3 from yes/no verification of its masks & SAM~3 paper \S A.3; Benenson and Ferrari & new only as a measurement\\
+label a coarse legend, map a fine one & HG-RSOVSSeg and others & niche\\
+what transfers across regions: words, not looks & our own Stage~B X and the naming rule & two closed results predict failure\\\bottomrule
+\end{tabularx}\end{center}
+Three narrower things remain new as far as the searches show: the equal-label study itself; a cheap mechanism test
+(the caveat that in Stage~B and P3 never-labelled pixels were never negatives for the labelled words, which became
+the negatives run of Section~\ref{sec:never}); and an equal-human-time measurement of yes/no verification
+(feasibility only, \texttt{results/verify/feasibility.json}).
+
+\subsection{The legend-swap test: specification versus recognition}
+\meta{29 November, about 40 minutes of GPU; user's ``do 1'' 27 November}{prereg/predict\_legend\_swap.md (S1, S2)}{results/legend\_swap/SCORECARD.md (\texttt{49a86f4})}
+\textbf{Why.} Much of what labelled tiles buy may be \emph{specification} (what the dataset means by a class), not
+recognition. Test: merge two classes into a new legend class and tell SAM~3 about it in three ways: by name, by a
+one-line written definition, or by $k$ labelled tiles. A\_name / A\_def = name or definition with the published
+threshold; C\_name / C\_def = the same with scale and thresholds fitted on $k$ tiles. Draw-0 EV300 tiles; gates
+G-leg and G-def pass on all three datasets.
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{2.6cm} r r l l l@{}}\toprule
+dataset & merge & A\_name & A\_def & def $-$ name & gap at 200 tiles & price\\\midrule
+LoveDA & vegetation = forest + agricultural & 49.36 & 53.61 & +4.25 [+3.00, +5.44] & +2.18 [+1.07, +3.32] & $>200$ tiles\\
+LoveDA & built-up area = building + road & 40.97 & 48.04 & +7.08 [+5.98, +8.28] & +4.13 [+3.47, +5.02] & $>200$\\
+Potsdam & vegetation = grass + tree & 76.31 & 78.58 & +2.27 [+0.91, +3.74] & +2.88 [+1.24, +5.36] & $>200$\\
+Potsdam & built-up area = building + road & 39.76 & 62.39 & +22.63 [+19.67, +25.73] & +3.10 [+1.23, +5.08] & 5 tiles\\
+Vaihingen & vegetation = grass + tree & 75.46 & 78.91 & +3.44 [+2.31, +4.72] & +0.38 [$-0.56$, +1.18] & 25 tiles\\
+Vaihingen & built-up area = building + road & 50.56 & 70.50 & +19.93 [+18.50, +21.15] & +1.77 [+1.00, +2.52] & 25 tiles\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+S1 \(\star\) & def $-$ name $\ge +3.0$, interval $> 0$, on $\ge 4$ of 6 cells & 5 of 6 & \ok\\
+S2 \(\star\) & the definition still adds at 200 labelled tiles on $\ge 4$ of 6 & 5 of 6 & \ok\\
+refut. & def $-$ name $\le +1.0$ on $\ge 4$ of 6 & 0 of 6 & no\\\bottomrule
+\end{preds}
+\textbf{Reading.} A one-line definition carries what neither the class name nor 200 labelled tiles of calibration
+carry: on Potsdam ``built-up area'' the name scores 39.76 and the definition 62.39, and the definition is still
+ahead after scale and thresholds are fitted on 200 tiles (+3.10). Stage~2 (the datasets' published definitions on
+the original legends) became the definition-query pilot below.
+
+\subsection{Concept-bank decoding, stage 1: the peeking ceiling}
+\meta{29 November, about 3 hours of GPU; user's ``start with preregistration'' 27 November}{prereg/predict\_concept\_bank.md (K1, K2)}{results/concept\_bank/SCORECARD.md (\texttt{654b55d}), L\_NOTE.md}
+\textbf{Design.} 133 SAM~3 concept maps for words that are not in the legend are linearly combined per legend class
+(a ``bank''). L = a probe on the 11 legend word channels only; Cp / Cs = the probe on legend plus bank channels
+(Cs signed). All probe arms \emph{peek} (fitted on the tiles they are scored on), except the split-half rows (\_h).
+Gates exact (P\_A 49.55 and 64.80 reproduce). Prior art: ConceptBank (arXiv 2602.06333; label-weighted synonym
+prompts on frozen SAM~3, on LoveDA, Potsdam and Vaihingen) must be cited.
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r@{}}\toprule
+dataset & P\_A & P\_C & L & Cp & Cs & Cp\_h & Cs\_h\\\midrule
+LoveDA & 49.55 & 50.93 & 45.62 & 58.58 & 59.19 & 50.44 & 48.86\\
+Potsdam & 64.80 & 70.37 & 71.17 & 81.80 & 82.51 & 72.71 & 71.47\\\bottomrule
+\end{tabular}\end{center}
+K1 (ceiling over the levers $\ge +3.0$: +8.26 / +12.14) \ok; K2 (bank over legend-only $\ge +1.5$: +13.57 /
++11.34) \ok. \textbf{Reading.} The ceiling is large, but it is a peeking ceiling: on held-out halves the signed bank
+is $-2.07$ (LoveDA) and +1.10 (Potsdam) against P\_C (Cs\_h $-$ P\_C). L is below P\_A on LoveDA (45.62 against
+49.55) because the class-balanced probe halves the catch-all (background 46.3 $\to$ 23.3; descriptive note). The
+fitted ``definitions'' are partly sensible (Potsdam building: roof, rooftop, apartment building) and partly noise
+(LoveDA water: water surface, \emph{crop}). The card step crashed once on a JSON tuple/list bug in our code; fixed,
+no number changed.
+
+\subsection{Definition queries: the UAVid pilot}
+\meta{29 November, 15--30 minutes of GPU; activated after the legend swap (S1 passed) and the user's ``start the work don't wait''}{prereg/predict\_definition\_queries.md (M1--M5, amendment A0)}{results/definition\_queries/SCORECARD.md (\texttt{64210fc})}
+\textbf{Why only UAVid.} Of the five benchmarks, only UAVid publishes written class definitions (checked 28
+November). \textbf{Design.} Each class is queried with its published definition's nouns (D\_only), with the
+definition plus its excluded nouns as NOT vetoes (Dn), together with the published word (D), or by the benchmark's
+own class name (N); P\_A is the published SegEarth-OV3; O picks the best words per class with peeking; P\_C($k$) and
+D\_C($k$) add scale and thresholds on $k$ labelled frames. 29 words over 7 classes; 70 evaluation and 200 calibration
+frames. \textbf{The first launch was stopped at the smoke step by us}: UAVid's mask value 0 is a class
+(\texttt{--gt-encoding zero}); fixed before any score. Gates: G-rec (P\_A 57.13 equals the record; max $|\Delta|$
+0.0000), G-max (with added maps at 0, D and Dn equal P\_A exactly).
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r r@{}}\toprule
+arm & P\_A & N & D\_only & D & Dn & O & P\_C(200) & D\_C(200)\\\midrule
+land-cover & 57.13 & 61.43 & 66.47 & 62.05 & 62.02 & 67.38 & 64.83 & 67.96\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+M1 \(\star\) & the definition beats the bare benchmark name: D\_only $-$ N $\ge +2.0$ & +5.04 [+3.06, +6.10] & \ok\\
+M2 \(\star\) & the method beats published SegEarth-OV3: D $-$ P\_A $\ge +1.0$ & +4.92 [+2.82, +5.83] & \ok\\
+M3 & definitions still add with 25 labelled frames & +3.25 [+0.93, +4.33] & \ok\\
+M4 & no land-cover class loses more than 3.0 & worst tree $-0.19$ & \ok\\
+M5 & the NOT clause adds: Dn $-$ D $> 0$ & $-0.03$ [$-0.14$, +0.08] & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: a zero-label step priced in labelled frames}
+The peeking ceiling O $-$ P\_A is +10.25. D $-$ P\_A is +4.92, carried by car (63.3 $\to$ 72.0 through
+``bus'' and ``truck'') and human (17.5 $\to$ 37.6 through ``pedestrian'' and ``biker''). The benchmark's own names
+alone give N $-$ P\_A +4.30 (``low vegetation'': tree 53.1 $\to$ 67.8). D\_only (66.47) is above scale and thresholds
+on 200 labelled frames (64.83; descriptive); the price of D in labelled frames is 5; D reaches 48\% of the ceiling.
+NOT vetoes add nothing. One dataset, 7 scenes: no method claim; a definition-query paragraph went into both papers
+(\texttt{numbers\_spec.tex}).
+\end{finding}

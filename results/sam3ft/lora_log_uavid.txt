@@ -1,0 +1,32 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  FT uavid draw 0: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT uavid draw 0 (U / Lab / H): P 59.06/57.99/58.52, PA 59.06/56.19/57.59, X 17.77/61.83/27.61, SX 16.90/66.59/26.96, DX 58.84/62.81/60.76, OX 81.01/72.23/76.37, E 61.58/64.50/63.01, CSf 50.12/57.05/53.36; 14 min
+  FT uavid draw 1: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT uavid draw 1 (U / Lab / H): P 59.06/57.93/58.49, PA 59.06/56.19/57.59, X 20.44/64.98/31.10, SX 16.70/66.30/26.68, DX 58.89/62.58/60.68, OX 81.26/71.24/75.92, E 62.35/64.11/63.21, CSf 49.55/56.87/52.96; 14 min
+  FT uavid draw 2: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    FT uavid draw 2 (U / Lab / H): P 59.06/57.90/58.47, PA 59.06/56.19/57.59, X 15.20/65.16/24.65, SX 21.07/67.15/32.08, DX 58.77/62.64/60.65, OX 80.56/71.50/75.76, E 61.35/64.51/62.89, CSf 49.74/57.11/53.17; 14 min
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25: FT_B 67.86, FT_A 67.71 (EV 70 tiles); 2.71 s/step, peak 13200 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L25: FT_B 67.84, FT_A 67.75 (EV 70 tiles); 2.73 s/step, peak 13189 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L25: FT_B 69.39, FT_A 69.10 (EV 70 tiles); 2.50 s/step, peak 13197 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25lr025: FT_B 64.87, FT_A 64.67 (EV 70 tiles); 2.69 s/step, peak 13200 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25lr4: FT_B 70.02, FT_A 69.97 (EV 70 tiles); 2.79 s/step, peak 13195 MB
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅

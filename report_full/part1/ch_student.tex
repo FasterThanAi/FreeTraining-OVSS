@@ -1,0 +1,87 @@
+%==================================================================================================
+\section{Closing the teacher--student line}\label{sec:student}
+
+Two experiments were running at the last review. Both were pre-registered with a closure branch:
+if they failed, the line would not be extended with further variants.
+
+\subsection{Adaptive (agreement-gated) fusion}
+\meta{10 October}{prereg/predict\_adaptive\_fusion.md, part 1}{STUDENT\_RESULTS.md}
+
+\hd{Motivation.} The fused rule (FS) uses one teacher weight $\alpha$ per dataset. A per-tile
+oracle showed real room for choosing per tile: +2.36 on Potsdam and +5.76 on DLRSD. The question
+was whether a rule that needs no labels at test time can reach part of that room.
+
+\hd{Design.} The rule AG measures, on each tile, how often the calibrated teacher and the student
+pick the same class (their agreement). The 200 calibration tiles are split into four equal groups
+by agreement. In each group the best of seven options is chosen: six $\alpha$ values, plus the
+student alone. That is seven numbers per dataset in total. AG was compared with:
+\begin{itemize}
+\item FS, the fixed-$\alpha$ rule;
+\item FS+, which may also choose ``student alone'';
+\item confidence-weighted fusion (CW), the standard per-pixel approach.
+\end{itemize}
+The comparison used three calibration draws and two seeds on four datasets.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+D1 & AG beats the best of FS, FS+ and CW by $\ge$ \textonequarter{} of the room on Potsdam \emph{and} DLRSD & Potsdam $-0.18$, DLRSD $-0.96$ & \no\\
+D2 & where there is no room it costs $\le$ 0.30 & Vaihingen $-0.58$, LoveDA $-1.84$ & \no\\
+D3 & FS+ beats FS by $\ge$ 1.0 on DLRSD & FS+ chose fusion in 6 of 6 runs & \no\\
+D4 & CW beats one $\alpha$ by $\le$ 0.30 on $\ge$ 3 of 4 & +0.03 to +0.22, 4 of 4 & \ok\\
+D5 & AG beats FS in $\ge$ 5 of 6 DLRSD runs & 1 of 6 & \no\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+dataset & FS & CW & AG & student alone & per-tile room & AG $-$ best rule\\\midrule
+Potsdam & 81.02 & 81.05 & 80.88 & 79.20 & +2.36 & $-0.18$\\
+Vaihingen & 81.44 & 81.47 & 80.89 & 79.62 & +1.07 & $-0.58$\\
+LoveDA & 61.68 & 61.73 & 59.90 & 60.84 & $-0.77$ & $-1.84$\\
+DLRSD & 68.01 & 68.23 & 67.28 & 68.53 & +5.76 & $-0.96$\\\bottomrule
+\end{tabular}\end{center}
+
+\hd{Conclusion.} The room per tile exists, and the one rule fixed in advance reached none of it.
+Per-pixel confidence weighting adds at most +0.22. By the closure branch, adaptive fusion is
+closed and FS with one $\alpha$ per dataset remains the fused rule. One further observation: on
+DLRSD the student alone (68.53) beats the fused rule (68.01). The calibration tiles cannot see
+this, since FS+ chose fusion in all six runs.
+
+\subsection{A student trained on other datasets}
+\meta{12 October}{prereg/predict\_crossdata\_student.md}{results/crossdata/}
+
+\hd{Motivation.} The student needs labels from the target dataset. If a student trained on
+\emph{other} labelled datasets helped SAM~3 on a new dataset, the method would need zero target
+labels.
+
+\hd{Design.} One SegFormer-B2 was trained on DLRSD, UAVid, Potsdam and Vaihingen: 5,127 tiles, with
+labels mapped to LoveDA's classes by \texttt{configs/crossdata\_loveda.json}. It was tested on all
+1,669 LoveDA tiles with no LoveDA label used anywhere. Images were either resized to LoveDA's
+0.3~m ground sampling distance (``gsd'') or left at native resolution. The teacher weight was fixed
+at $\alpha=1$ in advance, and the best $\alpha$ chosen with LoveDA labels was reported as a
+ceiling.
+
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+land-cover mIoU, LoveDA & resized to 0.3 m & native\\\midrule
+SAM~3 as published & 47.68 & 47.68\\
+student alone & 28.26 & 19.62\\
+fused, $\alpha = 1$ (fixed in advance) & 44.96 ($-2.72$) & 43.42 ($-4.26$)\\
+fused, $\alpha$ chosen on LoveDA (ceiling) & 47.68, at $\alpha = 0$ & 47.68, at $\alpha = 0$\\\bottomrule
+\end{tabular}\end{center}
+
+\hd{Result.} Predictions X0, X1, X3 and X4 held; X2 (fusion beats SAM~3) and X5 failed. Even the
+oracle weight is zero in all four runs: the other datasets' labels add nothing to SAM~3 on LoveDA.
+\begin{itemize}
+\item The loss is concentrated in \emph{agricultural} ($47.48 \rightarrow 27.59$). The class is
+  28.58\% of LoveDA but 0.86\% of the training pixels, and all of those come from DLRSD's crop
+  fields.
+\item The presence table explains why: water, barren and agricultural occur in only one of the
+  four source datasets.
+\end{itemize}
+
+\begin{finding}{What the student line established, and why the project changed direction}
+SAM~3 remains the choice when no target labels exist. A student trained on about 200 in-domain
+labelled tiles is the choice when they do. Both statements concern how labels should be spent, so
+the natural next question was how published training-free methods compare when each receives the
+same labels. That question is Section~\ref{sec:fair}.
+\end{finding}

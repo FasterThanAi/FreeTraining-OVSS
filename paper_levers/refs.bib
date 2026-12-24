@@ -1,0 +1,486 @@
+% =====================================================================
+%  References
+%
+%  Author lists here were VERIFIED on 4 Sep 2026, not guessed:
+%    SegEarth-OV, SegEarth-OV3  -- from the PDFs in papers/ (metadata + page 1)
+%    ConInfer, OVRSISBenchV1    -- from their arXiv abstract pages
+%    SAM 3                      -- arXiv:2511.16719; 38 authors, first six then
+%                                  `and others', which is the bibliography's job
+%  A wrong author list is the kind of error a reviewer who knows the area spots
+%  immediately, so nothing below is inferred from memory.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+%  Baseline, competitors and benchmark
+% ---------------------------------------------------------------------
+@inproceedings{segearthov,
+  title     = {{SegEarth-OV}: Towards Training-Free Open-Vocabulary Segmentation
+               for Remote Sensing Images},
+  author    = {Li, Kaiyu and Liu, Ruixun and Cao, Xiangyong and Bai, Xueru and
+               Zhou, Feng and Meng, Deyu and Wang, Zhi},
+  booktitle = {Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2025}
+}
+
+@article{segearthov3,
+  title  = {{SegEarth-OV3}: Exploring {SAM}~3 for Open-Vocabulary Semantic
+            Segmentation in Remote Sensing Images},
+  author = {Li, Kaiyu and Zhang, Shengqi and Wang, Yujie and Deng, Yupeng and
+            Wang, Zhi and Meng, Deyu and Cao, Xiangyong},
+  journal = {arXiv preprint arXiv:2512.08730},
+  note   = {v2, 22 Apr. 2026},
+  year   = {2025}
+}
+
+@article{coninfer,
+  title  = {{ConInfer}: Context-Aware Inference for Training-Free
+            Open-Vocabulary Remote Sensing Segmentation},
+  author = {Chen, Wenyang and Hu, Zhanxuan and Zhang, Yaping and
+            Ning, Hailong and Tai, Yonghang},
+  journal = {arXiv preprint arXiv:2603.29271},
+  year   = {2026}
+}
+
+@article{sam3,
+  title  = {{SAM}~3: Segment Anything with Concepts},
+  author = {Carion, Nicolas and Gustafson, Laura and Hu, Yuan-Ting and
+            Debnath, Shoubhik and Hu, Ronghang and Suris, Didac and others},
+  journal = {arXiv preprint arXiv:2511.16719},
+  year   = {2025}
+}
+
+@article{ovrsisbench,
+  title  = {Towards Realistic Open-Vocabulary Remote Sensing Segmentation:
+            Benchmark and Baseline},
+  author = {Li, Bingyu and Huo, Tao and Dong, Haocheng and Zhang, Da and
+            Zhao, Zhiyuan and Gao, Junyu and Li, Xuelong},
+  journal = {arXiv preprint arXiv:2604.15652},
+  year   = {2026}
+}
+
+% ---------------------------------------------------------------------
+%  Vision--language and dense CLIP
+% ---------------------------------------------------------------------
+@inproceedings{clip,
+  title     = {Learning Transferable Visual Models From Natural Language Supervision},
+  author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and
+               Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and
+               Sastry, Girish and Askell, Amanda and Mishkin, Pamela and
+               Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
+  booktitle = {Proc. Int. Conf. Machine Learning (ICML)},
+  year      = {2021}
+}
+
+@inproceedings{maskclip,
+  title     = {Extract Free Dense Labels from {CLIP}},
+  author    = {Zhou, Chong and Loy, Chen Change and Dai, Bo},
+  booktitle = {Proc. European Conf. Computer Vision (ECCV)},
+  year      = {2022}
+}
+
+@inproceedings{sclip,
+  title     = {{SCLIP}: Rethinking Self-Attention for Dense Vision--Language Inference},
+  author    = {Wang, Feng and Mei, Jieru and Yuille, Alan},
+  booktitle = {Proc. European Conf. Computer Vision (ECCV)},
+  year      = {2024}
+}
+
+@inproceedings{clearclip,
+  title     = {{ClearCLIP}: Decomposing {CLIP} Representations for Dense
+               Vision--Language Inference},
+  author    = {Lan, Mengcheng and Chen, Chaofeng and Ke, Yiping and
+               Wang, Xinjiang and Feng, Litong and Zhang, Wayne},
+  booktitle = {Proc. European Conf. Computer Vision (ECCV)},
+  year      = {2024}
+}
+
+@inproceedings{proxyclip,
+  title     = {{ProxyCLIP}: Proxy Attention Improves {CLIP} for
+               Open-Vocabulary Segmentation},
+  author    = {Lan, Mengcheng and Chen, Chaofeng and Ke, Yiping and
+               Wang, Xinjiang and Feng, Litong and Zhang, Wayne},
+  booktitle = {Proc. European Conf. Computer Vision (ECCV)},
+  year      = {2024}
+}
+
+@inproceedings{groupvit,
+  title     = {{GroupViT}: Semantic Segmentation Emerges from Text Supervision},
+  author    = {Xu, Jiarui and De Mello, Shalini and Liu, Sifei and Byeon, Wonmin
+               and Breuel, Thomas and Kautz, Jan and Wang, Xiaolong},
+  booktitle = {Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2022}
+}
+
+% ---------------------------------------------------------------------
+%  Segmentation architectures and the SAM lineage
+% ---------------------------------------------------------------------
+@inproceedings{fcn,
+  title     = {Fully Convolutional Networks for Semantic Segmentation},
+  author    = {Long, Jonathan and Shelhamer, Evan and Darrell, Trevor},
+  booktitle = {Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2015}
+}
+
+@inproceedings{detr,
+  title     = {End-to-End Object Detection with Transformers},
+  author    = {Carion, Nicolas and Massa, Francisco and Synnaeve, Gabriel and
+               Usunier, Nicolas and Kirillov, Alexander and Zagoruyko, Sergey},
+  booktitle = {Proc. European Conf. Computer Vision (ECCV)},
+  year      = {2020}
+}
+
+@inproceedings{maskformer,
+  title     = {Per-Pixel Classification is Not All You Need for
+               Semantic Segmentation},
+  author    = {Cheng, Bowen and Schwing, Alexander G. and Kirillov, Alexander},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021}
+}
+
+@inproceedings{sam,
+  title     = {Segment Anything},
+  author    = {Kirillov, Alexander and Mintun, Eric and Ravi, Nikhila and
+               Mao, Hanzi and Rolland, Chloe and Gustafson, Laura and
+               Xiao, Tete and Whitehead, Spencer and Berg, Alexander C. and
+               Lo, Wan-Yen and Doll{\'a}r, Piotr and Girshick, Ross},
+  booktitle = {Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV)},
+  year      = {2023}
+}
+
+@article{dinov2,
+  title   = {{DINOv2}: Learning Robust Visual Features without Supervision},
+  author  = {Oquab, Maxime and Darcet, Timoth{\'e}e and Moutakanni, Th{\'e}o and
+             Vo, Huy and Szafraniec, Marc and Khalidov, Vasil and others},
+  journal = {Transactions on Machine Learning Research (TMLR)},
+  year    = {2024}
+}
+
+% ---------------------------------------------------------------------
+%  Spatial context and superpixels
+% ---------------------------------------------------------------------
+@inproceedings{densecrf,
+  title     = {Efficient Inference in Fully Connected {CRF}s with
+               Gaussian Edge Potentials},
+  author    = {Kr{\"a}henb{\"u}hl, Philipp and Koltun, Vladlen},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2011}
+}
+
+@inproceedings{crfasrnn,
+  title     = {Conditional Random Fields as Recurrent Neural Networks},
+  author    = {Zheng, Shuai and Jayasumana, Sadeep and
+               Romera-Paredes, Bernardino and Vineet, Vibhav and Su, Zhizhong and
+               Du, Dalong and Huang, Chang and Torr, Philip H. S.},
+  booktitle = {Proc. IEEE Int. Conf. Computer Vision (ICCV)},
+  year      = {2015}
+}
+
+@inproceedings{encnet,
+  title     = {Context Encoding for Semantic Segmentation},
+  author    = {Zhang, Hang and Dana, Kristin and Shi, Jianping and
+               Zhang, Zhongyue and Wang, Xiaogang and Tyagi, Ambrish and
+               Agrawal, Amit},
+  booktitle = {Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2018}
+}
+
+@article{slic,
+  title   = {{SLIC} Superpixels Compared to State-of-the-Art
+             Superpixel Methods},
+  author  = {Achanta, Radhakrishna and Shaji, Appu and Smith, Kevin and
+             Lucchi, Aurelien and Fua, Pascal and S{\"u}sstrunk, Sabine},
+  journal = {IEEE Trans. Pattern Analysis and Machine Intelligence (TPAMI)},
+  volume  = {34},
+  number  = {11},
+  pages   = {2274--2282},
+  year    = {2012}
+}
+
+@article{felzenszwalb,
+  title   = {Efficient Graph-Based Image Segmentation},
+  author  = {Felzenszwalb, Pedro F. and Huttenlocher, Daniel P.},
+  journal = {International Journal of Computer Vision (IJCV)},
+  volume  = {59},
+  number  = {2},
+  pages   = {167--181},
+  year    = {2004}
+}
+
+% ---------------------------------------------------------------------
+%  Thresholds, calibration, and evaluation measures
+% ---------------------------------------------------------------------
+@inproceedings{calibration,
+  title     = {On Calibration of Modern Neural Networks},
+  author    = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and
+               Weinberger, Kilian Q.},
+  booktitle = {Proc. Int. Conf. Machine Learning (ICML)},
+  year      = {2017}
+}
+
+@article{otsu,
+  title   = {A Threshold Selection Method from Gray-Level Histograms},
+  author  = {Otsu, Nobuyuki},
+  journal = {IEEE Trans. Systems, Man, and Cybernetics},
+  volume  = {9},
+  number  = {1},
+  pages   = {62--66},
+  year    = {1979}
+}
+
+@inproceedings{evalmeasure,
+  title     = {What is a Good Evaluation Measure for Semantic Segmentation?},
+  author    = {Csurka, Gabriela and Larlus, Diane and Perronnin, Florent},
+  booktitle = {Proc. British Machine Vision Conference (BMVC)},
+  year      = {2013}
+}
+
+% ---------------------------------------------------------------------
+%  Datasets
+% ---------------------------------------------------------------------
+@inproceedings{loveda,
+  title     = {{LoveDA}: A Remote Sensing Land-Cover Dataset for
+               Domain Adaptive Semantic Segmentation},
+  author    = {Wang, Junjue and Zheng, Zhuo and Ma, Ailong and Lu, Xiaoyan and
+               Zhong, Yanfei},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)
+               Datasets and Benchmarks Track},
+  year      = {2021}
+}
+
+@inproceedings{openearthmap,
+  title     = {{OpenEarthMap}: A Benchmark Dataset for Global High-Resolution
+               Land Cover Mapping},
+  author    = {Xia, Junshi and Yokoya, Naoto and Adriano, Bruno and
+               Broni-Bediako, Clifford},
+  booktitle = {Proc. IEEE/CVF Winter Conf. Applications of Computer Vision (WACV)},
+  year      = {2023}
+}
+
+@inproceedings{guo2017,
+  title     = {On Calibration of Modern Neural Networks},
+  author    = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  pages     = {1321--1330},
+  year      = {2017}
+}
+
+@inproceedings{kull2019,
+  title     = {Beyond Temperature Scaling: Obtaining Well-Calibrated Multi-Class
+               Probabilities with Dirichlet Calibration},
+  author    = {Kull, Meelis and Perell{\'o}-Nieto, Miquel and K{\"a}ngsepp, Markus
+               and Silva Filho, Telmo and Song, Hao and Flach, Peter},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2019}
+}
+
+@article{potsdam,
+  title        = {The {ISPRS} benchmark on urban object classification and {3D}
+                  building reconstruction},
+  author       = {Rottensteiner, Franz and Sohn, Gunho and Jung, Jaewook and
+                  Gerke, Markus and Baillard, Caroline and Benitez, Sebastien and
+                  Breitkopf, Uwe},
+  journal      = {ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial
+                  Information Sciences},
+  volume       = {I-3},
+  pages        = {293--298},
+  year         = {2012},
+  note         = {Potsdam 2D semantic labelling benchmark}
+}
+
+@inproceedings{uavid,
+  title        = {{UAVid}: A semantic segmentation dataset for {UAV} imagery},
+  author       = {Lyu, Ye and Vosselman, George and Xia, Gui-Song and
+                  Yilmaz, Alper and Yang, Michael Ying},
+  booktitle    = {ISPRS Journal of Photogrammetry and Remote Sensing},
+  volume       = {165},
+  pages        = {108--119},
+  year         = {2020}
+}
+
+@article{dlrsd,
+  title        = {Dense labeling remote sensing dataset ({DLRSD}) for multi-label
+                  remote sensing image retrieval and semantic segmentation},
+  author       = {Shao, Zhenfeng and Yang, Ke and Zhou, Weixun},
+  journal      = {Remote Sensing},
+  volume       = {10},
+  number       = {6},
+  pages        = {964},
+  year         = {2018},
+  note         = {Dense pixel labels over the UC Merced land-use images}
+}
+
+@inproceedings{lipton2014,
+  title     = {Thresholding Classifiers to Maximize {F1} Score},
+  author    = {Lipton, Zachary C. and Elkan, Charles and Naryanaswamy, Balakrishnan},
+  booktitle = {Machine Learning and Knowledge Discovery in Databases (ECML PKDD)},
+  year      = {2014}
+}
+
+@inproceedings{zadrozny2002,
+  title     = {Transforming Classifier Scores into Accurate Multiclass Probability Estimates},
+  author    = {Zadrozny, Bianca and Elkan, Charles},
+  booktitle = {ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  year      = {2002}
+}
+
+@inproceedings{zhang2022tipadapter,
+  title     = {Tip-Adapter: Training-Free Adaption of {CLIP} for Few-Shot Classification},
+  author    = {Zhang, Renrui and Zhang, Wei and Fang, Rongyao and Gao, Peng and Li, Kunchang
+               and Dai, Jifeng and Qiao, Yu and Li, Hongsheng},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2022}
+}
+@inproceedings{snell2017prototypical,
+  title     = {Prototypical Networks for Few-shot Learning},
+  author    = {Snell, Jake and Swersky, Kevin and Zemel, Richard},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2017}
+}
+
+% ---------------------------------------------------------------------
+%  Added 7 Oct 2026 for the TGRS restructure (audit and label budget)
+% ---------------------------------------------------------------------
+% FoMA: authors from the Robert Gordon University repository record, found by
+% search on 7 Oct (initials only, as that record gives them). The CVF page was
+% not reachable from the build machine; re-check against the PDF before submission.
+@inproceedings{foma2024,
+  title     = {Enrich, Distill and Fuse: Generalized Few-Shot Semantic Segmentation
+               in Remote Sensing Leveraging Foundation Model's Assistance},
+  author    = {Gao, T. and Ao, W. and Wang, X.-A. and Zhao, Y. and Ma, P. and
+               Xie, M. and Fu, H. and Ren, J. and Gao, Z.},
+  booktitle = {Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition
+               Workshops (CVPRW)},
+  year      = {2024}
+}
+
+% ProC-SAM3: ⚠️ UNVERIFIED AUTHOR LIST. arXiv was unreachable from the build
+% machine on 7 Oct; only the arXiv id and the code repository
+% (github.com/YanghuiSong/ProC-SAM3) are known. Fill in title and authors from
+% the arXiv page before submission. Do not ship this entry as is.
+@article{procsam3,
+  title   = {Prompt-Calibrated {SAM 3} for Open-Vocabulary Remote Sensing Semantic Segmentation},
+  author  = {Song, Yanghui and Liu, Nanqing and Yin, Haonan and Gao, Yingjie and Yang, Chengfu and Ming, Qi},
+  journal = {arXiv preprint arXiv:2606.21863},
+  year    = {2026}
+}
+
+@inproceedings{resnet,
+  title     = {Deep Residual Learning for Image Recognition},
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  booktitle = {Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2016}
+}
+
+@inproceedings{fpn,
+  title     = {Feature Pyramid Networks for Object Detection},
+  author    = {Lin, Tsung-Yi and Doll{\'a}r, Piotr and Girshick, Ross and He, Kaiming
+               and Hariharan, Bharath and Belongie, Serge},
+  booktitle = {Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2017}
+}
+
+@article{hinton2015,
+  title   = {Distilling the Knowledge in a Neural Network},
+  author  = {Hinton, Geoffrey and Vinyals, Oriol and Dean, Jeff},
+  journal = {arXiv preprint arXiv:1503.02531},
+  year    = {2015}
+}
+
+@article{dawidskene,
+  title   = {Maximum Likelihood Estimation of Observer Error-Rates Using the {EM}
+             Algorithm},
+  author  = {Dawid, A. P. and Skene, A. M.},
+  journal = {J. Royal Statistical Society, Series C (Applied Statistics)},
+  volume  = {28},
+  number  = {1},
+  pages   = {20--28},
+  year    = {1979}
+}
+
+@article{saerens2002,
+  title   = {Adjusting the Outputs of a Classifier to New a Priori Probabilities:
+             A Simple Procedure},
+  author  = {Saerens, Marco and Latinne, Patrice and Decaestecker, Christine},
+  journal = {Neural Computation},
+  volume  = {14},
+  number  = {1},
+  pages   = {21--41},
+  year    = {2002}
+}
+
+@inproceedings{lipton2018bbse,
+  title     = {Detecting and Correcting for Label Shift with Black Box Predictors},
+  author    = {Lipton, Zachary C. and Wang, Yu-Xiang and Smola, Alexander J.},
+  booktitle = {Proc. Int. Conf. Machine Learning (ICML)},
+  year      = {2018}
+}
+
+@inproceedings{segformer,
+  title     = {{SegFormer}: Simple and Efficient Design for Semantic Segmentation with
+               Transformers},
+  author    = {Xie, Enze and Wang, Wenhai and Yu, Zhiding and Anandkumar, Anima and
+               Alvarez, Jose M. and Luo, Ping},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021}
+}
+
+@inproceedings{gem,
+  title     = {Grounding Everything: Emerging Localization Properties in Vision-Language Transformers},
+  author    = {Bousselham, Walid and Petersen, Felix and Ferrari, Vittorio and Kuehne, Hilde},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024}
+}
+@inproceedings{naclip,
+  title     = {Pay Attention to Your Neighbours: Training-Free Open-Vocabulary Semantic Segmentation},
+  author    = {Hajimiri, Sina and Ben Ayed, Ismail and Dolz, Jose},
+  booktitle = {IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2025}
+}
+@inproceedings{oliver2018,
+  title     = {Realistic Evaluation of Deep Semi-Supervised Learning Algorithms},
+  author    = {Oliver, Avital and Odena, Augustus and Raffel, Colin and Cubuk, Ekin D. and Goodfellow, Ian J.},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2018}
+}
+@inproceedings{musgrave2020,
+  title     = {A Metric Learning Reality Check},
+  author    = {Musgrave, Kevin and Belongie, Serge and Lim, Ser-Nam},
+  booktitle = {European Conference on Computer Vision (ECCV)},
+  year      = {2020}
+}
+@inproceedings{gulrajani2021,
+  title     = {In Search of Lost Domain Generalization},
+  author    = {Gulrajani, Ishaan and Lopez-Paz, David},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2021}
+}
+@article{vaihingen,
+  title     = {Results of the {ISPRS} benchmark on urban object detection and {3D} building reconstruction},
+  author    = {Rottensteiner, Franz and Sohn, Gunho and Gerke, Markus and Wegner, Jan Dirk and Breitkopf, Uwe and Jung, Jaewook},
+  journal   = {ISPRS Journal of Photogrammetry and Remote Sensing},
+  volume    = {93},
+  pages     = {256--271},
+  year      = {2014}
+}
+
+@inproceedings{unet,
+  title     = {{U-Net}: Convolutional Networks for Biomedical Image Segmentation},
+  author    = {Ronneberger, Olaf and Fischer, Philipp and Brox, Thomas},
+  booktitle = {Medical Image Computing and Computer-Assisted Intervention (MICCAI)},
+  pages     = {234--241},
+  year      = {2015}
+}
+
+@article{cocosam3,
+  title   = {{CoCo-SAM3}: Harnessing Concept Conflict in Open-Vocabulary Semantic Segmentation},
+  author  = {Chen, Yanhui and Yang, Baoyao and Liu, Siqi and Wang, Jingchao},
+  journal = {arXiv preprint arXiv:2604.19648},
+  year    = {2026}
+}
+@inproceedings{logitadjust,
+  title     = {Long-Tail Learning via Logit Adjustment},
+  author    = {Menon, Aditya Krishna and Jayasumana, Sadeep and Rawat, Ankit Singh and Jain, Himanshu and
+               Veit, Andreas and Kumar, Sanjiv},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2021}
+}

@@ -1,0 +1,10 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L5: FT_B 75.82, FT_A 75.76 (EV 300 tiles); 1.87 s/step, peak 13088 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L5: FT_B 75.53, FT_A 75.29 (EV 300 tiles); 1.92 s/step, peak 13088 MB
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L5: FT_B 71.11, FT_A 71.37 (EV 300 tiles); 1.91 s/step, peak 13088 MB

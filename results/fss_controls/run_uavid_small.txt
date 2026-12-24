@@ -1,0 +1,5 @@
+  uavid G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0: FSM 55.93 vs P_A 57.15 (EV 70 tiles), 1.37 s/tile
+    uavid draw 1: FSM 55.93 vs P_A 57.15 (EV 70 tiles), 1.51 s/tile
+    uavid draw 2: FSM 55.93 vs P_A 57.15 (EV 70 tiles), 1.26 s/tile
+  uavid G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

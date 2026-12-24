@@ -1,0 +1,3 @@
+  uavid G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0: FSE 56.52 vs P_A 57.15 (EV 70 tiles), 3.30 s/tile
+  uavid G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

@@ -1,0 +1,50 @@
+% SOURCES: results/joint_fill/CEILING.md, results/joint_query/SCORECARD.md, CLAUDE.md
+%==================================================================================================
+\section{One query for all classes: the guide's zero-label combination question (12--13 November)}\label{sec:joint}
+\textbf{The guide's frame (notes of 12 November).} SAM~3 queried per class word gives one mask per class. The
+SegEarth-OV3 argmax plus threshold already combines them; its gaps are the pixels below threshold. A joint prompt
+of all class names can only say ``something is here''. The tested form: fill the gaps where a selector fires. No
+labelled tile anywhere.
+
+\subsection{Stage 1: the ceiling of gap filling}
+\meta{12 November, CPU, draw-0 evaluation tiles}{prereg/predict\_joint\_fill.md}{results/joint\_fill/CEILING.md}
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r@{}}\toprule
+dataset & pixels in gaps & best class right & A & fill all & fill the right ones\\\midrule
+LoveDA & 38.9\% & 18.8\% & 47.88 & 41.55 ($-6.32$) & 56.88 (+9.00)\\
+Potsdam & 5.7\% & 42.7\% & 66.00 & 65.96 ($-0.04$) & 67.52 (+1.52)\\
+Vaihingen & 7.8\% & 45.1\% & 71.62 & 71.82 (+0.20) & 74.28 (+2.66)\\
+UAVid & 16.5\% & 19.8\% & 57.15 & 54.35 ($-2.80$) & 61.34 (+4.19)\\
+DLRSD & 6.3\% & 40.9\% & 37.63 & 37.46 ($-0.17$) & 38.46 (+0.83)\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+K1 \(\star\) & filling exactly the right gaps (peeking) gains $\ge +3.0$ on $\ge 3$ of 5 & +9.00 / +1.52 / +2.66 / +4.19 / +0.83 & \no{} (2)\\
+K2 & filling every gap gains less than +1.0 on $\ge 3$ of 5 & all five & \ok\\
+K3 & a selector finding half the right gaps breaks even at $\ge 25\%$ wrong fills on $\ge 3$ of 5 & 22\% / 48\% / 54\% / 25\% / 40\% & \ok\\\bottomrule
+\end{preds}
+Outside LoveDA and UAVid, the baseline's errors are wrong classes, not gaps (gaps are 5.7--7.8\% of pixels), and
+the best class is right on only 19--45\% of gap pixels. The ceiling stopped the direction as pre-registered; a
+revival restricted to LoveDA and UAVid needed a new pre-registration, which followed.
+
+\subsection{Stage 2 on LoveDA and UAVid: does a joint prompt find the gaps?}
+\meta{13 November, GPU}{prereg/predict\_joint\_query.md}{results/joint\_query/SCORECARD.md}
+\textbf{Design.} The joint phrase (comma-joined class names; control wording joined by `` or '') goes through the
+same pipeline as a class word. Rules: fill (where the joint map fires in a gap), veto (remove kept pixels where it
+does not fire), both; control = lowering the threshold by the same number of pixels. Gates exact (A; a single word
+reproduces the cache, difference 0.0000). Two setup stops before any joint map (segmentor not registered; UAVid's
+\texttt{max\_side=1008} not set); no design change.
+\begin{preds}
+Q1 \(\star\) & fill gains $\ge +1.0$, interval $> 0$, on both & LoveDA +0.00; UAVid $-0.44$ [$-0.92$, $-0.03$] & \no\\
+Q2 & fill beats the same-amount threshold control & +0.00; $-1.02$ & \no\\
+Q3 & the map fires on $\ge 50\%$ of right gaps, fewer wrong than break-even & LoveDA 0\% / 0\%; UAVid 17\% / 13\% & \no\\
+Q4 & fill lowers full mIoU by at most 0.5 & UAVid $-0.96$ & \no\\
+Q5 & veto does not help & $-47.87$ / $-41.90$ & \ok\\
+Q6 & the `` or '' wording changes fill by less than 0.5 & $-0.20$ / +0.43 & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: closed}
+The joint map hardly fires: on LoveDA the comma phrase is above the published threshold on 0.0\% of labelled
+pixels; on UAVid it fires on 29.2\% of pixels, 17\% of the right gaps against 13\% of the wrong ones. SAM~3 answers
+one concept per query; a list of names is not read as ``any of these''. With the five-dataset ceiling, this closes
+the guide's zero-label combination question in the form ``stay close to a joint query''. Cost: one extra query,
+0.48 s/tile (LoveDA), 0.75 s/tile (UAVid), peak 5.3 GB.
+\end{finding}

@@ -1,0 +1,126 @@
+"""Score prereg/predict_certified_maps.md from the per-cache JSONs. The bars below are the
+pre-registered ones, copied verbatim; the verdict table is GENERATED from this list, so a
+prediction cannot be computed and then left unprinted.
+
+    python scripts/certify_score.py results/certify/*_a0.10.json --md results/certify/SCORECARD.md
+"""
+import argparse
+import json
+import math
+import statistics
+from pathlib import Path
+
+DELTA_EPS = 0.30          # delta + eps at the primary setting (0.20 + 0.10)
+CONTROL = 'dlrsd_sam3'    # every tile is its own scene: scene split == random split
+
+
+def fin(x):
+    return x is not None and isinstance(x, (int, float)) and math.isfinite(x)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('jsons', nargs='+')
+    ap.add_argument('--md', required=True)
+    a = ap.parse_args()
+    R = {}
+    for p in a.jsons:
+        d = json.loads(Path(p).read_text())
+        R[d['name']] = d
+    names = sorted(R)
+    grouped = [n for n in names if n != CONTROL]
+    g = {n: R[n]['aggregate'] for n in names}
+    if len(names) < 5:
+        raise SystemExit(f'⛔ only {len(names)} caches passed G2; the pre-registration needs >= 5 to score')
+    # bars are pre-registered as k-of-7 (k-of-6 grouped) and scale with the caches that pass G2
+    need = lambda k, of, m: math.ceil(k / of * m - 1e-9)  # noqa: E731
+    n7, n6 = len(names), len(grouped)
+
+    def val(n, k):
+        v = g[n].get(k)
+        return v if fin(v) else None
+
+    rows, preds = [], []
+    for n in names:
+        rows.append((n, val(n, 'PIX.V_pool'), val(n, 'PIX_random.V_pool'), val(n, 'PIX.V_scene'),
+                     val(n, 'TILE.V_tile'), val(n, 'SCENE.V_scene'), val(n, 'PIX.recall_med'),
+                     val(n, 'SCENE.recall_med'), g[n].get('SCENE.V_scene.n_classes', 0)))
+
+    # P1 -- the problem is real (KILL test). Unscorable counts AGAINST the prediction.
+    hit = [n for n in names if (val(n, 'PIX.V_pool') or 0) >= 0.30]
+    low = [n for n in names if val(n, 'PIX.V_pool') is not None and val(n, 'PIX.V_pool') <= 0.15]
+    p1 = len(hit) >= need(5, 7, n7)
+    kill = len(low) >= need(4, 7, n7)
+    preds.append(('P1', 'PIX pooled miss rate ≥ 0.30 on ≥ 5 of 7 caches', f'{len(hit)} of {len(names)}', p1))
+    preds.append(('K', 'KILL if PIX pooled miss rate ≤ 0.15 on ≥ 4 of 7', f'{len(low)} of {len(names)}', not kill))
+    # P2 -- dependence, not noise
+    c2 = [n for n in grouped if val(n, 'PIX.V_pool') is not None and val(n, 'PIX_random.V_pool') is not None
+          and val(n, 'PIX.V_pool') > val(n, 'PIX_random.V_pool')]
+    preds.append(('P2', 'PIX miss rate higher on scene splits than random-tile splits, ≥ 5 of 6 grouped caches',
+                  f'{len(c2)} of {len(grouped)}', len(c2) >= need(5, 6, n6)))
+    # P3 -- the scene certificate is valid wherever it certifies anything
+    scored = [n for n in names if val(n, 'SCENE.V_scene') is not None]
+    bad = [n for n in scored if val(n, 'SCENE.V_scene') > DELTA_EPS]
+    preds.append(('P3', f'SCENE per-scene miss rate ≤ {DELTA_EPS} on every cache it rates',
+                  f'{len(scored) - len(bad)} of {len(scored)} rated caches valid'
+                  + (f' (fails: {", ".join(bad)})' if bad else ''), bool(scored) and not bad))
+    # P4 -- honesty costs recall
+    c4 = [n for n in names if val(n, 'PIX.recall_med') and val(n, 'SCENE.recall_med') is not None
+          and val(n, 'SCENE.recall_med') <= 0.8 * val(n, 'PIX.recall_med')]
+    preds.append(('P4', 'SCENE median held-out recall ≤ 0.8 × PIX\'s, ≥ 5 of 7', f'{len(c4)} of {len(names)}',
+                  len(c4) >= need(5, 7, n7)))
+    # P5 -- PIX fails the per-scene claim too
+    c5 = [n for n in names if (val(n, 'PIX.V_scene') or 0) >= 0.40]
+    preds.append(('P5', 'PIX per-scene miss rate ≥ 0.40 (2δ), ≥ 4 of 7', f'{len(c5)} of {len(names)}', len(c5) >= need(4, 7, n7)))
+    # P6 -- tiles are not scenes (low-confidence prediction)
+    c6 = [n for n in grouped if (val(n, 'TILE.V_tile') or 0) > DELTA_EPS]
+    preds.append(('P6', f'TILE per-tile miss rate > {DELTA_EPS}, ≥ 3 of 6 grouped caches',
+                  f'{len(c6)} of {len(grouped)}', len(c6) >= need(3, 6, n6)))
+    # P7 -- the independent-image control
+    if CONTROL in R and val(CONTROL, 'PIX.V_pool') is not None:
+        gv = sorted(v for v in (val(n, 'PIX.V_pool') for n in grouped) if v is not None)
+        med = statistics.median(gv) if gv else None
+        ok7 = med is not None and val(CONTROL, 'PIX.V_pool') < med
+        preds.append(('P7', 'DLRSD PIX miss rate below the grouped caches\' median',
+                      f'{val(CONTROL, "PIX.V_pool"):.3f} vs {med:.3f}' if med is not None else '—', ok7))
+    else:
+        preds.append(('P7', 'DLRSD PIX miss rate below the grouped caches\' median', 'DLRSD missing', False))
+    cap = [n for n in names if g[n].get('SCENE.V_scene.n_classes', 0) == 0]
+
+    f = lambda x: '—' if x is None else f'{x:.3f}'  # noqa: E731
+    L = ['# Certified maps — kill-test scorecard', '',
+         'Generated by `scripts/certify_score.py` from the pre-registered prediction list in '
+         '`prereg/predict_certified_maps.md`. α = 0.10, δ = 0.20, ε = 0.10.', '',
+         '| cache | PIX pooled (scene split) | PIX pooled (random split) | PIX per-scene | TILE per-tile | '
+         'SCENE per-scene | recall PIX | recall SCENE | SCENE classes rated |', '|---|---|---|---|---|---|---|---|---|']
+    for r in rows:
+        L.append(f'| {r[0]} | {f(r[1])} | {f(r[2])} | {f(r[3])} | {f(r[4])} | {f(r[5])} | {f(r[6])} | '
+                 f'{f(r[7])} | {r[8]} |')
+    L += ['', '| | prediction | measured | |', '|---|---|---|---|']
+    for k, txt, m, ok in preds:
+        L.append(f'| **{k}** | {txt} | {m} | {"✅" if ok else "⛔"} |')
+    L += ['', '## Branch (fixed in advance)', '']
+    if kill:
+        L.append('⛔ **KILL fired.** Pixel-level certificates are not broken by spatial dependence on these caches; '
+                 'the remote-sensing-specific angle of direction A closes. Move to direction B.')
+    elif not p1:
+        L.append('⚠️ Neither P1 nor the kill condition: the phenomenon is partial. Report per cache; do not build '
+                 'the method paper on it without a second pre-registration.')
+    elif scored and not bad and len(cap) <= 2:
+        L.append('⭐ **P1 and P3 hold.** The pixel certificate fails on held-out scenes and the scene certificate '
+                 'is valid. Proceed to the method paper (capacity, cost of certainty, shift), each step with its own '
+                 'pre-registration.')
+    elif scored and not bad:
+        L.append(f'⭐ **P1 and P3 hold, but SCENE rates nothing on {len(cap)} caches ({", ".join(cap)}).** '
+                 'Certification capacity is bounded by the number of scenes, not pixels; that becomes the headline, '
+                 'and the next step is a pre-registered hierarchical (borrowing-strength) certificate.')
+    else:
+        L.append(f'⛔ **P1 holds and P3 fails ({", ".join(bad) or "no cache rated"}).** Scenes within a dataset '
+                 'are not exchangeable either; the paper becomes shift-aware certification.')
+    Path(a.md).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.md).write_text('\n'.join(L) + '\n')
+    print('\n'.join(L))
+
+
+if __name__ == '__main__':
+    main()

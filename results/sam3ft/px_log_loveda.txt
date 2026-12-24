@@ -1,0 +1,19 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 n25 G-W: reloaded 54.35 vs recorded 54.35 (limit 0.30)
+    loveda d0 n25: published discarded 27.37% of land-cover px; of those, FT correct 36.5%, wrong 5.1%, still discarded 58.4%; FT fixes 27.1% of published-wrong; breaks 11.7% of published-correct
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 n25 G-W: reloaded 54.76 vs recorded 54.74 (limit 0.30)
+    loveda d1 n25: published discarded 30.31% of land-cover px; of those, FT correct 32.6%, wrong 11.8%, still discarded 55.6%; FT fixes 36.3% of published-wrong; breaks 8.4% of published-correct
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 n25 G-W: reloaded 54.16 vs recorded 54.16 (limit 0.30)
+    loveda d2 n25: published discarded 33.56% of land-cover px; of those, FT correct 53.4%, wrong 9.5%, still discarded 37.0%; FT fixes 30.3% of published-wrong; breaks 8.6% of published-correct
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 n5 G-rerun (reported, not a stop): rerun 48.95 vs recorded 48.94 (+0.01); tau [0.525, 0.485, 0.42, 0.445, 0.615, 0.555, 0.035] vs [0.505, 0.52, 0.43, 0.54, 0.485, 0.615, 0.02]
+    loveda d0 n5: published discarded 27.37% of land-cover px; of those, FT correct 27.6%, wrong 8.3%, still discarded 64.1%; FT fixes 27.3% of published-wrong; breaks 13.1% of published-correct
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 n5 G-rerun (reported, not a stop): rerun 46.32 vs recorded 46.22 (+0.11); tau [0.505, 0.585, 0.29, 0.35, 0.655, 0.655, 0.315] vs [0.57, 0.645, 0.305, 0.51, 0.68, 0.615, 0.3]
+    loveda d1 n5: published discarded 30.31% of land-cover px; of those, FT correct 20.8%, wrong 11.3%, still discarded 67.9%; FT fixes 28.7% of published-wrong; breaks 18.1% of published-correct
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 n5 G-rerun (reported, not a stop): rerun 46.40 vs recorded 46.17 (+0.23); tau [0.59, 0.605, 0.255, 0.535, 0.67, 0.62, 0.485] vs [0.575, 0.555, 0.275, 0.525, 0.64, 0.605, 0.48]
+    loveda d2 n5: published discarded 33.56% of land-cover px; of those, FT correct 18.9%, wrong 11.1%, still discarded 70.0%; FT fixes 28.9% of published-wrong; breaks 13.1% of published-correct

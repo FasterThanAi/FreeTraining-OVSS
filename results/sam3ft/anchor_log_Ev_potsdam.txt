@@ -1,0 +1,16 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev potsdam draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 103 s; range 0.0000 .. 0.9844
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev potsdam draw 0 (U / Lab / H): P 81.55/54.49/65.33, X 83.49/73.79/78.34, SX 82.63/73.39/77.73, DX 81.45/73.52/77.28, OX 85.33/74.15/79.34; 25 min
+  Ev potsdam draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 109 s; range 0.0000 .. 0.9805
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev potsdam draw 1 (U / Lab / H): P 81.83/55.35/66.03, X 85.47/74.24/79.46, SX 83.57/74.00/78.50, DX 81.83/74.12/77.78, OX 85.36/74.75/79.70; 25 min
+  Ev potsdam draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 800 maps, 127 MB, 106 s; range 0.0000 .. 0.9805
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev potsdam draw 2 (U / Lab / H): P 83.01/58.11/68.36, X 84.80/74.58/79.36, SX 84.21/74.15/78.86, DX 82.98/74.08/78.28, OX 86.59/75.11/80.44; 25 min

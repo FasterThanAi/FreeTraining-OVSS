@@ -1,0 +1,53 @@
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA H 40.99 vs recorded 38.33 (limit 1.5) ⛔
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA land 50.29 vs recorded 49.01 (limit 1.5) ✅
+  G-rep potsdam L25: retrained LoRA land 79.61 vs recorded 79.07 (limit 1.5) ✅
+  G-rep potsdam U25: retrained LoRA land 69.51 vs recorded 68.65 (limit 1.5) ✅
+  G-rep vaihingen L25: retrained LoRA land 81.20 vs recorded 81.11 (limit 1.5) ✅
+  G-rep vaihingen U25: retrained LoRA land 64.02 vs recorded 66.63 (limit 1.5) ⛔
+  (reported) loveda U25 draw 0: recorded land-cover 47.35, retrained 48.27
+  (reported) loveda U25 draw 1: recorded land-cover 49.65, retrained 51.61
+  (reported) loveda U25 draw 2: recorded land-cover 50.02, retrained 50.98
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA Lab 59.75 vs recorded 59.20 (limit 1.5) ✅
+  (reported) potsdam U25 draw 0: recorded land-cover 64.27, retrained 69.33
+  (reported) potsdam U25 draw 1: recorded land-cover 73.99, retrained 73.30
+  (reported) potsdam U25 draw 2: recorded land-cover 67.68, retrained 65.89
+  G-rep potsdam L25: retrained LoRA land 79.61 vs recorded 79.07 (limit 1.5) ✅
+  G-rep potsdam U25: retrained LoRA Lab 70.63 vs recorded 71.09 (limit 1.5) ✅
+  (reported) vaihingen U25 draw 0: recorded land-cover 62.77, retrained 57.70
+  (reported) vaihingen U25 draw 1: recorded land-cover 75.13, retrained 75.25
+  (reported) vaihingen U25 draw 2: recorded land-cover 61.98, retrained 59.10
+  G-rep vaihingen L25: retrained LoRA land 81.20 vs recorded 81.11 (limit 1.5) ✅
+  G-rep vaihingen U25: retrained LoRA Lab 73.34 vs recorded 74.49 (limit 1.5) ✅
+  (reported) uavid U25 draw 0: recorded land-cover 47.15, retrained 46.94
+  (reported) uavid U25 draw 1: recorded land-cover 50.13, retrained 50.06
+  (reported) uavid U25 draw 2: recorded land-cover 48.51, retrained 47.94
+  G-rep uavid L25: retrained LoRA land 68.38 vs recorded 68.36 (limit 1.5) ✅
+  G-rep uavid U25: retrained LoRA Lab 63.95 vs recorded 63.99 (limit 1.5) ✅
+  (reported) loveda U25 draw 0: recorded land-cover 47.35, retrained 48.27
+  (reported) loveda U25 draw 1: recorded land-cover 49.65, retrained 51.61
+  (reported) loveda U25 draw 2: recorded land-cover 50.02, retrained 50.98
+  G-rep loveda L25: retrained LoRA land 55.88 vs recorded 55.70 (limit 1.5) ✅
+  G-rep loveda U25: retrained LoRA Lab 59.75 vs recorded 59.20 (limit 1.5) ✅
+  (reported) potsdam U25 draw 0: recorded land-cover 64.27, retrained 69.33
+  (reported) potsdam U25 draw 1: recorded land-cover 73.99, retrained 73.30
+  (reported) potsdam U25 draw 2: recorded land-cover 67.68, retrained 65.89
+  G-rep potsdam L25: retrained LoRA land 79.61 vs recorded 79.07 (limit 1.5) ✅
+  G-rep potsdam U25: retrained LoRA Lab 70.63 vs recorded 71.09 (limit 1.5) ✅
+  (reported) vaihingen U25 draw 0: recorded land-cover 62.77, retrained 57.70
+  (reported) vaihingen U25 draw 1: recorded land-cover 75.13, retrained 75.25
+  (reported) vaihingen U25 draw 2: recorded land-cover 61.98, retrained 59.10
+  G-rep vaihingen L25: retrained LoRA land 81.20 vs recorded 81.11 (limit 1.5) ✅
+  G-rep vaihingen U25: retrained LoRA Lab 73.34 vs recorded 74.49 (limit 1.5) ✅
+  (reported) uavid U25 draw 0: recorded land-cover 47.15, retrained 46.94
+  (reported) uavid U25 draw 1: recorded land-cover 50.13, retrained 50.06
+  (reported) uavid U25 draw 2: recorded land-cover 48.51, retrained 47.94
+  G-rep uavid L25: retrained LoRA land 68.38 vs recorded 68.36 (limit 1.5) ✅
+  G-rep uavid U25: retrained LoRA Lab 63.95 vs recorded 63.99 (limit 1.5) ✅
+  (reported) dlrsd U25 draw 0: recorded land-cover 32.01, retrained 30.74
+  (reported) dlrsd U25 draw 1: recorded land-cover 36.31, retrained 35.02
+  (reported) dlrsd U25 draw 2: recorded land-cover 48.19, retrained 46.74
+  G-rep dlrsd L25: retrained LoRA land 53.29 vs recorded 52.97 (limit 1.5) ✅
+  G-rep dlrsd U25: retrained LoRA Lab 47.36 vs recorded 49.19 (limit 1.5) ⛔

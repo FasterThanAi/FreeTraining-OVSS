@@ -1,0 +1,22 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 0.25; objectives FT 83.28 83.61 83.58 83.16 81.85 80.46
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.65 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.35, FTh 80.16, FSr 78.65 (EV 300 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.25; objectives FT 81.38 82.04 81.91 81.50 80.07 78.41
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 76.82 vs Stage C 76.77
+    vaihingen d1 n25: FTS 81.51, FTh 80.96, FSr 76.82 (EV 300 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 0.5; objectives FT 83.18 84.15 84.37 84.14 83.28 82.27
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.38 vs Stage C 78.33
+    vaihingen d2 n25: FTS 80.75, FTh 79.46, FSr 78.38 (EV 300 tiles)

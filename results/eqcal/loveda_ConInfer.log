@@ -1,0 +1,28 @@
+  draw 0: scene-disjoint, calibration from 2 of 17 scenes; 200 calibration, 1469 evaluation tiles
+  draw 1: scene-disjoint, calibration from 2 of 17 scenes; 200 calibration, 1469 evaluation tiles
+  draw 2: scene-disjoint, calibration from 2 of 17 scenes; 200 calibration, 1469 evaluation tiles
+  pass 1: 250/1669
+  pass 1: 500/1669
+  pass 1: 750/1669
+  pass 1: 1000/1669
+  pass 1: 1250/1669
+  pass 1: 1500/1669
+  pass 1: 1669/1669
+  draw 0: w = [0.58, 0.58, 0.58, 8.65, 1.21, 0.58, 0.84]
+  draw 1: w = [0.50, 0.50, 0.50, 5.88, 1.50, 1.80, 0.50]
+  draw 2: w = [0.48, 0.48, 0.48, 5.76, 0.83, 0.48, 3.89]
+  pass 2: 250/1669
+  pass 2: 500/1669
+  pass 2: 750/1669
+  pass 2: 1000/1669
+  pass 2: 1250/1669
+  pass 2: 1500/1669
+  pass 2: 1669/1669
+  draw 0: land cover A 39.31 | B 41.31 | C 41.48  (full 37.18 / 39.57 / 39.51)
+  draw 1: land cover A 39.26 | B 41.15 | C 41.15  (full 37.17 / 39.18 / 39.27)
+  draw 2: land cover A 38.75 | B 40.52 | C 40.64  (full 36.79 / 39.26 / 38.77)
+  full mIoU, rung A, all tiles: recorded 36.9945  eqcal 36.9945
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 41.48 eqcal 41.48
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 41.15 eqcal 41.15
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 40.64 eqcal 40.64
+EQCAL-RECORDED PASS

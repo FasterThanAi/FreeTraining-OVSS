@@ -1,0 +1,8 @@
+  potsdam G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0: supports road<-3_13_5120_5120_5632_5632 [0, 0, 512, 512], building<-3_14_4096_1536_4608_2048 [0, 0, 512, 512], grass<-3_14_5120_4096_5632_4608 [0, 0, 512, 512], tree<-3_14_4096_512_4608_1024 [1, 0, 511, 512], car<-3_13_2560_3584_3072_4096 [34, 419, 88, 37]; text only: []
+    potsdam draw 0: FSA 68.61 vs P_A 64.79 (EV 300 tiles), 2.31 s/tile
+  potsdam draw 1: supports road<-6_13_3072_1024_3584_1536 [0, 0, 512, 441], building<-6_13_2560_4096_3072_4608 [89, 0, 356, 512], grass<-2_14_5120_2560_5632_3072 [0, 0, 512, 512], tree<-2_14_5120_5488_5632_6000 [0, 0, 512, 512], car<-6_13_3072_1024_3584_1536 [210, 100, 88, 47]; text only: []
+    potsdam draw 1: FSA 67.96 vs P_A 65.95 (EV 300 tiles), 2.28 s/tile
+  potsdam draw 2: supports road<-6_15_2560_512_3072_1024 [0, 75, 424, 437], building<-6_15_3072_2560_3584_3072 [86, 0, 426, 512], grass<-3_13_2560_5120_3072_5632 [0, 228, 512, 284], tree<-3_13_1536_3584_2048_4096 [16, 5, 280, 297], car<-6_15_2048_2048_2560_2560 [173, 70, 85, 41]; text only: []
+    potsdam draw 2: FSA 71.06 vs P_A 67.38 (EV 300 tiles), 2.31 s/tile
+  potsdam G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

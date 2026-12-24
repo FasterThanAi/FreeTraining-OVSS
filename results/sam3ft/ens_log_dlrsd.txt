@@ -1,0 +1,13 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-W: copy 1 reloaded 43.20 vs phase 1 43.19 (limit 0.30)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd d0 n25: FT1 43.20, FT2 44.40, FTm 44.24, FT1C 42.43, FTmC 42.65 (EV 300 tiles)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 G-W: copy 1 reloaded 41.46 vs phase 1 41.42 (limit 0.30)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd d1 n25: FT1 41.46, FT2 43.12, FTm 41.86, FT1C 46.18, FTmC 46.04 (EV 300 tiles)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 G-W: copy 1 reloaded 45.89 vs phase 1 45.90 (limit 0.30)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd d2 n25: FT1 45.89, FT2 51.44, FTm 49.33, FT1C 46.81, FTmC 48.71 (EV 300 tiles)

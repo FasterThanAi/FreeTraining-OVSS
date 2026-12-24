@@ -1,0 +1,11 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.25935, grad norm 0.595, lr x0.632 (215 s)
+      step 100/250: mean BCE 0.18357, grad norm 0.221, lr x0.447 (433 s)
+      step 150/250: mean BCE 0.15635, grad norm 0.209, lr x0.365 (645 s)
+      step 200/250: mean BCE 0.13558, grad norm 0.324, lr x0.316 (859 s)
+      step 250/250: mean BCE 0.11545, grad norm 0.166, lr x0.014 (1072 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 55.31, FT_A 55.20 (EV 300 tiles); 4.29 s/step, peak 13203 MB
+TRAIN loveda L25 DONE

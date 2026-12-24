@@ -1,0 +1,61 @@
+{
+ "dataset": "vaihingen",
+ "boot": 2000,
+ "result": {
+  "methods": [
+   "SegEarth-OV3"
+  ],
+  "tiles": 398,
+  "scenes": 17,
+  "land": [
+   71.62472215418542
+  ],
+  "full": [
+   60.74997889433638
+  ],
+  "per_method": {
+   "SegEarth-OV3": {
+    "l": {
+     "se_tile": 0.7303308387448538,
+     "se_scene": 1.313572273934231,
+     "deff": 3.2349581544480337
+    },
+    "f": {
+     "se_tile": 0.6871619735012467,
+     "se_scene": 1.3269207842905324,
+     "deff": 3.7288228982994247
+    }
+   }
+  },
+  "pairs": {},
+  "ranking": {
+   "order": [
+    "SegEarth-OV3"
+   ],
+   "adjacent": []
+  },
+  "t": {
+   "tile_975": 1.9659574279668388,
+   "scene_975": 2.1199052992212524,
+   "scene_80": 0.8646670017982925
+  }
+ },
+ "cells": [],
+ "absent": [
+  "ClearCLIP",
+  "GEM-pub",
+  "GEM",
+  "MaskCLIP-pub",
+  "MaskCLIP",
+  "NACLIP",
+  "SCLIP-pub",
+  "SCLIP",
+  "SegEarth-OV",
+  "vanilla-pub",
+  "vanilla"
+ ],
+ "gates": {
+  "SegEarth-OV3": "60.75 vs 60.75 \u2705"
+ },
+ "scene_rule": "(area\\d+)(?=_)"
+}

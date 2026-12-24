@@ -1,0 +1,38 @@
+  draw 0: scene-disjoint, calibration from 2 of 14 scenes; 200 calibration, 1728 evaluation tiles
+  draw 1: scene-disjoint, calibration from 2 of 14 scenes; 200 calibration, 1728 evaluation tiles
+  draw 2: scene-disjoint, calibration from 2 of 14 scenes; 200 calibration, 1728 evaluation tiles
+  pass 1: 250/2016
+  pass 1: 500/2016
+  pass 1: 750/2016
+  pass 1: 1000/2016
+  pass 1: 1250/2016
+  pass 1: 1500/2016
+  pass 1: 1750/2016
+  pass 1: 2000/2016
+  pass 1: 2016/2016
+  draw 0: w = [0.54, 1.13, 0.54, 2.82, 0.38, 2.82]
+  draw 1: w = [0.41, 1.11, 0.45, 3.14, 0.50, 3.14]
+  draw 2: w = [0.52, 0.90, 0.59, 3.34, 0.41, 2.69]
+  pass 2: 250/2016
+  pass 2: 500/2016
+  pass 2: 750/2016
+  pass 2: 1000/2016
+  pass 2: 1250/2016
+  pass 2: 1500/2016
+  pass 2: 1750/2016
+  pass 2: 2000/2016
+  pass 2: 2016/2016
+  draw 0: land cover A 66.00 | B 66.58 | C 71.94  (full 57.89 / 58.06 / 62.33)
+  draw 1: land cover A 66.29 | B 66.92 | C 72.30  (full 58.20 / 58.66 / 62.79)
+  draw 2: land cover A 65.66 | B 66.63 | C 72.65  (full 57.33 / 57.97 / 62.84)
+  full mIoU, rung A, all tiles: recorded 57.8712  eqcal 57.8712
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 71.94 eqcal 71.94
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery ≠; land cover C recorded 72.30 eqcal 72.30
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 72.65 eqcal 72.65
+  three-way, per draw: recorded vs fair_eval today vs eqcal
+    draw 1 rung C disc: recorded 7329987  fair_eval today 7330004  eqcal 7330004  (+0.0002% vs recorded)
+    draw 1 rung C recovered: recorded 1379563  fair_eval today 1379560  eqcal 1379560  (-0.0002% vs recorded)
+    draw 1 rung C recovered_correct: recorded 841372  fair_eval today 841371  eqcal 841371  (-0.0001% vs recorded)
+    draw 1 rung C newly: recorded 4044573  fair_eval today 4044587  eqcal 4044587  (+0.0003% vs recorded)
+EQCAL-THREEWAY tool = fair_eval today: yes | fair_eval today = recorded: NO
+EQCAL-RECORDED FAIL

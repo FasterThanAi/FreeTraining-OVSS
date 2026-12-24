@@ -1,0 +1,16 @@
+  G-rec: gt equal True, max|Δ| 0.0000 (<= 0.02), agreement 1.00000 (>= 0.999), P_A 57.13 vs record 57.13 -> ✅
+  G-max (D, Dn with added maps at 0 == P_A exactly): ✅
+    O search round 1: land 67.37 (start 57.13)
+    O search round 2: land 67.38 (start 57.13)
+    O search round 3: land 67.38 (start 57.13)
+  ceiling O − P_A land +10.25 (bar +2.0) -> ✅
+    P_A     land 57.13 full 56.86
+    N       land 61.43 full 60.39
+    D_only  land 66.47 full 64.86
+    D       land 62.05 full 61.19
+    Dn      land 62.02 full 61.16
+    O       land 67.38 full 65.18
+    P_C_25  land 64.55 full 63.38
+    D_C_25  land 67.80 full 66.24
+  M1 D_only-N +5.04 [+3.06, +6.10]  M2 D-P_A +4.92 [+2.82, +5.83]  M3 D_C25-P_C25 +3.25 [+0.93, +4.33]  M5 Dn-D -0.03 [-0.14, +0.08]  O-P_A +10.25 [+5.72, +13.58]  D-N +0.62 [-2.50, +3.78]  D_C200-P_C200 +3.13 [+0.84, +4.20]  D_C5-P_C5 +2.79 [+0.92, +3.57]
+SCORED uavid -> /home/priyanshu/fable-ovss/results/definition_queries/uavid.json

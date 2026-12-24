@@ -1,0 +1,3 @@
+PREP loveda d0 n200: 200 tiles in /home/priyanshu/fable_outputs/cb_equal/support/loveda_d0_n200 ✅ (G-budget)
+[PROFILE][loveda] S1 2.78m (590 crops) | S2 0.35m (70 crops) | S3 1.24m (70 crops) | Total 4.37m
+PREDICT loveda d0: 300 tiles, 0.67 s/tile, peak 6.5 GB

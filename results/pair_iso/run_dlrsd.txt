@@ -1,0 +1,13 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d0: 2304807 zero-label never-labelled decisions kept by PI ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d1: 2364103 zero-label never-labelled decisions kept by PI ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d2: 2414697 zero-label never-labelled decisions kept by PI ✅

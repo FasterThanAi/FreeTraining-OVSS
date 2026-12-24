@@ -1,0 +1,265 @@
+{
+ "meta": {
+  "config": "configs/cfg_potsdam.py",
+  "classes": [
+   "road",
+   "building",
+   "grass",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "bg": 5,
+  "real": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "tau": 0.10000000149011612,
+  "window": 1024,
+  "stride": 512,
+  "top": 10,
+  "low": 0.01,
+  "inner": 128,
+  "seed": 0,
+  "per_area": 22,
+  "order": "xy",
+  "n_tiles": 308
+ },
+ "analysis": {
+  "classes": {
+   "road": {
+    "k": 0,
+    "spill": [
+     1.0475177342405768,
+     0.8177053525456318,
+     -0.718725827257988,
+     2.8137612957391416
+    ],
+    "spill_inner": [
+     0.796941680968061,
+     1.1095811512870224,
+     -1.5997536058119075,
+     3.1936369677480294
+    ],
+    "fp_H": 7.4832480218275546,
+    "fp_L": 6.435730287586978,
+    "offdiag": [
+     -1.3725916670701164,
+     -1.742469281813067,
+     0.18314819532306492,
+     -0.09912696147987599
+    ],
+    "offdiag_mean": -0.7577599287599985,
+    "recall_delta": 7.0264942591048225,
+    "pres_effect": 2.694986145546052,
+    "dense_effect": -1.6474684113054754,
+    "pres_share": 2.5727355799850464,
+    "dpres_mean": 0.17083661258220673,
+    "dpres_pos": 0.814935064935065,
+    "absent_tiles": 15,
+    "halluc_pp": 5.361692332045126,
+    "dmiou_real": 1.8891451002254485,
+    "ring_share_H": 0.8790848425425687,
+    "ring_share_L": 0.002398292264692872
+   },
+   "building": {
+    "k": 1,
+    "spill": [
+     3.8864035347529615,
+     0.7549890293811656,
+     2.255627231289644,
+     5.517179838216279
+    ],
+    "spill_inner": [
+     3.8494737903576435,
+     1.0216316155521228,
+     1.642749500765058,
+     6.056198079950229
+    ],
+    "fp_H": 6.976222468709322,
+    "fp_L": 3.0898189339563604,
+    "offdiag": [
+     0.2798079704555887,
+     -0.7129691041092094,
+     -0.09891510786975743,
+     -0.09143778548255327
+    ],
+    "offdiag_mean": -0.15587850675148285,
+    "recall_delta": 2.7746225691591633,
+    "pres_effect": 4.045890913897541,
+    "dense_effect": -0.15948737914457967,
+    "pres_share": 1.0410372669020118,
+    "dpres_mean": 0.33099469542503357,
+    "dpres_pos": 0.8863636363636364,
+    "absent_tiles": 66,
+    "halluc_pp": 3.6656483985775616,
+    "dmiou_real": -0.7479295501903067,
+    "ring_share_H": 0.7231076014167631,
+    "ring_share_L": 0.0006742471384747564
+   },
+   "grass": {
+    "k": 2,
+    "spill": [
+     8.43224232669234,
+     0.9193927823421169,
+     6.446353916833367,
+     10.418130736551312
+    ],
+    "spill_inner": [
+     7.811595734007346,
+     1.12781048246259,
+     5.375525091888152,
+     10.24766637612654
+    ],
+    "fp_H": 16.953777183025608,
+    "fp_L": 8.521534856333268,
+    "offdiag": [
+     -3.165951913406361,
+     -1.2221241837539925,
+     -0.5160816200705068,
+     0.10332796987396325
+    ],
+    "offdiag_mean": -1.2002074368392242,
+    "recall_delta": 11.89662138783899,
+    "pres_effect": 3.12960191744592,
+    "dense_effect": 5.302640409246419,
+    "pres_share": 0.3711470562864562,
+    "dpres_mean": 0.22720575332641602,
+    "dpres_pos": 0.8246753246753247,
+    "absent_tiles": 35,
+    "halluc_pp": 10.207351262994779,
+    "dmiou_real": -3.032588117773372,
+    "ring_share_H": 0.8739022713586506,
+    "ring_share_L": 0.0021037213126864876
+   },
+   "tree": {
+    "k": 3,
+    "spill": [
+     0.2083396545131343,
+     0.12215967733165392,
+     -0.0555252485232382,
+     0.4722045575495068
+    ],
+    "spill_inner": [
+     -0.015192002283751449,
+     0.03215238684131394,
+     -0.08464115786098957,
+     0.05425715329348667
+    ],
+    "fp_H": 0.6567884695505976,
+    "fp_L": 0.44844881503746326,
+    "offdiag": [
+     -0.06918283251680535,
+     0.5185163913720992,
+     -0.3516772259236767,
+     0.05088461233898356
+    ],
+    "offdiag_mean": 0.03713523631765017,
+    "recall_delta": -0.5627677122164556,
+    "pres_effect": 0.34010801406933433,
+    "dense_effect": -0.13176835955620003,
+    "pres_share": 1.6324689357104267,
+    "dpres_mean": 0.4204740524291992,
+    "dpres_pos": 0.9155844155844156,
+    "absent_tiles": 49,
+    "halluc_pp": 0.044799262672328755,
+    "dmiou_real": 0.18119618152682904,
+    "ring_share_H": 0.7030687006156171,
+    "ring_share_L": 0.002779228349934259
+   },
+   "car": {
+    "k": 4,
+    "spill": [
+     0.057001465220484215,
+     0.029897949339504685,
+     -0.007578105352845907,
+     0.12158103579381434
+    ],
+    "spill_inner": [
+     -0.020088210508754756,
+     0.011721354073326052,
+     -0.04540633530713903,
+     0.005229914289629517
+    ],
+    "fp_H": 0.4384948473966728,
+    "fp_L": 0.3814933821761886,
+    "offdiag": [
+     0.32104771459281434,
+     -2.2409927127250575,
+     1.460196468312489,
+     0.20902624116496027
+    ],
+    "offdiag_mean": -0.06268057216369846,
+    "recall_delta": -0.11615647578057064,
+    "pres_effect": 0.32838402767375585,
+    "dense_effect": -0.27138256245327164,
+    "pres_share": 5.760975203068057,
+    "dpres_mean": 0.16015347838401794,
+    "dpres_pos": 0.6006493506493507,
+    "absent_tiles": 136,
+    "halluc_pp": 0.04371493392979267,
+    "dmiou_real": -1.868186916288849,
+    "ring_share_H": 0.07989783149089431,
+    "ring_share_L": 0.003126128441745831
+   }
+  },
+  "n_tiles": 308,
+  "n_areas": 14,
+  "gate_frac": 0.0,
+  "f_miou_real": 66.55083490684956
+ },
+ "predictions": [
+  {
+   "k": "G",
+   "text": "recombination with own presence reproduces the segmentor (\u2264 0.0001 of px differ)",
+   "measured": "0.00e+00",
+   "ok": true
+  },
+  {
+   "k": "P1",
+   "text": "spillover S_k \u2265 +0.25 pp with jackknife 95% CI > 0, for \u2265 3 of 5 classes",
+   "measured": "2 of 5 (building, grass)",
+   "ok": false
+  },
+  {
+   "k": "P2",
+   "text": "non-local: inner 256\u00b2 (\u2265 128 px from the surround) S_k CI > 0 for \u2265 2 classes",
+   "measured": "2 (building, grass)",
+   "ok": true
+  },
+  {
+   "k": "P3",
+   "text": "concept-specific: S_k exceeds the mean off-diagonal \u0394 FP of that surround pair, \u2265 4 of 5",
+   "measured": "5 of 5",
+   "ok": true
+  },
+  {
+   "k": "P4",
+   "text": "presence rises: mean \u0394S_pres(k) > 0 for all 5",
+   "measured": "5 of 5",
+   "ok": true
+  },
+  {
+   "k": "P5",
+   "text": "presence-mediated: Shapley presence share \u2265 50% of a positive S_k, for \u2265 3 classes",
+   "measured": "4 (road, building, tree, car)",
+   "ok": true
+  },
+  {
+   "k": "P6",
+   "text": "hallucination: on tiles with NO k, H_k raises the k-predicted share by \u2265 1 pp, \u2265 2 classes",
+   "measured": "3 (road, building, grass)",
+   "ok": true
+  },
+  {
+   "k": "K",
+   "text": "KILL: every S_k CI contains 0 and every |S_k| < 0.25 pp",
+   "measured": "not fired",
+   "ok": true
+  }
+ ],
+ "branch": "\u26a0\ufe0f Partial: spillover on fewer than 3 classes. Report per class; no phase 1 without a new prereg."
+}

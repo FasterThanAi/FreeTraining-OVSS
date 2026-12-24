@@ -1,0 +1,4 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  R uavid draw 0: never labelled ['road', 'vegetation']; 25 calibration tiles (= FT(25)'s), 70 evaluation tiles; G-unit ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-rep' uavid draw 0: the U25 code path with nothing ignored 68.44 vs recorded FT(25) 68.49 (-0.05, limit 1.0) ✅

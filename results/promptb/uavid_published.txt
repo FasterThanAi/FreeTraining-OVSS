@@ -1,0 +1,4 @@
+  uavid draw 0: published arms done before
+  uavid draw 1: published arms done before
+  uavid draw 2: published arms done before
+PUBLISHED uavid DONE

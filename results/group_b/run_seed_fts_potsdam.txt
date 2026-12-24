@@ -1,0 +1,22 @@
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+  potsdam d0 student a: 12 tiles, seed 10, 1288 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  potsdam d0 student b: 13 tiles, seed 11, 1281 s
+      step 50/250: mean BCE 0.11585, grad norm 0.306, lr x0.632 (101 s)
+      step 100/250: mean BCE 0.04738, grad norm 0.394, lr x0.447 (202 s)
+      step 150/250: mean BCE 0.03058, grad norm 0.260, lr x0.365 (301 s)
+      step 200/250: mean BCE 0.02004, grad norm 0.105, lr x0.316 (399 s)
+      step 250/250: mean BCE 0.01751, grad norm 0.081, lr x0.014 (497 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.11239, grad norm 1.006, lr x0.632 (96 s)
+      step 100/250: mean BCE 0.04903, grad norm 0.455, lr x0.447 (194 s)
+      step 150/250: mean BCE 0.02758, grad norm 2.277, lr x0.365 (291 s)
+      step 200/250: mean BCE 0.02098, grad norm 0.083, lr x0.316 (390 s)
+      step 250/250: mean BCE 0.01584, grad norm 0.148, lr x0.014 (488 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 0.25 (Stage C 0.5), fine-tuned alpha 0.25; objectives FT 85.58 86.41 86.17 86.08 85.15 83.75
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.64 vs Stage C 76.69
+    potsdam d0 n25: FTS 77.44, FTh 76.31, FSr 75.68 (EV 300 tiles)
+FUSE potsdam DONE

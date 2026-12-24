@@ -47,3 +47,16 @@ python scripts/fig_workflow_tiles.py --pred-json ~/outputs/student_segformer/pot
     --cache ~/outputs/potsdam_full/cache \
     --tau 0.1 --auto 3 --scan 80 --out explainer/real_frames
 ```
+
+## `learned_prompts.pdf` — learned concept prompts, Stages A and B (8 Nov 2026)
+
+What Stage B (`prereg/predict_prompt_stageb.md`) tests and how, Stage A's results, how to follow the run on the
+workstation, what each outcome means, why it is few-label (not label-free), and what could be new if it succeeds.
+Rebuild: `cd explainer && latexmk -pdf learned_prompts.tex`. Numbers are copied from `results/prompt/SCORECARD.md`;
+it holds no Stage B result.
+
+## `label_free_record.pdf` — every label-free attempt (8 Nov 2026)
+
+The 26 label-free attempts from August to November, each with its margin against SegEarth-OV3 or its bar, the
+measured reason it failed or won, why the decision-side ones fail, and the open label-free routes. Numbers are copied
+from the named `*_RESULTS.md` files and scorecards. Rebuild: `cd explainer && latexmk -pdf label_free_record.tex`.

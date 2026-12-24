@@ -1,0 +1,335 @@
+{
+ "name": "vanilla",
+ "dataset": "vaihingen",
+ "tau": 0.1,
+ "classes": [
+  "impervious_surface",
+  "building",
+  "low_vegetation",
+  "tree",
+  "car",
+  "clutter"
+ ],
+ "bg": 5,
+ "real": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "calib": 200,
+ "objective": "real",
+ "w_range": [
+  0.4,
+  2.5,
+  11
+ ],
+ "split": {
+  "group_re": null,
+  "group_block": 0,
+  "stratify_re": null,
+  "exclude_re": null,
+  "separate_cal": true
+ },
+ "cache": "/home/priyanshu/outputs/fair/vaihingen_val_vanilla/cache",
+ "cal_cache": "/home/priyanshu/outputs/fair/vaihingen_train_vanilla/cache",
+ "cache_meta": {
+  "bg_idx": 5,
+  "prob_thd": 0.1,
+  "classes": [
+   "impervious_surface",
+   "building",
+   "low_vegetation",
+   "tree",
+   "car",
+   "clutter"
+  ],
+  "stride": 2,
+  "cfg_options": [
+   "test_dataloader.dataset.data_root=",
+   "test_dataloader.dataset.data_prefix.img_path=/home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val",
+   "test_dataloader.dataset.data_prefix.seg_map_path=/home/priyanshu/SegEarth-OV-3/data/Vaihingen/ann_dir/val",
+   "model.model_type=vanilla",
+   "model.feature_up=False",
+   "model.cls_token_lambda=0"
+  ],
+  "config": "configs/cfg_vaihingen.py",
+  "tiles": 398,
+  "source": "SegEarthSegmentation",
+  "adaptive_conv": "torch-fallback"
+ },
+ "grid_stride": 2,
+ "full_A_all_tiles": 22.010387666016868,
+ "expect": 22.01,
+ "gate_ok": true,
+ "seeds": [
+  {
+   "seed": 0,
+   "how": "separate calibration cache",
+   "n_cal": 200,
+   "n_ev": 398,
+   "cal_digest": "ce608199815438e3",
+   "ev_digest": "6e70313f4dfd56e3",
+   "gt_digest": "fb881d13d42291fc",
+   "A": [
+    5.413707013003922,
+    43.716653960184445,
+    21.504523599693783,
+    39.73203565085183,
+    5.900716581685976,
+    15.794689190681241
+   ],
+   "B": [
+    5.413682382353045,
+    43.272659892745146,
+    21.50468036800797,
+    41.1487031777172,
+    22.59925394109573,
+    1.6215096907176763
+   ],
+   "C": [
+    17.576338113491396,
+    39.76624088572992,
+    28.15843143734297,
+    38.714075568577826,
+    22.59925394109573,
+    0.6362750654296067
+   ],
+   "tau_b": [
+    0.18,
+    0.3,
+    0.19,
+    0.565,
+    0.92,
+    0.275
+   ],
+   "tau_c": [
+    0.06,
+    0.29,
+    0.205,
+    0.65,
+    0.92,
+    0.06
+   ],
+   "w": [
+    2.5688031418998696,
+    1.161046150534832,
+    2.095558121323612,
+    0.7122210603554529,
+    0.3866530786277491,
+    0.5810101221309394
+   ],
+   "w_edge": {
+    "max": [
+     "impervious_surface"
+    ],
+    "min": [
+     "car"
+    ]
+   },
+   "recovery": {
+    "B": {
+     "real": 23510987,
+     "disc_A": 148391,
+     "disc": 6324894,
+     "recovered": 0,
+     "recovered_correct": 0,
+     "newly": 6176503
+    },
+    "C": {
+     "real": 23510987,
+     "disc_A": 148391,
+     "disc": 2926891,
+     "recovered": 145615,
+     "recovered_correct": 60959,
+     "newly": 2924115
+    }
+   },
+   "A_full": 22.010387666016868,
+   "A_land": 23.25352736108399,
+   "B_full": 22.593414908772797,
+   "B_land": 26.787795952383817,
+   "C_full": 24.575102501944574,
+   "C_land": 29.36286798924757
+  },
+  {
+   "seed": 1,
+   "how": "separate calibration cache",
+   "n_cal": 200,
+   "n_ev": 398,
+   "cal_digest": "8e10a20d80591725",
+   "ev_digest": "6e70313f4dfd56e3",
+   "gt_digest": "e0d6f8b99df915a1",
+   "A": [
+    5.413707013003922,
+    43.716653960184445,
+    21.504523599693783,
+    39.73203565085183,
+    5.900716581685976,
+    15.794689190681241
+   ],
+   "B": [
+    5.413682382353045,
+    43.56246233439625,
+    21.504597945452364,
+    41.3218465702531,
+    22.552746324832633,
+    1.7895453370965542
+   ],
+   "C": [
+    17.697472078072284,
+    39.67608648051343,
+    27.10749601440629,
+    39.84609488903071,
+    22.552746324832633,
+    0.5856007999690085
+   ],
+   "tau_b": [
+    0.18,
+    0.28,
+    0.185,
+    0.49,
+    0.93,
+    0.185
+   ],
+   "tau_c": [
+    0.065,
+    0.29,
+    0.22,
+    0.61,
+    0.93,
+    0.065
+   ],
+   "w": [
+    2.657475948223848,
+    1.201124433981431,
+    2.081383018504683,
+    0.8849960497148397,
+    0.4,
+    0.4251961517158157
+   ],
+   "w_edge": {
+    "max": [
+     "impervious_surface"
+    ],
+    "min": [
+     "car"
+    ]
+   },
+   "recovery": {
+    "B": {
+     "real": 23510987,
+     "disc_A": 148391,
+     "disc": 5227549,
+     "recovered": 0,
+     "recovered_correct": 0,
+     "newly": 5079158
+    },
+    "C": {
+     "real": 23510987,
+     "disc_A": 148391,
+     "disc": 3090239,
+     "recovered": 146114,
+     "recovered_correct": 60918,
+     "newly": 3087962
+    }
+   },
+   "A_full": 22.010387666016868,
+   "A_land": 23.25352736108399,
+   "B_full": 22.69081348239732,
+   "B_land": 26.871067111457478,
+   "C_full": 24.577582764470723,
+   "C_land": 29.37597915737107
+  },
+  {
+   "seed": 2,
+   "how": "separate calibration cache",
+   "n_cal": 200,
+   "n_ev": 398,
+   "cal_digest": "e512e1879a2553e8",
+   "ev_digest": "6e70313f4dfd56e3",
+   "gt_digest": "097f896c218247e6",
+   "A": [
+    5.413707013003922,
+    43.716653960184445,
+    21.504523599693783,
+    39.73203565085183,
+    5.900716581685976,
+    15.794689190681241
+   ],
+   "B": [
+    5.413682382353045,
+    43.43775680209744,
+    21.504597945452364,
+    41.26406116428733,
+    22.552746324832633,
+    1.6659182224311258
+   ],
+   "C": [
+    18.03387573876997,
+    40.67941959590169,
+    26.8745973748059,
+    39.587478945316114,
+    22.552746324832633,
+    0.7752711346806901
+   ],
+   "tau_b": [
+    0.18,
+    0.29,
+    0.185,
+    0.54,
+    0.93,
+    0.255
+   ],
+   "tau_c": [
+    0.06,
+    0.27,
+    0.22,
+    0.595,
+    0.93,
+    0.06
+   ],
+   "w": [
+    2.534168079419689,
+    1.2052075776924687,
+    1.7387528589355856,
+    0.7026182143752554,
+    0.38143985176813006,
+    0.7026182143752554
+   ],
+   "w_edge": {
+    "max": [
+     "impervious_surface"
+    ],
+    "min": [
+     "car"
+    ]
+   },
+   "recovery": {
+    "B": {
+     "real": 23510987,
+     "disc_A": 148391,
+     "disc": 5938874,
+     "recovered": 0,
+     "recovered_correct": 0,
+     "newly": 5790483
+    },
+    "C": {
+     "real": 23510987,
+     "disc_A": 148391,
+     "disc": 2592742,
+     "recovered": 145433,
+     "recovered_correct": 60358,
+     "newly": 2589784
+    }
+   },
+   "A_full": 22.010387666016868,
+   "A_land": 23.25352736108399,
+   "B_full": 22.639793806908987,
+   "B_land": 26.83456892380456,
+   "C_full": 24.7505648523845,
+   "C_land": 29.545623595925264
+  }
+ ]
+}

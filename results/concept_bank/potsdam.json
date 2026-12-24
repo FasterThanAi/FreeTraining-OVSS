@@ -1,0 +1,840 @@
+{
+ "dataset": "potsdam",
+ "stride": 4,
+ "n_legend": 6,
+ "n_bank": 133,
+ "words": [
+  "road",
+  "building",
+  "grass",
+  "tree",
+  "car",
+  "clutter",
+  "cropland",
+  "farmland",
+  "paddy field",
+  "rice field",
+  "plowed field",
+  "crop rows",
+  "orchard",
+  "vineyard",
+  "greenhouse",
+  "plastic greenhouse",
+  "pasture",
+  "meadow",
+  "lawn",
+  "shrub",
+  "bush",
+  "hedge",
+  "woodland",
+  "tree canopy",
+  "dense forest",
+  "sparse trees",
+  "single tree",
+  "palm tree",
+  "park",
+  "garden",
+  "golf course",
+  "sports field",
+  "playground",
+  "tennis court",
+  "running track",
+  "swimming pool",
+  "cemetery",
+  "construction site",
+  "quarry",
+  "landfill",
+  "sand",
+  "bare soil",
+  "dirt",
+  "gravel",
+  "rock",
+  "mud",
+  "wetland",
+  "marsh",
+  "pond",
+  "lake",
+  "river",
+  "canal",
+  "reservoir",
+  "sea",
+  "beach",
+  "riverbank",
+  "dam",
+  "bridge",
+  "highway",
+  "street",
+  "alley",
+  "footpath",
+  "sidewalk",
+  "railway",
+  "parking lot",
+  "roundabout",
+  "intersection",
+  "crosswalk",
+  "road marking",
+  "runway",
+  "harbor",
+  "ship",
+  "boat",
+  "truck",
+  "bus",
+  "train",
+  "airplane",
+  "vehicle",
+  "bicycle",
+  "person",
+  "residential area",
+  "village",
+  "apartment building",
+  "rooftop",
+  "roof",
+  "factory",
+  "warehouse",
+  "industrial area",
+  "shed",
+  "tent",
+  "solar panel",
+  "storage tank",
+  "chimney",
+  "tower",
+  "wall",
+  "fence",
+  "courtyard",
+  "plaza",
+  "concrete",
+  "asphalt",
+  "pavement",
+  "tiles",
+  "metal roof",
+  "red roof",
+  "flat roof",
+  "shadow",
+  "building shadow",
+  "tree shadow",
+  "cloud",
+  "snow",
+  "vegetation",
+  "low vegetation",
+  "weeds",
+  "dry grass",
+  "crop",
+  "haystack",
+  "soil",
+  "clay",
+  "terrace",
+  "hill",
+  "slope",
+  "forest edge",
+  "water surface",
+  "flooded area",
+  "ditch",
+  "embankment",
+  "debris",
+  "rubble",
+  "container",
+  "ruins",
+  "empty lot",
+  "house",
+  "impervious surface",
+  "barren land",
+  "wasteland",
+  "scrubland",
+  "farm building",
+  "dirt road",
+  "paved road"
+ ],
+ "gates": {
+  "maxabs": 0.0,
+  "agree_num": 4560616,
+  "agree_den": 4560616,
+  "gt_equal": true,
+  "tiles": 300,
+  "agree": 1.0,
+  "P_A_bank": 64.79565483705726,
+  "P_A_rec": 64.79565483705726,
+  "ok": true
+ },
+ "prereg": "prereg/predict_concept_bank.md",
+ "arms": {
+  "P_A": {
+   "land": 64.79565483705726,
+   "full": 55.75669987699046,
+   "per_class": [
+    71.69243710813151,
+    85.09577513026886,
+    53.2182164849556,
+    35.95149301715491,
+    78.02035244477538,
+    10.561925076656445
+   ]
+  },
+  "P_C": {
+   "land": 70.37068241984657,
+   "full": 60.27534094737903,
+   "per_class": [
+    73.85110184501559,
+    80.033328487285,
+    58.00704320404432,
+    55.9043902008776,
+    84.05754836201031,
+    9.798633585041353
+   ]
+  },
+  "P_C*": {
+   "land": 71.75097642986971,
+   "full": 61.589753381447515,
+   "per_class": [
+    74.47717815207771,
+    85.267465343369,
+    58.125630012917036,
+    56.94978787283251,
+    83.93482076815226,
+    10.783638139336583
+   ]
+  },
+  "L": {
+   "land": 71.16974969563361,
+   "full": 65.48309307336008,
+   "per_class": [
+    76.77612353011384,
+    84.85477412714442,
+    54.82245685970391,
+    57.59973219343874,
+    81.79566176776719,
+    37.0498099619924
+   ]
+  },
+  "L_h": {
+   "land": 68.64029593881025,
+   "full": 62.40936632070791,
+   "per_class": [
+    76.46920721917307,
+    84.01961100278776,
+    49.91344411846791,
+    57.757173245531014,
+    75.04204410809157,
+    31.254718230196207
+   ]
+  },
+  "Cp": {
+   "land": 81.79623051934395,
+   "full": 78.1743901417749,
+   "per_class": [
+    85.67709014784771,
+    90.5656908141663,
+    73.73906026938117,
+    69.70759680170264,
+    89.2917145636219,
+    60.06518825392957
+   ]
+  },
+  "Cp_h": {
+   "land": 72.71473741618442,
+   "full": 64.97109699756608,
+   "per_class": [
+    76.46687208441637,
+    84.93368845476556,
+    57.183713122858656,
+    58.51951659244819,
+    86.46989682643333,
+    26.252894904474324
+   ]
+  },
+  "Cs": {
+   "land": 82.50994543049036,
+   "full": 79.15196653267083,
+   "per_class": [
+    86.69261215119765,
+    91.31510365887777,
+    74.13675124792013,
+    70.35821461716151,
+    90.04704547729472,
+    62.36207204357318
+   ]
+  },
+  "Cs_h": {
+   "land": 71.47476571377862,
+   "full": 63.69251071113894,
+   "per_class": [
+    74.78847916217084,
+    82.55281672865007,
+    55.449499497353365,
+    57.52567140809514,
+    87.05736177262374,
+    24.781235697940502
+   ]
+  }
+ },
+ "scenes": 12,
+ "halves": [
+  144,
+  156
+ ],
+ "definitions": {
+  "road": {
+   "pos": [
+    [
+     "paved road",
+     1.008
+    ],
+    [
+     "pavement",
+     0.705
+    ],
+    [
+     "warehouse",
+     0.563
+    ],
+    [
+     "garden",
+     0.531
+    ],
+    [
+     "empty lot",
+     0.52
+    ]
+   ],
+   "neg": [
+    [
+     "roof",
+     -0.923
+    ],
+    [
+     "tree",
+     -0.849
+    ],
+    [
+     "factory",
+     -0.713
+    ],
+    [
+     "weeds",
+     -0.641
+    ],
+    [
+     "residential area",
+     -0.455
+    ]
+   ]
+  },
+  "building": {
+   "pos": [
+    [
+     "roof",
+     1.443
+    ],
+    [
+     "rooftop",
+     0.972
+    ],
+    [
+     "apartment building",
+     0.811
+    ],
+    [
+     "crop",
+     0.671
+    ],
+    [
+     "building",
+     0.594
+    ]
+   ],
+   "neg": [
+    [
+     "park",
+     -0.777
+    ],
+    [
+     "pavement",
+     -0.759
+    ],
+    [
+     "house",
+     -0.725
+    ],
+    [
+     "pasture",
+     -0.611
+    ],
+    [
+     "river",
+     -0.493
+    ]
+   ]
+  },
+  "grass": {
+   "pos": [
+    [
+     "bare soil",
+     1.161
+    ],
+    [
+     "grass",
+     0.778
+    ],
+    [
+     "ditch",
+     0.674
+    ],
+    [
+     "pasture",
+     0.486
+    ],
+    [
+     "tree",
+     0.483
+    ]
+   ],
+   "neg": [
+    [
+     "sparse trees",
+     -1.131
+    ],
+    [
+     "haystack",
+     -0.367
+    ],
+    [
+     "parking lot",
+     -0.365
+    ],
+    [
+     "rooftop",
+     -0.318
+    ],
+    [
+     "tennis court",
+     -0.276
+    ]
+   ]
+  },
+  "tree": {
+   "pos": [
+    [
+     "beach",
+     0.676
+    ],
+    [
+     "tree",
+     0.655
+    ],
+    [
+     "golf course",
+     0.599
+    ],
+    [
+     "sparse trees",
+     0.556
+    ],
+    [
+     "park",
+     0.503
+    ]
+   ],
+   "neg": [
+    [
+     "building",
+     -0.724
+    ],
+    [
+     "sports field",
+     -0.52
+    ],
+    [
+     "runway",
+     -0.485
+    ],
+    [
+     "quarry",
+     -0.477
+    ],
+    [
+     "tree canopy",
+     -0.461
+    ]
+   ]
+  },
+  "car": {
+   "pos": [
+    [
+     "vehicle",
+     0.881
+    ],
+    [
+     "forest edge",
+     0.566
+    ],
+    [
+     "flat roof",
+     0.462
+    ],
+    [
+     "parking lot",
+     0.431
+    ],
+    [
+     "sports field",
+     0.425
+    ]
+   ],
+   "neg": [
+    [
+     "tree",
+     -0.672
+    ],
+    [
+     "house",
+     -0.651
+    ],
+    [
+     "tiles",
+     -0.586
+    ],
+    [
+     "construction site",
+     -0.573
+    ],
+    [
+     "single tree",
+     -0.572
+    ]
+   ]
+  },
+  "clutter": {
+   "pos": [
+    [
+     "factory",
+     0.906
+    ],
+    [
+     "house",
+     0.666
+    ],
+    [
+     "plowed field",
+     0.585
+    ],
+    [
+     "tree",
+     0.54
+    ],
+    [
+     "mud",
+     0.53
+    ]
+   ],
+   "neg": [
+    [
+     "rice field",
+     -0.991
+    ],
+    [
+     "rooftop",
+     -0.83
+    ],
+    [
+     "tree canopy",
+     -0.825
+    ],
+    [
+     "bare soil",
+     -0.763
+    ],
+    [
+     "golf course",
+     -0.705
+    ]
+   ]
+  }
+ },
+ "definitions_Cp": {
+  "road": {
+   "pos": [
+    [
+     "paved road",
+     1.205
+    ],
+    [
+     "rice field",
+     0.966
+    ],
+    [
+     "pavement",
+     0.804
+    ],
+    [
+     "warehouse",
+     0.74
+    ],
+    [
+     "house",
+     0.735
+    ]
+   ],
+   "neg": [
+    [
+     "snow",
+     0.001
+    ],
+    [
+     "roof",
+     0.001
+    ],
+    [
+     "railway",
+     0.001
+    ],
+    [
+     "plowed field",
+     0.001
+    ],
+    [
+     "barren land",
+     0.001
+    ]
+   ]
+  },
+  "building": {
+   "pos": [
+    [
+     "roof",
+     1.989
+    ],
+    [
+     "rooftop",
+     1.757
+    ],
+    [
+     "apartment building",
+     0.982
+    ],
+    [
+     "crop",
+     0.952
+    ],
+    [
+     "sparse trees",
+     0.831
+    ]
+   ],
+   "neg": [
+    [
+     "red roof",
+     0.001
+    ],
+    [
+     "house",
+     0.001
+    ],
+    [
+     "park",
+     0.001
+    ],
+    [
+     "train",
+     0.001
+    ],
+    [
+     "village",
+     0.002
+    ]
+   ]
+  },
+  "grass": {
+   "pos": [
+    [
+     "bare soil",
+     1.669
+    ],
+    [
+     "grass",
+     1.138
+    ],
+    [
+     "golf course",
+     1.091
+    ],
+    [
+     "rice field",
+     1.073
+    ],
+    [
+     "ditch",
+     0.785
+    ]
+   ],
+   "neg": [
+    [
+     "haystack",
+     0.001
+    ],
+    [
+     "tennis court",
+     0.001
+    ],
+    [
+     "cemetery",
+     0.002
+    ],
+    [
+     "sparse trees",
+     0.002
+    ],
+    [
+     "farmland",
+     0.002
+    ]
+   ]
+  },
+  "tree": {
+   "pos": [
+    [
+     "sparse trees",
+     1.404
+    ],
+    [
+     "rice field",
+     1.084
+    ],
+    [
+     "golf course",
+     1.059
+    ],
+    [
+     "tree",
+     1.027
+    ],
+    [
+     "scrubland",
+     0.785
+    ]
+   ],
+   "neg": [
+    [
+     "tree canopy",
+     0.001
+    ],
+    [
+     "crop rows",
+     0.001
+    ],
+    [
+     "quarry",
+     0.001
+    ],
+    [
+     "roundabout",
+     0.002
+    ],
+    [
+     "highway",
+     0.002
+    ]
+   ]
+  },
+  "car": {
+   "pos": [
+    [
+     "vehicle",
+     1.199
+    ],
+    [
+     "orchard",
+     0.962
+    ],
+    [
+     "sports field",
+     0.797
+    ],
+    [
+     "parking lot",
+     0.784
+    ],
+    [
+     "forest edge",
+     0.78
+    ]
+   ],
+   "neg": [
+    [
+     "bicycle",
+     0.002
+    ],
+    [
+     "truck",
+     0.003
+    ],
+    [
+     "house",
+     0.003
+    ],
+    [
+     "building",
+     0.004
+    ],
+    [
+     "footpath",
+     0.004
+    ]
+   ]
+  },
+  "clutter": {
+   "pos": [
+    [
+     "factory",
+     1.064
+    ],
+    [
+     "tree",
+     1.026
+    ],
+    [
+     "house",
+     0.88
+    ],
+    [
+     "plowed field",
+     0.776
+    ],
+    [
+     "mud",
+     0.676
+    ]
+   ],
+   "neg": [
+    [
+     "plastic greenhouse",
+     0.001
+    ],
+    [
+     "rice field",
+     0.001
+    ],
+    [
+     "person",
+     0.001
+    ],
+    [
+     "warehouse",
+     0.001
+    ],
+    [
+     "embankment",
+     0.001
+    ]
+   ]
+  }
+ },
+ "diff": {
+  "Cs-P_C": 12.139263010643788,
+  "Cs-L": 11.34019573485675,
+  "Cs-Cp": 0.7137149111464112,
+  "Cs-P_C*": 10.758969000620652,
+  "Cs-P_C full": 18.876625585291798,
+  "Cs-L full": 13.668873459310745,
+  "Cs_h-P_C": 1.1040832939320495,
+  "Cs_h-L_h": 2.834469774968369
+ }
+}

@@ -1,0 +1,38 @@
+######## 0 self-test  Wed Nov 11 12:35:58 AM IST 2026
+  ✅ nc 5 bg 0: base confusion equals the direct rule
+  ✅ nc 5 bg 0: exclusion confusion equals the direct rule without class c
+  ✅ perfect specialist equals the explicit composition
+  ✅ perfect specialist has IoU 100 for its class
+  ✅ simulated specialist has IoU q for its class (0.7000)
+  ✅ every labelled pixel is counted
+  ✅ expected confusion matches 300 sampled specialists (max dev 1.89 px)
+  ✅ recall-only fixes only the row of c
+  ✅ precision-only removes c from other rows only
+  ✅ nc 4 bg 4: base confusion equals the direct rule
+  ✅ nc 4 bg 4: exclusion confusion equals the direct rule without class c
+  ✅ perfect specialist equals the explicit composition
+  ✅ perfect specialist has IoU 100 for its class
+  ✅ simulated specialist has IoU q for its class (0.7000)
+  ✅ every labelled pixel is counted
+  ✅ expected confusion matches 300 sampled specialists (max dev 1.24 px)
+  ✅ recall-only fixes only the row of c
+  ✅ precision-only removes c from other rows only
+  ✅ evaluator: planted pass (O1, O2, O3, O4)
+  ✅ evaluator: planted fail (O1, O2, O3, O4)
+  ✅ analyse: perfect-specialist gain equals the direct computation
+  ✅ analyse: gain rises with specialist quality
+  ✅ analyse: interval contains the point
+  ✅ render: one row per real class and base, no missing fields
+  ✅ branch sentences differ
+######## 1 run  Wed Nov 11 12:35:58 AM IST 2026
+  vaihingen: done before
+  uavid: done before
+  potsdam: done before
+  dlrsd: done before
+  loveda: done before
+######## 2 score, commit, push  Wed Nov 11 12:35:58 AM IST 2026
+| O1 | kill line: a specialist of IoU 0.80 for one class adds ≥ +2.0 land-cov | loveda forest +7.27 [+6.85, +7.81], potsdam tree +7.35 [+6.53, +8.02], vaihingen tree +1.72 [+1.13, +2.40], uavid road +3.05 [+2.42, +3.77], dlrsd water +3.81 [ | ✅ |
+| O2 | on LoveDA the field class (`agricultural`) has the largest gain at IoU | forest +7.27, agricultural +6.14, road +4.38, water +2.92, building +2.53 | ⛔ |
+| O3 | little room for building and road specialists: gain at IoU 0.80 below  | loveda building +2.53, potsdam building -1.78, vaihingen building -3.41, uavid building -4.06, dlrsd buildings +1.10, loveda road +4.38, potsdam road -0.43, vai | ⛔ |
+| O4 | a perfect specialist does not harm the other land-cover classes (their | 18 of 18 cells; worst +0.16 | ✅ |
+- O1 ✅: the room exists on paper. Step A1 may be pre-registered (public specialists as released, on our evaluation tiles); a specialist only matters where its measured IoU on our tiles can exceed the "IoU needed" column. This is a ceiling, not a result.

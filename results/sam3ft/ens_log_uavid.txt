@@ -1,0 +1,13 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-W: copy 1 reloaded 68.48 vs phase 1 68.49 (limit 0.30)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid d0 n25: FT1 68.48, FT2 68.36, FTm 68.53, FT1C 69.28, FTmC 69.38 (EV 70 tiles)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 G-W: copy 1 reloaded 68.93 vs phase 1 68.95 (limit 0.30)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid d1 n25: FT1 68.93, FT2 68.31, FTm 68.65, FT1C 70.94, FTmC 71.08 (EV 70 tiles)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 G-W: copy 1 reloaded 68.60 vs phase 1 68.61 (limit 0.30)
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid d2 n25: FT1 68.60, FT2 68.24, FTm 68.43, FT1C 71.15, FTmC 71.19 (EV 70 tiles)

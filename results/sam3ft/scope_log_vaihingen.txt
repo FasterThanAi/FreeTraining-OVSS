@@ -1,0 +1,13 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    vaihingen draw 0 G-rep: retrained FT land-cover 67.15 vs P3 67.07 (+0.08, limit 2.0); never-labelled mIoU 53.96 vs 53.81; labelled 75.95 vs 75.92
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 (U / Lab mIoU): P 77.96/69.83, FT 53.96/75.95, S 48.28/71.44, E 79.23/77.53, W 79.19/77.36, D 77.96/78.34, CSf 77.99/78.42, O 87.97/80.15; gamma_free 2.0 (share P 0.2784, S 0.1349, CSf 0.2797); 29 min
+  vaihingen draw 1: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    vaihingen draw 1 G-rep: retrained FT land-cover 70.62 vs P3 70.47 (+0.15, limit 2.0); never-labelled mIoU 62.01 vs 61.87; labelled 76.35 vs 76.20
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 (U / Lab mIoU): P 77.84/69.11, FT 62.01/76.35, S 57.25/72.98, E 78.79/77.03, W 79.08/76.36, D 77.87/78.77, CSf 78.16/78.99, O 87.07/80.73; gamma_free 1.9 (share P 0.2956, S 0.1701, CSf 0.2946); 30 min
+  vaihingen draw 2: never labelled ['building', 'car']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    vaihingen draw 2 G-rep: retrained FT land-cover 70.70 vs P3 70.38 (+0.32, limit 2.0); never-labelled mIoU 63.08 vs 62.37; labelled 75.79 vs 75.72
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 (U / Lab mIoU): P 77.47/68.93, FT 63.08/75.79, S 47.36/69.60, E 78.40/77.59, W 78.88/77.36, D 77.47/78.74, CSf 77.74/78.89, O 87.02/80.60; gamma_free 1.9 (share P 0.2820, S 0.0997, CSf 0.2810); 29 min

@@ -1,0 +1,841 @@
+######## waiting for the pair-isolation runner, then for GPU jobs above 1 GB  Thu Dec 17 07:12:44 PM IST 2026
+  GPU free  Thu Dec 17 08:08:51 PM IST 2026
+######## 0 self-tests, records, paths, disk  Thu Dec 17 08:08:51 PM IST 2026
+  seeds_card self-test PASS
+  sam3ft_lora self-test PASS
+  sam3ft_fuse self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke (seed 3 offsets, 2 tiles)  Thu Dec 17 08:09:04 PM IST 2026
+      step 3/3: mean BCE 0.24952, grad norm 3.282, lr x0.007 (5 s)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 n25: FT_B 43.26, FT_A 28.92 (EV 2 tiles); 1.79 s/step, peak 5708 MB
+  smoke: s/step 1.79, exact s/tile 0.64, peak 5708 MB
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 1.0 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 89.37 89.41 89.49 89.62 89.53 88.35
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 48.51 vs Stage C 48.71
+    potsdam d0 n25: FTS 60.48, FTh 42.92, FSr 56.64 (EV 2 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 48.51 at Stage C's alpha vs Stage C 48.71, descriptive)
+  smoke ok
+  smoke: student a seed 2010 = recorded + 2000 ✅
+######## 2 runs  Thu Dec 17 08:10:38 PM IST 2026
+#### s2_d0_loveda_ft  Thu Dec 17 08:10:38 PM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 n25: FT_B 52.86, FT_A 52.75 (EV 300 tiles); 2.26 s/step, peak 5823 MB
+TRAIN loveda n25 DONE
+  LR s2 d0 loveda: group B's run (offset 1000) reused
+#### s2_d0_loveda_fts  Thu Dec 17 08:27:29 PM IST 2026  (0 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 54.10, FTh 52.20, FSr 49.78 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 49.78 at Stage C's alpha vs Stage C 49.78, descriptive)
+FUSE loveda DONE
+#### s2_d0_loveda_ftes  Thu Dec 17 09:58:28 PM IST 2026  (1 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 54.76, FTh 52.88, FSr 49.78 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 49.78 at Stage C's alpha vs Stage C 49.78, descriptive)
+FTES loveda DONE
+#### s2_d0_potsdam_ft  Thu Dec 17 10:34:53 PM IST 2026  (2 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 n25: FT_B 78.05, FT_A 77.93 (EV 300 tiles); 1.21 s/step, peak 5708 MB
+TRAIN potsdam n25 DONE
+  LR s2 d0 potsdam: group B's run (offset 1000) reused
+#### s2_d0_potsdam_fts  Thu Dec 17 10:44:25 PM IST 2026  (2 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.86 vs Stage C 76.69
+    potsdam d0 n25: FTS 78.00, FTh 76.89, FSr 75.90 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 76.86 at Stage C's alpha vs Stage C 76.69, descriptive)
+FUSE potsdam DONE
+#### s2_d0_potsdam_ftes  Thu Dec 17 11:31:56 PM IST 2026  (3 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.86 vs Stage C 76.69
+    potsdam d0 n25: FTS 79.10, FTh 78.46, FSr 75.90 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 76.86 at Stage C's alpha vs Stage C 76.69, descriptive)
+FTES potsdam DONE
+#### s2_d0_vaihingen_ft  Thu Dec 17 11:53:18 PM IST 2026  (3 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 n25: FT_B 79.26, FT_A 79.35 (EV 300 tiles); 1.33 s/step, peak 5708 MB
+TRAIN vaihingen n25 DONE
+  LR s2 d0 vaihingen: group B's run (offset 1000) reused
+#### s2_d0_vaihingen_fts  Fri Dec 18 12:03:20 AM IST 2026  (3 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.59 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.21, FTh 79.87, FSr 78.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 78.59 at Stage C's alpha vs Stage C 78.62, descriptive)
+FUSE vaihingen DONE
+#### s2_d0_vaihingen_ftes  Fri Dec 18 12:51:37 AM IST 2026  (4 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.59 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.12, FTh 79.77, FSr 78.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 78.59 at Stage C's alpha vs Stage C 78.62, descriptive)
+FTES vaihingen DONE
+#### s2_d0_uavid_ft  Fri Dec 18 01:12:49 AM IST 2026  (5 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n25: FT_B 68.88, FT_A 68.53 (EV 70 tiles); 2.10 s/step, peak 5736 MB
+TRAIN uavid n25 DONE
+  LR s2 d0 uavid: group B's run (offset 1000) reused
+#### s2_d0_uavid_fts  Fri Dec 18 01:24:30 AM IST 2026  (5 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 65.96 vs Stage C 66.39
+    uavid d0 n25: FTS 70.60, FTh 69.89, FSr 65.91 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 65.96 at Stage C's alpha vs Stage C 66.39, descriptive)
+FUSE uavid DONE
+#### s2_d0_uavid_ftes  Fri Dec 18 02:15:34 AM IST 2026  (6 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 65.96 vs Stage C 66.39
+    uavid d0 n25: FTS 71.22, FTh 70.67, FSr 65.91 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 65.96 at Stage C's alpha vs Stage C 66.39, descriptive)
+FTES uavid DONE
+#### s2_d0_dlrsd_ft  Fri Dec 18 02:39:58 AM IST 2026  (6 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n25: FT_B 43.50, FT_A 44.41 (EV 300 tiles); 3.12 s/step, peak 5705 MB
+TRAIN dlrsd n25 DONE
+  LR s2 d0 dlrsd: group B's run (offset 1000) reused
+#### s2_d0_dlrsd_fts  Fri Dec 18 03:00:55 AM IST 2026  (6 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.36 vs Stage C 37.68
+    dlrsd d0 n25: FTS 42.69, FTh 42.69, FSr 37.36 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 37.36 at Stage C's alpha vs Stage C 37.68, descriptive)
+FUSE dlrsd DONE
+#### s2_d0_dlrsd_ftes  Fri Dec 18 03:52:42 AM IST 2026  (7 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 37.36 vs Stage C 37.68
+    dlrsd d0 n25: FTS 46.92, FTh 46.92, FSr 37.36 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 37.36 at Stage C's alpha vs Stage C 37.68, descriptive)
+FTES dlrsd DONE
+#### s2_d1_loveda_ft  Fri Dec 18 04:37:14 AM IST 2026  (8 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 n25: FT_B 55.16, FT_A 54.65 (EV 300 tiles); 2.13 s/step, peak 5823 MB
+TRAIN loveda n25 DONE
+#### s2_d1_loveda_lr  Fri Dec 18 04:53:45 AM IST 2026  (8 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 L25: FT_B 55.17, FT_A 55.31 (EV 300 tiles); 2.94 s/step, peak 13203 MB
+TRAIN loveda L25 DONE
+#### s2_d1_loveda_fts  Fri Dec 18 05:14:09 AM IST 2026  (9 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-rep': fused (published) at Stage C's alpha 52.36 vs Stage C 52.48
+    loveda d1 n25: FTS 55.36, FTh 52.10, FSr 49.85 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 52.36 at Stage C's alpha vs Stage C 52.48, descriptive)
+FUSE loveda DONE
+#### s2_d1_loveda_ftes  Fri Dec 18 06:43:44 AM IST 2026  (10 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-rep': fused (published) at Stage C's alpha 52.36 vs Stage C 52.48
+    loveda d1 n25: FTS 54.44, FTh 54.39, FSr 49.85 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 52.36 at Stage C's alpha vs Stage C 52.48, descriptive)
+FTES loveda DONE
+#### s2_d1_potsdam_ft  Fri Dec 18 07:19:32 AM IST 2026  (11 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 n25: FT_B 77.13, FT_A 77.47 (EV 300 tiles); 1.25 s/step, peak 5708 MB
+TRAIN potsdam n25 DONE
+#### s2_d1_potsdam_lr  Fri Dec 18 07:29:17 AM IST 2026  (11 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L25: FT_B 78.14, FT_A 79.07 (EV 300 tiles); 1.86 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
+#### s2_d1_potsdam_fts  Fri Dec 18 07:42:15 AM IST 2026  (11 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.35 vs Stage C 75.61
+    potsdam d1 n25: FTS 75.51, FTh 75.86, FSr 75.35 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 75.35 at Stage C's alpha vs Stage C 75.61, descriptive)
+FUSE potsdam DONE
+#### s2_d1_potsdam_ftes  Fri Dec 18 08:30:34 AM IST 2026  (12 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.35 vs Stage C 75.61
+    potsdam d1 n25: FTS 75.32, FTh 75.84, FSr 75.35 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 75.35 at Stage C's alpha vs Stage C 75.61, descriptive)
+FTES potsdam DONE
+#### s2_d1_vaihingen_ft  Fri Dec 18 08:52:05 AM IST 2026  (12 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 n25: FT_B 78.34, FT_A 78.59 (EV 300 tiles); 1.30 s/step, peak 5708 MB
+TRAIN vaihingen n25 DONE
+#### s2_d1_vaihingen_lr  Fri Dec 18 09:02:05 AM IST 2026  (12 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L25: FT_B 80.33, FT_A 80.49 (EV 300 tiles); 1.89 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE
+#### s2_d1_vaihingen_fts  Fri Dec 18 09:15:07 AM IST 2026  (13 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 76.73 vs Stage C 76.77
+    vaihingen d1 n25: FTS 80.44, FTh 78.57, FSr 76.73 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 76.73 at Stage C's alpha vs Stage C 76.77, descriptive)
+FUSE vaihingen DONE
+#### s2_d1_vaihingen_ftes  Fri Dec 18 10:02:21 AM IST 2026  (13 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 76.73 vs Stage C 76.77
+    vaihingen d1 n25: FTS 79.81, FTh 79.92, FSr 76.73 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 76.73 at Stage C's alpha vs Stage C 76.77, descriptive)
+FTES vaihingen DONE
+#### s2_d1_uavid_ft  Fri Dec 18 10:23:48 AM IST 2026  (14 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n25: FT_B 68.81, FT_A 68.75 (EV 70 tiles); 2.05 s/step, peak 5736 MB
+TRAIN uavid n25 DONE
+#### s2_d1_uavid_lr  Fri Dec 18 10:35:29 AM IST 2026  (14 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L25: FT_B 67.04, FT_A 66.88 (EV 70 tiles); 2.66 s/step, peak 13116 MB
+TRAIN uavid L25 DONE
+#### s2_d1_uavid_fts  Fri Dec 18 10:49:57 AM IST 2026  (14 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 G-rep': fused (published) at Stage C's alpha 66.91 vs Stage C 66.80
+    uavid d1 n25: FTS 71.33, FTh 71.06, FSr 66.91 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 66.91 at Stage C's alpha vs Stage C 66.80, descriptive)
+FUSE uavid DONE
+#### s2_d1_uavid_ftes  Fri Dec 18 11:40:50 AM IST 2026  (15 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 G-rep': fused (published) at Stage C's alpha 66.91 vs Stage C 66.80
+    uavid d1 n25: FTS 71.83, FTh 71.01, FSr 66.91 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 66.91 at Stage C's alpha vs Stage C 66.80, descriptive)
+FTES uavid DONE
+#### s2_d1_dlrsd_ft  Fri Dec 18 12:04:56 PM IST 2026  (15 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n25: FT_B 43.32, FT_A 43.73 (EV 300 tiles); 3.04 s/step, peak 5705 MB
+TRAIN dlrsd n25 DONE
+#### s2_d1_dlrsd_lr  Fri Dec 18 12:25:28 PM IST 2026  (16 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L25: FT_B 48.10, FT_A 47.65 (EV 300 tiles); 3.83 s/step, peak 13084 MB
+TRAIN dlrsd L25 DONE
+#### s2_d1_dlrsd_fts  Fri Dec 18 12:50:50 PM IST 2026  (16 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 41.13 vs Stage C 40.22
+    dlrsd d1 n25: FTS 33.61, FTh 38.93, FSr 41.13 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 41.13 at Stage C's alpha vs Stage C 40.22, descriptive)
+FUSE dlrsd DONE
+#### s2_d1_dlrsd_ftes  Fri Dec 18 01:43:46 PM IST 2026  (17 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 41.13 vs Stage C 40.22
+    dlrsd d1 n25: FTS 44.95, FTh 44.95, FSr 41.13 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 41.13 at Stage C's alpha vs Stage C 40.22, descriptive)
+FTES dlrsd DONE
+#### s2_d2_loveda_ft  Fri Dec 18 02:28:51 PM IST 2026  (18 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 n25: FT_B 54.12, FT_A 52.97 (EV 300 tiles); 2.14 s/step, peak 5823 MB
+TRAIN loveda n25 DONE
+#### s2_d2_loveda_lr  Fri Dec 18 02:44:59 PM IST 2026  (18 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 L25: FT_B 54.98, FT_A 55.30 (EV 300 tiles); 2.86 s/step, peak 13203 MB
+TRAIN loveda L25 DONE
+#### s2_d2_loveda_fts  Fri Dec 18 03:04:49 PM IST 2026  (18 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 G-rep': fused (published) at Stage C's alpha 54.31 vs Stage C 55.11
+    loveda d2 n25: FTS 50.75, FTh 50.75, FSr 54.31 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 54.31 at Stage C's alpha vs Stage C 55.11, descriptive)
+FUSE loveda DONE
+#### s2_d2_loveda_ftes  Fri Dec 18 04:31:54 PM IST 2026  (20 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 G-rep': fused (published) at Stage C's alpha 54.31 vs Stage C 55.11
+    loveda d2 n25: FTS 57.77, FTh 54.03, FSr 54.31 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 54.31 at Stage C's alpha vs Stage C 55.11, descriptive)
+FTES loveda DONE
+#### s2_d2_potsdam_ft  Fri Dec 18 05:06:58 PM IST 2026  (20 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 n25: FT_B 77.87, FT_A 78.24 (EV 300 tiles); 1.33 s/step, peak 5708 MB
+TRAIN potsdam n25 DONE
+#### s2_d2_potsdam_lr  Fri Dec 18 05:17:14 PM IST 2026  (21 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L25: FT_B 80.86, FT_A 81.41 (EV 300 tiles); 1.95 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
+#### s2_d2_potsdam_fts  Fri Dec 18 05:30:42 PM IST 2026  (21 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.91 vs Stage C 77.49
+    potsdam d2 n25: FTS 77.13, FTh 77.53, FSr 77.91 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 77.91 at Stage C's alpha vs Stage C 77.49, descriptive)
+FUSE potsdam DONE
+#### s2_d2_potsdam_ftes  Fri Dec 18 06:18:41 PM IST 2026  (22 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.91 vs Stage C 77.49
+    potsdam d2 n25: FTS 78.16, FTh 78.34, FSr 77.91 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 77.91 at Stage C's alpha vs Stage C 77.49, descriptive)
+FTES potsdam DONE
+#### s2_d2_vaihingen_ft  Fri Dec 18 06:40:21 PM IST 2026  (22 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 n25: FT_B 78.40, FT_A 78.41 (EV 300 tiles); 1.37 s/step, peak 5708 MB
+TRAIN vaihingen n25 DONE
+#### s2_d2_vaihingen_lr  Fri Dec 18 06:50:25 PM IST 2026  (22 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L25: FT_B 80.77, FT_A 80.77 (EV 300 tiles); 2.00 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE
+#### s2_d2_vaihingen_fts  Fri Dec 18 07:04:07 PM IST 2026  (22 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.03 vs Stage C 78.33
+    vaihingen d2 n25: FTS 79.47, FTh 78.38, FSr 78.03 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 78.03 at Stage C's alpha vs Stage C 78.33, descriptive)
+FUSE vaihingen DONE
+#### s2_d2_vaihingen_ftes  Fri Dec 18 07:53:21 PM IST 2026  (23 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.03 vs Stage C 78.33
+    vaihingen d2 n25: FTS 80.21, FTh 79.04, FSr 78.03 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 78.03 at Stage C's alpha vs Stage C 78.33, descriptive)
+FTES vaihingen DONE
+#### s2_d2_uavid_ft  Fri Dec 18 08:14:39 PM IST 2026  (24 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n25: FT_B 68.41, FT_A 68.43 (EV 70 tiles); 2.01 s/step, peak 5736 MB
+TRAIN uavid n25 DONE
+#### s2_d2_uavid_lr  Fri Dec 18 08:26:12 PM IST 2026  (24 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L25: FT_B 68.94, FT_A 68.74 (EV 70 tiles); 2.71 s/step, peak 13116 MB
+TRAIN uavid L25 DONE
+#### s2_d2_uavid_fts  Fri Dec 18 08:40:59 PM IST 2026  (24 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.47 vs Stage C 66.65
+    uavid d2 n25: FTS 71.28, FTh 70.86, FSr 66.47 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 66.47 at Stage C's alpha vs Stage C 66.65, descriptive)
+FUSE uavid DONE
+#### s2_d2_uavid_ftes  Fri Dec 18 09:32:44 PM IST 2026  (25 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.47 vs Stage C 66.65
+    uavid d2 n25: FTS 72.04, FTh 71.37, FSr 66.47 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 66.47 at Stage C's alpha vs Stage C 66.65, descriptive)
+FTES uavid DONE
+#### s2_d2_dlrsd_ft  Fri Dec 18 09:56:39 PM IST 2026  (25 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n25: FT_B 52.09, FT_A 52.26 (EV 300 tiles); 3.03 s/step, peak 5705 MB
+TRAIN dlrsd n25 DONE
+#### s2_d2_dlrsd_lr  Fri Dec 18 10:17:17 PM IST 2026  (26 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L25: FT_B 60.76, FT_A 62.28 (EV 300 tiles); 3.67 s/step, peak 13084 MB
+TRAIN dlrsd L25 DONE
+#### s2_d2_dlrsd_fts  Fri Dec 18 10:41:39 PM IST 2026  (26 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 45.88 vs Stage C 47.08
+    dlrsd d2 n25: FTS 49.36, FTh 49.36, FSr 45.88 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 45.88 at Stage C's alpha vs Stage C 47.08, descriptive)
+FUSE dlrsd DONE
+#### s2_d2_dlrsd_ftes  Fri Dec 18 11:33:49 PM IST 2026  (27 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 45.88 vs Stage C 47.08
+    dlrsd d2 n25: FTS 48.89, FTh 48.89, FSr 45.88 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 45.88 at Stage C's alpha vs Stage C 47.08, descriptive)
+FTES dlrsd DONE
+#### s3_d0_loveda_ft  Sat Dec 19 12:17:16 AM IST 2026  (28 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 n25: FT_B 53.76, FT_A 53.15 (EV 300 tiles); 2.32 s/step, peak 5823 MB
+TRAIN loveda n25 DONE
+#### s3_d0_loveda_lr  Sat Dec 19 12:34:33 AM IST 2026  (28 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 L25: FT_B 54.75, FT_A 55.68 (EV 300 tiles); 2.95 s/step, peak 13203 MB
+TRAIN loveda L25 DONE
+#### s3_d0_loveda_fts  Sat Dec 19 12:55:06 AM IST 2026  (28 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 53.25, FTh 51.97, FSr 49.78 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 49.78 at Stage C's alpha vs Stage C 49.78, descriptive)
+FUSE loveda DONE
+#### s3_d0_loveda_ftes  Sat Dec 19 02:24:22 AM IST 2026  (30 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 G-rep': fused (published) at Stage C's alpha 49.78 vs Stage C 49.78
+    loveda d0 n25: FTS 55.22, FTh 53.84, FSr 49.78 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 49.78 at Stage C's alpha vs Stage C 49.78, descriptive)
+FTES loveda DONE
+#### s3_d0_potsdam_ft  Sat Dec 19 03:02:09 AM IST 2026  (30 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 n25: FT_B 76.93, FT_A 77.37 (EV 300 tiles); 1.34 s/step, peak 5708 MB
+TRAIN potsdam n25 DONE
+#### s3_d0_potsdam_lr  Sat Dec 19 03:12:23 AM IST 2026  (31 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L25: FT_B 79.67, FT_A 79.52 (EV 300 tiles); 1.91 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
+#### s3_d0_potsdam_fts  Sat Dec 19 03:25:41 AM IST 2026  (31 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.55 vs Stage C 76.69
+    potsdam d0 n25: FTS 78.02, FTh 75.00, FSr 75.81 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 76.55 at Stage C's alpha vs Stage C 76.69, descriptive)
+FUSE potsdam DONE
+#### s3_d0_potsdam_ftes  Sat Dec 19 04:13:52 AM IST 2026  (32 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.55 vs Stage C 76.69
+    potsdam d0 n25: FTS 79.05, FTh 78.67, FSr 75.81 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 76.55 at Stage C's alpha vs Stage C 76.69, descriptive)
+FTES potsdam DONE
+#### s3_d0_vaihingen_ft  Sat Dec 19 04:35:20 AM IST 2026  (32 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 n25: FT_B 79.78, FT_A 79.84 (EV 300 tiles); 1.36 s/step, peak 5708 MB
+TRAIN vaihingen n25 DONE
+#### s3_d0_vaihingen_lr  Sat Dec 19 04:45:18 AM IST 2026  (32 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 81.57, FT_A 81.69 (EV 300 tiles); 1.97 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE
+#### s3_d0_vaihingen_fts  Sat Dec 19 04:59:03 AM IST 2026  (32 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.60 vs Stage C 78.62
+    vaihingen d0 n25: FTS 79.96, FTh 79.38, FSr 78.60 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 78.60 at Stage C's alpha vs Stage C 78.62, descriptive)
+FUSE vaihingen DONE
+#### s3_d0_vaihingen_ftes  Sat Dec 19 05:47:46 AM IST 2026  (33 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.60 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.41, FTh 79.55, FSr 78.60 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 78.60 at Stage C's alpha vs Stage C 78.62, descriptive)
+FTES vaihingen DONE
+#### s3_d0_uavid_ft  Sat Dec 19 06:09:14 AM IST 2026  (34 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 n25: FT_B 68.52, FT_A 68.35 (EV 70 tiles); 2.04 s/step, peak 5736 MB
+TRAIN uavid n25 DONE
+#### s3_d0_uavid_lr  Sat Dec 19 06:21:06 AM IST 2026  (34 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 L25: FT_B 68.62, FT_A 68.49 (EV 70 tiles); 2.69 s/step, peak 13116 MB
+TRAIN uavid L25 DONE
+#### s3_d0_uavid_fts  Sat Dec 19 06:35:45 AM IST 2026  (34 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.44 vs Stage C 66.39
+    uavid d0 n25: FTS 70.63, FTh 69.47, FSr 66.44 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 66.44 at Stage C's alpha vs Stage C 66.39, descriptive)
+FUSE uavid DONE
+#### s3_d0_uavid_ftes  Sat Dec 19 07:27:22 AM IST 2026  (35 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.44 vs Stage C 66.39
+    uavid d0 n25: FTS 70.94, FTh 70.57, FSr 66.44 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 66.44 at Stage C's alpha vs Stage C 66.39, descriptive)
+FTES uavid DONE
+#### s3_d0_dlrsd_ft  Sat Dec 19 07:51:45 AM IST 2026  (35 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n25: FT_B 44.09, FT_A 44.35 (EV 300 tiles); 3.01 s/step, peak 5705 MB
+TRAIN dlrsd n25 DONE
+#### s3_d0_dlrsd_lr  Sat Dec 19 08:12:14 AM IST 2026  (36 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 L25: FT_B 53.03, FT_A 53.33 (EV 300 tiles); 3.86 s/step, peak 13084 MB
+TRAIN dlrsd L25 DONE
+#### s3_d0_dlrsd_fts  Sat Dec 19 08:37:42 AM IST 2026  (36 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 36.59 vs Stage C 37.68
+    dlrsd d0 n25: FTS 43.20, FTh 43.20, FSr 36.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 36.59 at Stage C's alpha vs Stage C 37.68, descriptive)
+FUSE dlrsd DONE
+#### s3_d0_dlrsd_ftes  Sat Dec 19 09:30:19 AM IST 2026  (37 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 36.59 vs Stage C 37.68
+    dlrsd d0 n25: FTS 44.95, FTh 44.95, FSr 36.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 36.59 at Stage C's alpha vs Stage C 37.68, descriptive)
+FTES dlrsd DONE
+#### s3_d1_loveda_ft  Sat Dec 19 10:15:25 AM IST 2026  (38 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 n25: FT_B 54.42, FT_A 54.17 (EV 300 tiles); 2.22 s/step, peak 5823 MB
+TRAIN loveda n25 DONE
+#### s3_d1_loveda_lr  Sat Dec 19 10:31:50 AM IST 2026  (38 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 L25: FT_B 55.27, FT_A 55.00 (EV 300 tiles); 2.85 s/step, peak 13203 MB
+TRAIN loveda L25 DONE
+#### s3_d1_loveda_fts  Sat Dec 19 10:52:08 AM IST 2026  (38 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-rep': fused (published) at Stage C's alpha 51.59 vs Stage C 52.48
+    loveda d1 n25: FTS 55.91, FTh 53.05, FSr 51.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 51.59 at Stage C's alpha vs Stage C 52.48, descriptive)
+FUSE loveda DONE
+#### s3_d1_loveda_ftes  Sat Dec 19 12:20:54 PM IST 2026  (40 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 G-rep': fused (published) at Stage C's alpha 51.59 vs Stage C 52.48
+    loveda d1 n25: FTS 56.71, FTh 53.09, FSr 51.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 51.59 at Stage C's alpha vs Stage C 52.48, descriptive)
+FTES loveda DONE
+#### s3_d1_potsdam_ft  Sat Dec 19 12:57:32 PM IST 2026  (40 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 n25: FT_B 77.15, FT_A 77.58 (EV 300 tiles); 1.31 s/step, peak 5708 MB
+TRAIN potsdam n25 DONE
+#### s3_d1_potsdam_lr  Sat Dec 19 01:07:36 PM IST 2026  (40 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 1 L25: FT_B 77.27, FT_A 78.75 (EV 300 tiles); 1.85 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
+#### s3_d1_potsdam_fts  Sat Dec 19 01:20:40 PM IST 2026  (41 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.41 vs Stage C 75.61
+    potsdam d1 n25: FTS 75.03, FTh 73.51, FSr 75.41 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 75.41 at Stage C's alpha vs Stage C 75.61, descriptive)
+FUSE potsdam DONE
+#### s3_d1_potsdam_ftes  Sat Dec 19 02:08:18 PM IST 2026  (41 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.41 vs Stage C 75.61
+    potsdam d1 n25: FTS 77.09, FTh 75.85, FSr 75.41 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 75.41 at Stage C's alpha vs Stage C 75.61, descriptive)
+FTES potsdam DONE
+#### s3_d1_vaihingen_ft  Sat Dec 19 02:30:15 PM IST 2026  (42 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 n25: FT_B 77.78, FT_A 77.93 (EV 300 tiles); 1.32 s/step, peak 5708 MB
+TRAIN vaihingen n25 DONE
+#### s3_d1_vaihingen_lr  Sat Dec 19 02:40:03 PM IST 2026  (42 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L25: FT_B 80.63, FT_A 80.69 (EV 300 tiles); 1.93 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE
+#### s3_d1_vaihingen_fts  Sat Dec 19 02:53:34 PM IST 2026  (42 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 76.68 vs Stage C 76.77
+    vaihingen d1 n25: FTS 80.63, FTh 79.20, FSr 76.68 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 76.68 at Stage C's alpha vs Stage C 76.77, descriptive)
+FUSE vaihingen DONE
+#### s3_d1_vaihingen_ftes  Sat Dec 19 03:41:47 PM IST 2026  (43 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 76.68 vs Stage C 76.77
+    vaihingen d1 n25: FTS 80.76, FTh 79.48, FSr 76.68 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 76.68 at Stage C's alpha vs Stage C 76.77, descriptive)
+FTES vaihingen DONE
+#### s3_d1_uavid_ft  Sat Dec 19 04:03:13 PM IST 2026  (43 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 n25: FT_B 69.00, FT_A 69.12 (EV 70 tiles); 2.01 s/step, peak 5736 MB
+TRAIN uavid n25 DONE
+#### s3_d1_uavid_lr  Sat Dec 19 04:14:30 PM IST 2026  (44 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 L25: FT_B 67.02, FT_A 66.78 (EV 70 tiles); 2.73 s/step, peak 13116 MB
+TRAIN uavid L25 DONE
+#### s3_d1_uavid_fts  Sat Dec 19 04:29:03 PM IST 2026  (44 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 G-rep': fused (published) at Stage C's alpha 67.04 vs Stage C 66.80
+    uavid d1 n25: FTS 71.34, FTh 71.24, FSr 67.04 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 67.04 at Stage C's alpha vs Stage C 66.80, descriptive)
+FUSE uavid DONE
+#### s3_d1_uavid_ftes  Sat Dec 19 05:19:10 PM IST 2026  (45 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 G-rep': fused (published) at Stage C's alpha 67.04 vs Stage C 66.80
+    uavid d1 n25: FTS 71.95, FTh 71.32, FSr 67.04 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 67.04 at Stage C's alpha vs Stage C 66.80, descriptive)
+FTES uavid DONE
+#### s3_d1_dlrsd_ft  Sat Dec 19 05:44:42 PM IST 2026  (45 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n25: FT_B 43.16, FT_A 42.74 (EV 300 tiles); 2.80 s/step, peak 5705 MB
+TRAIN dlrsd n25 DONE
+#### s3_d1_dlrsd_lr  Sat Dec 19 06:04:23 PM IST 2026  (45 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 L25: FT_B 47.00, FT_A 47.04 (EV 300 tiles); 3.71 s/step, peak 13084 MB
+TRAIN dlrsd L25 DONE
+#### s3_d1_dlrsd_fts  Sat Dec 19 06:29:07 PM IST 2026  (46 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 40.88 vs Stage C 40.22
+    dlrsd d1 n25: FTS 35.36, FTh 35.69, FSr 40.88 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 40.88 at Stage C's alpha vs Stage C 40.22, descriptive)
+FUSE dlrsd DONE
+#### s3_d1_dlrsd_ftes  Sat Dec 19 07:21:56 PM IST 2026  (47 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d1 G-rep': fused (published) at Stage C's alpha 40.88 vs Stage C 40.22
+    dlrsd d1 n25: FTS 36.06, FTh 37.33, FSr 40.88 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 40.88 at Stage C's alpha vs Stage C 40.22, descriptive)
+FTES dlrsd DONE
+#### s3_d2_loveda_ft  Sat Dec 19 08:06:13 PM IST 2026  (47 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 n25: FT_B 53.90, FT_A 52.95 (EV 300 tiles); 2.18 s/step, peak 5823 MB
+TRAIN loveda n25 DONE
+#### s3_d2_loveda_lr  Sat Dec 19 08:22:34 PM IST 2026  (48 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 L25: FT_B 54.88, FT_A 55.25 (EV 300 tiles); 3.01 s/step, peak 13203 MB
+TRAIN loveda L25 DONE
+#### s3_d2_loveda_fts  Sat Dec 19 08:43:03 PM IST 2026  (48 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 G-rep': fused (published) at Stage C's alpha 55.59 vs Stage C 55.11
+    loveda d2 n25: FTS 59.46, FTh 53.90, FSr 55.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 55.59 at Stage C's alpha vs Stage C 55.11, descriptive)
+FUSE loveda DONE
+#### s3_d2_loveda_ftes  Sat Dec 19 10:11:22 PM IST 2026  (50 h so far)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 G-rep': fused (published) at Stage C's alpha 55.59 vs Stage C 55.11
+    loveda d2 n25: FTS 57.31, FTh 53.35, FSr 55.59 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 55.59 at Stage C's alpha vs Stage C 55.11, descriptive)
+FTES loveda DONE
+#### s3_d2_potsdam_ft  Sat Dec 19 10:47:17 PM IST 2026  (50 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 n25: FT_B 77.73, FT_A 77.76 (EV 300 tiles); 1.33 s/step, peak 5708 MB
+TRAIN potsdam n25 DONE
+#### s3_d2_potsdam_lr  Sat Dec 19 10:57:27 PM IST 2026  (50 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 2 L25: FT_B 81.23, FT_A 81.35 (EV 300 tiles); 1.89 s/step, peak 13088 MB
+TRAIN potsdam L25 DONE
+#### s3_d2_potsdam_fts  Sat Dec 19 11:10:14 PM IST 2026  (51 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.60 vs Stage C 77.49
+    potsdam d2 n25: FTS 78.31, FTh 77.33, FSr 77.60 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 77.60 at Stage C's alpha vs Stage C 77.49, descriptive)
+FUSE potsdam DONE
+#### s3_d2_potsdam_ftes  Sat Dec 19 11:53:22 PM IST 2026  (51 h so far)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.60 vs Stage C 77.49
+    potsdam d2 n25: FTS 78.56, FTh 77.29, FSr 77.60 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 77.60 at Stage C's alpha vs Stage C 77.49, descriptive)
+FTES potsdam DONE
+#### s3_d2_vaihingen_ft  Sun Dec 20 12:13:09 AM IST 2026  (52 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 n25: FT_B 78.36, FT_A 78.43 (EV 300 tiles); 1.17 s/step, peak 5708 MB
+TRAIN vaihingen n25 DONE
+#### s3_d2_vaihingen_lr  Sun Dec 20 12:22:04 AM IST 2026  (52 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L25: FT_B 80.43, FT_A 80.49 (EV 300 tiles); 1.76 s/step, peak 13088 MB
+TRAIN vaihingen L25 DONE
+#### s3_d2_vaihingen_fts  Sun Dec 20 12:34:25 AM IST 2026  (52 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.19 vs Stage C 78.33
+    vaihingen d2 n25: FTS 79.43, FTh 78.01, FSr 78.19 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 78.19 at Stage C's alpha vs Stage C 78.33, descriptive)
+FUSE vaihingen DONE
+#### s3_d2_vaihingen_ftes  Sun Dec 20 01:22:26 AM IST 2026  (53 h so far)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.19 vs Stage C 78.33
+    vaihingen d2 n25: FTS 80.21, FTh 79.20, FSr 78.19 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 78.19 at Stage C's alpha vs Stage C 78.33, descriptive)
+FTES vaihingen DONE
+#### s3_d2_uavid_ft  Sun Dec 20 01:44:00 AM IST 2026  (53 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 n25: FT_B 68.77, FT_A 68.68 (EV 70 tiles); 2.21 s/step, peak 5736 MB
+TRAIN uavid n25 DONE
+#### s3_d2_uavid_lr  Sun Dec 20 01:56:21 AM IST 2026  (53 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 L25: FT_B 68.40, FT_A 68.18 (EV 70 tiles); 2.52 s/step, peak 13116 MB
+TRAIN uavid L25 DONE
+#### s3_d2_uavid_fts  Sun Dec 20 02:10:26 AM IST 2026  (54 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.61 vs Stage C 66.65
+    uavid d2 n25: FTS 71.65, FTh 70.92, FSr 66.54 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 66.61 at Stage C's alpha vs Stage C 66.65, descriptive)
+FUSE uavid DONE
+#### s3_d2_uavid_ftes  Sun Dec 20 03:01:04 AM IST 2026  (54 h so far)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.61 vs Stage C 66.65
+    uavid d2 n25: FTS 71.86, FTh 71.18, FSr 66.54 (EV 70 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 66.61 at Stage C's alpha vs Stage C 66.65, descriptive)
+FTES uavid DONE
+#### s3_d2_dlrsd_ft  Sun Dec 20 03:25:22 AM IST 2026  (55 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n25: FT_B 50.53, FT_A 50.75 (EV 300 tiles); 3.06 s/step, peak 5705 MB
+TRAIN dlrsd n25 DONE
+#### s3_d2_dlrsd_lr  Sun Dec 20 03:46:08 AM IST 2026  (55 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 L25: FT_B 62.01, FT_A 62.33 (EV 300 tiles); 3.84 s/step, peak 13084 MB
+TRAIN dlrsd L25 DONE
+#### s3_d2_dlrsd_fts  Sun Dec 20 04:11:37 AM IST 2026  (56 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 45.84 vs Stage C 47.08
+    dlrsd d2 n25: FTS 51.37, FTh 51.37, FSr 45.84 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 45.84 at Stage C's alpha vs Stage C 47.08, descriptive)
+FUSE dlrsd DONE
+#### s3_d2_dlrsd_ftes  Sun Dec 20 05:02:49 AM IST 2026  (56 h so far)
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d2 G-rep': fused (published) at Stage C's alpha 45.84 vs Stage C 47.08
+    dlrsd d2 n25: FTS 50.51, FTh 50.51, FSr 45.84 (EV 300 tiles)
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 45.84 at Stage C's alpha vs Stage C 47.08, descriptive)
+FTES dlrsd DONE
+######## 3 scorecard  Sun Dec 20 05:47:17 AM IST 2026
+| E1 | ⭐ | best adapted arm − FS > 0 with interval > 0 on ≥ 4 of 5 | ✅ |
+| E2 |  | FT − FS > 0 with interval > 0 on ≥ 4 of 5 | ✅ |
+| E3 |  | leader among LR, FTS, FTES not resolved from the runner-up on ≥ 3 of 5 | ⛔ |
+| E4 |  | equivalence within ±1.0 (90% interval) shown on ≤ 2 of 5 | ✅ |
+| E5 |  | FT and LR below the published-setting reference in 0 of 45 cells each | ✅ |

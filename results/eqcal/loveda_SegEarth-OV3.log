@@ -1,0 +1,33 @@
+  draw 0: scene-disjoint, calibration from 2 of 17 scenes; 200 calibration, 1469 evaluation tiles
+  draw 1: scene-disjoint, calibration from 2 of 17 scenes; 200 calibration, 1469 evaluation tiles
+  draw 2: scene-disjoint, calibration from 2 of 17 scenes; 200 calibration, 1469 evaluation tiles
+  pass 1: 250/1669
+  pass 1: 500/1669
+  pass 1: 750/1669
+  pass 1: 1000/1669
+  pass 1: 1250/1669
+  pass 1: 1500/1669
+  pass 1: 1669/1669
+  draw 0: w = [0.41, 0.54, 0.65, 2.83, 1.29, 1.76, 1.07]
+  draw 1: w = [0.45, 0.58, 0.58, 2.52, 1.35, 1.75, 1.12]
+  draw 2: w = [0.40, 0.57, 0.87, 2.62, 1.00, 1.82, 1.05]
+  pass 2: 250/1669
+  pass 2: 500/1669
+  pass 2: 750/1669
+  pass 2: 1000/1669
+  pass 2: 1250/1669
+  pass 2: 1500/1669
+  pass 2: 1669/1669
+  draw 0: land cover A 47.88 | B 49.24 | C 50.10  (full 47.58 / 48.93 / 48.77)
+  draw 1: land cover A 47.84 | B 48.91 | C 49.95  (full 47.47 / 48.43 / 49.35)
+  draw 2: land cover A 47.33 | B 48.22 | C 49.61  (full 47.14 / 47.63 / 48.87)
+  full mIoU, rung A, all tiles: recorded 47.3721  eqcal 47.3721
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 50.10 eqcal 50.10
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 49.95 eqcal 49.95
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery ≠; land cover C recorded 49.61 eqcal 49.61
+  three-way, per draw: recorded vs fair_eval today vs eqcal
+    draw 2 rung C disc: recorded 55805467  fair_eval today 55805501  eqcal 55805501  (+0.0001% vs recorded)
+    draw 2 rung C recovered: recorded 16412607  fair_eval today 16412573  eqcal 16412573  (-0.0002% vs recorded)
+    draw 2 rung C recovered_correct: recorded 11418785  fair_eval today 11418768  eqcal 11418768  (-0.0001% vs recorded)
+EQCAL-THREEWAY tool = fair_eval today: yes | fair_eval today = recorded: NO
+EQCAL-RECORDED FAIL

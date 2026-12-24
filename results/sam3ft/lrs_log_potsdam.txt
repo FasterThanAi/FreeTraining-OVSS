@@ -1,0 +1,22 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 0.25 (Stage C 0.5), fine-tuned alpha 0.0; objectives FT 88.05 87.99 87.45 87.04 85.40 83.59
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.65 vs Stage C 76.69
+    potsdam d0 n25: FTS 78.74, FTh 78.74, FSr 75.75 (EV 300 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 90.57 90.90 90.61 89.63 88.04 86.05
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.64 vs Stage C 75.61
+    potsdam d1 n25: FTS 74.93, FTh 74.17, FSr 75.64 (EV 300 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 0.25; objectives FT 82.13 83.46 83.27 82.69 81.24 80.03
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.49 vs Stage C 77.49
+    potsdam d2 n25: FTS 80.92, FTh 79.17, FSr 77.49 (EV 300 tiles)

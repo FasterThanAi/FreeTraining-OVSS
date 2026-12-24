@@ -1,0 +1,500 @@
+######## waiting for the FTES, LoRA and FSS-SAM3 runners, then for any compute process  Fri Dec  4 06:25:19 AM IST 2026
+  GPU free  Sat Dec  5 11:28:29 AM IST 2026
+######## 0 self-tests, files, disk  Sat Dec  5 11:28:29 AM IST 2026
+  oem_equal self-test PASS
+  prompt_stageb self-test PASS
+  prompt_stagec self-test PASS
+  sam3_finetune self-test PASS
+  sam3ft_fuse self-test PASS
+######## 1 caches  Sat Dec  5 11:31:07 AM IST 2026
+  disk: 9 GB free before cache /home/priyanshu/outputs/openearthmap_full
+#### cache_openearthmap_full  Sat Dec  5 11:31:07 AM IST 2026  (2 min so far)
+  image ext .tif, annotation ext .tif
+384 images | config configs/cfg_openearthmap.py | out /home/priyanshu/outputs/openearthmap_full
+  overriding prob_thd -> 0.1
+
+⛔ CONFIG / IMAGE-DIRECTORY MISMATCH -- refusing to run.
+
+   --config   configs/cfg_openearthmap.py
+                 declares data_root = 'data/OpenEarthMap'
+   --img-dir  /home/priyanshu/data/openearthmap/images/val
+   --ann-dir  /home/priyanshu/data/openearthmap/label/val
+
+   Those two paths are the LoveDA DEFAULTS and they do not follow
+   --config. Running on would prompt one dataset over another's
+   imagery. Pass --img-dir and --ann-dir explicitly, under data/OpenEarthMap/.
+
+!! caching failed for /home/priyanshu/outputs/openearthmap_full
+OEM_EQUAL_STOPPED  Sat Dec  5 11:31:14 AM IST 2026
+######## waiting for the FTES, LoRA and FSS-SAM3 runners, then for any compute process  Sat Dec  5 12:42:33 PM IST 2026
+  GPU free  Sat Dec  5 01:50:38 PM IST 2026
+######## 0 self-tests, files, disk  Sat Dec  5 01:50:38 PM IST 2026
+  oem_equal self-test PASS
+  prompt_stageb self-test PASS
+  prompt_stagec self-test PASS
+  sam3_finetune self-test PASS
+  sam3ft_fuse self-test PASS
+######## 1 caches  Sat Dec  5 01:53:20 PM IST 2026
+  disk: 9 GB free before cache /home/priyanshu/outputs/openearthmap_full
+#### cache_openearthmap_full  Sat Dec  5 01:53:20 PM IST 2026  (2 min so far)
+  image ext .tif, annotation ext .tif
+384 images | config configs/cfg_openearthmap.py | out /home/priyanshu/outputs/openearthmap_full
+  overriding prob_thd -> 0.1
+  reduce_zero_label=False -> raw masks shifted +1 (raw 0 = background, no no-data value)
+  threshold in force: 0.1
+  cache -> /home/priyanshu/outputs/openearthmap_full/cache  (1000x1000, 9 classes -> ~7.9 MB/tile uncompressed)
+  cache stride 2: tiles stored at 500x500 (4x less disk). Reported mIoU and discard stay at full resolution.
+  need ~3.0 GB before compression, free 8.8 GB
+  classes: 9 -- background, bareland, grass, pavement, road, tree, water, cropland, building
+  background is mask value 1 (background)
+  100/384
+  200/384
+  300/384
+  384/384
+
+# Week 2 — Discard-Rate Diagnostic
+
+- Images: **384**  |  τ: **0.1**
+- Presence gating: **on (baseline)**
+- mIoU recomputed from confusion matrix: **44.16** (no published reference for this config — record it as the new baseline)
+
+## Headline
+
+- Labelled (non-no-data) pixels: **375,640,226**
+- Pixels with a real class (excl. background): **372,476,231** (99.2%)
+- **Of those, discarded to background: 14,062,186 (3.78%)**
+
+- Per-image discard rate: mean **3.81%**, median 2.40%, max 40.99%
+
+## Loss by class
+
+| Class | GT pixels | Lost to background | % lost |
+|---|---|---|---|
+| pavement | 73,784,417 | 7,394,189 | **10.02%** |
+| water | 8,792,278 | 571,547 | **6.5%** |
+
+Written to /home/priyanshu/outputs/openearthmap_full
+  G-cache: evaluation mIoU 44.16 vs anchor 44.16 ✅  (384 tiles)
+  disk: 7 GB free before cache /home/priyanshu/outputs/openearthmap_train_full
+#### cache_openearthmap_train_full  Sat Dec  5 02:22:39 PM IST 2026  (32 min so far)
+  image ext .tif, annotation ext .tif
+  --sample 400 at seed 0 (random, representative of the split)
+400 images | config configs/cfg_openearthmap.py | out /home/priyanshu/outputs/openearthmap_train_full
+  overriding prob_thd -> 0.1
+  reduce_zero_label=False -> raw masks shifted +1 (raw 0 = background, no no-data value)
+  threshold in force: 0.1
+  cache -> /home/priyanshu/outputs/openearthmap_train_full/cache  (1000x1000, 9 classes -> ~7.9 MB/tile uncompressed)
+  cache stride 2: tiles stored at 500x500 (4x less disk). Reported mIoU and discard stay at full resolution.
+  need ~3.1 GB before compression, free 6.9 GB
+  classes: 9 -- background, bareland, grass, pavement, road, tree, water, cropland, building
+  background is mask value 1 (background)
+  100/400
+  200/400
+  300/400
+  400/400
+
+# Week 2 — Discard-Rate Diagnostic
+
+- Images: **400**  |  τ: **0.1**
+- Presence gating: **on (baseline)**
+- mIoU recomputed from confusion matrix: **44.43** (no published reference for this config — record it as the new baseline)
+
+## Headline
+
+- Labelled (non-no-data) pixels: **394,594,202**
+- Pixels with a real class (excl. background): **392,021,696** (99.3%)
+- **Of those, discarded to background: 15,838,702 (4.04%)**
+
+- Per-image discard rate: mean **4.04%**, median 2.38%, max 47.35%
+
+## Loss by class
+
+| Class | GT pixels | Lost to background | % lost |
+|---|---|---|---|
+| pavement | 71,047,340 | 7,345,981 | **10.34%** |
+| water | 15,284,817 | 1,464,543 | **9.58%** |
+
+Written to /home/priyanshu/outputs/openearthmap_train_full
+  calibration cache: 400 tiles ✅
+######## 2 fair record  Sat Dec  5 02:53:47 PM IST 2026
+#### fair  Sat Dec  5 02:53:47 PM IST 2026  (63 min so far)
+  cache meta: bg_idx=0
+  cache meta: bg_idx=0
+SegEarth-OV3 on openearthmap: 9 classes, catch-all/sink index 0, τ 0.1, 384 eval-cache tiles, 400 calibration-cache tiles
+  seed 0: separate calibration cache; 200 calibration, 384 evaluation tiles
+  seed 1: separate calibration cache; 200 calibration, 384 evaluation tiles
+  seed 2: separate calibration cache; 200 calibration, 384 evaluation tiles
+  evaluation grid: every 2th pixel; extra subsample per cache [1, 1]
+  pass 1: 250/734
+  pass 1: 500/734
+  pass 1: 734/734
+  rung A over all 384 eval-cache tiles: full 44.17 | land cover 47.54
+  gate: eval.py 44.16 vs cache 44.17 -> ✅
+  seed 0: w = [0.57, 1.26, 1.05, 1.34, 1.34, 1.11, 1.05, 1.34, 0.48]
+  seed 1: w = [0.84, 0.91, 1.03, 1.32, 1.32, 1.10, 1.24, 1.32, 0.40]
+  seed 2: w = [0.41, 0.63, 1.24, 1.49, 1.59, 1.24, 1.47, 1.47, 0.49]
+  pass 2: 250/384
+  pass 2: 384/384
+  seed 0: land cover A 47.54 | B 49.41 | C 50.79  (full 44.17 / 44.57 / 45.78)
+  seed 1: land cover A 47.54 | B 49.36 | C 50.91  (full 44.17 / 44.49 / 45.85)
+  seed 2: land cover A 47.54 | B 49.34 | C 50.91  (full 44.17 / 44.48 / 45.92)
+FAIR | openearthmap | SegEarth-OV3 | land cover A 47.54 B 49.37 C 50.87 | full A 44.17 C 45.85 | gate ok
+  fair record: A 44.17 (grid) vs 44.16, gate True
+######## 3 Stage B: published arms, then learned words at n25  Sat Dec  5 03:04:40 PM IST 2026
+#### sb_published  Sat Dec  5 03:04:40 PM IST 2026  (74 min so far)
+  cache meta: bg_idx=0
+  openearthmap draw 0: 200 calibration tiles, 300 evaluation tiles (EV300) in 74 scenes
+  openearthmap draw 0 n=5: P_B 46.55  P_C 46.53
+  openearthmap draw 0 n=25: P_B 48.19  P_C 49.42
+  openearthmap draw 0 n=50: P_B 48.16  P_C 48.94
+  openearthmap draw 0 n=100: P_B 48.01  P_C 50.09
+  openearthmap draw 0 n=200: P_B 48.37  P_C 50.29
+  openearthmap draw 0: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  cache meta: bg_idx=0
+  openearthmap draw 1: 200 calibration tiles, 300 evaluation tiles (EV300) in 70 scenes
+  openearthmap draw 1 n=5: P_B 48.38  P_C 44.77
+  openearthmap draw 1 n=25: P_B 48.42  P_C 48.82
+  openearthmap draw 1 n=50: P_B 48.44  P_C 49.40
+  openearthmap draw 1 n=100: P_B 48.83  P_C 50.13
+  openearthmap draw 1 n=200: P_B 48.95  P_C 50.72
+  openearthmap draw 1: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+  cache meta: bg_idx=0
+  openearthmap draw 2: 200 calibration tiles, 300 evaluation tiles (EV300) in 72 scenes
+  openearthmap draw 2 n=5: P_B 47.69  P_C 47.33
+  openearthmap draw 2 n=25: P_B 47.67  P_C 48.01
+  openearthmap draw 2 n=50: P_B 47.76  P_C 48.27
+  openearthmap draw 2 n=100: P_B 47.86  P_C 48.80
+  openearthmap draw 2 n=200: P_B 48.40  P_C 50.90
+  openearthmap draw 2: G-lev ✅ (lever 1 and 2 at n = 200 equal the record)
+PUBLISHED openearthmap DONE
+#### sb_smoke  Sat Dec  5 03:19:43 PM IST 2026  (89 min so far)
+  cache meta: bg_idx=0
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000
+  openearthmap draw 0 n25: 2 tiles, 3 steps
+      step 1/3: mean BCE 0.19328 (2 s)
+      step 2/3: mean BCE 0.13255 (5 s)
+      step 3/3: mean BCE 0.19148 (7 s)
+    openearthmap draw 0 n25: L_B 37.96, L_A 39.75 (EV 2 tiles)
+  smoke: s/step 2.37, exact s/tile 4.85, peak 4702 MB
+  ETA for openearthmap: per draw 4000 training steps x 2.37 s + 2380 scoring passes x 4.85 s = 5.8 h; x 3 draws = 17.5 h (other datasets scale with their number of query words)
+#### sb_train  Sat Dec  5 03:20:52 PM IST 2026  (90 min so far)
+  cache meta: bg_idx=0
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000
+  openearthmap draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.20074 (104 s)
+      step 100/250: mean BCE 0.18244 (196 s)
+      step 150/250: mean BCE 0.17332 (313 s)
+      step 200/250: mean BCE 0.16775 (416 s)
+      step 250/250: mean BCE 0.16402 (528 s)
+    openearthmap draw 0 n25: L_B 46.60, L_A 45.03 (EV 300 tiles)
+  cache meta: bg_idx=0
+  openearthmap draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.21887 (112 s)
+      step 100/250: mean BCE 0.19599 (223 s)
+      step 150/250: mean BCE 0.18233 (328 s)
+      step 200/250: mean BCE 0.17411 (428 s)
+      step 250/250: mean BCE 0.16889 (522 s)
+    openearthmap draw 1 n25: L_B 45.86, L_A 44.77 (EV 300 tiles)
+  cache meta: bg_idx=0
+  openearthmap draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.23161 (114 s)
+      step 100/250: mean BCE 0.21535 (216 s)
+      step 150/250: mean BCE 0.20478 (329 s)
+      step 200/250: mean BCE 0.19693 (446 s)
+      step 250/250: mean BCE 0.19095 (549 s)
+    openearthmap draw 2 n25: L_B 46.84, L_A 45.90 (EV 300 tiles)
+TRAIN openearthmap DONE
+######## 4 Stage C at n25  Sat Dec  5 05:01:06 PM IST 2026
+  disk: 6 GB free before Stage C
+#### sc_students  Sat Dec  5 05:01:06 PM IST 2026  (190 min so far)
+  cache meta: bg_idx=0
+  openearthmap draw 0 n25 student a: 12 tiles, 2000 iters
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.4638 (81s, peak 7.2 GiB)
+    iter 400/2000 loss 0.4441 (157s, peak 7.2 GiB)
+    iter 600/2000 loss 0.3104 (232s, peak 7.2 GiB)
+    iter 800/2000 loss 0.2991 (305s, peak 7.2 GiB)
+    iter 1000/2000 loss 0.2911 (382s, peak 7.2 GiB)
+    iter 1200/2000 loss 0.2348 (465s, peak 7.2 GiB)
+    iter 1400/2000 loss 0.2360 (540s, peak 7.2 GiB)
+    iter 1600/2000 loss 0.2326 (617s, peak 7.2 GiB)
+    iter 1800/2000 loss 0.2457 (693s, peak 7.2 GiB)
+    iter 2000/2000 loss 0.2507 (770s, peak 7.2 GiB)
+    771 s, peak 7333 MB
+  openearthmap draw 0 n25 student b: 13 tiles, 2000 iters
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.3776 (76s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2987 (159s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3259 (238s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2545 (314s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2911 (389s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.3090 (470s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1903 (547s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2516 (622s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2423 (700s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2189 (777s, peak 7.4 GiB)
+    777 s, peak 7558 MB
+  openearthmap draw 0 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.6367 (82s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3469 (160s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3088 (241s, peak 7.4 GiB)
+    iter 800/2000 loss 0.4628 (315s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.3808 (393s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.4777 (472s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3359 (551s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.3329 (629s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2856 (706s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2267 (779s, peak 7.4 GiB)
+    780 s, peak 7559 MB
+  cache meta: bg_idx=0
+  openearthmap draw 1 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.3423 (75s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2632 (149s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2801 (225s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2487 (303s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2175 (380s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2205 (454s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2406 (533s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1415 (613s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1970 (692s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1948 (772s, peak 7.4 GiB)
+    772 s, peak 7569 MB
+  openearthmap draw 1 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.5302 (79s, peak 7.4 GiB)
+    iter 400/2000 loss 0.4605 (159s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3955 (239s, peak 7.4 GiB)
+    iter 800/2000 loss 0.3241 (321s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.3219 (399s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2876 (477s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3686 (558s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2934 (635s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2644 (714s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2893 (792s, peak 7.4 GiB)
+    793 s, peak 7561 MB
+  openearthmap draw 1 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.4605 (76s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3329 (149s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3544 (226s, peak 7.4 GiB)
+    iter 800/2000 loss 0.4347 (304s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.3304 (387s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.3038 (469s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3246 (552s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2553 (632s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2731 (709s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2784 (784s, peak 7.4 GiB)
+    784 s, peak 7565 MB
+  cache meta: bg_idx=0
+  openearthmap draw 2 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.4361 (77s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3479 (164s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2896 (244s, peak 7.4 GiB)
+    iter 800/2000 loss 0.3828 (324s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1581 (407s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.3125 (484s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2602 (566s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2510 (650s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1769 (729s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2688 (809s, peak 7.4 GiB)
+    810 s, peak 7566 MB
+  openearthmap draw 2 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.5963 (76s, peak 7.4 GiB)
+    iter 400/2000 loss 0.4178 (150s, peak 7.4 GiB)
+    iter 600/2000 loss 0.4131 (223s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2387 (305s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2097 (382s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2944 (463s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2319 (543s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1757 (622s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1420 (698s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2109 (774s, peak 7.4 GiB)
+    774 s, peak 7569 MB
+  openearthmap draw 2 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.5250 (82s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3920 (159s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2816 (237s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2922 (316s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2907 (394s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2661 (472s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2521 (548s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2812 (624s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.3234 (702s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1817 (777s, peak 7.4 GiB)
+    778 s, peak 7573 MB
+STUDENTS openearthmap DONE
+#### sc_score  Sat Dec  5 06:58:28 PM IST 2026  (307 min so far)
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  cache meta: bg_idx=0
+  openearthmap draw 0 n25 FS: alpha 0.25, calibration objective 56.84 57.98 55.62 51.54 47.01 42.29
+  openearthmap draw 0 n25 LFS: alpha 0.0, calibration objective 62.58 60.02 55.36 52.48 47.17 42.24
+  openearthmap draw 0 n25 gates: P_A True P_C True (exact); L_B 46.596 vs Stage B 46.596 (100% of tiles identical); per-pixel L_B True
+    openearthmap draw 0 n25: P_C 49.42  L_B 46.60  SS 43.53  FS 53.88  LFS 52.32  ORC 63.55
+  cache meta: bg_idx=0
+  openearthmap draw 1 n25 FS: alpha 0.25, calibration objective 51.08 54.03 53.77 49.48 41.20 38.48
+  openearthmap draw 1 n25 LFS: alpha 0.25, calibration objective 54.90 56.18 55.19 48.57 40.49 38.57
+  openearthmap draw 1 n25 gates: P_A True P_C True (exact); L_B 45.856 vs Stage B 45.856 (100% of tiles identical); per-pixel L_B True
+    openearthmap draw 1 n25: P_C 48.82  L_B 45.86  SS 41.65  FS 52.20  LFS 53.92  ORC 61.78
+  cache meta: bg_idx=0
+  openearthmap draw 2 n25 FS: alpha 0.25, calibration objective 51.23 53.61 53.18 50.76 47.65 44.59
+  openearthmap draw 2 n25 LFS: alpha 0.25, calibration objective 54.93 55.28 53.86 51.07 47.89 44.49
+  openearthmap draw 2 n25 gates: P_A True P_C True (exact); L_B 46.840 vs Stage B 46.840 (100% of tiles identical); per-pixel L_B True
+    openearthmap draw 2 n25: P_C 48.01  L_B 46.84  SS 42.63  FS 53.52  LFS 54.55  ORC 67.21
+SCORE openearthmap DONE
+######## 5 FT at n25  Sat Dec  5 08:20:22 PM IST 2026
+#### ft  Sat Dec  5 08:20:22 PM IST 2026  (389 min so far)
+  cache meta: bg_idx=0
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap draw 0 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.16043, grad norm 0.665, lr x0.632 (152 s)
+      step 100/250: mean BCE 0.11127, grad norm 0.758, lr x0.447 (284 s)
+      step 150/250: mean BCE 0.09654, grad norm 0.449, lr x0.365 (419 s)
+      step 200/250: mean BCE 0.08757, grad norm 0.558, lr x0.316 (557 s)
+      step 250/250: mean BCE 0.08246, grad norm 0.699, lr x0.014 (694 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 0 n25: FT_B 56.78, FT_A 56.99 (EV 300 tiles); 2.78 s/step, peak 5894 MB
+  cache meta: bg_idx=0
+  openearthmap draw 1 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.16164, grad norm 1.493, lr x0.632 (134 s)
+      step 100/250: mean BCE 0.10781, grad norm 0.296, lr x0.447 (265 s)
+      step 150/250: mean BCE 0.09297, grad norm 0.150, lr x0.365 (394 s)
+      step 200/250: mean BCE 0.08623, grad norm 0.326, lr x0.316 (519 s)
+      step 250/250: mean BCE 0.08102, grad norm 0.153, lr x0.014 (668 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 1 n25: FT_B 54.63, FT_A 54.27 (EV 300 tiles); 2.67 s/step, peak 5896 MB
+  cache meta: bg_idx=0
+  openearthmap draw 2 n25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.18984, grad norm 1.679, lr x0.632 (134 s)
+      step 100/250: mean BCE 0.12976, grad norm 0.235, lr x0.447 (267 s)
+      step 150/250: mean BCE 0.11399, grad norm 1.000, lr x0.365 (416 s)
+      step 200/250: mean BCE 0.09755, grad norm 0.109, lr x0.316 (563 s)
+      step 250/250: mean BCE 0.08648, grad norm 0.193, lr x0.014 (687 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    openearthmap draw 2 n25: FT_B 54.71, FT_A 54.63 (EV 300 tiles); 2.75 s/step, peak 5895 MB
+TRAIN openearthmap n25 DONE
+######## 6 FTS at n25  Sat Dec  5 10:07:28 PM IST 2026
+#### fts  Sat Dec  5 10:07:28 PM IST 2026  (496 min so far)
+  cache meta: bg_idx=0
+  openearthmap G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.4638 (77s, peak 10.7 GiB)
+    iter 400/2000 loss 0.4442 (157s, peak 10.7 GiB)
+    iter 600/2000 loss 0.3104 (235s, peak 10.7 GiB)
+    iter 800/2000 loss 0.2993 (308s, peak 10.7 GiB)
+    iter 1000/2000 loss 0.2911 (388s, peak 10.7 GiB)
+    iter 1200/2000 loss 0.2350 (461s, peak 10.7 GiB)
+    iter 1400/2000 loss 0.2361 (535s, peak 10.7 GiB)
+    iter 1600/2000 loss 0.2326 (613s, peak 10.7 GiB)
+    iter 1800/2000 loss 0.2457 (694s, peak 10.7 GiB)
+    iter 2000/2000 loss 0.2507 (780s, peak 10.7 GiB)
+  openearthmap d0 student a: 12 tiles, seed 10, 780 s
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+    iter 200/2000 loss 0.3776 (80s, peak 10.8 GiB)
+    iter 400/2000 loss 0.2984 (159s, peak 10.8 GiB)
+    iter 600/2000 loss 0.3259 (232s, peak 10.8 GiB)
+    iter 800/2000 loss 0.2546 (309s, peak 10.8 GiB)
+    iter 1000/2000 loss 0.2910 (384s, peak 10.8 GiB)
+    iter 1200/2000 loss 0.3090 (463s, peak 10.8 GiB)
+    iter 1400/2000 loss 0.1903 (541s, peak 10.8 GiB)
+    iter 1600/2000 loss 0.2515 (619s, peak 10.8 GiB)
+    iter 1800/2000 loss 0.2422 (700s, peak 10.8 GiB)
+    iter 2000/2000 loss 0.2188 (776s, peak 10.8 GiB)
+  openearthmap d0 student b: 13 tiles, seed 11, 776 s
+      step 50/250: mean BCE 0.15408, grad norm 0.502, lr x0.632 (133 s)
+      step 100/250: mean BCE 0.10442, grad norm 0.313, lr x0.447 (254 s)
+      step 150/250: mean BCE 0.08352, grad norm 0.187, lr x0.365 (380 s)
+      step 200/250: mean BCE 0.08007, grad norm 0.233, lr x0.316 (523 s)
+      step 250/250: mean BCE 0.06938, grad norm 0.280, lr x0.014 (670 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.13577, grad norm 0.590, lr x0.632 (148 s)
+      step 100/250: mean BCE 0.09007, grad norm 0.537, lr x0.447 (290 s)
+      step 150/250: mean BCE 0.07738, grad norm 0.266, lr x0.365 (419 s)
+      step 200/250: mean BCE 0.06812, grad norm 0.206, lr x0.316 (551 s)
+      step 250/250: mean BCE 0.06741, grad norm 0.090, lr x0.014 (681 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap d0 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.5; objectives FT 55.08 56.39 56.74 55.09 52.24 46.33
+  openearthmap d0 G-rep': fused (published) at Stage C's alpha 53.83 vs Stage C 53.88
+    openearthmap d0 n25: FTS 56.65, FTh 51.60, FSr 53.83 (EV 300 tiles)
+  cache meta: bg_idx=0
+    iter 200/2000 loss 0.3423 (81s, peak 10.7 GiB)
+    iter 400/2000 loss 0.2632 (156s, peak 10.7 GiB)
+    iter 600/2000 loss 0.2801 (232s, peak 10.7 GiB)
+    iter 800/2000 loss 0.2487 (308s, peak 10.7 GiB)
+    iter 1000/2000 loss 0.2175 (386s, peak 10.7 GiB)
+    iter 1200/2000 loss 0.2204 (471s, peak 10.7 GiB)
+    iter 1400/2000 loss 0.2405 (552s, peak 10.7 GiB)
+    iter 1600/2000 loss 0.1415 (636s, peak 10.7 GiB)
+    iter 1800/2000 loss 0.1970 (710s, peak 10.7 GiB)
+    iter 2000/2000 loss 0.1948 (793s, peak 10.7 GiB)
+  openearthmap d1 student a: 12 tiles, seed 110, 793 s
+    iter 200/2000 loss 0.5305 (80s, peak 10.8 GiB)
+    iter 400/2000 loss 0.4605 (158s, peak 10.8 GiB)
+    iter 600/2000 loss 0.3957 (234s, peak 10.8 GiB)
+    iter 800/2000 loss 0.3243 (315s, peak 10.8 GiB)
+    iter 1000/2000 loss 0.3220 (395s, peak 10.8 GiB)
+    iter 1200/2000 loss 0.2875 (472s, peak 10.8 GiB)
+    iter 1400/2000 loss 0.3685 (550s, peak 10.8 GiB)
+    iter 1600/2000 loss 0.2933 (627s, peak 10.8 GiB)
+    iter 1800/2000 loss 0.2646 (704s, peak 10.8 GiB)
+    iter 2000/2000 loss 0.2891 (785s, peak 10.8 GiB)
+  openearthmap d1 student b: 13 tiles, seed 111, 785 s
+      step 50/250: mean BCE 0.12943, grad norm 0.161, lr x0.632 (150 s)
+      step 100/250: mean BCE 0.07339, grad norm 0.270, lr x0.447 (302 s)
+      step 150/250: mean BCE 0.06435, grad norm 0.187, lr x0.365 (452 s)
+      step 200/250: mean BCE 0.05631, grad norm 0.128, lr x0.316 (596 s)
+      step 250/250: mean BCE 0.05636, grad norm 0.223, lr x0.014 (741 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.16904, grad norm 0.312, lr x0.632 (139 s)
+      step 100/250: mean BCE 0.11420, grad norm 0.286, lr x0.447 (280 s)
+      step 150/250: mean BCE 0.09402, grad norm 0.707, lr x0.365 (418 s)
+      step 200/250: mean BCE 0.08712, grad norm 0.214, lr x0.316 (561 s)
+      step 250/250: mean BCE 0.08283, grad norm 0.105, lr x0.014 (704 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap d1 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.25; objectives FT 58.98 59.35 58.59 54.86 48.64 41.88
+  openearthmap d1 G-rep': fused (published) at Stage C's alpha 52.34 vs Stage C 52.20
+    openearthmap d1 n25: FTS 54.22, FTh 54.06, FSr 52.34 (EV 300 tiles)
+  cache meta: bg_idx=0
+    iter 200/2000 loss 0.4362 (78s, peak 10.7 GiB)
+    iter 400/2000 loss 0.3480 (162s, peak 10.7 GiB)
+    iter 600/2000 loss 0.2896 (241s, peak 10.7 GiB)
+    iter 800/2000 loss 0.3827 (318s, peak 10.7 GiB)
+    iter 1000/2000 loss 0.1581 (396s, peak 10.7 GiB)
+    iter 1200/2000 loss 0.3125 (479s, peak 10.7 GiB)
+    iter 1400/2000 loss 0.2603 (554s, peak 10.7 GiB)
+    iter 1600/2000 loss 0.2511 (636s, peak 10.7 GiB)
+    iter 1800/2000 loss 0.1770 (720s, peak 10.7 GiB)
+    iter 2000/2000 loss 0.2688 (801s, peak 10.7 GiB)
+  openearthmap d2 student a: 12 tiles, seed 210, 801 s
+    iter 200/2000 loss 0.5959 (82s, peak 10.8 GiB)
+    iter 400/2000 loss 0.4178 (155s, peak 10.8 GiB)
+    iter 600/2000 loss 0.4129 (233s, peak 10.8 GiB)
+    iter 800/2000 loss 0.2387 (310s, peak 10.8 GiB)
+    iter 1000/2000 loss 0.2097 (386s, peak 10.8 GiB)
+    iter 1200/2000 loss 0.2943 (467s, peak 10.8 GiB)
+    iter 1400/2000 loss 0.2318 (542s, peak 10.8 GiB)
+    iter 1600/2000 loss 0.1756 (619s, peak 10.8 GiB)
+    iter 1800/2000 loss 0.1420 (699s, peak 10.8 GiB)
+    iter 2000/2000 loss 0.2108 (777s, peak 10.8 GiB)
+  openearthmap d2 student b: 13 tiles, seed 211, 777 s
+      step 50/250: mean BCE 0.15767, grad norm 0.312, lr x0.632 (140 s)
+      step 100/250: mean BCE 0.09656, grad norm 0.089, lr x0.447 (282 s)
+      step 150/250: mean BCE 0.08047, grad norm 0.177, lr x0.365 (419 s)
+      step 200/250: mean BCE 0.06739, grad norm 0.183, lr x0.316 (558 s)
+      step 250/250: mean BCE 0.06243, grad norm 0.174, lr x0.014 (695 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.18528, grad norm 1.684, lr x0.632 (135 s)
+      step 100/250: mean BCE 0.12397, grad norm 0.981, lr x0.447 (260 s)
+      step 150/250: mean BCE 0.09896, grad norm 0.068, lr x0.365 (409 s)
+      step 200/250: mean BCE 0.07445, grad norm 0.800, lr x0.316 (540 s)
+      step 250/250: mean BCE 0.06549, grad norm 0.202, lr x0.014 (679 s)
+  openearthmap G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  openearthmap d2 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.25; objectives FT 56.93 57.38 56.31 55.05 52.96 48.23
+  openearthmap d2 G-rep': fused (published) at Stage C's alpha 53.60 vs Stage C 53.52
+    openearthmap d2 n25: FTS 56.33, FTh 54.51, FSr 53.60 (EV 300 tiles)
+FUSE openearthmap DONE
+######## 7 scorecard  Sun Dec  6 03:05:41 AM IST 2026
+G-scene: 74 / 70 / 72 regions in the evaluation tiles of draws 0-2 (bar ≥ 20): ✅. Evaluation tiles per draw: 300 / 300 / 300.
+| O1 | ⭐ | the fine-tune beats the tuned decision rule: FT − P_C > 0 with interval > 0 | +6.62 [+4.88, +8.44] | ✅ |
+| O2 |  | the fine-tuned and fused arm beats the frozen fused model: FTS − FS > 0 with interval > 0 | +2.53 [+1.55, +3.74] | ✅ |
+| O3 |  | the fine-tune beats the frozen fused model: FT − FS > 0 with interval > 0 | +2.17 [+1.03, +3.51] | ✅ |
+| O4 |  | the frozen fused model beats the tuned decision rule: FS − P_C > 0 with interval > 0 | +4.45 [+3.34, +5.42] | ✅ |
+| O5 |  | the network adds to the fine-tune: FTS − FT > 0 with interval > 0 | +0.36 [-0.33, +1.12] | ⛔ |

@@ -1,0 +1,53 @@
+#### potsdam__built_up_area_NAME: 5 words over 5 classes
+  potsdam__built_up_area_NAME G-zero (draw 0, stride 4): 39.76 vs record 39.76 ✅
+  potsdam__built_up_area_NAME draw 0: zero-label land-cover 39.76 (0.60 s/tile)
+      step 50/250: mean BCE 0.18780, grad norm 2.023, lr x0.632 (65 s)
+      step 100/250: mean BCE 0.07613, grad norm 0.599, lr x0.447 (123 s)
+      step 150/250: mean BCE 0.05969, grad norm 0.216, lr x0.365 (176 s)
+      step 200/250: mean BCE 0.04696, grad norm 0.732, lr x0.316 (232 s)
+      step 250/250: mean BCE 0.03714, grad norm 0.872, lr x0.014 (298 s)
+  potsdam__built_up_area_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  potsdam__built_up_area_NAME draw 0 n25: FT 77.73 (25 tiles, 250 steps, 1.19 s/step, peak 5747 MB)
+  potsdam__built_up_area_NAME draw 1: zero-label land-cover 42.11 (0.61 s/tile)
+      step 50/250: mean BCE 0.23589, grad norm 2.704, lr x0.632 (66 s)
+      step 100/250: mean BCE 0.06292, grad norm 0.587, lr x0.447 (132 s)
+      step 150/250: mean BCE 0.04327, grad norm 0.342, lr x0.365 (192 s)
+      step 200/250: mean BCE 0.03121, grad norm 0.405, lr x0.316 (244 s)
+      step 250/250: mean BCE 0.02480, grad norm 2.089, lr x0.014 (298 s)
+  potsdam__built_up_area_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  potsdam__built_up_area_NAME draw 1 n25: FT 77.99 (25 tiles, 250 steps, 1.19 s/step, peak 5754 MB)
+  potsdam__built_up_area_NAME draw 2: zero-label land-cover 43.72 (0.58 s/tile)
+      step 50/250: mean BCE 0.19909, grad norm 1.624, lr x0.632 (60 s)
+      step 100/250: mean BCE 0.08909, grad norm 1.060, lr x0.447 (126 s)
+      step 150/250: mean BCE 0.06355, grad norm 0.561, lr x0.365 (188 s)
+      step 200/250: mean BCE 0.04687, grad norm 0.352, lr x0.316 (246 s)
+      step 250/250: mean BCE 0.03646, grad norm 0.561, lr x0.014 (312 s)
+  potsdam__built_up_area_NAME G-restore: max |delta| over 5 tiles 0.0000 ✅
+  potsdam__built_up_area_NAME draw 2 n25: FT 76.72 (25 tiles, 250 steps, 1.25 s/step, peak 5754 MB)
+#### potsdam__built_up_area_DEF: 6 words over 5 classes
+  potsdam__built_up_area_DEF G-zero (draw 0, stride 4): 62.39 vs record 62.39 ✅
+  potsdam__built_up_area_DEF draw 0: zero-label land-cover 62.38 (0.67 s/tile)
+      step 50/250: mean BCE 0.26490, grad norm 2.082, lr x0.632 (69 s)
+      step 100/250: mean BCE 0.09266, grad norm 0.900, lr x0.447 (145 s)
+      step 150/250: mean BCE 0.06779, grad norm 0.431, lr x0.365 (219 s)
+      step 200/250: mean BCE 0.05118, grad norm 0.172, lr x0.316 (293 s)
+      step 250/250: mean BCE 0.04122, grad norm 0.887, lr x0.014 (371 s)
+  potsdam__built_up_area_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  potsdam__built_up_area_DEF draw 0 n25: FT 77.68 (25 tiles, 250 steps, 1.48 s/step, peak 9040 MB)
+  potsdam__built_up_area_DEF draw 1: zero-label land-cover 64.15 (0.65 s/tile)
+      step 50/250: mean BCE 0.28544, grad norm 3.411, lr x0.632 (78 s)
+      step 100/250: mean BCE 0.07297, grad norm 0.368, lr x0.447 (149 s)
+      step 150/250: mean BCE 0.04779, grad norm 0.346, lr x0.365 (217 s)
+      step 200/250: mean BCE 0.03433, grad norm 0.535, lr x0.316 (291 s)
+      step 250/250: mean BCE 0.02755, grad norm 6.129, lr x0.014 (352 s)
+  potsdam__built_up_area_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  potsdam__built_up_area_DEF draw 1 n25: FT 78.52 (25 tiles, 250 steps, 1.41 s/step, peak 9034 MB)
+  potsdam__built_up_area_DEF draw 2: zero-label land-cover 65.44 (0.66 s/tile)
+      step 50/250: mean BCE 0.29769, grad norm 2.325, lr x0.632 (74 s)
+      step 100/250: mean BCE 0.11268, grad norm 0.783, lr x0.447 (135 s)
+      step 150/250: mean BCE 0.07866, grad norm 0.808, lr x0.365 (204 s)
+      step 200/250: mean BCE 0.05766, grad norm 0.333, lr x0.316 (275 s)
+      step 250/250: mean BCE 0.04627, grad norm 0.512, lr x0.014 (342 s)
+  potsdam__built_up_area_DEF G-restore: max |delta| over 5 tiles 0.0000 ✅
+  potsdam__built_up_area_DEF draw 2 n25: FT 76.90 (25 tiles, 250 steps, 1.37 s/step, peak 5763 MB)
+SPECFT potsdam__built_up_area DONE

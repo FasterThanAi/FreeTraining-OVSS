@@ -1,0 +1,540 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{caqua}{HTML}{1baf7a}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+
+\newtcolorbox{plain}[1][]{colback=cblue!5,colframe=cblue!70,fonttitle=\bfseries,title={In plain words},breakable,#1}
+\newtcolorbox{caution}[1][]{colback=corange!6,colframe=corange!80!black,fonttitle=\bfseries,title={Be careful},breakable,#1}
+\newtcolorbox{viva}[1][]{colback=caqua!6,colframe=caqua!80!black,fonttitle=\bfseries,title={If the guide asks},breakable,#1}
+\newcommand{\pass}{\textbf{\textcolor{caqua!70!black}{pass}}}
+\newcommand{\fail}{\textbf{\textcolor{corange!90!black}{fail}}}
+
+\title{\textbf{Learned concept prompts on frozen SAM 3}\\[2pt]
+\large What Stage B is, how it works, what we know so far, and what it would mean}
+\author{FreeTraining-OVSS working notes}
+\date{8 November 2026 \quad (Stage B running on the workstation; no Stage B result yet)}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=cpale,colframe=cink,title={\bfseries Five answers first}]
+\begin{enumerate}[leftmargin=*]
+\item \textbf{What is running?} Stage B, a $\sim$32-hour GPU job (\texttt{scripts/run\_prompt\_stageb.sh}). It teaches frozen
+  SAM~3 a better ``meaning'' for each class word from a few labelled tiles, and measures how many tiles that needs.
+\item \textbf{Is this label-free?} \textbf{No.} It is \emph{few-label}: it uses 5 to 200 tiles with ground-truth masks
+  from the dataset it is evaluated on. Only two of its arms touch the zero-label question (classes that were never
+  labelled, and a cross-dataset transfer); see Section~7.
+\item \textbf{What is known so far?} Stage A (7 Nov) passed both predictions. With 200 labelled tiles, learned prompts
+  beat our two calibration levers on all five datasets, by +0.19 (LoveDA) to +9.76 (DLRSD) land-cover mIoU. But that
+  was one draw, 200 tiles only, no intervals.
+\item \textbf{What would success mean?} If B1 passes, 25 labelled tiles are enough to beat both levers, which is the
+  regime where a trained student collapses. That would be the project's first method contribution (Stage C would
+  follow). If only B4 passes, it becomes a section of the audit paper. If both fail, the direction is closed.
+\item \textbf{What can I do while it runs?} Leave the GPU alone, do not \texttt{git pull}, and read the log
+  (Section~5). The runner commits and pushes the scorecard itself.
+\end{enumerate}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{The problem in one page}
+
+\textbf{Open-vocabulary segmentation.} We give the model an image and a list of class words (for LoveDA: building,
+road, water, barren, forest, agricultural, plus a catch-all ``background''). It returns a label for every pixel.
+Nobody trains it on that dataset: the vocabulary is given, the labels are not.
+
+\textbf{SAM 3 inside SegEarth-OV3.} The baseline we reproduce is SegEarth-OV3 (LoveDA 47.38 mIoU, the gate every run
+must hit). For every class word it asks SAM~3 ``where is \emph{this concept} in the image?'' and gets back a score map
+between 0 and 1. Then a fixed \emph{decision rule} turns the score maps into one label per pixel:
+\begin{itemize}
+\item take the class with the highest score (the argmax);
+\item if that top score is below a threshold $\tau$, give the pixel to the catch-all class instead.
+\end{itemize}
+
+\textbf{What we found over the last weeks} (all in \texttt{CLAUDE.md} \S5):
+\begin{itemize}
+\item \textbf{Lever 1} (a separate $\tau$ per class) and \textbf{lever 2} (a per-class scale $w_c$ on the scores
+  before the argmax) are fitted on about 200 labelled tiles. They give +0.75 to +5.89 points depending on the dataset.
+\item \textbf{The decision rule is exhausted.} Levers 3--5 were null. Stage~0 showed that even a learned per-pixel
+  probe, thresholded with hindsight, adds at most about +1 over the per-class $\tau$.
+\item \textbf{The vocabulary is the largest lever we ever measured.} Changing the word for one LoveDA class
+  (\texttt{barren} synonyms) was worth +4.94; one word on UAVid was worth more than 200 labelled tiles. But no
+  label-free rule can pick the right word: the same rule gave UAVid +3.53 and Potsdam $-2.71$.
+\end{itemize}
+
+\begin{plain}
+SAM~3 does not lack a better decision rule. It lacks the right \emph{concept} for each word: what ``barren'' or
+``tree'' looks like from above. Choosing a different English word helps a lot, but blindly. So instead of choosing among
+words, we \emph{learn} the concept directly, in the space where SAM~3 stores the word's meaning, from a few labelled tiles.
+\end{plain}
+
+%=====================================================================
+\section{How learned concept prompts work}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,minimum height=8mm,align=center,font=\small,inner sep=4pt},
+  frozen/.style={box,fill=cpale},
+  learn/.style={box,fill=corange!15,draw=corange!80!black,thick},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (img) {aerial tile};
+\node[frozen,below=6mm of img] (ienc) {image encoder\\(frozen)};
+\node[box,right=30mm of img] (word) {class word\\e.g.\ ``tree''};
+\node[frozen,below=6mm of word] (tenc) {text encoder\\(frozen)};
+\node[box,below=6mm of tenc] (lf) {language features\\32 tokens $\times$ 256 numbers};
+\node[learn,right=8mm of lf] (res) {learned residual\\$\delta_{\text{word}}$ + shared};
+\node[frozen,below=14mm of $(ienc)!0.5!(lf)$] (fuse) {fusion encoder, decoder, mask and semantic heads (frozen)};
+\node[box,below=6mm of fuse] (score) {score map for this word (0--1)};
+\node[box,below=6mm of score] (rule) {decision rule: argmax over classes, then per-class $\tau$ (and scale $w$)};
+\node[box,below=6mm of rule] (out) {label map};
+\draw[arr] (img)--(ienc); \draw[arr] (word)--(tenc); \draw[arr] (tenc)--(lf);
+\draw[arr,corange!80!black] (res)--node[above,font=\scriptsize]{add}(lf);
+\draw[arr] (ienc)--(fuse); \draw[arr] (lf)--(fuse);
+\draw[arr] (fuse)--(score); \draw[arr] (score)--(rule); \draw[arr] (rule)--(out);
+\end{tikzpicture}
+\caption{Where the learned prompt enters. Everything grey is SAM~3 and stays frozen. Only the orange box is learned.
+The image encoder never sees the residual, so it runs once per tile, as published.}
+\end{figure}
+
+\textbf{What exactly is learned.} SAM~3 turns each class word into \emph{language features}: 32 token slots of 256
+numbers each. Padding slots are marked and ignored. We add a learned correction to the real (non-padding) slots:
+\begin{itemize}
+\item $\delta_q$: one $32 \times 256$ block per query word ($\approx$ 8\,k numbers per word);
+\item $s$: one 256-vector shared by all words.
+\end{itemize}
+Both start at zero. At zero, the pipeline is \emph{bit-identical} to the published one (tested). Every SAM~3 weight is
+frozen; the decision rule is unchanged.
+
+\textbf{How it is trained.}
+\begin{enumerate}
+\item Take a labelled tile. Run the image encoder once, without gradients.
+\item For each query word, compute its score map through a differentiable copy of the segmentor's rule. The rule is:
+  the maximum of the kept instance masks (each times its score) and the semantic map, times the presence score.
+\item Compare it with the class mask using binary cross-entropy, over labelled pixels only, and backpropagate into
+  $\delta$ and $s$.
+\item Adam, learning rate $10^{-3}$, one optimiser step per tile.
+\end{enumerate}
+
+\textbf{How it is scored.} Never through the training copy. The \emph{published} SegEarth-OV3 segmentor runs end to
+end, exactly as in the baseline. We only intercept SAM~3's text call and add the residual. So any gain is a gain of the
+real pipeline, at the same thresholds and settings as our recorded caches.
+
+\textbf{Cost at test time.} No extra forward passes: the residual is an addition to the text features. Scoring runs
+at the published pipeline's speed (Stage A: 0.62--1.22 s per tile). Training takes 0.9--2.1 s per step and
+4.6--4.9 GB of GPU memory.
+
+\begin{viva}
+\textbf{``Is this fine-tuning SAM 3?''} No. SAM~3's weights never change. We learn an input to it: about 8\,k numbers
+per class word, sitting in its own text-feature space. Choosing the English word was a discrete version of the same
+idea; this is the continuous version, fitted to labels.
+
+\textbf{``Is this new?''} The \emph{mechanism}, learning continuous prompt vectors for a frozen model, is known:
+CoOp and CoCoOp for CLIP, and visual prompt tuning for ViTs. What could be new is where and why: SAM~3's concept
+features for remote sensing, motivated by the measured finding that the concept, not the decision rule, is the
+bottleneck. It is also compared, at equal labels, against the calibration levers and a trained student. Section~8
+says this carefully.
+\end{viva}
+
+%=====================================================================
+\section{Results so far: Stage A (scored 7 Nov, commit \texttt{6b0d945})}
+
+Stage A asked two questions on one draw (seed 0) of each dataset:
+\begin{itemize}
+\item \textbf{A1, the ceiling:} with hindsight (train and score on the same 150 tiles), is there room?
+\item \textbf{A2, the method:} trained on the draw's 200 calibration tiles and scored on 300 \emph{other} tiles, do
+  learned prompts beat what the levers buy on the same 200 tiles?
+\end{itemize}
+
+All gates were exact: the cache reproduced the record's A, B and C; at zero residual the wrapped pipeline agreed
+1.00000 with the cache; the training copy agreed 0.985--1.000.
+
+\begin{table}[h]\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+& \multicolumn{2}{c}{A1 (hindsight)} & \multicolumn{4}{c}{A2: 200 labelled tiles, 300 other tiles} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+dataset & P\_O & L\_O & P\_B & P\_C & L\_B & \textbf{L\_B $-$ P\_C} & full\\
+\midrule
+LoveDA    & 50.07 & 54.73 & 50.48 & 50.95 & 51.14 & \textbf{+0.19} & +0.87\\
+Potsdam   & 66.35 & 77.14 & 64.85 & 70.36 & 73.53 & \textbf{+3.17} & +4.59\\
+Vaihingen & 74.90 & 79.37 & 73.88 & 73.83 & 77.27 & \textbf{+3.45} & +3.88\\
+UAVid     & 58.46 & 68.00 & 58.17 & 64.82 & 67.00 & \textbf{+2.18} & +1.97\\
+DLRSD     & 40.11 & 56.37 & 36.42 & 40.56 & 50.31 & \textbf{+9.76} & +9.75\\
+\bottomrule
+\end{tabular}
+\caption{Stage A, land-cover (real-class) mIoU unless marked ``full'' (catch-all included). P = published prompts,
+L = learned prompts; P\_B uses lever 1, P\_C levers 1 + 2, L\_B learned prompts + refitted $\tau$; the last column is L\_B $-$ P\_C in full mIoU. Source: \texttt{results/prompt/SCORECARD.md}. A1 \pass{} (5 of 5 $\geq$ +2.0); A2 \pass{}.}
+\end{table}
+
+\textbf{Who carries the gains} (L\_B vs P\_B, per class; the scorecard has every class):
+\begin{itemize}
+\item \textbf{Potsdam:} tree 36.13 $\to$ 60.23 carries much of it; road, grass, building also gain.
+\item \textbf{DLRSD:} a few classes move a lot: ship 4.51 $\to$ 66.15, court 36.14 $\to$ 59.82, bare soil
+  18.71 $\to$ 41.80. Chaparral stays at 0.
+\item \textbf{LoveDA:} small and mixed. Forest +4.43, road +1.36, agricultural +1.45, but water $-2.81$ and barren
+  $-0.66$. With the published threshold the learned prompts are even $-0.06$ (L\_A $-$ P\_A), so LoveDA's small gain
+  comes through the refitted thresholds.
+\end{itemize}
+
+\begin{caution}
+Stage A is one draw, with no intervals, and only at 200 tiles. At 200 tiles a supervised SegFormer-B2 student
+trained on the same budget is still much stronger (\texttt{STUDENT\_RESULTS.md}; on other tiles, vs P\_C: LoveDA
++10.78, Potsdam +7.12, Vaihingen +5.94). So Stage A alone is not a paper. It only earned the right to run Stage B.
+\end{caution}
+
+%=====================================================================
+\section{Stage B: what it tests and how}
+
+\subsection{The four gaps Stage A left}
+\begin{enumerate}
+\item \textbf{One draw, no intervals} $\to$ three recorded draws, and 95\% scene-bootstrap intervals.
+\item \textbf{Only 200 tiles} $\to$ a label curve: 5, 25, 50, 100, 200 tiles. The method is only interesting where
+  labels are few, because at 200 the student wins and at 25 the student collapses (LoveDA $-21.28$).
+\item \textbf{No unseen classes} $\to$ a unit in which a third of the classes is never labelled.
+\item \textbf{No cross-domain arm} $\to$ prompts learned on Potsdam scored on Vaihingen, and the reverse.
+\end{enumerate}
+Items 2--4 are exactly what our writing rule 9 demands of any new architecture (from the three peer reviews).
+
+\subsection{Words you will see}
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[Draw] One recorded split of a dataset into 200 \emph{calibration} tiles (where labels may be used) and
+  \emph{evaluation} tiles (never used for fitting). Our fair-evaluation records fix three draws (seeds 0, 1, 2), with
+  digests so that we can prove we use the same tiles.
+\item[n] How many labelled calibration tiles a run may use: 5, 25, 50, 100 or 200. The subsets are nested
+  (the 5 are inside the 25, and so on), so the curve compares like with like.
+\item[EV300] 300 evaluation tiles of the draw (UAVid: all 70 frames). Draw 0's EV300 is Stage A's.
+\item[Scene] A group of tiles that come from the same place (one Potsdam source image, one Vaihingen area, one
+  UAVid sequence, a LoveDA id block). Neighbouring tiles are not independent, so intervals resample whole scenes.
+\item[Arm] One way of making a prediction (table below). Every arm is scored on the same EV300.
+\end{description}
+
+\subsection{The arms}
+\begin{table}[h]\centering\small
+\begin{tabular}{p{2.2cm}p{3.6cm}p{6.6cm}}
+\toprule
+arm & prompts & decision rule\\
+\midrule
+P\_A & published & published $\tau$ (the baseline, no labels)\\
+P\_B(n) & published & per-class $\tau$ fitted on the n tiles (lever 1)\\
+P\_C(n) & published & per-class scale $w$ and $\tau$ fitted on the n tiles (levers 1 + 2), by fair\_eval's exact rule\\
+\textbf{L\_B(n)} & \textbf{learned on the n tiles} & \textbf{per-class $\tau$ refitted on the same n tiles (the method)}\\
+L\_A(n) & learned on the n tiles & published $\tau$ (shows the prompts alone, without $\tau$ noise)\\
+P\_U / L\_U & published / learned with $\frac{1}{3}$ of classes unlabelled (n = 200) & $\tau$ fitted on the seen classes; published $\tau$ on the unseen ones\\
+L\_X & learned on the \emph{other} ISPRS dataset (n = 200) & published $\tau$; compared with P\_A\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The unseen classes} are every third land-cover class, starting from the second. The rule was fixed before the
+run so that nobody could choose easy ones:
+\begin{itemize}
+\item LoveDA: road, forest;
+\item Potsdam and Vaihingen: building, car;
+\item UAVid: road, vegetation;
+\item DLRSD: bare soil, chaparral, field, pavement, ship, water.
+\end{itemize}
+Their pixels are removed from training (neither positive nor negative), and their own residual rows are forced to
+exactly zero. They can change only through the shared 256-vector.
+
+\subsection{How much work}
+Per dataset and draw there are six training units (n = 5, 25, 50, 100, 200, and the unseen unit). They take
+250, 250, 500, 1000, 1000 and 1000 steps. n = 200 is the same budget as Stage A (200 tiles $\times$ 5 epochs).
+
+That gives 4000 training steps and about 2400 scoring passes per dataset and draw, times 3 draws times 5 datasets:
+about 22 h of training and 9 h of scoring, plus about 1 h for the cross-domain arm, so $\approx$ 32 h in all. The
+smoke stage prints the real ETA.
+
+\subsection{The gates (any failure stops the run; nothing is reported from it)}
+\begin{itemize}
+\item \textbf{SELF:} all CPU self-tests, and the real-SAM~3 test on the GPU, pass.
+\item \textbf{V0:} every draw reproduces the record's tile digests.
+\item \textbf{G-lev:} at n = 200 our published arms give \emph{exactly} the record's $\tau_b$, $w$ and $\tau_c$ on every
+  draw. This proves the lever arms are the same levers as in the paper.
+\item \textbf{G-cls:} the config's classes, catch-all and published $\tau$ equal the record's.
+\item \textbf{G-init:} at zero residual, the wrapped pipeline reproduces the cached scores on 5 tiles (agreement
+  $\geq 0.999$, max difference $\leq 0.02$).
+\item \textbf{G-grad:} a finite, nonzero gradient reaches the residual on the first step of every unit.
+\item \textbf{G-unseen:} unseen classes' residual rows are exactly zero after training.
+\item \textbf{G-gt:} every scored grid has the ground truth's shape.
+\item \textbf{G-xwords:} the cross arm runs only if both datasets use the same query words.
+\end{itemize}
+
+%=====================================================================
+\section{Following the run on the workstation}
+
+The runner goes through these stages, in this order. What each prints:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Stage 0, self-tests.} Silent if they pass; it dies with the failing lines if not.
+\item \textbf{Stage 1, published arms (CPU, from the caches).} For each dataset and draw:
+\begin{verbatim}
+  loveda draw 0: 200 calibration tiles, 300 evaluation tiles
+                (EV300) in .. scenes
+  loveda draw 0 n=5: P_B ..  P_C ..        (one line per n)
+  loveda draw 0: G-lev [tick] (lever 1 and 2 at n = 200 equal the record)
+\end{verbatim}
+\item \textbf{Stage 2, smoke (3 tiles, 3 steps).}
+\begin{verbatim}
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  smoke: s/step .., exact s/tile .., peak .. MB
+  ETA for loveda: per draw ... = .. h; x 3 draws = .. h
+\end{verbatim}
+\item \textbf{Stage 3, training, per dataset, draw and unit.}
+\begin{verbatim}
+  loveda draw 0 n25: 25 tiles, 250 steps
+        step 50/250: mean BCE 0.2.. (.. s)
+    loveda draw 0 n25: L_B .., L_A .. (EV 300 tiles)
+\end{verbatim}
+\item \textbf{Stage 4, cross-domain}, then \textbf{Stage 5}: the scorecard is written, committed and pushed, and the
+  log ends with \texttt{pushed} and \texttt{ALL\_DONE}.
+\end{enumerate}
+
+\textbf{Commands to check progress} (safe while it runs; they only read):
+\begin{verbatim}
+grep -E "G-lev|G-init|ETA|L_B|DONE|!!|Error" ~/logs/promptb.log | tail -n 30
+ls ~/outputs/promptb/L_*.npz | wc -l     # trained units: 90 when done (5 x 3 x 6)
+ls ~/outputs/promptb/X_*.npz | wc -l     # cross-domain: 6 when done
+nvidia-smi                               # the python process should use ~5 GB
+\end{verbatim}
+
+\begin{caution}
+\textbf{A tempting preview.} Each finished unit prints L\_B for one draw. Stage 1 printed P\_B and P\_C for the same
+draw and n. Comparing them gives a rough preview, but it is \emph{one} draw with no interval. Only the scorecard
+(three draws, intervals, fixed bars) decides. Whatever the preview shows, nothing in the pre-registration is
+changed.
+
+\textbf{If it stops.} Read the last lines with \texttt{tail -n 40 \textasciitilde/logs/promptb.log}.
+\begin{itemize}
+\item A line starting with \texttt{!!} (or a red stop sign) names the gate or error. Send it to me before changing anything.
+\item If the cause was outside the code (a power cut, the machine rebooted), start the same \texttt{nohup} command
+  again. Finished units are skipped.
+\end{itemize}
+
+\textbf{Do not} \texttt{git pull} while it runs: bash reads the script from disk as it goes. And do not start a second
+GPU job: it would slow both down and distort the timings we report.
+\end{caution}
+
+%=====================================================================
+\section{The predictions, and what each outcome means}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{p{1cm}p{6.3cm}p{6.6cm}}
+\toprule
+& prediction & bar\\
+\midrule
+\textbf{B1} $\star$ & with 25 labelled tiles, learned prompts + $\tau$ beat both levers fitted on the same 25 &
+L\_B(25) $-$ P\_C(25) $>$ 0 with the interval above 0, on $\geq$ 3 of 5 datasets\\
+B2 & with 5 tiles they do no harm & L\_B(5) $-$ P\_B(5) $\geq$ 0 on $\geq$ 3 of 5\\
+\textbf{B3} $\star$ & classes never labelled are not harmed & L\_U $-$ P\_U on the unseen classes $\geq -0.5$ on $\geq$ 4 of 5\\
+B4 & Stage A replicates over three draws & L\_B(200) $-$ P\_C(200) $>$ 0 with the interval above 0, on $\geq$ 3 of 5\\
+X & zero target labels across domains & L\_X $-$ P\_A $>$ 0 in both directions (expected to \fail)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{My stated expectation} (written before the run, so it can be wrong):
+\begin{itemize}
+\item B4 holds on Potsdam, Vaihingen and DLRSD, and fails on LoveDA.
+\item B1 is a coin flip.
+\item B2 and B3 hold.
+\item X fails.
+\end{itemize}
+
+\textbf{The branches are fixed now and printed by the scorer:}
+\begin{itemize}
+\item \textbf{B1 \pass:} learned prompts pay with 25 tiles, beyond both levers. \textbf{Stage C} follows, under its own
+  pre-registration: a supervised student and student fusion at \emph{equal} labels on the \emph{same} tiles. Then the
+  method write-up.
+\item \textbf{B1 \fail, B4 \pass:} the gain needs about 200 tiles, where a student is already stronger. It becomes a
+  section of the audit paper (``what labels buy when spent on prompts''), not a method paper.
+\item \textbf{B1 \fail, B4 \fail:} Stage A's 200-tile gain does not hold up. It is reported as failed, and learned concept
+  prompts are \textbf{closed}: no other learning rate, loss or parameterisation is tried.
+\item \textbf{B3 \fail} (with any of the above): any write-up is \emph{closed-vocabulary} and says so.
+\item \textbf{X:} wording only. The expected fail means the prompts must be learned on the target domain, which our
+  other results (S2, the word rule, lever transfer) already predict.
+\end{itemize}
+
+%=====================================================================
+\section{Is this label-free? (No, and here is exactly how many labels each part uses)}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{p{5.6cm}p{8.6cm}}
+\toprule
+setting & target-dataset labels used\\
+\midrule
+SegEarth-OV3 as published (P\_A) & none. ``Training-free'' there means annotation-free; the vocabulary is given\\
+Lever 1, lever 2 (P\_B, P\_C) & masks of n calibration tiles (the paper's standard budget is 200)\\
+Learned prompts (L\_B, L\_A) & masks of n calibration tiles, all classes: \textbf{few-label}\\
+Unseen-class unit (L\_U) & masks of 200 tiles, but with a third of the classes erased. \textbf{Those} classes are zero-label\\
+Cross-domain (L\_X) & \textbf{zero} labels from the target; 200 tiles from the other ISPRS dataset\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{plain}
+The method needs a few labelled tiles of the dataset it will be used on, like our levers do. In the paper we must
+call it \textbf{few-label} and show the label curve (writing rule~1). Never call it ``training-free'' or
+``unsupervised''.
+\end{plain}
+
+\textbf{Why not make it label-free?} We tried hard, and it is closed for measured reasons:
+\begin{itemize}
+\item the threshold law (four hand-made label-free estimators all miss);
+\item Idea~1 (a learned estimator across datasets, all predictions failed);
+\item Stage~0 (per-pixel probes and class-name transfer).
+\end{itemize}
+Labels from \emph{another} dataset do not transfer either (S2, the cross-dataset student). Stage B's X arm is the one
+more check of that, on the closest pair we have.
+
+What Stage B can honestly add to the label question:
+\begin{enumerate}
+\item \textbf{How few} labels are enough (the curve, especially n = 25 and n = 5).
+\item That classes \textbf{without} labels are not hurt (B3). That is the ``open-vocabulary'' part that survives a
+  few-label method.
+\end{enumerate}
+One limit: the unseen classes still have their word in the vocabulary. B3 tests ``never labelled'', not ``a word
+added after training''.
+
+%=====================================================================
+\section{If it succeeds: what we conclude, and what is new}
+
+\subsection{The claim we could make (only if B1, B3 and B4 pass)}
+\begin{quote}
+A frozen SAM~3 can be adapted to a remote-sensing benchmark from about 25 labelled tiles. It learns a correction of
+about 8\,k numbers per class word in its own text-concept space, with no change to the image side and no extra cost
+at test time. On at least three of five benchmarks, this beats calibrating the decision rule on the same tiles, with
+scene-level intervals over three draws, while classes that were never labelled are not harmed.
+\end{quote}
+
+\subsection{What is new, and what is not}
+\textbf{Not new} (and we must cite it):
+\begin{itemize}
+\item learning continuous prompts for a frozen model (CoOp and CoCoOp for CLIP; visual prompt tuning);
+\item adapting SAM-family models with small trainable parts;
+\item adapting SAM~3's prompt side \emph{without} learning (ConceptBank, ProC-SAM3, listed in our pre-registration).
+\end{itemize}
+A reviewer's first sentence will be ``this is CoOp for SAM 3''. The contribution cannot be the mechanism.
+
+\textbf{What could be new} (each is a candidate contribution sentence, per writing rule~2):
+\begin{enumerate}
+\item \textbf{The diagnosis, then the fix.} A measured chain shows that for SAM~3 on remote sensing, the bottleneck is
+  the \emph{concept}, not the decision rule:
+  \begin{itemize}
+  \item the decision rule is exhausted (levers 3--5 null; Stage 0 C1);
+  \item the vocabulary is the largest lever (+4.94, but no rule picks it);
+  \item learning the concept beats both decision-side levers at equal labels.
+  \end{itemize}
+  The audit paper already has the first two links. Stage B would add the third.
+\item \textbf{Where to spend a small label budget.} At equal budgets (5--200 tiles), with scene intervals over three
+  draws, we compare four uses of the same labels: thresholds, scales, prompts, and (Stage C) a student. This extends the
+  audit's ``price list'' idea from method steps to label use. We know of no such comparison for SAM~3 in remote
+  sensing.
+\item \textbf{Open vocabulary kept by construction.} Classes are protected by design (a zero per-word residual for
+  unlabelled classes), and this is tested (B3), not assumed.
+\end{enumerate}
+
+\begin{caution}
+\begin{itemize}
+\item \textbf{Prior art moves fast.} Our 7 Nov search found no paper that \emph{learns} SAM~3's concept prompts for
+  remote sensing. Before writing any contribution sentence, we must search again (SAM~3 prompt tuning, learnable
+  concept prompts, remote-sensing open-vocabulary few-shot).
+\item \textbf{The student question.} At 200 tiles a SegFormer student is stronger. The method's case rests on the few-label regime
+  (25 tiles, where the student loses $-21.28$ on LoveDA) and on Stage C, which tests whether prompts plus a student
+  beat a student alone at equal labels.
+\item \textbf{LoveDA is the primary benchmark}, and Stage A gave it only +0.19. A method that fails the primary benchmark
+  must say so, with the per-class table (water and barren lost in Stage A).
+\end{itemize}
+\end{caution}
+
+\subsection{How it would fit the work}
+\begin{itemize}
+\item \textbf{B1 passes:} a method paper becomes possible \emph{after} Stage C. The audit paper stays as it is.
+\item \textbf{B1 fails, B4 passes:} one section in the audit paper. Its message: labels spent on prompts beat labels spent
+  on thresholds at 200 tiles, but a student beats both.
+\item \textbf{Both fail:} one sentence in the audit's ``failed predictions'' list, and the direction is closed.
+\end{itemize}
+Whatever happens, every number goes into the paper only through a generated macro file, never typed by hand.
+
+%=====================================================================
+\section{Questions you did not ask (but your guide or a reviewer will)}
+
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[Why five datasets and ``3 of 5''?]
+They differ in sensor, resolution and class list (LoveDA 1024-pixel tiles at 0.3\,m, ISPRS at 5--9\,cm, UAVid oblique
+drone frames, DLRSD 17 classes). A method that wins on only one is a sensitivity, not a method (writing rule~6).
+``3 of 5'' was fixed before the run.
+
+\item[What does n = 5 mean in practice?]
+Five tiles with every pixel labelled. That is a few hours of annotation, much less than a training set. At n = 5 the
+refitted $\tau$ is itself noisy, which is why L\_A (published $\tau$) is reported beside L\_B.
+
+\item[Can 5 tiles overfit 8\,k numbers per word?]
+Possibly. That is what B2 measures. Stage A's split-half (trained on 150 tiles, scored on others) generalised:
++0.78 / +6.74 / +3.75 / --- / +13.10. But 5 tiles is a different regime.
+
+\item[Why not train more (LoRA, fine-tune the decoder)?]
+One parameterisation and one schedule were pre-registered, so that we cannot tune after seeing the results. If
+Stage B fails, the direction is closed for every parameterisation. If it passes, larger variants belong to Stage C or
+later, each with its own pre-registration.
+
+\item[Why does LoveDA gain so little?]
+Unknown and untested. Stage A shows the LoveDA gain comes only through the refitted $\tau$ (L\_A $-$ P\_A $= -0.06$),
+and that water and barren lose. Our earlier results show LoveDA is a mixed rural/urban dataset where even lever 1 is
+a rural-only gain. Any explanation needs its own test; we do not guess one in the paper.
+
+\item[What do the intervals mean?]
+If we had sampled other evaluation scenes from the same dataset, the difference would fall in that range 95\% of the
+time. They do not cover training randomness beyond the three fixed seeds. UAVid (7 scenes) will have wide intervals;
+DLRSD (no scene structure) will have narrow ones.
+
+\item[Why is the cross-domain arm run if we expect it to fail?]
+Writing rule 9 requires a cross-domain arm for any new architecture, and a reviewer will ask for it. It is cheap
+(scoring only). It is registered as expected to fail, so it cannot be spun either way.
+
+\item[How does this relate to RSKT-Seg?]
+RSKT-Seg is a trained open-vocabulary segmenter (AAAI 2026). Its pricing run is queued, waiting for the authors to
+reply about the weights. If it runs, it tells us whether a fully trained model beats training-free SAM~3. That is a
+different question from Stage B's ``how few labels does SAM~3 need''.
+
+\item[Can I look at the results early and decide something?]
+You can look. But nothing (bars, tiles, steps, unseen classes) changes after the run starts. That is what makes the
+result believable to a reviewer.
+
+\item[Where is everything?]
+\begin{itemize}
+\item pre-registration: \texttt{prereg/predict\_prompt\_stageb.md};
+\item code: \texttt{scripts/prompt\_stageb.py} (it reuses \texttt{scripts/prompt\_ceiling.py});
+\item runner: \texttt{scripts/run\_prompt\_stageb.sh};
+\item results: \texttt{results/promptb/SCORECARD.md} and \texttt{stageb.json}, plus per-dataset logs;
+\item raw outputs: \texttt{\textasciitilde/outputs/promptb} (not committed);
+\item Stage A: \texttt{results/prompt/SCORECARD.md}.
+\end{itemize}
+
+\item[Anything else pending?]
+\begin{itemize}
+\item RSKT-Seg is waiting on the authors' weights.
+\item ConInfer's CVPR Findings 2026 DOI stays out of the paper until you have seen it on its IEEE Xplore page.
+\end{itemize}
+\end{description}
+
+\end{document}

@@ -1,0 +1,85 @@
+% SOURCES: results/fusion_ext/SCORECARD.md, results/revision_cpu/SCORECARD.md, docs/REVISION_PLAN.md, CLAUDE.md
+%==================================================================================================
+\section{The equal-label paper, its external review, and the CPU revision checks (13--15 November)}\label{sec:equal}
+
+\subsection{From an audit to an equal-label study}
+Stage~C changed the story. With the same labelled tiles given to every use (thresholds, scales, learned prompts,
+textual inversion, a trained student, and the student fused with SAM~3), the fused model was the best use of 25
+tiles on all five datasets. A second paper was drafted on 14 November (\texttt{paper\_equal/}, 9 pages, numbers
+from a generated file): \emph{at equal labels, what is the best use of a few labelled tiles with SAM~3?} It is a
+few-label study; it does not claim a new method. The audit paper (\texttt{paper\_audit/}) continued in parallel.
+
+\subsection{The fusion extension (pre-registered before the review)}
+\meta{13--14 November, GPU}{prereg/predict\_fusion\_ext.md}{results/fusion\_ext/SCORECARD.md (U: \texttt{f2e86bb}; K: \texttt{12b850e})}
+\textbf{Part K: is the 25-tile result specific to SAM~3?} The same fusion on a CLIP pipeline (SegEarth-OV scores
+from the recorded caches), with Stage~C's students retrained from the same seeds. Gate G-rep: the retrained students
+reproduce Stage~C's fused SAM~3 within 0.93 (e.g.\ LoveDA 49.78 / 52.76 / 55.08 against the recorded 49.78 / 52.48
+/ 55.11); G-clip within 0.25\%.
+\begin{center}\small
+\begin{tabular}{@{}l r r r l l@{}}\toprule
+dataset & CLIP, no labels & tuned & fused & fused $-$ tuned & SAM~3 fused $-$ CLIP fused\\\midrule
+LoveDA & 38.21 & 43.29 & 53.73 & +10.43 [+9.65, +11.21] & $-1.19$ [$-2.16$, $-0.15$]\\
+Potsdam & 53.02 & 58.10 & 72.83 & +14.73 [+13.67, +15.67] & +3.49\\
+Vaihingen & 32.63 & 45.14 & 73.31 & +28.17 [+27.06, +29.35] & +4.74\\
+UAVid & 38.39 & 41.19 & 61.57 & +20.38 [+18.92, +21.32] & +5.12\\
+DLRSD & 31.61 & 30.87 & 35.33 & +4.46 [+3.79, +5.15] & +6.21\\\bottomrule
+\end{tabular}\end{center}
+K1--K5 all held (K1 kill line on 5 of 5; the gain is larger on the weaker pipeline; SAM~3 still matters on 4 of 5;
+full mIoU agrees). \textbf{Reading:} on CLIP the fused model is about the network alone (+0.44 / +1.10 / $-0.75$ /
+$-0.85$; DLRSD $-8.09$: one $\alpha$ cannot pick ``network alone''). The 25-tile result is not specific to SAM~3, and
+SAM~3 adds on four of five.
+
+\textbf{Part U: classes never labelled (200 tiles, a third of the classes unlabelled).} The plain fused rule erases
+an unlabelled class: the network gives it a near-zero probability (naive $-$ reference $-19.49$ to $-76.62$). The
+\emph{neutral} rule gives an unlabelled class the network's largest labelled-class log-probability at the pixel.
+\begin{preds}
+U1 \(\star\) & neutral keeps unlabelled classes ($\ge -1.0$) on $\ge 4$ of 5 & +0.71 / $-0.48$ / $-0.34$ / $-9.39$ / +2.68 & \ok{} (4)\\
+U2 & the plain rule loses them ($\le -5.0$) on $\ge 4$ of 5 & $-42.50$ / $-76.62$ / $-68.41$ / $-55.68$ / $-19.49$ & \ok\\
+U3 & labelled classes still gain $\ge +2.0$ on $\ge 4$ of 5 & +8.60 / +9.87 / +7.18 / $-14.03$ / +7.63 & \ok{} (4)\\
+U4 & land-cover rises on $\ge 4$ of 5 & +5.97 / +5.73 / +4.17 / $-12.49$ / +5.89 & \ok{} (4)\\\bottomrule
+\end{preds}
+UAVid fails all three: tree is labelled, vegetation is not; 89\% of tree pixels go to vegetation and tree falls from
+56.4 to 1.6 (\texttt{scripts/u\_diag.py}, descriptive). DLRSD shows the same, smaller (trees $\to$ field).
+
+\subsection{The external review of 14 November}
+An external review of the 9-page draft raised nine weaknesses (W1--W9) and three suggestions. Each was checked
+against the code and records before a plan was written (\texttt{docs/REVISION\_PLAN.md}); each has a point-by-point
+answer in \texttt{paper\_equal/RESPONSE.md}. Nothing was dropped.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}\toprule
+item & what our records showed & what was done\\\midrule
+W1 split leakage & Potsdam group-disjoint; Vaihingen and UAVid train vs val; DLRSD one scene per image; \textbf{LoveDA is a random tile split} (36\% of evaluation tiles touch a labelled tile) & R1 on clean tiles; G3 region-disjoint run\\
+W2 unlabelled classes & part U scored, not yet in the paper & paper paragraph; V at 25 tiles\\
+W3 catch-all sentence & ``cannot be raised by sending more pixels to the catch-all'' was false & corrected; R2 abstention check\\
+W4 statistics & no intervals on two tables & R3 intervals, two-level bootstrap\\
+W5 textual inversion & 5 support tiles (10 do not fit 16 GB), one seed & claim narrowed; T10 ten-tile runs\\
+W6 annotation effort & not reported & R4 pixels and scenes per budget\\
+W7 reproducibility & pre-registrations, splits, seeds, scripts in the repository & statement and checklist\\
+W8 one pipeline & part K running & CLIP paragraph\\
+W9 22-step audit & the audit is the other paper & supplement table\\
+extras & budgets 10/15/50/100; a full-pool network; citations & G1 runs; SAM~3 venue (ICLR 2026), visual-support few-shot SAM~3 papers read and cited\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{The CPU revision checks R1--R4}
+\meta{14 November, CPU, stored per-tile confusions of every Stage~C arm}{prereg/predict\_revision\_cpu.md}{results/revision\_cpu/SCORECARD.md (\texttt{6782fc7})}
+\begin{preds}
+R1a \(\star\) & LoveDA 25, tiles touching no labelled tile: FS $-$ P\_C $\ge +1.0$ & +5.22 [+4.11, +6.36] (all tiles +5.53) & \ok\\
+R1b & clean vs all differ by at most 1.0 at 25 and 200 & 0.31, 0.26 & \ok\\
+R1c & the network loses more than tuned on clean tiles & 25: +0.54 vs $-0.03$; 200: $-0.27$ vs $-0.47$ & \ok\\
+R1d & no LoveDA gain $\ge 1.0$ changes sign on clean tiles & none & \ok\\
+R2a \(\star\) & the fused model labels at least as many pixels as tuned (25 tiles) & 79.4 vs 76.6 (LoveDA) \dots{} 85.4 vs 80.7 (DLRSD) & \ok\\
+R2b \(\star\) & FS $-$ P\_C at matched coverage $\ge +1.0$ on $\ge 4$ of 5 & +6.40 / +5.14 / +4.53 / +2.08 / +2.71 & \ok\\
+R2c & FS beats the best coverage shift of P\_C & +4.56 / +4.75 / +4.32 / +1.94 / +1.44 & \ok\\
+R3a & all-class FS $-$ P\_C at 25, interval $> 0$, $\ge 4$ of 5 & +5.56 / +4.39 / +4.19 / +1.55 / +3.36 & \ok\\
+R3b \(\star\) & two-level (draws $\times$ scenes) interval above 0 on $\ge 4$ of 5 & LoveDA +5.53 [+0.28, +9.78] \dots{} all five & \ok\\
+R3c & FS $>$ P\_C on $\ge 13$ of 15 dataset-draws & 15 of 15 & \ok\\
+R3d & textual-inversion comparison with paired intervals & +6.31 [+4.84, +7.65]; +2.32; +1.41 & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: the 25-tile lead survives every CPU check}
+The lead is not leakage through neighbouring LoveDA tiles (R1), not abstention (R2: at matched coverage the fused
+model is still +2.08 to +6.40 ahead), and not one lucky draw (R3: 15 of 15 dataset-draws; LoveDA's two-level
+interval is wide but above 0). Five LoveDA validation tiles could not be placed in the layout (amendment A1); none
+was among the labelled tiles at 5 or 25. \textbf{R4 (label effort):} a LoveDA tile holds 1.05 M pixels and a DLRSD
+tile 0.07 M; 25 DLRSD tiles contain 13.7 of the 17 classes on average; Potsdam's labelled tiles always come from 2
+scenes. Tiles are not equal effort across datasets, and the paper says so.
+\end{finding}

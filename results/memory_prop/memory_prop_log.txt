@@ -1,0 +1,222 @@
+######## waiting for the GPU  Mon Nov 30 11:09:26 PM IST 2026
+  GPU free  Mon Nov 30 11:09:26 PM IST 2026
+######## 0 self-test, files, disk, paths  Mon Nov 30 11:09:26 PM IST 2026
+  code: 787673e (memory_prop.py), pre-registration 787673e
+  self-test PASS
+  disk: 10 GB free
+######## 1 smoke: potsdam, 2 anchors  Mon Nov 30 11:09:29 PM IST 2026
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+  14 areas, 2 anchors, 8 paths; tile 512x512
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  G-pub 2_13_1536_3584_2048_4096: decision agreement 1.000000
+  [1/2] 2_13_1536_3584_2048_4096 (4 dirs) 0.8 min, 0.47 s/frame
+  G-pub 2_13_2560_1536_3072_2048: decision agreement 1.000000
+  G-self after 2 anchors: land-cover mIoU on frame 0 = 99.97 (>= 95.0)
+  [2/2] 2_13_2560_1536_3072_2048 (4 dirs) 1.5 min, 0.47 s/frame
+MEMPROP RUN DONE
+######## 2 runs  Mon Nov 30 11:11:40 PM IST 2026
+#### potsdam  Mon Nov 30 11:11:40 PM IST 2026  (0 h so far)
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+  14 areas, 56 anchors, 164 paths; tile 512x512
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  G-pub 2_13_1536_3584_2048_4096: decision agreement 1.000000
+  [1/56] 2_13_1536_3584_2048_4096 (4 dirs) 0.8 min, 0.47 s/frame
+  G-pub 2_13_2560_1536_3072_2048: decision agreement 1.000000
+  [2/56] 2_13_2560_1536_3072_2048 (4 dirs) 1.5 min, 0.47 s/frame
+  G-pub 2_13_5120_512_5632_1024: decision agreement 1.000000
+  [3/56] 2_13_5120_512_5632_1024 (2 dirs) 1.9 min, 0.47 s/frame
+  G-pub 2_13_512_2560_1024_3072: decision agreement 1.000000
+  [4/56] 2_13_512_2560_1024_3072 (3 dirs) 2.5 min, 0.48 s/frame
+  G-pub 2_14_1024_3584_1536_4096: decision agreement 1.000000
+  G-self after 5 anchors: land-cover mIoU on frame 0 = 99.97 (>= 95.0)
+  [5/56] 2_14_1024_3584_1536_4096 (3 dirs) 3.1 min, 0.47 s/frame
+  [6/56] 2_14_1024_512_1536_1024 (2 dirs) 3.4 min, 0.47 s/frame
+  [7/56] 2_14_2560_512_3072_1024 (3 dirs) 3.9 min, 0.47 s/frame
+  [8/56] 2_14_5488_4608_6000_5120 (2 dirs) 4.2 min, 0.47 s/frame
+  [9/56] 3_13_1024_5488_1536_6000 (2 dirs) 4.6 min, 0.47 s/frame
+  [10/56] 3_13_3072_5488_3584_6000 (3 dirs) 5.2 min, 0.47 s/frame
+  [11/56] 3_13_3584_5488_4096_6000 (3 dirs) 5.7 min, 0.47 s/frame
+  [12/56] 3_13_512_2560_1024_3072 (3 dirs) 6.3 min, 0.47 s/frame
+  [13/56] 3_14_2560_5120_3072_5632 (3 dirs) 6.8 min, 0.47 s/frame
+  [14/56] 3_14_3072_4096_3584_4608 (3 dirs) 7.4 min, 0.47 s/frame
+  [15/56] 3_14_3072_5488_3584_6000 (3 dirs) 7.9 min, 0.47 s/frame
+  [16/56] 3_14_3584_2560_4096_3072 (4 dirs) 8.6 min, 0.47 s/frame
+  [17/56] 4_13_1536_1024_2048_1536 (3 dirs) 9.2 min, 0.47 s/frame
+  [18/56] 4_13_1536_1536_2048_2048 (4 dirs) 9.9 min, 0.47 s/frame
+  [19/56] 4_13_5120_2560_5632_3072 (3 dirs) 10.5 min, 0.47 s/frame
+  [20/56] 4_13_512_1536_1024_2048 (3 dirs) 11.0 min, 0.47 s/frame
+  [21/56] 4_14_2048_3072_2560_3584 (4 dirs) 11.8 min, 0.48 s/frame
+  [22/56] 4_14_5120_1536_5632_2048 (3 dirs) 12.3 min, 0.47 s/frame
+  [23/56] 4_14_5120_2048_5632_2560 (3 dirs) 12.8 min, 0.47 s/frame
+  [24/56] 4_14_512_1024_1024_1536 (2 dirs) 13.2 min, 0.47 s/frame
+  [25/56] 4_15_0_1536_512_2048 (3 dirs) 13.8 min, 0.47 s/frame
+  [26/56] 4_15_1024_2048_1536_2560 (3 dirs) 14.3 min, 0.48 s/frame
+  [27/56] 4_15_1024_5120_1536_5632 (2 dirs) 14.7 min, 0.48 s/frame
+  [28/56] 4_15_3584_512_4096_1024 (3 dirs) 15.2 min, 0.48 s/frame
+  [29/56] 5_13_1024_4608_1536_5120 (2 dirs) 15.6 min, 0.48 s/frame
+  [30/56] 5_13_4608_1536_5120_2048 (3 dirs) 16.2 min, 0.48 s/frame
+  [31/56] 5_13_5120_4096_5632_4608 (2 dirs) 16.5 min, 0.48 s/frame
+  [32/56] 5_13_512_4096_1024_4608 (2 dirs) 16.9 min, 0.48 s/frame
+  [33/56] 5_14_1536_4096_2048_4608 (3 dirs) 17.4 min, 0.48 s/frame
+  [34/56] 5_14_2048_5488_2560_6000 (3 dirs) 17.9 min, 0.48 s/frame
+  [35/56] 5_14_2560_3072_3072_3584 (4 dirs) 18.6 min, 0.47 s/frame
+  [36/56] 5_14_3072_4096_3584_4608 (3 dirs) 19.2 min, 0.47 s/frame
+  [37/56] 5_15_1536_2048_2048_2560 (4 dirs) 19.9 min, 0.47 s/frame
+  [38/56] 5_15_4096_2560_4608_3072 (3 dirs) 20.4 min, 0.47 s/frame
+  [39/56] 5_15_512_0_1024_512 (2 dirs) 20.8 min, 0.47 s/frame
+  [40/56] 5_15_5488_3584_6000_4096 (3 dirs) 21.3 min, 0.47 s/frame
+  [41/56] 6_13_1536_1024_2048_1536 (3 dirs) 21.9 min, 0.47 s/frame
+  [42/56] 6_13_3072_4608_3584_5120 (3 dirs) 22.4 min, 0.47 s/frame
+  [43/56] 6_13_3584_2048_4096_2560 (4 dirs) 23.1 min, 0.47 s/frame
+  [44/56] 6_13_3584_4096_4096_4608 (3 dirs) 23.7 min, 0.47 s/frame
+  [45/56] 6_14_0_3072_512_3584 (3 dirs) 24.3 min, 0.47 s/frame
+  [46/56] 6_14_512_5488_1024_6000 (2 dirs) 24.6 min, 0.47 s/frame
+  [47/56] 6_14_5488_3584_6000_4096 (3 dirs) 25.2 min, 0.47 s/frame
+  [48/56] 6_14_5488_5488_6000_6000 (2 dirs) 25.5 min, 0.47 s/frame
+  [49/56] 6_15_0_2560_512_3072 (3 dirs) 26.1 min, 0.47 s/frame
+  [50/56] 6_15_0_5488_512_6000 (2 dirs) 26.4 min, 0.47 s/frame
+  [51/56] 6_15_2048_3584_2560_4096 (4 dirs) 27.2 min, 0.47 s/frame
+  [52/56] 6_15_2560_4096_3072_4608 (3 dirs) 27.7 min, 0.47 s/frame
+  [53/56] 7_13_1536_0_2048_512 (3 dirs) 28.3 min, 0.47 s/frame
+  [54/56] 7_13_2048_512_2560_1024 (3 dirs) 28.8 min, 0.47 s/frame
+  [55/56] 7_13_2560_1536_3072_2048 (4 dirs) 29.5 min, 0.47 s/frame
+  G-self after 56 anchors: land-cover mIoU on frame 0 = 99.94 (>= 95.0)
+  [56/56] 7_13_512_5488_1024_6000 (2 dirs) 29.8 min, 0.47 s/frame
+MEMPROP RUN DONE
+#### vaihingen  Mon Nov 30 11:42:09 PM IST 2026  (0 h so far)
+  box order xy: shapes/coverage ok=True, overlapping px 3129348, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3129348, disagreeing 3123268
+  17 areas, 60 anchors, 65 paths; tile 512x512
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  G-pub area10_0_0_512_512: decision agreement 1.000000
+  [1/60] area10_0_0_512_512 (1 dirs) 0.2 min, 0.48 s/frame
+  G-pub area10_0_1536_512_2048: decision agreement 1.000000
+  [2/60] area10_0_1536_512_2048 (1 dirs) 0.4 min, 0.47 s/frame
+  G-pub area10_0_2045_512_2557: decision agreement 1.000000
+  [3/60] area10_0_2045_512_2557 (1 dirs) 0.6 min, 0.47 s/frame
+  G-pub area12_0_1536_512_2048: decision agreement 1.000000
+  [4/60] area12_0_1536_512_2048 (1 dirs) 0.8 min, 0.47 s/frame
+  G-pub area12_1024_2048_1536_2560: decision agreement 1.000000
+  G-self after 5 anchors: land-cover mIoU on frame 0 = 99.89 (>= 95.0)
+  [5/60] area12_1024_2048_1536_2560 (1 dirs) 1.0 min, 0.47 s/frame
+  [6/60] area12_512_512_1024_1024 (1 dirs) 1.2 min, 0.45 s/frame
+  [7/60] area14_1024_1536_1536_2048 (1 dirs) 1.4 min, 0.44 s/frame
+  [8/60] area14_1407_2048_1919_2560 (1 dirs) 1.5 min, 0.44 s/frame
+  [9/60] area14_512_0_1024_512 (1 dirs) 1.7 min, 0.44 s/frame
+  [10/60] area16_0_1536_512_2048 (1 dirs) 1.9 min, 0.44 s/frame
+  [11/60] area16_1024_0_1536_512 (1 dirs) 2.0 min, 0.44 s/frame
+  [12/60] area16_1407_512_1919_1024 (1 dirs) 2.2 min, 0.44 s/frame
+  [13/60] area16_512_2053_1024_2565 (1 dirs) 2.4 min, 0.44 s/frame
+  [14/60] area2_0_1536_512_2048 (2 dirs) 2.8 min, 0.44 s/frame
+  [15/60] area2_1536_1024_2048_1536 (1 dirs) 2.9 min, 0.44 s/frame
+  [16/60] area2_1536_1536_2048_2048 (2 dirs) 3.3 min, 0.46 s/frame
+  [17/60] area2_1536_2048_2048_2560 (2 dirs) 3.7 min, 0.47 s/frame
+  [18/60] area20_0_1536_512_2048 (1 dirs) 3.8 min, 0.47 s/frame
+  [19/60] area20_1024_1803_1536_2315 (1 dirs) 4.0 min, 0.47 s/frame
+  [20/60] area20_1354_1536_1866_2048 (1 dirs) 4.2 min, 0.47 s/frame
+  [21/60] area20_1354_1803_1866_2315 (1 dirs) 4.4 min, 0.46 s/frame
+  [22/60] area22_0_0_512_512 (1 dirs) 4.5 min, 0.47 s/frame
+  [23/60] area22_1391_1536_1903_2048 (1 dirs) 4.7 min, 0.46 s/frame
+  [24/60] area22_512_0_1024_512 (1 dirs) 4.9 min, 0.47 s/frame
+  [25/60] area22_512_2034_1024_2546 (1 dirs) 5.1 min, 0.47 s/frame
+  [26/60] area24_1391_1536_1903_2048 (1 dirs) 5.2 min, 0.47 s/frame
+  [27/60] area24_512_2034_1024_2546 (1 dirs) 5.4 min, 0.46 s/frame
+  [28/60] area27_0_2048_512_2560 (1 dirs) 5.6 min, 0.47 s/frame
+  [29/60] area27_1024_2048_1536_2560 (1 dirs) 5.8 min, 0.47 s/frame
+  [30/60] area27_1405_1536_1917_2048 (1 dirs) 5.9 min, 0.47 s/frame
+  [31/60] area27_1405_2560_1917_3072 (1 dirs) 6.1 min, 0.47 s/frame
+  [32/60] area29_0_0_512_512 (1 dirs) 6.3 min, 0.47 s/frame
+  [33/60] area29_1405_2048_1917_2560 (1 dirs) 6.5 min, 0.47 s/frame
+  [34/60] area29_512_2051_1024_2563 (1 dirs) 6.7 min, 0.47 s/frame
+  [35/60] area31_0_2043_512_2555 (1 dirs) 6.8 min, 0.47 s/frame
+  [36/60] area31_1024_1536_1536_2048 (1 dirs) 7.0 min, 0.47 s/frame
+  [37/60] area31_1024_2043_1536_2555 (1 dirs) 7.2 min, 0.47 s/frame
+  [38/60] area31_512_2043_1024_2555 (1 dirs) 7.4 min, 0.47 s/frame
+  [39/60] area33_1069_1536_1581_2048 (1 dirs) 7.5 min, 0.47 s/frame
+  [40/60] area33_512_0_1024_512 (1 dirs) 7.7 min, 0.47 s/frame
+  [41/60] area33_512_1536_1024_2048 (1 dirs) 7.9 min, 0.47 s/frame
+  [42/60] area35_0_0_512_512 (1 dirs) 8.1 min, 0.47 s/frame
+  [43/60] area35_2293_0_2805_512 (1 dirs) 8.3 min, 0.47 s/frame
+  [44/60] area35_2293_512_2805_1024 (1 dirs) 8.4 min, 0.47 s/frame
+  [45/60] area35_512_1024_1024_1536 (1 dirs) 8.6 min, 0.47 s/frame
+  [46/60] area38_1024_512_1536_1024 (1 dirs) 8.8 min, 0.47 s/frame
+  [47/60] area38_3072_0_3584_512 (2 dirs) 9.1 min, 0.47 s/frame
+  [48/60] area38_3072_1024_3584_1536 (1 dirs) 9.3 min, 0.47 s/frame
+  [49/60] area38_3304_2038_3816_2550 (2 dirs) 9.7 min, 0.47 s/frame
+  [50/60] area4_0_1536_512_2048 (1 dirs) 9.8 min, 0.47 s/frame
+  [51/60] area4_1375_1536_1887_2048 (1 dirs) 10.0 min, 0.47 s/frame
+  [52/60] area4_512_0_1024_512 (1 dirs) 10.2 min, 0.47 s/frame
+  [53/60] area6_0_2045_512_2557 (1 dirs) 10.4 min, 0.47 s/frame
+  [54/60] area6_1024_2045_1536_2557 (1 dirs) 10.6 min, 0.47 s/frame
+  [55/60] area6_1375_0_1887_512 (1 dirs) 10.7 min, 0.47 s/frame
+  [56/60] area6_512_0_1024_512 (1 dirs) 10.9 min, 0.47 s/frame
+  [57/60] area8_0_0_512_512 (1 dirs) 11.1 min, 0.47 s/frame
+  [58/60] area8_1024_1536_1536_2048 (1 dirs) 11.3 min, 0.47 s/frame
+  [59/60] area8_1024_2045_1536_2557 (1 dirs) 11.4 min, 0.47 s/frame
+  G-self after 60 anchors: land-cover mIoU on frame 0 = 99.87 (>= 95.0)
+  [60/60] area8_512_2045_1024_2557 (1 dirs) 11.6 min, 0.47 s/frame
+MEMPROP RUN DONE
+#### loveda  Mon Nov 30 11:54:20 PM IST 2026  (0 h so far)
+  layout /home/priyanshu/fable-ovss/results/context_check/loveda_map.json: 1664 placed, 5 unplaced
+  11 areas, 44 anchors, 101 paths; tile 1024x1024
+  G-load ✅ tracker + backbone: 773 tensors, 0 missing, 0 unexpected
+  G-pub 3165: decision agreement 1.000000
+  [1/44] 3165 (4 dirs) 0.9 min, 0.48 s/frame
+  G-pub 3197: decision agreement 1.000000
+  [2/44] 3197 (4 dirs) 1.9 min, 0.49 s/frame
+  G-pub 3201: decision agreement 1.000000
+  [3/44] 3201 (4 dirs) 2.8 min, 0.51 s/frame
+  G-pub 3214: decision agreement 1.000000
+  [4/44] 3214 (4 dirs) 3.8 min, 0.51 s/frame
+  G-pub 2653: decision agreement 1.000000
+  G-self after 5 anchors: land-cover mIoU on frame 0 = 99.40 (>= 95.0)
+  [5/44] 2653 (3 dirs) 4.5 min, 0.51 s/frame
+  [6/44] 2895 (4 dirs) 5.3 min, 0.51 s/frame
+  [7/44] 3164 (4 dirs) 6.2 min, 0.51 s/frame
+  [8/44] 3380 (4 dirs) 7.0 min, 0.50 s/frame
+  [9/44] 3623 (1 dirs) 7.2 min, 0.49 s/frame
+  [10/44] 3857 (2 dirs) 7.6 min, 0.48 s/frame
+  [11/44] 3928 (2 dirs) 8.0 min, 0.48 s/frame
+  [12/44] 4087 (2 dirs) 8.5 min, 0.48 s/frame
+  [13/44] 2641 (2 dirs) 8.9 min, 0.46 s/frame
+  [14/44] 2691 (1 dirs) 9.1 min, 0.45 s/frame
+  [15/44] 2840 (1 dirs) 9.3 min, 0.46 s/frame
+  [16/44] 3347 (1 dirs) 9.6 min, 0.47 s/frame
+  [17/44] 2762 (2 dirs) 10.0 min, 0.45 s/frame
+  [18/44] 3120 (2 dirs) 10.4 min, 0.47 s/frame
+  [19/44] 3127 (1 dirs) 10.7 min, 0.46 s/frame
+  [20/44] 3146 (2 dirs) 11.1 min, 0.48 s/frame
+  [21/44] 3140 (1 dirs) 11.3 min, 0.47 s/frame
+  [22/44] 3227 (2 dirs) 11.8 min, 0.48 s/frame
+  [23/44] 3243 (1 dirs) 12.0 min, 0.48 s/frame
+  [24/44] 3293 (2 dirs) 12.4 min, 0.47 s/frame
+  [25/44] 3542 (3 dirs) 13.1 min, 0.45 s/frame
+  [26/44] 3701 (2 dirs) 13.6 min, 0.46 s/frame
+  [27/44] 3861 (4 dirs) 14.5 min, 0.48 s/frame
+  [28/44] 4107 (3 dirs) 15.2 min, 0.48 s/frame
+  [29/44] 3520 (2 dirs) 15.7 min, 0.48 s/frame
+  [30/44] 3938 (1 dirs) 15.9 min, 0.48 s/frame
+  [31/44] 3960 (2 dirs) 16.4 min, 0.48 s/frame
+  [32/44] 4147 (2 dirs) 16.8 min, 0.48 s/frame
+  [33/44] 3684 (4 dirs) 17.7 min, 0.48 s/frame
+  [34/44] 3736 (4 dirs) 18.7 min, 0.49 s/frame
+  [35/44] 3912 (3 dirs) 19.4 min, 0.49 s/frame
+  [36/44] 4140 (3 dirs) 20.1 min, 0.49 s/frame
+  [37/44] 3606 (1 dirs) 20.3 min, 0.49 s/frame
+  [38/44] 3752 (2 dirs) 20.7 min, 0.49 s/frame
+  [39/44] 3939 (2 dirs) 21.2 min, 0.49 s/frame
+  [40/44] 4173 (1 dirs) 21.4 min, 0.49 s/frame
+  [41/44] 3645 (1 dirs) 21.7 min, 0.49 s/frame
+  [42/44] 3866 (1 dirs) 21.9 min, 0.49 s/frame
+  [43/44] 3896 (2 dirs) 22.3 min, 0.49 s/frame
+  G-self after 44 anchors: land-cover mIoU on frame 0 = 99.67 (>= 95.0)
+  [44/44] 3985 (2 dirs) 22.7 min, 0.49 s/frame
+MEMPROP RUN DONE
+######## 3 scorecard  Tue Dec  1 12:17:34 AM IST 2026
+| Q1 | ⭐ | one labelled tile carries usable labels one tile away: TP − P at d = 1 (land-cover) ≥ +1.0, interval above 0, on ≥ 2 of 3 | potsdam +7.00 [+4.10, +10.04], vaihingen +3.61 [+0.24, +7.13], loveda +5.24 [-3.21, +10.84] | ✅ |
+| Q2 |  | the overlap matters: TP(path) − J at d = 1 > 0, interval above 0, on ≥ 2 of 3 | potsdam +3.11 [+1.78, +4.58], vaihingen +1.64 [+0.69, +2.38], loveda +1.17 [-1.41, +3.23] | ✅ |
+| Q3 |  | the place matters: TP(path) − D at d = 1 > 0, interval above 0, on ≥ 2 of 3 | potsdam +15.35 [+11.86, +18.67], vaihingen +9.53 [+4.93, +13.37], loveda +20.04 [+13.48, +23.97] | ✅ |
+| Q4 |  | it reaches three tiles: TP − P at d = 3 > 0, interval above 0, on ≥ 2 of 3 | potsdam -0.84 [-5.45, +3.36], vaihingen +0.05 [-3.33, +3.14], loveda -10.69 [-19.97, -2.65] | ⛔ |
+| Q5 |  | safety: TP − P at d = 1 not below −1.0 on any dataset (land-cover and full) | potsdam +7.00 / full +7.96, vaihingen +3.61 / full +4.17, loveda +5.24 / full +5.83 | ✅ |

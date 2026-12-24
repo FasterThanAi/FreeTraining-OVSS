@@ -1,5 +1,77 @@
 # Logbook
 
+## 2026-10-17 (night) — direction G pilot: closed
+
+G0 44.16 exact; G1 stopped at 75 vs my expected 73 (my counting error, fixed by amendment A1 on file names
+only). P0 ⛔: S 6.37 vs null p95 6.81, p 0.269. Null median spread 6.06 → per-region OEM scores are mostly
+tile noise; ≤ ~2 points of true region sd. Closed per the prereg. GEO_RESULTS.md.
+
+## 2026-10-17 (late) — new direction G: geographic disparity
+
+Proposed label-free height/NDVI priors first, then found HEIGHT_PRIOR_RESULTS.md (3 Oct): already
+tried, label-free version refuted. CLAUDE.md did not list it or six other results files; index added.
+Searched prior art: no per-region evaluation of training-free OV RS segmentation exists; PPI for RS area
+estimation does (arXiv 2407.13659), so that alternative was dropped. Wrote geo_pilot.py. **The synthetic
+gate caught a confound before real data**: raw per-region IoU flags class mix alone 100% of the time;
+direct standardisation fixes it (FP 0.03, class-mix 0.00, power 1.00). Pre-registered P0/P1/P2.
+
+## 2026-10-17 (evening) — direction B phase 2: P2b fails, B narrows
+
+Re-cached 50 CLIP-family method×dataset cells hist-only (~5.5 h). Every one reproduced its fair-eval mIoU to 0.01.
+P2b 7/26 = 27% < 33% ⛔; P8 ⛔ (paired DEFF 3.1–6.6 within one backbone); P4 ⛔ narrowly (1.77); P6 4/5 ⛔.
+Survives: 7 of 26 tile-significant steps lose significance at the scene unit; UAVid val cannot resolve the
+lineage. Branch → reporting recommendation. **Broke:** three launch failures before it ran (my `<...>`
+placeholders parsed as redirects; committing before the results dir existed), and the scorer printed the
+phase-1 branch on a phase-2 run. Fixed: UAVid paths default from the fair record; `resolve_phase2_status.sh`
+reports state and only commits when finished; scorer applies the phase-2 branch table.
+
+## 2026-10-17 — direction B phase 1 (benchmark resolvability)
+
+Prereg `0b8be61` → code `f516828` → workstation run → results `adab6c5`. All gates passed. DEFF 3–8 on
+every grouped benchmark; branch "P1 and P2 hold", but P2's 3 cells are the audit pairs because the CLIP
+caches were deleted by `run_fair_eval.sh` (KEEP=0). @RESOLVABILITY_RESULTS.md. Phase 2 pre-registered:
+hist-only re-cache of the CLIP lineage, headline P2b on new cells only. Lesson: KEEP=0 cost a phase.
+
+## 2026-10-17 — direction A kill test (certified maps)
+
+Prereg `d147962` → code `046eeda` → run on the workstation (JOBS=4, CPU). UAVid first stopped on a
+runner bug (config split on `|`, which its exclude regex contains); fixed to `;`, rerun alone.
+Result: partial branch; P2 P3 P4 P7 hold, P1 P5 P6 fail. Pixel pooling invalid, tile-level
+certificates valid and tight everywhere → no RS-specific novelty, direction A closed.
+@CERTIFIED_MAPS_RESULTS.md. Lesson: "certified" must mean "keeps something" — vacuous
+certificates counted as valid in my rated rule.
+
+## 2026-09-23 → 10-17 — catch-up entry (the logbook fell behind; details live in the results files)
+
+Dated summary of what ran since the last entry. Every number here is quoted from the file named
+beside it; read that file before quoting anything.
+
+- **23–25 Sep — threshold law, review prep.** Local-precision condition `q = IoU/(1+IoU)` holds on 6/7
+  caches; label-free curve closed (needs ±0.05, best 0.111). @THRESHOLD_LAW_RESULTS.md,
+  @HOW_THE_FIT_WORKS.md. ConInfer-Potsdam lever 2 +1.77 ± 0.12 (CLIP is not a null).
+- **25 Sep — Vaihingen** reproduced 60.76 / 60.8; lever 1 +2.02 ± 0.89, lever 2 not readable; train→val
+  verified 63.02. @VAIHINGEN_RESULTS.md.
+- **26 Sep — vocabulary calibration = scale; error ceilings.** @VOCAB_CALIBRATION_RESULTS.md,
+  @ERROR_CEILINGS_RESULTS.md.
+- **30 Sep — tile context** +4.20 Potsdam / +2.79 Vaihingen, no labels; controls say it is the true
+  neighbourhood; adds to the levers (Potsdam 65.79, Vaihingen 64.90, eval.py). Prototype head not
+  verified end to end. @CONTEXT_PADDING_RESULTS.md, @PROTO_HEAD_RESULTS.md.
+- **3 Oct — click calibration, label-free vocabulary, pairwise prompt check: all closed.**
+  ProC-SAM3 reproduced; its land-cover edge absorbed by equal calibration. @AUDIT_PROCSAM3_RESULTS.md.
+- **4 Oct — ConInfer vs SegEarth-OV audit**: no challenger keeps a land-cover lead. @AUDIT_CONINFER_RESULTS.md.
+- **6 Oct — label-shift transfer and cross-model agreement: closed.** @LABEL_SHIFT_RESULTS.md, @AGREEMENT_RESULTS.md.
+- **7–10 Oct — 200-tile student beats calibrated SAM 3; fusion beats both; break-even budgets; adaptive
+  fusion closed; UAVid student.** E2E verified (Potsdam 69.61, Vaihingen 72.49, LoveDA 60.60). @STUDENT_RESULTS.md.
+- **12 Oct — cross-dataset student fails; reframing to a realistic evaluation.** @prereg/predict_crossdata_student.md,
+  @prereg/predict_realistic_eval.md.
+- **13 Oct — realistic eval phases 1–2 + residual check**: ranking survives equal calibration on 4/4;
+  published CLIP table reproduced 12/12 cells with the residual kept. @prereg/predict_residual_check.md.
+- **15 Oct — UAVid realistic eval**: Kendall +0.81 / +1.00, spread halves (R2 met once). Stride bug in
+  SAM 3 UAVid caches caught by the gt-digest check, fixed with `scripts/set_cache_stride.py`.
+- **15–17 Oct — papers.** `paper_cv4eo/` (realistic evaluation + SALT, WACV kit) and `paper_levers/`
+  (levers 1–2 on five datasets + CLIP, tile context on Potsdam/Vaihingen; WACV kit, 7 pp). Every
+  number in `paper_levers/` checked against its results file; figures use TrueType fonts.
+
 ## 2026-09-22 (Tue, evening) — LoveDA costs us pixel accuracy, and it goes in the paper
 
 **Ran:** `pixel_accuracy.py --preset loveda` — the last gap in a table I had just published,
@@ -1998,3 +2070,383 @@ discards most of them. Tiles must be square — SAM 3 resizes to 1008×1008.
 ## 2026-08-11 (Tue) — project start
 
 Initial commit. Environment diagnostics (`check_env.sh`, `diagnose_gpu.sh`).
+
+## 18 Oct 2026 — new direction: context spillover in SAM 3 (pre-registered, not run)
+
+- Why: the context gain (+4.25 Potsdam) and the presence transplant (`car` −26.7) suggest that
+  S_pres is a frame-level switch. If so, a surround rich in class k should put k on pixels that are
+  not k. Prior art checked (Rosenfeld 2018, Shetty 2019, CAFE 2605.09591, 2607.09583, 2608.05983):
+  none measures dense, class-specific spillover from natural surrounds with an exact
+  gate-vs-evidence split, or ties it to RS tiling.
+- Built `scripts/context_spill.py` (11 frames per tile: flat, rich-in-k, poor-in-k from other
+  source images; P_fused and S_pres read off the segmentor; recombination gate),
+  `scripts/test_context_spill.py` (G-SYNTH PASS: null S=0 and kill fires; presence fake → P5 ✅;
+  dense fake → P5 ⛔), `scripts/spill_status.sh`, `prereg/predict_context_spillover.md`.
+- Next: one ~55 min GPU run on Potsdam val, 308 interior tiles.
+
+## 18 Oct 2026 — spillover pilot scored (Potsdam): partial, two large effects
+
+- Gate 0 px. P1 ⛔ 2 of 5 (building +3.89, grass +8.43 pp; road +1.05 n.s.; tree, car null). P2–P6 ✅.
+  Branch: partial → per-class report, no phase 1 without a new prereg. `SPILLOVER_RESULTS.md`.
+- Grass-rich surround paints +10.2 pp grass on grass-free tiles; building's effect is all presence gate,
+  grass's mostly dense evidence.
+- Pre-registered the Vaihingen replication (val+train, same settings, per-class bars V1–V5). Added
+  `--splits` and the Vaihingen scorecard to `context_spill.py`; `spill_status.sh` takes the dataset.
+- The run log was not committed (`*.log` is gitignored); the status script now copies it as `*_run_log.txt`.
+- Vaihingen launch 1 stopped before inference: no ≤1%-road surround exists (road is in every ring).
+  Amendment A1 (before any outcome): poorest-10 fallback only where no window meets the bar; Potsdam
+  draws unchanged; surrounds now chosen up front with per-class fallback counts in the log.
+
+## 18 Oct 2026 — spillover Vaihingen scored: pattern replicates, size and route do not
+
+- V1 ✅ (grass +1.03, building +1.49 pp), V2 ✅ (tree −0.06, car +0.05), V3 ⛔ (building route is dense on
+  Vaihingen), V4 ✅, V5 unscorable. Branch: the class pattern replicates across sensors.
+- Effects are 3–8× smaller than Potsdam, partly from dose (small images; A1 fallback for road/building), and
+  the gate/dense route flips for both classes. Grass recall +11.9 on both datasets.
+
+## 18 Oct 2026 — CLIP contrast for spillover and context pre-registered (`prereg/predict_spillover_clip.md`)
+
+- SegEarth-OV (published Potsdam config) on every 2nd pilot tile (154, all 14 images), identical surrounds,
+  plus tile-alone and real-window arms for both pipelines. C1: CLIP spills < ½ SAM 3 (grass, building);
+  C2: CLIP's context gain c − f < ½ SAM 3's; C3 (low confidence): CLIP contrast via [CLS] bias subtraction.
+- `context_spill.py` gained `--backend mmseg`, `--arms`, `--thin`, `--img-dir/--ann-dir/--rzl`, `dirs`,
+  `compare`; synthetic gate extended (thinned runs reproduce unthinned surrounds exactly; compare runs).
+  Runner `scripts/run_spill_clip.sh`; `spill_status.sh clip`.
+
+## 19 Oct 2026 — CLIP contrast scored: the gain is generic, the hazard is SAM 3's
+
+- Launch failures before any frame: conda hook under `set -u`, SegEarth-OV's `name_path` key, and mmseg's
+  `init_model` injecting `pretrained`. All three fixed; the runner now smoke-tests the real model first.
+- C1 ✅ (CLIP does not spill: grass +0.12, building −0.19 vs SAM 3 +7.51, +3.54), C2 ⛔ (CLIP's context gain
+  +5.04 vs SAM 3 +5.97; a → c +4.53 vs +4.49), C3 ⛔. Branch: context gain generic, spillover SAM 3's.
+- Added a descriptive (not pre-registered) inner/border and per-class context table to `compare`.
+- Descriptive inner/border table read (`39b8233`): SAM 3 c − a inner +4.92 / border +4.36, CLIP +4.19 / +4.65.
+  SegEarth-OV resizes to 448 px, so its 224 windows span half the tile in the real-window arm: CLIP sees the
+  neighbourhood everywhere, gains, and still does not spill. CLIP loses car (−5.92), likely resolution
+  (unmeasured). Paper's CLIP section filled; only the author-block `\todo` remains.
+
+## 19 Oct 2026 — four-pipeline context family pre-registered (`prereg/predict_context_family.md`)
+
+- Adds ConInfer (CLIP + per-scene DINOv3 GMM) and ProC-SAM3 (SAM 3) to SAM 3 and SegEarth-OV on the same 154
+  tiles and surrounds. F1: context gain c − a > 0 in all four; F2: spread ≤ 3.0; F3: ProC-SAM3 spills grass
+  and building; F4 (low): ConInfer spills grass. New gate G0: arm a reproduces each recorded Potsdam cache.
+- `context_spill.py`: `--backend procsam3` (shipped prompt pool frozen), `--ref-cache` same-model smoke check,
+  `family` scorer. Tested with stand-in mmseg modules and in the synthetic gate (G0 exact on a matching cache,
+  catches a corrupted one). Runner `scripts/run_spill_family.sh`; `spill_status.sh family`.
+- Family run stopped at its same-model check: ConInfer alone agreed with its cache on 76.33%. Diagnostic
+  (`coninfer_determinism.py`): deterministic (repeats 100%), but alone vs cache 78.74% and in its recorded batch
+  of 8 vs cache 99.05% — ConInfer's GMM is fitted over the batch, so its output depends on batch-mates. ProC-SAM3
+  smoke passed (100 / 99.93 / 100%). Amendment A1 before any frame was scored: all arms stay one frame per pass;
+  new arm `ab` (tile in its recorded batch) for ConInfer, G0 read on it; batch effect ab − a reported, not scored.
+  Side effect: every ConInfer number in the project is at batch 8 (theirs 50) — untested candidate for the
+  reproduction gap.
+- ✅ Family run scored (ConInfer 18.6 min, ProC-SAM3 84.6 min). G/G3/G0 ✅. F1 ✅ (+4.49 / +4.53 / +5.31 / +2.75,
+  all CI > 0), F2 ✅ (2.56), F3 ✅ (ProC-SAM3 grass +8.45, building +4.21), F4 ⛔: ConInfer's S_k is significantly
+  negative for every class (contrast, not "no spill"; the F4 branch text does not fit — recorded post hoc).
+  ConInfer batch effect +6.18 (in batch 52.85 vs alone 46.67). Added a descriptive recall / inner / absent-class
+  table to `family`; re-score from records, no GPU.
+- Descriptive family table read: ConInfer's surround contrast costs the tile its own class (grass recall −41,
+  tree −38). Read Lim et al. (IEEE Access 2026, Dual Context-Conditioned OVSS): closest prior art, context from
+  other windows inside the benchmark image; ours is outside it. Paper's novelty claim and related work rewritten,
+  5 refs added; CONTEXT_PADDING_RESULTS §12. Vaihingen family pre-registered (VF1–VF6) with G0 reference caches
+  made by each pipeline's own eval code; runner `run_spill_family.sh vaihingen`; ref_confusion now reads the
+  tiles a reference holds (≥ 20); procsam3_cache.py takes --img-dir/--ann-dir. Synthetic gate passes.
+
+## 19 Oct (late) — Vaihingen family: ProC-SAM3 reference stopped on its prompt pool
+- ConInfer Vaihingen G0 reference cached (val, batch 8, mIoU 28.43, rule check 0 px).
+- ProC-SAM3 reference refused to start: `cfg_vaihingen.py` names `…_pgrf_max_expanded_prompt_pool_hybrid_strict.pkl`,
+  which the repo does not ship; it ships `cfg_vaihingen_expanded_prompt_pool_hybrid_strict.pkl` (same mismatch for
+  every dataset). Not a pipeline fault of ours; the frozen check did its job.
+- Fix: `scripts/make_procsam3_local_cfg.sh` writes `cfg_<DS>_local.py` changing only the pool path, called by the
+  runner when no local config exists. Prereg amendment A1 committed before any experiment frame.
+
+## 20 Oct — Vaihingen four-pipeline family scored
+- Ran clean after the ProC-SAM3 pool fix (A1). Gates all ✅ (G0 on 113 val tiles, Δ ≤ 0.02).
+- VF1 ⛔ (SegEarth-OV c − a −3.57), VF3 ⛔, VF5 ⛔; VF4 ✅ (ConInfer contrast, 4/5), VF6 ✅ (batch +1.93).
+- Scorer bug: `family` always printed the Potsdam F-lines and "Potsdam tiles". Added `--scorecard vaihingen` (VF1–VF6 +
+  this prereg's branch table) and `--dataset`; runner and spill_status pass both. Verified against the run's numbers.
+- Follow-up pre-registered (`prereg/predict_clip_rescale.md`): is SegEarth-OV's Vaihingen c − a −3.57 resolution or
+  context? `context_spill.py run --resize-factor auto` (Resize scale_factor = the config's own factor on a tile, 0.875),
+  arm `f` alone, `--max-tiles` early check, new `rescale` scorer (G-a: arm a bit-identical to the recorded run).
+  Runner `scripts/run_clip_rescale.sh`, status `spill_status.sh rescale`. Synthetic gate extended; G-SYNTH PASS.
+
+## 21 Oct — SegEarth-OV resolution vs context, scored
+- Gates all ✅ (arm a identical to the recorded run on every tile). R1–R5 all ✅.
+- Vaihingen c − a −3.57 → +0.61 at matched scale: the loss was resolution. Potsdam +1.76 at matched scale, but the
+  half-resolution window was better there (−2.77): part of the recorded +4.53 is a coarser view, not neighbourhood.
+- ConInfer at matched scale pre-registered (`prereg/predict_coninfer_rescale.md`). `rescale_factor` now also handles
+  an exact (keep_ratio=False) resize that keeps the aspect ratio, refusing one that does not; `rescale --scorecard
+  coninfer`; runner `scripts/run_coninfer_rescale.sh`; `spill_status.sh rescale coninfer`. G-SYNTH PASS.
+- ConInfer rescale smoke test crashed on the 1024 frame (`view(784, 6)` on 3136 × 6). Cause in ConInfer's code: its
+  DINOv3 branch re-opens the frame and applies its own fixed `Resize((448, 448))`, so CLIP (56²) and DINO (28²) grids
+  no longer pair. Fix: `rescale_dino` gives the DINO transform the same factor (bit-identical on a 512 tile; refuses a
+  DINO resize that differs from the test pipeline's). Prereg amendment A1 before any experiment frame. The smoke test
+  caught it before any GPU hours; G-a on the first 3 tiles still guards the full run.
+
+## 21 Oct — ConInfer at matched scale, scored
+- Gates ✅ (arm a identical on every tile, both datasets). Q1–Q4 all ⛔: c − a −7.70 Vaihingen, −4.90 Potsdam at
+  matched tile scale (was +3.52 / +5.31). The four-pipeline matched-scale claim narrows to three.
+- Post hoc: the 896 flat arm also collapses, so a larger whole-image input degrades ConInfer itself; not separable
+  from context with its unmodified code. Not chased (a sliding-window ConInfer would be a different pipeline).
+
+## 21 Oct — context feasibility checks for iSAID and LoveDA (CPU, no model)
+- `scripts/context_dataset_check.py` + runner `scripts/run_context_check.sh`. Decides, before any GPU time, whether
+  the context protocol can be run on two more benchmarks.
+- iSAID: mmseg v1.2.2's converter names patches `P####_y0_y1_x0_x1` (896, stride 512), so context is the source
+  image; the check replicates the grid from the full-image masks and reports how much real context each patch has.
+- LoveDA: tiles have no positions; mutual-best edge matching with a ratio test. The threshold is fixed on controls
+  (LoveDA's own tiles cut into quadrants, scored on internal seams only; Potsdam, whose names carry boxes), never on
+  the real tiles. Feasible iff ≥ 50% of val tiles sit in a complete 2×2 block and ≥ 99% of closed squares agree.
+- Self-test PASS (synthetic scene recovered exactly; pure noise 0 links). Two flaws caught while testing: the
+  synthetic's FFT wrap-around made edge tiles truly match (fixed in the synthetic), and the quadrant control would
+  have counted true cross-tile abutments as errors (now scored on known seams only).
+- First workstation run (`1eeb470`): iSAID 97.1% of 11,644 patches have ≥ 25% real context in a 1408 window (from
+  the masks; stands). ⛔ Its "DOTA images found" was wrong: the runner took `~/data/isaid/ann_dir/val` (converted
+  label maps) for images, so the ✅ about images on disk is void. Fixed: the script rejects single-channel or
+  few-valued files as images, and the runner skips ann_dir/mask paths. DOTA-v1.0 val images are still needed.
+- LoveDA stopped at the controls (real tiles never matched): quadrants 1.000 precision, but Potsdam 0.936. Cause, the
+  same flaw already fixed in the quadrant control: Potsdam's source images are neighbouring patches of one mosaic,
+  so a border tile can truly continue into another image, and name-based truth calls that false. Fixed before any
+  LoveDA real tile is matched: Potsdam scored on edges whose partner the names give; links from other edges are
+  reported as "plausible cross-image" vs "elsewhere", and the operating ratio now also requires ≤ 1% "elsewhere"
+  (stricter, not looser). Feasibility rule unchanged.
+- ✅ LoveDA reassembles (`results/context_check/loveda.md`): operating ratio 0.9 (quadrants precision 1.000; Potsdam
+  1.000 on known seams, 228 plausible cross-image links, 7 elsewhere = 0.2%). 92.6% of val tiles in a complete 2×2
+  block, 75.0% with a full 3×3, 0 conflicting squares. Mosaics: roads/rivers continuous; component 7 is one whole
+  scene. ⛔ But two false joins visible: component 0 = a val scene and a train scene meeting at black no-data
+  corners (black edges match perfectly), component 1 = a 16-tile train strip on a val scene. Fix: edges ≥ 50%
+  no-data or flat are refused; report now counts val–train links and mixed components. Re-run before quoting.
+- ✅ Re-run with no-data edges refused (626 of 16,764 edges): the black-corner join is gone (component 0 splits into
+  304 + 300). LoveDA val: 91.7% of tiles in a complete 2×2 block, 74.6% with a full 3×3, 0 conflicting squares, 30
+  components (largest 637, 336, 320, 320, 319, 304, 304, 300). Only ONE val–train link in ~7,500, and its mosaic
+  (component 1, a 16-tile train column of another acquisition) is visibly false: val and train scenes never touch,
+  as LoveDA's region-disjoint split implies. Decision: LoveDA context windows are built from val tiles only (no
+  pool), which removes that link. iSAID deferred (DOTA images not on disk; ~97% catch-all), recorded as future work.
+
+### 22 Oct — LoveDA context: layout code + pre-registration (before any GPU frame)
+- `context_spill.py run --layout`: tiles placed from `results/context_check/loveda_map.json` (val tiles only), each
+  component read lazily (`LayoutCanvas`; the largest is 27×23 tiles, ~2 GB if built whole); a window touching a hole
+  refuses. `--eligible-window` makes the 2048 and 1536 runs score the same tiles. Arm c now asserts, for every
+  dataset, that the window's centre is byte-identical to the tile. `--per-area 0` = all eligible tiles.
+- New `context` scorer: gates (layout sha, complete, G, G-t, G0 vs the recorded cache), L1–L5, both metrics, inner
+  region, per component, cluster sensitivity, rural/urban (descriptive).
+- ⚠️ Only 4 components hold eligible tiles (525/252/238/221), so a component jackknife has 3 df. Primary cluster = 4×4
+  tile blocks inside a component (102 blocks), with 2/8/component sensitivity and L5 (sign in ≥ 3 of 4 components).
+  The 4 components are 2 rural + 2 urban by id: the reassembly respected the domain split without being told it.
+- Real map: 1,236 of 1,669 val tiles eligible at 2048 (and the same 1,236 at 1536). Synthetic `layout_check` PASS.
+- Pre-registered `prereg/predict_context_loveda.md` (L1 c−f, L2 c−a at 2048 with LOW confidence because the window
+  halves the tile below native for SAM 3, L3 c−a at 1536, L4 f−a, L5 components). Runner `scripts/run_context_loveda.sh`.
+
+### 22 Oct — LoveDA context scored (`a0733e7`)
+- All gates ✅ (G0 47.80 = 47.80 on 1,236 tiles). L1 c−f +2.19 ✅, L4 f−a −1.52 ✅, L5 4/4 ✅; L2 c−a +0.67 ⛔, L3
+  c₁₅₃₆−a +0.93 ⛔ (CI > 0 only at 2×2 blocks; unit fixed at 4×4, stays ⛔). Branch: content gain only.
+- Full mIoU c−a −2.26 (CI < 0): `background` IoU −19.84 (−11.77 already under the flat surround). Road/water/barren
+  gain +4–6 from content; agricultural −5.82 and forest −2.16 lose to resolution.
+- Reading: the 2× window helps SAM 3 where it lifts the tile to native (Potsdam/Vaihingen 512 tiles), not where the
+  tile already fills the 1008 input (LoveDA 1024). Recorded in SPILLOVER_RESULTS §12 and the prereg outcome.
+
+## 22 Oct 2026 (later) — the two papers merged into one audit paper
+
+- New `paper_audit/` (main.tex, numbers_audit.tex, refs.bib, README). Organised around five unreported choices:
+  threshold and label budget, vocabulary, crop, batch, statistical unit; budget table in the introduction.
+- New numbers sourced from the realistic-eval and residual-check outcomes, RESOLVABILITY, GEO and CERTIFIED_MAPS
+  results; all others reused from the two existing numbers files (only collisions \vaiPub, \vaiTiles, identical).
+- Bibliographies merged (18 shared keys identical) plus 10 genre / spatial-validation references, to be verified.
+- Build: 11 pages, 0 errors, 0 undefined references, 0 overfull boxes. Old folders kept as sources.
+
+## 25 Oct 2026 — GSD pre-registered
+
+- New direction chosen after the merge: does ground sampling distance decide which training-free pipeline wins?
+  Motivated by SegEarth-OV3 losing to SegEarth-OV only on GID (4 m) and by the crop result's scale reading.
+- `prereg/predict_gsd.md` (G1–G4, G1v, branch table), `scripts/gsd.py`, `scripts/run_gsd.sh`, `scripts/test_gsd.py`
+  (GSD-SYNTH PASS). Committed before any degraded tile was run.
+- Plan changes before commit: native ground truth only; ProC-SAM3 dropped (cost); scale × area factorial deferred.
+- First launch stopped at LoveDA k = 1 before SAM 3 ran: `measure_discard_rate.py`'s data_root guard refused
+  `~/outputs/gsd/...`. Amendment A1: `--derived-manifest` accepts a degraded dir only when its `gsd.py make`
+  manifest names sources under the config's data_root and these exact img/ann dirs. Guard otherwise unchanged.
+- Prior-art check for GSD (search snippets; full-text hosts blocked): GEO-Bench-2 already coarsens the same
+  scenes (fine-tuned GFMs) and must be cited; no GSD sweep across training-free OVSS pipelines or GID-reversal
+  explanation found. Recorded in `prereg/predict_gsd.md` §7.
+
+## 27 Oct 2026 — GSD scored
+
+- Run finished and pushed (36 pipeline × level runs, every G-cache within 0.01, G0 exact on all three datasets).
+- First score printed G-t ⛔ on Potsdam/Vaihingen: SAM 3 stores prompt words, CLIP caches dataset names, same labels.
+  Amendment A2 (after scoring, stated): compare class count + catch-all index. Re-scored, numbers unchanged.
+- G1 ✅ LoveDA only (gap A −6.52), ⛔ Potsdam (gap GROWS +9.83); G2 ⛔ (+2.81 at 4.8 m); G3 ⛔ (calibrated gap flat on
+  LoveDA, growing elsewhere); G4 ✅. Branch: per dataset; LoveDA's shrinkage is the published threshold. GID's
+  reversal is not resolution alone.
+
+## 27 Oct 2026 — resolution section written; eqcal released as a tool
+
+- `paper_audit/`: Choice 6 (ground sampling distance), Fig. 2 (`scripts/fig_gsd.py` → `docs/fig14_gsd`),
+  GEO-Bench-2 cited; six choices throughout. 12 pp, 0 errors / undefined / overfull.
+- `tools/eqcal/`: numpy-only package (`pip install ./tools/eqcal`): tile format + writer, rungs A/B/C on shared
+  draws, scene-unit jackknife and DEFF, report card with the six-choice checklist, `compare` that refuses
+  mismatched draws. `python -m eqcal selftest` PASS; `tests/test_against_fair_eval.py` PASS (random, scene,
+  separate-calibration draws: identical draws, rungs, τ, w, recovery). ⏳ Real-cache check on the workstation:
+  `scripts/run_eqcal_check.sh` (re-runs on the recorded caches, compares with results/fair/*.json).
+- eqcal real-cache check: 9 recorded runs; draws, ground truth, rungs A/B/C, fitted τ and w identical on ALL 9.
+  5 fully PASS; on the 4 SAM 3 / ProC-SAM3 LoveDA/Potsdam runs only the recovery pixel counts differ, on 6 of 12
+  draws (not quoted in the paper). Added a three-way check (`check_recorded.py --rerun-fair`,
+  `RERUN_FAIR=1 bash scripts/run_eqcal_check.sh`) to tell a tool difference from caches changed after 18 Oct.
+- Three-way check done (28 Oct): on the 4 runs, eqcal = fair_eval.py today exactly; both differ from the 18 Oct record
+  only in rung-C recovery counts, ≤ 34 px (≤ 0.0003%). Tool verified; paper wording upgraded to "reproduces ... exactly
+  on nine recorded runs". Cause (argmax ties under w) is a hypothesis, not tested.
+
+## 28 Oct 2026 — audit wave 2 pre-registered: CPR-SAM3 and RSCLIP
+
+- Searched 2025–26 training-free RS-OVSS methods for runnable public code. Usable: **CPR-SAM3** (`Libai247/CPR-SAM3`,
+  unpublished manuscript, built on SegEarth-OV3) and **RSCLIP** (JSTARS 2026, built on SegEarth-OV). No code:
+  ReAttnCLIP, DR-Seg. Excluded: ReSeg-CLIP (no dataset configs/vocabularies), CAFe-DINO (fine-tuned on COCO-Stuff).
+- Read from the code before any run: RSCLIP's released config runs plain SegEarth-OV (`model_type='SegEarth'`); its
+  LoveDA vocabulary adds one word (`water,river`). CPR-SAM3 emits labels only, fixes a different output family per
+  dataset, and builds its prototype bank from the evaluation images (transductive, in its own README).
+- `prereg/predict_audit_wave2.md` committed first (`34eeb1f`). Code: `scripts/cpr_cache.py`, `scripts/audit_wave2.py`
+  (+ `test_audit_wave2.py`, AUDIT-WAVE2-SELFTEST PASS), `scripts/setup_cprsam3.sh` (env cloned from segov3, pinned
+  packages checked), `scripts/run_audit_wave2.sh`; `coninfer_cache.py` now also imports RSCLIP's `segmentor`.
+  ⏳ Needs the DINOv3 LVD-1689M ViT-L checkpoint on the workstation.
+
+## 31 Oct 2026 — the label value of a published step (LEV), scored
+
+- Wave 2 RSCLIP finished: R1–R4 ✅; Vaihingen −0.58 / −0.64 (no lead anywhere). CPR-SAM3 setup fixed (DINOv3 hub
+  layout) but paused; wave 3 pre-registered (`99ec868`) and paused.
+- `prereg/predict_label_value.md` committed before the script. `scripts/label_value.py` reproduces the recorded
+  fair-eval draws and fits lever 1 on n = 5…200 calibration tiles (20 subsets per n per draw).
+- Result: gates exact; L1 8 of 12 positive steps ≤ 200 tiles, L2 median 12, L3 backbone gap > 200 on 3/3, L4 lineage
+  > 200 on 3/3. LoveDA: every CLIP step ≤ 17 tiles. `LABEL_VALUE_RESULTS.md`.
+
+## 1 Nov 2026 — the price list, scored
+
+- `prereg/predict_price_list.md` committed before the script. Context caches rebuilt (Potsdam 62.07, Vaihingen 63.54,
+  exact); UAVid lowveg cache stride recorded (4). Vaihingen G2 failed on 34 edge tiles (odd window offset), A1
+  committed before any price; base re-phased by exact label match.
+- Result: all > 200 tiles — Potsdam context +5.04 vs +0.73 at 200 tiles, Vaihingen +3.51 vs +2.16, UAVid word +4.30
+  vs +1.02. Q1–Q4 ✅. Figure `docs/fig_price_list`. `PRICE_LIST_RESULTS.md`.
+
+## 1 Nov 2026 — label value on Vaihingen and UAVid, and the paper reframed
+
+- `paper_audit/` rewritten around the price list: Fig. 1, new Sec. IV (LEV + price list), RSCLIP rows in the
+  challenger table (8 pairs), "price the step" recommendation, limits, conclusion; numbers generated by
+  `scripts/make_price_macros.py` into `numbers_price.tex`.
+- v2 run (workstation, `run_label_value_v2.sh`): gates exact; L5–L8 ✅. Pooled 16 of 21 steps ≤ 200, median 4;
+  Vaihingen lineage 4 tiles. Title changed from "A Dozen" to "A Handful of Labelled Tiles"; figure re-rendered.
+
+## 1 Nov 2026 (later) — external reviews (ChatGPT, Gemini) and the response, part 1
+
+- Read both reviews (uploaded as markdown). Accepted: split ambiguity, tile not a fixed unit, price intervals,
+  full mIoU beside land cover, "not resolved" vs "worse", DINOv3 cited as DINOv2, compressed definitions, code
+  availability, 200-tile justification, in-split calibration caveat. Not accepted: annotation hours (no data),
+  "make evaluation scene-disjoint" (it already is; the paper never said so).
+- Paper: Testbed protocol now separates the five-fold development protocol from the 3-draw equal-calibration
+  protocol and states each dataset's scene separation; challenger table rebuilt on the same 3 draws for all 8
+  pairs with full mIoU (generated, `\auPairRows`); claim narrowed to "no RESOLVED land-cover lead" (RSCLIP
+  Potsdam +0.11 / DLRSD +0.25, scene CIs include 0; ProC-SAM3 Potsdam full +0.49 = catch-all); estimators and
+  certificates defined; tile sizes/areas stated; code-availability macro `\codeAvail`; dinov3 bib entry.
+- Pre-registered `prereg/predict_price_robustness.md` (B1–B5), code `--boot` in label_value.py / price_list.py
+  (identity gate R0), scorer, runner `scripts/run_price_robust.sh` (CPU, workstation). Self-tests pass.
+
+## 1 Nov 2026 (later) — price robustness scored, written up
+- Workstation run (`run_price_robust.sh`): B1–B5 ✅. Equal-budget gap 17/21 ahead; LoveDA ConInfer step reverses.
+  Paper Table II now carries intervals and the equal-budget gap; price list has intervals and the Potsdam word row.
+- ConInfer citation verified (CVPR 2026 Findings); DINOv3 citation checked against the arXiv PDF the user supplied.
+
+## 1 Nov 2026 (night) — ConInfer at batch 50 and LoveDA train-split prices, scored
+- Workstation run (`run_b50_trainsplit.sh`); first attempt stopped at `set_cache_stride.py`, which assumed cached
+  gt = label + 1 (false for reduce_zero_label, LoveDA); fixed (`fed68b5`), rerun reused every cache.
+- C1 ✅ (39.79 vs published 39.33), C3 ✅ (batch effect +2.80 / +3.19), ⛔ C2 (Potsdam ConInfer-b50 +1.60 after equal
+  calibration, 3/3 draws). T1–T3 ✅ (train-split prices 1–7 tiles dearer, median 4 → 5). B50_TRAINSPLIT_RESULTS.md.
+- Amendment A1 (descriptive) committed before computing: scene intervals and batch-50 price (`run_b50_followup.sh`).
+- Follow-up runner fix: a tilde inside a bash associative-array value is not expanded, so the batch-8 cache
+  looked missing; paths now read from the fair-eval records (`b6e3e7e`).
+- Qualitative context figure built (`14af98d`): `context_spill.py run --only/--save-masks` (self-test: named
+  tiles reproduce their records, saved masks are the scored predictions), `fig_context_qual.py` select/check/render
+  (tile = closest to the mean effect, fixed rules), `run_fig_context.sh`. Paper: Fig. ctxqual (included once the
+  PDF exists) and three numbered definitions (decision rule, equal-budget gap, DEFF); 7 equations, 16 pages.
+
+## 1 Nov 2026 — GID pre-registered (real 4 m sensor)
+- `prereg/predict_gid.md`, before any GID download: SegEarth-OV3's published loss to SegEarth-OV on GID (42.2 vs 46.3),
+  tested on real Gaofen-2 imagery under equal calibration. Data cut exactly as SegEarth-OV3's own converter
+  (30 TEST_IMAGES, NirRGB bands [1,2,3], 1024 windows); calibration from every 4th other labelled image; vocabulary
+  `background, built-up, farmland, forest, meadow, water` (theirs is unreleased, so no reproduction gate).
+  H1 reversal at A (low), ⭐ H2 SAM 3 leads at C with a 30-image interval > 0 (from the simulation), H3, H4.
+- `scripts/gid_prepare.py` (+ `test_gid_prepare.py`, PASS, incl. P0 equivalence against their converter),
+  `scripts/run_gid.sh` (disk gate, prep, install, both caches, eqcal, pair, scorer), `scripts/gid_score.py`.
+- Fix before any run: `gid_prepare.py` chose the calibration images from the images ON DISK, so a partial download
+  would have changed the pre-registered split. It now selects from the masks (exactly prereg §1a), refuses if a
+  selected image is absent, and `--list-needed FILE` lists the 30 + ~30 images to download. Self-test extended, PASS.
+- GID run 1: tiles prepared, P0 (== their converter) and P2 passed; SAM 3 step refused by measure_discard_rate.py's data_root guard (tiles outside data/GID). Runner now reaches the tiles through a link $SEG3/data/GID -> prepared tiles (never replaces a real dir); guard kept.
+
+## 2 Nov 2026 — GID scored
+- `run_gid.sh` on the workstation (~4.7 h): P0 tiles == SegEarth-OV3's converter on both splits; G0 exact.
+  H1 ✅ (+9.67 full at A), ⛔ H2 (land −15.12 → −5.82 [−9.21, −2.43] under equal calibration), H3 ✅, H4 ✅.
+  Absorbed: `built-up` (SAM 3 7.88 → 59.58); survives: `farmland` −14.5, `meadow` −12.9. GID_RESULTS.md; paper GSD
+  section, Table I, abstract, failed predictions and conclusion updated; 16 pp, 0 errors/overfull.
+
+## 2 Nov 2026 — review v2 (ChatGPT): LoveDA blocks, calibration draws, paper and supplementary
+- `prereg/predict_loveda_blocks.md` scored on the reassembled layout: id blocks are not spatial (12% of adjacent
+  pairs share a block vs 6% random; 36% of evaluation tiles touch a calibration tile vs 37% random split).
+- `prereg/predict_calibration_draws.md` (+A1) written; A1 scored here (LoveDA pair verdicts unchanged, 4 of 4).
+  Code: label_value `--draws/--nested/--group-map/--scene-map`, resolve_test and audit_wave2 `--scene-map`,
+  self-tests 7–8 pass. Runner `run_calibration_draws.sh` pending on the workstation.
+- Paper: dataset roles table, LoveDA split restated, censored intervals, two medians, calibration-tile price,
+  GID as external check, student recipe, repository URL. 17 pp, 0 undefined/overfull.
+- New `paper_audit/supplementary.tex` (8 pp), every table generated by `scripts/make_supp_tables.py`.
+
+## 2 Nov 2026 — calibration draws scored and integrated
+- Workstation run of `run_calibration_draws.sh` (`59cc3b3`): N1–N4, S1, S3, S4, P1 ✅; S2 ⛔ (region-disjoint
+  LoveDA calibration: MaskCLIP → SCLIP and NACLIP → SegEarth-OV > 200). @CALIB_DRAWS_RESULTS.md.
+- LoveDA ConInfer caches absent on the workstation: arm N has 21 of 22 steps; the LoveDA b50 ConInfer step keeps
+  its 3-draw record (‡ in Table II). S4's one id-block flip (b8 ConInfer) could not be re-scored.
+- New `scripts/price_cells.py`; `make_price_macros.py`, `fig_price_list.py`, `make_supp_tables.py` read it.
+  Table II nested; LoveDA DEFF 4.62 over 175 spatial blocks; flip count 6 of 25 (recorded 7 of 26 kept).
+- Paper: price protocol, Table II caption, "How firm", new paragraph on spatial / region-disjoint labels, DEFF
+  table and text, limitations, failed predictions. Supplement: Table S-redraw, ten-draw price tables, LoveDA
+  resolvability over spatial blocks. main 18 pp, supplement 9 pp, 0 undefined, 0 overfull.
+- Later the same day: the batch-8 ConInfer step re-scored over spatial blocks from the stored eqcal runs
+  (`scripts/resolve_from_runs.py`, gate exact): still not scene-significant, so the flip count is back to 7 of 26.
+  The batch-50 price needs a GPU re-cache: `scripts/run_calib_draws_coninfer.sh` (prereg amendment A2).
+
+## 3 Nov 2026 — calibration draws completed (amendment A2)
+- Workstation `run_calib_draws_coninfer.sh` (`970ea50`): ConInfer b50 re-cached hist-only on LoveDA, V1 gate exact on
+  the 3 recorded draws. All 22 steps now on ten draws: N1 12 / 22, N2 17 of 22, N4 19 of 22; S1 5 of 5 (median 8 vs 9);
+  S2 ⛔ 2 of 5 (ConInfer step > 200 too); S4 1 vs 1 after the scorer reads `resolve_loveda_block4_coninfer_b8.json`.
+- LoveDA SegEarth-OV → ConInfer 14 [7, 111]; ‡ marker removed from Table II; paper and supplement rebuilt (18 / 9 pp).
+
+## 3 Nov 2026 — review v3 (ChatGPT): metrics, protocol, statistics
+- Verified against the result files. Genuine: (1) UAVid word +3.53 is full mIoU and +4.30 land-cover on the same 70
+  frames (catch-all −1.07; (6·4.30 − 1.07)/7 = 3.53), neighbourhood +4.25/+2.82 full vs +5.04/+3.51 land, never
+  labelled in the abstract or Table I; (2) the testbed paragraph still said every price used 3 draws (my edit of
+  2 Nov updated the price section only); (3) no inventory, no per-dataset medians, no multiplicity, B = 400 unchecked.
+- Paper: metric labels in abstract and Table I, new Table (metrics and evaluation sets), new Table (experiment
+  inventory, RSCLIP as an additional challenger), protocol split 3 / 10 draws, region-disjoint limit in abstract and
+  conclusion, "unreported" defined, ConInfer batch effect reworded as batch-context sensitivity, Table per-dataset
+  prices (tiles, Mpx, ha), multiplicity paragraph, MC-error sentence, three 2026 related-work citations, Holm 1979.
+  Conclusion no longer says "uncounted labelled budget" (implied tuning on labels).
+- `scripts/stat_checks.py` (CPU): Holm keeps 19 of 22 equal-budget gaps, 4 of 4 context gains, 0 resolved challenger
+  leads; MC error from the stored 400 resamples: 3 of 22 endpoints could change side of the budget, pooled-median
+  97.5th 21–30 (bar 50). Supplement gains Tables S-mc and S-holm; float16 wording now "unverified".
+- Pre-registered, not run (workstation): `prereg/predict_coninfer_batch_permutation.md` + `scripts/run_coninfer_batchperm.sh`
+  (GPU ~2–3 h); `prereg/predict_calibration_draws.md` A3 + `scripts/run_boot2000.sh` (CPU, hours).
+
+- **4 Nov — review v3 follow-ups scored.** Batch permutations (prereg + A1, full caches): size effect real (Q1 ✅),
+  LoveDA sorted-order effect +1.78 not predicted (Q4 ⛔); LoveDA's equal-calibration ConInfer gap reverses under random
+  orders, Potsdam's lead holds. A3: 2000 resamples change no price. Two runner bugs on the way (image suffix, cache
+  mode), both mine, neither touched a scored arm. Paper `sec:batch`, abstract and MC paragraph updated from
+  `scripts/make_batchperm_macros.py`. Seminar deck `slides/seminar.tex` (18 slides) for 4 Nov.
+
+- **4 Nov — review v4 (ChatGPT) assessed and fixed.** All eight concerns real and checkable (Table IX had no
+  SegFormer numbers although the text cited it for five datasets; Table VIII said "CLIP" for ConInfer-b8; Guo cited
+  twice; ProC-SAM3 cited as "ProC-SAM3 authors"). Title changed (reason in CLAUDE.md). No new experiment run: the batch
+  orders are qualified as preliminary and shown per order; region-disjoint calibration stated as prices-only.
+- **5 Nov — review v5 (ChatGPT, "minor revision") assessed and fixed.** Five of six points real; one (a script name in
+  the wrong paragraph) is a column break. Real ones I missed last round: Table IX vs Sec. V-E SegFormer numbers came
+  from different runs and nothing said so; the [0, 5] interpolation rule was in the code but not the paper; the
+  abstract dropped the three-order qualifier; the supplement had a dangling S-XI heading and a main-paper pointer to
+  the wrong supplement section (S-X for S-XI). Fixed in text plus a sensitivity script (prices barely move) and a
+  doubled-se Holm check (19 of 22 unchanged). ConInfer DOI left out: unverifiable from here. 20 more batch orders
+  pre-registered (A2), to run on the workstation.
+- **5 Nov — batch-order amendment A2 scored: O6–O10 all ✅.** 23 random orders at batch 50; the sorted order beats
+  all of them (+1.60 LoveDA, +0.75 Potsdam over their mean; sd 0.26 / 0.20). LoveDA's equal-calibration reversal and
+  Potsdam's lead hold in all 23 orders. Paper drops "preliminary three-order check". Scorer bug (measured column
+  printed `True`) fixed. ConInfer DOI still not found; kept as a to-do.

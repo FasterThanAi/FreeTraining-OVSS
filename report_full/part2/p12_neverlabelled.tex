@@ -1,0 +1,113 @@
+% SOURCES: results/sam3ft/SCORECARD_scope.md, results/sam3ft/SCORECARD_neg.md, results/sam3ft/SCORECARD_anchor.md, results/sam3ft/ANCHOR_A2_CAUSE.md, docs/PRIOR_ART_SCOPE.md, docs/DECISIONS.md, CLAUDE.md
+%==================================================================================================
+\section{Keeping the classes nobody labelled after fine-tuning (25--30 November)}\label{sec:never}
+F6 measured the price of fine-tuning: classes never labelled lose up to 18.41 IoU. Three pre-registered steps asked
+whether that price can be avoided: the known remedies and the ceiling of an ideal one (phase~0); a one-change
+retraining that uses never-labelled pixels as negatives; and a learned anchor to the published model (phase~1).
+
+\textbf{The unit and the metrics.} P3's unit: 200 labelled tiles with a fixed third of each dataset's real classes
+never labelled (their words are skipped in training, their published threshold kept). U = mIoU on never-labelled
+classes; Lab = labelled land-cover mIoU; H = their harmonic mean $2\cdot U\cdot\mathrm{Lab}/(U+\mathrm{Lab})$;
+recovered = the share of FT's never-labelled loss an arm wins back; kept = the share of FT's labelled gain it keeps.
+Four datasets lose never-labelled classes under FT (LoveDA, Vaihingen, UAVid, DLRSD); Potsdam does not.
+
+\textbf{Prior art read first (full texts, 25 November, \texttt{docs/PRIOR\_ART\_SCOPE.md}).} \emph{ZiRa} (NeurIPS
+2024) keeps a detector's zero-shot ability during incremental adaptation with a dual branch and an L1 ``zero
+interference'' loss on that branch's output, everywhere. \emph{DitHub} (NeurIPS 2025) selects class-specific modules
+by the class names in the query and leaves the base model for other words. Our ``scope'' (labelled words use the
+fine-tuned weights, other words the published ones) is the two-module special case: \textbf{scope is not new}.
+\emph{FC-CLIP} gives the geometric ensemble of an in-vocabulary and an out-of-vocabulary classifier.
+
+\subsection{Phase 0: the known remedies at equal labels, and the anchor's ceiling}
+\meta{28--29 November, about 11--12 GPU-hours (stop at 20 h); user's go-ahead 25 November}{prereg/predict\_sam3ft\_scope.md (Z1--Z6)}{results/sam3ft/SCORECARD\_scope.md (\texttt{9b42cc1})}
+\textbf{Arms.} P published; FT fine-tuned (retrained, gate G-F6: it still loses never-labelled classes on $\ge 3$ of
+4); S scope (DitHub / FC-CLIP $\alpha$ 0, $\beta$ 1); E the FC-CLIP ensemble ($\alpha$ 0.4, $\beta$ 0.8); W WiSE-FT
+(weights averaged, $\alpha$ 0.5); D deferral to P wherever P predicts a never-labelled class; CSf calibrated stacking
+with a label-free $\gamma$; CSp the same with $\gamma$ chosen by peeking; \textbf{O the anchor ceiling} (peeking: the
+true never-labelled pixels are decided as P decides them). B = the best label-free arm per dataset, with hindsight.
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r r r@{}}\toprule
+LoveDA arm & P & FT & S & E & W & D & CSf & CSp & O\\\midrule
+U & 42.91 & 32.76 & 27.04 & 43.78 & 44.06 & 43.14 & 43.66 & 44.04 & 50.89\\
+Lab & 50.81 & 64.18 & 64.07 & 61.04 & 57.90 & 64.09 & 64.09 & 64.00 & 63.97\\
+H & 46.45 & 43.32 & 38.00 & 50.98 & 50.02 & 51.56 & 51.93 & 52.17 & 56.68\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+Z1 \(\star\) & room for a learned anchor: O $-$ B on H $\ge +2.0$ on $\ge 3$ of 4 & +4.74 (B = CSf) / +5.42 (CSf) / +13.54 (E) / +8.18 (E) & \ok\\
+Z2 & the main route is competition: scope recovers less than half the loss & $-0.56$ / $-0.48$ / $-4.75$ / $-1.06$ & \ok\\
+Z3 & scope is nearly free for labelled classes: kept(S) $\ge 0.9$ on $\ge 3$ of 5 & 0.99 / 0.78 / 0.30 / 1.15 / 1.20 & \ok\\
+Z4 & deferral restores (recovered $\ge 0.8$) but costs UAVid and DLRSD (kept $< 0.9$) & recovered 1.02 / 1.00 / 0.90 / 1.06; kept UAVid 0.79, DLRSD 0.84 & \ok\\
+Z5 & WiSE-FT pays with adaptation: kept(W) $< 0.9$ on $\ge 3$ of 5 & 0.53 / 0.87 / 1.15 / 0.53 / 0.40 & \ok\\
+Z6 & one global shift cannot replace a spatial constraint: O $-$ CSp $\ge +2.0$ & +4.50 / +4.81 / +22.13 / +12.25 & \ok\\\bottomrule
+\end{preds}
+\textbf{Reading.} The loss is \emph{competition}: labelled classes take the never-labelled pixels; the never-labelled
+words themselves are fine (scope recovers nothing, $-0.48$ to $-4.75$). Deferral is the best simple repair (it wins
+back 0.90--1.06 of the loss) but costs labelled classes on UAVid and DLRSD, where P over-predicts the unlabelled
+classes. WiSE-FT keeps as little as 0.40 of the labelled gain. A perfect anchor would be worth +4.74 to +13.54 H over
+the best known remedy, so phase~1 was worth pre-registering. In the equal-label paper: deferral wins back
+0.90--1.06 of the loss and is above the zero-label model by +8.93 land-cover on LoveDA.
+
+\subsection{Never-labelled pixels as negatives (one change to the training)}
+\meta{29 November, about 8.5 GPU-hours (stop at 12 h); user's go-ahead 25 November (``start with 1'')}{prereg/predict\_sam3ft\_neg.md (N1--N5)}{results/sam3ft/SCORECARD\_neg.md (\texttt{fa54567})}
+\textbf{Why.} Novelty round~2 found a caveat: in Stage~B and P3, never-labelled pixels were set to ``unlabelled''
+for every word, so the labelled words never saw them as negatives. N trains the labelled words with target 0 on
+those pixels; nothing else changes.
+\begin{center}\small
+\begin{tabular}{@{}l l l l l@{}}\toprule
+dataset & FT $-$ P (U) & N $-$ FT (U) & N $-$ P (U) & N $-$ FT (labelled)\\\midrule
+LoveDA & $-10.48$ & +12.69 [+10.92, +14.58] & +2.22 & +0.13\\
+Potsdam & +0.65 & +2.89 & +3.55 & +1.23\\
+Vaihingen & $-18.41$ & +22.19 [+19.70, +24.46] & +3.78 & +3.83\\
+UAVid & $-4.89$ & +3.61 & $-1.28$ & $-7.95$ [$-9.33$, $-6.11$]\\
+DLRSD & $-4.81$ & $-1.32$ & $-6.13$ [$-8.52$, $-3.74$] & +2.33\\\bottomrule
+\end{tabular}\end{center}
+N1 \(\star\) (loss at least halved, beyond rerun noise, on 3 of 4) \ok; N2 (labelled kept on 4 of 5) \ok; N3 (the
+competition route closes on 3 of 3) \ok; \textbf{N4 (no cost to the open vocabulary on 4 of 5) \no{}} (3 of 5;
+DLRSD $-6.13$); N5 (land-cover up on 3 of 5) \ok. On UAVid the negatives cost the labelled classes $-7.95$: tree is
+labelled and vegetation is not, so tree is taught that vegetation pixels are not tree.
+
+\subsection{Phase 1: the anchor}
+\meta{30 November, 18.7 GPU-hours (stop at 22 h); user's ``start phase 1''}{prereg/predict\_sam3ft\_anchor.md (A1--A5)}{results/sam3ft/SCORECARD\_anchor.md (\texttt{afafd43}), ANCHOR\_A2\_CAUSE.md (\texttt{fd02e8e})}
+\textbf{Design.} On never-labelled training pixels, each labelled word is trained \emph{towards the published
+model's score} for that word (soft BCE, weight 1, the same pixels as N) instead of towards 0; the teacher is the
+published model's fused score per (tile, word), computed once with no gradient. Scope at inference. So A $-$ N
+differs only in the target, and SA (scope + anchor) is the trainable form of phase~0's ceiling O. Control Ev = the same
+term on every pixel, labelled ones included (ZiRa's form, applied at the output). Bars: B fixed from phase~0's record
+(LoveDA CSf, Potsdam D, Vaihingen CSf, UAVid E, DLRSD E) and N. Before the run, closed results that could predict
+failure were listed: only N partly did, and the pre-registration named what is different (a soft target, plus
+scope). \textbf{Checks before the run:} the CPU self-test shows the training loop equals the plain fine-tune bit for
+bit with the anchor off, and equals the negatives run with a zero teacher; gates in the run: G-sub, G-init, G-pub$\tau$,
+G-teacher (range, and recomputed on 2 tiles: max $|\Delta|$ 0.0000), G-scope (never-labelled rows equal the
+published scores on every tile), G-restore (agreement 1.00000). None fired on 30 runs.
+\begin{center}\small
+\begin{tabular}{@{}l l l l l@{}}\toprule
+dataset & SA $-$ B (H) & SA $-$ N (H) & SA $-$ SEv (H) & A $-$ N (H)\\\midrule
+LoveDA & $-0.30$ [$-0.91$, +0.31] & $-1.40$ [$-2.28$, $-0.52$] & +1.27 [+0.81, +1.73] & +1.04 [+0.44, +1.72]\\
+Potsdam & +1.18 [+0.61, +1.74] & $-0.56$ [$-1.21$, +0.02] & +1.16 [+0.45, +1.78] & +0.17 [$-0.07$, +0.40]\\
+Vaihingen & +2.09 [+1.53, +2.70] & $-0.20$ [$-0.42$, +0.07] & +0.82 [+0.50, +1.18] & $-0.28$ [$-0.43$, $-0.11$]\\
+UAVid & +6.34 [+4.61, +7.79] & +11.40 [+8.84, +13.48] & +4.37 [+2.83, +5.91] & +2.35 [+1.84, +2.64]\\
+DLRSD & +4.36 [+2.35, +6.52] & +10.09 [+7.56, +12.61] & +2.69 [+1.49, +4.03] & +7.56 [+5.54, +9.75]\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+A1 \(\star\) & SA $-$ B on H $\ge +1.0$, interval above 0 and above $\nu_H$, on $\ge 3$ of 4 losing & Vaihingen, UAVid, DLRSD (LoveDA $-0.30$) & \ok\\
+A2 \(\star\) & SA $-$ N on H $> 0$, interval above 0, on $\ge 3$ of 4 losing & UAVid, DLRSD only & \no\\
+A3 & kept(SA) $\ge 0.9$ on $\ge 4$ of 5 & 1.02 / 1.05 / 1.47 / 1.40 / 1.96 & \ok\\
+A4 & UAVid: A $-$ N on Lab $\ge +3.0$ & +3.35 [+2.67, +3.75] & \ok\\
+A5 & SA $-$ SEv on H $> 0$ on $\ge 3$ of 4 losing & 4 of 4 & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: two training-time remedies, no method claim (pre-registered branch)}
+The anchor beats the post-hoc remedies (A1) and keeps the whole labelled gain (A3), and on UAVid it avoids the
+negatives' cost to labelled classes (A4). Putting the term only where nobody labelled beats putting it everywhere on
+4 of 4 (A5). But it does not beat the free negatives on enough datasets (A2), so both are reported as training-time
+remedies and neither is claimed. At 200 tiles SA reaches, for example, UAVid H 69.65 against P's 58.51 and FT's
+59.73.
+\end{finding}
+\textbf{Root cause of A2 (\texttt{ANCHOR\_A2\_CAUSE.md}).} No fault in our code: the self-test equivalences and all
+gates held; SA uses phase~0's own scope functions; the training loss falls on every draw (LoveDA 0.2434 $\to$
+0.1350); B and N come from the recorded files, and the card on records alone reproduced phase~0 before the run.
+Where it fails: on LoveDA the anchored model itself beats N (A $-$ N +1.04), and \emph{scope at inference} takes that
+away (U from 46.53 to 43.07; forest 36.47 $\to$ 30.99). Scope lowered LoveDA's never-labelled mIoU in phase~0 too,
+on all three draws (S 29.05 / 24.97 / 27.10 against FT 30.76 / 31.86 / 35.64). Vaihingen is a tie ($-0.20$
+[$-0.42$, +0.07]). Descriptive only, not re-scored: unscoped A beats N on 3 of 4 losing datasets; choosing between A
+and SA per dataset would be a rule picked on these tiles and needs its own pre-registration (about 9--10 GPU-hours,
+since the saved files hold only evaluation confusions); the recommendation recorded on 30 November is not to run it.

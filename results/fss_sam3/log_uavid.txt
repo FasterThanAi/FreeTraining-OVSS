@@ -1,0 +1,8 @@
+  uavid G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0: supports building<-seq1_file-1 [548, 0, 412, 540], road<-seq1_file4-2 [0, 66, 960, 474], car<-seq1_file4-2 [867, 352, 93, 58], tree<-seq1_file6-3 [0, 110, 960, 430], vegetation<-seq1_file16-5 [148, 119, 811, 421], human<-seq1_file4-2 [572, 465, 11, 23]; text only: []
+    uavid draw 0: FSA 52.72 vs P_A 57.15 (EV 70 tiles), 3.35 s/tile
+  uavid draw 1: supports building<-seq1_file-9 [0, 0, 604, 536], road<-seq1_file15-9 [0, 1, 960, 539], car<-seq1_000000 [378, 413, 30, 127], tree<-seq1_file10-7 [0, 12, 783, 528], vegetation<-seq1_file13-7 [457, 0, 567, 540], human<-seq1_000000 [619, 387, 17, 37]; text only: []
+    uavid draw 1: FSA 53.52 vs P_A 57.15 (EV 70 tiles), 3.35 s/tile
+  uavid draw 2: supports building<-seq1_file-4 [0, 0, 662, 540], road<-seq1_file8-3 [0, 0, 960, 540], car<-seq1_file4-1 [803, 250, 157, 61], tree<-seq1_file6-1 [0, 113, 960, 427], vegetation<-seq1_file13-6 [0, 0, 1024, 540], human<-seq1_file4-1 [510, 262, 11, 26]; text only: []
+    uavid draw 2: FSA 54.44 vs P_A 57.15 (EV 70 tiles), 3.24 s/tile
+  uavid G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

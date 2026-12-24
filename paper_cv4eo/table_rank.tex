@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Does equal calibration reorder or compress the CLIP lineage?} Kendall $\tau$ between the ranking at A and at C, and the best-minus-worst spread (vanilla excluded) at A and C. Pre-registered bars: $\tau\le0.5$ (reorder) and ratio $\le0.5$ (compress).}
+\label{tab:rank}
+\begin{tabular}{lrrrr|rr}\toprule
+ & \multicolumn{4}{c|}{reimplementations$^\dagger$} & \multicolumn{2}{c}{as published}\\
+Dataset & $\tau$ & spread A & spread C & ratio & $\tau$ & ratio\\\midrule
+LoveDA & +0.87 & 9.62 & 9.21 & 0.96 & +0.96 & 0.93\\
+Potsdam & +0.87 & 13.18 & 9.27 & 0.70 & +0.91 & 0.67\\
+Vaihingen & +1.00 & 3.74 & 7.88 & 2.11 & +0.73 & 1.45\\
+DLRSD & +1.00 & 9.31 & 10.62 & 1.14 & -- & --\\
+UAVid & +0.81 & 8.32 & 3.95 & \textbf{0.47} & +1.00 & \textbf{0.42}\\
+\bottomrule\end{tabular}\end{table}

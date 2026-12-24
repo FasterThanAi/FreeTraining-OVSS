@@ -1,0 +1,15 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-W: reloaded 43.19 vs recorded 43.19 (limit 0.30)
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-W: reloaded 54.35 vs recorded 54.35 (limit 0.30)
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-W: reloaded 77.77 vs recorded 77.76 (limit 0.30)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-W: reloaded 68.48 vs recorded 68.49 (limit 0.30)
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-W: reloaded 79.59 vs recorded 79.60 (limit 0.30)

@@ -1,0 +1,7 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 student a: 12 tiles, seed 2010, 270 s
+  dlrsd d0 student b: 13 tiles, seed 2011, 266 s
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd d0 G-rep': fused (published) at Stage C's alpha 36.59 vs Stage C 37.68
+    G-rep' not applicable: students retrained with seed offset 2000 (FSr 36.59 at Stage C's alpha vs Stage C 37.68, descriptive)

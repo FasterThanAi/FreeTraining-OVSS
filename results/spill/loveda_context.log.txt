@@ -1,0 +1,365 @@
+nohup: ignoring input
+######## 0 checks before any long step  Thu Oct 22 08:09:35 AM IST 2026
+  layout /home/priyanshu/FreeTraining-OVSS/results/context_check/loveda_map.json
+  G0 reference cache /home/priyanshu/outputs/week2_tau0.5_instrumented/cache
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 1669 tiles from data/LoveDA/img_dir/val
+1669 tiles, classes ['background', 'building', 'road', 'water', 'barren', 'forest', 'agricultural'], bg_idx 0 (background), tau 0.5, queries 11
+  layout /home/priyanshu/FreeTraining-OVSS/results/context_check/loveda_map.json (sha256 6b0440d4268a): 1664 tiles placed in 11 components; 5 not placed
+1236 interior tiles (eligible window 2048); sampled 1236 (all per source image)
+  smoke tile (1024, 1024): pred (1024, 1024), scores (11, 1024, 1024) [0.000, 1.000], presence (11,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 6], 1.7 s
+  smoke window (2048, 2048): pred (2048, 2048), scores (11, 2048, 2048) [0.000, 1.000], presence (11,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 6], 2.7 s
+  same-model check 2522: 99.99% of pixels agree with cache (stride 1)
+  same-model check 3244: 99.99% of pixels agree with cache (stride 1)
+  same-model check 4190: 99.99% of pixels agree with cache (stride 1)
+SMOKE PASS
+######## 1 window 2048, arms a,f,c  Thu Oct 22 08:13:23 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 1669 tiles from data/LoveDA/img_dir/val
+1669 tiles, classes ['background', 'building', 'road', 'water', 'barren', 'forest', 'agricultural'], bg_idx 0 (background), tau 0.5, queries 11
+  layout /home/priyanshu/FreeTraining-OVSS/results/context_check/loveda_map.json (sha256 6b0440d4268a): 1664 tiles placed in 11 components; 5 not placed
+1236 interior tiles (eligible window 2048); sampled 1236 (all per source image)
+  [10/1236] 1.1 min, gate on this tile 0.0e+00
+  [20/1236] 2.0 min, gate on this tile 0.0e+00
+  [30/1236] 2.9 min, gate on this tile 0.0e+00
+  [40/1236] 3.7 min, gate on this tile 0.0e+00
+  [50/1236] 4.6 min, gate on this tile 0.0e+00
+  [60/1236] 5.5 min, gate on this tile 0.0e+00
+  [70/1236] 6.4 min, gate on this tile 0.0e+00
+  [80/1236] 7.3 min, gate on this tile 0.0e+00
+  [90/1236] 8.2 min, gate on this tile 0.0e+00
+  [100/1236] 9.0 min, gate on this tile 0.0e+00
+  [110/1236] 9.9 min, gate on this tile 0.0e+00
+  [120/1236] 10.8 min, gate on this tile 0.0e+00
+  [130/1236] 11.7 min, gate on this tile 0.0e+00
+  [140/1236] 12.6 min, gate on this tile 0.0e+00
+  [150/1236] 13.5 min, gate on this tile 0.0e+00
+  [160/1236] 14.4 min, gate on this tile 0.0e+00
+  [170/1236] 15.2 min, gate on this tile 0.0e+00
+  [180/1236] 16.1 min, gate on this tile 0.0e+00
+  [190/1236] 17.0 min, gate on this tile 0.0e+00
+  [200/1236] 17.9 min, gate on this tile 0.0e+00
+  [210/1236] 18.8 min, gate on this tile 0.0e+00
+  [220/1236] 19.7 min, gate on this tile 0.0e+00
+  [230/1236] 20.6 min, gate on this tile 0.0e+00
+  [240/1236] 21.8 min, gate on this tile 0.0e+00
+  [250/1236] 22.6 min, gate on this tile 0.0e+00
+  [260/1236] 23.5 min, gate on this tile 0.0e+00
+  [270/1236] 24.3 min, gate on this tile 0.0e+00
+  [280/1236] 25.2 min, gate on this tile 0.0e+00
+  [290/1236] 26.1 min, gate on this tile 0.0e+00
+  [300/1236] 27.0 min, gate on this tile 0.0e+00
+  [310/1236] 27.8 min, gate on this tile 0.0e+00
+  [320/1236] 28.7 min, gate on this tile 0.0e+00
+  [330/1236] 29.6 min, gate on this tile 0.0e+00
+  [340/1236] 30.5 min, gate on this tile 0.0e+00
+  [350/1236] 31.4 min, gate on this tile 0.0e+00
+  [360/1236] 32.3 min, gate on this tile 0.0e+00
+  [370/1236] 33.1 min, gate on this tile 0.0e+00
+  [380/1236] 34.0 min, gate on this tile 0.0e+00
+  [390/1236] 34.9 min, gate on this tile 0.0e+00
+  [400/1236] 35.7 min, gate on this tile 0.0e+00
+  [410/1236] 36.6 min, gate on this tile 0.0e+00
+  [420/1236] 37.5 min, gate on this tile 0.0e+00
+  [430/1236] 38.4 min, gate on this tile 0.0e+00
+  [440/1236] 39.2 min, gate on this tile 0.0e+00
+  [450/1236] 40.1 min, gate on this tile 0.0e+00
+  [460/1236] 41.0 min, gate on this tile 0.0e+00
+  [470/1236] 41.8 min, gate on this tile 0.0e+00
+  [480/1236] 42.7 min, gate on this tile 0.0e+00
+  [490/1236] 43.6 min, gate on this tile 0.0e+00
+  [500/1236] 44.5 min, gate on this tile 0.0e+00
+  [510/1236] 45.4 min, gate on this tile 0.0e+00
+  [520/1236] 46.2 min, gate on this tile 0.0e+00
+  [530/1236] 47.1 min, gate on this tile 0.0e+00
+  [540/1236] 48.0 min, gate on this tile 0.0e+00
+  [550/1236] 48.9 min, gate on this tile 0.0e+00
+  [560/1236] 49.7 min, gate on this tile 0.0e+00
+  [570/1236] 50.6 min, gate on this tile 0.0e+00
+  [580/1236] 51.5 min, gate on this tile 0.0e+00
+  [590/1236] 52.4 min, gate on this tile 0.0e+00
+  [600/1236] 53.2 min, gate on this tile 0.0e+00
+  [610/1236] 54.1 min, gate on this tile 0.0e+00
+  [620/1236] 55.0 min, gate on this tile 0.0e+00
+  [630/1236] 55.9 min, gate on this tile 0.0e+00
+  [640/1236] 56.8 min, gate on this tile 0.0e+00
+  [650/1236] 57.6 min, gate on this tile 0.0e+00
+  [660/1236] 58.5 min, gate on this tile 0.0e+00
+  [670/1236] 59.4 min, gate on this tile 0.0e+00
+  [680/1236] 60.3 min, gate on this tile 0.0e+00
+  [690/1236] 61.1 min, gate on this tile 0.0e+00
+  [700/1236] 62.0 min, gate on this tile 0.0e+00
+  [710/1236] 62.9 min, gate on this tile 0.0e+00
+  [720/1236] 63.8 min, gate on this tile 0.0e+00
+  [730/1236] 64.6 min, gate on this tile 0.0e+00
+  [740/1236] 65.5 min, gate on this tile 0.0e+00
+  [750/1236] 66.4 min, gate on this tile 0.0e+00
+  [760/1236] 67.3 min, gate on this tile 0.0e+00
+  [770/1236] 68.3 min, gate on this tile 0.0e+00
+  [780/1236] 69.2 min, gate on this tile 0.0e+00
+  [790/1236] 70.1 min, gate on this tile 0.0e+00
+  [800/1236] 71.0 min, gate on this tile 0.0e+00
+  [810/1236] 71.9 min, gate on this tile 0.0e+00
+  [820/1236] 72.8 min, gate on this tile 0.0e+00
+  [830/1236] 73.7 min, gate on this tile 0.0e+00
+  [840/1236] 74.6 min, gate on this tile 0.0e+00
+  [850/1236] 75.5 min, gate on this tile 0.0e+00
+  [860/1236] 76.4 min, gate on this tile 0.0e+00
+  [870/1236] 77.3 min, gate on this tile 0.0e+00
+  [880/1236] 78.2 min, gate on this tile 0.0e+00
+  [890/1236] 79.1 min, gate on this tile 0.0e+00
+  [900/1236] 80.0 min, gate on this tile 0.0e+00
+  [910/1236] 80.9 min, gate on this tile 0.0e+00
+  [920/1236] 81.8 min, gate on this tile 0.0e+00
+  [930/1236] 82.7 min, gate on this tile 0.0e+00
+  [940/1236] 83.6 min, gate on this tile 0.0e+00
+  [950/1236] 84.6 min, gate on this tile 0.0e+00
+  [960/1236] 85.5 min, gate on this tile 0.0e+00
+  [970/1236] 86.3 min, gate on this tile 0.0e+00
+  [980/1236] 87.3 min, gate on this tile 0.0e+00
+  [990/1236] 88.4 min, gate on this tile 0.0e+00
+  [1000/1236] 89.3 min, gate on this tile 0.0e+00
+  [1010/1236] 90.1 min, gate on this tile 0.0e+00
+  [1020/1236] 91.0 min, gate on this tile 0.0e+00
+  [1030/1236] 91.9 min, gate on this tile 0.0e+00
+  [1040/1236] 92.8 min, gate on this tile 0.0e+00
+  [1050/1236] 93.7 min, gate on this tile 0.0e+00
+  [1060/1236] 94.6 min, gate on this tile 0.0e+00
+  [1070/1236] 95.5 min, gate on this tile 0.0e+00
+  [1080/1236] 96.4 min, gate on this tile 0.0e+00
+  [1090/1236] 97.3 min, gate on this tile 0.0e+00
+  [1100/1236] 98.2 min, gate on this tile 0.0e+00
+  [1110/1236] 99.1 min, gate on this tile 0.0e+00
+  [1120/1236] 100.0 min, gate on this tile 0.0e+00
+  [1130/1236] 100.8 min, gate on this tile 0.0e+00
+  [1140/1236] 101.7 min, gate on this tile 0.0e+00
+  [1150/1236] 102.6 min, gate on this tile 0.0e+00
+  [1160/1236] 103.5 min, gate on this tile 0.0e+00
+  [1170/1236] 104.4 min, gate on this tile 0.0e+00
+  [1180/1236] 105.3 min, gate on this tile 0.0e+00
+  [1190/1236] 106.2 min, gate on this tile 0.0e+00
+  [1200/1236] 107.1 min, gate on this tile 0.0e+00
+  [1210/1236] 108.0 min, gate on this tile 0.0e+00
+  [1220/1236] 108.9 min, gate on this tile 0.0e+00
+  [1230/1236] 109.8 min, gate on this tile 0.0e+00
+  [1236/1236] 110.3 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/ctx_loveda_2048
+######## 2 window 1536, arms f,c  Thu Oct 22 10:03:50 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  split val: 1669 tiles from data/LoveDA/img_dir/val
+1669 tiles, classes ['background', 'building', 'road', 'water', 'barren', 'forest', 'agricultural'], bg_idx 0 (background), tau 0.5, queries 11
+  layout /home/priyanshu/FreeTraining-OVSS/results/context_check/loveda_map.json (sha256 6b0440d4268a): 1664 tiles placed in 11 components; 5 not placed
+1236 interior tiles (eligible window 2048); sampled 1236 (all per source image)
+  [10/1236] 0.7 min, gate on this tile 0.0e+00
+  [20/1236] 1.3 min, gate on this tile 0.0e+00
+  [30/1236] 1.9 min, gate on this tile 0.0e+00
+  [40/1236] 2.4 min, gate on this tile 0.0e+00
+  [50/1236] 2.9 min, gate on this tile 0.0e+00
+  [60/1236] 3.5 min, gate on this tile 0.0e+00
+  [70/1236] 4.0 min, gate on this tile 0.0e+00
+  [80/1236] 4.6 min, gate on this tile 0.0e+00
+  [90/1236] 5.1 min, gate on this tile 0.0e+00
+  [100/1236] 5.6 min, gate on this tile 0.0e+00
+  [110/1236] 6.2 min, gate on this tile 0.0e+00
+  [120/1236] 6.7 min, gate on this tile 0.0e+00
+  [130/1236] 7.3 min, gate on this tile 0.0e+00
+  [140/1236] 7.8 min, gate on this tile 0.0e+00
+  [150/1236] 8.4 min, gate on this tile 0.0e+00
+  [160/1236] 8.9 min, gate on this tile 0.0e+00
+  [170/1236] 9.4 min, gate on this tile 0.0e+00
+  [180/1236] 10.0 min, gate on this tile 0.0e+00
+  [190/1236] 10.6 min, gate on this tile 0.0e+00
+  [200/1236] 11.1 min, gate on this tile 0.0e+00
+  [210/1236] 11.6 min, gate on this tile 0.0e+00
+  [220/1236] 12.2 min, gate on this tile 0.0e+00
+  [230/1236] 12.7 min, gate on this tile 0.0e+00
+  [240/1236] 13.6 min, gate on this tile 0.0e+00
+  [250/1236] 14.1 min, gate on this tile 0.0e+00
+  [260/1236] 14.7 min, gate on this tile 0.0e+00
+  [270/1236] 15.2 min, gate on this tile 0.0e+00
+  [280/1236] 15.7 min, gate on this tile 0.0e+00
+  [290/1236] 16.3 min, gate on this tile 0.0e+00
+  [300/1236] 16.8 min, gate on this tile 0.0e+00
+  [310/1236] 17.4 min, gate on this tile 0.0e+00
+  [320/1236] 17.9 min, gate on this tile 0.0e+00
+  [330/1236] 18.4 min, gate on this tile 0.0e+00
+  [340/1236] 19.0 min, gate on this tile 0.0e+00
+  [350/1236] 19.5 min, gate on this tile 0.0e+00
+  [360/1236] 20.1 min, gate on this tile 0.0e+00
+  [370/1236] 20.6 min, gate on this tile 0.0e+00
+  [380/1236] 21.1 min, gate on this tile 0.0e+00
+  [390/1236] 21.7 min, gate on this tile 0.0e+00
+  [400/1236] 22.2 min, gate on this tile 0.0e+00
+  [410/1236] 22.7 min, gate on this tile 0.0e+00
+  [420/1236] 23.3 min, gate on this tile 0.0e+00
+  [430/1236] 23.8 min, gate on this tile 0.0e+00
+  [440/1236] 24.3 min, gate on this tile 0.0e+00
+  [450/1236] 24.9 min, gate on this tile 0.0e+00
+  [460/1236] 25.4 min, gate on this tile 0.0e+00
+  [470/1236] 26.0 min, gate on this tile 0.0e+00
+  [480/1236] 26.5 min, gate on this tile 0.0e+00
+  [490/1236] 27.0 min, gate on this tile 0.0e+00
+  [500/1236] 27.6 min, gate on this tile 0.0e+00
+  [510/1236] 28.1 min, gate on this tile 0.0e+00
+  [520/1236] 28.7 min, gate on this tile 0.0e+00
+  [530/1236] 29.2 min, gate on this tile 0.0e+00
+  [540/1236] 29.7 min, gate on this tile 0.0e+00
+  [550/1236] 30.3 min, gate on this tile 0.0e+00
+  [560/1236] 30.8 min, gate on this tile 0.0e+00
+  [570/1236] 31.3 min, gate on this tile 0.0e+00
+  [580/1236] 31.9 min, gate on this tile 0.0e+00
+  [590/1236] 32.4 min, gate on this tile 0.0e+00
+  [600/1236] 33.0 min, gate on this tile 0.0e+00
+  [610/1236] 33.5 min, gate on this tile 0.0e+00
+  [620/1236] 34.0 min, gate on this tile 0.0e+00
+  [630/1236] 34.6 min, gate on this tile 0.0e+00
+  [640/1236] 35.1 min, gate on this tile 0.0e+00
+  [650/1236] 35.6 min, gate on this tile 0.0e+00
+  [660/1236] 36.2 min, gate on this tile 0.0e+00
+  [670/1236] 36.7 min, gate on this tile 0.0e+00
+  [680/1236] 37.3 min, gate on this tile 0.0e+00
+  [690/1236] 37.8 min, gate on this tile 0.0e+00
+  [700/1236] 38.3 min, gate on this tile 0.0e+00
+  [710/1236] 38.9 min, gate on this tile 0.0e+00
+  [720/1236] 39.4 min, gate on this tile 0.0e+00
+  [730/1236] 39.9 min, gate on this tile 0.0e+00
+  [740/1236] 40.5 min, gate on this tile 0.0e+00
+  [750/1236] 41.0 min, gate on this tile 0.0e+00
+  [760/1236] 41.5 min, gate on this tile 0.0e+00
+  [770/1236] 42.3 min, gate on this tile 0.0e+00
+  [780/1236] 42.8 min, gate on this tile 0.0e+00
+  [790/1236] 43.3 min, gate on this tile 0.0e+00
+  [800/1236] 43.9 min, gate on this tile 0.0e+00
+  [810/1236] 44.4 min, gate on this tile 0.0e+00
+  [820/1236] 45.0 min, gate on this tile 0.0e+00
+  [830/1236] 45.5 min, gate on this tile 0.0e+00
+  [840/1236] 46.1 min, gate on this tile 0.0e+00
+  [850/1236] 46.6 min, gate on this tile 0.0e+00
+  [860/1236] 47.2 min, gate on this tile 0.0e+00
+  [870/1236] 47.7 min, gate on this tile 0.0e+00
+  [880/1236] 48.3 min, gate on this tile 0.0e+00
+  [890/1236] 48.9 min, gate on this tile 0.0e+00
+  [900/1236] 49.4 min, gate on this tile 0.0e+00
+  [910/1236] 50.0 min, gate on this tile 0.0e+00
+  [920/1236] 50.5 min, gate on this tile 0.0e+00
+  [930/1236] 51.1 min, gate on this tile 0.0e+00
+  [940/1236] 51.6 min, gate on this tile 0.0e+00
+  [950/1236] 52.2 min, gate on this tile 0.0e+00
+  [960/1236] 52.8 min, gate on this tile 0.0e+00
+  [970/1236] 53.3 min, gate on this tile 0.0e+00
+  [980/1236] 53.9 min, gate on this tile 0.0e+00
+  [990/1236] 54.6 min, gate on this tile 0.0e+00
+  [1000/1236] 55.2 min, gate on this tile 0.0e+00
+  [1010/1236] 55.7 min, gate on this tile 0.0e+00
+  [1020/1236] 56.2 min, gate on this tile 0.0e+00
+  [1030/1236] 56.8 min, gate on this tile 0.0e+00
+  [1040/1236] 57.4 min, gate on this tile 0.0e+00
+  [1050/1236] 57.9 min, gate on this tile 0.0e+00
+  [1060/1236] 58.5 min, gate on this tile 0.0e+00
+  [1070/1236] 59.0 min, gate on this tile 0.0e+00
+  [1080/1236] 59.5 min, gate on this tile 0.0e+00
+  [1090/1236] 60.1 min, gate on this tile 0.0e+00
+  [1100/1236] 60.6 min, gate on this tile 0.0e+00
+  [1110/1236] 61.2 min, gate on this tile 0.0e+00
+  [1120/1236] 61.7 min, gate on this tile 0.0e+00
+  [1130/1236] 62.3 min, gate on this tile 0.0e+00
+  [1140/1236] 62.8 min, gate on this tile 0.0e+00
+  [1150/1236] 63.4 min, gate on this tile 0.0e+00
+  [1160/1236] 63.9 min, gate on this tile 0.0e+00
+  [1170/1236] 64.5 min, gate on this tile 0.0e+00
+  [1180/1236] 65.0 min, gate on this tile 0.0e+00
+  [1190/1236] 65.6 min, gate on this tile 0.0e+00
+  [1200/1236] 66.1 min, gate on this tile 0.0e+00
+  [1210/1236] 66.7 min, gate on this tile 0.0e+00
+  [1220/1236] 67.2 min, gate on this tile 0.0e+00
+  [1230/1236] 67.8 min, gate on this tile 0.0e+00
+  [1236/1236] 68.1 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/ctx_loveda_1536
+######## 3 score, commit, push  Thu Oct 22 11:12:06 AM IST 2026
+# LoveDA: context for SAM 3 from a reassembled layout
+
+1236 tiles in 4 components, jackknife over 102 spatial blocks of 4×4 tiles. Run 1: window 2048 (eligible 2048); run 2: /home/priyanshu/outputs/ctx_loveda_1536.
+
+## Gates
+
+| gate | |
+|---|---|
+| layout file matches the run, every tile placed | ✅ |
+| run complete (1236 of 1236) | ✅ |
+| G own decision rule | 0.0e+00 ✅ |
+| G-t run 2 on the same tiles and labels | ✅ |
+| G run 2 | ✅ |
+| G0 arm a vs recorded cache (real-class mIoU, ±0.5) | 47.80 vs 47.80 on 1236 tiles ✅ |
+
+## Scorecard
+
+| | prediction | measured | |
+|---|---|---|---|
+| L1 | content gain c − f > 0, CI > 0 (window 2048) | +2.19 [+0.94, +3.44] | ✅ |
+| L2 | deployed window beats the tile alone: c − a > 0, CI > 0 (window 2048) | +0.67 [-0.76, +2.09] | ⛔ |
+| L3 | the 1536 window beats the tile alone: c2 − a > 0, CI > 0 | +0.93 [-0.16, +2.02] | ⛔ |
+| L4 | the flat 2048 surround costs: f − a < 0, CI < 0 | -1.52 [-2.34, -0.71] | ✅ |
+| L5 | c − f > 0 in all but at most one of the 4 components (and ≥ 3) | c0 +1.98; c1 +0.44; c5 +3.10; c7 +2.65 | ✅ |
+
+**Branch:** ⚠️ L1 holds, L2 and L3 fail: on LoveDA the neighbourhood carries information but a window that contains it costs more resolution than it returns. Report as content gain only, not as a protocol gain.
+
+## Real-class mIoU (catch-all excluded) and full mIoU
+
+| arm | real-class | full |
+|---|---|---|
+| a | 47.80 | 47.76 |
+| f | 46.28 | 44.77 |
+| c | 48.47 | 45.50 |
+| f2 | 47.01 | 46.47 |
+| c2 | 48.73 | 46.78 |
+
+| difference | real-class [95% CI] | full [95% CI] | inner region (≥ 128 px from the tile edge) |
+|---|---|---|---|
+| c-a | +0.67 [-0.76, +2.09] | -2.26 [-3.98, -0.54] | +0.32 [-1.13, +1.76] |
+| c-f | +2.19 [+0.94, +3.44] | +0.72 [-0.63, +2.08] | +1.90 [+0.62, +3.18] |
+| f-a | -1.52 [-2.34, -0.71] | -2.99 [-3.89, -2.09] | -1.59 [-2.48, -0.69] |
+| c2-a | +0.93 [-0.16, +2.02] | -0.98 [-2.25, +0.29] | +0.51 [-0.63, +1.66] |
+| c2-f2 | +1.72 [+0.60, +2.84] | +0.31 [-0.95, +1.56] | +1.38 [+0.16, +2.61] |
+| f2-a | -0.79 [-1.56, -0.01] | -1.29 [-2.02, -0.56] | -0.87 [-1.71, -0.03] |
+| c2-c | +0.26 [-0.54, +1.07] | +1.28 [+0.45, +2.11] | +0.20 [-0.62, +1.02] |
+
+## Per component (point estimates, real-class)
+
+| component | tiles | c-a | c-f | f-a | c2-a | c2-f2 | f2-a | c2-c |
+|---|---|---|---|---|---|---|---|---|
+| c0 | 238 | -0.11 | +1.98 | -2.10 | +0.64 | +1.57 | -0.93 | +0.75 |
+| c1 | 525 | +1.83 | +0.44 | +1.39 | +3.32 | +2.65 | +0.67 | +1.50 |
+| c5 | 221 | +2.63 | +3.10 | -0.47 | +2.18 | +2.96 | -0.77 | -0.44 |
+| c7 | 252 | +0.56 | +2.65 | -2.10 | +0.70 | +1.84 | -1.14 | +0.14 |
+
+## Cluster-unit sensitivity (B×B blocks; 0 = whole component)
+
+| B | clusters | c-a | c-f | f-a | c2-a | c2-f2 | f2-a | c2-c |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 332 | +0.67 [-0.44, +1.77] | +2.19 [+1.11, +3.27] | -1.52 [-2.20, -0.85] | +0.93 [+0.09, +1.77] | +1.72 [+0.85, +2.59] | -0.79 [-1.41, -0.16] | +0.26 [-0.46, +0.99] |
+| 4 | 102 | +0.67 [-0.76, +2.09] | +2.19 [+0.94, +3.44] | -1.52 [-2.34, -0.71] | +0.93 [-0.16, +2.02] | +1.72 [+0.60, +2.84] | -0.79 [-1.56, -0.01] | +0.26 [-0.54, +1.07] |
+| 8 | 30 | +0.67 [-1.47, +2.80] | +2.19 [+0.45, +3.93] | -1.52 [-2.70, -0.35] | +0.93 [-0.59, +2.45] | +1.72 [+0.42, +3.02] | -0.79 [-1.60, +0.02] | +0.26 [-0.77, +1.30] |
+| 0 | 4 | +0.67 [-3.03, +4.36] | +2.19 [-1.18, +5.56] | -1.52 [-4.29, +1.24] | +0.93 [-1.04, +2.90] | +1.72 [-1.00, +4.43] | -0.79 [-2.50, +0.92] | +0.26 [-1.77, +2.30] |
+
+## Rural / urban (descriptive, NOT pre-registered as a prediction)
+
+| domain | tiles | c-a | c-f | f-a | c2-a | c2-f2 | f2-a | c2-c |
+|---|---|---|---|---|---|---|---|---|
+| rural | 763 | -0.67 | +0.48 | -1.15 | +0.52 | +0.88 | -0.36 | +1.19 |
+| urban | 473 | +1.62 | +2.98 | -1.36 | +1.40 | +2.40 | -1.00 | -0.22 |
+
+## Per-class IoU
+
+| class | a | f | c | f2 | c2 |
+|---|---|---|---|---|---|
+| background *(catch-all)* | 47.52 | 35.75 | 27.68 | 43.22 | 35.05 |
+| building | 63.37 | 63.11 | 61.17 | 63.99 | 63.75 |
+| road | 53.38 | 53.30 | 57.68 | 53.48 | 56.66 |
+| water | 52.28 | 52.01 | 57.10 | 52.19 | 57.34 |
+| barren | 35.78 | 35.24 | 41.35 | 36.55 | 39.24 |
+| forest | 33.47 | 31.31 | 30.33 | 30.61 | 30.81 |
+| agricultural | 48.51 | 42.69 | 43.18 | 45.27 | 44.59 |
+

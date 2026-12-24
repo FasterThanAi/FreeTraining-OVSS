@@ -1,0 +1,93 @@
+% SOURCES: results/logit_adjust/SCORECARD.md, results/amortcal/SCORECARD.md, docs/PROJECT_HISTORY.md
+%==================================================================================================
+\section{Finishing the audit paper, and learned label-free calibration (6 November)}\label{sec:la}
+
+\subsection{Is the per-class scale just logit adjustment? (review point R5)}
+\meta{6 November, CPU on the recorded equal-calibration draws}{prereg/predict\_audit\_finish.md (\texttt{b3eb0ae})}{results/logit\_adjust/SCORECARD.md (\texttt{a2fb3d9})}
+\textbf{Why.} One reviewer asked for post-hoc logit adjustment (Menon et al., 2021) as a baseline. The question is
+real: $\arg\max_c w_c s_c = \arg\max_c (\log s_c + \log w_c)$, so lever~2 is an additive adjustment in log-score
+space. Menon's form fixes the offsets to $\tau\log\pi_c$ from class priors (one parameter), while lever~2 fits one
+offset per class. If the fitted scale were only prior correction, the paper would be claiming a known method.
+
+\textbf{Arms.} A as published; B = per-class thresholds (lever~1); C = B plus the per-class scale (lever~2);
+LA1 = Menon with $t = 1$ on top of B; LAt = Menon with $t$ fitted on the calibration tiles; LAp = Menon with the
+prior taken from the published model's own \emph{predictions} (label-free prior, one fitted $t$). Gate G1: A, B, C
+reproduce the record on every cell (passed on all 9 cells).
+
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r r r@{}}\toprule
+cell & A & B & C & LA1 & LAt & LAp & C $-$ LAt & LAt $-$ B\\\midrule
+LoveDA SegEarth-OV3 & 47.68 & 48.79 & 49.89 & 43.16 & 48.74 & 48.87 & +1.15 & $-0.05$\\
+Potsdam SegEarth-OV3 & 65.98 & 66.71 & 72.29 & 66.06 & 66.77 & 69.48 & +5.53 & +0.06\\
+Vaihingen SegEarth-OV3 & 71.62 & 73.79 & 74.15 & 73.55 & 73.93 & 73.95 & +0.21 & +0.14\\
+UAVid SegEarth-OV3 & 57.15 & 58.17 & 64.82 & 48.01 & 58.18 & 64.27 & +6.65 & +0.01\\
+DLRSD SegEarth-OV3 & 37.90 & 39.50 & 43.74 & 35.99 & 39.03 & 42.47 & +4.72 & $-0.47$\\
+LoveDA ProC-SAM3 & 47.03 & 48.35 & 49.78 & 43.32 & 48.99 & 48.81 & +0.79 & +0.64\\
+Potsdam ProC-SAM3 & 66.60 & 66.48 & 72.08 & 65.91 & 66.35 & 68.48 & +5.72 & $-0.12$\\
+Potsdam ConInfer & 53.33 & 55.64 & 57.33 & 51.95 & 55.63 & 55.58 & +1.70 & $-0.01$\\
+Potsdam SegEarth-OV & 53.38 & 56.20 & 59.12 & 20.13 & 56.19 & 56.19 & +2.92 & $-0.00$\\\bottomrule
+\end{tabular}\captionof{table}{Logit adjustment against the per-class scale, land-cover mIoU, mean of three draws.}
+\end{center}
+
+\begin{preds}
+LA1 & C $-$ LAt $\ge +0.5$, C ahead in every draw, on $\ge 3$ of 5 & 4 of 5 (LoveDA, Potsdam, UAVid, DLRSD) & \ok\\
+LA2 & LAt $-$ B $< +0.5$ on $\ge 4$ of 5 & 5 of 5 & \ok\\
+LA3 & (LAt $-$ B)/(C $-$ B) largest on LoveDA & largest on Vaihingen (0.40) & \no\\
+LA4 & LA1 $-$ B $< 0$ on $\ge 3$ of 5 & 5 of 5 & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome}
+The fitted scale is mostly \emph{not} class-prior correction: it beats fitted-$t$ logit adjustment by +0.21
+(Vaihingen) to +6.65 (UAVid), and LAt adds $-0.47$ to +0.14 over thresholds. Menon with $t=1$ is below thresholds
+on all five datasets ($-10.16$ to $-0.24$): it demotes frequent classes (UAVid tree, a quarter of the pixels,
+collapses). Descriptive, not a prediction: the label-free prior from the model's own predictions (LAp) reaches
+64.27 against the scale's 64.82 on UAVid, and part of the scale's gain on Potsdam and DLRSD. Logit adjustment
+became a baseline row (Table~\texttt{la}) in the audit paper.
+\end{finding}
+
+\subsection{The cost of the context window (review point R6)}
+\meta{6 November, GPU, 60 tiles per dataset}{prereg/predict\_audit\_finish.md part B}{results/cost/, results/logit\_adjust/SCORECARD.md part B}
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r r@{}}\toprule
+dataset & s/tile a & s/tile c & c / a & peak MB a & peak MB c & encoder passes a / c\\\midrule
+Potsdam & 0.580 & 0.630 & 1.09 & 5548 & 5813 & 1 / 1\\
+Vaihingen & 0.584 & 0.639 & 1.10 & 5568 & 5919 & 1 / 1\\\bottomrule
+\end{tabular}\end{center}
+The window costs about 10\% more time per tile and 0.3 GB more memory, with one encoder pass either way (RTX 2000
+Ada at 70 W). Fitting lever~1 takes under a second; lever~2 takes 1--14 minutes of CPU per draw. Both results went
+into the audit paper (macros \texttt{numbers\_finish.tex} from \texttt{scripts/make\_finish\_macros.py}; 21 pages then).
+
+\subsection{Idea 1: learned zero-target-label calibration}\label{sec:amortcal}
+\meta{6 November, CPU, recorded caches}{prereg/predict\_amortcal.md}{results/amortcal/SCORECARD.md (\texttt{5f4ce36})}
+\textbf{Why.} The threshold law says the IoU-optimal threshold sits where a class's local precision equals
+IoU/(1+IoU). If the local-precision curve could be predicted without labels, the threshold would follow. Four
+hand-made estimators had failed; this tests a learned one.
+
+\textbf{Design.} A $k$-nearest-neighbour model ($k = 10$) maps a class's \emph{unlabelled} score histogram to its
+local-precision curve. It is trained on the labelled cells of the other datasets (leave one dataset out) and applied
+to the held-out dataset; the threshold follows from the law with $K = N(0)$. Controls: ridge regression, and two
+identity nulls (N0, N1). 49 cells (dataset $\times$ method), 11 absent; gate VA exact on all 147 draws.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}l r l l r@{}}\toprule
+held-out dataset & cells & curve error kNN / ridge / N0 / N1 & gain over A: kNN / oracle curve & labelled B $-$ A\\\midrule
+LoveDA & 13 & 0.190 / 0.184 / 0.178 / 0.183 & +0.58 / +3.37 & +4.21\\
+Potsdam & 14 & 0.202 / 0.232 / 0.204 / 0.230 & +0.81 / +2.44 & +2.49\\
+Vaihingen & 7 & 0.181 / 0.188 / 0.192 / 0.186 & +0.30 / +3.59 & +5.03\\
+UAVid & 7 & 0.222 / 0.234 / 0.238 / 0.248 & +0.70 / +2.88 & +3.16\\
+DLRSD & 8 & 0.203 / 0.460 / 0.190 / 0.185 & +0.89 / +2.46 & +2.50\\\bottomrule
+\end{tabular}\end{center}
+\begin{preds}
+P1 \(\star\) & curve error $\le 0.05$ on $\ge 3$ of 5 held-out datasets & 0 of 5 & \no\\
+P2 \(\star\) & gain over A $> 0$ on $\ge 2/3$ of cells and median $\ge \frac12$ median(B $-$ A) & 41 of 49; median +0.64 vs +1.60 & \no\\
+P3 & kNN error below both nulls on $\ge 4$ of 5 & 3 of 5 & \no\\
+P4 & trained on CLIP cells only: gain $> 0$ on $\ge 4$ of 7 SAM~3 cells & 3 of 7 (Potsdam SegEarth-OV3 $-3.30$) & \no\\
+P5 & cells losing more than 1.0: at most 10\% & 1 of 49 & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: closed}
+Unlabelled score histograms do not determine a class's precision curve across datasets. The curve error is
+0.18--0.22 everywhere against a bar of 0.05, and the identity null is about as good. The learned calibration is
+usually positive but small (median +0.64 against the +1.60 bar), and only one cell loses more than a point. The
+oracle-curve column shows the threshold rule itself is not the problem: with the true curve it recovers most of the
+labelled gain. This adds a learned estimator to the four hand-made ones; label-free calibration stays closed, and no
+second model is tried (pre-registered).
+\end{finding}

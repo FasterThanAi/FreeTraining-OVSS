@@ -1,0 +1,429 @@
+% Levers + context paper, WACV 2027 author kit (wacv.sty).
+% Review copy (anonymous, line numbers) by default. Camera-ready preview with names:
+%   pdflatex -jobname=main_camera "\def\camera{}\input{main}"
+% Every number is transcribed from a results file in the repository; sources are noted in comments.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\ifdefined\camera\usepackage{wacv}\else\usepackage[review,applications]{wacv}\fi
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{wacvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=wacvblue]{hyperref}
+
+\def\wacvPaperID{39}
+\def\confName{CV4EO}
+\def\confYear{2027}
+
+\newcommand{\miou}{mIoU}
+\newcommand{\rA}{\textsc{A}}
+\newcommand{\rB}{\textsc{B}}
+\newcommand{\rC}{\textsc{C}}
+\newcommand{\pmsd}[1]{\,{\scriptsize$\pm$#1}}
+
+\title{One Threshold Is the Wrong Shape: Per-Class Calibration and Tile Context\\
+for Training-Free Open-Vocabulary Segmentation of Remote Sensing Imagery}
+% Printed only in the camera-ready build; the review copy is anonymous (wacv.sty).
+\author{Priyanshu Kumar\\
+{\tt\small rishucoder64@gmail.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Training-free open-vocabulary segmentation pipelines for remote sensing end with one global confidence
+threshold: below it, a pixel is assigned to a catch-all class. On LoveDA, a reproduced SAM\,3 pipeline
+(SegEarth-OV3) assigns 29.68\% of all real land-cover pixels to that catch-all, and lowering the global
+threshold to recover them costs 5.54 mIoU. We show that the threshold has the wrong \emph{shape}, not the wrong
+level: the best single threshold is worth +0.04 mIoU, while one threshold per class is worth +1.46. We study two
+per-class levers fitted on about 200 labelled tiles, with no weights trained: a per-class threshold that acts
+after the argmax, fitted exactly because the objective separates by class, and a per-class score scale that
+acts at the argmax and reaches pixels no threshold can. Verified end to end with the unmodified evaluation code on
+five datasets, the two levers raise mIoU by +1.37 (LoveDA), +5.67 (Potsdam), +2.26 (Vaihingen), +6.69 (UAVid)
+and +7.15 (DLRSD), and recover discarded pixels at 79\% precision where lowering the global threshold reaches
+37\%. The per-class threshold transfers to a CLIP pipeline on both datasets tested, the scale on one. Separately, we show that the 512-pixel tiling of the ISPRS
+benchmarks hides context SAM\,3 can use: scoring each tile inside its real neighbourhood raises mIoU by +4.25 on
+Potsdam and +2.82 on Vaihingen with no labels at all; controls attribute the gain to the true neighbourhood
+rather than input scale, and it adds to the levers (Potsdam 57.6 $\to$ 65.8).
+\end{abstract}
+
+%-------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Open-vocabulary semantic segmentation (OVSS) assigns every pixel one of a list of class names given at inference.
+For remote sensing it promises land-cover maps for any taxonomy without dense labels, and \emph{training-free}
+pipelines built on frozen vision-language models now report strong numbers: CLIP-based
+methods~\cite{maskclip,sclip,gem,clearclip,naclip,segearthov}, context-aware CLIP~\cite{coninfer}, and SAM\,3-based
+pipelines~\cite{sam3,segearthov3,procsam3,cocosam3}. They share a final step: the class with the highest score wins, and if that
+score is below a threshold $\tau$ the pixel is assigned to a catch-all class (\emph{background},
+\emph{clutter}). The threshold is a single number tuned per dataset by the authors, \eg SegEarth-OV3 uses
+$\tau{=}0.5$ on LoveDA and $0.1$ on Potsdam~\cite{segearthov3}.
+
+That single number decides a lot. In a reproduced SegEarth-OV3 on LoveDA, 29.68\% of all real land-cover pixels
+end in the catch-all, three times more than are confused with another real class. Lowering $\tau$ to $0.1$
+recovers two thirds of them, but costs 5.54 mIoU: it gains 1 correct pixel for every 1.73 wrong
+ones. The residual is real, but a global knob cannot reach it selectively.
+
+We show why: the classes need thresholds that differ in \emph{direction}, not just in size. \emph{Water} on
+LoveDA is right 89.5\% of the time it fires but finds only 54.7\% of the water present, so it wants a lower
+threshold; \emph{road} wants a higher one. We study two per-class levers and one change of input:
+
+\begin{itemize}
+\item \textbf{Lever 1, a per-class threshold}, acting after the argmax. With the argmax fixed, a pixel predicted
+$c$ either clears $\tau_c$ or goes to the catch-all, so the objective separates by class and a coordinate search
+is exact. It is fitted on about 200 labelled tiles, the same kind of supervision already spent to tune the
+published $\tau$.
+\item \textbf{Lever 2, a per-class score scale}, acting at the argmax. It reaches pixels a threshold cannot: those
+another class already won (on Potsdam, \emph{tree} 37.9 $\to$ 59.1 IoU).
+\item \textbf{Tile context}, acting on the input. The ISPRS benchmarks ship 512-pixel crops of larger
+orthophotos; scoring each tile inside its real neighbourhood gives SAM\,3 context it otherwise never sees.
+\end{itemize}
+
+\noindent Both levers are verified end to end on five datasets (\cref{fig:chain}) and measured on a second
+pipeline (ConInfer, CLIP). Context is verified on the two datasets that ship orthophotos, with controls that separate
+the neighbourhood from input scale, and it adds to the levers. No model weights are trained anywhere; the levers are
+training-free but not label-free, and context needs no labels.
+
+%-------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Training-free OVSS.} MaskCLIP~\cite{maskclip} extracts dense predictions from CLIP~\cite{clip};
+SCLIP~\cite{sclip}, GEM~\cite{gem}, ClearCLIP~\cite{clearclip} and NACLIP~\cite{naclip} modify its last
+attention block, and ProxyCLIP~\cite{proxyclip} borrows attention from a vision foundation model. In remote sensing, SegEarth-OV~\cite{segearthov} adds feature upsampling and global-bias
+removal, ConInfer~\cite{coninfer} fuses CLIP scores with per-scene DINOv3 context, and
+SegEarth-OV3~\cite{segearthov3} uses SAM\,3's~\cite{sam3} semantic and instance heads with a presence gate.
+Two 2026 SAM\,3 follow-ups improve the scores themselves: ProC-SAM3~\cite{procsam3} expands each class name into a
+calibrated prompt pool, and CoCo-SAM3~\cite{cocosam3} puts per-class evidence on a comparable scale using
+intermediate encoder features and merges synonym prompts, without labels. OVRSISBench~\cite{ovrsisbench} unifies
+remote-sensing benchmarks and taxonomies. All of these pipelines still end in a single global threshold; our levers
+change only that decision rule, with labels, and are orthogonal to changes of the evidence.
+
+\paragraph{Calibration and thresholds.} Post-hoc calibration of classifier scores~\cite{guo2017,zadrozny2002,kull2019}
+and F-measure-optimal thresholds~\cite{lipton2014} are classical, and per-class logit adjustment is standard in
+long-tail recognition~\cite{logitadjust}. We do not claim these families as new. Our point is where they act in a thresholded open-vocabulary
+pipeline, that the threshold family is fitted exactly, and what they recover there.
+
+\paragraph{Context at inference.} Predicting on a larger window and keeping the centre is the overlap-tile
+strategy of U-Net~\cite{unet}, standard in supervised remote-sensing inference. The technique is not ours; the
+finding that training-free OVSS benchmarks discard this context, and what it is worth, is.
+
+%-------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  box/.style={draw=#1!65!black, fill=#1!8, rounded corners=2pt, line width=0.6pt, align=center, inner sep=2.5pt},
+  box/.default=gray, arr/.style={->, line width=0.6pt, gray!70!black}]
+\node[box=blue, text width=1.45cm] (in) at (0,0) {tile, or tile in its\\ true neighbourhood\\ \textbf{(context)}};
+\node[box, text width=1.15cm, right=0.22cm of in] (m) {frozen\\SAM\,3 or CLIP};
+\node[box, text width=0.85cm, right=0.22cm of m] (s) {scores\\$s_c(x)$};
+\node[box=teal, text width=2.15cm, right=0.22cm of s, yshift=0.45cm] (l2) {\textbf{lever 2}\\ $\hat c{=}\arg\max_c w_c s_c$};
+\node[box=orange, text width=2.15cm, below=0.22cm of l2] (l1) {\textbf{lever 1}\\ keep if $s_{\hat c}{\ge}\tau_{\hat c}$};
+\draw[arr] (in) -- (m); \draw[arr] (m) -- (s); \draw[arr] (s.east) -- (l2.west); \draw[arr] (l2) -- (l1);
+\node[box=red, text width=6.2cm, below=0.25cm of l1.south east, anchor=north east] (cal)
+  {$\tau_c$, $w_c$ fitted on $\sim$200 labelled tiles $\cdot$ no weights trained $\cdot$ published rule: $w_c{=}1$, $\tau_c{=}\tau$};
+\end{tikzpicture}
+\caption{\textbf{The pipeline and where each change acts.} Context changes the input; lever 2 changes which
+class wins; lever 1 decides whether the winner is kept. The threshold always reads the raw score.}
+\label{fig:method}
+\end{figure}
+
+\paragraph{The decision rule.} A pipeline gives, per pixel $x$, a score $s_c(x)$ for each of $N$ classes
+(for SegEarth-OV3, the fused semantic/instance score times the presence score). We write the rule as
+\begin{equation}
+\hat y(x)=\begin{cases}\hat c=\arg\max_c\, w_c\,s_c(x) & \text{if } s_{\hat c}(x)\ge \tau_{\hat c},\\
+b & \text{otherwise,}\end{cases}
+\label{eq:rule}
+\end{equation}
+with $b$ the catch-all. The published rule is $w_c{=}1$, $\tau_c{=}\tau$. We call it rung \rA; rung \rB{} fits
+the $\tau_c$ (lever 1); rung \rC{} fits the $w_c$ as well (lever 2). The threshold reads the \emph{raw} score:
+a scale applied after the argmax would only reparametrize $\tau$, so this keeps $w$ confined to changing which
+class wins.
+
+\paragraph{Lever 1 is fitted exactly.} With the argmax fixed, a pixel predicted $c$ either clears $\tau_c$ or
+becomes $b$; it can never become another real class. Hence the true positives, false positives and false
+negatives of each real class depend on $\tau_c$ alone, and real-class \miou{} is a sum of one-variable terms.
+Coordinate ascent over a 201-point grid on $[0,1]$, started from the best global threshold, is therefore exact
+rather than greedy (in all 19 class sweeps we checked, moving one class's threshold left every other class's IoU
+unchanged to $10^{-6}$), and
+costs $201N$ evaluations rather than $201^N$. The search runs on a per-tile histogram of (true class, predicted
+class, score bin), so a fit takes seconds on a CPU.
+
+\paragraph{Lever 2.} The scales are searched on an 11-point logarithmic grid over $[0.4, 2.5]$ by coordinate
+ascent, refitting all thresholds inside every trial, and renormalized to geometric mean one, since only ratios
+affect an argmax. Unlike lever 1, this search is a heuristic: scales move pixels between classes.
+
+\paragraph{Objective.} Both levers maximize \miou{} over the \emph{real} classes. Optimizing full \miou{} lets
+the search buy the metric by repairing an over-predicted catch-all while land cover gets worse. Full \miou{} is
+still what we report.
+
+\paragraph{Tile context.} Potsdam and Vaihingen tiles are 512-pixel crops of larger orthophotos, and SAM\,3
+resizes every input to 1008 pixels. Instead of the isolated tile, we give the model the real 1024-pixel window of
+the orthophoto centred on the tile, and crop the prediction back, so every arm scores exactly the same pixels
+with the same compute per forward pass. No labels cross a tile boundary. Three controls hold position and scale
+fixed and change only the surroundings: mirror padding (\textbf{b}), a flat colour (\textbf{f}), and real
+imagery from a \emph{different} orthophoto of the same city (\textbf{e}).
+
+%-------------------------------------------------------------------------
+\section{Experimental setup}
+\label{sec:setup}
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2.2pt}
+\caption{\textbf{Datasets and baseline reproduction} (SegEarth-OV3, full \miou, published configuration).}
+\label{tab:data}
+\begin{tabular}{lrrlrrr}\toprule
+Dataset & tiles & cls & catch-all & $\tau$ & published & ours\\\midrule
+LoveDA~\cite{loveda} & 1669 & 7 & backgr.\ 36.1\% & 0.5 & 47.4 & 47.38\\
+Potsdam~\cite{potsdam} & 2016 & 6 & clutter 4.3\% & 0.1 & 57.8 & 57.83\\
+Vaihingen~\cite{vaihingen} & 398 & 6 & clutter 0.9\% & 0.1 & 60.8 & 60.76\\
+UAVid~\cite{uavid} & 70 & 7 & clutter 16.2\% & 0.3 & 54.7 & 56.86\\
+DLRSD~\cite{dlrsd} & 2100 & 17 & none & 0.1 & -- & 37.89\\
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{Datasets and baseline.} \Cref{tab:data} lists the five datasets: a mixed urban/rural satellite set
+with a large catch-all (LoveDA), two very-high-resolution aerial sets (Potsdam RGB, Vaihingen infrared--red--green),
+oblique UAV frames (UAVid; 200 real training frames plus 70 validation frames), and a 17-class scene dataset with
+\emph{no} catch-all (DLRSD), where a discarded pixel is simply lost. The baseline is SegEarth-OV3 with its
+released prompts and thresholds; it reproduces the published numbers to within 0.04 on LoveDA, Potsdam and
+Vaihingen. UAVid reproduces 2.16 \emph{above} the published value, for a reason we could not identify, and
+SegEarth-OV3 publishes no DLRSD number, so there we report our own baseline. As a second pipeline we use
+ConInfer~\cite{coninfer} (CLIP ViT-B/16 with DINOv3 context) at its own threshold, $\tau{=}0.8$ on LoveDA and
+$0.1$ on Potsdam; our LoveDA run is 2.34 below its published value, so we report only deltas on our run.
+
+\paragraph{Protocols.} The 5-fold estimates keep calibration and evaluation tiles disjoint and recompute the
+published-$\tau$ baseline on the same held-out tiles. Folds are group-disjoint where tiles are correlated (UAVid
+by flight, Potsdam by source image) and stratified by scene on DLRSD, where five classes occur in at most two of
+21 scene types. Vaihingen and UAVid are also fitted on their training split and applied unchanged to the whole
+validation split. Every headline is then verified \emph{end to end}: the fitted vectors are written to a config
+and the unmodified evaluation script is run on the held-out tiles (\cref{tab:e2e}). Every rung matched its
+cached prediction to within 0.07 mIoU.
+
+%-------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.0pt}
+\caption{\textbf{5-fold gains} in full \miou{} (mean\pmsd{sd}, folds with a positive gain). Lever 1 is
+\rB$-$\rA, lever 2 is \rC$-$\rB{} on top of it. \textbf{Bold}: the gain clears mean$-$2\,sd${>}0$.}
+\label{tab:cv}
+\begin{tabular}{llrrrr}\toprule
+pipeline & dataset & \multicolumn{2}{c}{lever 1} & \multicolumn{2}{c}{lever 2}\\\midrule
+\multirow{5}{*}{SAM\,3} & LoveDA & \textbf{+1.18}\pmsd{0.45} & 5/5 & \textbf{+1.16}\pmsd{0.19} & 5/5\\
+ & Potsdam & +0.59\pmsd{0.50} & 4/5 & \textbf{+4.86}\pmsd{0.35} & 5/5\\
+ & Vaihingen & \textbf{+2.02}\pmsd{0.89} & 5/5 & +0.60\pmsd{0.42} & 4/5\\
+ & UAVid (train) & \textbf{+1.34}\pmsd{0.39} & 5/5 & \textbf{+5.89}\pmsd{1.51} & 5/5\\
+ & DLRSD & \textbf{+2.37}\pmsd{0.63} & 5/5 & \textbf{+5.84}\pmsd{1.03} & 5/5\\\midrule
+\multirow{2}{*}{CLIP} & LoveDA & \textbf{+2.51}\pmsd{0.34} & 5/5 & $-$0.10\pmsd{0.14} & 1/5\\
+ & Potsdam & \textbf{+1.99}\pmsd{0.17} & 5/5 & \textbf{+1.77}\pmsd{0.12} & 5/5\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_chain.pdf}
+\caption{\textbf{Both levers, verified end to end} with the unmodified evaluation script on held-out tiles
+(Vaihingen and UAVid: fitted on the training split, applied to all validation tiles). Labels give the total gain
+\rA$\to$\rC.}
+\label{fig:chain}
+\end{figure}
+
+\paragraph{The threshold has the wrong shape, not the wrong level.} With the evaluation labels in hand, the best
+single global threshold improves LoveDA by +0.04 and DLRSD by +0.04, while the best per-class vector improves them
+by +1.46 and +2.99. On LoveDA the fitted thresholds span 0.175 to 0.675 against the published 0.5, in both
+directions (\cref{fig:method_res}a): four classes want a lower bar, two a higher one. A fit on 200 tiles captures
+81\% of the per-class bound on LoveDA and 79\% on DLRSD.
+
+\paragraph{Lever 1 is positive on every dataset and both pipelines} (\cref{tab:cv}), and clears the
+mean$-$2\,sd bar everywhere except SAM\,3 on Potsdam (4/5 folds). The gain is land cover, not the
+catch-all: on LoveDA five of the six real classes gain while \emph{background} moves $-$0.01 IoU, and \emph{water} alone gains
++6.78 as its threshold falls from 0.5 to 0.175--0.195 (\cref{fig:method_res}a,b). It also transfers to the CLIP pipeline, where it is larger
+(+2.51 on LoveDA, every class improving). It needs about 200 labelled tiles on LoveDA before every draw is positive,
+and only about 25 on ConInfer and UAVid (\cref{fig:method_res}c); below 50 tiles it can hurt.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{fig7_method.pdf}
+\caption{\textbf{Lever 1 on LoveDA.} (a) Fitted per-class thresholds against the published global $\tau{=}0.5$; the
+precision$-$recall gap of each class is given under its name. (b) Per-class IoU change, 5-fold mean and a single
+deployment run. (c) Gain against the number of labelled calibration tiles, mean, spread and worst of the draws; the
+dotted line is the per-class oracle.}
+\label{fig:method_res}
+\end{figure*}
+
+\paragraph{Lever 2 reaches what no threshold can.} A threshold cannot change an argmax, so it cannot take back a
+pixel another class already won. On Potsdam, \emph{tree} fires correctly 93\% of the time and finds only 39\% of the
+trees, yet lever 1 moves it by +0.32 IoU: its missing pixels were won by \emph{grass}. Lever 2 scales \emph{tree}
+up by about $4\times$ and lifts it from 37.9 to 59.1 IoU end to end; Potsdam gains +4.86 on top of lever 1. On UAVid
+the fit separates \emph{tree} (2.52) from \emph{vegetation} (0.38), the two green classes competing for the same
+pixels; on DLRSD seven classes gain more than 8 IoU each. On LoveDA the fit lowers \emph{background} to 0.41 and
+raises \emph{water} to 2.55, matching our measurement that every pixel the catch-all wins outright with a confident
+score is water. The size of lever 2 is dataset-dependent: from +0.60 (Vaihingen, not separable from fold noise) to
++5.89 (UAVid), and on the CLIP pipeline from $-$0.10 (LoveDA) to +1.77 (Potsdam).
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2.6pt}
+\caption{\textbf{End-to-end verification} with the unmodified evaluation script: full \miou{} at each rung and
+overall pixel accuracy (aAcc) at \rA{} and \rC. $^\dagger$: fitted on the training split, applied to all validation
+tiles. $^*$: cached value. LoveDA and Potsdam aAcc are computed from the cached scores of the same tiles,
+whose \miou{} matches the script within 0.06. \textbf{Bold}: best in the row for each metric.}
+\label{tab:e2e}
+\begin{tabular}{lrrrrr}\toprule
+dataset (tiles) & \rA & \rB & \rC & aAcc \rA & aAcc \rC\\\midrule
+LoveDA (1469) & 47.65 & 47.68 & \textbf{49.02} & \textbf{64.07} & 63.70\\
+Potsdam (1816) & 57.60 & 58.35 & \textbf{63.27} & 76.99 & \textbf{80.76}\\
+Vaihingen (398)$^\dagger$ & 60.76 & 62.74$^*$ & \textbf{63.02} & 81.26 & \textbf{84.08}\\
+UAVid (70)$^\dagger$ & 56.86 & 57.92 & \textbf{63.55} & 79.24 & \textbf{84.81}\\
+DLRSD (1701) & 37.27 & 39.04 & \textbf{44.42} & 58.94 & \textbf{65.78}\\
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{The picture improves, not only the class average.} Pixel accuracy, which a rare class cannot move, rises
+on four datasets (\cref{tab:e2e}). On LoveDA it falls by 0.37, and the per-class decomposition explains this exactly:
+the six real classes add +3.30 points while \emph{background}, 36\% of the pixels, loses 3.67 as pixels leave it. Over
+real-class pixels only, LoveDA's accuracy rises 60.89 $\to$ 66.06. On UAVid and DLRSD, lever 1 trades precision for recall and lever 2 pays the precision
+back, so the two together raise both (UAVid mean precision +0.60, recall +4.92).
+
+\paragraph{Recovered pixels are mostly right.} On LoveDA the share of real-class pixels sent to the catch-all falls
+29.25\% $\to$ 26.77\% (lever 1) $\to$ 25.01\% (both); of the pixels recovered, 79.2\% are correct, 0.26 wrong per right,
+against 36.6\% correct (1.73 wrong per right) for lowering the global threshold to 0.1. On Potsdam it falls 4.69\% $\to$
+3.64\% at 64.0\% correct. The recovery splits by direction: classes whose threshold moved down recover at 88--95\%
+correct, while \emph{road} and \emph{agricultural}, whose threshold moved up, recover almost nothing: there the rule
+trades recall for precision instead.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.6\linewidth]{fig8_qualitative.png}
+\caption{\textbf{Potsdam, published pipeline against both levers.} Rows: a typical tile, the mechanism at full strength
+(\emph{tree} recovered from \emph{grass}), a tile with nothing to fix, and a tile where the method loses 7.7 \miou{} by
+over-predicting \emph{tree}. The 5-fold gain is an average, and the failure row is kept on purpose.}
+\label{fig:qual}
+\end{figure*}
+
+%-------------------------------------------------------------------------
+\subsection{Tile context}
+\label{sec:context}
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.0pt}
+\caption{\textbf{Tile context} (full \miou, all tiles, published $\tau$, no labels). CIs: paired bootstrap over source
+orthophotos. Images: orthophotos improved by \textbf{c} over \textbf{a}.}
+\label{tab:ctx}
+\setlength{\tabcolsep}{2.5pt}\begin{tabular}{lrr}\toprule
+arm & Potsdam & Vaihingen\\\midrule
+\textbf{a} tile only (published) & 57.87 & 60.75\\
+\textbf{b} mirror-padded window & 54.12 & 57.40\\
+\textbf{f} flat colour around tile & 57.64 & 60.15\\
+\textbf{e} wrong neighbourhood & 59.35 & 60.67\\
+\textbf{c} true neighbourhood & \textbf{62.07} & \textbf{63.54}\\\midrule
+\textbf{c}$-$\textbf{a} & \textbf{+4.20}\,{\scriptsize[3.49, 4.95]} & \textbf{+2.79}\,{\scriptsize[1.16, 4.20]}\\
+\textbf{c}$-$\textbf{e} (neighbourhood) & +2.73\,{\scriptsize[0.94, 4.38]} & +2.87\,{\scriptsize[1.80, 3.97]}\\
+\textbf{f}$-$\textbf{a} (scale alone) & $-$0.23\,{\scriptsize[$-$0.92, 0.38]} & $-$0.60\,{\scriptsize[$-$1.38, 0.05]}\\
+images improved & 14/14 & 15/17\\
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{Context alone, no labels.} Scoring each tile inside its true neighbourhood raises Potsdam from 57.87 to
+62.07 and Vaihingen from 60.75 to 63.54 (\cref{tab:ctx}); with the unmodified evaluation script, 57.83 $\to$ 62.08 and
+60.76 $\to$ 63.58. Every real class gains on both datasets; the largest gains are the recall-starved green classes,
+Potsdam \emph{tree} (+10.3 IoU) and Vaihingen \emph{grass} (+7.2).
+
+\paragraph{It is the neighbourhood, not the scale.} The flat-colour control (\textbf{f}) places the tile at exactly the
+same position and size and gains nothing ($-$0.23, $-$0.60). A wrong neighbourhood (\textbf{e}) recovers only part of
+the gain, and the true neighbourhood adds +2.73 and +2.87 over it, with tight intervals on both datasets. The classes
+differ: vegetation needs \emph{a} scene (most of its gain already appears with wrong neighbours), while buildings and
+roads need \emph{their own} neighbourhood (worse than flat colour with wrong neighbours, +6.6 and +3.2 IoU with the true
+one on Potsdam), plausibly because they are the objects cut by tile borders. Mirror padding (\textbf{b}) is not a
+neutral control: mirrored roads and buildings form shapes that do not exist, and it costs 3.75 and 3.35.
+
+\paragraph{Where context acts.} Exchanging the two parts of SegEarth-OV3's score between the tile run and the context
+run shows that context does \emph{not} help through the presence gate alone: presence from the context run with dense
+evidence from the tile costs 5.25, dense evidence from context with tile presence gains +1.61, and the two together gain
++4.20 (Shapley shares $-$1.33 presence, +5.53 dense evidence, +7.84 interaction). The gate and the dense maps must see
+the same scene.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig_context.pdf}
+\caption{\textbf{Context, its controls, and the levers on top.} First four bars: all tiles, published $\tau$. Last two:
+both levers, on the same 1816 held-out Potsdam tiles and on Vaihingen fitted on train and applied to all validation
+tiles, verified end to end.}
+\label{fig:ctx}
+\end{figure}
+
+\paragraph{Context and the levers add.} On Potsdam, after both levers, context still adds +2.73\pmsd{0.96} in 5/5 folds;
+end to end on the same held-out tiles the published pipeline goes 57.60 $\to$ 61.98 with context and 65.79 with context
+and both levers, against 63.27 for the levers on the tile (\cref{fig:ctx}). On Vaihingen, fitted on train and applied
+to validation, context and both levers reach 64.90 against 63.02, with pixel accuracy 85.89. The datasets need different
+levers on top of context, as they did on the tile: on Potsdam the gain is lever 2 (\emph{tree} 47.8 $\to$ 64.7, while
+lever 1 adds +0.09), on Vaihingen it is lever 1 (+1.58, while lever 2 costs 0.22 and fails a permutation control).
+
+%-------------------------------------------------------------------------
+\section{Experiments performed}
+\label{sec:experiments}
+
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Experiments in this paper} and their outcome.}
+\label{tab:exp}
+\begin{tabular}{p{2.45cm}p{1.35cm}p{3.35cm}}\toprule
+experiment & datasets & outcome\\\midrule
+baseline reproduction & all five & within 0.04 on three; UAVid +2.16\\
+discard measurement, $\tau$ sweep & LoveDA & 29.68\% discarded; $\tau{\to}0.1$ costs 5.54\\
+oracle bounds (global vs per-class) & LoveDA, DLRSD & +0.04 vs +1.46; +0.04 vs +2.99\\
+lever 1, 5-fold & 5 + CLIP $\times$2 & positive everywhere (\cref{tab:cv})\\
+lever 2, 5-fold & 5 + CLIP $\times$2 & +4.86 to +5.89 on three; small on two\\
+calibration budget & LoveDA & reliable from $\sim$200 tiles\\
+train$\to$val transfer & UAVid, Vaih. & lever 1 transfers; lever 2 on UAVid only\\
+end-to-end verification & all five & every rung within 0.07 of cache\\
+recovery accounting & LoveDA, Potsdam & 79.2\% / 64.0\% correct\\
+pixel accuracy & all five & up on four; LoveDA $-$0.37\\
+tile context (a, b, c) & Potsdam, Vaih. & +4.20 / +2.79, no labels\\
+context controls (e, f) & Potsdam, Vaih. & gain is the neighbourhood\\
+context + both levers & Potsdam, Vaih. & they add: 65.79 / 64.90\\
+presence/dense exchange & Potsdam & context acts via dense evidence\\
+\bottomrule\end{tabular}\end{table}
+
+\Cref{tab:exp} lists every experiment reported here. Predictions for the context experiments, the transfer runs and
+the DLRSD and UAVid lever runs were written down before the runs; several failed and are reported as such (\eg we
+expected cars to lose under context; they gained +4.1 IoU).
+
+%-------------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limits}
+
+\paragraph{Labels and distribution shift.} The levers need about 200 labelled tiles from the evaluation distribution.
+Calibration does not transfer across a domain shift: LoveDA thresholds fitted on the training split lose 0.12 on
+validation, and rural thresholds applied to urban tiles land below the published threshold. On LoveDA, lever 1 is a
+rural result (+2.77 rural, +0.10 urban), while lever 2 works on both halves (+1.22, +1.25).
+
+\paragraph{Lever 2 is dataset-dependent and has a hyperparameter.} Its gain ranges from about zero to +5.89, and its
+search range binds on some classes (\eg Potsdam \emph{tree}); a wider range helps on two datasets and hurts on two.
+On UAVid part of its gain repairs a weak prompt: the shipped prompt \emph{vegetation} also matches trees, and with the
+dataset's own name, \emph{low vegetation}, lever 2 adds +2.03 instead of +5.64.
+
+\paragraph{Per-class costs.} Means hide losses: LoveDA \emph{road} loses 0.53 IoU in the deployment run, DLRSD
+\emph{water} 2.73, and two DLRSD classes the model cannot ground stay near zero under both levers.
+
+\paragraph{Context.} It needs the original orthophoto, which real deployments have but these benchmarks do not ship,
+and it is a different inference protocol from tile-by-tile evaluation, so it must be reported beside the published
+numbers, not as a leaderboard entry. It is measured on two datasets of one sensor family.
+
+\paragraph{Scope.} One SAM\,3 pipeline and one CLIP pipeline; OpenEarthMap (384 tiles) was too small to resolve a
+1-point effect and is not reported.
+
+%-------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+
+A single confidence threshold is the wrong shape for a multi-class open-vocabulary pipeline. Fitting one threshold
+per class, exactly and in seconds, and one score scale per class on about 200 labelled tiles recovers discarded land
+cover at 79\% precision and raises mIoU on all five datasets we test, verified with the unmodified evaluation code.
+Independently, giving SAM\,3 the neighbourhood that tiling removes is worth +4.25 and +2.82 mIoU with no labels, and it
+adds to the levers. Both are cheap to apply to any thresholded pipeline, and we recommend that benchmarks report a
+per-class-calibrated result and, where the source imagery exists, a context result beside the published setting. Code, fitted vectors
+and configurations will be released.
+
+{
+\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{refs}
+}
+
+\end{document}

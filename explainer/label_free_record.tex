@@ -1,0 +1,347 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,longtable,xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{caqua}{HTML}{1baf7a}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+\newtcolorbox{plain}[1][]{colback=cblue!5,colframe=cblue!70,fonttitle=\bfseries,title={In plain words},breakable,#1}
+\newtcolorbox{caution}[1][]{colback=corange!6,colframe=corange!80!black,fonttitle=\bfseries,title={Be careful},breakable,#1}
+\newtcolorbox{honest}[1][]{colback=caqua!6,colframe=caqua!80!black,fonttitle=\bfseries,title={An honest admission},breakable,#1}
+\newcommand{\win}{\textbf{\textcolor{caqua!70!black}{beats base}}}
+\newcommand{\mixed}{\textbf{\textcolor{cblue}{mixed}}}
+\newcommand{\lose}{\textbf{\textcolor{corange!90!black}{fails}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\textbf{Every label-free attempt in this project}\\[2pt]
+\large What we tried, by what margin it failed or won, why, and whether label-free can beat SegEarth-OV3}
+\author{FreeTraining-OVSS working notes}
+\date{8 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=cpale,colframe=cink,title={\bfseries The short answers}]
+\begin{enumerate}[leftmargin=*]
+\item \textbf{How many label-free attempts?} \textbf{26}, from August to November 2026. They are listed one by one in
+  Section~3, with the margin of each.
+\item \textbf{Did they all fail?} \textbf{No.} Measured against SegEarth-OV3 itself, about ten produced a positive
+  number on at least one dataset. Real gains with no labels at all:
+  \begin{itemize}
+  \item the orthophoto around each tile: Potsdam \textbf{+4.20}, Vaihingen \textbf{+2.79} mIoU (end to end with the evaluation script: +4.25 / +2.82);
+  \item extra image keys inside SAM~3: +1.15 to +1.52;
+  \item one better word on UAVid: +3.53;
+  \item SAM~3 prompting itself with its own confident regions: +2.12 on Potsdam.
+  \end{itemize}
+  What failed is narrower: \textbf{every label-free way of setting the decision rule} (thresholds, scales, word
+  choice) and \textbf{every transfer from other datasets}.
+\item \textbf{Why do the decision-side ones fail?} The right per-class threshold depends on how often the model is
+  \emph{right} near that threshold. That is a property of the labels, and we measured that nothing label-free
+  estimates it closely enough (Section~4).
+\item \textbf{Why do I keep coming back to labels?} The label-free wins were real but not general (each fails on
+  some dataset), mostly prior art, or erased once labels are used. Section~5 says this honestly, including where my
+  own choice of bars made label-free work look worse than it was.
+\item \textbf{Is it impossible for a label-free method to beat SegEarth-OV3?} \textbf{No}. It has already been done,
+  several times, on some datasets. What no attempt has done yet is beat it on most of the five datasets with a
+  method that is not already published. Section~6 gives the open routes.
+\end{enumerate}
+\end{tcolorbox}
+
+\tableofcontents
+
+%=====================================================================
+\section{What ``label-free'' means here, and what it is compared against}
+
+\textbf{Label-free} means no ground-truth mask from the dataset being evaluated is used to build, tune or select
+anything. Two weaker cases are marked separately:
+\begin{itemize}
+\item \textbf{zero target labels}: labels from \emph{other} datasets are used, none from the target;
+\item \textbf{few-label}: a handful of target tiles are labelled (our levers, the student, learned prompts).
+\end{itemize}
+
+\textbf{The base} is SegEarth-OV3 at its published settings (LoveDA 47.38, Potsdam 57.83, Vaihingen 60.76, UAVid 56.86,
+DLRSD 37.89 full mIoU in our reproduction). A label-free method must beat \emph{this}.
+
+\begin{caution}
+\textbf{Even the base is not perfectly label-free.} SegEarth-OV3's published threshold and vocabulary are fixed per
+dataset, and the paper does not say how they were chosen. Per our wording rule, we write ``selection of the
+published threshold is not reported''. ``Training-free'' in that paper means \emph{annotation-free}.
+\end{caution}
+
+There are \textbf{two different bars} in our records, and mixing them up is the main source of confusion:
+\begin{itemize}
+\item \textbf{vs the base} (P\_A, published setting): does it help with no labels at all?
+\item \textbf{vs the calibrated method} (rung C: per-class threshold and scale fitted on 200 labelled tiles): does it
+  still help once labels are used?
+\end{itemize}
+Several label-free ideas \textbf{beat the base and then vanished at rung C}. In our notes they are marked ``closed'',
+but they were label-free gains.
+
+%=====================================================================
+\section{The scoreboard in one table}
+
+{\centering\small
+\begin{tabular}{L{4.2cm}L{6.0cm}L{5.2cm}}
+\toprule
+label-free idea that beat the base & margin (mIoU) & why it did not become the paper's method\\
+\midrule
+Orthophoto context window (30 Sep) & Potsdam \textbf{+4.20}, Vaihingen \textbf{+2.79} full; 14/14 and 15/17 images & LoveDA: real-class +0.67 n.s., full $-2.26$; needs orthophoto neighbours; prior art on tile isolation: Lim et al.\ 2026\\
+Cross-tile attention, extra keys (7 Nov) & real-class LoveDA +1.15, Potsdam +1.52, Vaihingen +1.29 & another image's tiles do as well (K3 fail); the mechanism is GLA-CLIP / OV-Stitcher\\
+UAVid word \texttt{vegetation}$\to$\emph{low vegetation} & UAVid \textbf{+3.53} & the same rule gives Potsdam $-2.71$: no rule\\
+Self-exemplar prompting (Potsdam) & \textbf{+2.12} (4/5 folds) & tested on Potsdam only; $-0.40$ after the levers\\
+Label-free prototypes (confident pixels) & Potsdam +1.15 (5/5), Vaihingen $-0.73$ & missed its gate; loses on Vaihingen\\
+Test-time flip (hflip) & LoveDA +0.29 (d4: +0.46) & small, 2$\times$ cost, absorbed by lever 2 (+0.06)\\
+Zero-target-label curve model (amortcal) & median +0.64 over 49 cells (41 positive) & SAM~3: 3 of 7 cells gain, Potsdam $-3.30$\\
+Stage 0 zero-label probe (Z) & Potsdam +1.03, Vaihingen +1.28 & LoveDA $-2.95$, UAVid $-2.05$\\
+Joint grounding & Potsdam +0.32 & below its +1.0 bar\\
+MapCtx zero-target arbiter & +0.58 / +0.96 \emph{over the context window} & below its +1.0 bar; needs orthophotos\\
+\bottomrule
+\end{tabular}
+\par}
+
+\begin{plain}
+Ten label-free ideas beat SegEarth-OV3 somewhere. The big ones (context +4.20, word +3.53, exemplars +2.12) all
+\textbf{add evidence} to the model. None of them works on every dataset. And every label-free attempt to set the
+\textbf{decision rule} (thresholds, scales, picking words) failed.
+\end{plain}
+
+%=====================================================================
+\clearpage
+\section{All 26 attempts, one by one}
+
+Margins are mIoU differences. ``full'' includes the catch-all class; ``real'' excludes it. A ``bar'' is the
+pre-registered pass line. Sources are the named results files in the repository.
+
+\subsection*{A. Finding and fixing the discarded pixels (Aug, \texttt{WEEK1/WEEK3\_RESULTS.md})}
+\small
+\begin{longtable}{L{0.35cm}L{3.3cm}L{5.9cm}L{1.4cm}L{3.9cm}}
+\toprule
+\# & attempt & result & verdict & measured reason\\
+\midrule
+1 & Co-occurrence prior (PMI) to relabel discarded regions & +0.2 over a plain neighbour vote; a \emph{perfect} matrix +0.3 (pixel accuracy) & \lose & neighbours already carry it; the prior only matters where 4+ classes meet (10\% of the residual)\\
+2 & Detecting wrongly discarded pixels (9 signals) & best AUC 0.622 on LoveDA, floor $\approx$0.53 (OEM 0.913) & \lose & a 36\% catch-all class makes the model's confidence uninformative there\\
+3 & Recovering discarded pixels & LoveDA \textbf{+0.04}; OEM +2.28, but real classes $-2.11$ & \lose & OEM's gain is the catch-all, not land cover\\
+\bottomrule
+\end{longtable}
+
+\subsection*{B. Setting the decision rule without labels}
+\begin{longtable}{L{0.35cm}L{3.3cm}L{5.9cm}L{1.4cm}L{3.9cm}}
+\toprule
+\# & attempt & result & verdict & measured reason\\
+\midrule
+4 & Label-free per-class thresholds (Otsu, percentile, presence-scaled; 11 rules) & LoveDA: Otsu $-0.17$, presence-scaled $-0.74$, percentile $-2.98$; best proxy +0.42 vs random control p95 +0.58 & \lose & the right $\tau$ tracks per-class precision, which these rules do not see\\
+5 & Threshold law estimators (4) & local-precision curve error 0.111--0.529; needs $\pm 0.05$; 0 of 7 caches pass & \lose & they read \emph{aggregate} precision, 5.2--29.8$\times$ off the local target\\
+6 & Cross-model agreement (Dawid--Skene, 3 models) & SAM~3 target LoveDA $-3.13$, Potsdam $-1.46$ & \lose & models make the same mistakes on the same class ($\varphi$ +0.16 to +0.42)\\
+7 & Label-free vocabulary search (exclusivity) & 36.20 vs published 47.37 (\textbf{$-11.17$}) & \lose & rewards words that grab the undetectable catch-all\\
+8 & Pairwise prompt check & agrees 57\% (p 0.29); selector LoveDA $-7.67$, Potsdam $-1.40$ & \lose & cannot tell a fixed collision from a class giving up\\
+9 & Sum-to-one label-free class scales & 0 of 4 datasets & \lose & same as 5\\
+10 & Prompt ensembles, $k$ = 1 / 3 words per class & LoveDA $-6.48$ / $-2.25$ & \lose & one word can be worth 34 IoU; averaging dilutes it\\
+11 & Dropping the catch-all from the vocabulary & ceiling +0.146 (killed in 2 min) & \lose & nothing to gain even with perfect luck\\
+12 & ``Use the dataset's official class name'' & UAVid \textbf{+3.53}, Potsdam \textbf{$-2.71$} & \mixed & no rule picks the word; the word is the biggest lever\\
+\bottomrule
+\end{longtable}
+
+\newpage
+\subsection*{C. Adding evidence at test time, no labels}
+\begin{longtable}{L{0.35cm}L{3.3cm}L{5.9cm}L{1.4cm}L{3.9cm}}
+\toprule
+\# & attempt & result & verdict & measured reason\\
+\midrule
+13 & Sliding-window inference & LoveDA \textbf{$-3.85$} & \lose & per-crop presence gate was suppressing false positives\\
+14 & Test-time flips (TTA) & LoveDA hflip \textbf{+0.29}, d4 +0.46 & \win{} (small) & better scores, but lever 2 absorbs it (+0.06 at rung C)\\
+15 & Self-exemplar prompting & Potsdam \textbf{+2.12} (4/5) & \win{} (1 dataset) & adds no grass/tree separation; $-0.40$ at rung C\\
+16 & Joint (competitive) grounding & Potsdam +0.32 (bar +1.0) & \lose & image-to-text attention is not a ``which class'' map (AUC 0.561)\\
+17 & Label-free prototype head & Potsdam +1.15 (gate missed by 0.07), Vaihingen $-0.73$ & \mixed & confident pixels are the easy ones\\
+18 & Height prior from class names & Potsdam \textbf{$-2.38$} & \lose & the name-to-height guess is wrong (labelled height: +2.64)\\
+19 & Orthophoto context window & Potsdam \textbf{+4.20}, Vaihingen \textbf{+2.79}; LoveDA real +0.67 n.s., full $-2.26$ & \win{} (2 of 3) & on LoveDA's 1024 tiles the window's resolution cost cancels the gain; spillover hazard\\
+20 & Cross-tile attention (extra keys) & real-class +1.15 / +1.52 / +1.29 & \win{} & another image's tiles work as well, so it is not context; prior art\\
+\bottomrule
+\end{longtable}
+
+\subsection*{D. Zero target labels: learning elsewhere, applying here}
+\begin{longtable}{L{0.35cm}L{3.3cm}L{5.9cm}L{1.4cm}L{3.9cm}}
+\toprule
+\# & attempt & result & verdict & measured reason\\
+\midrule
+21 & Label-shift threshold transfer (MLLS/BBSE) & beats copying on 0 of 8 pairs (worst $-23.81$) & \lose & the shift between datasets is appearance, not class mix (1.8--6.3$\times$ noise)\\
+22 & Cross-dataset student, zero LoveDA labels & student 28.26 vs SAM~3 47.68 (real); fused $-2.72$ & \lose & \texttt{agricultural} barely exists in the other datasets\\
+23 & MapCtx view fusion / arbiter (Potsdam $\leftrightarrow$ Vaihingen) & fixed fusions below context ($-1.59$ / $-0.13$); arbiter +0.58 / +0.96 over context; with image features $-0.52$ / +0.80 & \lose{} (bar) & score and image features do not locate the right view (16--21\% of the room even with labels)\\
+24 & Amortised calibration (kNN, leave one dataset out) & median +0.64 over published $\tau$ (41/49 cells $>0$; bar +1.60); SAM~3 3 of 7, Potsdam $-3.30$ & \mixed & unlabelled score histograms do not determine a class's precision curve\\
+25 & Stage 0 zero-label probe (Z) & LoveDA $-2.95$, Potsdam +1.03, Vaihingen +1.28, UAVid $-2.05$, DLRSD $-0.17$ & \mixed & the room does not transfer (C2: LoveDA $-2.18$, DLRSD $-3.22$)\\
+26 & Stage 0 class-name transfer of curves (S1) & curve error 0.156, needs $\leq$ 0.10 & \lose & the name carries some signal (p 0.005), not enough\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\textbf{Running now:} Stage B's cross-domain arm X (prompts learned on Potsdam, applied to Vaihingen with zero
+Vaihingen labels, and the reverse). It is pre-registered as expected to fail, for the reasons in rows 21--25.
+
+\textbf{Not counted} (they use target labels somewhere): the levers; the student; the ``label-free distillation''
+arm, which still needs a teacher calibrated on 200 tiles; Stage A/B learned prompts.
+
+%=====================================================================
+\section{Why the decision-side attempts fail: the measured reasons}
+
+The levers work by changing \emph{which class a pixel gets} and \emph{when to give up on it}. Every label-free way of
+doing that failed, and each failure came with a measured cause.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The right threshold depends on local precision.} The IoU-optimal $\tau$ for a class sits where, among
+  the pixels just at the threshold, a fraction $q = \mathrm{IoU}/(1+\mathrm{IoU})$ are correct (Lipton et al.\ 2014,
+  in IoU form). Local precision is ``how often am I right \emph{here}''. Every label-free rule we tried measured
+  \emph{average} precision instead, which misses the target by 5.2--29.8$\times$ (rows 4, 5, 9).
+\item \textbf{The model's own confidence does not tell when it is wrong} where it matters. LoveDA's catch-all class
+  covers 36\% of pixels, and detection there is near chance (AUC 0.52--0.62; row 2).
+\item \textbf{Other models do not fix it,} because they make the same mistakes on the same class (row 6).
+\item \textbf{Other datasets do not fix it,} because the shift between datasets is in how classes \emph{look}, not
+  only in how common they are (rows 21, 24, 25). Even an in-domain probe with hindsight adds at most +1.92 over a
+  per-class threshold, and under +1.0 on three of five datasets (Stage 0 C1).
+\item \textbf{The word is the biggest lever, but its value depends on argmax competition with the neighbours}
+  (DLRSD: 75\% of a word fix lands on \emph{other} classes). No label-free score predicts that (rows 7, 8, 12).
+\end{enumerate}
+
+\begin{plain}
+On the decision side, labels supply one specific number per class: how often the model is right near its threshold.
+Five independent routes tried to get that number without labels, and none came within the needed accuracy. That is
+why the per-class calibration in our paper costs about 200 labelled tiles, and why the audit paper prices methods in
+those tiles.
+\end{plain}
+
+%=====================================================================
+\section{So why do I keep coming back to labels?}
+
+\begin{honest}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The paper's story became labels.} After the levers worked (September), the audit paper became ``what is
+  a published step worth in labelled tiles?''. Every label-free idea was then judged \emph{against the calibrated
+  method} (rung C). TTA, self-exemplars and the prototype head beat the base, lost at rung C, and were filed as
+  ``closed''. As label-free results they were positive.
+\item \textbf{My recent proposals chose labels.} You asked for a trainable architecture with a solid contribution.
+  Label-free ways of improving the decision rule were closed by measurement. So I proposed what the numbers allowed:
+  learned prompts with few labels (Stage A/B). That was a choice, not a law. It also means the current work does not
+  answer your question about label-free methods.
+\item \textbf{The evidence side was never pursued as the main line.} The two biggest label-free wins (context +4.20 /
+  +2.79, the word +3.53) were turned into \emph{audit findings} (``tile isolation understates methods'', ``the
+  vocabulary is unreported''), not into a method. The reasons were real but not final:
+  \begin{itemize}
+  \item it fails on LoveDA (full mIoU);
+  \item it needs orthophoto neighbours;
+  \item there is prior art (Lim et al., GLA-CLIP, OV-Stitcher);
+  \item no rule picks the word.
+  \end{itemize}
+\end{enumerate}
+\end{honest}
+
+\begin{caution}
+The reviews (``review v6'', 4/3/3) criticised calling a method ``training-free'' when it uses labels (writing
+rule~1). That is a rule about \emph{honest naming}, not a reason to avoid label-free work. A truly label-free method
+would answer that reviewer point better than any few-label one.
+\end{caution}
+
+%=====================================================================
+\section{Is it impossible for a label-free method to beat SegEarth-OV3?}
+
+\textbf{No, and our own data shows it:}
+\begin{itemize}
+\item Potsdam 57.87 $\to$ 62.07 and Vaihingen 60.75 $\to$ 63.54 with the orthophoto context, with no labels, no
+  calibration and no model change. End to end with the evaluation script on all tiles: +4.25 and +2.82.
+\item Cross-tile attention, TTA, self-exemplars and one word each beat it on at least one dataset.
+\end{itemize}
+
+\textbf{What is genuinely hard} (measured, not guessed):
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Generality.} No label-free change has yet beaten the base on most of the five datasets. LoveDA is the
+  usual exception: it has the large catch-all class, 1024-pixel tiles, and a mix of rural and urban scenes.
+\item \textbf{Novelty.} The evidence-side ideas that work are close to published ideas: overlap-tile / context,
+  extended keys, test-time augmentation.
+\item \textbf{The decision rule.} Label-free \emph{threshold and scale} setting is closed by measurement (Section~4).
+  A label-free method has to win on the evidence side, with SegEarth-OV3's published decision rule left as it is.
+\end{enumerate}
+
+\textbf{The ceilings that remain} (they show room exists, not how to reach it without labels):
+\begin{itemize}
+\item \textbf{Prompt room.} Learned prompts at the \emph{published} threshold (L\_A $-$ P\_A, from 200 labelled
+  tiles) gain LoveDA $-0.06$, Potsdam +8.68, Vaihingen +5.05, UAVid +9.49 and DLRSD +15.69. A label-free way to find
+  similar prompts would beat the base by a lot on four datasets. Whether one exists is untested.
+\item \textbf{Abstention room.} Perfect abstention (Stage 0's W) would reach 54--85 real-class mIoU. The score maps
+  cannot find it (Stage 0); Stage 0 concluded that any revival needs image features and its own ceiling.
+\end{itemize}
+
+%=====================================================================
+\section{Open label-free routes (none is running; each needs its own pre-registration)}
+
+Each route must:
+\begin{itemize}
+\item compare against the base (P\_A) on all five datasets;
+\item list the closed results that predict its failure (our rule);
+\item compute its ceiling first.
+\end{itemize}
+
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[R1. Label-free prompt learning on the target's own unlabelled images.]
+Learn the same prompt residual as Stage A, but from an unsupervised signal on target images: agreement between
+flipped/rotated views, or between the tile and its context window. The prior-art family is test-time prompt tuning
+(TPT, Shu et al.\ 2022) and TMPA, which our notes record for SegEarth-OV.
+\begin{itemize}
+\item Ceiling: L\_A $-$ P\_A above (up to +15.69).
+\item Closed results that predict failure: self-exemplars (row 15, absorbed only \emph{after} labels; positive at the
+  base), label-free prototypes (row 17: confident pixels are the easy ones), and Stage 0 Z (row 25).
+\item What is different: the signal is view consistency, not the model's own confident pixels, and the bar is the
+  base, not rung C.
+\end{itemize}
+
+\item[R2. A label-free inference protocol.]
+Combine the measured label-free wins (context window where neighbours exist, extra keys, flip TTA), judged against
+the base on every dataset, with a cost table.
+\begin{itemize}
+\item Risk: prior art and LoveDA.
+\item It is closer to a protocol finding than a method.
+\end{itemize}
+
+\item[R3. Wait for Stage B's X arm.]
+It is the one running test of ``learn on one dataset, use on another with zero labels''. Rows 21--25 predict it fails.
+If it passes, it is the cheapest label-free route.
+\end{description}
+
+\textbf{My recommendation.} Let Stage B finish: it is running, already paid for, and includes X. If you want a
+label-free method paper, R1 is the strongest candidate. It reuses Stage A's machinery and has a large measured
+ceiling on four of five datasets. Before it, I would write its pre-registration with the closed-results table and a
+cheap ceiling check, as for every experiment.
+
+\vspace{6pt}
+\textbf{Where the numbers come from:}
+\begin{itemize}
+\item \texttt{WEEK3\_RESULTS.md} (rows 1--4);
+\item \texttt{THRESHOLD\_LAW\_RESULTS.md} (5);
+\item \texttt{AGREEMENT\_RESULTS.md} (6);
+\item \texttt{VOCAB\_LABELFREE\_RESULTS.md} and \texttt{VOCAB\_PAIRWISE\_RESULTS.md} (7--9);
+\item \texttt{PROMPT\_ENSEMBLE\_RESULTS.md} (10);
+\item \texttt{DROP\_CATCHALL\_RESULTS.md} (11);
+\item \texttt{VOCABULARY\_RESULTS.md} (12);
+\item \texttt{SLIDING\_WINDOW\_RESULTS.md} and \texttt{TTA\_RESULTS.md} (13--14);
+\item \texttt{SELF\_EXEMPLAR\_RESULTS.md} (15);
+\item \texttt{JOINT\_GROUNDING\_RESULTS.md} (16);
+\item \texttt{PROTO\_HEAD\_RESULTS.md} (17);
+\item \texttt{HEIGHT\_PRIOR\_RESULTS.md} (18);
+\item \texttt{CONTEXT\_PADDING\_RESULTS.md} and \texttt{SPILLOVER\_RESULTS.md} (19);
+\item \texttt{results/xtile/SCORECARD.md} (20);
+\item \texttt{LABEL\_SHIFT\_RESULTS.md} (21);
+\item \texttt{STUDENT\_RESULTS.md} (22);
+\item \texttt{docs/PROJECT\_HISTORY.md}, MapCtx section (23);
+\item \texttt{results/amortcal/SCORECARD.md} (24);
+\item \texttt{results/stage0/SCORECARD.md} (25--26);
+\item \texttt{results/prompt/SCORECARD.md} (the prompt ceiling).
+\end{itemize}
+
+\end{document}

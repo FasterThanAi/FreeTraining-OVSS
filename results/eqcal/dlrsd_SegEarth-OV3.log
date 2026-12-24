@@ -1,0 +1,32 @@
+  draw 0: stratified, 21 strata; 200 calibration, 1900 evaluation tiles
+  draw 1: stratified, 21 strata; 200 calibration, 1900 evaluation tiles
+  draw 2: stratified, 21 strata; 200 calibration, 1900 evaluation tiles
+  pass 1: 250/2100
+  pass 1: 500/2100
+  pass 1: 750/2100
+  pass 1: 1000/2100
+  pass 1: 1250/2100
+  pass 1: 1500/2100
+  pass 1: 1750/2100
+  pass 1: 2000/2100
+  pass 1: 2100/2100
+  draw 0: w = [2.67, 1.47, 0.28, 0.89, 0.43, 1.54, 2.67, 0.28, 0.51, 2.67, 0.51, 2.28, 0.70, 2.67, 0.74, 1.28, 0.70]
+  draw 1: w = [0.34, 1.78, 0.53, 0.53, 0.44, 2.52, 1.45, 0.53, 0.92, 2.77, 0.34, 1.78, 1.03, 2.30, 1.11, 1.92, 0.86]
+  draw 2: w = [0.42, 1.53, 0.51, 2.74, 1.53, 1.10, 2.20, 0.63, 0.99, 0.76, 0.53, 1.27, 1.06, 1.83, 1.10, 1.06, 0.42]
+  pass 2: 250/2100
+  pass 2: 500/2100
+  pass 2: 750/2100
+  pass 2: 1000/2100
+  pass 2: 1250/2100
+  pass 2: 1500/2100
+  pass 2: 1750/2100
+  pass 2: 2000/2100
+  pass 2: 2100/2100
+  draw 0: land cover A 37.63 | B 39.05 | C 43.60  (full 37.63 / 39.05 / 43.60)
+  draw 1: land cover A 37.86 | B 39.97 | C 43.78  (full 37.86 / 39.97 / 43.78)
+  draw 2: land cover A 38.20 | B 39.47 | C 43.85  (full 38.20 / 39.47 / 43.85)
+  full mIoU, rung A, all tiles: recorded 37.9003  eqcal 37.9003
+  draw 0: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 43.60 eqcal 43.60
+  draw 1: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 43.78 eqcal 43.78
+  draw 2: draws/gt same; A = B = C = tau_b = tau_c = w =; recovery =; land cover C recorded 43.85 eqcal 43.85
+EQCAL-RECORDED PASS

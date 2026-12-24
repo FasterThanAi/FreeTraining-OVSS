@@ -1,0 +1,4 @@
+  dlrsd draw 0: published arms done before
+  dlrsd draw 1: published arms done before
+  dlrsd draw 2: published arms done before
+PUBLISHED dlrsd DONE

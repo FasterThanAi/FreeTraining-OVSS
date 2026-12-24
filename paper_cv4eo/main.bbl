@@ -1,0 +1,198 @@
+\begin{thebibliography}{26}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bousselham et~al.(2024)Bousselham, Petersen, Ferrari, and Kuehne]{gem}
+Walid Bousselham, Felix Petersen, Vittorio Ferrari, and Hilde Kuehne.
+\newblock Grounding everything: Emerging localization properties in
+  vision-language transformers.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2024.
+
+\bibitem[Carion et~al.(2025)Carion, Gustafson, Hu, Debnath, Hu, Suris,
+  et~al.]{sam3}
+Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu,
+  Didac Suris, et~al.
+\newblock {SAM}~3: Segment anything with concepts.
+\newblock \emph{arXiv preprint arXiv:2511.16719}, 2025.
+
+\bibitem[Chen et~al.(2026)Chen, Hu, Zhang, Ning, and Tai]{coninfer}
+Wenyang Chen, Zhanxuan Hu, Yaping Zhang, Hailong Ning, and Yonghang Tai.
+\newblock {ConInfer}: Context-aware inference for training-free open-vocabulary
+  remote sensing segmentation.
+\newblock \emph{arXiv preprint arXiv:2603.29271}, 2026.
+
+\bibitem[Gao et~al.(2024)Gao, Ao, Wang, Zhao, Ma, Xie, Fu, Ren, and
+  Gao]{foma2024}
+T. Gao, W. Ao, X.-A. Wang, Y. Zhao, P. Ma, M. Xie, H. Fu, J. Ren, and Z. Gao.
+\newblock Enrich, distill and fuse: Generalized few-shot semantic segmentation
+  in remote sensing leveraging foundation model's assistance.
+\newblock In \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition
+  Workshops (CVPRW)}, 2024.
+
+\bibitem[Gulrajani and Lopez-Paz(2021)]{gulrajani2021}
+Ishaan Gulrajani and David Lopez-Paz.
+\newblock In search of lost domain generalization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017}
+Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pages
+  1321--1330, 2017.
+
+\bibitem[Hajimiri et~al.(2025)Hajimiri, Ben~Ayed, and Dolz]{naclip}
+Sina Hajimiri, Ismail Ben~Ayed, and Jose Dolz.
+\newblock Pay attention to your neighbours: Training-free open-vocabulary
+  semantic segmentation.
+\newblock In \emph{IEEE/CVF Winter Conference on Applications of Computer
+  Vision (WACV)}, 2025.
+
+\bibitem[Lan et~al.(2024{\natexlab{a}})Lan, Chen, Ke, Wang, Feng, and
+  Zhang]{clearclip}
+Mengcheng Lan, Chaofeng Chen, Yiping Ke, Xinjiang Wang, Litong Feng, and Wayne
+  Zhang.
+\newblock {ClearCLIP}: Decomposing {CLIP} representations for dense
+  vision--language inference.
+\newblock In \emph{Proc. European Conf. Computer Vision (ECCV)},
+  2024{\natexlab{a}}.
+
+\bibitem[Lan et~al.(2024{\natexlab{b}})Lan, Chen, Ke, Wang, Feng, and
+  Zhang]{proxyclip}
+Mengcheng Lan, Chaofeng Chen, Yiping Ke, Xinjiang Wang, Litong Feng, and Wayne
+  Zhang.
+\newblock {ProxyCLIP}: Proxy attention improves {CLIP} for open-vocabulary
+  segmentation.
+\newblock In \emph{Proc. European Conf. Computer Vision (ECCV)},
+  2024{\natexlab{b}}.
+
+\bibitem[Li et~al.(2026)Li, Huo, Dong, Zhang, Zhao, Gao, and Li]{ovrsisbench}
+Bingyu Li, Tao Huo, Haocheng Dong, Da Zhang, Zhiyuan Zhao, Junyu Gao, and
+  Xuelong Li.
+\newblock Towards realistic open-vocabulary remote sensing segmentation:
+  Benchmark and baseline.
+\newblock \emph{arXiv preprint arXiv:2604.15652}, 2026.
+
+\bibitem[Li et~al.(2025{\natexlab{a}})Li, Liu, Cao, Bai, Zhou, Meng, and
+  Wang]{segearthov}
+Kaiyu Li, Ruixun Liu, Xiangyong Cao, Xueru Bai, Feng Zhou, Deyu Meng, and Zhi
+  Wang.
+\newblock {SegEarth-OV}: Towards training-free open-vocabulary segmentation for
+  remote sensing images.
+\newblock In \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition
+  (CVPR)}, 2025{\natexlab{a}}.
+
+\bibitem[Li et~al.(2025{\natexlab{b}})Li, Zhang, Wang, Deng, Wang, Meng, and
+  Cao]{segearthov3}
+Kaiyu Li, Shengqi Zhang, Yujie Wang, Yupeng Deng, Zhi Wang, Deyu Meng, and
+  Xiangyong Cao.
+\newblock {SegEarth-OV3}: Exploring {SAM}~3 for open-vocabulary semantic
+  segmentation in remote sensing images.
+\newblock \emph{arXiv preprint arXiv:2512.08730}, 2025{\natexlab{b}}.
+\newblock v2, 22 Apr. 2026.
+
+\bibitem[Lipton et~al.(2014)Lipton, Elkan, and Naryanaswamy]{lipton2014}
+Zachary~C. Lipton, Charles Elkan, and Balakrishnan Naryanaswamy.
+\newblock Thresholding classifiers to maximize {F1} score.
+\newblock In \emph{Machine Learning and Knowledge Discovery in Databases (ECML
+  PKDD)}, 2014.
+
+\bibitem[Lyu et~al.(2020)Lyu, Vosselman, Xia, Yilmaz, and Yang]{uavid}
+Ye Lyu, George Vosselman, Gui-Song Xia, Alper Yilmaz, and Michael~Ying Yang.
+\newblock {UAVid}: A semantic segmentation dataset for {UAV} imagery.
+\newblock In \emph{ISPRS Journal of Photogrammetry and Remote Sensing}, pages
+  108--119, 2020.
+
+\bibitem[Musgrave et~al.(2020)Musgrave, Belongie, and Lim]{musgrave2020}
+Kevin Musgrave, Serge Belongie, and Ser-Nam Lim.
+\newblock A metric learning reality check.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, 2020.
+
+\bibitem[Oliver et~al.(2018)Oliver, Odena, Raffel, Cubuk, and
+  Goodfellow]{oliver2018}
+Avital Oliver, Augustus Odena, Colin Raffel, Ekin~D. Cubuk, and Ian~J.
+  Goodfellow.
+\newblock Realistic evaluation of deep semi-supervised learning algorithms.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2018.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
+  Sastry, Askell, Mishkin, Clark, Krueger, and Sutskever]{clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{Proc. Int. Conf. Machine Learning (ICML)}, 2021.
+
+\bibitem[Rottensteiner et~al.(2012)Rottensteiner, Sohn, Jung, Gerke, Baillard,
+  Benitez, and Breitkopf]{potsdam}
+Franz Rottensteiner, Gunho Sohn, Jaewook Jung, Markus Gerke, Caroline Baillard,
+  Sebastien Benitez, and Uwe Breitkopf.
+\newblock The {ISPRS} benchmark on urban object classification and {3D}
+  building reconstruction.
+\newblock \emph{ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial
+  Information Sciences}, I-3:\penalty0 293--298, 2012.
+\newblock Potsdam 2D semantic labelling benchmark.
+
+\bibitem[Rottensteiner et~al.(2014)Rottensteiner, Sohn, Gerke, Wegner,
+  Breitkopf, and Jung]{vaihingen}
+Franz Rottensteiner, Gunho Sohn, Markus Gerke, Jan~Dirk Wegner, Uwe Breitkopf,
+  and Jaewook Jung.
+\newblock Results of the {ISPRS} benchmark on urban object detection and {3D}
+  building reconstruction.
+\newblock \emph{ISPRS Journal of Photogrammetry and Remote Sensing},
+  93:\penalty0 256--271, 2014.
+
+\bibitem[Shao et~al.(2018)Shao, Yang, and Zhou]{dlrsd}
+Zhenfeng Shao, Ke Yang, and Weixun Zhou.
+\newblock Dense labeling remote sensing dataset ({DLRSD}) for multi-label
+  remote sensing image retrieval and semantic segmentation.
+\newblock \emph{Remote Sensing}, 10\penalty0 (6):\penalty0 964, 2018.
+\newblock Dense pixel labels over the UC Merced land-use images.
+
+\bibitem[Song et~al.(2026)Song, Liu, Yin, Gao, Yang, and Ming]{procsam3}
+Yanghui Song, Nanqing Liu, Haonan Yin, Yingjie Gao, Chengfu Yang, and Qi Ming.
+\newblock Prompt-calibrated {SAM 3} for open-vocabulary remote sensing semantic
+  segmentation.
+\newblock \emph{arXiv preprint arXiv:2606.21863}, 2026.
+
+\bibitem[Wang et~al.(2024)Wang, Mei, and Yuille]{sclip}
+Feng Wang, Jieru Mei, and Alan Yuille.
+\newblock {SCLIP}: Rethinking self-attention for dense vision--language
+  inference.
+\newblock In \emph{Proc. European Conf. Computer Vision (ECCV)}, 2024.
+
+\bibitem[Wang et~al.(2021)Wang, Zheng, Ma, Lu, and Zhong]{loveda}
+Junjue Wang, Zhuo Zheng, Ailong Ma, Xiaoyan Lu, and Yanfei Zhong.
+\newblock {LoveDA}: A remote sensing land-cover dataset for domain adaptive
+  semantic segmentation.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)
+  Datasets and Benchmarks Track}, 2021.
+
+\bibitem[Xie et~al.(2021)Xie, Wang, Yu, Anandkumar, Alvarez, and
+  Luo]{segformer}
+Enze Xie, Wenhai Wang, Zhiding Yu, Anima Anandkumar, Jose~M. Alvarez, and Ping
+  Luo.
+\newblock {SegFormer}: Simple and efficient design for semantic segmentation
+  with transformers.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+
+\bibitem[Zadrozny and Elkan(2002)]{zadrozny2002}
+Bianca Zadrozny and Charles Elkan.
+\newblock Transforming classifier scores into accurate multiclass probability
+  estimates.
+\newblock In \emph{ACM SIGKDD International Conference on Knowledge Discovery
+  and Data Mining}, 2002.
+
+\bibitem[Zhou et~al.(2022)Zhou, Loy, and Dai]{maskclip}
+Chong Zhou, Chen~Change Loy, and Bo Dai.
+\newblock Extract free dense labels from {CLIP}.
+\newblock In \emph{Proc. European Conf. Computer Vision (ECCV)}, 2022.
+
+\end{thebibliography}

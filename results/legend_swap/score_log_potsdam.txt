@@ -1,0 +1,4 @@
+  G-leg: gt equal True, max|Δ| 0.0000, agreement 1.00000 -> ✅
+    vegetation     gate-def ✅ | A_name 76.31  A_def 78.58  (gap +2.27 [+0.91, +3.74]; alt +0.74) | C_name 5/25/200 77.81 77.81 77.39 | C_def 5/25/200 80.81 80.01 80.27 | price >200
+    built-up area  gate-def ✅ | A_name 39.76  A_def 62.39  (gap +22.63 [+19.67, +25.73]; alt +6.87) | C_name 5/25/200 65.01 64.50 66.56 | C_def 5/25/200 69.06 70.25 69.66 | price 5
+SCORED potsdam -> /home/priyanshu/fable-ovss/results/legend_swap/potsdam.json

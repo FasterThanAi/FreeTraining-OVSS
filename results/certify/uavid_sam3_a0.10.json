@@ -1,0 +1,285 @@
+{
+ "per_class": {
+  "building": {
+   "PIX": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.255,
+    "V_scene": 0.48875,
+    "V_tile": 0.388,
+    "recall_med": 0.971299502637659,
+    "tau_med": 0.0
+   },
+   "TILE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.015,
+    "V_scene": 0.11375,
+    "V_tile": 0.167,
+    "recall_med": 0.9484950020476812,
+    "tau_med": 0.245
+   },
+   "SCENE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.005,
+    "V_scene": 0.07125,
+    "V_tile": 0.064875,
+    "recall_med": 0.7252751265696158,
+    "tau_med": 0.92
+   },
+   "PIX_random": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.045
+   },
+   "LEVER1": {
+    "V_pool": 0.0,
+    "V_scene": 0.1125,
+    "recall_med": 0.9569395698835206
+   }
+  },
+  "road": {
+   "PIX": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.405,
+    "V_scene": 0.31,
+    "V_tile": 0.316375,
+    "recall_med": 0.7312963251372266,
+    "tau_med": 0.8425
+   },
+   "TILE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.125,
+    "V_scene": 0.21875,
+    "V_tile": 0.15725,
+    "recall_med": 0.4229207467228574,
+    "tau_med": 0.96
+   },
+   "SCENE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.015,
+    "V_scene": 0.02,
+    "V_tile": 0.020875,
+    "recall_med": 0.02916973102656969,
+    "tau_med": 0.995
+   },
+   "PIX_random": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.435
+   },
+   "LEVER1": {
+    "V_pool": 0.7,
+    "V_scene": 0.525,
+    "recall_med": 0.8244151892568619
+   }
+  },
+  "car": {
+   "PIX": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.52,
+    "V_scene": 0.56875,
+    "V_tile": 0.47775,
+    "recall_med": 0.6129415402499987,
+    "tau_med": 0.51
+   },
+   "TILE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.03,
+    "V_scene": 0.14875,
+    "V_tile": 0.15875,
+    "recall_med": 0.5551527533776908,
+    "tau_med": 0.82
+   },
+   "SCENE": {
+    "certified_frac": 0.205,
+    "rated": true,
+    "V_pool": 0.04878048780487805,
+    "V_scene": 0.2926829268292683,
+    "V_tile": 0.1774390243902439,
+    "recall_med": 0.0,
+    "tau_med": 1.0
+   },
+   "PIX_random": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.42
+   },
+   "LEVER1": {
+    "V_pool": 1.0,
+    "V_scene": 0.925,
+    "recall_med": 0.6749355789139899
+   }
+  },
+  "tree": {
+   "PIX": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.4,
+    "V_scene": 0.485,
+    "V_tile": 0.4175,
+    "recall_med": 0.5262860472693452,
+    "tau_med": 0.0
+   },
+   "TILE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.03,
+    "V_scene": 0.21,
+    "V_tile": 0.164375,
+    "recall_med": 0.2587083495197934,
+    "tau_med": 0.96
+   },
+   "SCENE": {
+    "certified_frac": 0.205,
+    "rated": true,
+    "V_pool": 0.0,
+    "V_scene": 0.25,
+    "V_tile": 0.09939024390243903,
+    "recall_med": 0.0,
+    "tau_med": 1.0
+   },
+   "PIX_random": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.315
+   },
+   "LEVER1": {
+    "V_pool": 0.2,
+    "V_scene": 0.4,
+    "recall_med": 0.5436173982717392
+   }
+  },
+  "vegetation": {
+   "PIX": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.385,
+    "V_scene": 0.115,
+    "V_tile": 0.06825,
+    "recall_med": 0.0,
+    "tau_med": 0.97
+   },
+   "TILE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.445,
+    "V_scene": 0.29125,
+    "V_tile": 0.1685,
+    "recall_med": 0.0013856619351611508,
+    "tau_med": 0.95
+   },
+   "SCENE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.05,
+    "V_scene": 0.0275,
+    "V_tile": 0.026375,
+    "recall_med": 0.0,
+    "tau_med": 0.98
+   },
+   "PIX_random": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.38
+   },
+   "LEVER1": {
+    "V_pool": 1.0,
+    "V_scene": 1.0,
+    "recall_med": 0.9068491901716027
+   }
+  },
+  "human": {
+   "PIX": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.11,
+    "V_scene": 0.0925,
+    "V_tile": 0.13775,
+    "recall_med": 0.3042038469983601,
+    "tau_med": 0.0
+   },
+   "TILE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.11,
+    "V_scene": 0.0925,
+    "V_tile": 0.13775,
+    "recall_med": 0.29804493514122854,
+    "tau_med": 0.0
+   },
+   "SCENE": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.025,
+    "V_scene": 0.05375,
+    "V_tile": 0.061,
+    "recall_med": 0.06497804225055588,
+    "tau_med": 0.64
+   },
+   "PIX_random": {
+    "certified_frac": 1.0,
+    "rated": true,
+    "V_pool": 0.0
+   },
+   "LEVER1": {
+    "V_pool": 0.1,
+    "V_scene": 0.0625,
+    "recall_med": 0.3231712745869224
+   }
+  }
+ },
+ "aggregate": {
+  "PIX.V_pool": 0.3458333333333334,
+  "PIX.V_pool.n_classes": 6,
+  "PIX.V_scene": 0.3433333333333333,
+  "PIX.V_scene.n_classes": 6,
+  "PIX.V_tile": 0.3009375,
+  "PIX.V_tile.n_classes": 6,
+  "TILE.V_pool": 0.12583333333333332,
+  "TILE.V_pool.n_classes": 6,
+  "TILE.V_scene": 0.17916666666666667,
+  "TILE.V_scene.n_classes": 6,
+  "TILE.V_tile": 0.1589375,
+  "TILE.V_tile.n_classes": 6,
+  "SCENE.V_pool": 0.023963414634146345,
+  "SCENE.V_pool.n_classes": 6,
+  "SCENE.V_scene": 0.1191971544715447,
+  "SCENE.V_scene.n_classes": 6,
+  "SCENE.V_tile": 0.07499237804878049,
+  "SCENE.V_tile.n_classes": 6,
+  "PIX_random.V_pool": 0.2658333333333333,
+  "PIX_random.V_pool.n_classes": 6,
+  "PIX.recall_med": 0.5696137937596719,
+  "PIX.certified_frac": 1.0,
+  "TILE.recall_med": 0.36048284093204297,
+  "TILE.certified_frac": 1.0,
+  "SCENE.recall_med": 0.014584865513284846,
+  "SCENE.certified_frac": 0.735
+ },
+ "splits": 200,
+ "scenes": 20,
+ "holdout_scenes": 4,
+ "tiles": 200,
+ "min_certified_splits": 20,
+ "name": "uavid_sam3",
+ "cache": "/home/priyanshu/outputs/uavid_train_full/cache",
+ "gate_miou": 56.482464413591636,
+ "gate_ok": true,
+ "alpha": 0.1,
+ "delta": 0.2,
+ "eps": 0.1,
+ "seed": 0,
+ "scene_rule": {
+  "re": "([a-z]+[0-9]*)(?=[-_][0-9]+$)",
+  "block": 0,
+  "per_tile": false,
+  "exclude": "_(flipped|shifted)"
+ }
+}

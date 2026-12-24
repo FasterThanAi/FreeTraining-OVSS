@@ -1,0 +1,101 @@
+% SOURCES: results/specialist/SCORECARD.md, results/specialist_tree/SCORECARD.md, results/conflict/SCORECARD.md, results/specialist_panel/SCORECARD.md, CLAUDE.md
+%==================================================================================================
+\section{Specialist models next to SAM~3 (11--12 November)}\label{sec:spec}
+A common claim in the literature (and the guide's question of 11 November) is that a class should be routed to a
+dedicated specialist model. Four pre-registered steps tested it: the room on paper, one released specialist, rules
+for when SAM~3 and the specialist disagree, and a panel of specialists.
+
+\subsection{Step A0: how much room is there for a specialist?}
+\meta{11 November, CPU, three draws}{prereg/predict\_specialist\_room.md}{results/specialist/SCORECARD.md (\texttt{75c0732})}
+\textbf{Design.} No specialist model is run. One class is decided by a specialist \emph{simulated from the ground
+truth} with IoU $q$ on our tiles (its misses plus an equal number of uniformly placed false positives); SAM~3 decides
+the rest with that class removed from its argmax. Base C = the record's scale and thresholds. Gates exact on all 15
+draws.
+\begin{preds}
+O1 \(\star\) & a specialist of IoU 0.80 adds $\ge +2.0$ over C on $\ge 2$ of 5 & LoveDA forest +7.27, Potsdam tree +7.35, Vaihingen tree +1.72, UAVid road +3.05, DLRSD water +3.81 & \ok\\
+O2 & on LoveDA, agricultural has the most room & forest +7.27 $>$ agricultural +6.14 & \no\\
+O3 & little room for building and road ($< +1.0$ on $\ge 4$ datasets each) & LoveDA road +4.38, building +2.53; UAVid road +3.05 & \no\\
+O4 & a perfect specialist never harms the other classes ($\ge 80\%$ of cells) & 18 of 18 & \ok\\\bottomrule
+\end{preds}
+Mostly arithmetic: the gain is about (specialist IoU $-$ SAM~3 IoU) divided by the number of classes. An imperfect
+specialist does harm the others (at $q = 0.80$: Potsdam road $-1.77$, Vaihingen building $-2.33$, UAVid building
+$-2.55$ for the other classes). The specialist IoU needed for +2.0 over C (our tiles, our label definitions): LoveDA
+forest 0.53, road 0.67, building 0.78; Potsdam tree 0.65, building 0.93; Vaihingen tree 0.81; UAVid road 0.76;
+DLRSD field 0.57, water 0.59. A specialist below SAM~3's own IoU for the class loses. The classes with the most room
+(LoveDA barren, UAVid human, DLRSD chaparral) have no obvious specialist.
+
+\subsection{Step A1: a released tree-cover specialist}
+\meta{11 November, GPU}{prereg/predict\_specialist\_tree.md}{results/specialist\_tree/SCORECARD.md}
+\textbf{Design.} \texttt{restor/tcd-segformer-mit-b5} (OAM-TCD, main text read) as released, on the draw-0
+evaluation tiles of all five datasets, composed with SegEarth-OV3 by A0's rule. Policy R = resampled to 10 cm/px
+(primary), N = native pixels. Arm Z = specialist threshold 0.5, nothing fitted; arm H = hindsight threshold (a
+ceiling). Gates exact (A, C; ground truth as specialist reproduces A0). The first run stopped at G-grid (one UAVid
+frame is wider); fixed before any scoring.
+\begin{preds}
+T1 \(\star\) & hindsight threshold: $\ge +2.0$ over C on $\ge 2$ of 5 & $-0.15$ / +2.83 / $-2.12$ / $-3.41$ / $-0.02$ & \no\\
+T2 & zero target labels: $\ge +2.0$ over C on $\ge 2$ of 5 & $-0.19$ / +1.71 / $-4.55$ / $-3.45$ / $-0.19$ & \no\\
+T3 & the published premise: specialist tree IoU $>$ SAM~3's at C on $\ge 3$ of 5 & 36.4 vs 36.5; 62.8 vs 57.6; 56.1 vs 74.1; 67.1 vs 74.1; 66.1 vs 68.4 & \no\\
+T4 & 10 cm/px beats native by $\ge 5$ IoU on $\ge 2$ of 3 & $-3.4$ / +2.7 / +3.1 & \no\\
+T5 & A0's error model within 1.0 of the measured gain on $\ge 4$ of 5 & 3 of 5 & \no\\
+T6 & safety: never loses more than 1.0 & Vaihingen $-4.55$, UAVid $-3.45$ & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: ``route a known class to its specialist'' is not safe}
+Out of its training domain the released specialist beats calibrated SAM~3 on one dataset of five (Potsdam).
+Deferring by class name with zero labels loses $-4.55$ on Vaihingen (infrared bands; tree 74.1 $\to$ 56.1) and
+$-3.45$ on UAVid (the specialist paints low vegetation as tree). Descriptive: against the \emph{published} setting
+on Potsdam the zero-label composition gives +7.21 [+5.45, +8.75] land-cover (full +5.92), but the fitted scale
+already recovers most of it (tree 37.0 $\to$ 57.6). Cost: 0.02--0.40 s/tile native; LoveDA at 10 cm/px 3.48
+s/tile (9 passes); peak 0.8--2.2 GB. One specialist, one class, one draw: a measured negative, not a method.
+\end{finding}
+
+\subsection{Conflict rules: who wins when SAM~3 and the specialist disagree, with no labels?}
+\meta{12 November, CPU}{prereg/predict\_conflict\_rules.md}{results/conflict/SCORECARD.md}
+\textbf{Design.} The tree maps of A1 against \emph{published} SegEarth-OV3 (no labelled tile), five zero-label
+rules: override (A1), fill (only catch-all pixels), add-only (the specialist may add tree, never remove SAM~3's
+tree), veto-only, quantile arbitration. Gates exact (A; override reproduces A1 on 5 of 5).
+\begin{center}\small
+\begin{tabular}{@{}l l l l l@{}}\toprule
+dataset & override & fill & add-only & quantile\\\midrule
+LoveDA & +0.34 & +0.19 & +0.42 [+0.01, +0.89] & +0.44\\
+Potsdam & +7.21 & +0.14 & +8.44 [+6.89, +9.71] & +7.98\\
+Vaihingen & $-3.52$ & +0.02 & $-0.04$ [$-0.11$, +0.03] & +0.46\\
+UAVid & +2.26 & +0.11 & +3.36 [$-0.25$, +6.46] & +3.13\\
+DLRSD & +0.15 & +0.22 & +0.48 [+0.32, +0.65] & +0.46\\\bottomrule
+\end{tabular}\captionof{table}{Gain over published SAM~3, land-cover, policy R.}\end{center}
+\begin{preds}
+F1 \(\star\) & a useful and safe zero-label rule exists ($\ge +2.0$ on $\ge 2$ datasets) & add-only and quantile reach it on Potsdam only & \no\\
+F2 & fill is safe & all within +0.02 to +0.22 & \ok\\
+F3 & add-only removes Vaihingen's loss & $-0.04$ (override $-3.52$) & \ok\\
+F4 & where the specialist says tree against another SAM~3 class, it is right more often on $\ge 3$ of 5 & 81\% vs 17\% (Potsdam), 65\% vs 31\% (UAVid), 73\% vs 12\% (DLRSD) & \ok\\
+F5 & the label-free agreement statistic orders the gains & $\rho = -0.10$ & \no\\\bottomrule
+\end{preds}
+\begin{finding}{The asymmetry}
+The specialist's ``yes'' is reliable, its ``no'' is not: where SAM~3 says tree and the specialist says no, the
+truth is tree on 64--78\% of pixels (Potsdam, Vaihingen, UAVid). Vaihingen's whole loss under override came from
+the veto. On Potsdam, zero-label add-only (+8.44) exceeds what 200 labelled tiles buy (+5.94, draw 0). But no
+label-free statistic says where the specialist helps (F5), and add-only was chosen on one specialist; it needed
+confirmation on other classes.
+\end{finding}
+
+\subsection{A panel of released specialists}
+\meta{12 November, GPU}{prereg/predict\_specialist\_panel.md}{results/specialist\_panel/SCORECARD.md}
+\textbf{Design.} Published SegEarth-OV3 plus released specialists: IGN FLAIR-INC ResNet-34 U-Net (building, water,
+field, grass, bare soil; one model, five channels), the fAIr road U-Net, and A1's tree maps; add-only fixed as the
+primary rule. Gates exact (A, C, tree alone equals the conflict scorecard; FLAIR's class order confirmed by the
+switched-off classes carrying about zero mass). The scoring stage crashed once before any result (forked workers
+shared one archive); fixed, no design change.
+\begin{preds}
+M1 \(\star\) & new classes, add-only: $\ge +2.0$ on $\ge 2$ of 5, no loss $> 1.0$ & $-10.55$ / $-6.16$ / $-5.07$ / $-1.71$ / $-5.32$ & \no\\
+M2 & the specialist's ``yes'' is right more often in $\ge 60\%$ of cells & 6 of 23 (LoveDA building 1\% vs 88\%) & \no\\
+M3 & adding is safer than overriding on $\ge 4$ of 5 & override $-22.36$ / $-20.11$ / $-27.91$ / $-20.01$ / $-2.75$ & \ok\\
+M4 & whole panel with the tree model: $\ge +2.0$ on $\ge 3$ of 5 & $-9.79$ / +1.88 / $-4.48$ / +1.68 / $-4.67$ & \no\\
+M5 & quantile arbitration is safe & Potsdam +5.92; LoveDA $-9.74$ & \no\\
+M6 & zero labels reach 200 labelled tiles somewhere & none (best Potsdam +1.88 vs +5.94) & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: closed as a method}
+``Specialists add, never veto'' does not carry over to other classes and models. The specialists are simply weaker
+than SAM~3 on our images (LoveDA building specialist 48.2 against SAM~3's 63.9). The exceptions are cells where the
+specialist truly is better (DLRSD field, the tree model on Potsdam and UAVid). This is A0's condition again: a
+specialist helps only where it beats SAM~3 on that class, and nothing label-free tells us where that is. Cost: FLAIR
+0.01--0.62 s/tile, road at most 0.50 s/tile, peak 0.22--3.04 GB.
+\end{finding}

@@ -1,0 +1,21 @@
+\section{Glossary}\label{app:gloss}
+\begin{description}[leftmargin=1.2em,itemsep=1pt]
+\item[argmax] the class with the highest score at a pixel.
+\item[catch-all] a class meaning ``none of the others'' (LoveDA \emph{background}, ISPRS
+  \emph{clutter}).
+\item[DEFF] design effect: the variance of a score with scenes as the unit divided by its
+  variance with tiles as the unit.
+\item[equal calibration] every compared method fitted on the same labelled tiles and scored on the
+  same held-out tiles.
+\item[jackknife] an interval obtained by leaving out one scene at a time.
+\item[land-cover mIoU] mean IoU over real classes, excluding the catch-all.
+\item[lever 1 / lever 2] a per-class threshold after the argmax / a per-class score scale before
+  it.
+\item[MDE] minimum detectable effect: the smallest step a benchmark can resolve at 95\%.
+\item[price (LEV)] labelled calibration tiles the older method needs to match the newer one.
+\item[spillover $S_k$] change in the share of a tile's non-$k$ pixels labelled $k$, between a
+  $k$-rich and a $k$-poor surround.
+\item[transductive] a method whose prediction for one input depends on the other inputs processed
+  with it (ConInfer's batch).
+\end{description}
+

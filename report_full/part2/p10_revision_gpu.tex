@@ -1,0 +1,148 @@
+% SOURCES: results/label_curve/SCORECARD.md, results/label_curve/T10_GATE.md, results/label_curve/T10_GATE2.md, results/label_curve/G1_GATE.md, results/label_curve/ALPHA0_NOTE.md, results/unseen25/SCORECARD.md, results/audit_wave2/SCORECARD.md, CLAUDE.md
+%==================================================================================================
+\section{The revision GPU runs (15--22 November)}\label{sec:revgpu}
+The review's GPU items were pre-registered in \texttt{prereg/predict\_revision\_gpu.md} (parts G3, G1, D, T10) and
+\texttt{prereg/predict\_revision\_gpu2.md} (parts V and T10 detail), about 145 GPU-hours in one queue. Three parts
+stopped at gates; each stop was root-caused before anything closed, and each was re-opened under a written amendment.
+
+\subsection{G3: labels from one region of LoveDA}
+\meta{15 November}{prereg/predict\_revision\_gpu.md part G3}{results/label\_curve/SCORECARD.md (\texttt{d9291f7}); region\_domain.json}
+\textbf{Why.} LoveDA is a random tile split, so 36\% of evaluation tiles touch a labelled tile. The strongest
+answer to W1 is to take every labelled tile (pool 200, subset 25) from one connected region of the reassembled
+layout and evaluate on the others.
+\begin{preds}
+X1 \(\star\) & regions, 25 tiles: FS $-$ P\_C $\ge +1.0$, interval $> 0$ & $-1.80$ [$-2.72$, $-0.85$] & \no\\
+X2 & regions: FS $-$ P\_A interval $> 0$ at 25 and 200 & $-3.41$ [$-4.53$, $-2.30$]; $-1.58$ [$-2.91$, $-0.25$] & \no\\
+X3 & regions, 25: FS $-$ P\_A below the random-split value & $-3.41$ vs +4.73 & \ok\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: with labels from one region, nothing beats zero labels}
+Gains over zero labels at 25 tiles: tuned $-1.61$, network alone $-20.32$, fused $-3.41$. Descriptive
+(\texttt{scripts/region\_domain.py}): the regions are all rural (2) or all urban (1); 52--74\% of evaluation tiles
+are the other domain, but on same-domain tiles fused $-$ tuned is still $-1.01$ at 25 (+0.05 at 200). The network
+learns the labelled region's look. The paper got a region paragraph, a qualified claim, and the recommendation
+``label tiles of the area to be mapped''.
+\end{finding}
+
+\subsection{V: classes never labelled at 25 tiles}\label{sec:unseen25}
+\meta{15 November}{prereg/predict\_revision\_gpu2.md part V}{results/unseen25/SCORECARD.md (\texttt{e90ab84})}
+\textbf{Design.} Two units at 25 tiles. \emph{Third}: a fixed third of the classes unlabelled (as part U).
+\emph{Syn}: one class unlabelled whose near-synonym partner is labelled (the UAVid failure of part U made general).
+Rules: keep (neutral), naive, and a second rule named after U's failure, \emph{gated}: an unlabelled class keeps a
+pixel only where the model without the network also gives it that class. Reference = scales and thresholds on the
+labelled classes, no network.
+\begin{preds}
+V1 \(\star\) & third unit, keep: unlabelled $\ge -1.0$ on $\ge 4$ of 5 & +1.67 / $-0.58$ / $-0.22$ / $-8.21$ / $-0.14$ & \ok\\
+V2 & third unit, keep: labelled $\ge +1.0$ on $\ge 4$ of 5 & +5.03 / +7.38 / +6.01 / $-12.26$ / $-3.70$ & \no\\
+V3 & third unit, keep: land-cover $> 0$ on $\ge 4$ of 5 & +3.91 / +4.20 / +3.52 / $-10.91$ / $-2.44$ & \no\\
+V4 \(\star\) & syn unit: the labelled partner loses $\ge 5$ IoU under keep on $\ge 3$ of 5 & only UAVid tree $-35.72$; LoveDA barren +13.57 & \no\\
+V5 \(\star\) & syn unit, gate: partner and held class $\ge -1.0$ on $\ge 4$ of 5 & LoveDA held $-1.19$; others pass & \ok\\
+V6 & third unit: gate land-cover $\ge$ keep $- 0.5$ on $\ge 4$ of 5 & $-0.61$ / +0.35 / +0.11 / +10.76 / +1.88 & \ok\\\bottomrule
+\end{preds}
+The partner collapses only on UAVid (tree $-35.72$); elsewhere it gains (LoveDA barren +13.57). The gated rule keeps
+both the unlabelled class and its partner within about a point on 4 of 5 and is above the reference on land-cover on
+5 of 5 (syn) and 3 of 5 (third; UAVid and DLRSD intervals contain 0). Descriptive (\texttt{scripts/v\_diag.py}):
+DLRSD's partner \emph{mobile home} has IoU 0 under the reference, so V4/V5 are empty there. Paper: ``At 25 tiles,
+with a second rule'', the recommendation (keep SAM~3 frozen and fuse with the gated rule, or label those classes),
+and V2--V4 in the failed predictions.
+
+\subsection{T10: textual inversion with ten support tiles}
+\meta{15--22 November}{prereg/predict\_revision\_gpu2.md \S3, amendments A1--A3}{T10\_GATE.md, T10\_GATE2.md, SCORECARD.md (\texttt{ea1d4b9})}
+\textbf{Why.} W5: our textual-inversion arm used 5 support tiles per class against the authors' 10, because 10 do
+not fit 16 GB. Ten tiles need CPU offloading and, later, gradient steps in chunks.
+
+\textbf{Stop 1, gate G-off (15 November).} With offloading and five support tiles, the result must be within 0.5
+of the record. LoveDA +0.33, Potsdam +0.71, Vaihingen +0.13: \textbf{stopped}. Whether +0.71 was offloading or
+rerun noise had never been measured.
+
+\textbf{Root cause and amendment A1.} The offload patch copies values only; pre-training support fits were
+identical to the record on 3 of 3 datasets; final fits drifted on all three (GPU non-determinism in training). Two
+plain reruns without offloading measured the noise:
+\begin{center}\small
+\begin{tabular}{@{}l r r r r r@{}}\toprule
+dataset & record & offloaded & plain rerun 1 & plain rerun 2 & offloaded $-$ record\\\midrule
+Vaihingen & 76.82 & 76.95 & 76.62 & 76.05 & +0.13\\
+Potsdam & 74.48 & 75.19 & 74.78 & 74.78 & +0.71\\
+LoveDA & 46.81 & 47.14 & 48.47 & 46.22 & +0.34\\\bottomrule
+\end{tabular}\end{center}
+The noise $\nu$ (largest $|$plain rerun $-$ record$|$) is 1.66, so the revised gate G-off$'$ (within
+$\max(0.5,\nu)$) passed: the original 0.5 limit was below the method's own rerun noise.
+
+\textbf{Stop 2, gate G-chunk (21 November).} Ten tiles also need steps in chunks of 4 images. The step-1 gradient
+chunked vs one batch differed by up to 12\% (limit 2\%), although outcomes passed 3 of 3. \textbf{Root cause
+(amendment A3):} a GPU diagnostic showed that in true fp32 (TF32 off) the split is exact (at most $3.3\times10^{-4}$),
+while their own bf16 one-batch step is 0.3--12\% away from true fp32. The 2\% limit was below the precision of the
+authors' own step: a gate-design fault. G-chunk$'$ passed; the ten-tile runs went ahead (\texttt{run\_t10\_ten.sh},
+budget stop 30 h, approved by the user).
+\begin{preds}
+T1 & TI gain over 3 support draws within 1.0 of the recorded draw & +0.72 / +0.05 / $-0.13$ & \ok\\
+T2 & (FS $-$ P\_A) $-$ (H\_A $-$ Z\_A), 3 support draws, interval $> 0$ & +5.59 / +2.27 / +1.54 & \ok\\
+T3 & TI 10 $-$ 5 support tiles $> 0$ on $\ge 2$ of 3 & +2.65 / +0.60 / +0.62 & \ok\\
+T4 \(\star\) & fused gain $-$ TI10 gain, interval $> 0$ on $\ge 2$ of 3 & +4.66 [+3.66, +5.65] / +1.88 / +0.89 & \ok\\
+T5 & the margin is smaller with 10 tiles than with 5 & +4.66 vs +6.31; +1.88 vs +2.32; +0.89 vs +1.41 & \ok\\\bottomrule
+\end{preds}
+41--68 minutes per cell, peak 12.8 GB. One support fit collapsed (LoveDA draw 0, support seed 2, ten tiles, forest
+0.0001); collapsed class tokens also occur in their recorded five-tile runs, so it is their unmodified bf16 trainer,
+not our chunking. One cell of 27, slightly favourable to us; not re-run (pre-registered).
+
+\subsection{G1: the whole label curve, the full-pool network, ten draws}
+\meta{16--22 November}{prereg/predict\_revision\_gpu.md parts G1, D (amendment A2)}{results/label\_curve/SCORECARD.md, G1\_GATE.md, ALPHA0\_NOTE.md}
+\textbf{Stop at gate G-rep (19 November 05:18).} LoveDA draw 1, 25 tiles: fused 49.66 against Stage~C's 52.48
+(tolerance 1.0). \textbf{Root cause: the gate, not the networks or the code.} The fusion weight $\alpha$ is chosen
+on the calibration pixels, where $\alpha$ = 0.25 and 0.5 were tied (this run 54.69 / 54.68, Stage~C 54.67 / 54.70),
+so GPU training noise flipped the choice. At Stage~C's $\alpha$ the retrained networks give 52.66 against 52.48: they
+reproduce Stage~C. Of 74 G1 fits, 4 had a best-to-runner-up margin of at most 0.05. Amendment A2: gate G-rep$'$ scores
+this run's fit at Stage~C's recorded $\alpha$. Finding (descriptive): at 25 LoveDA tiles the $\alpha$ fit is fragile;
+a flat calibration objective over 0.25--1 maps to 49.6--53.0 on evaluation.
+
+\textbf{Design after the re-open.} Budgets 5/10/15/25/50/100/200; arms tuned (P\_C), network alone, fused (FS), and
+FD = the fused model whose network at test time is trained on all $n$ tiles (``full pool'') instead of the
+cross-fitted halves; ten draws at 25 tiles (part D).
+\begin{preds}
+L1 \(\star\) & 50 and 100 tiles: FS $-$ P\_C interval $> 0$ on $\ge 4$ of 5 & 50: +6.93 / +6.58 / +6.18 / +3.01 / +4.16; 100: +10.84 / +6.91 / +6.87 / +3.38 / +16.77 & \ok\\
+L2 & the same at 15 tiles & +3.41 / +3.92 / +3.89 / +1.83 / $-0.50$ & \ok\\
+L3 & FS within 2.0 of the better of tuned and network at 10/15/50/100 & 5, 5, 4, 4 of 5 & \ok\\
+L4 \(\star\) & FD $-$ FS interval $> 0$ at 200 on $\ge 3$ of 5 & $-0.07$ / $-0.27$ / $-0.06$ / +0.13 / +2.40 & \no\\
+L5 & FD $-$ FS $\ge -0.5$ at 25 on $\ge 4$ of 5 & +0.51 / +0.34 / +0.56 / +0.32 / +0.71 & \ok\\
+L6 & FS never falls by more than 0.5 with more tiles & 5 of 5 & \ok\\
+D1 \(\star\) & 10 draws, 25 tiles: two-level interval above 0 on $\ge 4$ of 5 & +4.41 [+2.44, +6.39] / +4.98 / +4.73 / +1.96 / +3.18 & \ok\\
+D2 & FS $>$ P\_C on $\ge 45$ of 50 dataset-draws & 48 of 50 & \ok\\
+D3 & the 10-draw mean inside the 3-draw interval on $\ge 4$ of 5 & 5 of 5 & \ok\\\bottomrule
+\end{preds}
+\begin{center}\small
+\begin{tabular}{@{}l r l l l@{}}\toprule
+dataset & $n$ & tuned & network alone & fused\\\midrule
+LoveDA & 5 & $-3.09$ & $-8.01$ & $-3.19$\\
+LoveDA & 25 & $-0.79$ & +5.56 & +3.76\\
+LoveDA & 200 & +1.51 & +12.87 & +13.61\\
+Potsdam & 5 & +4.02 & $-7.90$ & +4.77\\
+Potsdam & 25 & +5.14 & +5.69 & +10.26\\
+Potsdam & 200 & +5.98 & +12.91 & +14.58\\
+Vaihingen & 25 & +1.93 & +2.54 & +6.50\\
+UAVid & 25 & +7.51 & +5.26 & +9.48\\
+DLRSD & 5 & $-5.99$ & $-23.68$ & $-5.50$\\\bottomrule
+\end{tabular}\captionof{table}{Selected cells of the label curve: gain over zero labels, land-cover, mean of three draws (full table in \texttt{results/label\_curve/SCORECARD.md}).}\end{center}
+\textbf{Reading.} The fused model leads the tuned one from 15 tiles on and is never far below the better arm.
+Training the test-time network on the full pool does not add at 200 tiles (L4 failed; it was a reviewer's
+suggestion). A later note (\texttt{ALPHA0\_NOTE.md}, 22 November) found that where $\alpha = 0$ the fused arm is
+\emph{not} exactly the tuned arm: the same rule is refitted on 10\,000 pixels per tile instead of 40\,000, so at 5--10
+tiles they differ by up to about a point (LoveDA 5 tiles $-0.10$, DLRSD 10 tiles $-1.28$); the paper's sentence was
+corrected.
+
+\subsection{The CPR-SAM3 audit (completed 21 November)}
+\meta{16--21 November}{prereg/predict\_audit\_wave2.md amendment A1}{results/audit\_wave2/SCORECARD.md (\texttt{49816f6})}
+CPR-SAM3 (Chen et al., unpublished, pinned \texttt{9ab2f54}) uses frozen SAM~3 heads, decoder layers and a rotated
+view as candidates, and DINOv3 prototypes to choose among them, with zero labels; its output family is chosen per
+dataset and its prototype bank comes from evaluation images (its own documentation). The 31 October stop had been our
+wrapper (it imported CPR before SegEarth-OV3 was on the path); fixed, imports check on 4 of 4 datasets.
+\begin{preds}
+K0 & CPR as published beats SegEarth-OV3 A by $\ge +1.0$ on $\ge 2$ of 3 & 3 of 3 (+1.62 / +2.24 / +2.49) & \ok\\
+K1 \(\star\) & its lead does not survive equal calibration on $\ge 2$ of 3 & 3 of 3 ($-0.90$ / $-4.10$ / +0.29 n.s.) & \ok\\
+H \(\star\) & at most 2 of 6 primary pairs keep a surviving lead & 0 of 6 & \ok\\
+E1 \(\star\) & FS(25) $-$ CPR as published $> 0$ on $\ge 2$ of 3 & +4.92 / +8.04 / +1.45 & \ok\\
+E2 & FS(5) $-$ CPR $> 0$ on $\ge 2$ of 3 & +1.29 / +2.55 / $-5.50$ & \ok\\
+E3 & price of CPR in labelled tiles (descriptive) & Vaihingen 5, Potsdam 5, LoveDA 25 & --\\\bottomrule
+\end{preds}
+Wording rule from this run: at rung C, CPR spends the 200 labels only on its output family (``equal labels, not
+equal levers''); never ``both calibrated''. OpenEarthMap (rung A only): CPR $-$ A +0.65 [$-0.10$, +1.40] over 75
+regions. One logging bug of ours (an interval printed from a reused variable) was found and fixed; the JSON and the
+scorecard were right.

@@ -1,0 +1,16 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  Ev loveda draw 0: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 161 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev loveda draw 0 (U / Lab / H): P 42.13/54.43/47.50, X 42.81/63.28/51.07, SX 41.61/63.20/50.18, DX 42.32/63.21/50.70, OX 42.26/63.69/50.81; 43 min
+  Ev loveda draw 1: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 163 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev loveda draw 1 (U / Lab / H): P 42.74/51.71/46.80, X 43.93/63.31/51.87, SX 42.49/63.21/50.82, DX 42.99/63.20/51.17, OX 42.88/63.38/51.15; 43 min
+  Ev loveda draw 2: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    teacher: 1600 maps, 253 MB, 160 s; range 0.0000 .. 1.0000
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    G-teacher: recomputed on 2 tiles, max |Δ| 0.0000 (limit 0.02) ✅
+    Ev loveda draw 2 (U / Lab / H): P 43.85/46.30/45.04, X 42.10/59.02/49.15, SX 43.56/58.88/50.07, DX 43.85/58.86/50.26, OX 43.71/58.82/50.15; 44 min

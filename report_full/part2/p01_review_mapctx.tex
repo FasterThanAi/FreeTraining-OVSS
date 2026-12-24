@@ -1,0 +1,118 @@
+% SOURCES: docs/PROJECT_HISTORY.md, results/mapctx/SCORECARD.md, RESEARCH_DIRECTION_MAPCTX.md
+%==================================================================================================
+\section{Three peer reviews, and the map-context direction (5--6 November)}\label{sec:v6}
+
+\subsection{Review v6: what three reviewers said about the October draft}
+On 5 November three peer reviews of the October short draft arrived. The draft was the calibration-and-context
+paper (the two calibration levers plus tile context, 7 pages). The recommendations were Borderline Accept
+(confidence 3), Borderline Reject (confidence 4) and Borderline Reject (confidence 3). Table~\ref{tab:v6} lists each
+weakness, how many reviewers raised it, the mistake of ours behind it, and what was done.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l Y c Y@{}}\toprule
+ & weakness raised & reviewers & our mistake behind it\\\midrule
+R1 & novelty limited: per-class thresholds, score scaling, logit adjustment and overlap-tile all exist & 3/3 &
+  the contribution was a method built from known parts, and we said so without naming a new claim\\
+R2 & needs about 200 in-domain labelled tiles, which contradicts the ``training-free'' setting & 3/3 &
+  the title said training-free while the method needs target labels\\
+R3 & calibration does not transfer across domains & 2/3 & our own limitation, stated with no analysis or mitigation\\
+R4 & lever~2 is inconsistent and sensitive; say when and why it works & 3/3 &
+  the spread was reported without an explanation; the opportunity rule later failed\\
+R5 & missing baseline: post-hoc logit adjustment (Menon et al.) & 1/3 & cited but never compared\\
+R6 & cost of the larger context window & 2/3 & one buried clause, no s/tile or memory table\\
+R7 & context generality across sensors and resolutions & 1/3 & context shown on two ISPRS datasets only\\
+R8 & more failure cases & 1/3 & one failure tile only\\
+R9 & fragmented writing, project jargon (``levers'', ``rungs'') & 3/3 & too many results in 7 pages\\\bottomrule
+\end{tabularx}\captionof{table}{Review v6 and the mistakes behind each point.}\label{tab:v6}
+\end{center}
+
+\begin{summarybox}{Nine permanent rules adopted on 5 November}
+\begin{enumerate}[leftmargin=*]
+\item Never call a method training-free if it needs target labels; say \emph{few-label} and show the label-budget
+  curve (5/25/50/100/200) in the main text.
+\item A contribution sentence must name something new.
+\item Every reported limitation needs an analysis or a mitigation next to it.
+\item Any per-class score adjustment is compared against post-hoc logit adjustment and an additive bias.
+\item Every input-side change (context window, TTA, extra model) gets a cost table.
+\item A component whose gain varies by dataset needs a tested rule for when it helps, or it is a sensitivity.
+\item Generality across sensors and resolutions is shown for every inference-protocol claim.
+\item Write for a reader who has never seen the repository.
+\item Any new architecture reports a cross-domain arm, unseen-class mIoU and the label curve.
+\end{enumerate}
+\end{summarybox}
+These rules shaped everything in Part~II: the label curve (Section~\ref{sec:stageb}), the logit-adjustment
+comparison (Section~\ref{sec:la}), the cost tables, the unseen-class unit (Sections~\ref{sec:unseen25}
+and~\ref{sec:never}) and the cross-domain arms.
+
+\subsection{MapCtx: label-free map-context adaptation (proposal)}
+After review v6 the 200-label calibration line stopped being the contribution. The first new hypothesis was a
+small class-agnostic module that learns, from unlabelled orthophotos only, to bring each tile its neighbours'
+context at native resolution, trained by cross-view self-distillation. Before building it, three phases measured
+whether the signal it would learn from exists. All three are CPU or cached-score analyses on Potsdam and Vaihingen,
+the two datasets with released orthophoto layouts.
+
+\subsubsection{Phase 0: is there room, and does view disagreement locate it?}
+\meta{5 November, recorded tile (a) and 1024-pixel window (c) caches}{prereg/predict\_mapctx\_phase0.md}{results/mapctx/SCORECARD.md}
+\textbf{Design.} Two views of each pixel exist: the tile alone (a) and the tile inside its real neighbourhood (c).
+A \emph{per-pixel view oracle} picks, at every pixel, whichever view is right (peeking). If perfect choice buys
+little, the direction stops. Gates: K0 reproduces the recorded Potsdam a 57.87 and c 62.07; K1 and K2 geometry checks.
+Vaihingen: 364 of 398 tiles (34 edge tiles at odd offsets skipped, as pre-registered).
+
+\begin{preds}
+P1 \(\star\) & per-pixel view oracle $-$ c $\ge +3.0$ land-cover & Potsdam +4.58, Vaihingen +4.92 & \ok\\
+P2 & label-free fusion G $-$ c $< +0.5$ & $-1.59$ / $-0.13$ & \ok\\
+P3 \(\star\) & c's error rate where views disagree $\div$ where they agree $\ge 3.0$, and $\ge 40\%$ of c's errors inside the disagreement & 3.19$\times$ and 34.5\% (Potsdam); 4.90$\times$ and 42.9\% (Vaihingen) & \no{} (Potsdam)\\
+P4 & per-tile oracle $-$ c $\le +1.0$ & +1.82 / +0.95 & \no{} (Potsdam)\\
+P5 & P1 and P3 hold on Vaihingen & & \ok\\\bottomrule
+\end{preds}
+
+\textbf{Reading.} All of the room lies inside the disagreement set by construction: 14.2\% / 13.3\% of pixels,
+where c is wrong about half the time (48.9\% / 53.3\%). Every fixed label-free rule (geometric mean, maximum,
+higher confidence) is \emph{below} c, so the choice has to be learned. 65\% (Potsdam) and 57\% (Vaihingen) of c's
+errors are shared by both views; no arbiter between these two views can reach them. Per class, the better view is
+partly consistent across the two datasets (road prefers the tile view; building and tree prefer context; grass
+flips). The pre-registered branch fired: the room exists, but disagreement alone is not a sufficient training signal.
+
+\subsubsection{Phase 0b: can an arbiter learned on one dataset choose the view on another?}
+\meta{5 November, CPU}{prereg/predict\_mapctx\_phase0b.md}{results/mapctx/SCORECARD.md (\texttt{2639ba2})}
+\textbf{Design.} A view arbiter is trained on one dataset's labels from 18 score and presence features and
+applied with zero target labels to the other (Potsdam $\leftrightarrow$ Vaihingen; identical prompts). X = trained
+on the other dataset, W = trained on the target itself (an in-domain bound); agn = class-agnostic, cls = with class
+identity. Gates G-c and G-o pass; phase-0 c reproduces (Potsdam land 71.10, Vaihingen 75.08).
+\begin{preds}
+B1 \(\star\) & zero target labels: X-agn $-$ c $\ge +1.0$ both directions & +0.58 / +0.96 & \no\\
+B2 & W-agn $\ge 40\%$ of the room (Potsdam) & +0.75 of +4.58 = 16\% & \no\\
+B3 & X-agn $\ge 50\%$ of W-agn & 0.58/0.75; 0.96/1.14 & \ok\\
+B4 & X-cls $-$ X-agn $\le +0.5$ & $-0.68$ / $-0.35$ & \ok\\
+B5 & no class loses $> 2.0$ IoU under X-agn & worst $-0.84$ / $-1.66$ & \ok\\\bottomrule
+\end{preds}
+\textbf{Reading.} Transfer is not the problem (B3): what is learned transfers almost fully, but little is learned.
+Even with target labels the class-agnostic arbiter reaches 16\% (Potsdam) and 23\% (Vaihingen) of the room. Class
+identity helps within a dataset (W-cls +2.17 on Potsdam) and hurts across datasets. The gain lands on road
+(+3.44 / +3.36) and Vaihingen grass (+3.69); building loses on both (\(-0.84\) / \(-1.66\)). No interval was
+computed, so the positive zero-label values are point estimates only. Branch: phase~1 must bring new evidence
+(image features), gated on recovering 40\% of the room within a dataset.
+
+\subsubsection{Phase 1: do SAM~3's image features locate the right view?}
+\meta{6 November, GPU feature extraction then CPU}{prereg/predict\_mapctx\_phase1.md}{results/mapctx/SCORECARD.md (\texttt{30a3013})}
+\textbf{Design.} The same arbiter task, with SAM~3's \texttt{vision\_features} of both views at the pixel added
+(PCA to 32 dimensions, label-free, source-only), MLP primary. Before the run I wrote down my expectation that I1
+would fail narrowly (+1.3 against the +1.83 needed). Gates: G-c, G-o, G-land (71.10 / 75.08), G-feat (every
+scored tile's stored window equals the context cache's); the score-only arm reproduces phase 0b (+0.74 / +1.13
+vs +0.75 / +1.14). G-img was not run (no materialised window directory was passed); the window-geometry check did pass.
+\begin{preds}
+I1 \(\star\) & W-SI-mlp $\ge 40\%$ of the room (Potsdam) & +0.97 of +4.58 = 21\% & \no\\
+I2 & the same on Vaihingen & +1.21 of +4.92 = 25\% & \no\\
+I3 & image features add: W-SI-mlp $-$ W-S-mlp $\ge +0.5$ & +0.10 / +0.02 & \no\\
+I4 \(\star\) & X-SI-mlp $-$ c $\ge +1.0$, both & $-0.52$ / +0.80 & \no\\
+I5 & X-SI-mlp $\ge 50\%$ of W-SI-mlp & $-0.52$/0.97; 0.80/1.21 & \no\\
+I6 & no class loses $> 2.0$ IoU under X-SI-mlp & worst $-2.90$ (tree) / $-1.16$ & \no\\\bottomrule
+\end{preds}
+\begin{finding}{Outcome: per-pixel view arbitration is closed}
+Neither SAM~3's scores nor its image features locate the right view, even with target labels. Image features alone
+are below c within a dataset (W-I \(-0.25\) / \(-0.57\) with an MLP). Across datasets they hurt (Potsdam tree
+\(-2.90\)). Cost: the two encoder passes take 0.81 s/tile at a 4.5 GB peak. What stands: on Potsdam and Vaihingen,
+choosing per pixel between the tile view and the context view is worth +4.6 to +4.9 land-cover mIoU, and nothing we
+tried, with or without labels, recovers more than a quarter of it. The room is reported as a measured, unreached
+ceiling. The user chose to finish the audit paper next.
+\end{finding}

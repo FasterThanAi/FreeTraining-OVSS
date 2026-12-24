@@ -1,0 +1,30 @@
+{
+ "rule": "Tiles are chosen by fixed rules from the RECORDED runs, not by eye. Each row shows the tile whose effect is\nCLOSEST TO THAT EFFECT'S MEAN over the eligible tiles (a representative tile, not the best one):",
+ "real": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "grass": 2,
+ "tree": 3,
+ "context": {
+  "stem": "3_14_1024_3072_1536_3584",
+  "effect": 4.239455704501822,
+  "mean": 4.035562798458496,
+  "n": 145
+ },
+ "sam3_spill": {
+  "stem": "7_13_4608_4096_5120_4608",
+  "effect": 10.014977185914478,
+  "mean": 10.301832225171388,
+  "n": 35
+ },
+ "coninfer_erase": {
+  "stem": "2_13_2048_4608_2560_5120",
+  "effect": -38.09309012996532,
+  "mean": -38.029240942076484,
+  "n": 82
+ }
+}

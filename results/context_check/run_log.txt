@@ -1,0 +1,114 @@
+nohup: ignoring input
+######## 0 synthetic gate  Wed Oct 21 09:41:06 PM IST 2026
+######## 1 iSAID  Wed Oct 21 09:41:06 PM IST 2026
+  masks: /home/priyanshu/data/isaid_raw/ValidationData/val/Semantic_masks/images/images
+  DOTA images: none found
+  100/458 masks, 713 patches, 5s
+  200/458 masks, 2379 patches, 17s
+  300/458 masks, 8472 patches, 56s
+  400/458 masks, 9916 patches, 65s
+# iSAID context feasibility
+
+Source: `/home/priyanshu/data/isaid_raw/ValidationData/val/Semantic_masks/images/images` · mmseg grid 896px, overlap 384 (stride 512) · windows [1408, 1792]
+
+**458 source images → 11644 patches** (the converter's grid, replicated).
+
+- source sizes: median 1705×1871, max 6759×13383
+- 42 source images fit inside ONE patch (no context exists for them)
+- unmapped mask colours: 0 px ✅
+
+| window | patches with ≥ 25% real context in it | of which a full window fits | foreground share in those patches |
+|---|---|---|---|
+| 1408 | 11304 / 11644 (97.1%) | 10674 | 2.76% |
+| 1792 | 11234 / 11644 (96.5%) | 10122 | 2.70% |
+
+Foreground (non-background) share over all patches: **2.98%** (the 97.11% catch-all of `results/isaid/PREDICTION.md` is its complement).
+
+## What is on disk
+
+- converted patches (ann): 0 in `/home/priyanshu/SegEarth-OV-3/data/iSAID/ann_dir/val`
+- converted patches (img): 0 in `/home/priyanshu/SegEarth-OV-3/data/iSAID/img_dir/val`
+- DOTA val images: not given
+
+## Verdict
+
+⚠️ 97% of the evaluated patches have at least 25% real context inside a 1408 window, read from the source image. ⛔ But no DOTA images are on disk: download the DOTA-v1.0 val images before any run.
+
+⚠️ Overlap: patches overlap by 384 px, so part of every "context" is pixels the benchmark already shows in a neighbouring patch. The context protocol still scores each patch on its own pixels only.
+
+######## 2 LoveDA  Wed Oct 21 09:42:23 PM IST 2026
+/home/priyanshu/FreeTraining-OVSS/scripts/context_dataset_check.py:343: RuntimeWarning: invalid value encountered in divide
+  r = D[np.arange(N), best] / np.maximum(D[np.arange(N), second], 1e-9)
+  edges: 500/2016
+  edges: 1000/2016
+  edges: 1500/2016
+  edges: 2000/2016
+  edges: 500/4191
+  edges: 1000/4191
+  edges: 1500/4191
+  edges: 2000/4191
+  edges: 2500/4191
+  edges: 3000/4191
+  edges: 3500/4191
+  edges: 4000/4191
+# LoveDA reassembly by edge matching (context feasibility)
+
+Target `/home/priyanshu/data/loveda/img_dir/val`: 1669 tiles; pool (other splits, context only): 2522 tiles.
+Accept rule: mutual best match AND best/second-best < ratio; operating ratio = largest with precision ≥ 0.99 on every control (and ≤ 1% implausible unscored links). Feasible iff ≥ 50% of target tiles lie in a complete 2×2 block and ≥ 99% of closed squares are consistent (fixed in the script before this run).
+
+## Control 1 — 400 target tiles cut into 2×2 quadrants, shuffled (scored on the internal seams, whose partner is known)
+
+| ratio | accepted | correct | precision | recall |
+|---|---|---|---|---|
+| 0.2 | 1280 | 1280 | 1.000 | 0.800 |
+| 0.3 | 1452 | 1452 | 1.000 | 0.907 |
+| 0.4 | 1512 | 1512 | 1.000 | 0.945 |
+| 0.5 | 1532 | 1532 | 1.000 | 0.958 |
+| 0.6 | 1539 | 1539 | 1.000 | 0.962 |
+| 0.7 | 1549 | 1549 | 1.000 | 0.968 |
+| 0.8 | 1552 | 1552 | 1.000 | 0.970 |
+| 0.9 | 1554 | 1554 | 1.000 | 0.971 |
+
+## Control 2 — `/home/priyanshu/data/potsdam/img_dir/val`: 2016 tiles, 3360 true abutments (box order xy); scored on the edges whose partner the names give
+
+| ratio | accepted | correct | precision | recall | other links: plausible cross-image | other links: elsewhere |
+|---|---|---|---|---|---|---|
+| 0.2 | 2788 | 2788 | 1.000 | 0.830 | 190 | 0 |
+| 0.3 | 3167 | 3167 | 1.000 | 0.943 | 216 | 0 |
+| 0.4 | 3287 | 3287 | 1.000 | 0.978 | 221 | 0 |
+| 0.5 | 3319 | 3319 | 1.000 | 0.988 | 225 | 0 |
+| 0.6 | 3329 | 3329 | 1.000 | 0.991 | 227 | 2 |
+| 0.7 | 3338 | 3338 | 1.000 | 0.993 | 227 | 2 |
+| 0.8 | 3346 | 3346 | 1.000 | 0.996 | 228 | 4 |
+| 0.9 | 3350 | 3350 | 1.000 | 0.997 | 228 | 7 |
+
+Potsdam's source images are neighbouring patches of one mosaic, so a border tile may truly continue into another image; those links cannot be scored from the names and are counted apart. Many "elsewhere" links would mean false matches the precision column cannot see.
+
+**Operating ratio: 0.9**
+
+## The real tiles — 4191 loaded (1669 target), tile shape (1024, 1024, 3)
+
+- links accepted: 3799 horizontal, 3718 vertical
+- target tiles by number of side links: 0: 5, 1: 17, 2: 151, 3: 272, 4: 1224
+- ⭐ target tiles inside a complete 2×2 block (a 2× window fits, shifted inward): **1530 / 1669 (91.7%)**
+- target tiles with all 4 side links: 1224 (73.3%)
+- target tiles with a full 3×3 neighbourhood (needed for a 3072 window; a 2048 window centred on the tile needs it too): **1245 (74.6%)**
+- closed 2×2 squares: 3361 consistent, 0 conflicting (100.0%); placement collisions 0
+- components: 30; largest [637, 336, 320, 320, 319, 304, 304, 300]
+- links between a target tile and a pool tile: 1; components mixing both (target, pool): [(621, 16)]
+- edges refused as no-data or flat: 626 of 16764
+- id difference of horizontal links (B − A): +55 ×11, -288 ×8, -226 ×8, -183 ×8, -160 ×8
+- id difference of vertical links: -361 ×8, -121 ×8, -24 ×8, +4 ×8, +82 ×8
+
+## Verdict
+
+✅ FEASIBLE: 92% of target tiles sit in a complete 2×2 block, squares 100% consistent.
+
+⚠️ Look at the mosaics before trusting this: a wrong but self-consistent assembly is possible in repetitive terrain (fields, water).
+Mosaics of the 4 largest components (magenta = no tile): `/home/priyanshu/FreeTraining-OVSS/results/context_check/loveda_mosaics`
+
+(197 s)
+
+######## 3 commit  Wed Oct 21 09:45:41 PM IST 2026
+✅ pushed — tell Claude it is pushed.
+ALL_DONE

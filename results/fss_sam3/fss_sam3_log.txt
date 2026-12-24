@@ -1,0 +1,77 @@
+######## waiting for the FTES and LoRA runners, then for any compute process  Fri Dec  4 06:14:58 AM IST 2026
+######## waiting for the FTES and LoRA runners, then for any compute process  Fri Dec  4 06:15:30 AM IST 2026
+  GPU free  Sat Dec  5 07:28:22 AM IST 2026
+######## 0 self-test, files, paths, disk  Sat Dec  5 07:28:22 AM IST 2026
+######## 1 smoke  Sat Dec  5 07:28:27 AM IST 2026
+  loveda G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0: supports building<-3542 [126, 447, 391, 577], road<-3555 [233, 0, 224, 1024], water<-2718 [0, 0, 806, 1024], barren<-3563 [78, 0, 825, 828], forest<-3550 [437, 519, 246, 505], agricultural<-2795 [0, 0, 1024, 1024]; text only: []
+    loveda draw 0: FSA 26.98 vs P_A 41.07 (EV 2 tiles), 4.25 s/tile
+  smoke ok
+######## 2 runs  Sat Dec  5 07:29:01 AM IST 2026
+#### loveda  Sat Dec  5 07:29:01 AM IST 2026  (0 h so far)
+  loveda G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0: supports building<-3542 [126, 447, 391, 577], road<-3555 [233, 0, 224, 1024], water<-2718 [0, 0, 806, 1024], barren<-3563 [78, 0, 825, 828], forest<-3550 [437, 519, 246, 505], agricultural<-2795 [0, 0, 1024, 1024]; text only: []
+    loveda draw 0: FSA 48.34 vs P_A 49.58 (EV 300 tiles), 4.36 s/tile
+  loveda draw 1: supports building<-3510 [0, 145, 575, 755], road<-2649 [0, 165, 1024, 859], water<-3519 [0, 0, 1024, 1024], barren<-3568 [0, 30, 1024, 994], agricultural<-2600 [0, 0, 1024, 1024], forest<-2689 [564, 0, 460, 545]; text only: []
+    loveda draw 1: FSA 43.42 vs P_A 48.46 (EV 300 tiles), 4.36 s/tile
+  loveda draw 2: supports road<-4040 [0, 0, 841, 1024], water<-4081 [0, 0, 1024, 1024], agricultural<-3175 [66, 5, 566, 1019], building<-4029 [637, 688, 280, 192], forest<-3186 [271, 500, 307, 524], barren<-4012 [253, 186, 437, 684]; text only: []
+    loveda draw 2: FSA 42.01 vs P_A 45.13 (EV 300 tiles), 4.40 s/tile
+  loveda G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
+FSS loveda DONE
+#### potsdam  Sat Dec  5 08:37:06 AM IST 2026  (1 h so far)
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam draw 0: supports road<-3_13_5120_5120_5632_5632 [0, 0, 512, 512], building<-3_14_4096_1536_4608_2048 [0, 0, 512, 512], grass<-3_14_5120_4096_5632_4608 [0, 0, 512, 512], tree<-3_14_4096_512_4608_1024 [1, 0, 511, 512], car<-3_13_2560_3584_3072_4096 [34, 419, 88, 37]; text only: []
+    potsdam draw 0: FSA 68.61 vs P_A 64.79 (EV 300 tiles), 2.31 s/tile
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 1: supports road<-6_13_3072_1024_3584_1536 [0, 0, 512, 441], building<-6_13_2560_4096_3072_4608 [89, 0, 356, 512], grass<-2_14_5120_2560_5632_3072 [0, 0, 512, 512], tree<-2_14_5120_5488_5632_6000 [0, 0, 512, 512], car<-6_13_3072_1024_3584_1536 [210, 100, 88, 47]; text only: []
+    potsdam draw 1: FSA 67.96 vs P_A 65.95 (EV 300 tiles), 2.28 s/tile
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam draw 2: supports road<-6_15_2560_512_3072_1024 [0, 75, 424, 437], building<-6_15_3072_2560_3584_3072 [86, 0, 426, 512], grass<-3_13_2560_5120_3072_5632 [0, 228, 512, 284], tree<-3_13_1536_3584_2048_4096 [16, 5, 280, 297], car<-6_15_2048_2048_2560_2560 [173, 70, 85, 41]; text only: []
+    potsdam draw 2: FSA 71.06 vs P_A 67.38 (EV 300 tiles), 2.31 s/tile
+  potsdam G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
+FSS potsdam DONE
+#### vaihingen  Sat Dec  5 09:12:30 AM IST 2026  (1 h so far)
+  cache meta: bg_idx=5
+  vaihingen G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0: supports road<-area32_512_1536_1024_2048 [0, 0, 512, 512], building<-area3_1024_1536_1536_2048 [2, 120, 280, 333], grass<-area37_1484_512_1996_1024 [0, 41, 512, 471], tree<-area13_512_512_1024_1024 [0, 21, 512, 491], car<-area32_512_1536_1024_2048 [56, 224, 37, 42]; text only: []
+    vaihingen draw 0: FSA 71.93 vs P_A 71.77 (EV 300 tiles), 2.28 s/tile
+  cache meta: bg_idx=5
+  vaihingen draw 1: supports road<-area32_1024_0_1536_512 [0, 0, 512, 512], grass<-area17_1824_512_2336_1024 [0, 0, 512, 512], tree<-area11_0_1024_512_1536 [0, 0, 512, 512], car<-area26_2048_512_2560_1024 [51, 472, 56, 40], building<-area26_1536_0_2048_512 [0, 0, 512, 472]; text only: []
+    vaihingen draw 1: FSA 67.11 vs P_A 71.58 (EV 300 tiles), 2.30 s/tile
+  cache meta: bg_idx=5
+  vaihingen draw 2: supports road<-area1_0_512_512_1024 [0, 0, 512, 512], building<-area5_0_512_512_1024 [0, 21, 512, 491], grass<-area37_0_1483_512_1995 [26, 0, 486, 512], tree<-area21_1024_1536_1536_2048 [0, 0, 512, 512], car<-area32_1024_1024_1536_1536 [153, 226, 38, 45]; text only: []
+    vaihingen draw 2: FSA 69.57 vs P_A 71.22 (EV 300 tiles), 2.26 s/tile
+  vaihingen G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
+FSS vaihingen DONE
+#### uavid  Sat Dec  5 09:47:37 AM IST 2026  (2 h so far)
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0: supports building<-seq1_file-1 [548, 0, 412, 540], road<-seq1_file4-2 [0, 66, 960, 474], car<-seq1_file4-2 [867, 352, 93, 58], tree<-seq1_file6-3 [0, 110, 960, 430], vegetation<-seq1_file16-5 [148, 119, 811, 421], human<-seq1_file4-2 [572, 465, 11, 23]; text only: []
+    uavid draw 0: FSA 52.72 vs P_A 57.15 (EV 70 tiles), 3.35 s/tile
+  uavid draw 1: supports building<-seq1_file-9 [0, 0, 604, 536], road<-seq1_file15-9 [0, 1, 960, 539], car<-seq1_000000 [378, 413, 30, 127], tree<-seq1_file10-7 [0, 12, 783, 528], vegetation<-seq1_file13-7 [457, 0, 567, 540], human<-seq1_000000 [619, 387, 17, 37]; text only: []
+    uavid draw 1: FSA 53.52 vs P_A 57.15 (EV 70 tiles), 3.35 s/tile
+  uavid draw 2: supports building<-seq1_file-4 [0, 0, 662, 540], road<-seq1_file8-3 [0, 0, 960, 540], car<-seq1_file4-1 [803, 250, 157, 61], tree<-seq1_file6-1 [0, 113, 960, 427], vegetation<-seq1_file13-6 [0, 0, 1024, 540], human<-seq1_file4-1 [510, 262, 11, 26]; text only: []
+    uavid draw 2: FSA 54.44 vs P_A 57.15 (EV 70 tiles), 3.24 s/tile
+  uavid G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
+FSS uavid DONE
+#### dlrsd  Sat Dec  5 10:00:32 AM IST 2026  (2 h so far)
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd draw 0: supports airplane<-airplane74 [90, 49, 153, 158], cars<-parkinglot89 [0, 172, 166, 45], pavement<-runway17 [0, 0, 256, 256], bare soil<-chaparral84 [0, 0, 256, 256], grass<-baseballdiamond67 [0, 0, 256, 256], buildings<-buildings69 [0, 0, 256, 256], trees<-river44 [0, 0, 160, 256], sand<-beach81 [33, 0, 223, 256], sea<-beach04 [0, 0, 217, 256], chaparral<-chaparral84 [29, 134, 163, 108], dock<-harbor90 [18, 0, 68, 256], ship<-harbor02 [0, 56, 131, 169], water<-harbor90 [57, 0, 199, 256], court<-tenniscourt19 [13, 17, 243, 207]; text only: ['field', 'mobile home', 'tanks']
+    dlrsd draw 0: FSA 42.63 vs P_A 34.27 (EV 300 tiles), 5.85 s/tile
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 1: supports field<-agricultural11 [0, 0, 256, 256], bare soil<-chaparral29 [0, 0, 256, 221], grass<-golfcourse46 [0, 0, 256, 256], trees<-forest45 [0, 0, 256, 256], buildings<-denseresidential80 [121, 3, 129, 253], pavement<-runway88 [0, 0, 256, 256], sand<-runway66 [54, 0, 202, 188], sea<-beach56 [0, 39, 256, 217], chaparral<-chaparral29 [0, 0, 256, 256], cars<-parkinglot49 [45, 34, 58, 59], mobile home<-mobilehomepark29 [43, 88, 109, 75], court<-tenniscourt69 [0, 72, 129, 114]; text only: ['airplane', 'dock', 'ship', 'tanks', 'water']
+    dlrsd draw 1: FSA 41.93 vs P_A 38.43 (EV 300 tiles), 5.16 s/tile
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd draw 2: supports airplane<-airplane71 [49, 38, 155, 182], buildings<-buildings87 [0, 0, 256, 256], pavement<-airplane71 [0, 0, 256, 256], cars<-storagetanks63 [84, 187, 150, 49], bare soil<-chaparral16 [0, 0, 256, 256], trees<-forest09 [0, 0, 256, 256], sand<-river82 [0, 0, 108, 256], sea<-beach33 [0, 0, 256, 256], chaparral<-chaparral47 [0, 60, 68, 88], grass<-golfcourse34 [0, 33, 256, 223], dock<-harbor28 [0, 0, 132, 151], ship<-harbor28 [0, 0, 188, 215], water<-river82 [21, 0, 183, 256], mobile home<-mobilehomepark55 [121, 24, 114, 94], tanks<-storagetanks01 [34, 40, 174, 182]; text only: ['court', 'field']
+    dlrsd draw 2: FSA 46.10 vs P_A 41.32 (EV 300 tiles), 6.23 s/tile
+  dlrsd G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅
+FSS dlrsd DONE
+######## 3 scorecard  Sat Dec  5 11:27:37 AM IST 2026
+| V1 |  | example images help the zero-label model: FSA − P_A > 0 with interval > 0 on ≥ 3 of 5 | loveda -3.13 [-4.25, -2.05], potsdam +3.17 [+2.48, +3.81], vaihingen -1.99 [-3.27, -0.62], uavid -3.59 [-5.72, -1.17], dlrsd +5.55 [+3.67, +7.06] | ⛔ |
+| V2 | ⭐ | the fine-tune beats the example-image method: FT − FSA > 0 with interval > 0 on ≥ 4 of 5 | loveda +9.83 [+8.41, +11.22], potsdam +8.45 [+7.15, +9.83], vaihingen +9.30 [+8.05, +10.37], uavid +15.12 [+12.66, +16.98], dlrsd -0.05 [-1.75, +2.30] | ✅ |
+| V3 |  | the frozen fused model beats it: FS − FSA > 0 with interval > 0 on ≥ 3 of 5 | loveda +7.87 [+6.77, +8.97], potsdam +7.39 [+6.20, +8.62], vaihingen +8.37 [+7.23, +9.44], uavid +13.05 [+10.72, +15.23], dlrsd -1.90 [-3.66, -0.04] | ✅ |

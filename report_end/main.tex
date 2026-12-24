@@ -1,0 +1,375 @@
+\documentclass[10pt,a4paper]{article}
+% End-semester project report (cover + 4 pages). Numbers come only from generated macro files:
+%   ../paper_equal/numbers_equal.tex, ../paper_equal/numbers_revision.tex (scripts/make_equal_macros.py,
+%   scripts/make_revision_macros.py), ../paper_audit/numbers_price.tex (scripts/make_price_macros.py) and
+%   numbers_report.tex (scripts/make_report_macros.py).
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1.9cm,top=1.7cm,bottom=1.8cm,headsep=0.35cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,fancyhdr,enumitem,caption}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.05}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.1ex plus -.4ex minus -.2ex}{0.5ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-0.8ex plus -.3ex minus -.2ex}{0.3ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[C]{\small\itshape What Are a Few Labelled Tiles Worth? Pricing Method Progress and the Best Use of Labels}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\input{../paper_equal/numbers_equal.tex}
+\input{../paper_equal/numbers_revision.tex}
+\input{../paper_audit/numbers_price.tex}
+\input{numbers_report.tex}
+\newcommand{\bg}{\texttt{background}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ cover
+\begin{titlepage}
+\centering
+\vspace*{2.2cm}
+\includegraphics[height=2.7cm]{../slides/iiitdm_logo.png}\\[0.5cm]
+{\large\bfseries Indian Institute of Information Technology\\ Design and Manufacturing Kurnool\par}
+\vspace{0.15cm}
+{\normalsize Department of Computer Science and Engineering\par}
+\vspace{1.6cm}
+{\Large\bfseries B.Tech End-Semester Project Report\par}
+{\itshape Academic Year: 2026--27\par}
+\vspace{1.5cm}
+{\LARGE\bfseries What Are a Few Labelled Tiles Worth?\\ Pricing Method Progress and the Best Use of Labels\\ in Open-Vocabulary Remote-Sensing Segmentation\par}
+\vspace{1.0cm}
+{\small An end-semester project report submitted in partial fulfilment of the requirements for the\\ award of the degree of\\
+\textbf{Bachelor of Technology in Computer Science and Engineering}\par}
+\vspace{1.6cm}
+\begin{tabular}{@{}c@{\hspace{3.2cm}}c@{}}
+\textbf{\large Submitted by} & \textbf{\large Under the guidance of}\\[0.3cm]
+\large Priyanshu Kumar & \large Dr.\ Shounak Chakraborty\\
+\large (Roll No.\ 123CS0045) & \large Department of CSE\\
+\end{tabular}
+\vfill
+\rule{7cm}{0.4pt}\\[0.1cm]
+{\small\itshape Supervisor (Signature)\par}
+\vspace{0.6cm}
+\end{titlepage}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------ 1
+\section{Introduction and Motivation}
+Open-vocabulary semantic segmentation gives every pixel of an image a class chosen from names typed as plain words at
+test time. It suits remote sensing, where dense annotation is expensive and class lists change between surveys,
+sensors and regions. We work with a \emph{frozen} model: SegEarth-OV3~\cite{segov3}, built on SAM~3~\cite{sam3},
+gives one score map per class, and a pixel whose winning score is below one threshold $\tau$ goes to a catch-all
+\bg{} class. We reproduce it at 47.38 mIoU on LoveDA~\cite{loveda} (published 47.4). Two observations drive the
+project. (i)~The baseline's main error is \emph{silence}: at the published $\tau$, 29.68\% of LoveDA's land-cover
+pixels are thrown into \bg. (ii)~Each new method reports $+1$ to $+3$ mIoU ``without labels'', yet settings such as
+$\tau$ are chosen per dataset and the selection is not reported. The report therefore asks: \emph{how much is a
+published gain worth when counted in labelled tiles, and what is the best use of a few labelled tiles?}
+
+% ------------------------------------------------------------------ 2
+\section{Literature Survey}
+We surveyed the CLIP- and SAM~3-based open-vocabulary pipelines and the few-label methods built on a frozen SAM~3
+(Table~\ref{tab:lit}). Every training-free method still ends in an argmax followed by one global threshold, and no
+few-label method compares itself with simpler uses of the same labels.
+\begin{table}[h]
+\centering\small
+\caption{Literature survey: what each group leaves open, and what we measure.}\label{tab:lit}
+\begin{tabularx}{\textwidth}{@{}p{3.7cm}p{4.9cm}X@{}}
+\toprule
+Question & Papers & Left open $\rightarrow$ what we measure\\
+\midrule
+Can one promptable model label aerial images? & SAM 3~\cite{sam3}, SegEarth-OV3~\cite{segov3}, ProC-SAM3~\cite{procsam3} & one hand-set $\tau$ $\rightarrow$ per-class settings at equal labels\\
+Do other tiles or surroundings help? & SegEarth-OV~\cite{segov}, ConInfer~\cite{coninfer}, Lim et al.~\cite{lim}, GLA-CLIP~\cite{glaclip} & batch size, order and context change results $\rightarrow$ audited\\
+What do 1--10 labelled masks add to a frozen SAM 3? & Heo \& Park~\cite{heo}, M2C~\cite{m2c} & no simpler use of the same labels $\rightarrow$ run at equal labels\\
+Can a label-free selector beat it? & CPR-SAM3~\cite{cpr} (2026, code only) & per-dataset output family $\rightarrow$ priced in labelled tiles\\
+Can a model be joined with a specialist or a student? & FoMA~\cite{foma}, Das \& Saha~\cite{dassaha} & tested on own data only $\rightarrow$ tested on five datasets\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 3
+\section{Research Gaps and Problem Statement}
+\textbf{Gaps.} (1)~Gains are never compared with what a few labelled tiles give the older method. (2)~Important
+settings (threshold, class words, surroundings, batch size) are not reported. (3)~Comparisons are not equal: the new
+method is tuned, the old one is left at its default. (4)~Few-label methods show no label curve and no simpler use of
+the same labels. (5)~``The threshold can be set without labels'' and ``a specialist is better for a known class'' are
+assumed, not tested.
+
+\textbf{Problem.} Let $s_c(p)\in[0,1]$ be the score of class $c$ at pixel $p$ and $b$ the catch-all. \emph{Given a
+frozen open-vocabulary segmenter and $n$ labelled tiles of the target dataset ($n=5\ldots200$), find (i)~what each
+published improvement is worth in labelled tiles and (ii)~which use of the $n$ tiles gives the most.} Datasets:
+LoveDA, Potsdam, Vaihingen, UAVid, DLRSD. We report land-cover mIoU (catch-all excluded) and full mIoU, with 95\%
+intervals from a bootstrap over \emph{scenes}, since tiles of one scene are correlated.
+
+% ------------------------------------------------------------------ 4
+\section{Proposed Framework}
+Figure~\ref{fig:fw} shows the framework. SAM~3 stays frozen and its score maps are computed once and cached; the
+$n$ labelled tiles are then used in four ways \emph{on the same tiles}, every published method is priced against the
+cheapest use, and every experiment follows one measurement protocol.
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=0.8cm},
+  frz/.style={box, fill=blue!8}, lab/.style={box, fill=orange!12}, res/.style={box, fill=green!10},
+  aud/.style={box, fill=gray!14}]
+\node[frz, text width=2.3cm] (img) at (0.9,0) {aerial tile\\+ class words};
+\node[frz, text width=2.6cm] (sam) at (4.3,0) {\textbf{SAM 3, frozen}\\(SegEarth-OV3)};
+\node[frz, text width=2.6cm] (sc) at (7.9,0) {class scores $s_c(p)$\\computed once, cached};
+\node[lab, text width=2.3cm] (lt) at (0.9,-2.45) {$n$ labelled tiles\\of the target dataset\\$n = 5,\ldots,200$};
+\node[lab, text width=3.5cm] (u1) at (4.6,-1.45) {\textbf{1 tuned}: per-class $\tau_c$, $w_c$\\coordinate ascent on mIoU};
+\node[lab, text width=3.5cm] (u2) at (4.6,-2.45) {\textbf{2 words}: learned prompts,\\textual inversion~\cite{heo}};
+\node[lab, text width=3.5cm] (u3) at (4.6,-3.45) {\textbf{3 network}: SegFormer-B2\\trained on the tiles $\rightarrow p_c(p)$};
+\node[res, text width=4.1cm] (fu) at (9.85,-2.45) {\textbf{4 fused}\\$\hat y=\arg\max_c\,[\log w_c s_c+\alpha\log p_c]$\\$\alpha$ fitted on the $n$ tiles;\\below $\tau_{\hat y}$ $\rightarrow$ \bg};
+\node[res, text width=3.0cm] (ev) at (14.65,-1.45) {\textbf{evaluation}\\land-cover + full mIoU,\\scene-level intervals,\\3--10 label draws};
+\node[aud, text width=3.0cm] (au) at (14.65,-3.45) {\textbf{audit}: price of a\\published method = $n$\\at which \emph{tuned} matches it};
+\draw[->] (img) -- (sam); \draw[->] (sam) -- (sc);
+\draw[->] (lt.east) -- (2.45,-2.45) |- (u1.west); \draw[->] (lt.east) -- (u2.west); \draw[->] (2.45,-2.45) |- (u3.west);
+\draw[->] (sc.south) -- (7.9,-0.75) -| (u1.north);
+\draw[->] (7.9,-0.75) -| (fu.north);
+\draw[->] (u1.east) -- (7.3,-1.45) |- ([yshift=2mm]fu.west);
+\draw[->] (u3.east) -- (7.3,-3.45) |- ([yshift=-2mm]fu.west);
+\draw[->] (u2.east) -- (fu.west);
+\draw[->] (fu.east) -- (12.4,-2.45) |- (ev.west);
+\draw[->, dashed] (ev.south) -- (au.north);
+\node[box, fill=yellow!14, text width=16.6cm, minimum height=0.55cm] (pr) at (7.75,-4.65)
+ {\textbf{Protocol for every experiment:} pre-registration (predictions, bars, gates) $\rightarrow$ CPU self-test
+  $\rightarrow$ peeking-oracle ceiling $\rightarrow$ gate: reproduce a recorded number $\rightarrow$ run
+  $\rightarrow$ generated scorecard $\rightarrow$ every failure root-caused before it closes};
+\end{tikzpicture}
+\caption{Framework. \emph{Blue}: frozen inference, identical for every arm. \emph{Orange}: three uses of the same $n$
+labelled tiles; \emph{green}: the fourth (fused) and the evaluation. \emph{Grey}: the audit that prices published
+methods in labelled tiles. \emph{Yellow}: the measurement protocol behind every number in this report.}\label{fig:fw}
+\end{figure}
+
+\subsection{The four uses of $n$ labelled tiles}
+\textbf{Tuned.} Each class gets a threshold $\tau_c$ (whether its winning pixels are kept or sent to \bg) and a
+scale $w_c$ (which class wins), fitted by coordinate ascent on the mIoU of the $n$ tiles; no gradient, CPU only.
+\textbf{Words.} The class word is replaced by learned text tokens: our learned prompt residual (the form of
+M2C~\cite{m2c}) or Heo \& Park's textual inversion~\cite{heo}, run with their released code.
+\textbf{Network.} A SegFormer-B2~\cite{segformer} trained on the same $n$ tiles. \textbf{Fused.} SAM~3's tuned
+scores and the network's probabilities are combined as in Figure~\ref{fig:fw}; to fit $\alpha$ without scoring the
+network on its own training tiles, two networks are trained on the two halves of the $n$ tiles and each scores the
+other half (cross-fitting); $\alpha\in\{0,0.25,0.5,1,2,4\}$, and $\alpha=0$ is SAM~3 alone.
+
+\subsection{Setup}
+Five datasets of different sensors and resolutions (Table~\ref{tab:setup}); for each budget, three random draws of
+labelled tiles, kept apart from the evaluation tiles. The fused rule adds small
+SegFormer-B2 networks: \rpCostMinDlr--\rpCostMinLove{} min of training per network at 25 tiles and at most \rpCostGBLove{} GB of GPU
+memory on an RTX 2000 Ada (16 GB).
+\begin{table}[h]
+\centering\small
+\caption{Datasets and the cost of the fused rule at 25 labelled tiles.}\label{tab:setup}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& LoveDA & Potsdam & Vaihingen & UAVid & DLRSD\\
+\midrule
+sensor / content & satellite, urban + rural & aerial, 5 cm & aerial infrared & drone video & aerial, 17 classes\\
+evaluation tiles (draw 0) & \eqNtilesLove & \eqNtilesPots & \eqNtilesVaih & \eqNtilesUav & \eqNtilesDlr\\
+scenes (interval unit) & \eqNscenesLove & \eqNscenesPots & \eqNscenesVaih & \eqNscenesUav & \eqNscenesDlr\\
+network training (min) & \rpCostMinLove & \rpCostMinPots & \rpCostMinVaih & \rpCostMinUav & \rpCostMinDlr\\
+networks, s/tile & \rpCostSLove & \rpCostSPots & \rpCostSVaih & \rpCostSUav & \rpCostSDlr\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Recap of the mid-semester review.} Three results from the first half carry over. (a)~\emph{Threshold law}: a
+class's IoU-optimal threshold sits where the local precision equals $I/(1+I)$, the IoU form of the optimal-$F_1$
+threshold of Lipton et al.~\cite{lipton}; it needs labels, which is why every label-free threshold rule we tried
+failed. (b)~\emph{Price list}: of \lvPos{} published steps that gain, \lvReach{} are worth $\le 200$ labelled tiles
+(median \lvMedian{} tiles); the SAM~3 backbone change is worth more than 200 everywhere. (c)~\emph{Equal labels}: the
+ranking of older CLIP methods survives equal calibration, while no 2026 method we tested keeps a resolved lead.
+
+% ------------------------------------------------------------------ 5
+\section{Results Since the Mid-Semester Review}
+\subsection{The best use of $n$ labelled tiles: the label curve}
+\begin{figure}[h]
+\centering
+\begin{minipage}[c]{0.47\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5.0cm, xmode=log, log basis x=10, xtick={5,10,15,25,50,100,200},
+  xticklabels={5,10,15,25,50,100,200}, xlabel={labelled tiles $n$}, ylabel={fused $-$ tuned (mIoU)},
+  ymin=-3, ymax=27, grid=major, grid style={gray!25}, tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west, draw=none, fill=white, fill opacity=0.8, text opacity=1},
+  legend cell align=left, mark size=1.3pt]
+\addplot[blue, thick, mark=*] coordinates {\rpCurveLove}; \addlegendentry{LoveDA}
+\addplot[red!80!black, thick, mark=square*] coordinates {\rpCurvePots}; \addlegendentry{Potsdam}
+\addplot[green!50!black, thick, mark=triangle*] coordinates {\rpCurveVaih}; \addlegendentry{Vaihingen}
+\addplot[orange, thick, mark=diamond*] coordinates {\rpCurveUav}; \addlegendentry{UAVid}
+\addplot[violet, thick, mark=pentagon*] coordinates {\rpCurveDlr}; \addlegendentry{DLRSD}
+\addplot[black, dashed, domain=5:200, samples=2, forget plot] {0};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\textwidth}
+\small
+\captionof{table}{Land-cover mIoU for each use of the same labelled tiles (recorded run, mean of 3 draws; best in bold). Figure~\ref{fig:curve} retrains the networks and refits $\alpha$, so its differences can be slightly smaller.}\label{tab:uses}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{25 tiles} & \multicolumn{3}{c}{200 tiles}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+& tuned & network & fused & tuned & network & fused\\
+\midrule
+LoveDA & \eqTunedAbsXXVLove & \textbf{\eqStudAbsXXVLove} & \eqFusedAbsXXVLove & \eqTunedAbsCCLove & \eqStudAbsCCLove & \textbf{\eqFusedAbsCCLove}\\
+Potsdam & \eqTunedAbsXXVPots & \eqStudAbsXXVPots & \textbf{\eqFusedAbsXXVPots} & \eqTunedAbsCCPots & \eqStudAbsCCPots & \textbf{\eqFusedAbsCCPots}\\
+Vaihingen & \eqTunedAbsXXVVaih & \eqStudAbsXXVVaih & \textbf{\eqFusedAbsXXVVaih} & \eqTunedAbsCCVaih & \eqStudAbsCCVaih & \textbf{\eqFusedAbsCCVaih}\\
+UAVid & \eqTunedAbsXXVUav & \eqStudAbsXXVUav & \textbf{\eqFusedAbsXXVUav} & \eqTunedAbsCCUav & \eqStudAbsCCUav & \textbf{\eqFusedAbsCCUav}\\
+DLRSD & \eqTunedAbsXXVDlr & \textbf{\eqStudAbsXXVDlr} & \eqFusedAbsXXVDlr & \eqTunedAbsCCDlr & \textbf{\eqStudAbsCCDlr} & \eqFusedAbsCCDlr\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Label curve: fused minus tuned SAM~3 (land-cover mIoU, mean of 3 draws) at seven budgets, the same tiles for
+both arms. Above the dashed line, the network fused with SAM~3 is the better use of the labels.}\label{fig:curve}
+\end{figure}
+
+We measured all four uses at seven budgets (5, 10, 15, 25, 50, 100, 200 tiles; three draws, three networks per cell).
+From 15 tiles the fused model beats per-class tuning with intervals above zero on \rpFTposXV{} of 5 datasets, and from
+25 tiles on \rpFTposXXV{} of 5 (Figure~\ref{fig:curve}): at 25 tiles LoveDA \rpFTXXVLove, Potsdam \rpFTXXVPots,
+Vaihingen \rpFTXXVVaih, UAVid \rpFTXXVUav, DLRSD \rpFTXXVDlr. At 5 tiles the network is too weak and the fused rule
+falls back to SAM~3 ($\alpha=0$), so it stays level with tuning. The gain grows with the budget (LoveDA 200 tiles:
+\rpFTCCLove; DLRSD \rpFTCCDlr).
+
+\textbf{Is it robust?} Each check was pre-registered before it ran.
+\begin{itemize}
+\item \emph{Ten annotation draws} at 25 tiles, with an interval over both draws and scenes: above zero on 5 of 5
+(LoveDA \rpTenDrawLove, Potsdam \rpTenDrawPots).
+\item \emph{Leakage}: LoveDA is a random tile split; on evaluation tiles touching no labelled tile the gain is still
+\rvLeakCleanXXV{} (all tiles \rvLeakAllXXV).
+\item \emph{Abstention}: the fused model labels more pixels; at matched coverage it still leads by \rvMatchedLo{} to
+\rvMatchedHi{} on all 5 datasets.
+\item \emph{Another backbone}: on the CLIP pipeline SegEarth-OV the same fusion gives \rvKfcLove{} (LoveDA) and
+\rvKfcPots{} (Potsdam) over tuning; fused SAM~3 beats fused CLIP on Potsdam by \rvKskPots.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_qual_crop.png}
+\caption{Example maps at 25 labelled tiles on Potsdam and Vaihingen: no labels, tuned SAM~3, fused, and the
+ground truth (grey: catch-all; black: no label). Rows: the tile at the median and the tile at the 10th percentile (a failure
+case) of the per-tile change in pixel accuracy, fused minus tuned; no tile is picked by eye.}\label{fig:qual}
+\end{figure}
+
+\subsection{The strongest competitors at equal labels}
+We ran two recent methods with their released code on our tiles (Table~\ref{tab:comp}). \textbf{Textual inversion}
+(Heo \& Park~\cite{heo}) learns two pseudo-word tokens per class on a frozen SegEarth-OV3; it is the strongest
+label-only use of SAM~3 we found (Potsdam tree IoU \eqTItreeFrom{} $\rightarrow$ \eqTItreeTo{}), but over three
+support draws the fused model's gain is larger on 3 of 3, also at its published setting of ten support tiles per
+class (the gap narrows, as pre-registered). \textbf{CPR-SAM3}~\cite{cpr} chooses among SAM~3 output
+families with DINOv3 prototypes and no labels. It beats the published baseline, but its lead disappears once both
+use the same 200 labelled tiles (thresholds for the baseline, a choice of output family for CPR), and it is worth only 5--25 labelled tiles. CPR's own
+map matched our cached map on every labelled pixel (gate G1-C), and its internal baseline reproduced ours.
+\begin{table}[h]
+\centering\small
+\caption{Recent methods at equal labels (land-cover mIoU difference, 95\% scene interval, mean of 3 draws).}\label{tab:comp}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& Vaihingen & Potsdam & LoveDA\\
+\midrule
+fused gain $-$ textual-inversion gain, 25 tiles, 5 support & \rpTIvsFSVaih & \rpTIvsFSPots & \rpTIvsFSLove\\
+\quad the same, 10 support tiles (its published setting) & \rpTItenVsFSVaih & \rpTItenVsFSPots & \rpTItenVsFSLove\\
+CPR-SAM3 $-$ published SegEarth-OV3 & \rpCPRpubAVaih & \rpCPRpubAPots & \rpCPRpubALove\\
+CPR-SAM3 $-$ SegEarth-OV3, same 200 labelled tiles & \rpCPRpubCVaih & \rpCPRpubCPots & \rpCPRpubCLove\\
+fused (25 tiles) $-$ CPR-SAM3 & \rpCPRfsXXVVaih & \rpCPRfsXXVPots & \rpCPRfsXXVLove\\
+price of CPR-SAM3 (labelled tiles) & \rpCPRpriceVaih & \rpCPRpricePots & \rpCPRpriceLove\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Where it fails, and the shortcuts that do not work}
+We report failed predictions as failures, each with its cause (Table~\ref{tab:neg}). The most important limit:
+when the labelled tiles come from \emph{one region} of LoveDA and the evaluation from others, the fused model loses
+to tuning (\rpRegFT), because the regions are all-rural or all-urban and the network learns the labelled region's
+look. The practical rule is to label tiles of the area to be mapped. A second pre-registered refinement (a network
+trained on all $n$ tiles instead of cross-fitted halves) did not help at 200 tiles on 4 of 5 datasets (DLRSD
+\rpFDFSDlr), so the simpler rule stays.
+\begin{table}[h]
+\centering\small
+\caption{Shortcuts tested and why they fail (land-cover mIoU change, 95\% scene interval).}\label{tab:neg}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}p{5.4cm}X@{}}
+\toprule
+Idea & Result & Why\\
+\midrule
+No labels: SAM 3 teaches a small network & LoveDA \eqZLove, UAVid \eqZUav & the network repeats SAM~3's errors\\
+Released specialists added to SAM 3 & LoveDA \eqPanelLove, Potsdam \eqPanelPots & weaker than SAM~3 on our images\\
+Combiner trained on four other datasets & LoveDA \eqCombXLove, Potsdam \eqCombXPots & what it learns does not transfer\\
+Labels from one LoveDA region (fused $-$ tuned) & \rpRegFT & the network learns the region's look\\
+Label-free threshold rules (12 rules, learned curve) & curve error far above the $\pm$0.05 needed & scores do not reveal local precision\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 6
+\section{Contributions}
+\begin{itemize}
+\item \textbf{A price list} of published improvements in labelled tiles: most are worth a handful of tiles; the SAM~3
+backbone more than 200.
+\item \textbf{The threshold law} $q(\tau^\star)=I/(1+I)$, which explains why label-free threshold rules fail.
+\item \textbf{An equal-label comparison} of every use of $n$ labelled tiles on a frozen SAM~3, with a seven-point label
+curve and scene intervals: from 25 tiles, SAM~3 fused with a small network beats per-class tuning on 5 of 5 datasets,
+and beats textual inversion and CPR-SAM3 on 3 of 3.
+\item \textbf{Audited negatives}: unreported settings, zero-label propagation, specialists, cross-dataset combiners
+and region-restricted labels, each with a measured cause.
+\end{itemize}
+We do not claim per-class thresholds~\cite{lipton}, logit adjustment~\cite{menon}, learned prompts~\cite{heo,m2c} or
+model fusion~\cite{foma} as new; the new part is the equal-label measurement and what it shows.
+
+% ------------------------------------------------------------------ 6b
+\section{Limitations, with Analysis}
+\begin{itemize}
+\item \textbf{Labels must come from the area mapped.} Labels from another LoveDA region lose to tuning (\rpRegFT);
+the cause is measured (the network learns the region's look). Mitigation: label a few tiles of the area itself.
+\item \textbf{Very small budgets.} At 5 tiles the network is too weak and the fit falls back to SAM~3 alone
+($\alpha=0$); below about 15 tiles, per-class tuning or SAM~3 alone is the safe choice (Figure~\ref{fig:curve}).
+\item \textbf{The fusion weight is fragile at small budgets.} On one LoveDA draw at 25 tiles, $\alpha$ from 0.25 to 1
+gives \rpAlphaLo--\rpAlphaHi{} land-cover mIoU, and two of these were tied on the labelled tiles. Mitigation: we
+report the mean of three to ten draws with intervals over draws and scenes, never a single draw.
+\item \textbf{Competitors at their published setting.} Ten support tiles per class did not fit in 16 GB, so we
+split each gradient step into chunks (exact in fp32; \rpTItenMinLo--\rpTItenMinHi{} min per run, \rpTItenGB{} GB).
+Ten tiles help textual inversion (LoveDA \rpTItenFiveLove{} over five), but the fused model still leads on 3 of 3.
+\item \textbf{Few scenes on some datasets.} UAVid has \eqNscenesUav{} scenes and Potsdam \eqNscenesPots, so their
+intervals are wide; we use the scene, not the tile, as the unit, which is the honest unit for these datasets.
+\item \textbf{Every stop was root-caused.} Several runs stopped at a gate this term (e.g.\ a tied $\alpha$ choice,
+a memory limit, a library-version difference in CPR-SAM3, bf16 rounding in a gradient check); each cause was
+found, written down and fixed under a pre-registered amendment before the run continued.
+\end{itemize}
+
+% ------------------------------------------------------------------ 7
+\section{Conclusion and Future Work}
+The baseline's main error is silence, and fixing it needs labels. Most recent gains are worth a handful of labelled
+tiles, and no 2026 method we tested keeps its lead at equal labels. With 25 or more labelled tiles of the area to be
+mapped, the best use is to fuse SAM~3 with a small network trained on them; with 5 tiles, per-class tuning or SAM~3
+alone is as good. All runs follow a pre-registered protocol, and every failure was traced to its cause before it
+was closed. \textbf{Status and next steps:} all pre-registered runs are complete, including textual inversion at
+its published ten support tiles; the results are being written into a manuscript on the equal-label comparison.
+
+% ------------------------------------------------------------------ refs
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{sam3} N.~Carion \emph{et al.}, ``SAM 3: Segment anything with concepts,'' in \emph{Proc.\ ICLR}, 2026.
+\bibitem{segov3} K.~Li \emph{et al.}, ``SegEarth-OV3: Exploring SAM 3 for open-vocabulary semantic segmentation in remote sensing images,'' arXiv:2512.08730, 2025.
+\bibitem{loveda} J.~Wang \emph{et al.}, ``LoveDA: A remote sensing land-cover dataset for domain adaptive semantic segmentation,'' in \emph{NeurIPS Datasets and Benchmarks}, 2021.
+\bibitem{procsam3} Y.~Song \emph{et al.}, ``Prompt-calibrated SAM 3 for open-vocabulary remote-sensing semantic segmentation,'' \emph{IEEE GRSL}, vol.~23, 2026.
+\bibitem{segov} K.~Li \emph{et al.}, ``SegEarth-OV: Towards training-free open-vocabulary segmentation for remote sensing images,'' in \emph{Proc.\ CVPR}, 2025.
+\bibitem{coninfer} W.~Chen \emph{et al.}, ``ConInfer: Context-aware inference for training-free open-vocabulary remote sensing segmentation,'' in \emph{Findings of CVPR}, 2026.
+\bibitem{lim} S.~Lim \emph{et al.}, ``Dual context-conditioned open-vocabulary semantic segmentation in remote sensing,'' \emph{IEEE Access}, vol.~14, 2026.
+\bibitem{glaclip} B.~Lee \emph{et al.}, ``Looking beyond the window: Global-local aligned CLIP for training-free open-vocabulary semantic segmentation,'' in \emph{Proc.\ CVPR}, 2026.
+\bibitem{heo} J.~Heo and J.~Park, ``Few-shot open-vocabulary remote sensing segmentation via textual inversion,'' arXiv:2607.25563, 2026.
+\bibitem{m2c} Q.~Zhou \emph{et al.}, ``Mask to concept: Auto-promptable SAM3 via efficient test-time concept embedding search for few-shot annotation,'' arXiv:2606.26711, 2026.
+\bibitem{cpr} Chen \emph{et al.}, CPR-SAM3, code repository \url{https://github.com/Libai247/CPR-SAM3} (commit 9ab2f54), 2026 (no paper available).
+\bibitem{foma} T.~Gao \emph{et al.}, ``Enrich, distill and fuse: Generalized few-shot semantic segmentation in remote sensing leveraging foundation model's assistance,'' in \emph{Proc.\ CVPRW}, 2024.
+\bibitem{dassaha} R.~K.~Das and S.~Saha, ``Bridging fixed and open-vocabulary segmentation in remote sensing via AI orchestration,'' in \emph{ICML 2026 GlobalSouthML Workshop}, 2026.
+\bibitem{lipton} Z.~C.~Lipton, C.~Elkan, and B.~Naryanaswamy, ``Thresholding classifiers to maximize F1 score,'' in \emph{Proc.\ ECML PKDD}, 2014.
+\bibitem{segformer} E.~Xie \emph{et al.}, ``SegFormer: Simple and efficient design for semantic segmentation with transformers, in \emph{Proc.\ NeurIPS}, 2021.
+\bibitem{menon} A.~K.~Menon \emph{et al.}, ``Long-tail learning via logit adjustment,'' in \emph{Proc.\ ICLR}, 2021.
+\end{thebibliography}
+\end{document}

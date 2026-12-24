@@ -1,0 +1,19 @@
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+      step 50/250: mean BCE 0.09399, grad norm 0.497, lr x0.632 (106 s)
+      step 100/250: mean BCE 0.02953, grad norm 0.375, lr x0.447 (211 s)
+      step 150/250: mean BCE 0.01678, grad norm 0.441, lr x0.365 (317 s)
+      step 200/250: mean BCE 0.01213, grad norm 0.081, lr x0.316 (423 s)
+      step 250/250: mean BCE 0.00784, grad norm 0.156, lr x0.014 (529 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      step 50/250: mean BCE 0.09613, grad norm 0.991, lr x0.632 (105 s)
+      step 100/250: mean BCE 0.03882, grad norm 0.367, lr x0.447 (208 s)
+      step 150/250: mean BCE 0.02300, grad norm 0.584, lr x0.365 (314 s)
+      step 200/250: mean BCE 0.01460, grad norm 0.129, lr x0.316 (415 s)
+      step 250/250: mean BCE 0.01041, grad norm 0.095, lr x0.014 (521 s)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 81.41 82.31 82.61 82.72 81.01 79.58
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.64 vs Stage C 78.62
+    vaihingen d0 n25: FTS 80.09, FTh 79.25, FSr 78.64 (EV 300 tiles)
+FTES vaihingen DONE

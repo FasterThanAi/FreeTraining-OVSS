@@ -1,0 +1,206 @@
+% =====================================================================
+%  Numbers used ONLY by the merged audit paper (paper_audit/main.tex).
+%  Everything else comes from ../paper/numbers.tex (calibration, student,
+%  vocabulary, mechanism) and ../paper_context/numbers.tex (context, batch,
+%  spillover, LoveDA layout). Each macro names its source.
+%  RE = prereg/predict_realistic_eval.md (outcomes), RC = prereg/predict_residual_check.md,
+%  RS = RESOLVABILITY_RESULTS.md, GE = GEO_RESULTS.md, CM = CERTIFIED_MAPS_RESULTS.md,
+%  CX = CONTEXT_PADDING_RESULTS.md, SW = SLIDING_WINDOW_RESULTS.md.
+% =====================================================================
+
+% ---- equal calibration across the CLIP lineage (RE; land-cover mIoU, 3 draws of 200 tiles)
+\newcommand{\auDraws}{3}
+\newcommand{\auMethods}{14}           % methods on disk, LoveDA and Potsdam (RS phase 2)
+% Kendall tau(A, C), CLIP family (SegEarth-OV's reimplementations) / faithful published settings
+\newcommand{\auKenLove}{+0.87}  \newcommand{\auKenLovePub}{+0.96}
+\newcommand{\auKenPots}{+0.87}  \newcommand{\auKenPotsPub}{+0.91}
+\newcommand{\auKenVai}{+1.00}   \newcommand{\auKenVaiPub}{+0.73}
+\newcommand{\auKenDlr}{+1.00}   \newcommand{\auKenDlrPub}{---}
+\newcommand{\auKenUav}{+0.81}   \newcommand{\auKenUavPub}{+1.00}
+\newcommand{\auKenLo}{+0.81}    \newcommand{\auKenHi}{+1.00}
+% spread (best - worst, CLIP family excluding vanilla), A -> C
+\newcommand{\auSprLoveA}{9.62}  \newcommand{\auSprLoveC}{9.21}
+\newcommand{\auSprPotsA}{13.18} \newcommand{\auSprPotsC}{9.27}
+\newcommand{\auSprVaiA}{3.74}   \newcommand{\auSprVaiC}{7.88}
+\newcommand{\auSprDlrA}{9.31}   \newcommand{\auSprDlrC}{10.62}
+\newcommand{\auSprUavA}{8.32}   \newcommand{\auSprUavC}{3.95}
+% calibration gain C - A, range over the seven CLIP-lineage methods (vanilla ... SegEarth-OV)
+\newcommand{\auClipGainLove}{+6.30 to +7.44}
+\newcommand{\auClipGainPots}{+5.74 to +9.65}
+\newcommand{\auClipGainVai}{+6.17 to +12.68}
+\newcommand{\auClipGainDlr}{+3.51 to +5.18}
+\newcommand{\auClipGainUav}{+3.05 to +7.42}
+% SAM 3 (SegEarth-OV3) C - A on the same draws
+\newcommand{\auSamGainLove}{+2.20} \newcommand{\auSamGainPots}{+6.31}
+\newcommand{\auSamGainVai}{+2.52}  \newcommand{\auSamGainDlr}{+5.85}
+\newcommand{\auSamGainUav}{+7.67}
+% SAM 3 at C and a SegFormer-B2 trained on the same 200 tiles
+\newcommand{\auSamCLove}{49.89} \newcommand{\auSfLove}{60.84}
+\newcommand{\auSamCPots}{72.29} \newcommand{\auSfPots}{79.20}
+\newcommand{\auSamCVai}{74.15}  \newcommand{\auSfVai}{79.62}
+\newcommand{\auSamCDlr}{43.74}  \newcommand{\auSfDlr}{68.53}
+\newcommand{\auSamCUav}{64.82}  \newcommand{\auSfUav}{66.58}
+% a calibrated older method beats an uncalibrated newer one (RE phase 1)
+\newcommand{\auSclipCLove}{41.87}  \newcommand{\auSoALove}{38.17}  \newcommand{\auCnALove}{39.11}
+\newcommand{\auSclipCPots}{55.91}  \newcommand{\auSoAPots}{53.38}
+% the challengers move (RE)
+\newcommand{\auCnRankLove}{3rd $\to$ 8th}
+% SegEarth-OV on our Potsdam tiles against Lim et al.'s quoted SegEarth-OV (CX §12)
+\newcommand{\auSoPotsLim}{47.1}  \newcommand{\auSoVaiLim}{29.1}
+
+% ---- the residual setting (RC)
+\newcommand{\auResCells}{12 of 12}    % vanilla/MaskCLIP/SCLIP/GEM x LoveDA/Potsdam/Vaihingen
+\newcommand{\auResGap}{0.06}          % largest |ours - published|
+\newcommand{\auResClearLove}{$-$5.63} \newcommand{\auResClearPots}{$-$12.11}
+\newcommand{\auResLeadSclip}{+10.5}   \newcommand{\auResLeadLeft}{+5.05}
+\newcommand{\auClearVsSclipLove}{$-$0.18} \newcommand{\auClearVsSclipPots}{$-$1.20}
+
+% ---- the statistical unit (RS)
+\newcommand{\auDeffPots}{7.19} \newcommand{\auDeffLove}{4.62}   % LoveDA over 175 spatial 4x4 blocks (results/calib_draws/resolve_loveda_block4.json, prereg/predict_calibration_draws.md S3)
+\newcommand{\auDeffLoveId}{8.24} \newcommand{\auSeSceneLoveId}{1.48}   % recorded, over id blocks (not spatial)
+\newcommand{\auDeffUav}{7.00}  \newcommand{\auDeffVai}{3.23} \newcommand{\auDeffDlr}{1.00}
+\newcommand{\auSeTilePots}{0.48} \newcommand{\auSeScenePots}{1.29}
+\newcommand{\auSeTileLove}{0.51} \newcommand{\auSeSceneLove}{1.11}
+\newcommand{\auSeTileUav}{1.01}  \newcommand{\auSeSceneUav}{2.68}
+\newcommand{\auSeTileVai}{0.73}  \newcommand{\auSeSceneVai}{1.31}
+\newcommand{\auUavCI}{6.5}       % +/- for one method on UAVid val (t_6 x 2.68)
+\newcommand{\auUavFlights}{7}
+% LoveDA over spatial blocks (S4): results/calib_draws/resolve_loveda_block4.json + resolve_loveda_block4_coninfer_b8.json
+% (the batch-8 ConInfer step from the stored eqcal runs, gate exact); identical to the id-block count
+\newcommand{\auSteps}{29}  \newcommand{\auStepsTileSig}{26}
+\newcommand{\auStepsFlip}{7}  \newcommand{\auStepsFlipPct}{27\%}
+\newcommand{\auLoveCnSpLo}{$-$0.28} \newcommand{\auLoveCnSpHi}{+2.16}
+\newcommand{\auStepsBackward}{5}
+\newcommand{\auStepsBar}{33\%}
+\newcommand{\auUavMdeLo}{1.77}  \newcommand{\auUavMdeHi}{6.11}
+\newcommand{\auUavNeedLo}{22}   \newcommand{\auUavNeedHi}{261}
+\newcommand{\auPairDeffPots}{5.74} \newcommand{\auPairDeffVai}{3.12} \newcommand{\auPairDeffUav}{6.59}
+\newcommand{\auPairDeffSamLo}{0.8} \newcommand{\auPairDeffSamHi}{2.4}
+\newcommand{\auBackbone}{7 of 7}
+\newcommand{\auLoveDeffBlkA}{4.45} \newcommand{\auLoveDeffBlkC}{16.38}
+
+% ---- per-region evaluation on OpenEarthMap (GE)
+\newcommand{\auGeoRegions}{75}
+\newcommand{\auGeoObs}{6.37} \newcommand{\auGeoNull}{6.06} \newcommand{\auGeoNullHi}{6.81}
+\newcommand{\auGeoP}{0.269}  \newcommand{\auGeoTrue}{2}
+
+% ---- precision certificates (CM)
+\newcommand{\auCertPixLo}{0.17} \newcommand{\auCertPixHi}{0.50}
+\newcommand{\auCertNominal}{0.10}
+\newcommand{\auCertTileLo}{0.13} \newcommand{\auCertTileHi}{0.18}
+\newcommand{\auCertDelta}{0.20}
+\newcommand{\auCertKeepLo}{30} \newcommand{\auCertKeepHi}{62}
+
+% ---- ground sampling distance (prereg/predict_gsd.md §6, results/gsd/gsd.md; land-cover mIoU)
+% gap = SAM 3 (SegEarth-OV3) - SegEarth-OV, same scenes; A = published thresholds, C = both levers, 200 tiles, 3 draws
+\newcommand{\gsdLoveTiles}{835}  \newcommand{\gsdPotsTiles}{1{,}008}  \newcommand{\gsdVaiTiles}{398}
+\newcommand{\gsdLoveAone}{+9.33}  \newcommand{\gsdLoveAend}{+2.81}
+\newcommand{\gsdLoveAendLo}{+1.19} \newcommand{\gsdLoveAendHi}{+4.43}
+\newcommand{\gsdLoveAchg}{$-$6.52} \newcommand{\gsdLoveAchgLo}{$-$7.89} \newcommand{\gsdLoveAchgHi}{$-$5.15}
+\newcommand{\gsdLoveCone}{+5.78}  \newcommand{\gsdLoveCend}{+5.96}
+\newcommand{\gsdPotsAone}{+12.37} \newcommand{\gsdPotsAend}{+22.20}
+\newcommand{\gsdPotsAchg}{+9.83}  \newcommand{\gsdPotsAchgLo}{+7.34} \newcommand{\gsdPotsAchgHi}{+12.31}
+\newcommand{\gsdPotsCone}{+13.90} \newcommand{\gsdPotsCend}{+21.47}
+\newcommand{\gsdVaiAone}{+39.20}  \newcommand{\gsdVaiAend}{+38.79}
+\newcommand{\gsdVaiAchg}{$-$0.41} \newcommand{\gsdVaiAchgLo}{$-$2.75} \newcommand{\gsdVaiAchgHi}{+1.93}
+\newcommand{\gsdVaiCone}{+28.95}  \newcommand{\gsdVaiCend}{+33.95}
+% lever 1 (B - A, land cover, mean of draws), native -> coarsest
+\newcommand{\gsdLvSamLove}{+1.28 $\to$ +6.15} \newcommand{\gsdLvOvLove}{+4.37 $\to$ +4.07}
+\newcommand{\gsdLvSamPots}{+0.56 $\to$ +2.75} \newcommand{\gsdLvOvPots}{+2.57 $\to$ +1.49}
+\newcommand{\gsdLvSamVai}{+2.16 $\to$ +5.13}  \newcommand{\gsdLvOvVai}{+6.35 $\to$ +3.96}
+% absolute rung A, native -> coarsest
+\newcommand{\gsdLoveSamA}{47.27 $\to$ 24.17} \newcommand{\gsdLoveOvA}{37.93 $\to$ 21.36}
+\newcommand{\gsdLoveCnA}{38.72 $\to$ 15.58}
+\newcommand{\gsdLoveSamC}{49.14 $\to$ 33.26}
+\newcommand{\gsdGidSam}{42.2} \newcommand{\gsdGidOv}{46.3}
+\newcommand{\gsdCacheGap}{0.01}
+% ---- real GID (Gaofen-2, ~4 m), prereg/predict_gid.md, results/gid/{SCORECARD,pair_*,runs/*}.json, 2 Nov 2026
+% 30 test images (SegEarth-OV3's converter), 1680 tiles; calibration 200 tiles x 3 draws from 30 other GID images
+\newcommand{\gidTiles}{1680} \newcommand{\gidImgs}{30}
+\newcommand{\gidSamA}{32.81} \newcommand{\gidOvA}{42.48}                         % full mIoU, rung A, all tiles
+\newcommand{\gidLandA}{$-$15.12} \newcommand{\gidLandAlo}{$-$19.96} \newcommand{\gidLandAhi}{$-$10.28} % SAM3 - OV, land
+\newcommand{\gidLandC}{$-$5.82} \newcommand{\gidLandClo}{$-$9.21} \newcommand{\gidLandChi}{$-$2.43}
+\newcommand{\gidAbsorbed}{62}                                                     % 1 - 5.82/15.12, percent
+\newcommand{\gidSamLevers}{+13.65} \newcommand{\gidOvLevers}{+4.35}              % land C - A, mean of draws
+\newcommand{\gidBuiltA}{7.88} \newcommand{\gidBuiltC}{59.58}                    % SAM 3 built-up IoU, A -> C
+\newcommand{\gidFarmA}{$-$14.52} \newcommand{\gidFarmC}{$-$14.50}               % SAM3 - OV farmland IoU, A / C
+\newcommand{\gidMeadowC}{$-$12.88} \newcommand{\gidForestC}{$-$5.40}            % SAM3 - OV at C
+\newcommand{\gidSamPubGap}{9.4} \newcommand{\gidOvPubGap}{3.8}                  % ours below published, rung A
+
+% ---- published thresholds (SegEarth-OV3 repository configs/cfg_*.py, checked 31 Oct 2026 at a fresh clone)
+\newcommand{\tauCfgN}{26} \newcommand{\tauCfgVals}{six} \newcommand{\tauCfgLo}{0.1} \newcommand{\tauCfgHi}{0.6}
+% TMPA's released code (github.com/TiY68/TMPA, commit ed9afdd, checked 6 Nov 2026): model/dataset_config.py holds
+% 25 per-dataset/resolution entries whose prob_thd takes 9 distinct values (0.00, 0.05, 0.10, 0.15, 0.19, 0.20, 0.30,
+% 0.39, 0.42); TMPA.sh passes --lr from 1e-5 (chn6-cug) to 2e-2 (vaihingen). Paper and supplement read in full on the
+% workstation: neither reports how these values were chosen.
+\newcommand{\tmpaThrN}{nine} \newcommand{\tmpaThrLo}{0.00} \newcommand{\tmpaThrHi}{0.42}
+\newcommand{\tmpaLrLo}{$10^{-5}$} \newcommand{\tmpaLrHi}{$2\times10^{-2}$}
+
+% ---- tile sizes and ground area per calibration tile (dataset specs, Sec. III; area = side x GSD, squared)
+% LoveDA 1024 px @ 0.3 m = 307 m side; Potsdam 512 @ 0.05 = 25.6 m; Vaihingen 512 @ 0.09 = 46.1 m;
+% DLRSD 256 @ 0.3 = 76.8 m; UAVid: one 3840x2160 or 4096x2160 oblique video frame, no fixed GSD.
+\newcommand{\tileLove}{\(1024^2\) px, 9.4\,ha} \newcommand{\tilePots}{\(512^2\) px, 0.066\,ha}
+\newcommand{\tileVai}{\(512^2\) px, 0.21\,ha} \newcommand{\tileDlr}{\(256^2\) px, 0.59\,ha}
+\newcommand{\tileUav}{one \(3840\times2160\) or \(4096\times2160\) video frame}
+% ---- full-mIoU gaps of the audited pairs (AUDIT_PROCSAM3_RESULTS.md, AUDIT_CONINFER_RESULTS.md; 5-fold means)
+\newcommand{\audPcLoveFullC}{$-$0.26} \newcommand{\audPcPotsFullC}{+0.68}
+\newcommand{\audCnPotsFullA}{+0.21} \newcommand{\audCnPotsFullC}{$-$0.72}
+\newcommand{\audCnLoveFullA}{+0.09} \newcommand{\audCnLoveFullC}{$-$3.45}
+% ---- code availability. Single-blind venue: the URL below. Double-blind venue: replace \codeURL by an
+% anonymous mirror (e.g. anonymous.4open.science) and drop the archive sentence until acceptance.
+\newcommand{\codeURL}{\url{https://github.com/FasterThanAi/FreeTraining-OVSS}}
+\newcommand{\codeAvail}{the repository \codeURL{}}
+% ---- LoveDA id blocks against the reassembled layout (prereg/predict_loveda_blocks.md, results/loveda_blocks/check.json)
+\newcommand{\lbWithin}{12}      % % of 4-adjacent val-tile pairs inside one id block (0.122)
+\newcommand{\lbNull}{6}         % same with the 17 block sizes assigned at random (0.059; max of 1000: 0.070)
+\newcommand{\lbBorder}{36}      % % of evaluation tiles touching a calibration tile, 3 recorded draws (35.7/36.5/35.5)
+\newcommand{\lbRand}{37}        % same for a random 200-tile split (mean of 1000: 37.0)
+\newcommand{\lbSpBlocks}{175}   % 4x4-tile blocks of the reassembly (unplaced tiles as their own block)
+\newcommand{\lbComps}{11}       % reassembled components that hold val tiles
+% ---- LoveDA ConInfer-b50 - SegEarth-OV at C, scene unit = spatial 4x4 blocks (prereg/predict_calibration_draws.md A1,
+%      results/calib_draws/pairs_loveda/coninferb50.json)
+\newcommand{\bfLoveDACiLoSp}{$-$0.88} \newcommand{\bfLoveDACiHiSp}{+1.14}
+% ---- student training settings (scripts/student_distill.py defaults, used in every recorded run)
+\newcommand{\stIters}{2000} \newcommand{\stBatchSz}{8} \newcommand{\stCrop}{512}
+\newcommand{\stAlphas}{\(\{0, 0.25, 0.5, 1, 2, 4\}\)}
+
+% ---- ten calibration draws and spatial LoveDA (prereg/predict_calibration_draws.md, results/calib_draws/SCORECARD.md)
+\newcommand{\cdSblockReach}{5 of 5}   \newcommand{\cdSblockMed}{8}   \newcommand{\cdArmNLoveMed}{9}
+\newcommand{\cdScompReach}{2 of 5}    \newcommand{\cdComps}{11}
+\newcommand{\cdScompOut}{three}        % 5 steps minus the 2 that stay within 200 (S2)
+% ---- metric reconciliation, UAVid word (VOCABULARY_RESULTS.md §1, UAVID_RESULTS.md §19; results/price_list/U-word.json)
+%      full mIoU +3.53 over 7 classes = (6 x land-cover +4.30 + catch-all -1.07) / 7, same 70 val frames
+\newcommand{\auUavBgDelta}{$-$1.07} \newcommand{\auUavBgA}{55.23} \newcommand{\auUavBgB}{54.16}
+\newcommand{\cdScompMaskSclip}{\(>\)200 [11, \(>\)200]}  \newcommand{\cdScompSclipGem}{15 [4, \(>\)200]}
+\newcommand{\cdScompNacSo}{\(>\)200 [76, \(>\)200]}
+\newcommand{\cdScompCn}{\(>\)200 [14, \(>\)200]}  % ConInfer b50, prereg A2 (results/calib_draws/loveda_scomp.json)
+\newcommand{\cdScompEvLo}{1016} \newcommand{\cdScompEvHi}{1384}
+\newcommand{\cdLoveCommon}{seven}     % LoveDA steps re-scored over spatial blocks, all verdicts unchanged
+% ProC-SAM3 reproduction with the shipped prompt pool (AUDIT_PROCSAM3_RESULTS.md, gate rows)
+\newcommand{\pcReproLove}{46.06} \newcommand{\pcPubLove}{46.1}
+\newcommand{\pcReproPots}{58.83} \newcommand{\pcPubPots}{58.8}
+% SegFormer-B2 provenance (review v5). C refitted inside the student runs:
+%   draws 0-2 x seeds 0-1, 6-run means: prereg/predict_adaptive_fusion.md, "Land cover by rung, 6-run means"
+\newcommand{\sgCLoveAll}{49.90} \newcommand{\sgCPotsAll}{72.17} \newcommand{\sgCVaiAll}{74.06} \newcommand{\sgCDlrAll}{43.81}
+%   UAVid: one train calibration set x 2 seeds, corrected vocabulary: STUDENT_RESULTS.md, UAVid table, N = 200 SegFormer-B2
+\newcommand{\sgCUav}{64.89}
+%   draw 0 only, the pre-registered SegFormer experiment: STUDENT_RESULTS.md, "A stronger student: SegFormer-B2"
+\newcommand{\sgCLoveZero}{50.08} \newcommand{\sgCPotsZero}{71.94} \newcommand{\sgCVaiZero}{73.73}
+% ConInfer supplementary material (CVPR Findings 2026), Sec. A.1: the UAVid protocol of the SegEarth-OV family
+\newcommand{\uavPubPatches}{1020} \newcommand{\uavPubPatch}{\(1280\times1080\)}
+
+% ---- review v6 (R3, R4): transfer warning and the failed rule for when the scale pays -----------
+% UAVID_RESULTS.md §14: label-free discard-rate ratio of source and target split, against the transfer
+% gain of per-class thresholds. Four split pairs, two datasets, mixed protocols: an ordering, not a law.
+\newcommand{\trUavRatio}{1.01}       % UAVid train -> val, discard 6.73% / 6.81%
+\newcommand{\trLoveRatio}{2.04}      % LoveDA train -> val, 14.54% / 29.68% (gain \trainToVal)
+\newcommand{\trDomRatio}{2.1}        % LoveDA urban <-> rural, 18.5% / 39.3% (gains \DOMxr, \DOMxu)
+\newcommand{\trPairs}{four}
+% OPPORTUNITY_RULE_RESULTS.md: pre-registered rule for when the per-class scale pays, six SAM 3 cells
+\newcommand{\oppRho}{$-$0.14}        % Spearman, primary statistic (O1, bar 0.80)
+\newcommand{\oppRhoW}{+0.54}         % class-free variant (O3)
+\newcommand{\oppCells}{six}
+
+% ---- reproduction gap and GID's published value (BASELINE_NUMBERS.md)
+\newcommand{\reproGapMax}{0.04}     % largest |ours - published| over LoveDA 0.02, Potsdam 0.03, Vaihingen 0.04
+\newcommand{\gidPubSeg}{42.2}       % SegEarth-OV3's published GID mIoU (arXiv 2512.08730), not reproducible: no vocabulary file

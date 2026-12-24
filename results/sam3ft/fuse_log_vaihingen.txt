@@ -1,0 +1,16 @@
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d0 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 81.18 82.17 82.65 82.66 81.17 79.69
+  vaihingen d0 G-rep': fused (published) at Stage C's alpha 78.72 vs Stage C 78.62
+    vaihingen d0 n25: FTS 79.89, FTh 79.43, FSr 78.72 (EV 300 tiles)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d1 fits: published alpha 0.25 (Stage C 0.25), fine-tuned alpha 0.25; objectives FT 78.43 79.59 79.50 79.21 78.56 77.19
+  vaihingen d1 G-rep': fused (published) at Stage C's alpha 77.09 vs Stage C 76.77
+    vaihingen d1 n25: FTS 80.22, FTh 79.55, FSr 77.09 (EV 300 tiles)
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen d2 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 1.0; objectives FT 82.64 83.67 84.22 84.59 83.79 82.73
+  vaihingen d2 G-rep': fused (published) at Stage C's alpha 78.37 vs Stage C 78.33
+    vaihingen d2 n25: FTS 80.19, FTh 78.07, FSr 78.37 (EV 300 tiles)

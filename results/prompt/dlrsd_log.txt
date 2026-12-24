@@ -1,0 +1,20 @@
+  dlrsd cache vs record (all 1900 evaluation tiles of seed 0): A 37.630/37.630  B 39.050/39.050  C 43.598/43.598
+  dlrsd: 17 classes, 17 query words, conf_thr 0.50, max_side 0, grid 2, CAL 200, EV300 300, PEEK 150
+  G-init: argmax agreement 1.00000, max |delta| 0.0000 (bars >= 0.999, <= 0.02)
+  G-surr: training copy vs cache argmax at mask resolution 1.0000 (bar >= 0.95)
+    peek epoch 1/10: mean BCE 0.13045 (320 s)
+    peek epoch 2/10: mean BCE 0.11243 (635 s)
+    peek epoch 3/10: mean BCE 0.10169 (951 s)
+    peek epoch 4/10: mean BCE 0.09703 (1269 s)
+    peek epoch 5/10: mean BCE 0.09346 (1585 s)
+    peek epoch 6/10: mean BCE 0.09064 (1899 s)
+    peek epoch 7/10: mean BCE 0.08826 (2215 s)
+    peek epoch 8/10: mean BCE 0.08625 (2532 s)
+    peek epoch 9/10: mean BCE 0.08439 (2847 s)
+    peek epoch 10/10: mean BCE 0.08271 (3162 s)
+    few epoch 1/5: mean BCE 0.11916 (424 s)
+    few epoch 2/5: mean BCE 0.10093 (844 s)
+    few epoch 3/5: mean BCE 0.09259 (1267 s)
+    few epoch 4/5: mean BCE 0.08713 (1687 s)
+    few epoch 5/5: mean BCE 0.08270 (2107 s)
+PROMPT-CEILING dlrsd DONE

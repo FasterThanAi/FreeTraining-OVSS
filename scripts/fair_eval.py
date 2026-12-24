@@ -76,13 +76,19 @@ def draw_split(cal_files, ev_files, same, a, seed):
         cal = sorted(cal)
         ev = sorted(set(ev_files) - set(cal))
         how = f'stratified, {len(keys)} strata'
-    elif a.group_re or a.group_block:
+    elif a.group_re or a.group_block or getattr(a, 'group_map', None):
         if not same:
             raise SystemExit('--group-re/--group-block only apply when calibration and evaluation '
                              'share one cache')
         rx = re.compile(a.group_re) if a.group_re else None
 
+        gmap = getattr(a, 'group_map', None)
+
         def grp(s):
+            if gmap is not None:      # prereg/predict_calibration_draws.md: stem -> spatial unit
+                if s not in gmap:
+                    raise SystemExit(f'--group-map has no group for tile {s!r}; fatal')
+                return gmap[s]
             if rx:
                 m = rx.search(s)
                 if not m:
@@ -120,7 +126,13 @@ def digest(names):
 
 def cache_stride(d):
     m = Path(d).expanduser() / '_meta.json'
-    return int(json.loads(m.read_text()).get('stride', 1) or 1) if m.is_file() else 1
+    meta = json.loads(m.read_text()) if m.is_file() else {}
+    if 'stride' not in meta:
+        # caches written by measure_discard_rate.py before 15 Oct carry no stride; a stride-4 cache
+        # read as stride 1 lands on a 16x coarser grid (caught on UAVid by fair_compare's gt_digest)
+        print(f'  ⚠️ {d}: no stride recorded in _meta.json, assuming 1 '
+              f'(scripts/set_cache_stride.py records the true one)')
+    return int(meta.get('stride', 1) or 1)
 
 
 def load_tile(f, k=1):

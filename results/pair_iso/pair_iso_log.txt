@@ -1,0 +1,34 @@
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Thu Dec 17 07:12:14 PM IST 2026
+  GPU free  Thu Dec 17 07:12:14 PM IST 2026
+######## 0 self-tests, records, paths, disk  Thu Dec 17 07:12:14 PM IST 2026
+  pair_iso self-test PASS
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke: PI on saved adapters (first selected dataset, U25 draw 0, 2 tiles)  Thu Dec 17 07:12:40 PM IST 2026
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  en.load_weights(trained, torch.load(wf, map_location='cpu'))
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d0: 32766 zero-label never-labelled decisions kept by PI ✅
+  U25 dlrsd d0: LR H 0.00 land 0.01, G H 0.00 land 0.00, P H 0.00 land 0.00, SLR H 0.00 land 11.51, DLR H 0.00 land 0.00, PI H 0.00 land 0.00; lambda* [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] (48 s)
+  smoke ok
+######## 2 runs  Thu Dec 17 07:13:43 PM IST 2026
+#### dlrsd  Thu Dec 17 07:13:43 PM IST 2026
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d0: 2304807 zero-label never-labelled decisions kept by PI ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d1: 2364103 zero-label never-labelled decisions kept by PI ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  G-sup U25 dlrsd d2: 2414697 zero-label never-labelled decisions kept by PI ✅
+LORAMIX dlrsd DONE
+  G-rep dlrsd: 3 draws x 5 arms equal ✅
+######## 3 scorecard  Thu Dec 17 08:08:18 PM IST 2026
+| Q1 | ⭐ | PI − DLR on H > 0 with interval > 0 on ≥ 3 of 5 | ⛔ |
+| Q2 |  | labelled classes: PI − DLR on Lab ≥ −0.3 on ≥ 4 of 5 | ✅ |
+| Q3 |  | PI − DLR ≥ half of PC* − DLR on H on ≥ 3 of 5 | ⛔ |

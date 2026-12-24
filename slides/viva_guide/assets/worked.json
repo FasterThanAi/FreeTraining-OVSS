@@ -1,0 +1,236 @@
+{
+ "tile": "3829",
+ "tau_recorded": [
+  0.5,
+  0.19,
+  0.675,
+  0.175,
+  0.375,
+  0.41,
+  0.565
+ ],
+ "tau_refit": [
+  0.5,
+  0.195,
+  0.675,
+  0.175,
+  0.38,
+  0.415,
+  0.57
+ ],
+ "scale": [
+  0.4099999964237213,
+  0.5899999737739563,
+  0.9800000190734863,
+  2.549999952316284,
+  1.0700000524520874,
+  1.5399999618530273,
+  1.0199999809265137
+ ],
+ "tau_given_scale": [
+  0.5,
+  0.195,
+  0.675,
+  0.175,
+  0.375,
+  0.36,
+  0.545
+ ],
+ "gt_share": {
+  "background": 17.92,
+  "building": 0.21,
+  "road": 8.41,
+  "water": 18.22,
+  "barren": 3.14,
+  "forest": 16.59,
+  "agricultural": 35.51
+ },
+ "A": {
+  "iou": {
+   "background": 18.18,
+   "building": 55.86,
+   "road": 37.72,
+   "water": 25.05,
+   "barren": 41.27,
+   "forest": 0.63,
+   "agricultural": 55.43
+  },
+  "silent_land": 21.18,
+  "wrong_land": 24.39,
+  "correct_land": 54.43,
+  "land_mIoU_tile": 35.99
+ },
+ "B": {
+  "iou": {
+   "background": 21.9,
+   "building": 54.55,
+   "road": 65.6,
+   "water": 25.05,
+   "barren": 40.84,
+   "forest": 8.74,
+   "agricultural": 59.71
+  },
+  "silent_land": 43.39,
+  "wrong_land": 7.22,
+  "correct_land": 49.39,
+  "land_mIoU_tile": 42.41
+ },
+ "C": {
+  "iou": {
+   "background": 22.92,
+   "building": 70.04,
+   "road": 65.6,
+   "water": 65.03,
+   "barren": 40.75,
+   "forest": 45.78,
+   "agricultural": 61.15
+  },
+  "silent_land": 20.05,
+  "wrong_land": 9.71,
+  "correct_land": 70.24,
+  "land_mIoU_tile": 58.06
+ },
+ "pixels": {
+  "water_saved_by_threshold": {
+   "row": 598,
+   "col": 143,
+   "truth": "water",
+   "scores": {
+    "background": 0.009,
+    "building": 0.0,
+    "road": 0.005,
+    "water": 0.461,
+    "barren": 0.104,
+    "forest": 0.01,
+    "agricultural": 0.437
+   },
+   "scaled": {
+    "background": 0.004,
+    "building": 0.0,
+    "road": 0.005,
+    "water": 1.176,
+    "barren": 0.111,
+    "forest": 0.016,
+    "agricultural": 0.446
+   },
+   "A": "background",
+   "B": "water",
+   "C": "water",
+   "count_in_tile": 2
+  },
+  "water_saved_by_scale": {
+   "row": 187,
+   "col": 492,
+   "truth": "water",
+   "scores": {
+    "background": 0.009,
+    "building": 0.0,
+    "road": 0.002,
+    "water": 0.718,
+    "barren": 0.477,
+    "forest": 0.028,
+    "agricultural": 0.722
+   },
+   "scaled": {
+    "background": 0.004,
+    "building": 0.0,
+    "road": 0.002,
+    "water": 1.832,
+    "barren": 0.51,
+    "forest": 0.042,
+    "agricultural": 0.737
+   },
+   "A": "agricultural",
+   "B": "agricultural",
+   "C": "water",
+   "count_in_tile": 6038
+  },
+  "agri_correct_unchanged": {
+   "row": 284,
+   "col": 1013,
+   "truth": "agricultural",
+   "scores": {
+    "background": 0.008,
+    "building": 0.001,
+    "road": 0.0,
+    "water": 0.0,
+    "barren": 0.076,
+    "forest": 0.014,
+    "agricultural": 0.756
+   },
+   "scaled": {
+    "background": 0.003,
+    "building": 0.0,
+    "road": 0.0,
+    "water": 0.0,
+    "barren": 0.081,
+    "forest": 0.022,
+    "agricultural": 0.771
+   },
+   "A": "agricultural",
+   "B": "agricultural",
+   "C": "agricultural",
+   "count_in_tile": 274244
+  },
+  "water_wrongly_added": {
+   "row": 351,
+   "col": 179,
+   "truth": "agricultural",
+   "scores": {
+    "background": 0.009,
+    "building": 0.0,
+    "road": 0.009,
+    "water": 0.423,
+    "barren": 0.102,
+    "forest": 0.017,
+    "agricultural": 0.375
+   },
+   "scaled": {
+    "background": 0.004,
+    "building": 0.0,
+    "road": 0.009,
+    "water": 1.079,
+    "barren": 0.11,
+    "forest": 0.026,
+    "agricultural": 0.383
+   },
+   "A": "background",
+   "B": "water",
+   "C": "water",
+   "count_in_tile": 9
+  },
+  "forest_saved_by_scale": {
+   "row": 726,
+   "col": 832,
+   "truth": "forest",
+   "scores": {
+    "background": 0.009,
+    "building": 0.0,
+    "road": 0.0,
+    "water": 0.0,
+    "barren": 0.119,
+    "forest": 0.397,
+    "agricultural": 0.571
+   },
+   "scaled": {
+    "background": 0.004,
+    "building": 0.0,
+    "road": 0.0,
+    "water": 0.0,
+    "barren": 0.128,
+    "forest": 0.612,
+    "agricultural": 0.583
+   },
+   "A": "agricultural",
+   "B": "agricultural",
+   "C": "forest",
+   "count_in_tile": 8160
+  }
+ },
+ "transitions": {
+  "bg_to_correct_A_to_B": 14803,
+  "bg_to_wrong_A_to_B": 4838,
+  "correct_to_bg_A_to_B": 58138,
+  "pixels_valid": 1048576
+ }
+}

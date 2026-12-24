@@ -1,0 +1,148 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  loveda draw 0 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.21866 (75 s)
+      step 100/250: mean BCE 0.18879 (150 s)
+      step 150/250: mean BCE 0.17153 (226 s)
+      step 200/250: mean BCE 0.16243 (300 s)
+      step 250/250: mean BCE 0.15840 (375 s)
+    loveda draw 0 n5: L_B 48.89, L_A 48.71 (EV 300 tiles)
+  loveda draw 0 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.31770 (75 s)
+      step 100/250: mean BCE 0.27952 (150 s)
+      step 150/250: mean BCE 0.25131 (225 s)
+      step 200/250: mean BCE 0.23428 (300 s)
+      step 250/250: mean BCE 0.22554 (375 s)
+    loveda draw 0 n25: L_B 47.67, L_A 47.20 (EV 300 tiles)
+  loveda draw 0 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.28420 (149 s)
+      step 200/500: mean BCE 0.24041 (298 s)
+      step 300/500: mean BCE 0.22620 (447 s)
+      step 400/500: mean BCE 0.22059 (596 s)
+      step 500/500: mean BCE 0.21640 (744 s)
+    loveda draw 0 n50: L_B 49.87, L_A 48.34 (EV 300 tiles)
+  loveda draw 0 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.27433 (299 s)
+      step 400/1000: mean BCE 0.23246 (598 s)
+      step 600/1000: mean BCE 0.22242 (896 s)
+      step 800/1000: mean BCE 0.21609 (1196 s)
+      step 1000/1000: mean BCE 0.21126 (1495 s)
+    loveda draw 0 n100: L_B 49.88, L_A 48.40 (EV 300 tiles)
+  loveda draw 0 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.28498 (297 s)
+      step 400/1000: mean BCE 0.24083 (597 s)
+      step 600/1000: mean BCE 0.23075 (894 s)
+      step 800/1000: mean BCE 0.22472 (1191 s)
+      step 1000/1000: mean BCE 0.22012 (1489 s)
+    loveda draw 0 n200: L_B 50.81, L_A 48.98 (EV 300 tiles)
+  loveda draw 0 U: 200 tiles, 1000 steps, unseen ['road', 'forest']
+      step 200/1000: mean BCE 0.36394 (233 s)
+      step 400/1000: mean BCE 0.29868 (467 s)
+      step 600/1000: mean BCE 0.28522 (702 s)
+      step 800/1000: mean BCE 0.27752 (934 s)
+      step 1000/1000: mean BCE 0.27257 (1167 s)
+    loveda draw 0 U: L_B 50.37, L_A 49.04 (EV 300 tiles)
+  loveda draw 1 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.32200 (75 s)
+      step 100/250: mean BCE 0.27229 (149 s)
+      step 150/250: mean BCE 0.24102 (225 s)
+      step 200/250: mean BCE 0.22893 (300 s)
+      step 250/250: mean BCE 0.22052 (375 s)
+    loveda draw 1 n5: L_B 41.94, L_A 46.23 (EV 300 tiles)
+  loveda draw 1 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.32057 (74 s)
+      step 100/250: mean BCE 0.28541 (149 s)
+      step 150/250: mean BCE 0.26176 (223 s)
+      step 200/250: mean BCE 0.24692 (298 s)
+      step 250/250: mean BCE 0.23738 (373 s)
+    loveda draw 1 n25: L_B 49.89, L_A 49.38 (EV 300 tiles)
+  loveda draw 1 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.31206 (150 s)
+      step 200/500: mean BCE 0.26841 (300 s)
+      step 300/500: mean BCE 0.25039 (451 s)
+      step 400/500: mean BCE 0.24214 (601 s)
+      step 500/500: mean BCE 0.23783 (750 s)
+    loveda draw 1 n50: L_B 48.73, L_A 47.89 (EV 300 tiles)
+  loveda draw 1 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.27934 (300 s)
+      step 400/1000: mean BCE 0.23917 (601 s)
+      step 600/1000: mean BCE 0.22982 (900 s)
+      step 800/1000: mean BCE 0.22353 (1200 s)
+      step 1000/1000: mean BCE 0.21868 (1500 s)
+    loveda draw 1 n100: L_B 51.07, L_A 49.71 (EV 300 tiles)
+  loveda draw 1 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.28293 (300 s)
+      step 400/1000: mean BCE 0.23968 (599 s)
+      step 600/1000: mean BCE 0.23039 (896 s)
+      step 800/1000: mean BCE 0.22414 (1196 s)
+      step 1000/1000: mean BCE 0.21989 (1493 s)
+    loveda draw 1 n200: L_B 50.24, L_A 48.09 (EV 300 tiles)
+  loveda draw 1 U: 200 tiles, 1000 steps, unseen ['road', 'forest']
+      step 200/1000: mean BCE 0.35979 (233 s)
+      step 400/1000: mean BCE 0.29457 (468 s)
+      step 600/1000: mean BCE 0.28224 (701 s)
+      step 800/1000: mean BCE 0.27581 (934 s)
+      step 1000/1000: mean BCE 0.27055 (1168 s)
+    loveda draw 1 U: L_B 49.85, L_A 48.62 (EV 300 tiles)
+  loveda draw 2 n5: 5 tiles, 250 steps
+      step 50/250: mean BCE 0.27145 (75 s)
+      step 100/250: mean BCE 0.22961 (152 s)
+      step 150/250: mean BCE 0.20538 (228 s)
+      step 200/250: mean BCE 0.19596 (303 s)
+      step 250/250: mean BCE 0.19083 (377 s)
+    loveda draw 2 n5: L_B 44.97, L_A 46.17 (EV 300 tiles)
+  loveda draw 2 n25: 25 tiles, 250 steps
+      step 50/250: mean BCE 0.37415 (75 s)
+      step 100/250: mean BCE 0.32073 (150 s)
+      step 150/250: mean BCE 0.29213 (226 s)
+      step 200/250: mean BCE 0.27703 (301 s)
+      step 250/250: mean BCE 0.26721 (376 s)
+    loveda draw 2 n25: L_B 46.95, L_A 46.70 (EV 300 tiles)
+  loveda draw 2 n50: 50 tiles, 500 steps
+      step 100/500: mean BCE 0.32185 (150 s)
+      step 200/500: mean BCE 0.27355 (300 s)
+      step 300/500: mean BCE 0.25519 (449 s)
+      step 400/500: mean BCE 0.24714 (599 s)
+      step 500/500: mean BCE 0.24122 (749 s)
+    loveda draw 2 n50: L_B 46.04, L_A 46.02 (EV 300 tiles)
+  loveda draw 2 n100: 100 tiles, 1000 steps
+      step 200/1000: mean BCE 0.27307 (298 s)
+      step 400/1000: mean BCE 0.23705 (598 s)
+      step 600/1000: mean BCE 0.22827 (896 s)
+      step 800/1000: mean BCE 0.22242 (1195 s)
+      step 1000/1000: mean BCE 0.21773 (1494 s)
+    loveda draw 2 n100: L_B 47.36, L_A 46.57 (EV 300 tiles)
+  loveda draw 2 n200: 200 tiles, 1000 steps
+      step 200/1000: mean BCE 0.26763 (298 s)
+      step 400/1000: mean BCE 0.23224 (598 s)
+      step 600/1000: mean BCE 0.22371 (895 s)
+      step 800/1000: mean BCE 0.21873 (1195 s)
+      step 1000/1000: mean BCE 0.21487 (1492 s)
+    loveda draw 2 n200: L_B 48.02, L_A 46.40 (EV 300 tiles)
+  loveda draw 2 U: 200 tiles, 1000 steps, unseen ['road', 'forest']
+      step 200/1000: mean BCE 0.34261 (236 s)
+      step 400/1000: mean BCE 0.28802 (470 s)
+      step 600/1000: mean BCE 0.27740 (706 s)
+      step 800/1000: mean BCE 0.27093 (939 s)
+      step 1000/1000: mean BCE 0.26652 (1172 s)
+    loveda draw 2 U: L_B 46.60, L_A 46.13 (EV 300 tiles)
+TRAIN loveda DONE
+  loveda G-init: agreement 1.00000, max |delta| 0.0000
+  loveda draw 0 n5: done before
+  loveda draw 0 n25: done before
+  loveda draw 0 n50: done before
+  loveda draw 0 n100: done before
+  loveda draw 0 n200: done before
+  loveda draw 0 U: done before
+  loveda draw 1 n5: done before
+  loveda draw 1 n25: done before
+  loveda draw 1 n50: done before
+  loveda draw 1 n100: done before
+  loveda draw 1 n200: done before
+  loveda draw 1 U: done before
+  loveda draw 2 n5: done before
+  loveda draw 2 n25: done before
+  loveda draw 2 n50: done before
+  loveda draw 2 n100: done before
+  loveda draw 2 n200: done before
+  loveda draw 2 U: done before
+TRAIN loveda DONE

@@ -1,0 +1,29 @@
+{
+ "raw_masks": "/home/priyanshu/data/isaid_raw/ValidationData/val/Semantic_masks/images/images",
+ "patch": 896,
+ "overlap": 384,
+ "windows": [
+  1408,
+  1792
+ ],
+ "n_sources": 458,
+ "n_patches": 11644,
+ "n_small_sources": 42,
+ "unmapped": 0,
+ "windows_stats": {
+  "1408": {
+   "n_ok": 11304,
+   "n_full": 10674,
+   "fg_share": 0.027607256506989242,
+   "room_median": 0.5950413223140496
+  },
+  "1792": {
+   "n_ok": 11234,
+   "n_full": 10122,
+   "fg_share": 0.027005310831420843,
+   "room_median": 0.75
+  }
+ },
+ "fg_share": 0.029774387459348954,
+ "feasible": false
+}

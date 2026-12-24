@@ -1,0 +1,5 @@
+  dlrsd G-pub (patched view, no support): agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0: FSM 34.69 vs P_A 34.27 (EV 300 tiles), 1.28 s/tile
+    dlrsd draw 1: FSM 38.36 vs P_A 38.43 (EV 300 tiles), 1.34 s/tile
+    dlrsd draw 2: FSM 41.07 vs P_A 41.32 (EV 300 tiles), 1.27 s/tile
+  dlrsd G-pub after the run (supports cleared): agreement 1.00000, max |delta| 0.0000 ✅

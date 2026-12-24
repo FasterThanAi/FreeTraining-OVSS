@@ -1,0 +1,3 @@
+PREP potsdam d0 n200: 200 tiles in /home/priyanshu/fable_outputs/cb_equal/support/potsdam_d0_n200 ✅ (G-budget)
+[PROFILE][potsdam] S1 2.74m (582 crops) | S2 1.44m (300 crops) | S3 2.74m (300 crops) | Total 6.92m
+PREDICT potsdam d0: 300 tiles, 0.58 s/tile, peak 6.1 GB

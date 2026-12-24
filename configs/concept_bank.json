@@ -1,0 +1,36 @@
+{
+ "prereg": "prereg/predict_concept_bank.md",
+ "written": "27 Nov 2026, before any bank score map exists. Fixed list: not edited after the run starts.",
+ "how_chosen": "Generic remote-sensing nouns for land cover, land use, objects, materials, illumination and texture, written from general knowledge of aerial imagery (not from any result on these datasets). Short SAM 3-style noun phrases, no commas. For each dataset, phrases equal to one of its legend's published words are removed from the bank (they are already legend channels).",
+ "bank": [
+  "cropland", "farmland", "paddy field", "rice field", "plowed field", "crop rows", "orchard", "vineyard",
+  "greenhouse", "plastic greenhouse", "pasture", "meadow", "lawn", "shrub", "bush", "hedge",
+  "woodland", "tree canopy", "dense forest", "sparse trees", "single tree", "palm tree", "park", "garden",
+  "golf course", "sports field", "playground", "tennis court", "running track", "swimming pool", "cemetery", "construction site",
+  "quarry", "landfill", "sand", "bare soil", "dirt", "gravel", "rock", "mud",
+  "wetland", "marsh", "pond", "lake", "river", "canal", "reservoir", "sea",
+  "beach", "riverbank", "dam", "bridge", "highway", "street", "alley", "footpath",
+  "sidewalk", "railway", "parking lot", "roundabout", "intersection", "crosswalk", "road marking", "runway",
+  "harbor", "ship", "boat", "truck", "bus", "train", "airplane", "vehicle",
+  "bicycle", "person", "residential area", "village", "apartment building", "rooftop", "roof", "factory",
+  "warehouse", "industrial area", "shed", "tent", "solar panel", "storage tank", "chimney", "tower",
+  "wall", "fence", "courtyard", "plaza", "concrete", "asphalt", "pavement", "tiles",
+  "metal roof", "red roof", "flat roof", "shadow", "building shadow", "tree shadow", "cloud", "snow",
+  "vegetation", "low vegetation", "grass", "weeds", "dry grass", "crop", "haystack", "soil",
+  "clay", "terrace", "hill", "slope", "forest edge", "water surface", "flooded area", "ditch",
+  "embankment", "debris", "rubble", "container", "ruins", "empty lot", "car", "house",
+  "tree", "impervious surface", "barren land", "wasteland", "scrubland", "farm building", "dirt road", "paved road"
+ ],
+ "datasets": {
+  "loveda": {"classes": ["background", "building", "road", "water", "barren", "forest", "agricultural"], "bg": 0, "tau": 0.5,
+             "config": "configs/cfg_loveda.py", "img_dir": "data/LoveDA/img_dir/val", "ann_dir": "data/LoveDA/ann_dir/val",
+             "stride": 8,
+             "legend": {"background": ["background"], "building": ["building", "house"], "road": ["road"], "water": ["water"],
+                        "barren": ["barren", "bareland", "soil"], "forest": ["forest", "tree"], "agricultural": ["agricultural"]}},
+  "potsdam": {"classes": ["road", "building", "grass", "tree", "car", "clutter"], "bg": 5, "tau": 0.1,
+              "config": "configs/cfg_potsdam.py", "img_dir": "data/Potsdam/img_dir/val", "ann_dir": "data/Potsdam/ann_dir/val",
+              "stride": 4,
+              "legend": {"road": ["road"], "building": ["building"], "grass": ["grass"], "tree": ["tree"], "car": ["car"],
+                         "clutter": ["clutter"]}}
+ }
+}

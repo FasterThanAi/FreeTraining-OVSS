@@ -1,0 +1,238 @@
+%==================================================================================================
+\section{Does the published ranking survive equal calibration?}\label{sec:fair}
+
+\subsection{Motivation and design}
+\meta{12--15 October}{prereg/predict\_realistic\_eval.md}{results/fair/}
+
+\hd{Motivation.} Each published training-free method ships a dataset-specific threshold, and
+the way that threshold was chosen is not reported. In the audit, the two 2026 challengers lost
+their lead once both sides were calibrated equally. Two pairs are not a field. This experiment
+asks the question for the whole family of published methods:
+
+\begin{quote}\itshape
+Does the published ranking of training-free methods survive when every method is given the same
+200 labelled tiles that a published threshold implicitly uses?
+\end{quote}
+
+The design follows Oliver et al.\ (NeurIPS 2018, ``Realistic Evaluation of Deep Semi-Supervised
+Learning''): equal tuning budget, a supervised baseline on the same labels, and the labelled
+validation data counted as supervision.
+
+\hd{Methods.}
+\begin{itemize}
+\item \textbf{CLIP baselines.} Six CLIP methods (vanilla CLIP, MaskCLIP, SCLIP, GEM, ClearCLIP,
+  NACLIP) run as SegEarth-OV's own reimplementations. These share one backbone, one preprocessing
+  and one sliding window, so only the last-layer attention differs. That makes them the cleanest
+  controlled family available. The original repositories ship no remote-sensing configurations.
+\item \textbf{Remote-sensing methods.} SegEarth-OV, ConInfer, SegEarth-OV3 and ProC-SAM3.
+\end{itemize}
+
+\hd{Protocol (Figure~\ref{fig:protocol}).} 200 calibration tiles, with split seeds 0, 1 and 2.
+The split code was copied from the student experiment, so the same seed gives the same tiles as
+the recorded SegFormer students. Every method on a dataset is scored on identical pixels.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p01_protocol}
+\caption{The equal-calibration protocol. Rung A is each method's published setting; rungs B and C
+are fitted on the same 200 tiles for every method.}\label{fig:protocol}
+\end{figure}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+R1 & CLIP-family Kendall $\tau$(A, C) $\le$ 0.5 on $\ge$ 1 dataset (order changes) & see below & \no\\
+R2 & CLIP spread (best $-$ worst) at C $\le$ \textonehalf{} of A on both phase-1 datasets & see below & \no\\
+R3 & every method gains $\ge$ +1.0 from A to C & min +1.98 (LoveDA), +4.00 (Potsdam) & \ok\\
+R4 & SegFormer on the same 200 labels beats every method at C & 60.84 $>$ 49.89; 79.20 $>$ 72.29 & \ok\\
+R5 & best SAM~3 $-$ best CLIP at C $\ge$ +5 & +5.42, +13.17 & \ok\\
+R6 & audited challengers keep no lead at C & ConInfer $-3.38$/$-1.79$, ProC-SAM3 $-0.21$ & \ok\\\bottomrule
+\end{tabularx}\end{center}
+R1 and R2 are the predictions that would have made a headline (``the ranking does not survive'').
+Both failed.
+
+\subsection{Phase 1: LoveDA and Potsdam}
+Gate G1 held on all 19 caches: each reproduced its recorded score to within 0.01.
+
+\begin{center}\small
+\begin{tabular}{lrrr@{\hspace{1.4em}}lrrr}\toprule
+LoveDA & A & C & C$-$A & Potsdam & A & C & C$-$A\\\midrule
+SegEarth-OV3 & 47.68 & 49.89 & +2.20 & SegEarth-OV3 & 65.98 & 72.29 & +6.31\\
+SegEarth-OV & 38.17 & 44.47 & +6.30 & ProC-SAM3 & 66.60 & 72.08 & +5.48\\
+SCLIP & 34.71 & 41.87 & +7.16 & SegEarth-OV & 53.38 & 59.12 & +5.74\\
+ClearCLIP & 34.20 & 41.64 & +7.44 & ConInfer & 53.33 & 57.33 & +4.00\\
+GEM & 34.97 & 41.63 & +6.66 & SCLIP & 48.81 & 55.91 & +7.09\\
+ConInfer & 39.11 & 41.09 & +1.98 & GEM & 47.47 & 55.77 & +8.31\\
+NACLIP & 33.77 & 40.95 & +7.18 & NACLIP & 46.60 & 55.61 & +9.01\\
+MaskCLIP & 28.55 & 35.25 & +6.70 & ClearCLIP & 47.52 & 55.53 & +8.01\\
+vanilla & 27.71 & 34.15 & +6.44 & MaskCLIP & 40.20 & 49.85 & +9.65\\
+\emph{SegFormer-B2, same labels} & & \emph{60.84} & & \emph{SegFormer-B2} & & \emph{79.20} &\\\bottomrule
+\end{tabular}\end{center}
+
+\hd{Reading.}
+\begin{itemize}
+\item \textbf{Order.} The CLIP-family Kendall $\tau$ between the A and C rankings is +0.87 on both
+  datasets. The spread falls only from 9.62 to 9.21 (LoveDA) and from 13.18 to 9.27 (Potsdam).
+\item \textbf{Calibration exceeds most published steps.} Every CLIP method gains +6.3 to +9.7, and
+  a calibrated older method beats an uncalibrated newer one. For example, LoveDA SCLIP at C (41.87)
+  is above SegEarth-OV at A (38.17) and ConInfer at A (39.11). The gain is roughly uniform, so it
+  does not reorder the lineage.
+\item \textbf{The thresholds that cannot fire.} Potsdam's published threshold $\tau=0.1$ cannot act
+  for any CLIP pipeline: a softmax over six classes always has its maximum at or above
+  $1/6\approx0.167$. Lever~1 therefore recovers exactly 0.00\% there.
+\item \textbf{A failed gate (G0).} Four reimplementations score \emph{above} their published
+  numbers (Potsdam SCLIP +5.48, GEM +4.38, MaskCLIP +3.19, vanilla +18.28). ClearCLIP and
+  SegEarth-OV match (within 0.03).
+\end{itemize}
+
+\subsection{Residual check: why four baselines scored above their papers}
+\meta{13 October}{prereg/predict\_residual\_check.md}{results/fair/*-pub*}
+
+\hd{Hypothesis.} ClearCLIP's contribution is removing the last block's residual connection and
+feed-forward layer. SegEarth-OV's base configuration sets \texttt{ignore\_residual=True} for every
+model type, so all four reimplementations had silently received ClearCLIP's idea.
+
+\hd{Test.} The four baselines were re-run with the residual kept (\texttt{ignore\_residual=False};
+these runs are marked ``-pub''). ClearCLIP itself served as a control, since it should lose.
+
+\hd{Result.} Q1--Q3 all held.
+\begin{itemize}
+\item \textbf{The published table reproduces.} With the residual kept, the four baselines match
+  SegEarth-OV's published Table~1 in 8 of 8 cells (largest gap 0.06). After Vaihingen was added,
+  this held in 12 of 12 cells on three datasets.
+\item \textbf{Control.} ClearCLIP without residual removal falls by 5.63 and 12.11, as predicted.
+\item \textbf{Decomposition.} With residual removal given to all methods, SCLIP, GEM, ClearCLIP and
+  NACLIP sit within about 1.6 points of each other. ClearCLIP's attention then adds nothing over
+  SCLIP's ($-0.18$ / $-1.20$). About half of SegEarth-OV's +10.5 Potsdam lead over SCLIP is
+  residual removal.
+\end{itemize}
+The published table is therefore not wrong. It is a decomposition the paper does not state.
+
+\hd{Faithful re-run.} The pre-registered branch repeated R1/R2 on the faithful family
+(``CLIP-published''). The verdict was unchanged: Kendall +0.96 (LoveDA) and +1.00 (Potsdam), spread
+ratio 0.93 and 0.67. Calibration absorbs about half of the residual removal's Potsdam value: SCLIP's
+land-cover advantage from it falls from +5.75 to +2.68.
+
+\subsection{Phase 2 (Vaihingen, DLRSD) and UAVid}
+Vaihingen calibrates on its train split. DLRSD is stratified over its 21 scene categories. UAVid
+uses 200 real train frames from 20 flights.
+
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+ & LoveDA & Potsdam & Vaihingen & DLRSD & UAVid\\\midrule
+CLIP Kendall $\tau$(A, C) & +0.87 & +0.87 & +1.00 & +1.00 & +0.81\\
+CLIP spread ratio C/A & 0.96 & 0.70 & 2.11 & 1.14 & \textbf{0.47}\\
+smallest C $-$ A over methods & +1.98 & +4.00 & +1.75 & +3.51 & +3.05\\
+best SAM~3 $-$ best CLIP at C & +5.42 & +13.17 & +28.96 & +8.16 & +23.38\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p02_fair_slopes}
+\caption{Land-cover mIoU of every method at its published setting (A) and after equal
+calibration (C), five datasets. Lines that do not cross mean the published order is preserved.}
+\label{fig:fairslopes}
+\end{figure}
+
+\hd{Reading (Figure~\ref{fig:fairslopes}).}
+\begin{itemize}
+\item \textbf{Order.} The ranking of the CLIP lineage survives on 5 of 5 datasets.
+\item \textbf{Spread.} The spread collapses on 1 of 5 (UAVid, where SegEarth-OV gains only +3.05
+  while older methods gain +4.4 to +11.6) and grows on 2 (Vaihingen, DLRSD). On Vaihingen the near
+  tie of the published table (all CLIP methods within 3.74) is not a tie: SegEarth-OV gains +12.68
+  and pulls away.
+\item \textbf{What moves.} The only methods that move in rank are the 2026 challengers. ConInfer
+  falls from 3rd to 8th on LoveDA, and ProC-SAM3 from 1st to 2nd on Potsdam.
+\end{itemize}
+
+\begin{finding}{Conclusion}
+The prediction that would have given the strongest headline failed on every dataset. Within the
+CLIP lineage the published progress is real under equal calibration. The paper therefore does not
+claim that the ranking is an artefact. Instead it reports three things:
+\begin{enumerate}[leftmargin=*]
+\item calibration alone is worth more than most published steps;
+\item the 2026 challengers are the methods whose position depends on the operating point;
+\item the published baseline table hides a component (residual removal) given to every baseline.
+\end{enumerate}
+This result led to the price measure of Section~\ref{sec:price}: if calibration is worth more than
+a step, the step can be expressed in labelled tiles.
+\end{finding}
+
+%==================================================================================================
+\section{The audit of 2026 challengers, extended}\label{sec:audit}
+
+\subsection{ConInfer at its published batch size, and LoveDA priced with train-split labels}
+\meta{1 November}{prereg/predict\_coninfer\_b50\_loveda\_trainsplit.md}{results/fair\_b50/, results/b50\_trainsplit/}
+
+\hd{Motivation.} Two external reviews raised two points:
+\begin{enumerate}[leftmargin=*]
+\item Our ConInfer runs used batch 8 (a 16~GB card), while ConInfer's paper uses batch 50. ConInfer
+  fits a Gaussian mixture over the whole batch, so a tile's prediction depends on its batch-mates.
+  We had measured that alone and in its batch of 8, a tile's predictions agree on only about 79\%
+  of pixels.
+\item Prices measured with calibration tiles drawn from the evaluation split might be optimistic.
+\end{enumerate}
+Part A re-ran ConInfer at batch 50 on the same draws. Part B re-cached LoveDA's train split and
+priced every LoveDA step with train-split calibration labels.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+C1 & LoveDA mIoU at batch 50 $\ge$ 38.16 & 39.79 (published 39.33) & \ok\\
+C2 & at equal calibration, ConInfer-b50 $-$ SegEarth-OV $\le$ +0.3 (land) on both datasets & LoveDA +0.13, Potsdam \textbf{+1.60} & \no\\
+C3 & published-setting full mIoU moves $\ge$ 0.5 on one dataset & +2.80, +3.19 & \ok\\
+T1 & median reachable LoveDA price rises with train-split labels & 5.1 vs 4.1 & \ok\\
+T2 & $\ge$ 3 of 5 positive steps stay $\le$ 200 train tiles & 5 of 5 & \ok\\
+T3 & the backbone step stays $>$ 200 & $>$ 200 & \ok\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+ & full mIoU, batch 8 & batch 50 & published & land C, b8 & land C, b50\\\midrule
+LoveDA & 36.99 & \textbf{39.79} & 39.33 & 41.09 & 44.60\\
+Potsdam & 47.32 & \textbf{50.52} & 49.99 & 57.33 & 60.71\\\bottomrule
+\end{tabular}\end{center}
+
+\hd{Reading.}
+\begin{itemize}
+\item \textbf{The reproduction gap is explained.} The 2.34-point LoveDA gap recorded since
+  September was the batch size. Run as published, ConInfer reproduces slightly above its own
+  numbers.
+\item \textbf{Batch size alone is worth +2.80 / +3.19 mIoU.} That is more than most published method
+  steps, and it is a dataloader setting.
+\item \textbf{The Potsdam lead (C2).} At batch 50, ConInfer keeps a land-cover lead of +1.60 on
+  Potsdam after equal calibration, positive in all three draws.
+\item \textbf{Amendment A1 (scene unit).} The A1 amendment tested that lead with scenes as the unit.
+  The interval over the 14 source images is $[-0.28, +3.47]$, so the lead is \emph{not resolved}.
+  The batch effect itself is resolved on both datasets (+2.7 to +3.5, every interval above zero).
+\item \textbf{Train-split prices.} With train-split labels every positive LoveDA step becomes 1 to 7
+  tiles dearer (median 4 $\rightarrow$ 5), and all of them stay within 200.
+\end{itemize}
+
+\subsection{Audit wave 2: RSCLIP}
+\meta{28 October -- 1 November}{prereg/predict\_audit\_wave2.md}{results/audit\_wave2/}
+
+\hd{Design.} RSCLIP (JSTARS 2026) against SegEarth-OV on four datasets, at rungs A and C on shared
+draws. Its released configuration runs plain SegEarth-OV; we set \texttt{model\_type=RSCLIP}. A
+LoveDA arm with SegEarth-OV's vocabulary isolates RSCLIP's one extra prompt word.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+RSCLIP $-$ SegEarth-OV (land) & at A & 95\% & at C & 95\%\\\midrule
+LoveDA & +0.95 & [+0.77, +1.13] & $-0.88$ & [$-1.11$, $-0.65$]\\
+Potsdam & +0.57 & [+0.33, +0.81] & +0.11 & [$-0.05$, +0.27]\\
+Vaihingen & $-0.58$ & [$-0.76$, $-0.39$] & $-0.64$ & [$-0.90$, $-0.39$]\\
+DLRSD & +0.28 & [$-0.12$, +0.67] & +0.25 & [$-0.28$, +0.78]\\\bottomrule
+\end{tabular}\end{center}
+R1--R4 all held. No RSCLIP lead survives equal calibration on any dataset. On LoveDA, +0.73 of its
+published-setting lead is the extra vocabulary word. The second method of this wave, CPR-SAM3
+(unpublished), was paused: it needs a different DINOv3 checkpoint, and its arm was not scored.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.92\linewidth]{p03_audit}
+\caption{Every audited challenger pair: the gap at the published setting (blue) and after equal
+calibration (orange). Rows from the earlier audit are included for completeness.}\label{fig:audit}
+\end{figure}
+
+\begin{finding}{Conclusion of the audit}
+Across three 2026 methods, two backbone families and up to four datasets, no challenger keeps a
+\emph{resolved} land-cover lead under equal calibration (Figure~\ref{fig:audit}). The one candidate
+is ConInfer at batch 50 on Potsdam (+1.60, scene interval spanning zero). It is stated in the
+paper as the one lead a larger benchmark could confirm.
+\end{finding}

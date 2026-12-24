@@ -1,0 +1,25 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 uavid d0: LR H 25.87 land 46.94, G H 55.64 land 57.83, P H 58.52 land 58.35, SLR H 22.71 land 48.92, DLR H 60.62 land 61.29, PCS H 66.65 land 67.24; lambda* [0, 2, 0, 2, 1, 0, 2] (1762 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 uavid d1: LR H 29.97 land 50.06, G H 57.26 land 59.25, P H 58.49 land 58.31, SLR H 23.20 land 48.96, DLR H 60.74 land 61.44, PCS H 63.51 land 64.66; lambda* [0, 2, 0, 2, 2, 2, 2] (1661 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 uavid d2: LR H 24.75 land 47.94, G H 50.96 land 56.43, P H 58.47 land 58.29, SLR H 30.61 land 51.72, DLR H 60.98 land 61.82, PCS H 67.69 land 68.63; lambda* [0, 2, 0, 2, 1, 0, 2] (1532 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 uavid d0: LR H 0.00 land 67.98, G H 0.00 land 66.78, P H 0.00 land 58.13, PCS H 0.00 land 69.00; lambda* [0, 1, 2, 2, 1, 1, 1] (1726 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 uavid d1: LR H 0.00 land 67.70, G H 0.00 land 67.72, P H 0.00 land 58.18, PCS H 0.00 land 69.45; lambda* [0, 1, 1, 2, 2, 1, 2] (1682 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  L25 uavid d2: LR H 0.00 land 69.47, G H 0.00 land 67.46, P H 0.00 land 58.03, PCS H 0.00 land 70.53; lambda* [0, 2, 2, 2, 2, 2, 2] (1643 s)

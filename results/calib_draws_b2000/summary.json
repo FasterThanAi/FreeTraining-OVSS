@@ -1,0 +1,26 @@
+{
+ "n": 22,
+ "same": 22,
+ "inside": 42,
+ "n_end": 44,
+ "pool_hi": 23.684364221849457,
+ "ahead": 19,
+ "predictions": [
+  {
+   "k": "B1",
+   "ok": true,
+   "measured": "22 of 22"
+  },
+  {
+   "k": "B2",
+   "ok": true,
+   "measured": "42 of 44"
+  },
+  {
+   "k": "B3",
+   "ok": true,
+   "measured": "24; 19 of 22"
+  }
+ ],
+ "branch": "B1\u2013B3 \u2705 \u2192 intervals stay at 400; the 2000-resample check is reported beside them"
+}

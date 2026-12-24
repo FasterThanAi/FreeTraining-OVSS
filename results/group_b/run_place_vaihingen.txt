@@ -1,0 +1,32 @@
+  cache meta: bg_idx=5
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen draw 0 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.17154, grad norm 0.086, lr x0.632 (98 s)
+      step 100/250: mean BCE 0.13083, grad norm 0.102, lr x0.447 (199 s)
+      step 150/250: mean BCE 0.11268, grad norm 0.162, lr x0.365 (300 s)
+      step 200/250: mean BCE 0.10217, grad norm 0.142, lr x0.316 (401 s)
+      step 250/250: mean BCE 0.09551, grad norm 0.077, lr x0.014 (501 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 0 L25: FT_B 76.60, FT_A 76.80 (EV 300 tiles); 2.00 s/step, peak 4937 MB
+  cache meta: bg_idx=5
+  vaihingen draw 1 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.16619, grad norm 0.130, lr x0.632 (99 s)
+      step 100/250: mean BCE 0.13143, grad norm 0.068, lr x0.447 (197 s)
+      step 150/250: mean BCE 0.11576, grad norm 0.044, lr x0.365 (291 s)
+      step 200/250: mean BCE 0.10799, grad norm 0.058, lr x0.316 (386 s)
+      step 250/250: mean BCE 0.10122, grad norm 0.277, lr x0.014 (486 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 1 L25: FT_B 76.47, FT_A 76.42 (EV 300 tiles); 1.94 s/step, peak 4937 MB
+  cache meta: bg_idx=5
+  vaihingen draw 2 L25: 25 tiles, 250 steps, lr x1, top blocks 0
+      step 50/250: mean BCE 0.16920, grad norm 0.091, lr x0.632 (98 s)
+      step 100/250: mean BCE 0.12557, grad norm 0.162, lr x0.447 (197 s)
+      step 150/250: mean BCE 0.10956, grad norm 0.119, lr x0.365 (295 s)
+      step 200/250: mean BCE 0.10049, grad norm 0.099, lr x0.316 (396 s)
+      step 250/250: mean BCE 0.09437, grad norm 0.122, lr x0.014 (494 s)
+      G-hook: 55 adapters, 55 fired (trunk 0 of 0, transformer 36), 0 inert; 1339920 adapter weights ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    vaihingen draw 2 L25: FT_B 76.70, FT_A 76.42 (EV 300 tiles); 1.97 s/step, peak 4937 MB
+TRAIN vaihingen L25 DONE

@@ -1,0 +1,23 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 68.63 68.98 69.17 68.50 66.04 64.36
+  uavid d0 G-rep': fused (published) at Stage C's alpha 66.38 vs Stage C 66.39
+    uavid d0 n25: FTS 69.75, FTh 69.33, FSr 66.38 (EV 70 tiles)
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 68.78 69.58 69.16 68.98 68.38 67.11
+  uavid d1 G-rep': fused (published) at Stage C's alpha 67.12 vs Stage C 66.80
+    uavid d1 n25: FTS 70.40, FTh 69.56, FSr 67.12 (EV 70 tiles)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d2 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.25; objectives FT 69.49 70.00 69.96 69.28 67.74 65.55
+  uavid d2 G-rep': fused (published) at Stage C's alpha 66.62 vs Stage C 66.65
+    uavid d2 n25: FTS 70.03, FTh 69.94, FSr 66.62 (EV 70 tiles)

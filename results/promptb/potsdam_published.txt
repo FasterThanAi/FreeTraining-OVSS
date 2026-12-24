@@ -1,0 +1,4 @@
+  potsdam draw 0: published arms done before
+  potsdam draw 1: published arms done before
+  potsdam draw 2: published arms done before
+PUBLISHED potsdam DONE

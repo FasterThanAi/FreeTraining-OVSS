@@ -1,0 +1,3 @@
+PREP potsdam d1 n5: 5 tiles in /home/priyanshu/fable_outputs/cb_equal/support/potsdam_d1_n5 ✅ (G-budget)
+[PROFILE][potsdam] S1 0.07m (14 crops) | S2 0.11m (58 crops) | S3 0.77m (58 crops) | Total 0.95m
+PREDICT potsdam d1: 300 tiles, 0.58 s/tile, peak 6.1 GB

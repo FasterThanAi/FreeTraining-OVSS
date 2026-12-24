@@ -13,7 +13,7 @@ would work, when the table settles both. **Check here first before proposing any
 | iSAID | 27.6 | — | ⛔ excluded: 97.11% catch-all, confounded |
 | **Potsdam** | **57.8** | **57.83** | ✅ Δ 0.03 |
 | ⭐ **Vaihingen** | ⭐ **60.8** | ⭐ **60.76** | ✅ **Δ 0.04 — reproduced 25 Sep, @VAIHINGEN_RESULTS.md** |
-| ⭐ **UAVid** | **54.7** | ⭐ **56.86** | ⚠️ **+2.16 ABOVE** — unexplained, @UAVID_RESULTS.md |
+| ⭐ **UAVid** | **54.7** | ⭐ **56.86** | ⚠️ **+2.16 ABOVE** — published protocol is the TEST split in 1020 crops of 1280×1080 (ConInfer supp. A.1); ours is 70 full val frames. @UAVID_RESULTS.md |
 | UDD5 | **71.7** | — | config ✅ vocab ✅ |
 | VDD | **64.5** | — | config ✅ vocab ✅ |
 | *average* | *53.4* | | |

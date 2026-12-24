@@ -1,0 +1,13 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid draw 0: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    uavid draw 0 G-rep: retrained FT land-cover 63.81 vs P3 63.69 (+0.13, limit 2.0); never-labelled mIoU 55.94 vs 55.83; labelled 67.75 vs 67.61
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 0 (U / Lab mIoU): P 59.06/57.97, FT 55.94/67.75, S 32.43/68.39, E 62.09/64.71, W 58.28/63.90, D 58.59/64.91, CSf 50.45/59.51, O 79.29/74.57; gamma_free 0.2 (share P 0.3304, S 0.1007, CSf 0.3291); 45 min
+  uavid draw 1: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    uavid draw 1 G-rep: retrained FT land-cover 61.87 vs P3 61.76 (+0.11, limit 2.0); never-labelled mIoU 52.66 vs 52.46; labelled 66.48 vs 66.41
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 1 (U / Lab mIoU): P 59.06/57.97, FT 52.66/66.48, S 26.47/67.81, E 61.93/64.68, W 55.73/62.26, D 58.59/64.84, CSf 49.05/59.21, O 79.61/74.44; gamma_free 0.2 (share P 0.3304, S 0.0824, CSf 0.3191); 45 min
+  uavid draw 2: never labelled ['road', 'vegetation']; 200 calibration tiles, 70 evaluation tiles; G-sub ✅ G-pubτ ✅
+    uavid draw 2 G-rep: retrained FT land-cover 61.85 vs P3 62.08 (-0.23, limit 2.0); never-labelled mIoU 53.63 vs 54.21; labelled 65.96 vs 66.02
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    uavid draw 2 (U / Lab mIoU): P 59.06/57.97, FT 53.63/65.96, S 32.32/68.03, E 61.93/64.67, W 55.00/61.57, D 58.58/64.82, CSf 49.73/59.22, O 79.19/74.45; gamma_free 0.2 (share P 0.3304, S 0.0991, CSf 0.3249); 42 min

@@ -1,0 +1,334 @@
+%==================================================================================================
+\section{The crop: what isolating each tile costs, and what misleading context does}\label{sec:context}
+
+The ISPRS Potsdam and Vaihingen benchmark tiles are $512\times512$ crops of large orthophotos, and
+SAM~3 resizes every input to $1008\times1008$. As published, each tile is therefore upsampled
+about $2\times$ and evaluated without the scene around it. In a real deployment the orthophoto
+exists before anyone tiles it, so the surroundings are available at no labelling cost. This
+section measures what they are worth, establishes why with controls, and then studies the hazard
+that came with the gain. All experiments in it are label-free.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p06_context_arms}
+\caption{The context arms (schematic). The model sees the whole frame; only the red tile is
+scored, so all arms are evaluated on exactly the same pixels.}\label{fig:arms}
+\end{figure}
+
+\subsection{Context padding: the real neighbourhood}
+\meta{30 September}{prereg/predict\_context\_padding.md}{results/context/, CONTEXT\_PADDING\_RESULTS.md}
+
+\hd{Design.} Three arms with the published configuration and threshold, and nothing fitted:
+\begin{itemize}
+\item arm \textbf{a}: the tile alone, as published;
+\item arm \textbf{b}: the tile mirror-padded to 1024, the same scale as c with no new content;
+\item arm \textbf{c}: the real $1024\times1024$ orthophoto window around the tile.
+\end{itemize}
+Gates:
+\begin{itemize}
+\item G0: arm a reproduces the recorded baseline (57.87 Potsdam, 60.75 Vaihingen).
+\item G1: the tiles reassemble into their orthophotos with zero disagreeing pixels in 5.2~M
+  overlapping pixels.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+mIoU / land-cover mIoU & Potsdam (2016 tiles) & Vaihingen (398 tiles)\\\midrule
+a: tile alone (published) & 57.87 / 66.05 & 60.75 / 71.62\\
+b: mirror-padded & 54.12 / 62.29 & 57.40 / 67.92\\
+c: real neighbourhood & \textbf{62.07 / 71.11} & \textbf{63.54 / 75.13}\\
+c $-$ a, 95\% over images & \up{+4.20} [+3.49, +4.95] & \up{+2.79} [+1.16, +4.20]\\
+images improved & 14 of 14 & 15 of 17\\
+\texttt{eval.py}, unmodified & 57.83 $\rightarrow$ 62.08 & 60.76 $\rightarrow$ 63.58\\\bottomrule
+\end{tabular}\end{center}
+
+Predictions K1 (Potsdam gain $\ge$ +1.0), K5 (Vaihingen positive) and K6 (both metrics agree)
+held. Three failed:
+\begin{itemize}
+\item \textbf{K2:} mirror padding is not neutral ($-3.75$). Mirrored roads and buildings form shapes
+  that do not exist.
+\item \textbf{K3:} tree plus grass make up 45\% of the c $-$ b gain, against a $\ge$ 50\% bar. In
+  c $-$ a they make up 67\%.
+\item \textbf{K4:} cars gain +4.12 where a loss was predicted.
+\end{itemize}
+The context gain on Vaihingen (+2.79, no labels) exceeds the two-lever labelled gain on the same
+tiles (+2.26).
+
+\subsection{Controls: is it the neighbourhood, or only the frame size?}
+\meta{1 October}{prereg/predict\_context\_controls.md}{results/context/}
+Arm b was not a clean control, so two new arms were added. Both place the true tile at exactly arm
+c's position:
+\begin{itemize}
+\item arm \textbf{f}: one flat colour around the tile (apparent size only);
+\item arm \textbf{e}: real imagery from a \emph{different} source image (a realistic but wrong
+  neighbourhood).
+\end{itemize}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p07_context_decomp}
+\caption{Left: the context gain split into frame size (f $-$ a), any realistic imagery (e $-$ f)
+and the right neighbourhood (c $-$ e). Right: per class on Potsdam, the two kinds of context.}
+\label{fig:decomp}
+\end{figure}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+R1 & Potsdam c $-$ e $\ge$ +1.0, c beats e on $\ge$ 10 of 14 images & +2.73, 12 of 14 & \ok\\
+R2 & Potsdam c $-$ f $\ge$ +1.0 & +4.44, 14 of 14 & \ok\\
+R3 & f $-$ a within $[-1.5, +1.0]$ & $-0.23$ & \ok\\
+R4 & Vaihingen c $-$ e $>$ 0 and c $-$ f $>$ 0 & +2.87, +3.40 & \ok\\
+R5 & tree has the largest c $-$ e on Potsdam & tree has the smallest (+0.68) & \no\\\bottomrule
+\end{tabularx}\end{center}
+
+\hd{Reading (Figure~\ref{fig:decomp}).} Frame size contributes nothing. The largest single part of
+the gain, on both datasets, is the tile's \emph{own} neighbourhood rather than someone else's. The
+failed R5 is the informative row: there are two kinds of context.
+\begin{itemize}
+\item \textbf{Vegetation needs a scene.} Tree and grass recover almost all of their gain from any
+  realistic surroundings.
+\item \textbf{Buildings and roads need their own neighbourhood.} With the wrong one they do worse
+  than with a flat colour.
+\end{itemize}
+
+\subsection{Context on top of both calibration levers}
+\meta{1--2 October}{prereg/predict\_context\_levers.md, \_vaihingen.md}{results/context/levers\_*.md}
+A cache of arm c was built; its G0 reproduces 62.07 exactly. Both levers were then fitted on the
+identical folds of the recorded tile-level run.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+held-out tiles, \texttt{eval.py} & A published & B + per-class $\tau$ & C + both levers\\\midrule
+Potsdam, tiles alone & 57.60 & 58.35 & 63.27\\
+Potsdam, with context & 61.98 & 62.07 & \textbf{65.79}\\
+Vaihingen, tiles alone (train $\rightarrow$ val) & 60.76 & 62.74 & 63.02\\
+Vaihingen, with context & 63.54 & 65.12 (cache) & \textbf{64.90}\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{itemize}
+\item \textbf{Potsdam.} Five-fold, after both levers, context still adds \textbf{+2.73 $\pm$ 0.96 on
+  every fold}. Context and the levers are not substitutes. It is the first evidence-side change in
+  the project that lever~2 does not absorb.
+\item \textbf{Vaihingen.} The best configuration is context plus lever~1 (65.12). Here lever~2
+  costs 0.22 and fails its permutation control. The two datasets need different levers on top of
+  context, matching where their deficits sit.
+\item \textbf{End-to-end check.} Every class at every rung agrees with \texttt{eval.py} to within
+  0.18.
+\end{itemize}
+
+\subsection{Mechanism: does context act through the presence gate?}
+\meta{2 October}{prereg/predict\_presence\_swap.md}{results/context/presence\_swap\_potsdam.md}
+
+\hd{Hypothesis.} Each class score is $P_{\text{fused}}(\text{pixel})\times S_{\text{pres}}$(image).
+A wider view could help mainly by giving the image-level presence gate a better view of the scene.
+
+\hd{Test.} The two factors were swapped between the tile run and the context run. Recombination
+reproduces arms a and c exactly.
+
+\begin{center}\small
+\begin{tabular}{llr}\toprule
+dense evidence from & presence from & mIoU\\\midrule
+tile & tile (arm a) & 57.87\\
+tile & context & \down{52.62}\\
+context & tile & 59.48\\
+context & context (arm c) & 62.07\\\bottomrule
+\end{tabular}\end{center}
+
+\hd{Result.} S1 (presence carries $\ge$ 50\% of the gain) failed: the presence share is $-32\%$.
+\begin{itemize}
+\item Context acts through the dense evidence, and only in combination with a matching gate. The
+  interaction (+7.84) is larger than the total (+4.20).
+\item Giving tile-only dense maps the context presence costs 5.25 (car alone $-26.7$): the gate
+  must match the view the dense maps came from.
+\item This ruled out a cheap ``retrieved context'' variant for datasets without neighbours, before
+  it was built.
+\end{itemize}
+
+\subsection{Context spillover: can a surround paint a class onto a tile?}
+\meta{18 October}{prereg/predict\_context\_spillover.md}{results/spill/potsdam.md}
+
+\hd{Motivation.} If the neighbourhood helps by supplying evidence, a \emph{misleading}
+neighbourhood should be able to harm. This matters for any deployment that tiles a large image.
+
+\hd{Design.} 308 interior Potsdam tiles $\times$ 11 frames. For each class $k$, the same tile is placed
+inside two surrounds, both cut from \emph{other} source images:
+\begin{itemize}
+\item a surround rich in $k$ (H);
+\item a surround with $\le$ 1\% $k$ (L).
+\end{itemize}
+The spillover is $S_k=\mathrm{FP}_k(H)-\mathrm{FP}_k(L)$, the change in the share of the tile's
+non-$k$ pixels labelled $k$. The split between the presence gate and the dense evidence is exact
+(gate G: 0 pixels differ).
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+class & $S_k$ (pp) [95\%] & inner $256^2$ & gate / dense part & tiles without $k$: $\Delta$ share labelled $k$\\\midrule
+grass & \up{+8.43} [+6.45, +10.42] & +7.81 & +3.13 / +5.30 & \up{+10.21} pp (35 tiles)\\
+building & \up{+3.89} [+2.26, +5.52] & +3.85 & +4.05 / $-0.16$ & +3.67 pp (66 tiles)\\
+road & +1.05 [$-0.72$, +2.81] & +0.80 & +2.69 / $-1.65$ & +5.36 pp\\
+tree & +0.21 [$-0.06$, +0.47] & $-0.02$ & +0.34 / $-0.13$ & +0.04 pp\\
+car & +0.06 [$-0.01$, +0.12] & $-0.02$ & +0.33 / $-0.27$ & +0.04 pp\\\bottomrule
+\end{tabular}\end{center}
+
+\hd{Result.} P1 (spillover in $\ge$ 3 of 5 classes) failed: only 2 of 5. The pre-registered branch
+is therefore ``partial''. P2--P4 and P6 held.
+\begin{itemize}
+\item \textbf{Absent classes are painted in.} On tiles containing no grass, a grass-rich surround
+  from another image raises the grass-labelled share by 10.2 points. The effect is equally large
+  deep inside the tile, so it is not a seam effect.
+\item \textbf{Two routes.} Building spillover goes entirely through the presence gate; grass goes
+  mostly through the dense evidence.
+\item \textbf{The same lever.} The grass-rich surround also raises grass recall by +11.9, so what the
+  real neighbourhood buys, a misleading one costs.
+\end{itemize}
+
+\subsection{Replication on Vaihingen}
+\meta{18 October}{prereg/predict\_spillover\_vaihingen.md}{results/spill/vaihingen.md}
+207 interior tiles from 33 source images (val and train), with the gate exact.
+\begin{itemize}
+\item \textbf{V1 held.} Grass and building spill: +1.03 [+0.74, +1.32] and +1.49 [+0.95, +2.02].
+\item \textbf{V2 held.} Tree and car are immune.
+\item Grass recall rises by +11.97, matching Potsdam's +11.9. \textbf{The class pattern replicates
+  across sensors} (RGB at 5~cm, IRRG at 9~cm, a different city).
+\item \textbf{V3 failed.} The effects are 3--8$\times$ smaller and the route flips: Vaihingen's
+  building spillover is dense, not gate-mediated (presence moves +0.007). ``Building spillover is a
+  presence-gate effect'' is therefore Potsdam-only.
+\end{itemize}
+
+\subsection{Contrast with a CLIP pipeline}
+\meta{19 October}{prereg/predict\_spillover\_clip.md}{results/spill/potsdam\_clip.md}
+SegEarth-OV (CLIP) was run on the same 154 tiles and surrounds. Both pipelines are scored on
+identical labels.
+\begin{itemize}
+\item \textbf{C1 held.} The CLIP pipeline does not spill: grass +0.12 against SAM~3's +7.51, paired
+  difference interval above zero; building $-0.19$ against +3.54.
+\item \textbf{C2 failed:} the context \emph{gain} is the same for both. From the tile alone to the
+  real window, SAM~3 gains +4.49 and CLIP +4.53 real-class mIoU.
+\end{itemize}
+Branch reached: \textbf{the context gain is generic; the spillover hazard is SAM~3's.} Tile-isolated
+evaluation undercounts both pipelines by about 4.5 on Potsdam, which makes it a protocol finding
+rather than a SAM~3 trick.
+
+\subsection{Four pipelines}
+\meta{19--20 October}{prereg/predict\_context\_family.md, \_vaihingen.md}{results/spill/*\_family.md}
+ConInfer and ProC-SAM3 were added on the same tiles and surrounds. Gate G0 held on both: arm a
+reproduces each pipeline's recorded cache.
+
+\hd{Amendment A1.} Run alone, ConInfer scored very differently from its recorded run. The cause: its
+mixture model is fitted over the \emph{batch}, so a tile's prediction depends on its batch-mates.
+ConInfer's gate is therefore read with the tile inside its recorded batch of 8. This observation
+started Section~\ref{sec:batch}.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+F1 & context gain c $-$ a $>$ 0, CI $>$ 0, all four (Potsdam) & +2.75 to +5.31 & \ok\\
+F3 & ProC-SAM3 spills grass and building (Potsdam) & +8.45, +4.21 & \ok\\
+F4 & ConInfer spills grass & \textbf{$-7.01$}, a contrast effect & \no\\
+VF1 & c $-$ a $>$ 0 in all four (Vaihingen) & SegEarth-OV \textbf{$-3.57$} & \no\\
+VF4 & ConInfer $S_k<0$ for $\ge$ 3 of 5 classes (Vaihingen) & 4 of 5 (tree $-13.86$) & \ok\\
+VF6 & ConInfer batch effect $>$ 0 (Vaihingen) & +1.93 [+0.23, +3.63] & \ok\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p09_spill_heat}
+\caption{Spillover $S_k$ per pipeline and class; * marks a 95\% interval excluding zero. Red:
+the surround's class is assimilated into the tile; blue: it is suppressed (contrast).}
+\label{fig:spillheat}
+\end{figure}
+
+\hd{Reading (Figure~\ref{fig:spillheat}).}
+\begin{itemize}
+\item \textbf{The hazard is SAM~3's, not SegEarth-OV3's code.} ProC-SAM3, a separate pipeline with
+  its own prompt pool, spills the same two classes on Potsdam by nearly the same amounts.
+\item \textbf{ConInfer contrasts.} Its $S_k$ is negative for every class: a tree-rich surround makes
+  it lose 38\% of the tile's own trees, and a grass-rich surround 41\% of its grass. This was
+  unanticipated on Potsdam, then predicted and replicated on Vaihingen (VF4).
+\item \textbf{Frame-level components drive it.} The two pipelines with a frame-level component
+  (SAM~3's presence gate; ConInfer's per-frame mixture) let the surround change the tile's labels,
+  in opposite directions. The pipeline with only local windows (SegEarth-OV) barely does.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{fig_context_qual}
+\caption{Context helping and misleading, Potsdam (from the paper). Rows: SAM~3 with the tile alone
+and inside its real neighbourhood; SAM~3 on a tile with no low vegetation inside a poor and a rich
+surround; ConInfer on a tile with trees inside a tree-poor and a tree-rich surround. Each row is
+the tile whose effect is closest to the mean effect, chosen by rule, not by eye.}
+\label{fig:ctxqual}
+\end{figure}
+
+\subsection{Resolution or context? The rescale runs}
+\meta{21 October}{prereg/predict\_clip\_rescale.md, predict\_coninfer\_rescale.md}{results/spill/*\_rescale.md}
+
+\hd{Motivation.} SegEarth-OV lost 3.57 on Vaihingen with context (VF1). It resizes every input to
+448 pixels, so a 1024 window shows the tile at half the scale of the tile alone. The hypothesis
+was that the loss is resolution, not context.
+
+\hd{Test.} The tile was kept at its published scale (resize factor 0.875, so a 1024 window becomes
+896). Gate G-a requires arm a to be bit-identical to the recorded run; 0 tiles differ.
+
+\begin{itemize}
+\item \textbf{SegEarth-OV: R1--R5 all held.} Vaihingen c $-$ a goes from $-3.57$ to \up{+0.61}
+  [+0.22, +1.00]; Potsdam is +1.76. The Vaihingen loss was resolution.
+\item \textbf{An unpredicted Potsdam result.} The half-resolution window beat the matched one
+  ($-2.77$), so the recorded Potsdam gain of +4.53 is partly scale.
+\item \textbf{ConInfer: Q1--Q4 all failed.} At matched scale its window loses ($-7.70$ Vaihingen,
+  $-4.90$ Potsdam), and even the flat arm collapses at 896.
+\item \textbf{Why ConInfer differs (post hoc, not tested).} It has no sliding window: its backbones
+  see the whole input. Doubling the input therefore takes it twice past its 28$\times$28 operating
+  grid. For ConInfer, matched tile resolution and its own operating point cannot be had together.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p08_context_family}
+\caption{Context gain c $-$ a (real-class mIoU, 95\% interval) for the four pipelines; hatched bars
+are the runs that keep the tile at its published scale (SegEarth-OV, ConInfer only).}
+\label{fig:ctxfam}
+\end{figure}
+
+\subsection{A benchmark with no released layout: LoveDA}
+\meta{22 October}{prereg/predict\_context\_loveda.md}{results/spill/loveda\_context.md}
+LoveDA ships no tile layout. Its val tiles were reassembled by edge matching: 91.7\% sit in a
+$2\times2$ block, with zero conflicting squares. SAM~3 was run on the 1,236 tiles that have a full
+$3\times3$ neighbourhood, with a 2048 window. Intervals come from a jackknife over spatial
+$4\times4$-tile blocks.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+L1 & c $-$ f $>$ 0 (content gain) & +2.19 [+0.94, +3.44] & \ok\\
+L2 & c $-$ a $>$ 0 (protocol gain) & +0.67 [$-0.76$, +2.09] & \no\\
+L4 & f $-$ a $<$ 0 (resolution cost) & $-1.52$ & \ok\\
+L5 & content gain in $\ge$ 3 of 4 components & 4 of 4 & \ok\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{itemize}
+\item \textbf{The content gain replicates on a third benchmark, as predicted.} Road +4.38, water
+  +5.09 and barren +6.11 IoU.
+\item \textbf{The deployed window does not beat the tile alone.} LoveDA's 1024 tiles already fill
+  SAM~3's input, so a 2048 window halves their resolution and cancels the gain.
+\item \textbf{Full mIoU falls ($-2.26$).} The scored catch-all \emph{background} drops from 47.52 to
+  27.68 IoU.
+\end{itemize}
+
+\subsection{Prior art}
+Lim et al.\ (IEEE Access 2026, ``Dual Context-Conditioned OVSS in Remote Sensing'') name the
+problem of processing tiles in isolation, and add context from other sliding windows \emph{inside}
+a benchmark image. Our context comes from \emph{outside} the benchmark image, from the orthophoto
+that the benchmark's preparation removed. The paper therefore does not claim to be the first to
+observe tile isolation. It claims:
+\begin{itemize}
+\item the measured cost of the crop across four pipelines and two backbone families;
+\item the controls that attribute the gain to the right neighbourhood;
+\item the hazard (assimilation and contrast).
+\end{itemize}
+
+\begin{finding}{What the crop study supports}
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+claim & Potsdam & Vaihingen & LoveDA\\\midrule
+real beats neutral surround (c $-$ f) & 4 of 4 pipelines & 4 of 4 & SAM~3 only run\\
+window beats tile alone (c $-$ a), SAM~3 & yes & yes & no\\
+SAM~3 assimilates the surround's class & yes & yes & consistent\\
+ConInfer contrasts (erases it) & 5 of 5 classes & 4 of 5 & not run\\\bottomrule
+\end{tabular}\end{center}
+Tile isolation understates SAM~3 where benchmark tiles are smaller than its input, and the same
+context that helps can paint absent classes onto a tile.
+\end{finding}

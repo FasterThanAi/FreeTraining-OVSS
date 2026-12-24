@@ -1,0 +1,19 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 n25 G-W: reloaded 77.77 vs recorded 77.76 (limit 0.30)
+    potsdam d0 n25: published discarded 6.02% of land-cover px; of those, FT correct 72.3%, wrong 22.8%, still discarded 4.9%; FT fixes 63.2% of published-wrong; breaks 5.5% of published-correct
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 n25 G-W: reloaded 77.26 vs recorded 77.25 (limit 0.30)
+    potsdam d1 n25: published discarded 4.29% of land-cover px; of those, FT correct 65.7%, wrong 23.8%, still discarded 10.5%; FT fixes 60.4% of published-wrong; breaks 6.0% of published-correct
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 n25 G-W: reloaded 77.97 vs recorded 77.97 (limit 0.30)
+    potsdam d2 n25: published discarded 5.31% of land-cover px; of those, FT correct 60.2%, wrong 22.2%, still discarded 17.6%; FT fixes 55.8% of published-wrong; breaks 5.0% of published-correct
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 n5 G-rerun (reported, not a stop): rerun 71.84 vs recorded 71.61 (+0.22); tau [0.03, 0.32, 0.01, 0.06, 0.03, 0.03] vs [0.015, 0.065, 0.055, 0.385, 0.065, 0.065]
+    potsdam d0 n5: published discarded 6.02% of land-cover px; of those, FT correct 51.4%, wrong 26.8%, still discarded 21.7%; FT fixes 46.8% of published-wrong; breaks 7.9% of published-correct
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 n5 G-rerun (reported, not a stop): rerun 75.41 vs recorded 75.44 (-0.03); tau [0.045, 0.045, 0.58, 0.045, 0.045, 0.045] vs [0.025, 0.025, 0.005, 0.195, 0.025, 0.025]
+    potsdam d1 n5: published discarded 4.29% of land-cover px; of those, FT correct 49.7%, wrong 20.9%, still discarded 29.4%; FT fixes 52.2% of published-wrong; breaks 6.5% of published-correct
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 n5 G-rerun (reported, not a stop): rerun 69.71 vs recorded 71.20 (-1.49); tau [0.17, 0.455, 0.28, 0.55, 0.035, 0.035] vs [0.035, 0.47, 0.035, 0.625, 0.035, 0.035]
+    potsdam d2 n5: published discarded 5.31% of land-cover px; of those, FT correct 39.4%, wrong 15.7%, still discarded 45.0%; FT fixes 35.5% of published-wrong; breaks 9.8% of published-correct

@@ -1,0 +1,241 @@
+nohup: ignoring input
+######## 0 checks before any long step  Wed Oct 21 05:00:34 PM IST 2026
+######## vaihingen  config configs_ConInfer/cfg_vaihingen.py  Wed Oct 21 05:04:00 PM IST 2026
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  dino_transform: Resize(size=(448, 448), interpolation=bilinear, max_size=None, antialias=True) -> FactorResize(0.875)  (prereg A1: DINO grid = CLIP grid)
+  resize: [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]  (factor 0.875000: a 512x512 tile -> 448x448, a 1024 frame -> 896)
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.007, 0.967], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 0.3 s
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.007, 0.967], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 0.9 s
+SMOKE PASS
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  dino_transform: Resize(size=(448, 448), interpolation=bilinear, max_size=None, antialias=True) -> FactorResize(0.875)  (prereg A1: DINO grid = CLIP grid)
+  resize: [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]  (factor 0.875000: a 512x512 tile -> 448x448, a 1024 frame -> 896)
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+  [3/3] 0.1 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen_coninfer_rs
+  G-a early check: 3 tiles, 0 differ from the recorded arm a []
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 398 tiles from /home/priyanshu/data/vaihingen/img_dir/val
+  split train: 344 tiles from /home/priyanshu/data/vaihingen/img_dir/train
+  dino_transform: Resize(size=(448, 448), interpolation=bilinear, max_size=None, antialias=True) -> FactorResize(0.875)  (prereg A1: DINO grid = CLIP grid)
+  resize: [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]  (factor 0.875000: a 512x512 tile -> 448x448, a 1024 frame -> 896)
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+742 tiles, classes ['impervious surface', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 3213384, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 3213384, disagreeing 3202797
+207 interior tiles; sampled 207 (22 per source image)
+  242 candidate surrounds from 33 source images
+  class 0: ring share H 0.519 / L 0.085; poorest-10 fallback on 207 of 207 tiles
+  class 1: ring share H 0.611 / L 0.105; poorest-10 fallback on 207 of 207 tiles
+  class 2: ring share H 0.455 / L 0.007; poorest-10 fallback on 0 of 207 tiles
+  class 3: ring share H 0.501 / L 0.007; poorest-10 fallback on 6 of 207 tiles
+  class 4: ring share H 0.045 / L 0.005; poorest-10 fallback on 0 of 207 tiles
+  [10/207] 0.2 min, gate on this tile 0.0e+00
+  [20/207] 0.4 min, gate on this tile 0.0e+00
+  [30/207] 0.7 min, gate on this tile 0.0e+00
+  [40/207] 1.0 min, gate on this tile 0.0e+00
+  [50/207] 1.2 min, gate on this tile 0.0e+00
+  [60/207] 1.5 min, gate on this tile 0.0e+00
+  [70/207] 1.7 min, gate on this tile 0.0e+00
+  [80/207] 2.0 min, gate on this tile 0.0e+00
+  [90/207] 2.2 min, gate on this tile 0.0e+00
+  [100/207] 2.5 min, gate on this tile 0.0e+00
+  [110/207] 2.8 min, gate on this tile 0.0e+00
+  [120/207] 3.0 min, gate on this tile 0.0e+00
+  [130/207] 3.3 min, gate on this tile 0.0e+00
+  [140/207] 3.6 min, gate on this tile 0.0e+00
+  [150/207] 3.8 min, gate on this tile 0.0e+00
+  [160/207] 4.1 min, gate on this tile 0.0e+00
+  [170/207] 4.4 min, gate on this tile 0.0e+00
+  [180/207] 4.6 min, gate on this tile 0.0e+00
+  [190/207] 4.9 min, gate on this tile 0.0e+00
+  [200/207] 5.2 min, gate on this tile 0.0e+00
+  [207/207] 5.3 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_vaihingen_coninfer_rs
+# ConInfer, vaihingen: published resize vs the tile kept at its own scale
+
+207 tiles from 33 source images. Resize factor 0.875. Real-class mIoU; jackknife 95% intervals over source images. prereg/predict_coninfer_rescale.md.
+
+| arm | published resize (448) | tile kept at its scale (rs) |
+|---|---|---|
+| a: tile alone | 32.24 | 32.24 (identical by G-a) |
+| f: flat surround | 24.28 | 18.83 |
+| c: real window | 35.76 | 24.53 |
+
+| contrast | published resize | tile kept at its scale |
+|---|---|---|
+| c − a | +3.52 [+1.78, +5.26] | **-7.70 [-9.95, -5.46]** |
+| f − a | -7.96 [-9.55, -6.36] | -13.41 [-14.69, -12.12] |
+| c − f | — | +5.70 [+3.82, +7.58] |
+
+rs − 448 on the same arm: c -11.23 [-14.06, -8.40], f -5.45 [-6.86, -4.04]
+
+| class IoU | a | f 448 | f rs | c 448 | c rs |
+|---|---|---|---|---|---|
+| impervious surface | 28.52 | 0.53 | 3.17 | 31.58 | 28.68 |
+| building | 50.62 | 48.48 | 21.25 | 60.26 | 23.79 |
+| low vegetation | 13.27 | 12.88 | 11.98 | 16.13 | 9.96 |
+| tree | 58.75 | 54.65 | 56.97 | 58.86 | 59.19 |
+| car | 10.02 | 4.85 | 0.80 | 11.98 | 1.06 |
+
+| | prediction | measured | |
+|---|---|---|---|
+| **G** | own decision rule reproduces each prediction (≤ 0.0001) | 0.0e+00 | ✅ |
+| **G-a** | arm a identical to the recorded run, every tile | 0 tiles differ | ✅ |
+| **G-t** | the same tiles in both runs | identical | ✅ |
+| **Q1** | c_rs − a > 0 with CI > 0 | -7.70 [-9.95, -5.46] | ⛔ |
+| **Q3** | f_rs − f_448 > 0 with CI > 0 | -5.45 [-6.86, -4.04] | ⛔ |
+| **Q4** | f_rs − a ≥ −2.0 (point) | -13.41 [-14.69, -12.12] | ⛔ |
+
+## Branch (fixed in advance)
+
+⛔ Q1 fails: on vaihingen ConInfer's recorded context gain owed to the coarser view; the claim narrows. ⛔ Q3 fails: resolution is not ConInfer's flat-surround cost.
+######## potsdam  config configs_ConInfer/cfg_potsdam_1gpu.py  Wed Oct 21 05:10:01 PM IST 2026
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  dino_transform: Resize(size=(448, 448), interpolation=bilinear, max_size=None, antialias=True) -> FactorResize(0.875)  (prereg A1: DINO grid = CLIP grid)
+  resize: [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]  (factor 0.875000: a 512x512 tile -> 448x448, a 1024 frame -> 896)
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+  smoke tile (512, 512): pred (512, 512), scores (6, 512, 512) [0.006, 0.955], presence (6,), gate 0.0e+00, classes predicted [0, 2, 3, 4, 5], 0.3 s
+  smoke window (1024, 1024): pred (1024, 1024), scores (6, 1024, 1024) [0.006, 0.955], presence (6,), gate 0.0e+00, classes predicted [0, 1, 2, 3, 4, 5], 0.8 s
+SMOKE PASS
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  dino_transform: Resize(size=(448, 448), interpolation=bilinear, max_size=None, antialias=True) -> FactorResize(0.875)  (prereg A1: DINO grid = CLIP grid)
+  resize: [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]  (factor 0.875000: a 512x512 tile -> 448x448, a 1024 frame -> 896)
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+  1400 candidate surrounds from 14 source images
+  class 0: ring share H 0.879 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 1: ring share H 0.723 / L 0.001; poorest-10 fallback on 0 of 308 tiles
+  class 2: ring share H 0.874 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 3: ring share H 0.703 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  class 4: ring share H 0.080 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  [3/3] 0.1 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_potsdam_coninfer_rs
+  G-a early check: 3 tiles, 0 differ from the recorded arm a []
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/miniforge3/envs/coninfer/lib/python3.11/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  ⚠️ FeatUp CUDA AdaptiveConv not installed: using the pure-torch equivalent (scripts/test_adaptive_conv.py)
+  split val: 2016 tiles from /home/priyanshu/data/potsdam/img_dir/val
+  dino_transform: Resize(size=(448, 448), interpolation=bilinear, max_size=None, antialias=True) -> FactorResize(0.875)  (prereg A1: DINO grid = CLIP grid)
+  resize: [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]  (factor 0.875000: a 512x512 tile -> 448x448, a 1024 frame -> 896)
+  ConInferSegmentation: its final seg_logits are the scores; any presence gate stays inside them (not separated), S_pres is recorded as 1
+  slide_crop 0, slide_stride 0, test_pipeline [{'type': 'LoadImageFromFile'}, {'type': 'Resize', 'scale_factor': 0.875, 'keep_ratio': False}, {'type': 'LoadAnnotations'}, {'type': 'PackSegInputs'}]
+2016 tiles, classes ['road', 'building', 'low vegetation', 'tree', 'car', 'clutter'], bg_idx 5 (clutter), tau 0.10000000149011612, queries 6
+  box order xy: shapes/coverage ok=True, overlapping px 5246208, disagreeing 0
+  box order yx: shapes/coverage ok=True, overlapping px 5246208, disagreeing 5246036
+1400 interior tiles; sampled 308 (22 per source image)
+  1400 candidate surrounds from 14 source images
+  class 0: ring share H 0.879 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 1: ring share H 0.723 / L 0.001; poorest-10 fallback on 0 of 308 tiles
+  class 2: ring share H 0.874 / L 0.002; poorest-10 fallback on 0 of 308 tiles
+  class 3: ring share H 0.703 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  class 4: ring share H 0.080 / L 0.003; poorest-10 fallback on 0 of 308 tiles
+  [10/154] 0.3 min, gate on this tile 0.0e+00
+  [20/154] 0.6 min, gate on this tile 0.0e+00
+  [30/154] 0.9 min, gate on this tile 0.0e+00
+  [40/154] 1.3 min, gate on this tile 0.0e+00
+  [50/154] 1.7 min, gate on this tile 0.0e+00
+  [60/154] 2.0 min, gate on this tile 0.0e+00
+  [70/154] 2.4 min, gate on this tile 0.0e+00
+  [80/154] 2.8 min, gate on this tile 0.0e+00
+  [90/154] 3.1 min, gate on this tile 0.0e+00
+  [100/154] 3.5 min, gate on this tile 0.0e+00
+  [110/154] 3.9 min, gate on this tile 0.0e+00
+  [120/154] 4.2 min, gate on this tile 0.0e+00
+  [130/154] 4.6 min, gate on this tile 0.0e+00
+  [140/154] 4.9 min, gate on this tile 0.0e+00
+  [150/154] 5.3 min, gate on this tile 0.0e+00
+  [154/154] 5.4 min, gate on this tile 0.0e+00
+done. Next: context_spill.py report --out /home/priyanshu/outputs/spill_potsdam_coninfer_rs
+# ConInfer, potsdam: published resize vs the tile kept at its own scale
+
+154 tiles from 14 source images. Resize factor 0.875. Real-class mIoU; jackknife 95% intervals over source images. prereg/predict_coninfer_rescale.md.
+
+| arm | published resize (448) | tile kept at its scale (rs) |
+|---|---|---|
+| a: tile alone | 46.67 | 46.67 (identical by G-a) |
+| f: flat surround | 43.60 | 29.69 |
+| c: real window | 51.98 | 41.77 |
+
+| contrast | published resize | tile kept at its scale |
+|---|---|---|
+| c − a | +5.31 [+2.53, +8.10] | **-4.90 [-8.80, -1.00]** |
+| f − a | -3.07 [-6.82, +0.68] | -16.98 [-21.61, -12.34] |
+| c − f | — | +12.07 [+9.93, +14.22] |
+
+rs − 448 on the same arm: c -10.22 [-14.31, -6.12], f -13.91 [-17.67, -10.15]
+
+| class IoU | a | f 448 | f rs | c 448 | c rs |
+|---|---|---|---|---|---|
+| road | 57.38 | 55.16 | 49.19 | 60.48 | 59.09 |
+| building | 45.08 | 53.64 | 34.05 | 56.69 | 39.10 |
+| low vegetation | 52.55 | 42.97 | 33.13 | 57.32 | 49.71 |
+| tree | 38.73 | 39.73 | 23.14 | 51.00 | 34.54 |
+| car | 39.62 | 26.52 | 8.96 | 34.42 | 26.39 |
+
+| | prediction | measured | |
+|---|---|---|---|
+| **G** | own decision rule reproduces each prediction (≤ 0.0001) | 0.0e+00 | ✅ |
+| **G-a** | arm a identical to the recorded run, every tile | 0 tiles differ | ✅ |
+| **G-t** | the same tiles in both runs | identical | ✅ |
+| **Q2** | c_rs − a > 0 with CI > 0 | -4.90 [-8.80, -1.00] | ⛔ |
+
+## Branch (fixed in advance)
+
+⛔ Q2 fails: on potsdam ConInfer's recorded context gain owed to the coarser view; the claim narrows.
+ALL_DONE

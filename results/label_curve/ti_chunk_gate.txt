@@ -1,0 +1,88 @@
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.878 (0.88, 0.82, 0.91, 0.90, 0.89)
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print(f"CHUNK-CHECK [{word}] loss one-batch {float(full):.6f} chunked {tot[0]:.6f} "
+CHUNK-CHECK [building] loss one-batch 0.696928 chunked 0.697006 rel-grad-diff 1.85e-03 chunks 2
+    [building] final EMA support fit IoU = 0.901 (0.89, 0.88, 0.95, 0.90, 0.89)
+[ti] fitting low_vegetation (word='grass', k=5, neg=11)
+    [grass] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+CHUNK-CHECK [grass] loss one-batch 3.275933 chunked 3.275312 rel-grad-diff 1.56e-02 chunks 2
+    [grass] final EMA support fit IoU = 0.480 (0.38, 0.48, 0.46, 0.57, 0.52)
+[ti] fitting tree (word='tree', k=5, neg=11)
+    [tree] text-prompt support fit IoU = 0.474 (0.69, 0.46, 0.05, 0.62, 0.56)
+CHUNK-CHECK [tree] loss one-batch 1.185446 chunked 1.186129 rel-grad-diff 1.35e-02 chunks 2
+    [tree] final EMA support fit IoU = 0.698 (0.77, 0.70, 0.74, 0.64, 0.64)
+[ti] fitting car (word='car', k=5, neg=11)
+    [car] text-prompt support fit IoU = 0.536 (0.46, 0.71, 0.63, 0.25, 0.63)
+CHUNK-CHECK [car] loss one-batch 0.994927 chunked 0.994972 rel-grad-diff 1.13e-01 chunks 2
+    [car] final EMA support fit IoU = 0.589 (0.50, 0.78, 0.67, 0.35, 0.64)
+[ti] fitting clutter (word='clutter', k=1, neg=15)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00)
+CHUNK-CHECK [clutter] loss one-batch 4.001662 chunked 4.001662 rel-grad-diff 1.23e-03 chunks 1
+    [clutter] final EMA support fit IoU = 0.000 (0.00)
+  tokens d0_n25_off_c4, its calibration tiles: 25 tiles, 0.64 s/tile
+    tokens d0_n25_off_c4, evaluation tiles 200/300 (0.61 s/tile)
+  tokens d0_n25_off_c4, evaluation tiles: 300 tiles, 0.62 s/tile
+  d0_n25_off_c4: trained in 2015 s, peak 10.1 GB, support fit building 0.90, low_vegetation 0.48, tree 0.70, car 0.59, clutter 0.00
+RUN vaihingen DONE
+[ti] negative pool: 16 images
+[ti] fitting building (word='building', k=5, neg=11)
+    [building] text-prompt support fit IoU = 0.806 (0.83, 0.87, 0.50, 0.87, 0.95)
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print(f"CHUNK-CHECK [{word}] loss one-batch {float(full):.6f} chunked {tot[0]:.6f} "
+CHUNK-CHECK [building] loss one-batch 1.228970 chunked 1.229904 rel-grad-diff 3.77e-03 chunks 2
+    [building] final EMA support fit IoU = 0.886 (0.84, 0.92, 0.84, 0.87, 0.95)
+[ti] fitting low_vegetation (word='grass', k=5, neg=11)
+    [grass] text-prompt support fit IoU = 0.608 (0.62, 0.71, 0.00, 0.74, 0.96)
+CHUNK-CHECK [grass] loss one-batch 1.052114 chunked 1.051432 rel-grad-diff 7.44e-03 chunks 2
+    [grass] final EMA support fit IoU = 0.778 (0.71, 0.76, 0.68, 0.77, 0.98)
+[ti] fitting tree (word='tree', k=5, neg=11)
+    [tree] text-prompt support fit IoU = 0.234 (0.26, 0.00, 0.83, 0.08, 0.00)
+CHUNK-CHECK [tree] loss one-batch 2.019974 chunked 2.018664 rel-grad-diff 1.20e-01 chunks 2
+    [tree] final EMA support fit IoU = 0.676 (0.67, 0.46, 0.85, 0.64, 0.74)
+[ti] fitting car (word='car', k=5, neg=11)
+    [car] text-prompt support fit IoU = 0.618 (0.66, 0.61, 0.57, 0.70, 0.55)
+CHUNK-CHECK [car] loss one-batch 1.290597 chunked 1.290684 rel-grad-diff 5.59e-03 chunks 2
+    [car] final EMA support fit IoU = 0.651 (0.77, 0.62, 0.59, 0.72, 0.57)
+[ti] fitting clutter (word='clutter', k=5, neg=11)
+    [clutter] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+CHUNK-CHECK [clutter] loss one-batch 5.058140 chunked 5.058162 rel-grad-diff 3.26e-03 chunks 2
+    [clutter] final EMA support fit IoU = 0.032 (0.08, 0.05, 0.01, 0.02, 0.00)
+  tokens d0_n25_off_c4, its calibration tiles: 25 tiles, 0.64 s/tile
+    tokens d0_n25_off_c4, evaluation tiles 200/300 (0.62 s/tile)
+  tokens d0_n25_off_c4, evaluation tiles: 300 tiles, 0.62 s/tile
+  d0_n25_off_c4: trained in 2356 s, peak 10.1 GB, support fit building 0.89, low_vegetation 0.78, tree 0.68, car 0.65, clutter 0.03
+RUN potsdam DONE
+[ti] negative pool: 18 images
+[ti] fitting building (word='building', k=5, neg=13)
+    [building] text-prompt support fit IoU = 0.652 (0.66, 0.68, 0.65, 0.66, 0.62)
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print(f"CHUNK-CHECK [{word}] loss one-batch {float(full):.6f} chunked {tot[0]:.6f} "
+CHUNK-CHECK [building] loss one-batch 1.548973 chunked 1.549277 rel-grad-diff 3.85e-03 chunks 2
+    [building] final EMA support fit IoU = 0.658 (0.68, 0.69, 0.64, 0.66, 0.63)
+[ti] fitting road (word='road', k=5, neg=13)
+    [road] text-prompt support fit IoU = 0.537 (0.74, 0.37, 0.60, 0.39, 0.59)
+CHUNK-CHECK [road] loss one-batch 1.874920 chunked 1.874745 rel-grad-diff 7.09e-02 chunks 2
+    [road] final EMA support fit IoU = 0.540 (0.75, 0.36, 0.61, 0.35, 0.63)
+[ti] fitting water (word='water', k=5, neg=13)
+    [water] text-prompt support fit IoU = 0.709 (0.85, 0.94, 0.00, 0.89, 0.86)
+CHUNK-CHECK [water] loss one-batch 0.960269 chunked 0.960474 rel-grad-diff 2.64e-03 chunks 2
+    [water] final EMA support fit IoU = 0.822 (0.88, 0.94, 0.54, 0.90, 0.86)
+[ti] fitting barren (word='barren', k=5, neg=13)
+    [barren] text-prompt support fit IoU = 0.000 (0.00, 0.00, 0.00, 0.00, 0.00)
+CHUNK-CHECK [barren] loss one-batch 2.086791 chunked 2.086393 rel-grad-diff 5.21e-02 chunks 2
+    [barren] final EMA support fit IoU = 0.665 (0.59, 0.31, 0.71, 0.84, 0.87)
+[ti] fitting forest (word='forest', k=5, neg=13)
+    [forest] text-prompt support fit IoU = 0.116 (0.00, 0.00, 0.58, 0.00, 0.00)
+CHUNK-CHECK [forest] loss one-batch 7.218854 chunked 7.219130 rel-grad-diff 2.80e-02 chunks 2
+    [forest] final EMA support fit IoU = 0.437 (0.19, 0.48, 0.68, 0.31, 0.54)
+[ti] fitting agricultural (word='agricultural', k=5, neg=13)
+    [agricultural] text-prompt support fit IoU = 0.490 (0.51, 0.18, 0.47, 0.74, 0.54)
+CHUNK-CHECK [agricultural] loss one-batch 2.749139 chunked 2.749761 rel-grad-diff 6.76e-03 chunks 2
+    [agricultural] final EMA support fit IoU = 0.743 (0.71, 0.88, 0.77, 0.78, 0.57)
+  tokens d0_n25_off_c4, its calibration tiles: 25 tiles, 0.77 s/tile
+    tokens d0_n25_off_c4, evaluation tiles 200/300 (0.75 s/tile)
+  tokens d0_n25_off_c4, evaluation tiles: 300 tiles, 0.75 s/tile
+  d0_n25_off_c4: trained in 2720 s, peak 10.3 GB, support fit building 0.66, road 0.54, water 0.82, barren 0.66, forest 0.44, agricultural 0.74
+RUN loveda DONE

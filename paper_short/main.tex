@@ -1,0 +1,297 @@
+% =====================================================================
+%  Short (4-page) version of the equal-label paper (paper_equal/main.tex), written 29 Nov 2026.
+%  The claim is the same: with a few labelled tiles of the area to be mapped, adapt SAM 3 itself.
+%
+%  EVERY NUMBER COMES FROM A NUMBERS FILE (the same files as paper_equal/main.tex):
+%    ../paper_equal/numbers_ft.tex, numbers_equal.tex, numbers_revision.tex, numbers_cited.tex,
+%    ../paper/numbers.tex, ../paper_context/numbers.tex, ../paper_audit/numbers_*.tex
+%  Do not type a measured number inline.
+%  Template: IEEEtran conference mode as a placeholder; swap in the venue's own template and check its
+%  page rules before submission.
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+
+\input{../paper/numbers}
+\let\vaiPub\relax \let\vaiTiles\relax
+\input{../paper_context/numbers}
+\input{../paper_audit/numbers_price}
+\input{../paper_audit/numbers_finish}
+\input{../paper_equal/numbers_cited}
+\input{../paper_equal/numbers_equal}
+\input{../paper_equal/numbers_revision}
+\input{../paper_equal/numbers_ft}
+\input{../paper_equal/numbers_spec}
+
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{cFrozen}{RGB}{52,101,164}
+\definecolor{cTrain}{RGB}{204,82,0}
+\definecolor{cRule}{RGB}{78,154,6}
+\definecolor{cTI}{RGB}{117,80,123}
+\definecolor{cFT}{RGB}{164,0,0}
+
+\title{Spend a Few Labelled Tiles on the Model: An Equal-Label Comparison of Adapting SAM~3 for Remote-Sensing
+       Segmentation}
+
+\author{\IEEEauthorblockN{Priyanshu~Kumar, Raj~Gautam, Shounak~Chakraborty, K.~Sathya~Babu}
+\IEEEauthorblockA{Indian Institute of Information Technology Design and Manufacturing Kurnool, India\\
+\{123cs0045, 123ad0059, shounak, ksb\}@iiitk.ac.in}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+SAM~3 segments aerial images from class names alone. A user who can label a few tiles of the area to be mapped has
+many ways to spend them, and no study compares them on the same tiles. On five benchmarks, with three random draws
+and nested budgets from 5 to 200 labelled tiles, we compare eight uses of the labels. They are per-class thresholds
+and scales, learned class words, textual inversion, a small network alone or fused with frozen SAM~3, fine-tuning
+SAM~3 after its encoders, and the fine-tuned model fused with the network. With 5 tiles, fine-tuning is the best use
+on \ftBestIsFTV{} of five datasets, while fitted thresholds fall below the zero-label model on \eqTunedNegV{}. With 25
+and 200 tiles, the fine-tuned and fused model is the best use on all five. Its lead over the frozen fused model is
+\ftsFSXXVLo{} to \ftsFSXXVHi{} and \ftsFSCCLo{} to \ftsFSCCHi{} land-cover mIoU, and every scene interval is above
+zero. The price is the open vocabulary: classes left unlabelled lose IoU on \ftUnseenLose{} of five datasets. Every
+experiment was pre-registered, and failed predictions are reported.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Open-vocabulary segmentation, SAM~3, few-label adaptation, fine-tuning, label budget.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+
+SAM~3 \cite{sam3} returns a mask for a noun phrase, and SegEarth-OV3 \cite{segearthov3} turns it into a semantic
+segmenter for remote sensing. It queries one class word at a time, keeps the best class at each pixel, and sends
+pixels whose best score is under a threshold to a catch-all class. No label is used. Work since then either
+improves this zero-label pipeline or trains an open-vocabulary model on a labelled remote-sensing dataset. Both
+skip the most common practical case: \emph{the user can label a few tiles of the dataset to be mapped.}
+
+Recent papers each propose one way to use a few labels with SAM~3. One inverts the class word
+\cite{heo2026textinv}. Another adds a vector to the text embedding \cite{m2c2026}. A third fine-tunes for one
+target class \cite{blushtein2025sam3ft}. Yet thresholds, prompts, a small network and fine-tuning can all use the
+\emph{same} tiles, and a user must choose among them. We compare eight such uses on the same labelled tiles and the
+same evaluation pixels, which we call an \emph{equal-label} comparison (Fig.~\ref{fig:teaser}). The answer is one
+sentence: \emph{adapt SAM~3 itself, by fine-tuning it after its encoders and, from 25 tiles, fusing it with a small
+network trained on the same tiles.}
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item The first equal-label comparison of fine-tuning SAM~3 against the frozen uses (decision rule, prompts, a
+      second network) on multi-class remote-sensing legends. It covers five benchmarks, a label curve from 5 to 200
+      tiles, three draws and scene-level intervals.
+\item A measurement of what fine-tuning costs the classes nobody labelled.
+\item The threshold condition as the reason why even the decision rule needs target labels, and the measured
+      limits of five label-free substitutes.
+\end{enumerate}
+The tools themselves are prior work, and none is called training-free.
+
+\begin{figure}[!t]\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=6mm},
+  use/.style={draw, rounded corners=2pt, align=left, inner sep=2.5pt, text width=27mm, minimum height=7mm}]
+\node[box, fill=gray!10, text width=11mm] (img) {aerial tile};
+\node[box, fill=gray!10, text width=11mm, below=3mm of img] (txt) {class words};
+\node[box, fill=cFrozen!18, draw=cFrozen, text width=9mm, minimum height=16mm, right=4mm of $(img)!0.5!(txt)$] (sam) {SAM~3};
+\node[box, fill=gray!10, text width=11mm, right=4mm of sam] (sc) {score map per class};
+\draw[->] (img.east) -- (img.east -| sam.west);
+\draw[->] (txt.east) -- (txt.east -| sam.west);
+\draw[->] (sam) -- (sc);
+\node[use, fill=cRule!15, draw=cRule, right=5mm of sc, yshift=12mm] (a) {\textbf{(a) decision}: thresholds, scales};
+\node[use, fill=cTI!15, draw=cTI, below=1mm of a] (b) {\textbf{(b) prompt}: learned words, textual inversion};
+\node[use, fill=cTrain!15, draw=cTrain, below=1mm of b] (c) {\textbf{(c) second model}: small network, alone or fused};
+\node[use, fill=cFT!12, draw=cFT, below=1mm of c] (d) {\textbf{(d) the model}: fine-tune after the encoders};
+\draw[->, cRule, thick] (a.west) -- ++(-2mm,0) |- ([yshift=2mm]sc.east);
+\draw[->, cTI, thick] (b.west) -- ++(-4mm,0) -- ++(0,-15mm) -| (txt.south);
+\draw[->, cTrain, thick] (c.west) -- ++(-2mm,0) |- ([yshift=-2mm]sc.east);
+\draw[->, cFT, thick] (d.west) -- ++(-8mm,0) |- (sam.south);
+\end{tikzpicture}
+\caption{What \(n\) labelled tiles of the target can change: (a) the rule that turns scores into a map, (b) the
+prompt, (c) a second, small model, or (d) SAM~3's weights after its encoders.}
+\label{fig:teaser}
+\end{figure}
+
+% =====================================================================
+\section{Setting and the Eight Uses}
+
+\textbf{Zero-label model.} For a tile and a class word \(c\), SegEarth-OV3 returns scores \(s_c\in[0,1]\). A pixel
+gets \(\hat c=\arg\max_c s_c\) if \(s_{\hat c}\ge\tau\), and the catch-all otherwise, with one \(\tau\) per dataset.
+It reproduces the published scores: \loveBase{} against \lovePub{} on LoveDA, \potsBase{} against \potsPub{} on
+Potsdam and \vaiBase{} against \vaiPub{} on Vaihingen.
+
+\textbf{Data.} The benchmarks are LoveDA \cite{loveda} (satellite, 0.3\,m), ISPRS Potsdam and Vaihingen
+\cite{potsdam} (aerial; Vaihingen is infrared--red--green), UAVid \cite{uavid} (oblique drone video) and DLRSD
+\cite{dlrsd} (17 classes). For each, three random draws give a pool of 200 labelled tiles and a disjoint evaluation
+set (300 tiles; all 70 UAVid frames). Budgets are nested: the 5 tiles are among the 25, which are among the 200.
+Every arm sees exactly these tiles.
+
+\textbf{Metric.} Land-cover mIoU is the mean IoU over the real classes, without the catch-all. Intervals are 95\%
+bootstrap intervals over scenes, paired between arms. Each experiment's predictions, bars and branches were committed
+before it ran, and each run first reproduces a recorded number exactly.
+
+\textbf{The uses.}
+\begin{itemize}
+\item \emph{(1--2) Decision rule.} Per-class thresholds \(\tau_c\), and optionally a per-class scale \(w_c\) applied
+      before the argmax. The scale is an additive log-score bias, the form of logit adjustment \cite{menon2021}.
+\item \emph{(3--4) Prompt.} A learned correction to each word's text embedding, trained with a binary cross-entropy
+      on the score maps \cite{m2c2026}, or textual inversion with its authors' released code \cite{heo2026textinv}.
+\item \emph{(5--6) Second model.} A SegFormer-B2 \cite{segformer} trained on the tiles, either alone or fused as
+      \(\log s_c+\log w_c+\alpha\log p_c\). \(\alpha\), \(w_c\) and \(\tau_c\) are fitted by cross-fitting: two
+      networks are trained on two halves, and each tile is scored by the network that did not see it.
+\item \emph{(7) Fine-tuning.} Everything after SAM~3's two frozen encoders is trained (\ftParams{}M parameters), with
+      its released few-shot recipe and arm 3's objective. The thresholds are then refitted.
+\item \emph{(8) Fine-tuned and fused.} Arm 6 with two fine-tuned copies, one per half, in place of the frozen model.
+\end{itemize}
+
+% =====================================================================
+\section{Results}
+
+\begin{table*}[t]\centering\small
+\caption{Gain in land-cover mIoU over the zero-label model (``no labels''), mean of three draws, same tiles for
+every arm. Bold: the best use in the row. Textual inversion was run on three datasets at 5 and 25 tiles; its gain
+is over its own code's zero-label score. The fused fine-tune needs two halves and was run at 25 and 200 tiles.}
+\label{tab:ladder}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr|rrr|rr|rr}
+\toprule
+ & & & \multicolumn{3}{c|}{SAM~3 frozen} & \multicolumn{2}{c|}{with a small network} & \multicolumn{2}{c}{SAM~3 fine-tuned} \\
+dataset & \(n\) & no labels & thresh.+scales & learned words & text.\ inversion & network alone & fused & fine-tuned & + network \\
+\midrule
+\ftLadderRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Five tiles: fine-tune, or leave the model alone.} At 5 tiles every frozen use is fragile
+(Table~\ref{tab:ladder}). The network alone is below the zero-label model on all five datasets. Fitted thresholds
+and scales are below it on \eqTunedNegV{}: a rare class has few pixels in five tiles, so its ``best'' threshold is
+noise. Fine-tuning on the same tiles is the best use on \ftBestIsFTV{} datasets. It gains \ftPAciVPots{} on Potsdam,
+\ftPAciVVaih{} on Vaihingen and \ftPAciVUav{} on UAVid, and does no measurable harm on LoveDA (\ftPAciVLove{}).
+
+\begin{table}[t]\centering\small
+\caption{Fine-tuned against frozen SAM~3, land-cover mIoU, mean of three draws with 95\% scene intervals. FT:
+fine-tuned; FS: frozen SAM~3 fused with the network; FTS: fine-tuned and fused. Bold: the interval excludes zero.}
+\label{tab:head}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrccc}
+\toprule
+dataset & \(n\) & FT \(-\) FS & FTS \(-\) FT & FTS \(-\) FS \\
+\midrule
+\ftHeadRows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{From 25 tiles: fine-tune and fuse.} At 25 tiles, fine-tuned SAM~3 is above every frozen use
+(Table~\ref{tab:head}): above the frozen fused model by \ftFTFSXXVLo{} to \ftFTFSXXVHi{} (every interval above
+zero), above per-class tuning by \ftPCXXVLo{} to \ftPCXXVHi{}, and above learned words by \ftLBXXVLo{} to
+\ftLBXXVHi{}. Only the network alone is level with it, on LoveDA (\ftSSciXXVLove{}) and DLRSD (\ftSSciXXVDlr{}). We had predicted
+that the frozen fused model would stay the best use; that prediction failed on all five datasets. Following every
+labelled pixel shows where the gain comes from. On \pxWrongWinsXXV{} of five datasets, most newly correct pixels
+had been given a wrong class by the zero-label model (Potsdam \pxWCXXVPots{} against \pxDCXXVPots{} points recovered
+from the catch-all). LoveDA is the exception: there, fine-tuning mostly recovers discarded pixels (\pxDCXXVLove{}
+against \pxWCXXVLove{}).
+
+Fusing the fine-tuned model with the network gives the best use at 25 and 200 tiles on all five. It leads the frozen
+fused model by \ftsFSXXVLo{} to \ftsFSXXVHi{} and \ftsFSCCLo{} to \ftsFSCCHi{}. It adds over fine-tuning alone on
+\ftsFTaboveXXV{} datasets at 25 tiles and on all five at 200 (\ftsFTCCLo{} to \ftsFTCCHi{}).
+
+\textbf{Published methods on the same tiles.} Textual inversion is the strongest frozen use on Potsdam and Vaihingen,
+and it stays below zero labels on LoveDA, as its authors report. CPR-SAM3 \cite{chen2026cprsam3} uses no labels; the
+frozen fused model with 25 tiles is ahead of it by \rvCPRfsXXVVaih{}, \rvCPRfsXXVPots{} and \rvCPRfsXXVLove{} on
+Vaihingen, Potsdam and LoveDA.
+
+\textbf{The price: classes nobody labelled.} At 200 tiles we left a fixed third of each dataset's classes
+unlabelled. Fine-tuning lowers them on \ftUnseenLose{} of five datasets: \ftUnseenMeanLove{} IoU on LoveDA,
+\ftUnseenMeanVaih{} on Vaihingen, \ftUnseenMeanUav{} on UAVid and \ftUnseenMeanDlr{} on DLRSD. Learned words, which
+change no weight, move the same classes by \ftWordsUnseenVaih{} to \ftWordsUnseenDlr{}. Fine-tuning moves the shared
+decoder that reads every class word. For a frozen fused model, a gated rule (an unlabelled class keeps a pixel only
+where the model without the network also gives it that class) keeps such classes within one point on four datasets.
+Without retraining, deferring to the zero-label model wherever it predicts an unlabelled class wins back
+\scDefRecLo{} to \scDefRecHi{} of the fine-tune's loss on the \scNLose{} datasets that lose, at a cost to labelled
+classes on UAVid (\scDefFTLabUav); using the unlabelled pixels as negatives in training helps on \ngHalved{} of them
+and costs UAVid's labelled classes \ngLabFTUav. Training the labelled words towards the zero-label model's score on
+those pixels, instead of towards 0, beats the best repair without retraining on \anAonePass{} of the four datasets
+that lose (harmonic mean of labelled and never-labelled IoU, UAVid \anSABHUav) and keeps the whole labelled gain, but
+beats the negatives on only \anAtwoPass{} of four (LoveDA \anSANHLove): two training-time repairs, no method.
+
+\textbf{Where the labels come from.} When every labelled LoveDA tile comes from one connected region and evaluation
+is on the others, no use beats zero labels: fine-tuning gives \ftRegPAXXV{} at 25 tiles and the frozen fused model
+\rvRegFusedXXV{}. Each region is all rural or all urban, and the models learn the look of the labelled region.
+
+\textbf{Cost.} Fine-tuning takes \ftStepLo{}--\ftStepHi{}\,s per step, so \ftMinLo{}--\ftMinHi{}\,min for 250 steps,
+at a peak of \ftGB{}\,GB on a 16\,GB card.
+
+% =====================================================================
+\section{Why Target Labels Are Needed}
+
+On LoveDA the zero-label model sends \discardPct{} of the real land-cover pixels to the catch-all, about
+\discardRatio{} against pixels given a wrong class: it is silent more often than it is wrong. A class's best threshold
+sits where the pixels it newly admits are correct a share \(q=\mathrm{IoU}/(1+\mathrm{IoU})\) of the time. This is
+the IoU form of the F\(_1\) condition of Lipton et al.~\cite{lipton2014}. The condition holds on \lawHolds{} sets of
+cached scores. The curve \(q(\tau)\) states which pixels are correct, so it can only be measured with labels: our
+best estimator from scores alone reached an error of \lawBestErr{}, where about 0.05 is needed.
+
+Labels also carry the convention. When two classes of LoveDA, Potsdam or Vaihingen are merged (pixels and model
+unchanged), querying the merged name loses to a one-line definition (the maximum over the members' maps) on
+\lsSone{} of \lsCells{} cells, by \lsGapLo{} to \lsGapHi{}, and on \lsStwo{} of \lsCells{} even after 200 tiles of
+thresholds and scales: the limit is the specification, not recognition. UAVid is the only one of our benchmarks
+that writes its definitions down; querying each noun its definitions include and taking the maximum lifts the
+zero-label model from \dqArmPA{} to \dqArmD{} (\dqMtwo), and with the benchmark's own class names \dqArmDOnly{},
+above 200 labelled frames of thresholds and scales (\dqArmPCCC; one dataset, seven scenes).
+
+Five label-free substitutes stay far below 25 labelled tiles: self-training on pseudo-labels (at most \eqZmDlr{}),
+released specialist models (\eqPanelLove{} to \eqPanelUav{}), a joint query of all class names, a combiner trained
+on four other labelled datasets (\eqCombXmLove{} to \eqCombXmUav{}), and RSKT-Seg, a model trained for
+open-vocabulary remote sensing (\eqRsktLo{} to \eqRsktHi{} behind the zero-label pipeline).
+
+In a separate audit, \lvReach{} of \lvPos{} published label-free steps are worth at most 200 labelled tiles spent on
+thresholds, with a median of \lvMedian{}.
+
+% =====================================================================
+\section{Recommendations and Limitations}
+
+For a user with SAM~3 and a new dataset:
+\begin{itemize}
+\item \textbf{About 5 tiles:} fine-tune SAM~3 after its encoders and refit the thresholds, or leave it alone. Do not
+      fit thresholds on their own.
+\item \textbf{25 tiles or more:} fine-tune two copies on two halves of the tiles, fuse each with a small network, and
+      fit the fusion on the held-out halves.
+\item \textbf{Classes you will not label:} defer to the zero-label model where it predicts them, keep SAM~3 frozen
+      with the gated rule, or label them too.
+\item \textbf{Labels:} label tiles spread over the area to be mapped, and report every labelled tile used for
+      anything, thresholds included.
+\end{itemize}
+
+\textbf{Limitations.} We ran one fine-tuning recipe; the best of four settings, chosen with hindsight, keeps the
+same order. All arms are built around one pipeline. Potsdam, Vaihingen and UAVid have \eqNscenesPots{},
+\eqNscenesVaih{} and \eqNscenesUav{} evaluation scenes, so their intervals are wide. Visual-support few-shot methods
+\cite{tsai2026fssam3,bai2026entityfss} and ConceptBank \cite{pei2026conceptbank} were not run.
+
+\textbf{Failed predictions.} We predicted that the frozen fused model would beat fine-tuning at 25 and at 200 tiles;
+both failed. We also predicted that training the top ViT blocks would not add, and that learned words would beat a
+network trained on the same 25 tiles; neither held. We predicted that anchoring to the zero-label model would beat
+using never-labelled pixels as negatives on three of four datasets; it did on \anAtwoPass{}.
+
+\section{Conclusion}
+Measured on equal labels, the best use of a few labelled tiles is to adapt SAM~3 itself. Fine-tuning is the best use
+of five tiles on \ftBestIsFTV{} of five benchmarks. From twenty-five tiles, fused with a small network, it is the best use
+measured on all five. Two conditions apply: the tiles must come from the area being mapped, and fine-tuning costs the
+classes nobody labelled.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../paper_audit/refs,../slides/review_nov,../paper_equal/refs_equal}
+
+\end{document}

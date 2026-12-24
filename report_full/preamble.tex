@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,xcolor,tabularx,longtable,multirow}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{../explainer/progress_figs/}{../docs/}{../explainer/}{figs/}}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{tocdepth}{2}
+
+\definecolor{cblue}{HTML}{2a78d6}
+\definecolor{corange}{HTML}{eb6834}
+\definecolor{cgreen}{HTML}{1b7f3b}
+\definecolor{cred}{HTML}{b3261e}
+\definecolor{cink}{HTML}{52514e}
+\definecolor{cpale}{HTML}{f4f3ef}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Research progress report, 10 October -- 30 November 2026}
+\rhead{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{finding}[1]{colback=cblue!4,colframe=cblue!70!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{caveat}[1]{colback=corange!5,colframe=corange!80!black,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=2pt,breakable}
+\newtcolorbox{summarybox}[1]{colback=cpale,colframe=cink,fonttitle=\bfseries,title={#1},boxrule=0.6pt,
+  arc=2pt,breakable}
+
+\newcommand{\ok}{\textcolor{cgreen}{\textbf{held}}}
+\newcommand{\no}{\textcolor{cred}{\textbf{failed}}}
+\newcommand{\na}{\textcolor{cink}{\textbf{n/a}}}
+\newcommand{\up}[1]{\textcolor{cgreen}{\textbf{#1}}}
+\newcommand{\down}[1]{\textcolor{cred}{\textbf{#1}}}
+\newcommand{\meta}[3]{\par\noindent{\small\textsf{\textbf{Run:} #1}\\
+  \textsf{\textbf{Pre-registration:} \texttt{#2}}\\ \textsf{\textbf{Results:} \texttt{#3}}}\par\smallskip}
+\newcommand{\hd}[1]{\paragraph{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{environ}
+\NewEnviron{preds}{\begin{center}\small\begin{tabularx}{\linewidth}{@{}p{1.25cm} Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule \BODY \end{tabularx}\end{center}}
+
+
+\AtBeginDocument{\sloppy}

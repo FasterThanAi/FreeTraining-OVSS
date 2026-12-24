@@ -1,0 +1,83 @@
+{
+ "dataset": "loveda",
+ "older": "SegEarth-OV",
+ "newer": "ConInfer-b8",
+ "source": "eqcal runs (per-tile rung-A confusions)",
+ "gate": {
+  "rule": "id blocks of 100",
+  "ok": true,
+  "measured": {
+   "scenes": 17,
+   "land": [
+    38.12149076597051,
+    39.05940966332039
+   ],
+   "deff": {
+    "SegEarth-OV": 5.332499643037548,
+    "ConInfer-b8": 12.221133867768462
+   },
+   "delta": 0.9379188973498742,
+   "se_tile": 0.3991780757103063,
+   "se_scene": 0.8384307665500575,
+   "ci_tile": [
+    0.15497611934125777,
+    1.7208616753584907
+   ],
+   "ci_scene": [
+    -0.8394749276897295,
+    2.715312722389478
+   ],
+   "resolved_tile": true,
+   "resolved_scene": false,
+   "mde_scene": 2.502357242167886,
+   "scenes_for_1pt": 106.45046004631116
+  },
+  "recorded": {
+   "kind": "step",
+   "older": "SegEarth-OV",
+   "newer": "ConInfer",
+   "delta": 0.937921817009638,
+   "se_tile": 0.3991780760719876,
+   "se_scene": 0.8384314546941843,
+   "ci_tile": [
+    0.1549790382916244,
+    1.7208645957276514
+   ],
+   "ci_scene": [
+    -0.8394734668303467,
+    2.7153171008496226
+   ],
+   "resolved_tile": true,
+   "resolved_scene": false,
+   "mde_scene": 2.502359295983786,
+   "scenes_for_1pt": 106.45063478533999
+  }
+ },
+ "spatial": {
+  "scene_map": "results/loveda_blocks/scene_map_block4.json",
+  "scenes": 175,
+  "land": [
+   38.12149076597051,
+   39.05940966332039
+  ],
+  "deff": {
+   "SegEarth-OV": 4.077168270509382,
+   "ConInfer-b8": 3.638169639876926
+  },
+  "delta": 0.9379188973498742,
+  "se_tile": 0.3991780757103063,
+  "se_scene": 0.617545297145492,
+  "ci_tile": [
+   0.15497611934125777,
+   1.7208616753584907
+  ],
+  "ci_scene": [
+   -0.28092496928779154,
+   2.15676276398754
+  ],
+  "resolved_tile": true,
+  "resolved_scene": false,
+  "mde_scene": 1.739861810717383,
+  "scenes_for_1pt": 529.745846068735
+ }
+}

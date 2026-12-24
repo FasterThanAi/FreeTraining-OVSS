@@ -1,0 +1,152 @@
+%==================================================================================================
+\section{Three candidate directions, tested and closed or narrowed}\label{sec:dirs}
+
+After the equal-calibration result, three candidate directions for the paper were screened, each
+with a kill test written in advance. Two were closed. The third (B) narrowed to a reporting
+recommendation that the paper keeps.
+
+\subsection{Direction A: certified per-class precision maps}
+\meta{17 October}{prereg/predict\_certified\_maps.md}{results/certify/}
+
+\hd{Motivation.} Conformal prediction can give a guarantee such as: ``on held-out data, the pixels
+labelled class $c$ are at least 90\% correct, with probability $1-\delta$.'' Remote-sensing tiles
+are correlated within a scene. The hypothesis was that this dependence breaks the usual
+certificates, which would be a remote-sensing-specific result.
+
+\hd{Design.} Three certificate types were compared on seven caches (five SAM~3, two ConInfer),
+with $\alpha=0.10$ (target precision 90\%), $\delta=0.20$ and $\varepsilon=0.10$:
+\begin{itemize}
+\item pixel-pooled (PIX);
+\item per tile (TILE), which treats each image as the exchangeable unit, the standard practice in
+  conformal segmentation;
+\item per scene (SCENE).
+\end{itemize}
+Each certificate's miss rate was measured on held-out scenes and compared with its nominal level.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+P1 & PIX miss $\ge$ 0.30 on $\ge$ 5 of 7 & 4 of 7 & \no\\
+K & kill if PIX miss $\le$ 0.15 on $\ge$ 4 of 7 & 2 of 7 & not fired\\
+P2 & PIX misses more on scene than random-tile splits, $\ge$ 5 of 6 & 6 of 6 & \ok\\
+P3 & SCENE valid ($\le$ 0.30) wherever it rates & 7 of 7 & \ok\\
+P4 & SCENE recall $\le$ 0.8 $\times$ PIX recall, $\ge$ 5 of 7 & 5 of 7 & \ok\\
+P5 & PIX per-scene miss $\ge$ 0.40, $\ge$ 4 of 7 & 1 of 7 & \no\\
+P6 & \textbf{TILE certificates break under scene shift}, $\ge$ 3 of 6 & \textbf{0 of 6} & \no\\
+P7 & DLRSD PIX miss below the grouped median & 0.247 vs 0.344 & \ok\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p05_certify}
+\caption{Held-out miss rate of the three certificate types (pre-registered columns). Dashed: the
+pixel certificate's nominal 0.10; dotted: the tile and scene certificates' nominal 0.30.}
+\label{fig:certify}
+\end{figure}
+
+\hd{Reading (Figure~\ref{fig:certify}).}
+\begin{itemize}
+\item \textbf{Pixel pooling is invalid.} A pixel-pooled certificate misses at 0.25--0.45 on every
+  SAM~3 cache, against a nominal 0.10.
+\item \textbf{The failure is within tiles, not across scenes.} Random-tile splits break PIX almost
+  as badly (Potsdam 0.416 vs 0.445).
+\item \textbf{Tile certificates hold.} Prediction P6 failed on every grouped cache, including
+  UAVid's near-duplicate flight frames. The tile certificates are tight (0.13--0.18 against
+  $\delta=0.20$) and keep 30--62\% of each class's held-out pixels.
+\item \textbf{Scene certificates are valid but nearly empty:} median held-out recall 0.000--0.022
+  with 11--14 calibration scenes.
+\item \textbf{A flaw in our own pre-registration.} The ``rated'' rule counted vacuous certificates,
+  which keep nothing, as valid. This is why the CLIP caches looked nearly valid. Read
+  non-vacuously, every pixel certificate misses at 0.17--0.50.
+\end{itemize}
+
+\hd{Conclusion.} Treating images as the exchangeable unit, which is standard practice, is already
+valid and tight on these datasets. Pixel pooling is invalid, but careful work already avoids it.
+\textbf{Direction A has no remote-sensing-specific novelty and is closed.}
+
+\subsection{Direction B: can the benchmarks resolve the published steps?}\label{sec:resolve}
+\meta{17 October (phase 1 and 2)}{prereg/predict\_resolvability.md, \_phase2.md}{results/resolve\_phase2/}
+
+\hd{Motivation.} Published steps are typically 0.2 to 2 mIoU points, and significance, when it is
+reported at all, is computed over tiles. Tiles of one source image, flight or area are strongly
+correlated. A step that is significant over tiles may not be significant for new scenes.
+
+\hd{Design.} Every method was scored at its published setting, and its standard error estimated by
+jackknife twice: once with tiles as the unit and once with scenes. For a single method's score, the
+design effect DEFF is the ratio of the two variances. For a paired step it is the corresponding
+ratio for the paired difference. Phase 1 used only the caches on disk. Phase 2 re-cached 50 CLIP
+method--dataset cells in a histogram-only format (about 40~KB per tile instead of 4~MB). Gate G4
+required every re-cached method to reproduce its recorded score: all 50 matched to 0.01, and none
+were dropped.
+
+\begin{center}\small
+\begin{tabular}{llrrrr}\toprule
+dataset & scenes & SE, tile unit & SE, scene unit & DEFF & effective independent tiles\\\midrule
+Potsdam & 14 images & 0.48 & 1.29 & 7.19 & 2016 / 7.2 $\approx$ 280\\
+LoveDA & 17 id blocks & 0.51 & 1.48 & 8.24 & 1669 / 8.2 $\approx$ 200\\
+UAVid val & 7 flights & 1.01 & 2.68 & 7.00 & 70 / 7 = 10\\
+Vaihingen & 17 areas & 0.73 & 1.31 & 3.23 & 398 / 3.2 $\approx$ 120\\
+DLRSD (control) & image = scene & 0.66 & 0.66 & 1.00 & ---\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l Y Y c@{}}\toprule
+ & prediction (written before the run) & measured & verdict\\\midrule
+P1 & DEFF of SegEarth-OV3 $\ge$ 2 on $\ge$ 2 of 4 grouped datasets & 4 of 4 & \ok\\
+P3 & $\ge$ 1 step significant at tile but not scene unit & 7 & \ok\\
+P5 & every backbone-generation gap resolved & 7 of 7 & \ok\\
+\textbf{P2b} & \textbf{$\ge$ 1/3 of the 26 new step cells unresolved at scene unit} & \textbf{7 of 26 = 27\%} & \no\\
+P4 & every UAVid cell has MDE $>$ 2.0 & 5 of 6 (min 1.77) & \no\\
+P6 & an unstable adjacent rank pair on every dataset with $\ge$ 5 methods & 4 of 5 & \no\\
+P8 & pairing within one CLIP backbone cancels scene variance (paired DEFF $\le$ 3) & 0 of 3 (5.74, 3.12, 6.59) & \no\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{p04_resolvability}
+\caption{Left: design effect of SegEarth-OV3's benchmark score. Right: the 29 published steps,
+classified by whether they are resolved with scenes as the unit.}\label{fig:resolve}
+\end{figure}
+
+\hd{Reading (Figure~\ref{fig:resolve}).}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Scene-unit uncertainty.} A single method's score carries a scene-unit variance 3 to 8
+  times its tile-unit variance on all four grouped benchmarks. On UAVid val (7 flights) the 95\%
+  interval for one method is about $\pm6.5$ points.
+\item \textbf{Steps that lose significance.} Of the 26 steps significant with tiles as the unit, 7
+  (27\%) are not significant with scenes as the unit. This is the quantity the paper reports.
+\item \textbf{UAVid cannot resolve most of the lineage.} Three of its five steps flip, its
+  scene-unit minimum detectable effect is 1.77--6.11, and resolving a one-point step would need 22
+  to 261 flights.
+\item \textbf{Pairing does not rescue it.} Pairing does not cancel scene variance even within one
+  CLIP backbone (P8).
+\item \textbf{Reversed steps.} Five steps run backwards and are resolved. Four of them are already
+  in SegEarth-OV's published Table~1.
+\end{enumerate}
+
+\hd{Conclusion.} The headline prediction (P2b: a third of steps unresolved) failed at 27\% against
+a 33\% bar. By the pre-registered branch, direction B narrows to a \emph{reporting recommendation}:
+report scene-unit intervals and the minimum detectable effect of each benchmark, and do not rank
+methods on UAVid val. It is Section~``Choice 5'' of the paper.
+
+\begin{caveat}{A process error recorded here}
+The run log printed ``P1 and P2 hold $\rightarrow$ proceed''. That used the phase-1 rule rather than
+the phase-2 headline (P2b). The scorer was corrected, and the committed scorecard carries the
+phase-2 branch.
+\end{caveat}
+
+\subsection{Direction G: geographic disparity on OpenEarthMap}
+\meta{17 October}{prereg/predict\_geo\_disparity.md (+ A1)}{results/geo/pilot\_oem.md}
+
+\hd{Motivation.} OpenEarthMap spans 75 regions on six continents. A model that performs much worse
+in some regions would be an evaluation finding with practical weight.
+
+\hd{Design.} SAM~3 at its published threshold on the 384 OEM val tiles. Each region's behaviour was
+directly standardised to the global class mix, because a synthetic test showed that a raw
+per-region IoU flags class mix alone in 100\% of draws. A permutation null reshuffles tiles among
+regions to give the spread that tile sampling alone produces.
+
+\hd{Result.} The gate P0 failed: the observed spread of region effects is 6.37 against a null
+median of 6.06 (95th percentile 6.81), $p=0.269$. Tile sampling alone produces a spread of about 6
+IoU points at 1--14 tiles per region. At most about 2 points of true between-region standard
+deviation is consistent with the data.
+
+\hd{Conclusion.} Per-region numbers on OpenEarthMap val are mostly sampling noise. Direction G was
+closed by its own branch and not reopened on the train split. One methodological lesson carries
+forward: any per-region evaluation must standardise for class mix.

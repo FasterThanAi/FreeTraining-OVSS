@@ -1,0 +1,78 @@
+######## waiting for GPU jobs (compute processes above 1 GB; small services such as a 160 MB web app are ignored)  Wed Dec 16 07:23:35 PM IST 2026
+  GPU free  Wed Dec 16 07:23:36 PM IST 2026
+######## 0 self-tests, records, paths, disk  Wed Dec 16 07:23:36 PM IST 2026
+  task4 self-test PASS
+  lora_mix self-test PASS
+  sam3ft_lora self-test PASS
+  sam3_finetune self-test PASS
+######## 1 smoke: rule K on saved adapters (potsdam U25 draw 0, 2 tiles), LoRA L5 (2 tiles, 3 steps)  Wed Dec 16 07:23:59 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  en.load_weights(trained, torch.load(wf, map_location='cpu'))
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  U25 potsdam d0: LR H 0.00 land 38.99, G H 0.00 land 40.54, P H 0.00 land 28.85, SLR H 0.00 land 51.97, DLR H 0.00 land 51.97, PCS H 0.00 land 38.99, K H 0.00 land 51.97; lambda* [2, 2, 2, 2, 2, 2] (26 s)
+  smoke ok
+  potsdam draw 0 L5: 2 tiles, 3 steps, lr x1, top blocks 0
+      step 1/3: mean BCE 0.12498, grad norm 0.173, lr x0.007 (3 s)
+      step 2/3: mean BCE 0.16057, grad norm 0.169, lr x0.010 (5 s)
+      step 3/3: mean BCE 0.12162, grad norm 0.173, lr x0.007 (6 s)
+      G-hook: 183 adapters, 183 fired (trunk 128 of 128, transformer 36), 0 inert; 10383888 adapter weights ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam draw 0 L5: FT_B 28.77, FT_A 28.94 (EV 2 tiles); 2.11 s/step, peak 13088 MB
+  smoke: s/step 2.11, exact s/tile 0.80, peak 13088 MB
+######## 2 rule K (no training)  Wed Dec 16 07:25:25 PM IST 2026
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+LORAMIX loveda DONE
+  G-ceil loveda: PC* equals the ceiling run on 6 of 6 ✅
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+LORAMIX potsdam DONE
+  G-ceil potsdam: PC* equals the ceiling run on 6 of 6 ✅
+  vaihingen G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  vaihingen G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+LORAMIX vaihingen DONE
+  G-ceil vaihingen: PC* equals the ceiling run on 6 of 6 ✅
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+LORAMIX uavid DONE
+  G-ceil uavid: PC* equals the ceiling run on 6 of 6 ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-lambda0: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+LORAMIX dlrsd DONE
+  G-ceil dlrsd: PC* equals the ceiling run on 6 of 6 ✅
+######## 3 LoRA at 5 tiles, then 200 tiles  Wed Dec 16 10:50:23 PM IST 2026
+  budget of 0 h reached before loveda L5: card scores what is done
+######## 4 scorecard  Wed Dec 16 10:50:23 PM IST 2026
+| K1 | ⭐ | never-labelled unit: K − best bar on H > 0 with interval > 0 on ≥ 3 of 5 | ⛔ |
+| K2 |  | all labelled: K − LR on land-cover ≥ −0.3 on ≥ 4 of 5 | ⛔ |
+| K3 |  | K recovers ≥ half of the ceiling's gain over the best bar on ≥ 3 of 5 | ⛔ |
+| C1 | ⭐ | at 200 tiles LR − FT > 0 with interval > 0 on ≥ 3 of 5 | ✅ |
+| C2 |  | at 200 tiles FTS − LR > 0 with interval > 0 on ≥ 3 of 5 | ✅ |
+| C3 |  | at 5 tiles LR − FT ≥ −0.5 on ≥ 3 of 5 | ✅ |

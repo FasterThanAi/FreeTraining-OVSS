@@ -1,0 +1,13 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 G-W: copy 1 reloaded 77.78 vs phase 1 77.76 (limit 0.30)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam d0 n25: FT1 77.78, FT2 77.17, FTm 77.97, FT1C 74.57, FTmC 75.51 (EV 300 tiles)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 G-W: copy 1 reloaded 77.28 vs phase 1 77.25 (limit 0.30)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam d1 n25: FT1 77.28, FT2 77.46, FTm 77.34, FT1C 77.44, FTmC 77.12 (EV 300 tiles)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 G-W: copy 1 reloaded 77.94 vs phase 1 77.97 (limit 0.30)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    potsdam d2 n25: FT1 77.94, FT2 77.40, FTm 77.88, FT1C 77.96, FTmC 78.02 (EV 300 tiles)

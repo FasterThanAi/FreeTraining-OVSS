@@ -1,0 +1,7 @@
+  uavid G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 student a: 12 tiles, seed 1010, 799 s
+  uavid d0 student b: 13 tiles, seed 1011, 826 s
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  uavid d0 G-rep': fused (published) at Stage C's alpha 65.96 vs Stage C 66.39
+    G-rep' not applicable: students retrained with seed offset 1000 (FSr 65.96 at Stage C's alpha vs Stage C 66.39, descriptive)

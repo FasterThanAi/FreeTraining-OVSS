@@ -1,0 +1,42 @@
+{
+ "loveda": {
+  "held": 6,
+  "partner": 4,
+  "held_name": "agricultural",
+  "partner_name": "barren",
+  "share": 0.20281097861952238,
+  "pool_tiles": 500
+ },
+ "potsdam": {
+  "held": 2,
+  "partner": 3,
+  "held_name": "grass",
+  "partner_name": "tree",
+  "share": 0.5118044428892082,
+  "pool_tiles": 544
+ },
+ "vaihingen": {
+  "held": 3,
+  "partner": 2,
+  "held_name": "tree",
+  "partner_name": "grass",
+  "share": 0.2005987976313284,
+  "pool_tiles": 322
+ },
+ "uavid": {
+  "held": 5,
+  "partner": 4,
+  "held_name": "vegetation",
+  "partner_name": "tree",
+  "share": 0.4343954397170254,
+  "pool_tiles": 200
+ },
+ "dlrsd": {
+  "held": 2,
+  "partner": 9,
+  "held_name": "buildings",
+  "partner_name": "mobile home",
+  "share": 0.8698862088204383,
+  "pool_tiles": 550
+ }
+}

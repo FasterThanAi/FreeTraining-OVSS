@@ -1,0 +1,79 @@
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.02081, grad norm 0.598, lr x0.014 (768 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n25: FT_B 43.19, FT_A 43.63 (EV 300 tiles); 3.07 s/step, peak 5751 MB
+      step 250/250: mean BCE 0.02701, grad norm 0.360, lr x0.014 (761 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n25: FT_B 41.42, FT_A 43.78 (EV 300 tiles); 3.05 s/step, peak 5754 MB
+      step 250/250: mean BCE 0.02655, grad norm 0.088, lr x0.014 (781 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n25: FT_B 45.90, FT_A 45.59 (EV 300 tiles); 3.13 s/step, peak 5752 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.00541, grad norm 0.033, lr x0.014 (748 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n5: FT_B 32.95, FT_A 34.33 (EV 300 tiles); 2.99 s/step, peak 5752 MB
+      step 1000/1000: mean BCE 0.04383, grad norm 0.296, lr x0.007 (3105 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n200: FT_B 60.76, FT_A 61.46 (EV 300 tiles); 3.10 s/step, peak 5753 MB
+      step 250/250: mean BCE 0.01738, grad norm 0.027, lr x0.014 (774 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n5: FT_B 42.47, FT_A 43.21 (EV 300 tiles); 3.10 s/step, peak 5752 MB
+      step 1000/1000: mean BCE 0.03680, grad norm 1.031, lr x0.007 (3037 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n200: FT_B 67.32, FT_A 68.39 (EV 300 tiles); 3.04 s/step, peak 5752 MB
+      step 250/250: mean BCE 0.00221, grad norm 0.000, lr x0.014 (775 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n5: FT_B 43.01, FT_A 43.26 (EV 300 tiles); 3.10 s/step, peak 5748 MB
+      step 1000/1000: mean BCE 0.04504, grad norm 0.846, lr x0.007 (3062 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n200: FT_B 73.86, FT_A 73.61 (EV 300 tiles); 3.06 s/step, peak 5751 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 1000/1000: mean BCE 0.03661, grad norm 0.660, lr x0.007 (1983 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 U: FT_B 37.67, FT_A 37.49 (EV 300 tiles); 1.98 s/step, peak 6774 MB
+      step 1000/1000: mean BCE 0.03993, grad norm 0.007, lr x0.007 (2068 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 U: FT_B 44.08, FT_A 43.90 (EV 300 tiles); 2.07 s/step, peak 6771 MB
+      step 1000/1000: mean BCE 0.04478, grad norm 0.002, lr x0.007 (2041 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 U: FT_B 44.42, FT_A 44.35 (EV 300 tiles); 2.04 s/step, peak 6775 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.01894, grad norm 0.484, lr x0.014 (814 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 E25: FT_B 46.00, FT_A 47.29 (EV 300 tiles); 3.26 s/step, peak 8551 MB
+      step 250/250: mean BCE 0.02347, grad norm 0.198, lr x0.014 (836 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 E25: FT_B 47.42, FT_A 48.08 (EV 300 tiles); 3.34 s/step, peak 8541 MB
+      step 250/250: mean BCE 0.02165, grad norm 0.065, lr x0.014 (866 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 E25: FT_B 53.73, FT_A 56.78 (EV 300 tiles); 3.46 s/step, peak 8543 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 250/250: mean BCE 0.03943, grad norm 1.411, lr x0.014 (785 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 Hlr025: FT_B 36.42, FT_A 36.95 (EV 300 tiles); 3.14 s/step, peak 5751 MB
+      step 250/250: mean BCE 0.01867, grad norm 0.342, lr x0.014 (766 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 Hlr4: FT_B 49.36, FT_A 49.69 (EV 300 tiles); 3.07 s/step, peak 5751 MB
+      step 1000/1000: mean BCE 0.00956, grad norm 0.022, lr x0.007 (3037 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 Hs1000: FT_B 45.53, FT_A 46.07 (EV 300 tiles); 3.04 s/step, peak 5751 MB
+  dlrsd G-init: agreement 1.00000, max |delta| 0.0000 ✅
+      step 500/500: mean BCE 0.02799, grad norm 0.002, lr x0.010 (1531 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n50: FT_B 57.28, FT_A 58.45 (EV 300 tiles); 3.06 s/step, peak 5750 MB
+      step 1000/1000: mean BCE 0.03300, grad norm 0.086, lr x0.007 (3177 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 0 n100: FT_B 63.23, FT_A 63.18 (EV 300 tiles); 3.18 s/step, peak 5750 MB
+      step 500/500: mean BCE 0.02571, grad norm 0.101, lr x0.010 (1490 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n50: FT_B 54.76, FT_A 55.37 (EV 300 tiles); 2.98 s/step, peak 5750 MB
+      step 1000/1000: mean BCE 0.02591, grad norm 0.444, lr x0.007 (3115 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 1 n100: FT_B 64.55, FT_A 64.80 (EV 300 tiles); 3.12 s/step, peak 5751 MB
+      step 500/500: mean BCE 0.02819, grad norm 0.120, lr x0.010 (1562 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n50: FT_B 61.35, FT_A 60.49 (EV 300 tiles); 3.12 s/step, peak 5751 MB
+      step 1000/1000: mean BCE 0.02705, grad norm 1.602, lr x0.007 (3106 s)
+  dlrsd G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    dlrsd draw 2 n100: FT_B 69.96, FT_A 69.14 (EV 300 tiles); 3.11 s/step, peak 5751 MB

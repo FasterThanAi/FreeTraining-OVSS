@@ -1,0 +1,7 @@
+*.aux
+*.log
+*.blg
+*.brf
+*.out
+main_camera.*
+!main_camera.pdf

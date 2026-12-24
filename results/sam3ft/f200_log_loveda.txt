@@ -1,0 +1,28 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 student a: 100 tiles, seed 20, 2000 iters, 1561 s, peak 10869 MB
+  loveda d0 student b: 100 tiles, seed 21, 2000 iters, 1550 s, peak 10971 MB
+  loveda d0 FT half a: 100 tiles, 1000 steps, seed 9050
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 FT half b: 100 tiles, 1000 steps, seed 9051
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d0 fits: published alpha 2.0 (Stage C 2.0), fine-tuned alpha 1.0; objectives FT 60.32 62.49 63.23 63.66 63.24 62.56 (345 s)
+  loveda d0 G-rep': fused (published) at Stage C's alpha 61.97 vs Stage C 62.01
+    loveda d0 n200: FTS 64.98, FTh 62.28, FSr 61.97 (EV 300 tiles); FT (P2) 58.79, FS (Stage C) 62.01
+  loveda d1 student a: 100 tiles, seed 120, 2000 iters, 1583 s, peak 10861 MB
+  loveda d1 student b: 100 tiles, seed 121, 2000 iters, 1619 s, peak 10967 MB
+  loveda d1 FT half a: 100 tiles, 1000 steps, seed 9150
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 FT half b: 100 tiles, 1000 steps, seed 9151
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d1 fits: published alpha 2.0 (Stage C 2.0), fine-tuned alpha 1.0; objectives FT 60.15 61.76 62.14 62.31 62.01 61.11 (316 s)
+  loveda d1 G-rep': fused (published) at Stage C's alpha 60.30 vs Stage C 60.30
+    loveda d1 n200: FTS 63.83, FTh 61.53, FSr 60.30 (EV 300 tiles); FT (P2) 60.36, FS (Stage C) 60.30
+  loveda d2 student a: 100 tiles, seed 220, 2000 iters, 1497 s, peak 10861 MB
+  loveda d2 student b: 100 tiles, seed 221, 2000 iters, 1580 s, peak 10967 MB
+  loveda d2 FT half a: 100 tiles, 1000 steps, seed 9250
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 FT half b: 100 tiles, 1000 steps, seed 9251
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda d2 fits: published alpha 2.0 (Stage C 2.0), fine-tuned alpha 2.0; objectives FT 61.21 63.24 63.70 64.55 64.86 64.15 (337 s)
+  loveda d2 G-rep': fused (published) at Stage C's alpha 61.55 vs Stage C 61.66
+    loveda d2 n200: FTS 63.73, FTh 60.09, FSr 61.55 (EV 300 tiles); FT (P2) 60.69, FS (Stage C) 61.66

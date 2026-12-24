@@ -1,0 +1,13 @@
+  loveda G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  loveda draw 0: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    loveda draw 0 G-rep: retrained FT land-cover 53.27 vs P3 54.07 (-0.80, limit 2.0); never-labelled mIoU 30.76 vs 32.38; labelled 64.52 vs 64.92
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 0 (U / Lab mIoU): P 42.13/54.43, FT 30.76/64.52, S 29.05/64.54, E 43.14/62.54, W 45.79/61.73, D 42.32/64.65, CSf 43.29/64.67, O 49.99/64.68; gamma_free 0.4 (share P 0.1030, S 0.0519, CSf 0.1035); 53 min
+  loveda draw 1: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    loveda draw 1 G-rep: retrained FT land-cover 53.98 vs P3 53.79 (+0.19, limit 2.0); never-labelled mIoU 31.86 vs 31.41; labelled 65.04 vs 64.98
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 1 (U / Lab mIoU): P 42.74/51.71, FT 31.86/65.04, S 24.97/64.71, E 44.16/60.25, W 44.17/59.56, D 43.15/64.73, CSf 43.36/64.74, O 50.95/64.71; gamma_free 0.5 (share P 0.0971, S 0.0444, CSf 0.0988); 53 min
+  loveda draw 2: never labelled ['road', 'forest']; 200 calibration tiles, 300 evaluation tiles; G-sub ✅ G-pubτ ✅
+    loveda draw 2 G-rep: retrained FT land-cover 53.87 vs P3 53.13 (+0.74, limit 2.0); never-labelled mIoU 35.64 vs 33.50; labelled 62.98 vs 62.95
+  loveda G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+    loveda draw 2 (U / Lab mIoU): P 43.85/46.30, FT 35.64/62.98, S 27.10/62.94, E 44.04/60.33, W 42.22/52.40, D 43.94/62.89, CSf 44.34/62.87, O 51.75/62.54; gamma_free 0.4 (share P 0.0960, S 0.0425, CSf 0.0937); 54 min

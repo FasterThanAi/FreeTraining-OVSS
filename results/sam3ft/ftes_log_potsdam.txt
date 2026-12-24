@@ -1,0 +1,16 @@
+  potsdam G-init: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d0 fits: published alpha 0.25 (Stage C 0.5), fine-tuned alpha 0.5; objectives FT 86.42 87.01 87.08 86.48 85.69 84.08
+  potsdam d0 G-rep': fused (published) at Stage C's alpha 76.68 vs Stage C 76.69
+    potsdam d0 n25: FTS 79.76, FTh 77.70, FSr 75.72 (EV 300 tiles)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d1 fits: published alpha 1.0 (Stage C 1.0), fine-tuned alpha 0.5; objectives FT 88.89 89.41 89.58 89.30 88.63 86.87
+  potsdam d1 G-rep': fused (published) at Stage C's alpha 75.59 vs Stage C 75.61
+    potsdam d1 n25: FTS 76.69, FTh 76.13, FSr 75.59 (EV 300 tiles)
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam G-restore: agreement 1.00000, max |delta| 0.0000 ✅
+  potsdam d2 fits: published alpha 0.5 (Stage C 0.5), fine-tuned alpha 0.25; objectives FT 79.67 80.73 80.19 80.00 79.30 78.24
+  potsdam d2 G-rep': fused (published) at Stage C's alpha 77.58 vs Stage C 77.49
+    potsdam d2 n25: FTS 78.12, FTh 77.65, FSr 77.58 (EV 300 tiles)

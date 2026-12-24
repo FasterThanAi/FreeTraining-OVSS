@@ -1,0 +1,1139 @@
+{
+ "mc": {
+  "B": 399,
+  "cells": [
+   {
+    "dataset": "loveda",
+    "older": "MaskCLIP-pub",
+    "newer": "SCLIP-pub",
+    "lev": 8.630808025258373,
+    "B": 399,
+    "ci": [
+     6.123673824461454,
+     14.080252586597517
+    ],
+    "lo_range": [
+     5.815951541585468,
+     6.306870029786372
+    ],
+    "hi_range": [
+     13.265093744649812,
+     16.025143941451333
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "loveda",
+    "older": "SCLIP-pub",
+    "newer": "GEM-pub",
+    "lev": 4.611241126164423,
+    "B": 399,
+    "ci": [
+     3.8436112783412884,
+     6.2938592076464035
+    ],
+    "lo_range": [
+     3.728265620756435,
+     3.882769700844231
+    ],
+    "hi_range": [
+     5.858067775056966,
+     6.959864583906309
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "loveda",
+    "older": "GEM-pub",
+    "newer": "ClearCLIP",
+    "lev": 0.5077770241812919,
+    "B": 399,
+    "ci": [
+     0.09773667831772573,
+     0.9018032781612331
+    ],
+    "lo_range": [
+     0.05838923090578815,
+     0.14028384701324284
+    ],
+    "hi_range": [
+     0.8760453889481181,
+     1.0183588169217819
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "loveda",
+    "older": "NACLIP",
+    "newer": "SegEarth-OV",
+    "lev": 18.34100190916765,
+    "B": 399,
+    "ci": [
+     10.967357997842607,
+     30.048861107105182
+    ],
+    "lo_range": [
+     9.716595405939971,
+     11.606758246034339
+    ],
+    "hi_range": [
+     24.899199760476645,
+     37.757630804533065
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "loveda",
+    "older": "SegEarth-OV",
+    "newer": "ConInfer",
+    "lev": 14.40569280528241,
+    "B": 399,
+    "ci": [
+     7.125554681294247,
+     110.50863687475085
+    ],
+    "lo_range": [
+     6.2126587099563375,
+     7.440964444675754
+    ],
+    "hi_range": [
+     49.23251768366211,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": true
+   },
+   {
+    "dataset": "potsdam",
+    "older": "MaskCLIP-pub",
+    "newer": "SCLIP-pub",
+    "lev": Infinity,
+    "B": 399,
+    "ci": [
+     Infinity,
+     Infinity
+    ],
+    "lo_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "potsdam",
+    "older": "GEM-pub",
+    "newer": "ClearCLIP",
+    "lev": 110.69256958461008,
+    "B": 399,
+    "ci": [
+     34.527595969466404,
+     Infinity
+    ],
+    "lo_range": [
+     30.252460112113415,
+     37.10994795780089
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "potsdam",
+    "older": "NACLIP",
+    "newer": "SegEarth-OV",
+    "lev": Infinity,
+    "B": 399,
+    "ci": [
+     Infinity,
+     Infinity
+    ],
+    "lo_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "potsdam",
+    "older": "SegEarth-OV",
+    "newer": "ConInfer",
+    "lev": 55.96796972789594,
+    "B": 399,
+    "ci": [
+     9.174180618430306,
+     Infinity
+    ],
+    "lo_range": [
+     8.296738705137658,
+     10.51961371913288
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "potsdam",
+    "older": "SegEarth-OV3",
+    "newer": "ProC-SAM3",
+    "lev": 61.91370357724888,
+    "B": 399,
+    "ci": [
+     33.753747478617605,
+     164.76242187095193
+    ],
+    "lo_range": [
+     28.072862351963536,
+     34.465690937640936
+    ],
+    "hi_range": [
+     145.39208382261884,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": true
+   },
+   {
+    "dataset": "vaihingen",
+    "older": "MaskCLIP-pub",
+    "newer": "SCLIP-pub",
+    "lev": 3.52811693606991,
+    "B": 399,
+    "ci": [
+     3.0335782143935397,
+     3.9934400506598555
+    ],
+    "lo_range": [
+     2.9367158268793023,
+     3.0671998525292588
+    ],
+    "hi_range": [
+     3.9406291781626033,
+     4.074541210450763
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "vaihingen",
+    "older": "GEM-pub",
+    "newer": "ClearCLIP",
+    "lev": 2.720942493906404,
+    "B": 399,
+    "ci": [
+     2.193792865290757,
+     3.2471062445309293
+    ],
+    "lo_range": [
+     2.108559442383066,
+     2.248403407835206
+    ],
+    "hi_range": [
+     3.1801570589171098,
+     3.3946184556900767
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "vaihingen",
+    "older": "ClearCLIP",
+    "newer": "NACLIP",
+    "lev": 2.188177602318581,
+    "B": 399,
+    "ci": [
+     1.9458260581339113,
+     2.491904286475472
+    ],
+    "lo_range": [
+     1.9073120432503865,
+     1.9878821306740684
+    ],
+    "hi_range": [
+     2.4570997592248722,
+     2.569458600378971
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "vaihingen",
+    "older": "NACLIP",
+    "newer": "SegEarth-OV",
+    "lev": 0.8770318180845503,
+    "B": 399,
+    "ci": [
+     0.463325655308723,
+     1.380368930878478
+    ],
+    "lo_range": [
+     0.3709751792920295,
+     0.5122716626016753
+    ],
+    "hi_range": [
+     1.2990208944972557,
+     1.5070280227643043
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "uavid",
+    "older": "MaskCLIP-pub",
+    "newer": "SCLIP-pub",
+    "lev": 3.4054906815769757,
+    "B": 399,
+    "ci": [
+     2.013365214614738,
+     4.395738457263325
+    ],
+    "lo_range": [
+     1.697356732344126,
+     2.2380678365534075
+    ],
+    "hi_range": [
+     4.179470447197613,
+     4.732954951982377
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "uavid",
+    "older": "SCLIP-pub",
+    "newer": "GEM-pub",
+    "lev": 4.533087067344263,
+    "B": 399,
+    "ci": [
+     2.9513590544821575,
+     Infinity
+    ],
+    "lo_range": [
+     2.4489932776135976,
+     3.0966010376499895
+    ],
+    "hi_range": [
+     63.25825029701976,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": true
+   },
+   {
+    "dataset": "uavid",
+    "older": "GEM-pub",
+    "newer": "ClearCLIP",
+    "lev": 6.946038932090584,
+    "B": 399,
+    "ci": [
+     4.098915236701686,
+     Infinity
+    ],
+    "lo_range": [
+     3.8914455373224746,
+     4.194494054898002
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "uavid",
+    "older": "ClearCLIP",
+    "newer": "NACLIP",
+    "lev": 1.5549341283947289,
+    "B": 399,
+    "ci": [
+     0.8011905518757712,
+     3.2672702965439253
+    ],
+    "lo_range": [
+     0.6183812926048827,
+     0.917334755746757
+    ],
+    "hi_range": [
+     3.124229652354433,
+     3.463710984127974
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "uavid",
+    "older": "NACLIP",
+    "newer": "SegEarth-OV",
+    "lev": Infinity,
+    "B": 399,
+    "ci": [
+     Infinity,
+     Infinity
+    ],
+    "lo_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "dlrsd",
+    "older": "MaskCLIP",
+    "newer": "SCLIP",
+    "lev": Infinity,
+    "B": 399,
+    "ci": [
+     Infinity,
+     Infinity
+    ],
+    "lo_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "dlrsd",
+    "older": "SCLIP",
+    "newer": "GEM",
+    "lev": 42.06766993997642,
+    "B": 399,
+    "ci": [
+     39.53578485655997,
+     45.3122934776115
+    ],
+    "lo_range": [
+     39.121806490761415,
+     39.715850856422435
+    ],
+    "hi_range": [
+     44.945919067798194,
+     46.010430989052196
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   },
+   {
+    "dataset": "dlrsd",
+    "older": "NACLIP",
+    "newer": "SegEarth-OV",
+    "lev": Infinity,
+    "B": 399,
+    "ci": [
+     Infinity,
+     Infinity
+    ],
+    "lo_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "hi_range": [
+     1000000000.0,
+     1000000000.0
+    ],
+    "ranks": {
+     "lo": [
+      4,
+      17
+     ],
+     "hi": [
+      383,
+      396
+     ]
+    },
+    "budget_verdict_depends_on_rank": false
+   }
+  ],
+  "n_cells": 22,
+  "n_budget_flip": 3,
+  "pooled_median_975": 22.048995271573794,
+  "pooled_median_975_range": [
+   20.796533343070553,
+   29.538032288029896
+  ],
+  "pooled_median_975_ranks": [
+   383,
+   396
+  ],
+  "upper_endpoint_range_median": 0.33948133177354123,
+  "upper_endpoint_range_max": 12.85843104405642
+ },
+ "holm": {
+  "P": {
+   "n": 22,
+   "ahead_raw": 19,
+   "ahead_holm": 19,
+   "behind_raw": 0,
+   "behind_holm": 0,
+   "rows": [
+    {
+     "test": "LoveDA MaskCLIP-pub -> SCLIP-pub",
+     "est": 3.8907543890490857,
+     "ci": [
+      3.5956216567156165,
+      4.1346804051503
+     ],
+     "p": 4.176903550992226e-176,
+     "sig_raw": true,
+     "p_holm": 7.100736036686784e-175,
+     "sig_holm": true
+    },
+    {
+     "test": "LoveDA SCLIP-pub -> GEM-pub",
+     "est": 2.480089144211199,
+     "ci": [
+      2.2734076623265755,
+      2.6866401036968246
+     ],
+     "p": 2.180351186437933e-122,
+     "sig_raw": true,
+     "p_holm": 3.488561898300693e-121,
+     "sig_holm": true
+    },
+    {
+     "test": "LoveDA GEM-pub -> ClearCLIP",
+     "est": 0.5376615070093536,
+     "ci": [
+      0.39355053190734174,
+      0.6985246969875771
+     ],
+     "p": 4.817315416163028e-12,
+     "sig_raw": true,
+     "p_holm": 3.088965323799663e-11,
+     "sig_holm": true
+    },
+    {
+     "test": "LoveDA NACLIP -> SegEarth-OV",
+     "est": 4.034181458281395,
+     "ci": [
+      3.8985026609061366,
+      4.190998278625102
+     ],
+     "p": 0.0,
+     "sig_raw": true,
+     "p_holm": 0.0,
+     "sig_holm": true
+    },
+    {
+     "test": "LoveDA SegEarth-OV -> ConInfer",
+     "est": 1.542793010293451,
+     "ci": [
+      0.9898288391426754,
+      2.133624049626899
+     ],
+     "p": 1.240399961186963e-07,
+     "sig_raw": true,
+     "p_holm": 4.961599844747852e-07,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam MaskCLIP-pub -> SCLIP-pub",
+     "est": 3.0626534807293027,
+     "ci": [
+      2.610446176460686,
+      3.5258105773467205
+     ],
+     "p": 2.6786580087838336e-39,
+     "sig_raw": true,
+     "p_holm": 3.482255411418984e-38,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam GEM-pub -> ClearCLIP",
+     "est": 2.9370525828110843,
+     "ci": [
+      2.771560122464469,
+      3.112007198110759
+     ],
+     "p": 1.071828611802907e-250,
+     "sig_raw": true,
+     "p_holm": 1.9292915012452328e-249,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam NACLIP -> SegEarth-OV",
+     "est": 6.35643273893384,
+     "ci": [
+      6.128031388885544,
+      6.593218349114002
+     ],
+     "p": 0.0,
+     "sig_raw": true,
+     "p_holm": 0.0,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam SegEarth-OV -> ConInfer",
+     "est": 2.217738658079874,
+     "ci": [
+      1.4436487647509313,
+      3.0455758385862564
+     ],
+     "p": 5.73337153013495e-08,
+     "sig_raw": true,
+     "p_holm": 2.866685765067475e-07,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam SegEarth-OV3 -> ProC-SAM3",
+     "est": -0.24555351504321266,
+     "ci": [
+      -0.5747904609638474,
+      0.05924510542327287
+     ],
+     "p": 0.12897313697414006,
+     "sig_raw": false,
+     "p_holm": 0.2579462739482801,
+     "sig_holm": false
+    },
+    {
+     "test": "Vaihingen MaskCLIP-pub -> SCLIP-pub",
+     "est": 2.476617250641816,
+     "ci": [
+      2.0287710775653425,
+      2.7720700449648557
+     ],
+     "p": 5.4891944568502285e-39,
+     "sig_raw": true,
+     "p_holm": 6.587033348220275e-38,
+     "sig_holm": true
+    },
+    {
+     "test": "Vaihingen GEM-pub -> ClearCLIP",
+     "est": 2.180177526606684,
+     "ci": [
+      1.7887370886147296,
+      2.4713841924240287
+     ],
+     "p": 5.851463708135809e-36,
+     "sig_raw": true,
+     "p_holm": 5.85146370813581e-35,
+     "sig_holm": true
+    },
+    {
+     "test": "Vaihingen ClearCLIP -> NACLIP",
+     "est": 1.8789268394241958,
+     "ci": [
+      1.6715858402814026,
+      2.124471155248463
+     ],
+     "p": 1.7989530569418832e-59,
+     "sig_raw": true,
+     "p_holm": 2.5185342797186364e-58,
+     "sig_holm": true
+    },
+    {
+     "test": "Vaihingen NACLIP -> SegEarth-OV",
+     "est": 1.7968914806579903,
+     "ci": [
+      1.4522288544385276,
+      2.1454286518595183
+     ],
+     "p": 2.950996129444837e-24,
+     "sig_raw": true,
+     "p_holm": 2.6558965165003535e-23,
+     "sig_holm": true
+    },
+    {
+     "test": "UAVid MaskCLIP-pub -> SCLIP-pub",
+     "est": 0.9829066102303621,
+     "ci": [
+      -0.308569307265531,
+      1.8260795102525906
+     ],
+     "p": 0.07107814242677618,
+     "sig_raw": false,
+     "p_holm": 0.21323442728032854,
+     "sig_holm": false
+    },
+    {
+     "test": "UAVid SCLIP-pub -> GEM-pub",
+     "est": 2.636791212689104,
+     "ci": [
+      1.822537010624917,
+      3.315501369875153
+     ],
+     "p": 4.4128076054280895e-12,
+     "sig_raw": true,
+     "p_holm": 3.088965323799663e-11,
+     "sig_holm": true
+    },
+    {
+     "test": "UAVid GEM-pub -> ClearCLIP",
+     "est": 2.8149866739507132,
+     "ci": [
+      2.1027996304655603,
+      3.347069913549013
+     ],
+     "p": 7.417160714522565e-19,
+     "sig_raw": true,
+     "p_holm": 5.933728571618052e-18,
+     "sig_holm": true
+    },
+    {
+     "test": "UAVid ClearCLIP -> NACLIP",
+     "est": 0.13860345955090025,
+     "ci": [
+      -0.05350461724116897,
+      0.734183895058553
+     ],
+     "p": 0.49033751483721466,
+     "sig_raw": false,
+     "p_holm": 0.49033751483721466,
+     "sig_holm": false
+    },
+    {
+     "test": "UAVid NACLIP -> SegEarth-OV",
+     "est": 4.075352340033753,
+     "ci": [
+      3.5930178355409126,
+      4.424106876384483
+     ],
+     "p": 2.411982639638856e-82,
+     "sig_raw": true,
+     "p_holm": 3.617973959458284e-81,
+     "sig_holm": true
+    },
+    {
+     "test": "DLRSD MaskCLIP -> SCLIP",
+     "est": 7.453763875362505,
+     "ci": [
+      7.20953967398012,
+      7.707939726637323
+     ],
+     "p": 0.0,
+     "sig_raw": true,
+     "p_holm": 0.0,
+     "sig_holm": true
+    },
+    {
+     "test": "DLRSD SCLIP -> GEM",
+     "est": 0.7246209587967272,
+     "ci": [
+      0.6092437331879303,
+      0.832520214730913
+     ],
+     "p": 4.465253785188617e-37,
+     "sig_raw": true,
+     "p_holm": 4.9117791637074786e-36,
+     "sig_holm": true
+    },
+    {
+     "test": "DLRSD NACLIP -> SegEarth-OV",
+     "est": 3.0106043939619553,
+     "ci": [
+      2.8803771291601574,
+      3.161878080671838
+     ],
+     "p": 0.0,
+     "sig_raw": true,
+     "p_holm": 0.0,
+     "sig_holm": true
+    }
+   ],
+   "ahead_holm_se_inflated": {
+    "1.5": 19,
+    "2.0": 19
+   }
+  },
+  "X": {
+   "n": 4,
+   "raw": 4,
+   "holm": 4,
+   "rows": [
+    {
+     "test": "Potsdam context c-a SAM 3",
+     "est": 4.48625687133881,
+     "ci": [
+      2.0966409388085667,
+      6.875872803869053
+     ],
+     "p": 0.0013630576972773298,
+     "sig_raw": true,
+     "p_holm": 0.003589158051563291,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam context c-a SegEarth-OV",
+     "est": 4.529188839691244,
+     "ci": [
+      2.6736139670417423,
+      6.384763712340746
+     ],
+     "p": 0.00015093531546628985,
+     "sig_raw": true,
+     "p_holm": 0.0006037412618651594,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam context c-a ConInfer",
+     "est": 5.314033063863228,
+     "ci": [
+      2.531246771083935,
+      8.09681935664252
+     ],
+     "p": 0.0011963860171877636,
+     "sig_raw": true,
+     "p_holm": 0.003589158051563291,
+     "sig_holm": true
+    },
+    {
+     "test": "Potsdam context c-a ProC-SAM3",
+     "est": 2.753552914414513,
+     "ci": [
+      0.29690068243581047,
+      5.210205146393216
+     ],
+     "p": 0.03084443978296756,
+     "sig_raw": true,
+     "p_holm": 0.03084443978296756,
+     "sig_holm": true
+    }
+   ],
+   "df": 13
+  },
+  "C": {
+   "n": 6,
+   "raw": 2,
+   "holm": 2,
+   "lead_raw": 0,
+   "lead_holm": 0,
+   "rows": [
+    {
+     "test": "loveda ConInfer-b50 - SegEarth-OV (C, land)",
+     "est": 0.13085574235517092,
+     "ci": [
+      -1.3252320414568888,
+      1.5869435261672304
+     ],
+     "p": 0.8513044219309746,
+     "sig_raw": false,
+     "p_holm": 0.8513044219309746,
+     "sig_holm": false
+    },
+    {
+     "test": "potsdam ConInfer-b50 - SegEarth-OV (C, land)",
+     "est": 1.5972524466200824,
+     "ci": [
+      -0.27889098833164305,
+      3.4733958815718076
+     ],
+     "p": 0.08882588672316978,
+     "sig_raw": false,
+     "p_holm": 0.3553035468926791,
+     "sig_holm": false
+    },
+    {
+     "test": "dlrsd RSCLIP - SegEarth-OV (C, land)",
+     "est": 0.246403715272803,
+     "ci": [
+      -0.28459500994992215,
+      0.7774024404955282
+     ],
+     "p": 0.3446215836522044,
+     "sig_raw": false,
+     "p_holm": 0.6892431673044088,
+     "sig_holm": false
+    },
+    {
+     "test": "loveda RSCLIP - SegEarth-OV (C, land)",
+     "est": -0.883982578227671,
+     "ci": [
+      -1.1141961487881058,
+      -0.6537690076672362
+     ],
+     "p": 4.4239345469762805e-07,
+     "sig_raw": true,
+     "p_holm": 2.654360728185768e-06,
+     "sig_holm": true
+    },
+    {
+     "test": "potsdam RSCLIP - SegEarth-OV (C, land)",
+     "est": 0.10689643722411073,
+     "ci": [
+      -0.054515525663787576,
+      0.268308400112009
+     ],
+     "p": 0.17610592718790583,
+     "sig_raw": false,
+     "p_holm": 0.5283177815637174,
+     "sig_holm": false
+    },
+    {
+     "test": "vaihingen RSCLIP - SegEarth-OV (C, land)",
+     "est": -0.6438973406048921,
+     "ci": [
+      -0.8972447556377479,
+      -0.39054992557203644
+     ],
+     "p": 6.038762719794071e-05,
+     "sig_raw": true,
+     "p_holm": 0.0003019381359897035,
+     "sig_holm": true
+    }
+   ]
+  }
+ },
+ "per_dataset": [
+  {
+   "dataset": "loveda",
+   "pos": 5,
+   "reach": 5,
+   "med_tiles": 8.630808025258373,
+   "med_mpx": 8.880049362492587,
+   "med_ha": 81.1295954374287
+  },
+  {
+   "dataset": "potsdam",
+   "pos": 5,
+   "reach": 3,
+   "med_tiles": 61.91370357724888,
+   "med_mpx": 14.93981258313823,
+   "med_ha": 4.086304436098426
+  },
+  {
+   "dataset": "vaihingen",
+   "pos": 4,
+   "reach": 4,
+   "med_tiles": 2.4545600481124925,
+   "med_mpx": 0.5825203633701386,
+   "med_ha": 0.5154576101036235
+  },
+  {
+   "dataset": "uavid",
+   "pos": 5,
+   "reach": 4,
+   "med_tiles": 3.969288874460619,
+   "med_mpx": 33.691069931933775,
+   "med_ha": null
+  },
+  {
+   "dataset": "dlrsd",
+   "pos": 3,
+   "reach": 1,
+   "med_tiles": 42.06766993997642,
+   "med_mpx": 2.7569468171862948,
+   "med_ha": 24.819925264586086
+  }
+ ],
+ "pooled_mpx": 13.198181366030243
+}

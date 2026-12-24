@@ -1,0 +1,261 @@
+nohup: ignoring input
+######## 0 checks  Mon Oct 26 07:22:10 AM IST 2026
+
+######## loveda  k = 1  Mon Oct 26 07:22:18 AM IST 2026
+   SegEarth-OV3 done
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x1_SegEarth-OV.npz
+     gate: eval.py 36.83 vs cache 36.83 -> ✅
+   FAIR | loveda | SegEarth-OV | land cover A 37.82 B 42.19 C 43.36 | full A 36.76 C 41.56 | gate ok
+   SegEarth-OV  64 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x1_ConInfer.npz
+     gate: eval.py 36.73 vs cache 36.73 -> ✅
+   FAIR | loveda | ConInfer | land cover A 38.37 B 40.20 C 40.23 | full A 36.41 C 38.31 | gate ok
+   ConInfer  9 min
+
+######## loveda  k = 2  Mon Oct 26 08:36:14 AM IST 2026
+GSD make | factor 2 | 835 tiles | /home/priyanshu/outputs/gsd/loveda_x2/val/img
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x2_SegEarth-OV3.npz
+     gate: eval.py 47.29 vs cache 47.29 -> ✅
+   FAIR | loveda | SegEarth-OV3 | land cover A 46.95 B 48.41 C 49.70 | full A 46.94 C 49.02 | gate ok
+   SegEarth-OV3  24 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x2_SegEarth-OV.npz
+     gate: eval.py 36.79 vs cache 36.79 -> ✅
+   FAIR | loveda | SegEarth-OV | land cover A 37.79 B 42.45 C 43.65 | full A 36.71 C 42.07 | gate ok
+   SegEarth-OV  64 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x2_ConInfer.npz
+     gate: eval.py 36.36 vs cache 36.36 -> ✅
+   FAIR | loveda | ConInfer | land cover A 38.01 B 39.90 C 39.94 | full A 36.10 C 38.01 | gate ok
+   ConInfer  9 min
+
+######## loveda  k = 4  Mon Oct 26 10:15:24 AM IST 2026
+GSD make | factor 4 | 835 tiles | /home/priyanshu/outputs/gsd/loveda_x4/val/img
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x4_SegEarth-OV3.npz
+     gate: eval.py 45.96 vs cache 45.97 -> ✅
+   FAIR | loveda | SegEarth-OV3 | land cover A 45.44 B 46.96 C 48.55 | full A 45.68 C 47.96 | gate ok
+   SegEarth-OV3  24 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x4_SegEarth-OV.npz
+     gate: eval.py 36.02 vs cache 36.03 -> ✅
+   FAIR | loveda | SegEarth-OV | land cover A 36.93 B 42.15 C 43.21 | full A 35.92 C 41.87 | gate ok
+   SegEarth-OV  64 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x4_ConInfer.npz
+     gate: eval.py 35.35 vs cache 35.35 -> ✅
+   FAIR | loveda | ConInfer | land cover A 36.68 B 38.49 C 38.62 | full A 35.02 C 37.18 | gate ok
+   ConInfer  9 min
+
+######## loveda  k = 8  Mon Oct 26 11:54:27 AM IST 2026
+GSD make | factor 8 | 835 tiles | /home/priyanshu/outputs/gsd/loveda_x8/val/img
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x8_SegEarth-OV3.npz
+     gate: eval.py 40.55 vs cache 40.55 -> ✅
+   FAIR | loveda | SegEarth-OV3 | land cover A 39.31 B 42.18 C 44.20 | full A 40.32 C 43.66 | gate ok
+   SegEarth-OV3  24 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x8_SegEarth-OV.npz
+     gate: eval.py 32.01 vs cache 32.01 -> ✅
+   FAIR | loveda | SegEarth-OV | land cover A 31.65 B 36.64 C 38.22 | full A 31.85 C 37.10 | gate ok
+   SegEarth-OV  64 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x8_ConInfer.npz
+     gate: eval.py 28.34 vs cache 28.34 -> ✅
+   FAIR | loveda | ConInfer | land cover A 29.09 B 30.98 C 31.26 | full A 27.95 C 31.18 | gate ok
+   ConInfer  9 min
+
+######## loveda  k = 16  Mon Oct 26 01:33:09 PM IST 2026
+GSD make | factor 16 | 835 tiles | /home/priyanshu/outputs/gsd/loveda_x16/val/img
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x16_SegEarth-OV3.npz
+     gate: eval.py 26.40 vs cache 26.41 -> ✅
+   FAIR | loveda | SegEarth-OV3 | land cover A 23.83 B 29.98 C 33.26 | full A 26.17 C 34.70 | gate ok
+   SegEarth-OV3  23 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x16_SegEarth-OV.npz
+     gate: eval.py 23.64 vs cache 23.64 -> ✅
+   FAIR | loveda | SegEarth-OV | land cover A 20.97 B 25.04 C 27.30 | full A 23.34 C 27.76 | gate ok
+   SegEarth-OV  64 min
+  cache meta: bg_idx=0
+GSD export | 835 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/loveda_x16_ConInfer.npz
+     gate: eval.py 15.91 vs cache 15.91 -> ✅
+   FAIR | loveda | ConInfer | land cover A 14.94 B 15.37 C 15.58 | full A 15.32 C 16.10 | gate ok
+   ConInfer  9 min
+
+######## potsdam  k = 1  Mon Oct 26 03:11:22 PM IST 2026
+GSD make | factor 1 | 1008 tiles | /home/priyanshu/outputs/gsd/potsdam_x1/val/img
+  cache meta: bg_idx=5
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x1_SegEarth-OV3.npz
+G0 | k = 1 57.99 vs recorded 57.99 | ok
+     gate: eval.py 57.99 vs cache 57.99 -> ✅
+   FAIR | potsdam | SegEarth-OV3 | land cover A 65.79 B 66.35 C 72.68 | full A 58.03 C 63.34 | gate ok
+   SegEarth-OV3  16 min
+  cache meta: bg_idx=5
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x1_SegEarth-OV.npz
+     gate: eval.py 46.48 vs cache 46.49 -> ✅
+   FAIR | potsdam | SegEarth-OV | land cover A 52.94 B 55.51 C 58.77 | full A 46.12 C 50.47 | gate ok
+   SegEarth-OV  71 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x1_ConInfer.npz
+     gate: eval.py 47.11 vs cache 47.11 -> ✅
+   FAIR | potsdam | ConInfer | land cover A 53.03 B 55.37 C 56.69 | full A 46.64 C 49.77 | gate ok
+   ConInfer  6 min
+
+######## potsdam  k = 2  Mon Oct 26 04:45:13 PM IST 2026
+GSD make | factor 2 | 1008 tiles | /home/priyanshu/outputs/gsd/potsdam_x2/val/img
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x2_SegEarth-OV3.npz
+     gate: eval.py 57.49 vs cache 57.49 -> ✅
+   FAIR | potsdam | SegEarth-OV3 | land cover A 65.14 B 65.85 C 72.22 | full A 57.43 C 63.00 | gate ok
+   SegEarth-OV3  16 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x2_SegEarth-OV.npz
+     gate: eval.py 45.31 vs cache 45.32 -> ✅
+   FAIR | potsdam | SegEarth-OV | land cover A 51.25 B 53.91 C 57.29 | full A 44.87 C 49.36 | gate ok
+   SegEarth-OV  71 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x2_ConInfer.npz
+     gate: eval.py 45.73 vs cache 45.73 -> ✅
+   FAIR | potsdam | ConInfer | land cover A 51.42 B 53.23 C 54.67 | full A 45.14 C 47.90 | gate ok
+   ConInfer  6 min
+
+######## potsdam  k = 4  Mon Oct 26 06:18:59 PM IST 2026
+GSD make | factor 4 | 1008 tiles | /home/priyanshu/outputs/gsd/potsdam_x4/val/img
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x4_SegEarth-OV3.npz
+     gate: eval.py 55.42 vs cache 55.43 -> ✅
+   FAIR | potsdam | SegEarth-OV3 | land cover A 62.70 B 64.09 C 68.98 | full A 55.43 C 60.07 | gate ok
+   SegEarth-OV3  16 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x4_SegEarth-OV.npz
+     gate: eval.py 38.72 vs cache 38.72 -> ✅
+   FAIR | potsdam | SegEarth-OV | land cover A 44.05 B 47.29 C 50.06 | full A 38.28 C 42.99 | gate ok
+   SegEarth-OV  71 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x4_ConInfer.npz
+     gate: eval.py 37.18 vs cache 37.18 -> ✅
+   FAIR | potsdam | ConInfer | land cover A 42.39 B 43.03 C 44.29 | full A 37.00 C 38.66 | gate ok
+   ConInfer  6 min
+
+######## potsdam  k = 8  Mon Oct 26 07:52:35 PM IST 2026
+GSD make | factor 8 | 1008 tiles | /home/priyanshu/outputs/gsd/potsdam_x8/val/img
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x8_SegEarth-OV3.npz
+     gate: eval.py 45.88 vs cache 45.88 -> ✅
+   FAIR | potsdam | SegEarth-OV3 | land cover A 53.21 B 55.96 C 60.06 | full A 45.91 C 51.72 | gate ok
+   SegEarth-OV3  15 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x8_SegEarth-OV.npz
+     gate: eval.py 26.74 vs cache 26.75 -> ✅
+   FAIR | potsdam | SegEarth-OV | land cover A 30.66 B 32.15 C 38.59 | full A 26.48 C 32.81 | gate ok
+   SegEarth-OV  71 min
+  cache meta: bg_idx=5
+GSD export | 1008 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/potsdam_x8_ConInfer.npz
+     gate: eval.py 21.81 vs cache 21.81 -> ✅
+   FAIR | potsdam | ConInfer | land cover A 25.82 B 25.79 C 27.00 | full A 22.31 C 23.28 | gate ok
+   ConInfer  5 min
+
+######## vaihingen  k = 1  Mon Oct 26 09:25:04 PM IST 2026
+GSD make | factor 1 | 398 tiles | /home/priyanshu/outputs/gsd/vaihingen_x1/val/img
+GSD make | factor 1 | 344 tiles | /home/priyanshu/outputs/gsd/vaihingen_x1/train/img
+  cache meta: bg_idx=5
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x1_SegEarth-OV3.npz
+G0 | k = 1 60.75 vs recorded 60.75 | ok
+     gate: eval.py 60.75 vs cache 60.75 -> ✅
+   FAIR | vaihingen | SegEarth-OV3 | land cover A 71.62 B 73.79 C 74.15 | full A 60.75 C 62.80 | gate ok
+   SegEarth-OV3  13 min
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x1_SegEarth-OV.npz
+     gate: eval.py 29.13 vs cache 29.13 -> ✅
+   FAIR | vaihingen | SegEarth-OV | land cover A 32.51 B 38.86 C 45.19 | full A 29.13 C 38.41 | gate ok
+   SegEarth-OV  53 min
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x1_ConInfer.npz
+     gate: eval.py 30.21 vs cache 30.21 -> ✅
+   FAIR | vaihingen | ConInfer | land cover A 35.45 B 37.08 C 39.58 | full A 30.21 C 33.47 | gate ok
+   ConInfer  5 min
+
+######## vaihingen  k = 2  Mon Oct 26 10:37:51 PM IST 2026
+GSD make | factor 2 | 398 tiles | /home/priyanshu/outputs/gsd/vaihingen_x2/val/img
+GSD make | factor 2 | 344 tiles | /home/priyanshu/outputs/gsd/vaihingen_x2/train/img
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x2_SegEarth-OV3.npz
+     gate: eval.py 59.07 vs cache 59.07 -> ✅
+   FAIR | vaihingen | SegEarth-OV3 | land cover A 69.72 B 72.37 C 73.25 | full A 59.07 C 62.07 | gate ok
+   SegEarth-OV3  12 min
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x2_SegEarth-OV.npz
+     gate: eval.py 26.82 vs cache 26.82 -> ✅
+   FAIR | vaihingen | SegEarth-OV | land cover A 30.76 B 36.66 C 42.86 | full A 26.82 C 36.41 | gate ok
+   SegEarth-OV  52 min
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x2_ConInfer.npz
+     gate: eval.py 27.25 vs cache 27.25 -> ✅
+   FAIR | vaihingen | ConInfer | land cover A 32.08 B 33.02 C 35.46 | full A 27.25 C 30.02 | gate ok
+   ConInfer  5 min
+
+######## vaihingen  k = 4  Mon Oct 26 11:49:04 PM IST 2026
+GSD make | factor 4 | 398 tiles | /home/priyanshu/outputs/gsd/vaihingen_x4/val/img
+GSD make | factor 4 | 344 tiles | /home/priyanshu/outputs/gsd/vaihingen_x4/train/img
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x4_SegEarth-OV3.npz
+     gate: eval.py 51.86 vs cache 51.86 -> ✅
+   FAIR | vaihingen | SegEarth-OV3 | land cover A 61.41 B 66.55 C 68.54 | full A 51.86 C 57.83 | gate ok
+   SegEarth-OV3  12 min
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x4_SegEarth-OV.npz
+     gate: eval.py 19.21 vs cache 19.21 -> ✅
+   FAIR | vaihingen | SegEarth-OV | land cover A 22.68 B 26.64 C 34.59 | full A 19.21 C 29.10 | gate ok
+   SegEarth-OV  53 min
+  cache meta: bg_idx=5
+GSD export | 398 tiles | /home/priyanshu/FreeTraining-OVSS/results/gsd/tiles/vaihingen_x4_ConInfer.npz
+     gate: eval.py 23.20 vs cache 23.20 -> ✅
+   FAIR | vaihingen | ConInfer | land cover A 27.50 B 27.43 C 31.18 | full A 23.20 C 26.32 | gate ok
+   ConInfer  6 min
+
+######## score, commit, push  Tue Oct 27 01:01:41 AM IST 2026
+# GSD as a hidden choice: scored (prereg/predict_gsd.md)
+
+Rung A: each pipeline at its published threshold, all subset tiles, scene-jackknife 95% intervals. Rung C: both levers on 200 calibration tiles, mean of 3 draws (fair_eval.py). Land cover = real-class mIoU.
+
+## Gates
+
+- G-t loveda: ✅ identical tiles, labels and classes at every level and pipeline
+- G0 loveda: ✅ SAM 3 k = 1 47.14 vs recorded 47.14
+- G-t potsdam: ⛔ classes differ at (8, 'ConInfer')
+- G-t vaihingen: ⛔ classes differ at (4, 'ConInfer')
+
+## Predictions
+
+| | measured | |
+|---|---|---|
+| G1 loveda | gap A +9.33 → +9.52 → +8.76 → +7.76 → +2.81; change -6.52 [-7.89, -5.15]; steps within +0.5: yes | ✅ |
+| G1 potsdam | a level or pipeline is missing | unscorable |
+| G2 loveda | gap A at 4.8 m: +2.81 [+1.19, +4.43] | ⛔ |
+| G3 loveda | gap C +5.78 → +6.04 → +5.34 → +5.98 → +5.96 | ⛔ |
+| G3 potsdam | rung C missing at a level | unscorable |
+| G1v vaihingen | Vaihingen not run or incomplete | unscorable |
+| G4 loveda | lever 1 (B − A, land cover, mean of draws) +1.28, +1.46, +1.52, +2.87, +6.15 | ✅ |
+| G4 potsdam | lever 1 (B − A, land cover, mean of draws) +0.56, +0.71, +1.39, +2.75 | ✅ |
+
+**Branch:** a gate failed: no prediction is read; fix and re-run with the bars unchanged
+
+## loveda: 835 tiles, 17 scenes
+
+| k | GSD (m) | SAM 3 A | SegEarth-OV A | ConInfer A | gap A (SAM 3 − SegEarth-OV) | gap C | SAM 3 C | SegEarth-OV C |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0.3 | 47.27 | 37.93 | 38.72 | +9.33 [+7.96, +10.71] | +5.78 | 49.14 | 43.36 |
+| 2 | 0.6 | 47.43 | 37.91 | 38.30 | +9.52 [+8.23, +10.81] | +6.04 | 49.70 | 43.65 |
+| 4 | 1.2 | 45.83 | 37.07 | 37.05 | +8.76 [+7.10, +10.42] | +5.34 | 48.55 | 43.21 |
+| 8 | 2.4 | 39.64 | 31.88 | 29.53 | +7.76 [+5.79, +9.74] | +5.98 | 44.20 | 38.22 |
+| 16 | 4.8 | 24.17 | 21.36 | 15.58 | +2.81 [+1.19, +4.43] | +5.96 | 33.26 | 27.30 |
+

@@ -261,12 +261,16 @@ def dataset(config):
 
 def class_names(config):
     """One class per LINE of the config's prompt file; commas separate synonyms of that class
-    (`building,house` is one class). The first synonym names it. No fallback: refuse instead."""
+    (`building,house` is one class). The first synonym names it. No fallback: refuse instead.
+    SegEarth-OV3 configs call the file `classname_path`; SegEarth-OV (CLIP) configs `name_path`."""
     from mmengine.config import Config
-    path = Config.fromfile(config).model.get('classname_path')
+    m = Config.fromfile(config).model
+    keys = [k for k in ('classname_path', 'name_path') if m.get(k)]
+    path = m.get(keys[0]) if keys else None
     if not path or not Path(path).is_file():
-        raise SystemExit(f'⛔ cannot read the class list: classname_path={path!r} '
-                         f'(run from ~/SegEarth-OV-3, where the config paths are relative)')
+        raise SystemExit(f'⛔ cannot read the class list: {keys[0] if keys else "classname_path / name_path"}='
+                         f'{path!r} from {config} (config paths are relative: run from the clone that owns '
+                         f'the config, ~/SegEarth-OV-3 or ~/SegEarth-OV)')
     names = [l.split(',')[0].strip() for l in Path(path).read_text().splitlines() if l.strip()]
     if not names:
         raise SystemExit(f'⛔ {path} is empty')
