@@ -197,3 +197,9 @@ recorded tuned rule at 5 tiles. Not taken: training Stage B's learned words at 5
 "The advice, tested on OpenEarthMap"); A3 failed, so the 25-tile advice says that the plain fine-tune did about as well there. Not taken: calling LoRA the best use on
 this dataset (its lead over FT and FTS is not resolved); leaving out `water`, which would resolve it (chosen after the result, `A3_CAUSE.md`); a further
 seed or rate on these tiles (excluded in the pre-registration).
+
+67. Frozen memory as a fourteenth use (1 Jan 2027, `prereg/predict_frozen_memory.md`, 3 of 5): rewritten independently of the other assistant's code and tested on draws 3-9. Reported beside the thirteen uses,
+not inside Table III: a column from draws 0-2 would show +4.14 on LoveDA with five tiles, which seven new draws turned into -2.80. Not taken: fitting k, temperature or the fusion weight (a new method); the other
+assistant's OpenEarthMap scores (not re-run); any claim that the method is ours (DINO-KNN, kNN-CLIP).
+68. Points in place of tiles (descriptive, 1 Jan 2027): recorded fits re-scored on the main table's 300 evaluation tiles; one sentence in Limitations and a supplement table, not a recommendation, because it concerns the
+tuned rule, which is not the use we advise, and because no human was timed.

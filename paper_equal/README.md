@@ -15,6 +15,10 @@ dataset-budget cells (the generator stops if this changes).
 **OpenEarthMap test of the advice (24 Dec):** Sec. V-H and the supplement; numbers from `python scripts/make_oem_macros.py` (self-test `--check`; segov3 or coninfer
 Python), then `scripts/make_round_macros.py`.
 
+**Frozen memory and points (1 Jan 2027):** Sec. V-D, Table IV, supplement Sec. "Frozen memory" and Table "points"; numbers from `python scripts/make_memory_macros.py` (`--check`), then
+`scripts/make_round_macros.py`; pre-registration `prereg/predict_frozen_memory.md`, scorecard `results/frozen_memory/SCORECARD.md`. The headline of thirteen uses is unchanged; this is a fourteenth, added later. Also
+corrected: "we found no study" (Tarif et al., arXiv 2612.37845, compare two of the uses), "whatever the use" (regions), "all experiments were pre-registered".
+
 **Second base model (23 Dec):** Sec. V-G and supplement S12; numbers from `python scripts/make_clip_macros.py` (self-test `--check`; needs the
 `coninfer` or `segov3` Python), then `make_round_macros.py`.
 `supplement.tex` holds the tables and checks the main text summarises. `RESPONSE.md` answers the external reviews.

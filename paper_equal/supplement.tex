@@ -34,6 +34,7 @@
 \input{numbers_tgrs}
 \input{numbers_clip}
 \input{numbers_oem}
+\input{numbers_memory}
 \graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -1187,6 +1188,12 @@ count: 1000 points as five per tile on 200 tiles beat forty per tile on 25 tiles
 \eqPtSpreadPots{}, \eqPtSpreadVaih{} and \eqPtSpreadDlr{} on LoveDA, Potsdam, Vaihingen and DLRSD. The points are
 simulated from dense masks, so this says nothing about annotation time.
 
+The shares above are fractions of a gain, measured on all evaluation tiles. Table~\ref{tab:s_points} answers a plainer question on the 300 evaluation tiles
+of the main comparison: how many points lose at most one point of mIoU against 200 dense tiles? The recorded fits were re-scored; this is descriptive and had no
+prediction. With 3,000 points the mean loss is below one point on every dataset (at most \ptThreeWorstMean{}), but only \ptThreeWithin{} of \ptThreeFits{} single samples stay within it. With
+10,000 points \ptTenWithin{} of \ptTenFits{} do. This concerns the tuned rule only. We did not adapt SAM~3 on points.
+\input{tab_points}
+
 
 % =====================================================================
 \section{The five label-free routes in full}
@@ -1738,6 +1745,35 @@ matches both and was run on the first draw only.
 classes are split by position modulo three; the choice at position one is the one used elsewhere in this paper.
 \input{tab_tgrs_held}
 
+\section{Frozen memory}
+\label{sec:s_memory}
+This use was added after the main study; the main text reports it in Sec.~\ref{M-sec:memory}.
+
+\paragraph{Method} A tile is resized to \(512\times512\) and encoded by a frozen DINOv3 ViT-L/16 with its released satellite weights, which gives \(32\times32\) patch
+features. For each labelled patch we store the feature, scaled to unit length, and the share of each class among its labelled pixels. A query patch takes the 20 stored patches with the highest cosine
+similarity and averages their class shares with weights \(\mathrm{softmax}(\cos/0.04)\). The vote is upsampled bilinearly and added to \(s_c/(\max_k s_k+\tau)\), where \(s\) are the zero-label scores and
+\(\tau\) is the published threshold; the catch-all counts at least \(\tau\). The class with the highest sum wins. Without any stored patch this is the zero-label model. The number of neighbours, the
+temperature and the equal weights were set once and never fitted. The parts are known from DINO-KNN and kNN-CLIP.
+
+\paragraph{What was predicted} A first implementation had been scored on draws 1 to 3 without a registered prediction. We then rewrote the method independently, fixed five predictions
+(\texttt{predict\_frozen\_memory.md}), and scored draws 4 to 10, on which it had not been run with all classes labelled. The zero-label counts repeat the record exactly on all 50 dataset-draws, and the two
+implementations agree within 0.1 points on draws 1 to 3. On these seven draws only the zero-label model, the tuned rule and frozen fusion had been recorded, so the comparison with
+adapted models rests on draws 1 to 3.
+
+\paragraph{Results} Table~\ref{tab:s_memory} gives every cell. Three predictions held: with 25 tiles the memory beats the zero-label model on \nw{\fmGainN} datasets; with 5 tiles it falls below it on DLRSD
+(\fmDlrNewV{} \fmDlrNewVCI); and it loses more on unlabelled classes than the fine-tune (Table~\ref{tab:s_memheld}). Two failed. We predicted that its gain on LoveDA with 5 tiles would hold; it was
+\fmLoveOldV{} \fmLoveOldVCI{} on draws 1 to 3 and \fmLoveNewV{} \fmLoveNewVCI{} on draws 4 to 10, positive on \nw{\fmLoveNewPosV} of seven. We predicted that with 25 tiles it would beat the tuned rule on four datasets; it did
+on \nw{\fmTunedN} (UAVid \fmTunedUav).
+
+\paragraph{Cause} No fault was found in the code: the rule that picks the tiles of draws 4 to 10 also gives the released tiles of draws 1 to 3. The memory outvotes classes that the tiles barely show. On LoveDA with five
+tiles, a class with less than 1\% of the labelled pixels loses \fmThinLove{} IoU on average (\fmThinLoveN{} cases); the others change by \fmRestLove. On DLRSD, \fmAbsentDlrN{} class-draws have no labelled pixel in five
+tiles and lose \fmAbsentDlr{} on average.
+
+\paragraph{Unlabelled classes} A class without labels gets no votes, so it can lose pixels and never gain one. Deferral therefore restores its zero-label mask exactly, which we checked on every tile. With deferral, the
+memory leads the fine-tune with deferral on the labelled classes on LoveDA only (last column of Table~\ref{tab:s_memheld}).
+\input{tab_memory_full}
+\input{tab_memory_held}
+
 \section{Predictions that failed}
 \label{sec:s_failed}
 We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
@@ -1783,7 +1819,9 @@ would still add to a fine-tune on four of six merged-class cells, and on UAVid w
 labelled ones at most one point; they lowered both (\tgSpecNever{} and \tgSpecNeverLab{}). We tried one more repair for LoRA on the
 never-labelled unit, deferring every pairwise comparison with a never-labelled class to the zero-label model instead of
 the pixel's decision, and predicted that it would beat deferral in H on three datasets and reach half of the
-hindsight mixture's room; it changed H by \tgPairLo{} to \tgPairHi{} and did neither. The cause of
+hindsight mixture's room; it changed H by \tgPairLo{} to \tgPairHi{} and did neither. We predicted that the frozen memory's gain on LoveDA
+with five tiles would hold on new draws; it became a loss. We also predicted that with 25 tiles the memory would beat the tuned rule on four datasets; it did on
+\nw{\fmTunedN} (Sec.~\ref{sec:s_memory}). The cause of
 each failure is written in the released results; for the failures from the three-seed study on, no code fault was found. In each case the pre-registered consequence was applied, and no second variant was tried on the same
 unit.
 
@@ -1831,7 +1869,7 @@ fine-tuning (\texttt{predict\_sam3ft\_scope.md}, \texttt{predict\_sam3ft\_neg.md
 \texttt{predict\_sam3ft\_anchor25.md}), LoRA fused with the network (\texttt{predict\_sam3ft\_lrs.md}), the
 name-similarity test (\texttt{predict\_yan\_sc.md}), the deeper
 fine-tune fused (\texttt{predict\_sam3ft\_ftes.md}), LoRA (\texttt{predict\_sam3ft\_lora.md}), an example-image
-method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}, \texttt{predict\_oem\_confirm.md}) and the labelling times
+method (\texttt{predict\_fss\_sam3.md}), OpenEarthMap (\texttt{predict\_oem\_equal.md}, \texttt{predict\_oem\_confirm.md}), the frozen memory (\texttt{predict\_frozen\_memory.md}) and the labelling times
 (\texttt{predict\_label\_time.md}), the specification after fine-tuning
 (\texttt{predict\_spec\_ft.md}), pair-isolated deferral (\texttt{predict\_pair\_iso.md}), training seeds
 (\texttt{predict\_seeds3.md}),

@@ -47,6 +47,7 @@
 \input{numbers_tgrs}
 \input{numbers_clip}
 \input{numbers_oem}
+\input{numbers_memory}
 \input{numbers_round}
 
 \newcommand{\best}[1]{\textbf{#1}}
@@ -73,19 +74,18 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 \maketitle
 
 \begin{abstract}
-Foundation models such as SAM~3 can now map aerial images from class names alone. In practice, a mapping team can often
-label a few image tiles as well, but we found no study that compares what those labels are best spent on: the decision
+Foundation models such as SAM~3 can now map aerial images from class names alone. A mapping team can often
+label a few image tiles as well, but we found no study that compares all the ways to spend those labels: on the decision
 thresholds, the prompts, a small extra network, or the foundation model itself. Here we compare thirteen uses of the same
-labelled tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the resulting advice on a sixth. Three
-findings stand out. First, adapt the model: an adapted SAM~3 is the best use of the labels in \tgBestWins{} of
+labelled tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the advice on a sixth. First, adapt the model: an adapted SAM~3 is the best use of the labels in \tgBestWins{} of
 \tgBestCells{} comparisons, and with 25 tiles the best adapted model gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
 of mean intersection over union over using no labels. Second, protect what was not labelled: adaptation makes the model forget classes
 that nobody labelled, in \tgHeldFTHarmN{} of \tgHeldCells{} tests, and letting the original model decide those classes repairs
-the loss without retraining. Third, label where you map: on one dataset, tiles taken from a single region gave SAM~3 no gain
-elsewhere, whatever the use. On a weaker base model, CLIP, adaptation again beats tuning and again needs this protection,
+the loss without retraining. Frozen weights are no protection: a memory of labelled patches, which trains nothing, loses
+more of these classes than fine-tuning. Third, label where you map: on one dataset, tiles from a single region gave SAM~3 no gain
+elsewhere in any use we compared. On a weaker base model, CLIP, adaptation again beats tuning and again needs this protection,
 but a small network alone often does better. None of five label-free substitutes matched 25 labelled tiles. We release the tiles,
-splits, scores and scorer as a benchmark, so that a new method can be compared on equal labels. All experiments were
-pre-registered, and we report the predictions that failed.
+splits, scores and scorer as a benchmark. Predictions were fixed before the runs, with the exceptions marked, and we report those that failed.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -132,20 +132,22 @@ label is needed.
 Between these extremes lies a practical case: a team can label a few tiles of the area it wants to map, but not thousands.
 Most of the work we found passes over it. One line of work keeps the no-label setting and improves the prompts or the
 use of context. Another trains on a full labelled benchmark, with thousands of images \cite{aeroseg2025}. A few recent
-papers do use a few labels with SAM~3, but each proposes one use and compares it with using no labels: new input tokens for a
+papers do use a few labels with SAM~3, but most propose one use and compare it with using no labels: new input tokens for a
 class word \cite{heo2026textinv}, a correction to its embedding \cite{m2c2026}, or fine-tuning for one target class
-\cite{blushtein2025sam3ft}.
+\cite{blushtein2025sam3ft}. One concurrent study compares two uses, fine-tuning and fusion with a small network, for single plant
+targets \cite{tarif2026plants}.
 
 A user with 25 labelled tiles must choose between all of these. The same tiles could set the decision thresholds, improve
-the prompts, train a small network, or adapt SAM~3 itself (Fig.~\ref{fig:teaser}). We found no study that compares these uses
-on the same labels. This paper is that study. We fix the labelled tiles, the evaluation tiles and the scoring, and change only
+the prompts, train a small network, or adapt SAM~3 itself (Fig.~\ref{fig:teaser}). We found no study that compares all of these
+uses on the same labels, for a full set of land-cover classes. This paper is that study. We fix the labelled tiles, the evaluation tiles and the scoring, and change only
 how the labels are used. We find:
 \begin{enumerate}
 \item \textbf{Adapt the model.} An adapted SAM~3 is the best use of the labels in \tgBestWins{} of \tgBestCells{}
       combinations of dataset and budget. In the last one, no use of the labels helps. Which form of adaptation wins depends on
       the dataset (Secs.~\ref{sec:adapt} and~\ref{sec:ft25}).
-\item \textbf{Protect what you did not label.} Adaptation lowers the scores of classes that nobody labelled. Letting
-      the original model decide those classes restores them, with no retraining (Sec.~\ref{sec:unlab}).
+\item \textbf{Protect what you did not label.} Adaptation lowers the scores of classes that nobody labelled. So does a memory of
+      labelled patches that leaves every weight frozen. Letting the original model decide those classes restores them, with no
+      retraining (Secs.~\ref{sec:unlab} and~\ref{sec:memory}).
 \item \textbf{Label where you map.} Tiles from one region did not help SAM~3 in another. Tiles spread over the map are worth more than
       tiles from one area (Sec.~\ref{sec:region}).
 \end{enumerate}
@@ -155,7 +157,7 @@ model is weak, a small network trained on the same tiles is often better than th
 \paragraph*{Contributions}
 (1)~An equal-label benchmark for adapting SAM~3 to remote-sensing maps: labelled tiles in nested budgets, fixed evaluation tiles,
 per-tile results, and a scorer. A new method can be compared with ours without rerunning anything. (2)~A controlled comparison of
-thirteen uses of the same labels on five datasets, with a sixth as a check and the main uses repeated on a second base model. (3)~A measurement of what adaptation costs the
+thirteen uses of the same labels on five datasets, with a sixth as a check, a fourteenth use added later, and the main uses repeated on a second base model. (3)~A measurement of what adaptation costs the
 classes nobody labelled, and of the repairs that win them back. The tools we compare are prior work; we claim no new
 network, loss or training recipe.
 
@@ -187,8 +189,14 @@ two input tokens per class, M\(^2\)C \cite{m2c2026} learns a correction to the w
 \cite{sam3}; Blushtein-Livnon et al.\ \cite{blushtein2025sam3ft} fine-tune it for single targets such as buildings or solar
 panels; Kazakov et al.\ \cite{kazakov2026sam3adapt} compare full fine-tuning with low-rank adapters \cite{hu2021lora} on full
 training sets; others adapt it for medical images or structural defects \cite{nagaraju2026medsam3,malaisree2026sam3lora}. That
-adaptation helps is thus known. What is missing is a comparison with the frozen uses on the same few tiles, for a full set of
-classes, including the classes that were left unlabelled.
+adaptation helps is thus known. Closest to our question, Tarif et al.\ \cite{tarif2026plants} compare fine-tuning SAM~3 with fusing it with a
+small network, on 1 to 50 labelled plant images with one target class each; neither route won everywhere. What is missing is a comparison of
+all these uses on the same few tiles, for a full set of classes, including the classes that were left unlabelled.
+
+\paragraph*{Memories of labelled patches}
+A frozen image encoder can also label new images by looking up similar labelled patches. DINO-KNN \cite{alasmawi2026dinoknn} does this with
+DINOv3 \cite{dinov3} for several classes at once and improves as labelled images are added. kNN-CLIP \cite{gui2024knnclip} adds such a memory
+to an open-vocabulary model. We test the idea beside SAM~3 in Sec.~\ref{sec:memory}.
 
 \paragraph*{Combining models, and forgetting}
 FoMA \cite{foma2024} fuses a foundation model with a small network for few-shot remote sensing. Losing old classes while learning
@@ -248,7 +256,8 @@ interval contains zero. The supplement gives every interval, and the scores with
 
 \paragraph*{Pre-registration}
 Before each experiment we committed a file with its predictions, the bar for each, and what follows from a failure. Each run
-first had to reproduce a recorded number, or stop. Several predictions failed; we name the important ones where they matter and list
+first had to reproduce a recorded number, or stop. There are two exceptions. The first three draws of the frozen memory (Sec.~\ref{sec:memory}) were
+scored before its predictions were written, and results marked as descriptive had no prediction. Several predictions failed; we name the important ones where they matter and list
 all of them in supplement Sec.~\ref{sec:s_failed}.
 
 % =====================================================================
@@ -503,12 +512,32 @@ which use the unlabelled pixels as negative examples or tie them to the original
 on others. A user can also avoid the problem: frozen fusion keeps unlabelled classes if the network may not override them. The
 practical advice is short. Label every class you need. If you cannot, defer to the original model for the rest.
 
+\subsection{A frozen memory trains nothing, but protects nothing either}
+\label{sec:memory}
+
+\input{tab_memory}
+
+Is it the training that makes the model forget? After the main study we added a use without any training. It stores every labelled patch with its
+frozen DINOv3 feature \cite{dinov3}. A patch of a new tile looks up its 20 most similar stored patches, and their classes vote. The vote is added to the scores
+of the zero-label model. The parts are known \cite{alasmawi2026dinoknn,gui2024knnclip}; we changed no setting. It needs a second foundation model at test time.
+
+\paragraph*{With all classes labelled}
+With 25 tiles the memory is a useful frozen option. On seven new draws of tiles, it beats the zero-label model by \rpfmGainLo{} to \rpfmGainHi{} points, clearly
+on \nw{\fmGainN} of five datasets (Table~\ref{tab:memory}). It is above frozen fusion on LoveDA and DLRSD and below it on the other three. It matches LoRA on LoveDA and stays
+\rpfmLoraLo{} to \rpfmLoraHi{} points behind it elsewhere. With five tiles it is not dependable. On LoveDA, three draws gave a gain of \rpfmLoveOldV{} points; seven new draws gave a
+loss of \rnfmLoveNewV{}. We had predicted that the gain would hold. The cause is thinly labelled classes: other classes outvote them.
+
+\paragraph*{With some classes unlabelled}
+The same happens, in full, to a class without labels. With a third of the classes unlabelled, the memory scores below the fine-tune on those classes in all \fmHeldN{} tests.
+On LoveDA they fall from at least \fmHeldLoveZeroLo{} IoU to at most \fmHeldLoveHi{}. No weight has changed; the labelled classes simply receive extra votes and take the pixels. Deferral restores the unlabelled classes exactly.
+Forgetting is thus not only a matter of changed weights. Any use that raises the scores of the labelled classes alone can cause it.
+
 \subsection{Labels must come from the area to be mapped}
 \label{sec:region}
 
 So far, labelled and evaluation tiles came from the same kind of area. What if a team labels one place and maps another? We
-tested this on LoveDA by taking all labels from one connected region and evaluating on the other regions. With SAM~3, nothing we tried
-beat the zero-label model. With 25 tiles the fine-tune lost \rnftRegPAXXV{} points, frozen fusion \rnrvRegFusedXXV{} and the tuned rule
+tested this on LoveDA by taking all labels from one connected region and evaluating on the other regions. With SAM~3, none of the uses we compared
+beat the zero-label model on average. With 25 tiles the fine-tune lost \rnftRegPAXXV{} points, frozen fusion \rnrvRegFusedXXV{} and the tuned rule
 \rnrvRegTunedXXV{}; with 200 tiles the fine-tune still gained nothing. Each region is either rural or urban, and the models learned
 the look of the region they saw.
 
@@ -622,7 +651,8 @@ For a user who has SAM~3 and a new area to map, our results suggest:
       fine-tune did about as well.
 \item \textbf{With about 200 tiles,} use LoRA, or fuse the fine-tune with a small network. Try both if you can: each wins on some
       datasets.
-\item \textbf{If some classes stay unlabelled,} keep the original model and let it decide those classes.
+\item \textbf{If you cannot train at all,} 25 tiles can still help as a frozen memory (Sec.~\ref{sec:memory}). Do not use it with 5.
+\item \textbf{If some classes stay unlabelled,} keep the original model and let it decide those classes, even when nothing is trained.
 \end{enumerate}
 If the base model is weaker than SAM~3, train the small network first. In our tests with CLIP and 25 tiles, fusing it with the adapted model
 helped on three datasets of five.
@@ -648,11 +678,18 @@ order among the adapted models could change.
 \paragraph*{Few scenes, and one seed at two budgets}
 Potsdam, Vaihingen and UAVid have only \eqNscenesPots{}, \eqNscenesVaih{} and \eqNscenesUav{} evaluation scenes, so their
 intervals are wide. We repeated the training with three seeds at 25 tiles only. Small differences at 5 and 200 tiles should not be read as
-rankings.
+rankings. Three draws can also mislead: at five tiles, the frozen memory's gain on LoveDA turned into a loss on seven further draws
+(Sec.~\ref{sec:memory}). The other uses were not repeated on further draws at five tiles.
 
 \paragraph*{Tiles are not hours}
 We count labels in tiles, and tiles differ. A LoveDA tile holds \rvTilePxLove{} million labelled pixels, a DLRSD tile
-\rvTilePxDlr{} million. We did not measure annotation time; the release includes a tool for it.
+\rvTilePxDlr{} million. Nor must a tile be labelled densely. For the tuned rule, 3,000 labelled points spread over the 200 tiles come within one point of the dense labels
+on average on every dataset (the worst single sample loses \rnptThreeWorst{}; supplement Table~\ref{tab:s_points}). The points were simulated from dense masks, and we did not test them for
+adaptation. We did not measure annotation time; the release includes a tool for it.
+
+\paragraph*{Labels from one region}
+The region test compares the uses of Table~\ref{tab:uses}. In a later descriptive check, averaging the scores of the original and the fine-tuned model was above the original on
+two of the three regions. We have not confirmed it.
 
 \paragraph*{Unlabelled classes remain hard}
 Deferral restores what the original model knew, and no more. A search with hindsight shows room for a better mixture of the two models
@@ -667,7 +704,7 @@ adapted SAM~3 beat new thresholds, better prompts, example images and a separate
 graphics card.
 
 Two conditions come with this advice. The labels must come from the area to be mapped, and the classes left unlabelled must be protected, because
-adaptation makes the model forget them. A simple rule, deferring to the original model on those classes, does so without retraining. Both the
+adaptation makes the model forget them, and so does a frozen memory. A simple rule, deferring to the original model on those classes, does so without retraining. Both the
 gain over tuning and this cost appeared again on CLIP, where the adapted model also needed a small network beside it. How to
 adapt a promptable model without this loss is, in our view, the most useful question left open. The benchmark can test the answers.
 
