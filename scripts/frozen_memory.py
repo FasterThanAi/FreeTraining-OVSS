@@ -161,15 +161,24 @@ def iou(c, real):
     return 100 * np.mean(d[..., real] / np.maximum(u[..., real], 1), -1)
 
 
+_SC = {}
+
+
 def scene_of(ds, t):
-    if ds == 'loveda':
-        global _BLOCK
-        try:
-            _BLOCK
-        except NameError:
-            _BLOCK = json.loads((ROOT / 'results/loveda_blocks/scene_map_block4.json').read_text())['map']
-        return _BLOCK[t]
-    return '_'.join(t.split('_')[:{'potsdam': 2, 'uavid': 1, 'vaihingen': 1}[ds]]) if ds != 'dlrsd' else t
+    """The paper's scenes (prompt_stageb.scene_keys), checked against the released split files. A first version read UAVid's seven parts as one scene (fixed before
+    any interval was reported)."""
+    if ds not in _SC:
+        import prompt_stageb as sb
+        J = json.loads((ROOT / 'benchmark/splits' / (ds + '.json')).read_text())
+        for d in J['draws']:
+            k = list(d['scene'])
+            if list(map(str, sb.scene_keys(ds, k))) != [str(d['scene'][x]) for x in k]:
+                raise SystemExit('G-scene: %s: scenes differ from the released splits' % ds)
+        _SC[ds] = {}
+    if t not in _SC[ds]:
+        import prompt_stageb as sb
+        _SC[ds][t] = str(sb.scene_keys(ds, [t])[0])
+    return _SC[ds][t]
 
 
 def boot(A, B, tiles, ds, cols, scene=None, n=2000):
