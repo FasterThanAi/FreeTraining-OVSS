@@ -51,3 +51,12 @@ Fine-tune 7.2 h, LoRA 9.4 h, learned words 5.5 h, G-rep about 0.5 h, loading and
 words, dataset by dataset; a stopped run continues where it ended. Disk: under 50 MB, no weights kept.
 
 Files: `scripts/five_draws.py`, `scripts/run_five_draws.sh`; outputs `~/fable_outputs/five_draws/`; results `results/five_draws/`.
+
+## Amendment A1 (1 Jan, after G-rep stopped the run; no new draw trained)
+G-rep: fine-tune +0.44 and LoRA +0.29 pass; learned words -1.80 (67.56 against 69.36) fails its limit of 1.5. Checked so far: same five tiles, same seed, zero start, code unchanged since the record except two switches that are off; the training loss already differs in the first 50 steps. The limit came from the noise of the fine-tune; the noise of learned words at 5 tiles was never measured.
+
+Test, read by this rule, written before it runs (Potsdam draw 1, about 1 h): the November weights scored today (probe); the original code of commit 656b4da, unchanged, three times; the wrapper three times more.
+- **Scoring fault**: the probe is more than 0.05 from the record. Stop, find it.
+- **Wrapper fault**: the mean of the original code's three reruns differs from the mean of the wrapper's four runs by more than 1.0. Stop, find it.
+- **Training noise (limit too tight)**: neither, and the original code's own reruns also spread: the range over its runs, the record included, is at least 1.5. Then learned words pass G-rep, the noise is stated wherever the paper uses this arm at 5 tiles, and the run continues with all predictions, seeds and consequences unchanged.
+- **Anything else** (for example both codes agree with each other and not with the record): unexplained; the learned-words arm waits and the user is told. Fine-tune and LoRA passed their gate and may run.
