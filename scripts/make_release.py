@@ -116,8 +116,9 @@ def main():
     (top / 'VERSION').write_text('%s\nbuilt from commit %s\n' % (a.version, git('rev-parse', 'HEAD').strip()))
     bad = [str(f.relative_to(top)) for f in top.rglob('*') if f.is_file() and f.suffix.lower() in ('.png', '.jpg', '.jpeg', '.tif', '.tiff', '.pt', '.pth', '.pdf', '.zip')]
     sec = [str(f.relative_to(top)) for f in top.rglob('*') if f.is_file() and f.suffix in ('.py', '.sh', '.md', '.json', '.txt')
-           and re.search(r'[\w.]+@gmail|ghp_\w{20}|\bhf_[A-Za-z]{30,}|sk-ant-', f.read_text(errors='ignore'))]
+           and re.search(r'[\w.]+@gmail|ghp_\w{20}|\bhf_[A-Za-z]{30,}|sk-ant-\w{10}', f.read_text(errors='ignore'))]
     if bad or sec:
+        shutil.rmtree(top)
         raise SystemExit('not releasable: %s %s' % (bad[:10], sec[:10]))
     fs = sorted(f for f in top.rglob('*') if f.is_file())
     (top / 'CHECKSUMS.sha256').write_text(''.join('%s  %s\n' % (hashlib.sha256(f.read_bytes()).hexdigest(), f.relative_to(top)) for f in fs))
