@@ -219,6 +219,6 @@ visible placeholder until then.
 5 tiles against textual inversion (+0.91 [-0.31, +2.18]). The same standard as row 70. Found by our own check after the external review.
 76. Five tiles on seven further draws (1 Jan 2027, `prereg/predict_five_draws.md`, V1-V7): fine-tune, LoRA and learned words, recorded recipes. Why the primary interval resamples draws and scenes: the frozen memory's
 interval on three draws covered scenes only and missed that the draw decided the sign. Not taken: textual inversion, ConceptBank, the network and fusion on these draws (cost); new random draws (no recorded comparators).
-77. External review of 2 Jan 2027, corrections A-C, each recomputed first. (A) The headline says "every non-adapted use", and the clear count moves from the abstract to the results, with two checks free of choosing the winner
+77. External review of 1 Jan 2027, corrections A-C, each recomputed first. (A) The headline says "every non-adapted use", and the clear count moves from the abstract to the results, with two checks free of choosing the winner
 afterwards (`scripts/headline_ci.py`): the choice repeated in every resample (13 of 15, the same cells) and LoRA alone (best in 12, clear in 11). Row 75's wording is replaced. (B) Deferral on labelled classes: 26 of 30 lose no
 more than 0.5 or gain; within 0.5 either way it is 10 of 30. (C) Table I separates eligible from scored tiles and gives the pixel stride. No result changed.
