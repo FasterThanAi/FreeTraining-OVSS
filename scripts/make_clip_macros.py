@@ -76,9 +76,13 @@ def build():
     if not all(C3['potsdam_%s_25' % k]['without_small'][1] > 0 for k in ('FT', 'LR')):
         raise SystemExit('the text says that without cars adapted CLIP beats the network on Potsdam')
     U = J['U_change']
+    UC = load('results/clip_base/unlabelled_ci.json')
     M['clCells'] = str(len(U['FT_X']))
     for k in ('FT', 'LR'):
-        M['cl%sHarmN' % k] = str(sum(v < 0 for v in U[k + '_X'].values()))
+        M['cl%sHarmN' % k] = str(sum(v < 0 for v in U[k + '_X'].values()))          # mean below zero
+        M['cl%sHarmCIN' % k] = str(sum(v[2] < 0 for v in UC[k + '_X'].values()))    # interval below zero
+        if any(abs(UC[k + '_X'][c][0] - v) > 0.005 for c, v in U[k + '_X'].items()):
+            raise SystemExit('unlabelled_ci.json and clip_base.json disagree')
         M['cl%sDefN' % k] = str(sum(v >= -1 for v in U[k + '_DX'].values()))
         lohi('cl%sDefU' % k, list(U[k + '_DX'].values()))
     M['clHarmWorst'] = sg(min(v for k in ('FT', 'LR') for v in U[k + '_X'].values()))

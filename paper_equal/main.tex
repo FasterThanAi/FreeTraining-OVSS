@@ -74,18 +74,18 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 \maketitle
 
 \begin{abstract}
-Foundation models such as SAM~3 can now map aerial images from class names alone. A mapping team can often
-label a few image tiles as well, but we found no study that compares all the ways to spend those labels: on the decision
-thresholds, the prompts, a small extra network, or the foundation model itself. Here we compare thirteen uses of the same
+Foundation models such as SAM~3 can map aerial images from class names alone. A mapping team can
+also label a few image tiles, but we found no study that compares all the ways to spend those labels: on the decision
+thresholds, the prompts, a small extra network, or the foundation model itself. We compare thirteen uses of the same
 labelled tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the advice on a sixth. First, adapt the model: an adapted SAM~3 is the best use of the labels in \tgBestWins{} of
 \tgBestCells{} comparisons, and with 25 tiles the best adapted model gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
-of mean intersection over union over using no labels. Second, protect what was not labelled: adaptation makes the model forget classes
-that nobody labelled, in \tgHeldFTHarmN{} of \tgHeldCells{} tests, and letting the original model decide those classes repairs
-the loss without retraining. Frozen weights are no protection: a memory of labelled patches, which trains nothing, loses
+of mean intersection over union over no labels. Second, protect what was not labelled: fine-tuning lowered the mean score of classes
+that nobody labelled in \tgHeldFTNegN{} of \tgHeldCells{} tests, with the 95\% interval below zero in \tgHeldFTHarmN, and letting the original model decide those classes repairs
+the loss without retraining. A memory of labelled patches, which trains nothing, loses
 more of these classes than fine-tuning. Third, label where you map: on one dataset, tiles from a single region gave SAM~3 no gain
-elsewhere in any use we compared. On a weaker base model, CLIP, adaptation again beats tuning and again needs this protection,
-but a small network alone often does better. None of five label-free substitutes matched 25 labelled tiles. We release the tiles,
-splits, scores and scorer as a benchmark. Predictions were fixed before the runs, with the exceptions marked, and we report those that failed.
+elsewhere in any use we compared. On CLIP, a weaker base model, adaptation again beats tuning and needs this protection,
+but a small network alone often does better. None of five label-free substitutes matched 25 labelled tiles. We release the
+splits, scores and scorer. Predictions were fixed before the runs, with marked exceptions, and failures are reported.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -228,6 +228,7 @@ regions; we use it at 5 and 25 tiles to check the main result and the advice.
 \begin{table}[t]\centering\small
 \caption{The datasets. Tiles and scenes: one draw's evaluation set. A scene is the large image, video or region that a tile was cut from.}
 \label{tab:data}
+\setlength{\tabcolsep}{3.5pt}\small
 \begin{tabular}{lrrl}
 \toprule
 dataset & tiles & scenes & what makes it different \\
@@ -486,9 +487,9 @@ to map water. Does the model keep the classes that were not labelled? To find ou
 their pixels in training, and measured them afterwards.
 
 \paragraph*{The loss}
-The model does not keep them. After fine-tuning on 25 tiles, the unlabelled classes fall below the zero-label model in \tgHeldFTHarmN{} of
-\tgHeldCells{} tests: five datasets, each with three different choices of unlabelled classes (Fig.~\ref{fig:tradeoff}). LoRA, the strongest
-model above, forgets more: with three draws and one fixed choice of classes, it loses \rnlrULoseLo{} to \rnlrULoseHi{} points more than the fine-tune on \lrULoseN{}
+The model does not keep them. After fine-tuning on 25 tiles, the mean IoU of the unlabelled classes is below the zero-label model in \tgHeldFTNegN{} of
+\tgHeldCells{} tests, with the 95\% interval below zero in \tgHeldFTHarmN. The tests are five datasets, each with three different choices of unlabelled classes (Fig.~\ref{fig:tradeoff}).
+For LoRA, the strongest model above, every interval is below zero. It also forgets more: with three draws and one fixed choice of classes, it loses \rnlrULoseLo{} to \rnlrULoseHi{} points more than the fine-tune on \lrULoseN{}
 datasets. We had expected the opposite, because LoRA forgets less than fine-tuning in language models \cite{biderman2024lora}. With 200 tiles the loss
 remains, up to \rnftUnseenRLo{} points on Vaihingen. Learned words, which leave the weights alone, cost at most half a point.
 
@@ -536,7 +537,7 @@ on \nw{\fmGainN} of five datasets (Table~\ref{tab:memory}). It is above frozen f
 loss of \rnfmLoveNewV{}. We had predicted that the gain would hold. The cause is thinly labelled classes: other classes outvote them.
 
 \paragraph*{With some classes unlabelled}
-The same happens, in full, to a class without labels. With a third of the classes unlabelled, the memory scores below the fine-tune on those classes in all \fmHeldN{} tests.
+The same happens, in full, to a class without labels. With a third of the classes unlabelled, the memory scores below the fine-tune on those classes in all \fmHeldN{} tests (95\% interval below zero in \fmHeldCI).
 On LoveDA they fall from at least \fmHeldLoveZeroLo{} IoU to at most \fmHeldLoveHi{}. No weight has changed; the labelled classes simply receive extra votes and take the pixels. Deferral, here with the memory's decision on every other pixel, restores the unlabelled classes exactly.
 Forgetting is thus not only a matter of changed weights. Any use that raises the scores of the labelled classes alone can cause it.
 
@@ -607,8 +608,8 @@ set (supplement Sec.~\ref{sec:s_clipft}).
 \paragraph*{What carries over}
 Adaptation again beats tuning. With 25 tiles, the fine-tune and LoRA both beat the tuned rule on all five datasets, by
 \rpclAdPCXXVLo{} to \rpclAdPCXXVHi{} points (Table~\ref{tab:clip}), and they do so again with 200. Fused with the network, both also beat
-frozen fusion on \nw{\clFuseN} datasets, by \rpclFuseLo{} to \rpclFuseHi{} points; UAVid is a tie. The cost carries over too. Adaptation lowers the
-unlabelled classes in \clFTHarmN{} of \clCells{} tests for the fine-tune and in all \clLRHarmN{} for LoRA, and deferral brings them back to within
+frozen fusion on \nw{\clFuseN} datasets, by \rpclFuseLo{} to \rpclFuseHi{} points; UAVid is a tie. The cost carries over too. The mean of the
+unlabelled classes falls in \clFTHarmN{} of \clCells{} tests for the fine-tune (95\% interval below zero in \clFTHarmCIN) and in all \clLRHarmN{} for LoRA (in \clLRHarmCIN), and deferral brings them back to within
 one point of the zero-label model in every one.
 
 \paragraph*{What does not}

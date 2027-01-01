@@ -206,3 +206,6 @@ tuned rule, which is not the use we advise, and because no human was timed.
 69. Deferral written as implemented (1 Jan 2027, external review, problem 1): pixels the original model does not give to an unlabelled class are decided from mixed scores (original for unlabelled, adapted for labelled), not
 from the adapted model alone. The code was right and the text was short; no number changed. Main-text Eq. 4, procedure in the supplement's recipes. The alternative, re-scoring with the adapted model alone, was not taken: it
 would be a new rule chosen after the results (untested).
+70. Losses on unlabelled classes are counted twice, and both counts are named (1 Jan 2027, external review, problem 2): mean below zero, and 95% interval below zero (SAM 3 fine-tune 14 and 13 of 15, LoRA 15 and 15; CLIP
+fine-tune 13 and 13, LoRA 15 and 14; frozen memory against the fine-tune 15 and 14). The CLIP intervals are new and descriptive (`scripts/clip_unlabelled_ci.py`); its card had only means.
+71. The supplement's two map figures are redrawn at page size in two parts each (`scripts/fig_maps_supp.py`; problem 3). Shrinking the old one-page images was not taken: their labels would have been unreadable.

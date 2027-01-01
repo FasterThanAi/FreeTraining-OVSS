@@ -160,7 +160,10 @@ def build():
     rows = [h['per'][ds][pt] for ds, _ in DS for pt in ('0', '1', '2')]
     ftu = [r['FT_P_U'] for r in rows]
     put('tgHeldCells', str(len(rows)))
-    put('tgHeldFTHarmN', str(sum(v[2] < 0 for v in ftu)))
+    put('tgHeldFTHarmN', str(sum(v[2] < 0 for v in ftu)))             # interval below zero
+    put('tgHeldFTNegN', str(sum(v[0] < 0 for v in ftu)))              # mean below zero
+    if not all(r['LR_P_U'][2] < 0 for r in rows):
+        raise SystemExit('the text says that LoRA lowers them in every test, each interval below zero')
     put('tgHeldFTPUMin', sg(min(v[0] for v in ftu)))
     put('tgHeldFTPUMax', sg(max(v[0] for v in ftu)))
     dfu = [r['DFT_P_U'][0] for r in rows]
@@ -385,7 +388,7 @@ def check():
     chk('+2.50 [+1.02, +4.04]' in geo and M['tgGeoFT'] == '+2.50' and M['tgGeoConcAboveN'] == '4', 'GEO: FT effect and G3 count')
     hc = open(os.path.join(ROOT, 'results/held/SCORECARD.md')).read()
     chk('[5, 4, 3]' in hc and M['tgHeldQFourCounts'] == '5, 4, 3' and M['tgHeldQFour'] == 'failed', 'held: Q4 counts and verdict')
-    chk(M['tgHeldRho'] == '\\(-\\)0.94' and M['tgHeldFTHarmN'] == '13' and M['tgHeldDFTKeepN'] == '15',
+    chk(M['tgHeldRho'] == '\\(-\\)0.94' and M['tgHeldFTHarmN'] == '13' and M['tgHeldFTNegN'] == '14' and M['tgHeldDFTKeepN'] == '15',
         'held: rho, harmed cells, deferral within 1.0 on all cells')
     da = open(os.path.join(ROOT, 'results/defer_added/SUMMARY.md')).read()
     chk('| dlrsd | ship | 12639 | 11694 | 0.925 | 0.3049 | +4.58 |' in da and M['tgDefShipIoU'] == '+4.58' and

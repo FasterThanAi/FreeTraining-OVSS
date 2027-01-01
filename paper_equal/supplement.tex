@@ -469,8 +469,8 @@ never-labelled words scored with the published weights (\cls{water} \aqWaterADlr
 no retraining, wins back \aqDefRecLo{} to \aqDefRecHi{} of the never-labelled loss on the \aqLose{} datasets that
 lose (means; Tables~\ref{tab:s_aq} and~\ref{tab:s_aq2}). The cost to unlabelled classes is therefore a property of fine-tuning
 at 25 tiles, and a known repair recovers it. It does not hinge on which third was left out (main-text Fig.~\ref{M-fig:tradeoff}, Table~\ref{tab:s_held}): with two more choices of
-the never-labelled classes and three training runs each (pre-registered, draw 0), fine-tuning lowers them with an
-interval below zero in \tgHeldFTHarmN{} of \tgHeldCells{} dataset-choice cells (\tgHeldFTPUMin{} to
+the never-labelled classes and three training runs each (pre-registered, draw 0), fine-tuning lowers their mean in
+\tgHeldFTNegN{} of \tgHeldCells{} dataset-choice cells, with the interval below zero in \tgHeldFTHarmN{} (\tgHeldFTPUMin{} to
 \tgHeldFTPUMax{} IoU), LoRA more on most, and deferral keeps them within one point of the zero-label model in
 \tgHeldDFTKeepN{} of \tgHeldCells{}. Deferral's gain in H follows the damage it repairs (Spearman \(\rho\) \tgHeldRho{}
 across cells): we had predicted a gain on at least four datasets in every choice, and where fine-tuning hardly lowered
@@ -933,6 +933,9 @@ becomes \clNoCarFTPots{} on Potsdam; for LoRA the values are \clNoCarLRVaih{}, \
 25 tiles from one LoveDA region, scored outside it, the change from the zero-label model is \clRegPC{} \clRegPCCI{} for the tuned rule, \clRegFT{} \clRegFTCI{}
 for the fine-tune, \clRegLR{} \clRegLRCI{} for LoRA, \clRegLW{} \clRegLWCI{} for learned words and \clRegSS{} \clRegSSCI{} for the network.
 
+On the classes never labelled (Table~\ref{tab:s_clipun}), the fine-tune lowers the mean in \clFTHarmN{} of \clCells{} cells, with the 95\% scene interval below zero in
+\clFTHarmCIN, and LoRA in \clLRHarmN{}, with the interval below zero in \clLRHarmCIN. These intervals were computed after the scorecard, which had only means.
+
 \input{tab_clip_levels}
 \input{tab_clip_diffs}
 \input{tab_clip_held}
@@ -946,11 +949,16 @@ median of the per-tile change in pixel accuracy (fused minus tuned, 25 tiles, SA
 fused fit's scales and thresholds and no network term; its median tile is one that every arm sends to the catch-all.
 Tile names: \texttt{results/fusion\_ext/qual\_tiles.json}.
 
-\begin{figure}[h]\centering
-\includegraphics[width=0.92\textwidth]{fig_qual.png}
-\caption{Zero-label, tuned and fused maps at 25 labelled tiles against the ground truth. Grey: catch-all (DLRSD:
-undecided); black: no label.}
+\begin{figure}[!p]\centering
+\includegraphics[width=\textwidth]{fig_qual_a.pdf}
+\caption{Zero-label, tuned and fused maps at 25 labelled tiles against the ground truth: LoveDA, Potsdam and Vaihingen. Grey: catch-all; black: no label.
+UAVid and DLRSD are in Fig.~\ref{fig:s_qualb}.}
 \label{fig:s_qual}
+\end{figure}
+\begin{figure}[!p]\centering
+\includegraphics[width=\textwidth]{fig_qual_b.pdf}
+\caption{Fig.~\ref{fig:s_qual} continued: UAVid and DLRSD. Grey: catch-all (DLRSD: undecided); black: no label.}
+\label{fig:s_qualb}
 \end{figure}
 
 Fig.~\ref{fig:s_qualft} adds the fine-tune after the encoders (25 tiles, draw 0, the saved weights of the recorded
@@ -961,12 +969,18 @@ fine-tuned map gives the recorded per-tile confusion exactly, and the reloaded f
 within 0.01 on all five datasets (\texttt{scripts/qual\_ft.py}; tile names in \texttt{results/qual\_ft/qual\_tiles.json}).
 The frozen fused maps of Fig.~\ref{fig:s_qual} come from Part~K's retrained networks and are not repeated here.
 
-\begin{figure}[h]\centering
-\includegraphics[width=0.80\textwidth]{fig_qual_ft.png}
+\begin{figure}[!p]\centering
+\includegraphics{fig_qual_ft_a.pdf}
 \caption{Zero-label and fine-tuned maps (after the encoders, 25 labelled tiles) at the median and the 10th
-percentile of the per-tile change in pixel accuracy. Grey: catch-all (DLRSD: undecided); black: no label.}
+percentile of the per-tile change in pixel accuracy: LoveDA, Potsdam and Vaihingen. Grey: catch-all; black: no label. UAVid and DLRSD are in Fig.~\ref{fig:s_qualftb}.}
 \label{fig:s_qualft}
 \end{figure}
+\begin{figure}[!p]\centering
+\includegraphics{fig_qual_ft_b.pdf}
+\caption{Fig.~\ref{fig:s_qualft} continued: UAVid and DLRSD. Grey: catch-all (DLRSD: undecided); black: no label.}
+\label{fig:s_qualftb}
+\end{figure}
+\clearpage
 
 % =====================================================================
 \section{Cost, and the combiner trained on other datasets}
