@@ -58,7 +58,11 @@ def main():
                     print('  note: %s n%d TI gain %.3f here, %.3f in heo.json' % (ds, n, g['TI'][0], want))
             best = max((k for k in g if k in ADAPT), key=lambda k: g[k][0])
             vs = {k: ci(g[best] - g[k]) for k in g if k not in ADAPT}
-            R['%s/%d' % (ds, n)] = dict(best=best, rival=max((k for k in vs if k != 'P_A'), key=lambda k: g[k][0]), vs=vs, clear=all(v[1] > 0 for v in vs.values()),
+            # no choice after the fact: one named adapted model against every non-adapted use; and the choice repeated inside each resample
+            one = {a: {k: ci(g[a] - g[k]) for k in g if k not in ADAPT} for a in ('FT', 'LR')}
+            nest = ci(np.max([g[k] for k in g if k in ADAPT], 0) - np.max([g[k] for k in g if k not in ADAPT], 0))
+            R['%s/%d' % (ds, n)] = dict(one={a: dict(mean=all(x[0] > 0 for x in v.values()), clear=all(x[1] > 0 for x in v.values()), low=min(v.items(), key=lambda q: q[1][0])) for a, v in one.items()},
+                                        nested=nest, n_adapted=sum(k in ADAPT for k in g), n_other=sum(k not in ADAPT for k in g), best=best, rival=max((k for k in vs if k != 'P_A'), key=lambda k: g[k][0]), vs=vs, clear=all(v[1] > 0 for v in vs.values()),
                                         mean=all(v[0] > 0 for v in vs.values()))
     out = ROOT / 'results/headline_ci'
     out.mkdir(exist_ok=True)
@@ -68,6 +72,11 @@ def main():
     f = lambda v: '%+.2f [%+.2f, %+.2f]' % tuple(v)  # noqa: E731
     L += ['| %s | %s | %s | %s | %s | %s |' % (k, r['best'], r['rival'], f(r['vs'][r['rival']]), f(r['vs']['P_A']), 'yes' if r['clear'] else 'no') for k, r in R.items()]
     L += ['', 'Best mean: %d of %d. Every interval above zero: %d of %d.' % (sum(r['mean'] for r in R.values()), len(R), sum(r['clear'] for r in R.values()), len(R))]
+    L += ['', '## Without choosing the adapted model after the fact', '',
+          '| dataset / tiles | adapted / other compared | fine-tune alone, weakest margin | LoRA alone, weakest margin | best adapted - best other, both chosen anew in every resample |', '|---|---|---|---|---|']
+    L += ['| %s | %d / %d | %s %s | %s %s | %s |' % (k, r['n_adapted'], r['n_other'], *[z for a in ('FT', 'LR') for z in (r['one'][a]['low'][0], f(r['one'][a]['low'][1]))], f(r['nested'])) for k, r in R.items()]
+    L += [''] + ['%s alone: best mean in %d, every interval above zero in %d of %d.' % (a, sum(r['one'][a]['mean'] for r in R.values()), sum(r['one'][a]['clear'] for r in R.values()), len(R)) for a in ('FT', 'LR')]
+    L += ['Choice repeated in every resample: interval above zero in %d of %d.' % (sum(r['nested'][1] > 0 for r in R.values()), len(R))]
     (out / 'SUMMARY.md').write_text('\n'.join(L) + '\n')
     print('\n'.join(L))
 

@@ -13,7 +13,7 @@ This is a comparison and a benchmark. We do not propose a new network, loss or t
 
 ## What we found
 
-1. **Adapt the model.** An adapted SAM 3 has the best average score in 14 of 15 comparisons, and is clearly ahead of every other use of the labels in 13.
+1. **Adapt the model.** An adapted SAM 3 has the best average score in 14 of 15 comparisons. With 25 and 200 tiles, the best adapted version is clearly ahead of every method that does not adapt SAM 3, in all ten comparisons. Which version is best depends on the dataset.
 2. **Protect the classes you did not label.** Fine-tuning lowered the average score of unlabelled classes in 14 of 15 tests, clearly in 13. Letting the original model decide those classes repairs the loss
    without retraining.
 3. **Label where you map.** On LoveDA, tiles from a single region gave SAM 3 no average gain in the other regions.

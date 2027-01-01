@@ -214,6 +214,10 @@ def build():
         for arm in ('FT', 'LR'):
             n_pts += 1
             kept += (r['mean'][arm + '_DX']['Lab'] - P_) >= (r['mean'][arm + '_X']['Lab'] - P_) - 0.5
+    drop = sorted(r['mean'][arm + '_X']['Lab'] - r['mean'][arm + '_DX']['Lab'] for r in rows for arm in ('FT', 'LR'))
+    put('tgHeldLabDropN', str(n_pts - kept))
+    put('tgHeldLabDropLo', '%.1f' % drop[kept])
+    put('tgHeldLabDropHi', '%.1f' % drop[-1])
     put('tgHeldLabKeepN', str(kept))
     put('tgHeldPts', str(n_pts))
 
@@ -292,6 +296,28 @@ def build():
     hl = load('results/headline_ci/headline_ci.json')           # scripts/headline_ci.py: against every other use, each 95% interval above zero
     if sum(r['mean'] for r in hl.values()) != wins or [k for k, r in hl.items() if r['mean'] and not r['clear']] != ['potsdam/5']:
         raise SystemExit('the text names Potsdam with 5 tiles as the one win that is not clear')
+    clear = {k for k, r in hl.items() if r['clear']}
+    if {k for k, r in hl.items() if r['nested'][1] > 0} != clear or not {k for k in hl if not k.endswith('/5')} <= clear:
+        raise SystemExit('the text says: the same cells when the choice is repeated in every resample, and all ten at 25 and 200 tiles')
+    if not all(hl[ds + '/25']['one']['LR']['clear'] for ds, _ in DS):
+        raise SystemExit('the text says that LoRA alone is clear on all five datasets at 25 tiles')
+    put('tgLRMeanN', str(sum(r['one']['LR']['mean'] for r in hl.values())))
+    put('tgLRClearN', str(sum(r['one']['LR']['clear'] for r in hl.values())))
+    put('tgFTMeanN', str(sum(r['one']['FT']['mean'] for r in hl.values())))
+    put('tgFTClearN', str(sum(r['one']['FT']['clear'] for r in hl.values())))
+    what = dict(loveda='urban, rural; 0.3\\,m', potsdam='city, 5\\,cm', vaihingen='city, 9\\,cm, infrared', uavid='oblique video', dlrsd='17 classes', openearthmap='many regions')
+    rows_ = []
+    for ds, nm in [(d, FULL[d]) for d, _ in DS] + [('openearthmap', 'OpenEarthMap')]:
+        sp = json.load(open(os.path.join(ROOT, 'benchmark/splits/%s.json' % ds)))
+        n = {(len(d['ev']), len(d['ev300'])) for d in sp['draws']}
+        sc = sorted({len({d['scene'][t] for t in d['ev300']}) for d in sp['draws']})
+        if len(n) != 1:
+            raise SystemExit('evaluation sets differ in size between draws: ' + ds)
+        (a_, b_), = n
+        if sp['grid_stride'] != (4 if ds == 'uavid' else 2):
+            raise SystemExit('the text says: every second pixel, every fourth on UAVid')
+        rows_.append('%s & %d & %d & %s & %d & %s \\\\' % (nm, a_, b_, str(sc[0]) if len(sc) == 1 else '%d--%d' % (sc[0], sc[-1]), sp['grid_stride'], what[ds]))
+    put('tgDataRows', '\n'.join(rows_))
     put('tgBestClear', str(sum(r['clear'] for r in hl.values())))
     v = hl['potsdam/5']['vs']['TI']
     if hl['potsdam/5']['rival'] != 'TI':

@@ -481,7 +481,7 @@ lose (means; Tables~\ref{tab:s_aq} and~\ref{tab:s_aq2}). The cost to unlabelled 
 at 25 tiles, and a known repair recovers it. It does not hinge on which third was left out (main-text Fig.~\ref{M-fig:tradeoff}, Table~\ref{tab:s_held}): with two more choices of
 the never-labelled classes and three training runs each (pre-registered, draw 0), fine-tuning lowers their mean in
 \tgHeldFTNegN{} of \tgHeldCells{} dataset-choice cells, with the interval below zero in \tgHeldFTHarmN{} (\tgHeldFTPUMin{} to
-\tgHeldFTPUMax{} IoU), LoRA more on most, and deferral keeps them within one point of the zero-label model in
+\tgHeldFTPUMax{} IoU), LoRA more on most, and deferral leaves them no more than one point below the zero-label model, or above it, in
 \tgHeldDFTKeepN{} of \tgHeldCells{}. Deferral's gain in H follows the damage it repairs (Spearman \(\rho\) \tgHeldRho{}
 across cells): we had predicted a gain on at least four datasets in every choice, and where fine-tuning hardly lowered
 the left-out classes (Potsdam twice, Vaihingen once) there is none to make. On the never-labelled classes deferral's
@@ -518,6 +518,8 @@ network also gives it that class), keeps both the unlabelled class and its label
 datasets (LoveDA's unlabelled class \rvVsGateUnLove{}) and is above the model without the network on all five
 (Tables~\ref{tab:s_unlab} and~\ref{tab:s_unlab25}). \textbf{A user who needs classes they did not label
 should defer to the zero-label model on them, keep SAM~3 frozen and fuse with the gated rule, or label those classes too.}
+
+\emph{Not confirmed.} In a later descriptive check, averaging the scores of the original and the fine-tuned model was above the original on two of the three LoveDA regions. We have not tested it further.
 
 \subsection*{Is the lead real?}
 For the frozen fused model's lead over tuning at 25 tiles we tested five threats, with predictions fixed in advance (Sec.~S2--S5). \emph{Abstention}: it labels more pixels than the tuned
@@ -1571,8 +1573,9 @@ dataset & FTE \(-\) halves & net.\ on FTE halves & LR \(-\) halves & net.\ on LR
 
 \paragraph{Is adaptation clearly ahead of the other uses?}\sloppy
 Table~\ref{tab:s_headline}: in each of the \tgBestCells{} cells, the adapted model with the best mean is compared with every use of the labels that does not adapt SAM~3, and with the zero-label model
-(\texttt{scripts/headline\_ci.py}). Its lead over all of them is above zero, interval included, in \tgBestClear. This check is descriptive. It was made after the results, and the adapted model is
-chosen by its mean on the same tiles, which favours it slightly. The intervals cover draws and scenes, not training seeds.\par\fussy
+(\texttt{scripts/headline\_ci.py}). Its lead over all of them is above zero, interval included, in \tgBestClear. ``Every use'' here means every non-adapted use; the adapted variants are compared with each other in Table~\ref{tab:s_rank}. This check is descriptive. It was made after the results, and the adapted model is
+chosen by its mean on the same tiles, which can favour it. Two checks without that choice agree. When the best adapted and the best non-adapted use are chosen anew in every bootstrap sample, the interval is above zero in the same \tgBestClear{} cells. One
+named model, with nothing chosen: LoRA is above every non-adapted use in \tgLRMeanN{} cells, clearly in \tgLRClearN; the fine-tune in \tgFTMeanN, clearly in \tgFTClearN. The intervals cover draws and scenes, not training seeds.\par\fussy
 \input{tab_tgrs_headline}
 
 \paragraph{Mean winners and resolved winners}
