@@ -1,0 +1,8 @@
+{
+ "n": 70,
+ "s_per_tile": 1.1016838720866613,
+ "peak_mb": 3502.84326171875,
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "channel0": "Background clutter",
+ "channel0_share": 0.16715218835733883
+}

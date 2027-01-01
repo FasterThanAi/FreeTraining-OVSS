@@ -59,7 +59,7 @@ for ds in $ONLY; do
   echo "  $ds: tiles ${IMG_EV[$ds]} (reference ${REF_EV[$ds]}); calibration ${IMG_TR[$ds]} (reference ${REF_TR[$ds]})"
 done
 free_gb=$(df -BG --output=avail "$O" | tail -1 | tr -dc 0-9)
-echo "  free disk at $O: ${free_gb} GB"; [ "$free_gb" -ge 15 ] || die "need >= 15 GB free at $O for the caches (set RSKT_OUT=... to a bigger disk)"
+echo "  free disk at $O: ${free_gb} GB"; [ "$free_gb" -ge "${RSKT_MIN_FREE_GB:-15}" ] || die "need >= ${RSKT_MIN_FREE_GB:-15} GB free at $O for the caches (set RSKT_OUT=... to a bigger disk)"
 
 echo "######## 1 G-env  $(date)"
 act rsktseg || die "no rsktseg env (bash scripts/setup_rsktseg.sh)"

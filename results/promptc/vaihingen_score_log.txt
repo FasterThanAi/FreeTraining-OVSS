@@ -1,0 +1,41 @@
+  vaihingen draw 0 n25 FS: alpha 0.5, calibration objective 77.35 80.25 80.66 80.53 79.49 78.23
+  vaihingen draw 0 n25 LFS: alpha 0.25, calibration objective 78.31 81.52 81.33 80.86 79.50 78.14
+  vaihingen draw 0 n25 gates: P_A True P_C True (exact); L_B 75.189 vs Stage B 75.189 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 0 n25: P_C 73.03  L_B 75.19  SS 74.45  FS 78.62  LFS 78.66  ORC 87.55
+SCORE vaihingen DONE
+  vaihingen draw 0 n25: done before
+SCORE vaihingen DONE
+  vaihingen draw 0 n5 FS: alpha 0.25, calibration objective 71.45 74.10 73.98 66.16 57.37 55.89
+  vaihingen draw 0 n5 LFS: alpha 0.0, calibration objective 78.84 78.14 76.62 65.79 58.26 56.53
+  vaihingen draw 0 n5 gates: P_A True P_C True (exact); L_B 72.899 vs Stage B 72.899 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 0 n5: P_C 72.07  L_B 72.90  SS 62.80  FS 72.50  LFS 71.07  ORC 85.16
+  vaihingen draw 0 n25: done before
+  vaihingen draw 0 n200 FS: alpha 2.0, calibration objective 76.49 80.86 82.41 83.51 83.54 83.15
+  vaihingen draw 0 n200 LFS: alpha 1.0, calibration objective 79.07 82.85 83.62 84.00 83.61 83.19
+  vaihingen draw 0 n200 gates: P_A True P_C True (exact); L_B 77.385 vs Stage B 77.385 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 0 n200: P_C 73.83  L_B 77.39  SS 79.68  FS 81.60  LFS 82.06  ORC 88.84
+  vaihingen draw 1 n5 FS: alpha 0.25, calibration objective 81.47 84.06 81.51 77.46 73.32 69.92
+  vaihingen draw 1 n5 LFS: alpha 0.25, calibration objective 83.35 85.89 82.17 77.44 73.08 70.34
+  vaihingen draw 1 n5 gates: P_A True P_C True (exact); L_B 76.019 vs Stage B 76.019 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 1 n5: P_C 73.31  L_B 76.02  SS 67.70  FS 76.13  LFS 77.81  ORC 86.82
+  vaihingen draw 1 n25 FS: alpha 0.25, calibration objective 77.25 80.00 79.87 78.99 77.22 75.68
+  vaihingen draw 1 n25 LFS: alpha 0.25, calibration objective 78.48 80.55 80.03 78.47 77.03 75.85
+  vaihingen draw 1 n25 gates: P_A True P_C True (exact); L_B 75.351 vs Stage B 75.351 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 1 n25: P_C 73.91  L_B 75.35  SS 74.91  FS 76.77  LFS 77.95  ORC 87.71
+  vaihingen draw 1 n200 FS: alpha 2.0, calibration objective 77.19 82.00 83.57 84.44 84.53 84.19
+  vaihingen draw 1 n200 LFS: alpha 1.0, calibration objective 79.34 83.85 84.77 85.02 84.78 84.32
+  vaihingen draw 1 n200 gates: P_A True P_C True (exact); L_B 77.017 vs Stage B 77.017 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 1 n200: P_C 74.00  L_B 77.02  SS 80.20  FS 81.05  LFS 81.98  ORC 88.79
+  vaihingen draw 2 n5 FS: alpha 0.25, calibration objective 75.25 76.17 74.06 67.31 55.29 48.47
+  vaihingen draw 2 n5 LFS: alpha 0.0, calibration objective 81.25 79.28 76.25 67.61 55.89 49.36
+  vaihingen draw 2 n5 gates: P_A True P_C True (exact); L_B 74.942 vs Stage B 74.942 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 2 n5: P_C 71.90  L_B 74.94  SS 61.08  FS 74.56  LFS 70.40  ORC 85.18
+  vaihingen draw 2 n25 FS: alpha 0.5, calibration objective 78.57 82.84 83.60 83.36 82.34 81.25
+  vaihingen draw 2 n25 LFS: alpha 0.25, calibration objective 80.10 84.21 83.89 83.10 82.03 81.31
+  vaihingen draw 2 n25 gates: P_A True P_C True (exact); L_B 75.629 vs Stage B 75.629 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 2 n25: P_C 73.40  L_B 75.63  SS 72.81  FS 78.33  LFS 79.30  ORC 87.76
+  vaihingen draw 2 n200 FS: alpha 2.0, calibration objective 76.31 81.32 82.95 84.03 84.11 83.69
+  vaihingen draw 2 n200 LFS: alpha 1.0, calibration objective 78.78 83.32 84.28 84.60 84.22 83.65
+  vaihingen draw 2 n200 gates: P_A True P_C True (exact); L_B 76.605 vs Stage B 76.605 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 2 n200: P_C 74.11  L_B 76.61  SS 79.43  FS 81.35  LFS 81.72  ORC 88.47
+SCORE vaihingen DONE

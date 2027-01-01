@@ -1,0 +1,51 @@
+  loveda draw 0 n25 FS: alpha 0.0, calibration objective 58.26 57.62 52.31 46.35 45.59 44.70
+  loveda draw 0 n25 LFS: alpha 0.0, calibration objective 58.65 47.73 45.60 44.89 44.10 43.39
+  loveda draw 0 n25 gates: P_A True P_C True (exact); L_B 36.778 vs Stage B 36.778 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n25: P_C 34.71  L_B 36.78  SS 43.96  FS 35.21  LFS 37.10  ORC 64.26
+  smoke (3 tiles): exact 0.93 s/tile, fusion fit 6 s
+  loveda draw 0 n25 FS: alpha 0.0, calibration objective 54.18 52.06 51.72 50.94 49.32 47.23
+  loveda draw 0 n25 LFS: alpha 0.0, calibration objective 55.72 54.14 52.94 50.67 48.05 46.01
+  loveda draw 0 n25 gates: P_A True P_C True (exact); L_B 47.675 vs Stage B 47.675 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n25: P_C 49.52  L_B 47.67  SS 53.18  FS 49.78  LFS 48.94  ORC 69.35
+SCORE loveda DONE
+  loveda draw 0 n25 FS: alpha 0.0, calibration objective 58.26 57.62 52.31 46.35 45.59 44.70
+  loveda draw 0 n25 LFS: alpha 0.0, calibration objective 58.65 47.73 45.60 44.89 44.10 43.39
+  loveda draw 0 n25 gates: P_A True P_C True (exact); L_B 36.778 vs Stage B 36.778 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n25: P_C 34.71  L_B 36.78  SS 43.96  FS 35.21  LFS 37.10  ORC 64.26
+  smoke (3 tiles): exact 0.89 s/tile, fusion fit 6 s
+  loveda draw 0 n25: done before
+SCORE loveda DONE
+  loveda draw 0 n5 FS: alpha 0.0, calibration objective 67.19 64.54 60.50 55.26 44.58 37.44
+  loveda draw 0 n5 LFS: alpha 0.0, calibration objective 67.95 65.76 62.10 50.65 42.44 36.68
+  loveda draw 0 n5 gates: P_A True P_C True (exact); L_B 48.890 vs Stage B 48.890 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n5: P_C 47.49  L_B 48.89  SS 39.02  FS 47.40  LFS 46.92  ORC 65.34
+  loveda draw 0 n25: done before
+  loveda draw 0 n200 FS: alpha 2.0, calibration objective 50.91 54.76 57.96 60.68 61.57 61.49
+  loveda draw 0 n200 LFS: alpha 1.0, calibration objective 53.74 59.74 61.67 62.35 62.25 61.82
+  loveda draw 0 n200 gates: P_A True P_C True (exact); L_B 50.813 vs Stage B 50.813 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n200: P_C 50.95  L_B 50.81  SS 60.52  FS 62.01  LFS 62.53  ORC 73.00
+  loveda draw 1 n5 FS: alpha 0.0, calibration objective 66.41 65.94 60.51 52.15 45.29 39.64
+  loveda draw 1 n5 LFS: alpha 0.0, calibration objective 71.60 67.67 61.55 51.62 44.78 39.65
+  loveda draw 1 n5 gates: P_A True P_C True (exact); L_B 41.939 vs Stage B 41.939 (100% of tiles identical); per-pixel L_B True
+    loveda draw 1 n5: P_C 39.97  L_B 41.94  SS 37.71  FS 39.80  LFS 44.58  ORC 60.69
+  loveda draw 1 n25 FS: alpha 0.5, calibration objective 52.91 54.67 54.70 54.68 53.64 52.13
+  loveda draw 1 n25 LFS: alpha 0.0, calibration objective 59.41 58.75 56.48 55.54 53.52 51.67
+  loveda draw 1 n25 gates: P_A True P_C True (exact); L_B 49.894 vs Stage B 49.894 (100% of tiles identical); per-pixel L_B True
+    loveda draw 1 n25: P_C 46.19  L_B 49.89  SS 51.56  FS 52.48  LFS 51.13  ORC 69.12
+  loveda draw 1 n200 FS: alpha 2.0, calibration objective 52.91 55.04 57.45 59.52 60.16 60.06
+  loveda draw 1 n200 LFS: alpha 1.0, calibration objective 54.89 59.30 60.34 60.94 60.85 60.38
+  loveda draw 1 n200 gates: P_A True P_C True (exact); L_B 50.243 vs Stage B 50.243 (100% of tiles identical); per-pixel L_B True
+    loveda draw 1 n200: P_C 49.87  L_B 50.24  SS 60.16  FS 60.30  LFS 61.04  ORC 72.13
+  loveda draw 2 n5 FS: alpha 0.0, calibration objective 66.19 63.57 62.74 59.63 52.76 46.32
+  loveda draw 2 n5 LFS: alpha 0.0, calibration objective 66.85 64.10 62.71 57.83 50.75 44.57
+  loveda draw 2 n5 gates: P_A True P_C True (exact); L_B 44.972 vs Stage B 44.972 (100% of tiles identical); per-pixel L_B True
+    loveda draw 2 n5: P_C 46.45  L_B 44.97  SS 42.41  FS 46.41  LFS 45.49  ORC 63.50
+  loveda draw 2 n25 FS: alpha 1.0, calibration objective 47.18 46.71 47.96 56.31 55.23 52.58
+  loveda draw 2 n25 LFS: alpha 0.25, calibration objective 56.39 57.52 57.50 56.80 54.32 51.56
+  loveda draw 2 n25 gates: P_A True P_C True (exact); L_B 46.951 vs Stage B 46.951 (100% of tiles identical); per-pixel L_B True
+    loveda draw 2 n25: P_C 45.07  L_B 46.95  SS 55.11  FS 55.11  LFS 51.97  ORC 69.68
+  loveda draw 2 n200 FS: alpha 2.0, calibration objective 53.21 57.75 60.16 62.51 63.23 63.05
+  loveda draw 2 n200 LFS: alpha 1.0, calibration objective 56.54 62.03 63.27 63.75 63.57 63.13
+  loveda draw 2 n200 gates: P_A True P_C True (exact); L_B 48.019 vs Stage B 48.019 (100% of tiles identical); per-pixel L_B True
+    loveda draw 2 n200: P_C 46.88  L_B 48.02  SS 61.27  FS 61.66  LFS 61.45  ORC 72.49
+SCORE loveda DONE

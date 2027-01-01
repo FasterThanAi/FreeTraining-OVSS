@@ -1,0 +1,600 @@
+% specialists.tex: the specialist-model direction ("Building SAM, Road SAM, Field SAM"), explained in full.
+% Every number is copied from a scorecard on branch fable/research (named in the text); figures from make_figs.py.
+% Build: cd explainer/specialists && latexmk -pdf specialists.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,xcolor,float,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\graphicspath{{figs/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\newtcolorbox{idea}[1][]{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{verdict}[1][]{colback=gray!6,colframe=black!60,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{say}{colback=green!5,colframe=green!40!black,fonttitle=\bfseries,
+  title={How to say it in front of the guide},breakable}
+\newcommand{\src}[1]{\textsf{\footnotesize [source: #1]}}
+\newcommand{\pass}{\textcolor{green!45!black}{\textbf{passed}}}
+\newcommand{\fail}{\textcolor{red!60!black}{\textbf{failed}}}
+
+\title{\textbf{Integrating specialist models with SAM~3}\\[4pt]
+\large ``Building SAM, Road SAM, Field SAM'': why we tried it, how, what we found,\\
+what we conclude, and what other recent work does}
+\author{Priyanshu Kumar \quad Raj Gautam\\ \small Supervisor: Dr.\ Shounak Chakraborty, IIITDM Kurnool}
+\date{12 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Our guide asked whether separate class-specific models (``a building SAM, a road SAM, a field SAM'') could
+be integrated with the general open-vocabulary model we use, SAM~3 inside SegEarth-OV3. We answered with four
+experiments, each pre-registered with a pass/fail line written before the run. (1) A ceiling study on paper: how much
+a specialist of a given quality could add, class by class, on five datasets. (2) A real, released tree-cover specialist
+against SAM~3. (3) Five rules for settling disagreements between SAM~3 and a specialist without any labels. (4) A panel
+of released specialists for building, water, field, grass, bare soil, road and tree. The finding is consistent and
+simple: \textbf{a specialist helps only on a class where it is truly better than SAM~3 on our images}, which happened
+for trees on Potsdam and UAVid and for fields and grass on DLRSD, and \textbf{nothing without labels tells us where that is}.
+Routing a class to its specialist by name, as a 2026 orchestration paper does, cost 20 to 28 mIoU on four of five
+datasets. The integration that does work is different: a small network trained on 25 of the target's own labelled
+tiles, joined with SAM~3, beats tuned SAM~3 on all five datasets. Every number in this document is copied from the
+project's result files; each is named next to it.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==========================================================================================
+\section{The question and why it is reasonable}
+
+\subsection{What the guide asked}
+On the printout of our 10 November deck the guide wrote, next to the slide on joining a small network with SAM~3:
+\emph{``(Building SAM, Road SAM, Field SAM) Can you integrate models?''} The idea is natural. SAM~3 is a
+\textbf{generalist}: one model that segments whatever class name we type. Many \textbf{specialists} also exist: models
+trained only to find one thing (buildings, roads, trees, water) on large labelled collections of aerial images. A
+specialist has seen far more examples of its one class than our few labelled tiles. So: could we let each specialist
+decide its own class, and let SAM~3 decide the rest?
+
+\subsection{Why it might work, and why it might not}
+\textbf{For it.} A specialist brings new evidence, trained on thousands of images we do not have. If a building model
+is better at buildings than SAM~3, giving it the building pixels should raise the map's quality, and it needs no labels
+from our datasets.
+
+\textbf{Against it.} Five closed results of our own project pointed the other way, and the pre-registration had to
+list them before anything was run:
+\begin{enumerate}
+\item A network trained on four other aerial datasets (5,127 tiles) added nothing to SAM~3 on LoveDA, even with the
+best possible weighting chosen in hindsight. Knowledge from other images did not transfer.
+\item Mixing SAM~3's own two output heads per class gave nothing (+0.04), and choosing the better model per tile failed
+although a perfect choice would have helped.
+\item On DLRSD, our labelled tiles could not even tell us that a small network alone was better than its fusion with
+SAM~3.
+\item Scores of two different models cannot be compared without labels; every label-free calibration route we tried
+was closed.
+\item Our error analysis suggested little room for building and road specialists, because SAM~3 is already strong on
+those classes.
+\end{enumerate}
+Because of these, the plan was to measure the possible gain first, on paper, before downloading any specialist.
+
+\subsection{Words used in this document}
+\begin{itemize}
+\item \textbf{IoU} of a class: correct pixels divided by (correct + wrong + missed). 1 is perfect. \textbf{mIoU}: the
+average over classes. We report \textbf{land-cover mIoU} (the catch-all class left out) unless ``full'' is written.
+\item \textbf{Published SAM~3 (base A)}: SegEarth-OV3 exactly as released, one threshold for all classes, \emph{no
+labelled tile at all}.
+\item \textbf{Tuned SAM~3 (base C)}: the same model with a per-class threshold and a per-class scale fitted on 200
+labelled tiles of the dataset.
+\item \textbf{Specialist}: a released model trained for one class (or a few), used exactly as its authors published it,
+nothing fine-tuned on our data.
+\item A specialist ``says yes'' on a pixel when its probability for its class is at least 0.5.
+\item \textbf{95\% interval}: computed by re-drawing whole scenes; if it lies entirely above 0, the gain is not luck.
+\end{itemize}
+
+% ==========================================================================================
+\section{The plan: four steps, each with a stop line}
+
+\begin{center}
+\begin{tikzpicture}[font=\small, >={Latex[length=2mm]},
+  b/.style={draw, rounded corners=3pt, align=center, inner sep=4pt, text width=3.2cm, minimum height=1.5cm}]
+  \node[b, fill=blue!6] (a) {\textbf{1. Room}\\ceiling on paper,\\simulated specialists};
+  \node[b, fill=orange!8, right=0.5cm of a] (t) {\textbf{2. Tree}\\one real specialist,\\the class with most room};
+  \node[b, fill=green!7, right=0.5cm of t] (c) {\textbf{3. Conflicts}\\who wins a\\disagreement, no labels};
+  \node[b, fill=red!6, right=0.5cm of c] (p) {\textbf{4. Panel}\\seven classes,\\released models};
+  \draw[->] (a) -- (t); \draw[->] (t) -- (c); \draw[->] (c) -- (p);
+\end{tikzpicture}
+\end{center}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.0cm}p{5.8cm}p{2.9cm}p{2.6cm}}
+\toprule
+step & question & stop line & verdict \\
+\midrule
+1. Room & how much could a specialist of quality $q$ add, per class? & $\ge$ +2.0 at $q=0.8$ on $\ge$ 2 of 5 & \pass{} (4 of 5) \\
+2. Tree & does a released tree model beat SAM~3 and add to the map? & $\ge$ +2.0 on $\ge$ 2 of 5 & \fail{} (1 of 5) \\
+3. Conflicts & with no labels, which rule settles a disagreement safely? & a rule $\ge$ +2.0 on $\ge$ 2, safe on all & \fail{} (1 of 5) \\
+4. Panel & do released specialists for other classes add, under the best rule of step 3? & $\ge$ +2.0 on $\ge$ 2, safe on all & \fail{} (0 of 5) \\
+\bottomrule
+\end{tabular}
+\caption{The four steps. Each was written down (predictions, bars, branches) before it was run; the files are
+\texttt{prereg/predict\_specialist\_room.md}, \texttt{\dots\_specialist\_tree.md}, \texttt{\dots\_conflict\_rules.md},
+\texttt{\dots\_specialist\_panel.md} on branch \texttt{fable/research}.}
+\end{table}
+
+Every step uses the same five datasets (LoveDA, Potsdam, Vaihingen, UAVid, DLRSD), the same recorded evaluation tiles,
+and first checks that it reproduces the recorded SAM~3 numbers exactly (for example LoveDA base A 47.88 and base C
+50.10 on draw~0); a run that did not reproduce them would have stopped.
+
+% ==========================================================================================
+\section{Step 1 --- how much room is there? (a ceiling on paper)}
+
+\subsection{Why first}
+Downloading and running specialists costs a day of setup and GPU time. Before that, we asked a cheaper question:
+\emph{if} a specialist of a given quality existed for a class, how much would the map gain? If even a very good
+specialist bought little, the direction could stop there.
+
+\subsection{How: a simulated specialist}
+No real model was run. A specialist of quality $q$ (its IoU for the class on our tiles) was \emph{simulated from the
+ground truth}: it misses a fraction $a$ of the class's true pixels and wrongly marks the same number of other pixels as
+the class, placed at random. If the class has $G$ true pixels, the specialist gets $(1-a)G$ right and paints $aG$ wrong
+ones, so its IoU is
+\[
+q=\frac{(1-a)G}{(1-a)G+aG+aG}=\frac{1-a}{1+a},\qquad\text{i.e.}\quad a=\frac{1-q}{1+q}.
+\]
+For $q=0.8$ it misses 11\% of the class and adds the same amount of false pixels.
+
+\textbf{The composition rule (nothing fitted).} Where the specialist says ``class $c$'', the pixel is $c$. Everywhere
+else, class $c$ is removed from SAM~3's choice, and SAM~3 decides among the remaining classes. This is exactly what
+``let the building model decide buildings'' means.
+
+The gain was computed exactly (expected confusion matrices, no random sampling) for $q$ from 0.50 to 1.00, over both
+bases, on three draws of tiles. The primary number is the gain at $q=0.8$ over \textbf{tuned} SAM~3: a specialist must
+add to what labels already give.
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{room_curves.pdf}
+\caption{Gain in land-cover mIoU over tuned SAM~3 when a simulated specialist of IoU $q$ decides one class. Dotted line:
+the +2.0 bar. \src{results/specialist/SCORECARD.md, base C}}\label{fig:room}
+\end{figure}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrr}
+\toprule
+dataset & class & SAM~3 IoU & gain, $q=0.8$ & 95\% interval & needed for +2.0 & break-even \\
+\midrule
+LoveDA & forest & 36.6 & +7.27 & [+6.85, +7.81] & 0.53 & $\le$0.50 \\
+LoveDA & agricultural & 46.6 & +6.14 & [+5.55, +6.77] & 0.67 & 0.60 \\
+LoveDA & road & 53.9 & +4.38 & [+4.14, +4.59] & 0.67 & 0.56 \\
+LoveDA & building & 64.0 & +2.53 & [+2.26, +2.77] & 0.78 & 0.67 \\
+Potsdam & tree & 58.6 & +7.35 & [+6.53, +8.02] & 0.65 & 0.60 \\
+Potsdam & road & 75.1 & $-$0.43 & [$-$0.98, +0.18] & 0.87 & 0.82 \\
+Potsdam & building & 82.8 & $-$1.78 & [$-$2.49, $-$1.09] & 0.93 & 0.86 \\
+Vaihingen & tree & 73.7 & +1.72 & [+1.13, +2.40] & 0.81 & 0.76 \\
+Vaihingen & building & 87.7 & $-$3.41 & [$-$3.90, $-$2.87] & 0.96 & 0.90 \\
+UAVid & road & 67.4 & +3.05 & [+2.42, +3.77] & 0.76 & 0.66 \\
+UAVid & building & 91.6 & $-$4.06 & [$-$4.37, $-$3.78] & not reachable & 0.94 \\
+DLRSD & water & 40.6 & +3.81 & [+3.46, +4.14] & 0.59 & $\le$0.50 \\
+DLRSD & field & 17.9 & +3.72 & [+3.43, +3.98] & 0.57 & $\le$0.50 \\
+DLRSD & trees & 67.7 & +0.42 & [+0.33, +0.51] & 0.98 & 0.76 \\
+\bottomrule
+\end{tabular}
+\caption{Selected classes, over tuned SAM~3 (base C), mean of three draws. ``IoU needed'': the lowest specialist IoU
+that adds +2.0; ``break-even'': the lowest that does not lose. \src{results/specialist/SCORECARD.md}}\label{tab:room}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\linewidth]{iou_needed.pdf}
+\caption{The specialist IoU needed for a +2.0 gain, against SAM~3's own IoU for that class. Every point sits above
+the dashed line: \textbf{a specialist must be clearly better than SAM~3 on the class} to help.}\label{fig:needed}
+\end{figure}
+
+\subsection{What it means}
+\begin{itemize}
+\item \textbf{There is room on paper.} A good specialist (IoU 0.8) for the right class would add more than +2 on four
+datasets: LoveDA forest +7.27, Potsdam tree +7.35, UAVid road +3.05, DLRSD water +3.81. Vaihingen's best is tree
++1.72.
+\item \textbf{The rule behind it is almost arithmetic.} A specialist helps by about (its IoU $-$ SAM~3's IoU) divided by
+the number of classes. Break-even always sits just above SAM~3's own IoU (Figure~\ref{fig:needed}).
+\item \textbf{Strong classes cannot be improved this way.} SAM~3's building IoU is 82.8 on Potsdam, 87.7 on Vaihingen
+and 91.6 on UAVid; a specialist would need 0.93, 0.96 or more than 1.0. A good-but-not-perfect building specialist
+\emph{lowers} the map there.
+\item \textbf{An imperfect specialist also harms other classes.} Its false ``yes'' pixels are taken from other classes.
+With a perfect specialist the other classes never lose (18 of 18 cells), but at $q=0.8$ they lose on Potsdam road
+($-$1.77), Vaihingen building ($-$2.33) and UAVid building ($-$2.55).
+\item The classes with the most room have no obvious specialist: LoveDA \emph{barren}, UAVid \emph{human}, DLRSD
+\emph{chaparral} and \emph{mobile home}.
+\end{itemize}
+
+\begin{verdict}[Step 1 predictions]
+\begin{tabular}{p{0.6cm}p{9.4cm}p{3.6cm}}
+O1 & a specialist of IoU 0.8 adds $\ge$ +2.0 over tuned SAM~3 on $\ge$ 2 of 5 datasets & \pass{} (4 of 5) \\
+O2 & on LoveDA, fields have the most room & \fail{}: forest has more \\
+O3 & little room for building and road ($<$ +1.0 on $\ge$ 4 of 5) & \fail{}: LoveDA and UAVid have room \\
+O4 & a perfect specialist never lowers the other classes & \pass{} (18 of 18) \\
+\end{tabular}
+\end{verdict}
+A pass here is only a ceiling: it says what a specialist \emph{could} do, not what a real one does. Step 2 tests a real
+one.
+
+% ==========================================================================================
+\section{Step 2 --- a real tree specialist}
+
+\subsection{Why trees, and which model}
+Step 1 found the most room for trees (LoveDA forest needs only IoU 0.53; Potsdam tree 0.65). And a strong public tree
+model exists: \textbf{OAM-TCD} (Veitch-Michaelis et al., arXiv 2407.11743), a SegFormer network released as
+\texttt{restor/tcd-segformer-mit-b5}, trained to say tree / no tree on aerial photos at 10\,cm per pixel from many
+countries. Its paper reports IoU 0.876 on its own held-out data and 0.791 against a LiDAR canopy map over Zurich. No
+usable field specialist exists for our 0.3\,m colour tiles (the field models found take satellite images such as
+Sentinel-2), so fields could not be tested here.
+
+\subsection{How}
+\begin{itemize}
+\item The model was run exactly as released, on the same evaluation tiles as SAM~3, and combined by step 1's rule:
+where it says tree, the pixel is tree; elsewhere SAM~3 decides without the tree class.
+\item \textbf{Resolution.} The model was trained at 10\,cm per pixel. Our images were resampled to 10\,cm (Potsdam
+5\,cm $\to$ $\times0.5$; LoveDA and DLRSD 30\,cm $\to$ $\times3$); the native-pixel version was also run.
+\item \textbf{Two arms.} Z: its own threshold 0.5, nothing fitted, zero labels. H: the threshold chosen with hindsight
+on the evaluation tiles, an upper bound.
+\item Vaihingen's images are infrared--red--green, not normal colour. The model was given the same three channels as
+SAM~3; this mismatch was stated before the run.
+\end{itemize}
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{tree.pdf}
+\caption{Left: tree IoU of tuned SAM~3 and of the specialist on our tiles. Right: change in land-cover mIoU when the
+specialist decides the tree class. \src{results/specialist\_tree/SCORECARD.md, policy R}}\label{fig:tree}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{2}{c}{tree IoU} & \multicolumn{3}{c}{change in land-cover mIoU} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+dataset (class) & SAM~3 & specialist & over tuned & over tuned & over published \\
+ & (tuned) & & thr.\ 0.5 & best thr. & no labels \\
+\midrule
+LoveDA (forest) & 36.5 & 36.4 & $-$0.19 & $-$0.15 & +0.34 \\
+Potsdam (tree) & 57.6 & 62.8 & \textbf{+1.71} & \textbf{+2.83} & \textbf{+7.21} \\
+Vaihingen (tree) & 74.1 & 56.1 & $-$4.55 & $-$2.12 & $-$3.52 \\
+UAVid (tree) & 74.1 & 67.1 & $-$3.45 & $-$3.41 & +2.26 \\
+DLRSD (trees) & 68.4 & 66.1 & $-$0.19 & $-$0.02 & +0.15 \\
+\bottomrule
+\end{tabular}
+\caption{Step 2 in numbers. \src{results/specialist\_tree/SCORECARD.md}}
+\end{table}
+
+\subsection{Why it worked only on Potsdam}
+\begin{itemize}
+\item \textbf{Potsdam}: SAM~3 is weak on trees there (published 37.0 IoU; trees keep losing to grass). The specialist
+reaches 62.8, so it helps: +7.21 over published SAM~3 with no labels at all. But the per-class scale fitted on 200
+labelled tiles already fixes most of this (tree 37.0 $\to$ 57.6), so over tuned SAM~3 only +1.71 remains.
+\item \textbf{Vaihingen}: the images are false-colour infrared, where vegetation looks red. The specialist never saw
+such images; its tree IoU is 56.1 against SAM~3's 74.1, and the map loses 4.55.
+\item \textbf{UAVid}: the dataset has a separate class for low vegetation (bushes, grass). The specialist paints it as
+tree, and low vegetation falls from 63.0 to 49.3 IoU.
+\item \textbf{LoveDA}: the class is ``forest'', a land-use label, not every tree. Tree cover and forest are not the same
+thing, and the specialist ties SAM~3 (36.4 vs 36.5).
+\item \textbf{Resolution} mattered less than expected: resampling to 10\,cm changed the specialist's IoU by $-$3.4
+(Potsdam), +2.7 (LoveDA), +3.1 (DLRSD) points.
+\end{itemize}
+\textbf{Cost.} 0.02 to 0.40 seconds per tile at native resolution; LoveDA at 10\,cm took 3.48 s per tile (nine
+passes per tile); peak GPU memory 0.8 to 2.2\,GB.
+
+\begin{verdict}[Step 2 predictions]
+\begin{tabular}{p{0.6cm}p{9.4cm}p{3.6cm}}
+T1 & with hindsight threshold, $\ge$ +2.0 over tuned SAM~3 on $\ge$ 2 of 5 & \fail{} (Potsdam only) \\
+T2 & with zero labels, $\ge$ +2.0 over tuned SAM~3 on $\ge$ 2 of 5 & \fail{} \\
+T3 & the specialist's tree IoU beats SAM~3's on $\ge$ 3 of 5 & \fail{} (1 of 5) \\
+T4 & resampling to 10\,cm adds $\ge$ 5 IoU points on $\ge$ 2 datasets & \fail{} \\
+T5 & step 1's simulation predicts the real gain within 1.0 on $\ge$ 4 of 5 & \fail{} (3 of 5) \\
+T6 & safety: no dataset loses more than 1.0 & \fail{} (Vaihingen, UAVid) \\
+\end{tabular}
+\end{verdict}
+T3 is the important one: it tests the premise of the recent orchestration paper (Section~\ref{sec:prior}) that a
+specialist is better for its class. Outside its training data, against SAM~3, it held on one dataset of five.
+
+% ==========================================================================================
+\section{Step 3 --- with no labels, who should win a disagreement?}
+
+\subsection{Why}
+After step 2 the guide's question became sharper: with \emph{no} labelled tile, when SAM~3 and a specialist disagree
+on a pixel, who should win? Step 2 used only one rule, ``the specialist always wins'' (override). Its losses on
+Vaihingen and UAVid might come from a bad rule rather than a bad specialist.
+
+\subsection{The five rules (no labels, nothing fitted)}
+\begin{itemize}
+\item \textbf{Override}: the specialist decides its class everywhere: its ``yes'' adds tree, its ``no'' removes SAM~3's
+tree. (Step 2's rule; also what class-name routing does.)
+\item \textbf{Fill}: SAM~3 keeps every decision; the specialist may only fill pixels SAM~3 left to the catch-all.
+\item \textbf{Add-only}: the specialist's ``yes'' sets tree everywhere, but its ``no'' never removes SAM~3's tree.
+\item \textbf{Veto-only}: the specialist never adds; it may only remove SAM~3's tree.
+\item \textbf{Quantile}: each model's confidence is turned into a rank among all unlabelled pixels of the dataset; in a
+disagreement the more confident model (by rank) wins.
+\end{itemize}
+Base: \emph{published} SAM~3 (no labels anywhere). Same tree maps as step 2; CPU only.
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{conflict_rules.pdf}
+\caption{Gain over published SAM~3 for each rule (land-cover mIoU). \src{results/conflict/SCORECARD.md}}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+dataset & override & fill & add-only & veto-only & quantile \\
+\midrule
+LoveDA & +0.34 & +0.19 & +0.42 & $-$0.16 & +0.44 \\
+Potsdam & +7.21 & +0.14 & \textbf{+8.44} & $-$1.37 & +7.98 \\
+Vaihingen & \textbf{$-$3.52} & +0.02 & $-$0.04 & $-$3.52 & +0.46 \\
+UAVid & +2.26 & +0.11 & +3.36 & $-$1.07 & +3.13 \\
+DLRSD & +0.15 & +0.22 & +0.48 & $-$0.38 & +0.46 \\
+\bottomrule
+\end{tabular}
+\caption{Gain over published SAM~3 (land-cover). Potsdam add-only, +8.44 with zero labels, is more than what 200
+labelled tiles give there (+5.94 on this draw). UAVid's intervals are wide (seven flights).
+\src{results/conflict/SCORECARD.md}}
+\end{table}
+
+\subsection{The discovery: the specialist's ``yes'' is reliable, its ``no'' is not}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{who_is_right.pdf}
+\caption{Left: where the specialist says tree but SAM~3 says another class, who is right? Right: where SAM~3 says tree
+and the specialist says no, how often is it truly tree? \src{results/conflict/SCORECARD.md, last table}}\label{fig:who}
+\end{figure}
+Look at the right panel: where SAM~3 says tree and the specialist disagrees, the pixel really is tree 64--78\% of the
+time on Potsdam, Vaihingen and UAVid. So the specialist's ``no'' is usually wrong, and every rule that lets it veto
+loses. All of Vaihingen's $-$3.52 under override came from that veto; add-only, which ignores the ``no'', gives $-$0.04.
+The left panel shows the ``yes'' is right more often than SAM~3 on Potsdam (81\% vs 17\%), UAVid (65\% vs 31\%) and
+DLRSD (73\% vs 12\%), but not on LoveDA (36\% vs 39\%) or Vaihingen (47\% vs 47\%).
+
+\begin{verdict}[Step 3 predictions]
+\begin{tabular}{p{0.6cm}p{9.4cm}p{3.6cm}}
+F1 & one rule gives $\ge$ +2.0 on $\ge$ 2 datasets and loses $>$1.0 on none & \fail{} (Potsdam only clears +2.0 with a sure interval) \\
+F2 & fill is safe everywhere & \pass{} (but adds only +0.02 to +0.22) \\
+F3 & add-only removes Vaihingen's loss & \pass{} ($-$0.04 vs $-$3.52) \\
+F4 & in a disagreement, the specialist's ``yes'' is right more often than SAM~3 on $\ge$ 3 of 5 & \pass{} \\
+F5 & a label-free agreement statistic predicts where the specialist helps & \fail{} (rank correlation $-$0.10) \\
+\end{tabular}
+\end{verdict}
+F5 matters: there was no label-free way to know in advance on which dataset the specialist would help. The add-only
+rule was picked \emph{after} seeing these tables, so it had to be confirmed on new classes and new models. That is
+step 4.
+
+% ==========================================================================================
+\section{Step 4 --- a panel of released specialists for many classes}
+
+\subsection{Why}
+To be a method, ``specialists may add, never veto'' must work on classes and models that did not choose it. So we
+built the guide's ``building SAM, road SAM, field SAM'' as far as released models allow, with no labels, on top of
+published SAM~3.
+
+\subsection{The specialists}
+\begin{itemize}
+\item \textbf{FLAIR-INC} (IGN France, \texttt{IGNF/FLAIR-INC\_rgb\_15cl\_resnet34-unet}): a land-cover network trained
+on French aerial photos at 0.2\,m, 15 classes. Its model card reports mIoU 59.0 on its own test set, with building 78.6,
+water 84.6, herbaceous vegetation 51.9, agricultural land 57.7, bare soil 60.6. Used for building, water, field, grass
+and bare soil (and its tree channels as a second tree specialist, scored separately).
+\item \textbf{fAIr road model} (\texttt{Rafael990/unet-roads}): roads at 0.3\,m, drawn as fixed-width buffers around
+road centre lines; its card reports IoU 0.53--0.56 on held-out areas of its own cities.
+\item \textbf{The tree model} of step 2.
+\end{itemize}
+Each image was resampled to the model's training resolution. The class mapping was fixed in advance (for example
+field $\leftarrow$ agricultural land + ploughed land + vineyard; grass $\leftarrow$ herbaceous vegetation). Rules:
+add-only (primary), quantile, override (reference). ``New'' panel: the six classes that did not choose the rule;
+``whole'' panel: new + tree.
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{panel_scatter.pdf}
+\caption{Each point is one specialist channel on one dataset: SAM~3's IoU for the class (horizontal) against the
+specialist's (vertical). Points above the line are where the specialist is better.
+\src{results/specialist\_panel/SCORECARD.md}}\label{fig:scatter}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{panel_rules.pdf}
+\caption{Change in land-cover mIoU over published SAM~3. Grey: what 200 labelled tiles give tuned SAM~3, for scale.
+\src{results/specialist\_panel/SCORECARD.md, panels table}}\label{fig:panel}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+& LoveDA & Potsdam & Vaihingen & UAVid & DLRSD \\
+\midrule
+new classes, add-only & $-$10.55 & $-$6.16 & $-$5.07 & $-$1.71 & $-$5.32 \\
+new classes, override (routing by name) & $-$22.36 & $-$20.11 & $-$27.91 & $-$20.01 & $-$2.75 \\
+whole panel, add-only & $-$9.79 & +1.88 & $-$4.48 & +1.68 & $-$4.67 \\
+whole panel, quantile & $-$9.74 & +5.92 & $-$2.14 & +2.08 & $-$3.95 \\
+\midrule
+200 labelled tiles (tuned SAM~3) & +2.22 & +5.94 & +2.10 & +7.67 & +5.97 \\
+\bottomrule
+\end{tabular}
+\caption{Gains over published SAM~3, land-cover mIoU. Every ``new classes'' interval is below zero.
+\src{results/specialist\_panel/SCORECARD.md}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrr}
+\toprule
+dataset & specialist $\to$ class & SAM~3 IoU & specialist IoU & gain alone (add-only) \\
+\midrule
+LoveDA & FLAIR building & 63.9 & 48.2 & $-$0.60 \\
+LoveDA & FLAIR water & 51.4 & 24.2 & $-$3.31 \\
+LoveDA & FLAIR bare soil $\to$ barren & 35.9 & 0.6 & $-$6.52 \\
+Potsdam & road model & 73.7 & 26.9 & $-$5.57 \\
+Potsdam & tree model & 37.0 & 62.8 & \textbf{+8.44} \\
+Vaihingen & FLAIR building & 87.2 & 60.8 & $-$1.51 \\
+Vaihingen & road model & 76.0 & 30.7 & $-$3.40 \\
+UAVid & FLAIR building & 90.7 & 32.4 & $-$0.85 \\
+UAVid & tree model & 53.2 & 67.1 & \textbf{+3.36} \\
+DLRSD & FLAIR field & 13.2 & 79.3 & \textbf{+0.91} \\
+DLRSD & FLAIR water & 48.5 & 38.7 & $-$3.69 \\
+\bottomrule
+\end{tabular}
+\caption{Selected channels, one at a time. The three positive rows are the only places where the specialist beats
+SAM~3 on the class by a wide margin. \src{results/specialist\_panel/SCORECARD.md}}
+\end{table}
+
+\subsection{What it means}
+\begin{itemize}
+\item \textbf{The specialists were simply weaker than SAM~3 on our images.} Building 32--73 IoU against SAM~3's 62--91;
+road 8--31 against 54--76; LoveDA bare soil 0.6 against 35.9. These models were trained on other countries, other
+cameras and other class definitions; on our tiles they fall far below their own reported numbers.
+\item \textbf{Their ``yes'' was now usually wrong too.} When a new-class specialist said yes against another SAM~3
+class, it was right more often than SAM~3 in only 6 of 23 cells (for example LoveDA building: specialist right 1\%,
+SAM~3 right 88\%; Potsdam road: 3\% vs 84\%). The asymmetry of step 3 belonged to one good specialist, not to
+specialists in general.
+\item \textbf{Routing by class name is dangerous.} Override, i.e.\ ``send the class to its specialist'', lost 20 to 28
+mIoU on four datasets. Adding instead of overriding is much safer (4 of 5), but still loses.
+\item \textbf{The exceptions confirm step 1's rule.} Where a specialist really is better on the class (tree on Potsdam
+and UAVid, field on DLRSD: 79.3 vs 13.2, grass on DLRSD: 42.4 vs 26.5), it helps (alone: +8.44, +3.36, +0.91, +0.41). Elsewhere it hurts. And nothing without labels told us which case
+we were in.
+\end{itemize}
+
+\begin{verdict}[Step 4 predictions]
+\begin{tabular}{p{0.6cm}p{9.4cm}p{3.6cm}}
+M1 & new classes, add-only: $\ge$ +2.0 on $\ge$ 2 of 5 and safe on all & \fail{} (all 5 lose) \\
+M2 & a new specialist's ``yes'' beats SAM~3 in $\ge$ 60\% of cells & \fail{} (6 of 23) \\
+M3 & add-only $\ge$ override on $\ge$ 4 of 5 & \pass{} \\
+M4 & whole panel, add-only: $\ge$ +2.0 on $\ge$ 3 of 5, safe & \fail{} \\
+M5 & whole panel, quantile: safe on all & \fail{} \\
+M6 & zero labels reach 200 labelled tiles on $\ge$ 1 dataset & \fail{} \\
+\end{tabular}
+\end{verdict}
+
+% ==========================================================================================
+\section{Conclusion of the specialist direction}
+
+\begin{idea}[What we conclude]
+\begin{enumerate}
+\item \textbf{A specialist helps only on a class where it is clearly better than SAM~3 on the target images.} Step 1
+shows this on paper (break-even sits just above SAM~3's own IoU); steps 2--4 confirm it with real models.
+\item \textbf{Released specialists rarely clear that bar out of their training domain.} Across 28 specialist--dataset
+cells, four were better than SAM~3 by more than 10 IoU points (tree on Potsdam and UAVid, field and grass on
+DLRSD). Sensors (infrared Vaihingen),
+viewpoints (oblique UAVid) and class definitions (forest vs tree cover, low vegetation vs tree) defeat them.
+\item \textbf{Without labels we cannot tell where a specialist is better.} The agreement statistic failed; so did
+every label-free comparison of scores in the project.
+\item \textbf{Routing a known class to its specialist by name}, the premise of the 2026 orchestration paper, \textbf{is
+not safe against a strong open-vocabulary model}: $-$20 to $-$28 mIoU on four of five datasets.
+\item \textbf{The integration that works is with the target's own labels.} A small network (SegFormer-B2) trained on 25
+labelled tiles of the dataset and joined with SAM~3 beats tuned SAM~3 on all five datasets (+5.53 LoveDA, +5.42
+Potsdam, +4.46 Vaihingen, +1.96 UAVid, +3.36 DLRSD; \texttt{results/promptc/SCORECARD.md}). It is the ``specialist''
+that has seen our images.
+\end{enumerate}
+\end{idea}
+
+\textbf{Limits, stated honestly.} One draw of evaluation tiles in steps 2--4; one land-cover model (FLAIR) stood in for
+five class specialists; specialists were used as released, not fine-tuned (fine-tuning them on our tiles would be a
+different, label-using experiment); no released field model for our resolution, so ``Field SAM'' was tested only
+through FLAIR's agricultural channel.
+
+\textbf{Status in the project.} Integrating released specialists is closed as a method (pre-registered branch). It is
+reported in the audit paper as a measured negative: a published premise tested where it matters.
+
+% ==========================================================================================
+\section{Recent work in this direction, and how ours differs}\label{sec:prior}
+
+\subsection{Das \& Saha (2026): AI orchestration (read in full)}
+R.\,K.\ Das and S.\ Saha, ``Bridging Fixed and Open-Vocabulary Segmentation in Remote Sensing via AI Orchestration'',
+ICML 2026 GlobalSouthML Workshop (5 pages; PDF read in full).
+\begin{itemize}
+\item \textbf{How.} A language model (LLaMA~2, in-context) reads the user's prompt and extracts the class. If the class
+is one of three known ones (landslide, building, water), the image goes to a ResNet U-Net trained for that class;
+otherwise to OWLv2, an open-vocabulary detector; an irrelevant prompt returns nothing. \textbf{Routing is by class name
+only.}
+\item \textbf{Results.} One table. Each U-Net is tested on samples of its own training dataset (Bijie Landslide 70,
+WHU Building 120, GLH-Water 300 samples): IoU 0.797 / 0.858 / 0.901, against OWLv2 0.101 / 0.236 / 0.496.
+\item \textbf{What it does not test.} No multi-class map (one binary mask per prompt); no standard open-vocabulary
+benchmark; no strong open-vocabulary baseline (no SAM~3 or SegEarth-OV3); no specialist outside its training dataset;
+no test of the premise that the specialist wins for every known class.
+\item \textbf{Relation to ours.} Their routing is our ``override'' rule. We tested their premise outside the training
+data, against SAM~3, inside multi-class maps: it held on 1 of 5 datasets for trees (step 2), and override lost 20--28
+mIoU for other classes (step 4). The idea ``integrate specialists with an open-vocabulary model'' is therefore
+published and is not our contribution; the measurement of when it works is.
+\end{itemize}
+
+\subsection{The specialists' own papers and model cards}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{3.4cm}p{4.6cm}p{3.2cm}p{3.6cm}}
+\toprule
+specialist & what it is & reported by its authors & measured on our tiles \\
+\midrule
+OAM-TCD tree model (Veitch-Michaelis et al., arXiv 2407.11743; main text read) & SegFormer, tree / no tree, 10\,cm aerial RGB, global data & IoU 0.876 held-out; 0.791 vs LiDAR, Zurich & tree IoU 36.4--67.1 \\
+FLAIR-INC (IGN; model card read, paper not read) & ResNet-34 U-Net, 15 land-cover classes, French aerial, 0.2\,m & mIoU 59.0 (building 78.6, water 84.6) & building 32.4--73.2, water 24.2--38.7 \\
+fAIr roads (model card read) & U-Net, roads as 6\,m buffers, 0.3\,m & IoU 0.53--0.56 & road 8.1--30.7 \\
+\bottomrule
+\end{tabular}
+\caption{Each specialist does well on its own data and much worse on ours.}
+\end{table}
+
+\subsection{Other recent work on combining models (not all read in full)}
+\begin{itemize}
+\item \textbf{FoMA} (Gao et al., ``Enrich, Distill and Fuse: Generalized Few-Shot Semantic Segmentation in Remote
+Sensing Leveraging Foundation Model's Assistance'', CVPR Workshops 2024): a foundation model assists and is fused with a
+few-shot segmentation network. This is prior art for our own SAM~3 + small-network fusion, which we therefore do not
+claim as new.
+\item \textbf{UGDMoE} (Remote Sensing 18:1349, 2026; read in full earlier in the project): a mixture-of-experts decoder
+for open-vocabulary remote-sensing segmentation, with expert branches specialised by object geometry (thin structures,
+medium objects, large regions) and routing by an annotation-free cue. The experts are trained branches inside one
+decoder, supervised on one source dataset, not separate released models.
+\item \textbf{RemoteAgent} (arXiv 2604.07765; search summary only, not read): an agent built on a multimodal language
+model that answers some tasks itself and sends dense-prediction tasks to specialised tools. Same routing idea as Das \&
+Saha, at the level of tasks.
+\item \textbf{EoS-FM} (arXiv 2511.21523; search summary only, not read): an ``ensemble of specialists'' used to
+\emph{build} a remote-sensing foundation model, rather than to route classes at test time.
+\item Mixture-of-experts foundation models such as SpectralMoE (arXiv 2603.13352) and CrossEarth-SAR (arXiv 2603.12008)
+put experts inside one large network (search summaries only); they do not combine released class specialists with an
+open-vocabulary segmenter.
+\end{itemize}
+Papers marked ``search summary only'' must be read before they are cited in the paper.
+
+\subsection{What none of them measures, and we did}
+\begin{itemize}
+\item whether a released specialist beats a strong open-vocabulary model (SAM~3) \emph{on another dataset};
+\item how good a specialist must be, per class, to help a multi-class map (step 1's ``IoU needed'');
+\item what happens to the \emph{other} classes when a specialist takes pixels;
+\item which conflict rule is safe without labels (add-only vs override vs veto), and that its safety did not carry over
+to other specialists;
+\item how all of this compares with simply labelling a few tiles (200 tiles: +2.1 to +7.7; 25 tiles with a small
+network: +2.0 to +5.5 over tuned SAM~3).
+\end{itemize}
+
+\begin{say}
+``We integrated specialists exactly as you suggested: a tree model, a land-cover model for building, water, field,
+grass and bare soil, and a road model, all as released. First we computed on paper how good a specialist must be: it
+must beat SAM~3 on that class, on our images. Real specialists did that only for trees on Potsdam and UAVid and for fields
+and grass on DLRSD, and there they help, up to +8.4 with no labels. Elsewhere they are trained on other countries, sensors and
+class definitions and hurt the map; sending a class to its specialist by name loses 20 to 28 points. Without labels we
+cannot know in advance where a specialist is better. The integration that works on all five datasets is a small network
+trained on 25 of our own labelled tiles, joined with SAM~3.''
+\end{say}
+
+\section*{Sources}
+\begin{small}\sloppy
+\textbf{Our results} (branch \texttt{fable/research}): \texttt{prereg/predict\_specialist\_room.md},
+\texttt{results/specialist/SCORECARD.md}; \texttt{prereg/predict\_specialist\_tree.md},
+\texttt{results/specialist\_tree/SCORECARD.md}; \texttt{prereg/predict\_conflict\_rules.md},
+\texttt{results/conflict/SCORECARD.md}; \texttt{prereg/predict\_specialist\_panel.md},
+\texttt{results/specialist\_panel/SCORECARD.md}; \texttt{docs/RESEARCH\_ASSESSMENT.md} (addendum on Das \& Saha).
+Stage C (branch \texttt{claude/sam3-eccv2026}): \texttt{results/promptc/SCORECARD.md}.
+
+\textbf{Papers and pages:}
+\href{https://icml.cc/virtual/2026/78284}{Das \& Saha, ICML 2026 GlobalSouthML};
+\href{https://arxiv.org/abs/2407.11743}{OAM-TCD, arXiv 2407.11743};
+\href{https://huggingface.co/IGNF/FLAIR-INC_rgb_15cl_resnet34-unet}{FLAIR-INC model card};
+\href{https://mdpi-res.com/d_attachment/remotesensing/remotesensing-18-01349/article_deploy/remotesensing-18-01349.pdf}{UGDMoE, Remote Sensing 18:1349};
+\href{https://arxiv.org/pdf/2604.07765.pdf}{RemoteAgent, arXiv 2604.07765};
+\href{https://arxiv.org/html/2511.21523v2}{EoS-FM, arXiv 2511.21523};
+\href{https://arxiv.org/html/2603.13352v1}{SpectralMoE, arXiv 2603.13352};
+\href{https://www.alphaxiv.org/overview/2603.12008}{CrossEarth-SAR, arXiv 2603.12008}.
+\end{small}
+
+\end{document}

@@ -1,0 +1,2260 @@
+nohup: ignoring input
+######## 0 self-test, Stage B outputs, paths, weights, disk  Mon Nov  9 08:10:52 AM IST 2026
+  ✅ cross-fitting halves: disjoint, cover the n tiles, deterministic, differ by draw (n = 5: 2 + 3)
+  ✅ student seeds are distinct for every draw, budget and part
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 5, bg 0)
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 4, bg 4, sink)
+  ✅ fusion fit picks α > 0 for an informative student (α 4.0, objective 25.7 → 92.8)
+  ✅ fusion fit keeps α = 0 when the student carries nothing (ties keep the simpler rule)
+  ✅ the α = 0 option is exactly the levers refitted on the same pixels
+  ✅ eval_tile: P_C = Stage B rule; FS = LFS when the scores agree; α = 0 with τ_L = L_B; a perfect student is right everywhere; every arm counts every labelled pixel
+  ✅ the oracle (L_B or SS right) is at least as right as either
+  ✅ grid: student logits[:, ::1, ::1] align with load_tile(k = 1) (odd sizes)
+  ✅ grid: student logits[:, ::2, ::2] align with load_tile(k = 2) (odd sizes)
+  ✅ grid: student logits[:, ::4, ::4] align with load_tile(k = 4) (odd sizes)
+  ✅ student labels: class i+1 -> i, unlabelled -> 255 (ignored)
+  ✅ student training is deterministic for a seed and learns (CPU, tiny arch; train-tile accuracy 0.94)
+  ✅ ceiling: hindsight α for both arms, room = best LFS − best FS (4 of 5 above the bar)
+  ✅ scorer: C1 ✅ (prompts > student at 25), C2 ✅ (4 of 5 add), C4 ✅ (student stronger at 200), branch, per-class table
+  ✅ branches: C2 ⛔ -> audit, C1 ⛔ -> closed, C3 ⛔ -> few-label claim only
+  Stage B outputs present in /home/priyanshu/outputs/promptb
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; calibration images /home/priyanshu/data/uavid_train_real/img
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+  MiT-B2 weights: /home/priyanshu/.cache/huggingface/hub/models--nvidia--mit-b2/snapshots/3bb39e8739149c3777d0325349b2a6c32c6413db/pytorch_model.bin
+  free disk at /home/priyanshu/outputs/promptc: 20 GB (135 student checkpoints need ~15 GB)
+######## 1 H0, the ceiling: draw 0, n = 25  Mon Nov  9 08:10:59 AM IST 2026
+  smoke: one student, 20 iterations
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25 student a: 12 tiles, 20 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 2/20 loss 1.5302 (2s, peak 7.1 GiB)
+    iter 4/20 loss 1.2369 (3s, peak 7.1 GiB)
+    iter 6/20 loss 1.4833 (4s, peak 7.1 GiB)
+    iter 8/20 loss 0.9690 (6s, peak 7.1 GiB)
+    iter 10/20 loss 0.7941 (7s, peak 7.1 GiB)
+    iter 12/20 loss 0.6955 (8s, peak 7.1 GiB)
+    iter 14/20 loss 0.8220 (10s, peak 7.1 GiB)
+    iter 16/20 loss 1.0080 (11s, peak 7.1 GiB)
+    iter 18/20 loss 0.5164 (12s, peak 7.1 GiB)
+    iter 20/20 loss 0.8475 (13s, peak 7.1 GiB)
+    14 s, peak 7315 MB
+  smoke: 0.71 s/iter -> 24 min per 2000-iter student
+######## loveda students, draw 0, n = 25  Mon Nov  9 08:11:15 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25 student a: 12 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2778 (123s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1995 (246s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1354 (368s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1187 (489s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0891 (612s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0917 (735s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0844 (858s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0776 (980s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0735 (1102s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0858 (1223s, peak 7.1 GiB)
+    1224 s, peak 7315 MB
+  loveda draw 0 n25 student b: 13 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2375 (124s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2098 (247s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1118 (371s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1648 (494s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1463 (617s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0991 (741s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0779 (864s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1132 (987s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0795 (1110s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0835 (1235s, peak 7.4 GiB)
+    1235 s, peak 7543 MB
+  loveda draw 0 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.5027 (123s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1617 (246s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2172 (370s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1835 (494s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1478 (616s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0985 (741s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0908 (863s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1043 (985s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1715 (1108s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1861 (1231s, peak 7.4 GiB)
+    1231 s, peak 7550 MB
+STUDENTS loveda DONE
+######## potsdam students, draw 0, n = 25  Mon Nov  9 09:12:46 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 0 n25 student a: 12 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0595 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0212 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0134 (218s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0141 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0032 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0059 (436s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0022 (508s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0038 (580s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0034 (652s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0014 (724s, peak 7.1 GiB)
+    725 s, peak 7309 MB
+  potsdam draw 0 n25 student b: 13 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0441 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0114 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0149 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0100 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0070 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0089 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0041 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0027 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0043 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0020 (723s, peak 7.4 GiB)
+    723 s, peak 7529 MB
+  potsdam draw 0 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.1722 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0197 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0196 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0187 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0124 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0099 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0067 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0057 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0107 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0054 (723s, peak 7.4 GiB)
+    723 s, peak 7531 MB
+STUDENTS potsdam DONE
+######## vaihingen students, draw 0, n = 25  Mon Nov  9 09:48:58 AM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 0 n25 student a: 12 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0648 (74s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0317 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0203 (220s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0209 (292s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0052 (364s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0080 (438s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0052 (510s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0061 (582s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0047 (655s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0030 (727s, peak 7.1 GiB)
+    727 s, peak 7309 MB
+  vaihingen draw 0 n25 student b: 13 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0579 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0374 (147s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0170 (221s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0117 (292s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0113 (364s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0116 (436s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0056 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0047 (582s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0061 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0028 (725s, peak 7.4 GiB)
+    726 s, peak 7529 MB
+  vaihingen draw 0 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.1349 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0359 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0335 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0170 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0180 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0145 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0100 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0107 (581s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0164 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0081 (725s, peak 7.4 GiB)
+    725 s, peak 7531 MB
+STUDENTS vaihingen DONE
+######## uavid students, draw 0, n = 25  Mon Nov  9 10:25:18 AM IST 2026
+  uavid draw 0 n25 student a: 12 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2252 (75s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1706 (147s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1465 (219s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1523 (291s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.1302 (363s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.1243 (435s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1042 (507s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.1034 (580s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.1014 (652s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0922 (724s, peak 7.1 GiB)
+    724 s, peak 7315 MB
+  uavid draw 0 n25 student b: 13 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2929 (75s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2041 (147s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1573 (219s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1260 (291s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1471 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1393 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0939 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1140 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1152 (651s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1108 (723s, peak 7.4 GiB)
+    723 s, peak 7543 MB
+  uavid draw 0 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.3011 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2232 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2005 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1723 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1367 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1128 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1294 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1510 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1297 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1392 (721s, peak 7.4 GiB)
+    721 s, peak 7550 MB
+STUDENTS uavid DONE
+######## dlrsd students, draw 0, n = 25  Mon Nov  9 11:01:28 AM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 0 n25 student a: 12 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1625 (19s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0549 (38s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0822 (58s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0748 (77s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0898 (97s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0594 (117s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0407 (137s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0577 (156s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0662 (175s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0291 (194s, peak 2.1 GiB)
+    195 s, peak 2146 MB
+  dlrsd draw 0 n25 student b: 13 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2691 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0919 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0998 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0540 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1083 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0335 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1214 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0726 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0857 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0735 (193s, peak 2.3 GiB)
+    193 s, peak 2362 MB
+  dlrsd draw 0 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.2271 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.1290 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0767 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0918 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1110 (98s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0328 (118s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1267 (138s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0797 (157s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0456 (177s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0489 (196s, peak 2.3 GiB)
+    196 s, peak 2368 MB
+STUDENTS dlrsd DONE
+  smoke: scoring 3 tiles (gates G-sub, G-B, G-L, G-pix, G-gt)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25 FS: alpha 0.0, calibration objective 58.26 57.62 52.31 46.35 45.59 44.70
+  loveda draw 0 n25 LFS: alpha 0.0, calibration objective 58.65 47.73 45.60 44.89 44.10 43.39
+  loveda draw 0 n25 gates: P_A True P_C True (exact); L_B 36.778 vs Stage B 36.778 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n25: P_C 34.71  L_B 36.78  SS 43.96  FS 35.21  LFS 37.10  ORC 64.26
+  smoke (3 tiles): exact 0.93 s/tile, fusion fit 6 s
+######## loveda scoring, draw 0, n = 25  Mon Nov  9 11:11:39 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25 FS: alpha 0.0, calibration objective 54.18 52.06 51.72 50.94 49.32 47.23
+  loveda draw 0 n25 LFS: alpha 0.0, calibration objective 55.72 54.14 52.94 50.67 48.05 46.01
+  loveda draw 0 n25 gates: P_A True P_C True (exact); L_B 47.675 vs Stage B 47.675 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n25: P_C 49.52  L_B 47.67  SS 53.18  FS 49.78  LFS 48.94  ORC 69.35
+SCORE loveda DONE
+######## potsdam scoring, draw 0, n = 25  Mon Nov  9 11:22:17 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 0 n25 FS: alpha 0.5, calibration objective 81.72 85.04 85.05 84.15 82.81 81.50
+  potsdam draw 0 n25 LFS: alpha 0.25, calibration objective 83.76 86.78 86.15 84.79 83.37 82.05
+  potsdam draw 0 n25 gates: P_A True P_C True (exact); L_B 69.638 vs Stage B 69.638 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 0 n25: P_C 70.49  L_B 69.64  SS 72.76  FS 76.69  LFS 78.13  ORC 86.03
+SCORE potsdam DONE
+######## vaihingen scoring, draw 0, n = 25  Mon Nov  9 11:27:20 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 0 n25 FS: alpha 0.5, calibration objective 77.35 80.25 80.66 80.53 79.49 78.23
+  vaihingen draw 0 n25 LFS: alpha 0.25, calibration objective 78.31 81.52 81.33 80.86 79.50 78.14
+  vaihingen draw 0 n25 gates: P_A True P_C True (exact); L_B 75.189 vs Stage B 75.189 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 0 n25: P_C 73.03  L_B 75.19  SS 74.45  FS 78.62  LFS 78.66  ORC 87.55
+SCORE vaihingen DONE
+######## uavid scoring, draw 0, n = 25  Mon Nov  9 11:32:24 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid draw 0 n25 FS: alpha 1.0, calibration objective 64.38 66.34 66.65 66.82 65.42 63.22
+  uavid draw 0 n25 LFS: alpha 0.5, calibration objective 66.44 67.59 68.19 67.27 65.01 62.36
+  uavid draw 0 n25 gates: P_A True P_C True (exact); L_B 65.559 vs Stage B 65.559 (100% of tiles identical); per-pixel L_B True
+    uavid draw 0 n25: P_C 64.42  L_B 65.56  SS 61.51  FS 66.39  LFS 67.93  ORC 77.26
+SCORE uavid DONE
+######## dlrsd scoring, draw 0, n = 25  Mon Nov  9 11:36:18 AM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 0 n25 FS: alpha 0.25, calibration objective 59.63 64.97 58.45 45.81 37.79 33.21
+  dlrsd draw 0 n25 LFS: alpha 0.25, calibration objective 64.10 67.66 60.36 47.39 37.53 33.38
+  dlrsd draw 0 n25 gates: P_A True P_C True (exact); L_B 35.571 vs Stage B 35.571 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 0 n25: P_C 33.45  L_B 35.57  SS 46.75  FS 37.68  LFS 39.40  ORC 61.63
+SCORE dlrsd DONE
+# Stage C, H0: the ceiling check (prereg/predict_prompt_stagec.md §5)
+
+Draw 0, n = 25, alpha chosen with hindsight on the evaluation tiles for both arms (peeking). Bar: LFS − FS ≥ +0.5 land-cover on ≥ 3 of 5.
+
+| dataset | FS (peek) | LFS (peek) | room |
+|---|---|---|---|
+| loveda | 52.88 | 52.08 | -0.80 |
+| potsdam | 76.69 | 78.26 | +1.57 |
+| vaihingen | 78.62 | 79.46 | +0.84 |
+| uavid | 66.54 | 68.17 | +1.64 |
+| dlrsd | 42.84 | 43.78 | +0.94 |
+
+H0 ✅ CEILING PASS: the full run proceeds (5 datasets present)
+
+CEILING PASS
+######## 2 full run: students  Mon Nov  9 11:47:03 AM IST 2026
+######## loveda students  Mon Nov  9 11:47:03 AM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n5 student a: 2 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2073 (121s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0627 (241s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0437 (362s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0471 (482s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0605 (604s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0664 (725s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0316 (845s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0501 (966s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0293 (1087s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0308 (1207s, peak 7.1 GiB)
+    1208 s, peak 7315 MB
+  loveda draw 0 n5 student b: 3 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1177 (123s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0816 (244s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0562 (366s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0394 (488s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0454 (612s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0373 (734s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0449 (857s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0259 (979s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0277 (1102s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0327 (1224s, peak 7.4 GiB)
+    1224 s, peak 7543 MB
+  loveda draw 0 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.1925 (121s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0943 (242s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0558 (363s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0467 (485s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0521 (606s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0487 (728s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0580 (848s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0405 (969s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0340 (1090s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0454 (1212s, peak 7.4 GiB)
+    1213 s, peak 7550 MB
+  loveda draw 0 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.5288 (121s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3904 (243s, peak 7.4 GiB)
+    iter 600/2000 loss 0.4845 (363s, peak 7.4 GiB)
+    iter 800/2000 loss 0.3753 (485s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2296 (606s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2493 (727s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2211 (849s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2586 (971s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.3175 (1092s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2154 (1214s, peak 7.4 GiB)
+    1214 s, peak 7546 MB
+  loveda draw 0 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.5430 (120s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3327 (241s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3480 (362s, peak 7.4 GiB)
+    iter 800/2000 loss 0.3962 (481s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.3369 (602s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2402 (722s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2546 (843s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.3725 (964s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1978 (1084s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2575 (1204s, peak 7.4 GiB)
+    1204 s, peak 7547 MB
+  loveda draw 0 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.5732 (121s, peak 7.4 GiB)
+    iter 400/2000 loss 0.5956 (242s, peak 7.4 GiB)
+    iter 600/2000 loss 0.4338 (363s, peak 7.4 GiB)
+    iter 800/2000 loss 0.3888 (484s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2941 (604s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.3413 (725s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3462 (846s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.3572 (968s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.4042 (1088s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.3805 (1208s, peak 7.4 GiB)
+    1208 s, peak 7551 MB
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 1 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0901 (112s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0598 (225s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0618 (336s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0451 (448s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0349 (561s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0461 (673s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0315 (785s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0286 (897s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0350 (1009s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0278 (1121s, peak 7.4 GiB)
+    1122 s, peak 7554 MB
+  loveda draw 1 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.1084 (122s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0743 (244s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0663 (367s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0514 (488s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0346 (611s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0286 (733s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0363 (854s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0372 (975s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0330 (1097s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0324 (1219s, peak 7.4 GiB)
+    1219 s, peak 7553 MB
+  loveda draw 1 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.1654 (118s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1066 (236s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0586 (354s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1010 (472s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0585 (591s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0524 (711s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0505 (828s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0528 (946s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0539 (1064s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0494 (1182s, peak 7.4 GiB)
+    1182 s, peak 7555 MB
+  loveda draw 1 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.2418 (119s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1659 (237s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1386 (354s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1359 (472s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0770 (589s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0398 (708s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0666 (825s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0438 (942s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0407 (1061s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0213 (1179s, peak 7.4 GiB)
+    1179 s, peak 7557 MB
+  loveda draw 1 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.2522 (123s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1476 (244s, peak 7.4 GiB)
+nohup: ignoring input
+######## 0 self-test, Stage B outputs, paths, weights, disk  Mon Nov  9 09:29:08 PM IST 2026
+  ✅ cross-fitting halves: disjoint, cover the n tiles, deterministic, differ by draw (n = 5: 2 + 3)
+  ✅ student seeds are distinct for every draw, budget and part
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 5, bg 0)
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 4, bg 4, sink)
+  ✅ fusion fit picks α > 0 for an informative student (α 4.0, objective 25.7 → 92.8)
+  ✅ fusion fit keeps α = 0 when the student carries nothing (ties keep the simpler rule)
+  ✅ the α = 0 option is exactly the levers refitted on the same pixels
+  ✅ eval_tile: P_C = Stage B rule; FS = LFS when the scores agree; α = 0 with τ_L = L_B; a perfect student is right everywhere; every arm counts every labelled pixel
+  ✅ the oracle (L_B or SS right) is at least as right as either
+  ✅ grid: student logits[:, ::1, ::1] align with load_tile(k = 1) (odd sizes)
+  ✅ grid: student logits[:, ::2, ::2] align with load_tile(k = 2) (odd sizes)
+  ✅ grid: student logits[:, ::4, ::4] align with load_tile(k = 4) (odd sizes)
+  ✅ student labels: class i+1 -> i, unlabelled -> 255 (ignored)
+  ✅ student training is deterministic for a seed and learns (CPU, tiny arch; train-tile accuracy 0.94)
+  ✅ ceiling: hindsight α for both arms, room = best LFS − best FS (4 of 5 above the bar)
+  ✅ scorer: C1 ✅ (prompts > student at 25), C2 ✅ (4 of 5 add), C4 ✅ (student stronger at 200), branch, per-class table
+  ✅ branches: C2 ⛔ -> audit, C1 ⛔ -> closed, C3 ⛔ -> few-label claim only
+  Stage B outputs present in /home/priyanshu/outputs/promptb
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; calibration images /home/priyanshu/data/uavid_train_real/img
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+  MiT-B2 weights: /home/priyanshu/.cache/huggingface/hub/models--nvidia--mit-b2/snapshots/3bb39e8739149c3777d0325349b2a6c32c6413db/pytorch_model.bin
+  free disk at /home/priyanshu/outputs/promptc: 17 GB (135 student checkpoints need ~15 GB)
+!! need >= 20 GB free at /home/priyanshu/outputs/promptc (set PROMPTC_OUT=... to a bigger disk)
+nohup: ignoring input
+######## 0 self-test, Stage B outputs, paths, weights, disk  Mon Nov  9 09:30:36 PM IST 2026
+  ✅ cross-fitting halves: disjoint, cover the n tiles, deterministic, differ by draw (n = 5: 2 + 3)
+  ✅ student seeds are distinct for every draw, budget and part
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 5, bg 0)
+  ✅ G-pix logic: per-pixel L_B decision = histogram confusion (nc 4, bg 4, sink)
+  ✅ fusion fit picks α > 0 for an informative student (α 4.0, objective 25.7 → 92.8)
+  ✅ fusion fit keeps α = 0 when the student carries nothing (ties keep the simpler rule)
+  ✅ the α = 0 option is exactly the levers refitted on the same pixels
+  ✅ eval_tile: P_C = Stage B rule; FS = LFS when the scores agree; α = 0 with τ_L = L_B; a perfect student is right everywhere; every arm counts every labelled pixel
+  ✅ the oracle (L_B or SS right) is at least as right as either
+  ✅ grid: student logits[:, ::1, ::1] align with load_tile(k = 1) (odd sizes)
+  ✅ grid: student logits[:, ::2, ::2] align with load_tile(k = 2) (odd sizes)
+  ✅ grid: student logits[:, ::4, ::4] align with load_tile(k = 4) (odd sizes)
+  ✅ student labels: class i+1 -> i, unlabelled -> 255 (ignored)
+  ✅ student training is deterministic for a seed and learns (CPU, tiny arch; train-tile accuracy 0.94)
+  ✅ ceiling: hindsight α for both arms, room = best LFS − best FS (4 of 5 above the bar)
+  ✅ scorer: C1 ✅ (prompts > student at 25), C2 ✅ (4 of 5 add), C4 ✅ (student stronger at 200), branch, per-class table
+  ✅ branches: C2 ⛔ -> audit, C1 ⛔ -> closed, C3 ⛔ -> few-label claim only
+  Stage B outputs present in /home/priyanshu/outputs/promptb
+  loveda: evaluation images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/LoveDA/img_dir/val
+  potsdam: evaluation images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Potsdam/img_dir/val
+  vaihingen: evaluation images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/Vaihingen/img_dir/train
+  uavid: evaluation images /home/priyanshu/data/uavid/img_dir/val; calibration images /home/priyanshu/data/uavid_train_real/img
+  dlrsd: evaluation images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val; calibration images /home/priyanshu/SegEarth-OV-3/data/DLRSD/img_dir/val
+  MiT-B2 weights: /home/priyanshu/.cache/huggingface/hub/models--nvidia--mit-b2/snapshots/3bb39e8739149c3777d0325349b2a6c32c6413db/pytorch_model.bin
+  free disk at /home/priyanshu/outputs/promptc: 17 GB; 25 of 135 students saved; need about 16 GB more
+######## 1 H0, the ceiling: draw 0, n = 25  Mon Nov  9 09:30:44 PM IST 2026
+  smoke: one student, 20 iterations
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25 student a: 12 tiles, 20 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 2/20 loss 1.5305 (2s, peak 7.1 GiB)
+    iter 4/20 loss 1.2374 (3s, peak 7.1 GiB)
+    iter 6/20 loss 1.4841 (4s, peak 7.1 GiB)
+    iter 8/20 loss 0.9679 (6s, peak 7.1 GiB)
+    iter 10/20 loss 0.7946 (7s, peak 7.1 GiB)
+    iter 12/20 loss 0.6943 (8s, peak 7.1 GiB)
+    iter 14/20 loss 0.8226 (9s, peak 7.1 GiB)
+    iter 16/20 loss 1.0110 (11s, peak 7.1 GiB)
+    iter 18/20 loss 0.5170 (12s, peak 7.1 GiB)
+    iter 20/20 loss 0.8484 (13s, peak 7.1 GiB)
+    14 s, peak 7315 MB
+  smoke: 0.70 s/iter -> 23 min per 2000-iter student
+######## loveda students, draw 0, n = 25  Mon Nov  9 09:31:00 PM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+STUDENTS loveda DONE
+######## potsdam students, draw 0, n = 25  Mon Nov  9 09:31:00 PM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+STUDENTS potsdam DONE
+######## vaihingen students, draw 0, n = 25  Mon Nov  9 09:31:01 PM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+STUDENTS vaihingen DONE
+######## uavid students, draw 0, n = 25  Mon Nov  9 09:31:02 PM IST 2026
+STUDENTS uavid DONE
+######## dlrsd students, draw 0, n = 25  Mon Nov  9 09:31:04 PM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+STUDENTS dlrsd DONE
+  smoke: scoring 3 tiles (gates G-sub, G-B, G-L, G-pix, G-gt)
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25 FS: alpha 0.0, calibration objective 58.26 57.62 52.31 46.35 45.59 44.70
+  loveda draw 0 n25 LFS: alpha 0.0, calibration objective 58.65 47.73 45.60 44.89 44.10 43.39
+  loveda draw 0 n25 gates: P_A True P_C True (exact); L_B 36.778 vs Stage B 36.778 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n25: P_C 34.71  L_B 36.78  SS 43.96  FS 35.21  LFS 37.10  ORC 64.26
+  smoke (3 tiles): exact 0.89 s/tile, fusion fit 6 s
+######## loveda scoring, draw 0, n = 25  Mon Nov  9 09:31:32 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n25: done before
+SCORE loveda DONE
+######## potsdam scoring, draw 0, n = 25  Mon Nov  9 09:31:42 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 0 n25: done before
+SCORE potsdam DONE
+######## vaihingen scoring, draw 0, n = 25  Mon Nov  9 09:31:51 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 0 n25: done before
+SCORE vaihingen DONE
+######## uavid scoring, draw 0, n = 25  Mon Nov  9 09:32:01 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid draw 0 n25: done before
+SCORE uavid DONE
+######## dlrsd scoring, draw 0, n = 25  Mon Nov  9 09:32:11 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 0 n25: done before
+SCORE dlrsd DONE
+# Stage C, H0: the ceiling check (prereg/predict_prompt_stagec.md §5)
+
+Draw 0, n = 25, alpha chosen with hindsight on the evaluation tiles for both arms (peeking). Bar: LFS − FS ≥ +0.5 land-cover on ≥ 3 of 5.
+
+| dataset | FS (peek) | LFS (peek) | room |
+|---|---|---|---|
+| loveda | 52.88 | 52.08 | -0.80 |
+| potsdam | 76.69 | 78.26 | +1.57 |
+| vaihingen | 78.62 | 79.46 | +0.84 |
+| uavid | 66.54 | 68.17 | +1.64 |
+| dlrsd | 42.84 | 43.78 | +0.94 |
+
+H0 ✅ CEILING PASS: the full run proceeds (5 datasets present)
+
+CEILING PASS
+######## 2 full run: students  Mon Nov  9 09:32:21 PM IST 2026
+######## loveda students  Mon Nov  9 09:32:21 PM IST 2026
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 1 n25 student b: 13 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.2526 (123s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1475 (245s, peak 7.1 GiB)
+    iter 600/2000 loss 0.1796 (367s, peak 7.1 GiB)
+    iter 800/2000 loss 0.1463 (489s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0712 (612s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0971 (734s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.1307 (856s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0842 (978s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.1178 (1101s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0987 (1223s, peak 7.1 GiB)
+    1224 s, peak 7315 MB
+  loveda draw 1 n25 student f: 25 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.4603 (119s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2251 (238s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3880 (357s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1397 (475s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1646 (594s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1340 (713s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1272 (832s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1463 (951s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1503 (1070s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1402 (1189s, peak 7.4 GiB)
+    1189 s, peak 7543 MB
+  loveda draw 1 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.6263 (121s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3885 (241s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3282 (361s, peak 7.4 GiB)
+    iter 800/2000 loss 0.3320 (480s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2517 (600s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2882 (720s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2673 (840s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.3309 (959s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2246 (1079s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.3296 (1199s, peak 7.4 GiB)
+    1199 s, peak 7550 MB
+  loveda draw 1 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.6501 (120s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3976 (239s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3124 (359s, peak 7.4 GiB)
+    iter 800/2000 loss 0.4972 (479s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.3704 (598s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2791 (717s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3052 (837s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1278 (956s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2868 (1076s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2580 (1195s, peak 7.4 GiB)
+    1195 s, peak 7546 MB
+  loveda draw 1 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.6484 (119s, peak 7.4 GiB)
+    iter 400/2000 loss 0.5660 (239s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3179 (358s, peak 7.4 GiB)
+    iter 800/2000 loss 0.5041 (477s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.5954 (597s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.5474 (716s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3110 (836s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.3982 (955s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.3016 (1075s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.3429 (1195s, peak 7.4 GiB)
+    1195 s, peak 7547 MB
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 2 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0879 (124s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0497 (248s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0350 (371s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0435 (495s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0339 (618s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0305 (742s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0272 (866s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0356 (989s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0286 (1113s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0303 (1237s, peak 7.4 GiB)
+    1237 s, peak 7551 MB
+  loveda draw 2 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.1737 (121s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0885 (241s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0907 (362s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0669 (482s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0538 (604s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0518 (725s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0622 (846s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0653 (966s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0365 (1087s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0529 (1208s, peak 7.4 GiB)
+    1208 s, peak 7554 MB
+  loveda draw 2 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.1678 (122s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1081 (244s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0964 (366s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0806 (488s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0705 (610s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0608 (732s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0449 (854s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0502 (977s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0604 (1100s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0416 (1222s, peak 7.4 GiB)
+    1223 s, peak 7553 MB
+  loveda draw 2 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.3307 (119s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1660 (238s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1693 (357s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0808 (475s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0827 (594s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1209 (713s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1118 (832s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0757 (951s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0522 (1070s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0560 (1189s, peak 7.4 GiB)
+    1189 s, peak 7555 MB
+  loveda draw 2 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.3192 (119s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2335 (237s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1846 (357s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1631 (476s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1444 (595s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1082 (715s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1220 (834s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0767 (953s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0902 (1073s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0966 (1192s, peak 7.4 GiB)
+    1192 s, peak 7557 MB
+  loveda draw 2 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.3446 (119s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2188 (238s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1520 (357s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1841 (476s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1781 (595s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1661 (714s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1267 (834s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1017 (954s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1348 (1072s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0847 (1192s, peak 7.4 GiB)
+    1192 s, peak 7555 MB
+  loveda draw 2 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.9598 (122s, peak 7.4 GiB)
+    iter 400/2000 loss 0.4949 (243s, peak 7.4 GiB)
+    iter 600/2000 loss 0.4730 (364s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2913 (485s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.3022 (606s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2473 (727s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3254 (848s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2352 (970s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2223 (1090s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.3074 (1211s, peak 7.4 GiB)
+    1211 s, peak 7567 MB
+  loveda draw 2 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.6213 (120s, peak 7.4 GiB)
+    iter 400/2000 loss 0.4489 (240s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3806 (359s, peak 7.4 GiB)
+    iter 800/2000 loss 0.4094 (477s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.4226 (597s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2528 (717s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3030 (836s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2949 (955s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2356 (1074s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2665 (1193s, peak 7.4 GiB)
+    1194 s, peak 7554 MB
+  loveda draw 2 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.6191 (120s, peak 7.4 GiB)
+    iter 400/2000 loss 0.6039 (240s, peak 7.4 GiB)
+    iter 600/2000 loss 0.5331 (360s, peak 7.4 GiB)
+    iter 800/2000 loss 0.4319 (481s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.4867 (601s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.3687 (722s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.3186 (842s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.4895 (963s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.3242 (1083s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2833 (1203s, peak 7.4 GiB)
+    1203 s, peak 7560 MB
+STUDENTS loveda DONE
+######## potsdam students  Tue Nov 10 02:13:13 AM IST 2026
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 0 n5 student a: 2 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0121 (72s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0045 (144s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0014 (216s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0016 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0031 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0014 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0006 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0007 (576s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0010 (648s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0004 (720s, peak 7.1 GiB)
+    721 s, peak 7309 MB
+  potsdam draw 0 n5 student b: 3 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0194 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0039 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0021 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0023 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0009 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0009 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0007 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0004 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0004 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0004 (723s, peak 7.4 GiB)
+    724 s, peak 7529 MB
+  potsdam draw 0 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0240 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0078 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0030 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0036 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0076 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0020 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0015 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0013 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0007 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0007 (721s, peak 7.4 GiB)
+    721 s, peak 7531 MB
+  potsdam draw 0 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2075 (74s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1233 (147s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0881 (219s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0523 (291s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0643 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0503 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0298 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0256 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0328 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0199 (725s, peak 7.4 GiB)
+    725 s, peak 7542 MB
+  potsdam draw 0 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2971 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1528 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0809 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0922 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0667 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0519 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0263 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0221 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0447 (651s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0345 (723s, peak 7.4 GiB)
+    723 s, peak 7540 MB
+  potsdam draw 0 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3281 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1890 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1289 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1078 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0971 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0721 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0709 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0429 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0557 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0611 (722s, peak 7.4 GiB)
+    722 s, peak 7543 MB
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 1 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0139 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0028 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0018 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0012 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0019 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0007 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0002 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0004 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0003 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0007 (722s, peak 7.4 GiB)
+    722 s, peak 7539 MB
+  potsdam draw 1 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.0087 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0036 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0025 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0016 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0012 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0007 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0006 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0004 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0006 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0013 (724s, peak 7.4 GiB)
+    724 s, peak 7546 MB
+  potsdam draw 1 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0292 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0060 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0032 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0023 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0039 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0007 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0009 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0009 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0010 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0010 (724s, peak 7.4 GiB)
+    724 s, peak 7543 MB
+  potsdam draw 1 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.0394 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0186 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0103 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0132 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0049 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0057 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0031 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0025 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0019 (651s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0036 (723s, peak 7.4 GiB)
+    723 s, peak 7548 MB
+  potsdam draw 1 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.0548 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0159 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0428 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0071 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0045 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0021 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0032 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0035 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0034 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0024 (722s, peak 7.4 GiB)
+    722 s, peak 7545 MB
+  potsdam draw 1 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.0615 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0264 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0344 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0133 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0101 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0046 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0072 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0060 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0055 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0055 (721s, peak 7.4 GiB)
+    721 s, peak 7550 MB
+  potsdam draw 1 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2097 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1657 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0623 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0534 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0321 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0227 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0330 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0349 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0377 (651s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0210 (724s, peak 7.4 GiB)
+    724 s, peak 7542 MB
+  potsdam draw 1 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.1910 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1084 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0540 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0544 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0420 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0551 (436s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0288 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0239 (581s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0233 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0215 (725s, peak 7.4 GiB)
+    725 s, peak 7554 MB
+  potsdam draw 1 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3199 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0809 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0960 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1011 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0832 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0841 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0527 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0666 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0451 (651s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0542 (723s, peak 7.4 GiB)
+    723 s, peak 7546 MB
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 2 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0046 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0015 (146s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0012 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0022 (292s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0007 (365s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0004 (437s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0007 (509s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0003 (582s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0002 (655s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0001 (728s, peak 7.4 GiB)
+    728 s, peak 7554 MB
+  potsdam draw 2 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.0099 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0056 (147s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0015 (219s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0019 (292s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0008 (364s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0008 (437s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0007 (510s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0007 (583s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0004 (655s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0007 (728s, peak 7.4 GiB)
+    729 s, peak 7539 MB
+  potsdam draw 2 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0127 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0072 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0023 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0019 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0015 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0009 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0008 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0007 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0008 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0008 (722s, peak 7.4 GiB)
+    722 s, peak 7545 MB
+  potsdam draw 2 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.0514 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0143 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0102 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0071 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0044 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0088 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0038 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0019 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0013 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0019 (721s, peak 7.4 GiB)
+    722 s, peak 7548 MB
+  potsdam draw 2 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.0612 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0194 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0144 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0083 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0073 (364s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0037 (436s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0027 (509s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0021 (581s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0016 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0028 (726s, peak 7.4 GiB)
+    726 s, peak 7549 MB
+  potsdam draw 2 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.0970 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0450 (146s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0217 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0096 (291s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0115 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0095 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0062 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0070 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0060 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0075 (724s, peak 7.4 GiB)
+    725 s, peak 7548 MB
+  potsdam draw 2 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.1617 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1202 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0786 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0523 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0332 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0337 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0274 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0279 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0224 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0174 (721s, peak 7.4 GiB)
+    722 s, peak 7547 MB
+  potsdam draw 2 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2151 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1772 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0988 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0529 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0545 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0401 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0549 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0263 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0209 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0207 (726s, peak 7.4 GiB)
+    726 s, peak 7545 MB
+  potsdam draw 2 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.2634 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2139 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1340 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0922 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0557 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0454 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0538 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0636 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0427 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0504 (724s, peak 7.4 GiB)
+    724 s, peak 7553 MB
+STUDENTS potsdam DONE
+######## vaihingen students  Tue Nov 10 07:02:44 AM IST 2026
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 0 n5 student a: 2 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0174 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.0050 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0023 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0041 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0039 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0019 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0007 (506s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0017 (578s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0014 (650s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0009 (722s, peak 7.1 GiB)
+    723 s, peak 7309 MB
+  vaihingen draw 0 n5 student b: 3 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0212 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0077 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0038 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0040 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0011 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0018 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0009 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0005 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0006 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0009 (722s, peak 7.4 GiB)
+    723 s, peak 7529 MB
+  vaihingen draw 0 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0366 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0098 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0046 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0037 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0052 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0021 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0021 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0015 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0011 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0009 (722s, peak 7.4 GiB)
+    722 s, peak 7531 MB
+  vaihingen draw 0 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2416 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1260 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0806 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0542 (291s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0638 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0430 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0285 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0386 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0380 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0302 (724s, peak 7.4 GiB)
+    724 s, peak 7542 MB
+  vaihingen draw 0 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2533 (74s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1097 (147s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1266 (219s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0871 (291s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0730 (364s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0728 (436s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0399 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0351 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0423 (655s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0382 (727s, peak 7.4 GiB)
+    727 s, peak 7540 MB
+  vaihingen draw 0 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.2865 (74s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1738 (146s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1153 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1085 (291s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0597 (364s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0739 (438s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0891 (510s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0699 (582s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1020 (655s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0580 (727s, peak 7.4 GiB)
+    727 s, peak 7543 MB
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 1 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0197 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0043 (147s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0030 (220s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0030 (292s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0016 (364s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0012 (437s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0006 (510s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0009 (583s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0007 (657s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0014 (730s, peak 7.4 GiB)
+    730 s, peak 7539 MB
+  vaihingen draw 1 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.0219 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0113 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0050 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0034 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0032 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0017 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0012 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0008 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0015 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0008 (726s, peak 7.4 GiB)
+    726 s, peak 7546 MB
+  vaihingen draw 1 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0475 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0114 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0048 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0038 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0036 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0015 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0013 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0011 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0023 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0033 (722s, peak 7.4 GiB)
+    722 s, peak 7543 MB
+  vaihingen draw 1 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.0659 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0158 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0166 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0099 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0068 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0086 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0068 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0050 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0093 (651s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0034 (723s, peak 7.4 GiB)
+    724 s, peak 7548 MB
+  vaihingen draw 1 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.1177 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0254 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0491 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0216 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0101 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0069 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0048 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0048 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0039 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0044 (722s, peak 7.4 GiB)
+    722 s, peak 7545 MB
+  vaihingen draw 1 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.1366 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0447 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0468 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0324 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0221 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0120 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0215 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0104 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0137 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0088 (724s, peak 7.4 GiB)
+    724 s, peak 7550 MB
+  vaihingen draw 1 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2140 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1415 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1312 (218s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0541 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0487 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0445 (436s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0430 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0383 (581s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0417 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0347 (725s, peak 7.4 GiB)
+    725 s, peak 7542 MB
+  vaihingen draw 1 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2363 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0953 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1102 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0666 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0771 (363s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0455 (436s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0453 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0371 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0226 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0275 (724s, peak 7.4 GiB)
+    725 s, peak 7554 MB
+  vaihingen draw 1 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.2335 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1892 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1065 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0844 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1144 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0936 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0666 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0887 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0802 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0676 (725s, peak 7.4 GiB)
+    725 s, peak 7546 MB
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 2 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0095 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0026 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0021 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0032 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0008 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0008 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0011 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0006 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0004 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0003 (723s, peak 7.4 GiB)
+    723 s, peak 7554 MB
+  vaihingen draw 2 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.0213 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0090 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0029 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0033 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0017 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0014 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0011 (503s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0012 (575s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0006 (647s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0013 (719s, peak 7.4 GiB)
+    719 s, peak 7539 MB
+  vaihingen draw 2 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0307 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0096 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0071 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0050 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0028 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0020 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0023 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0019 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0015 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0014 (720s, peak 7.4 GiB)
+    720 s, peak 7545 MB
+  vaihingen draw 2 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.0442 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0188 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0135 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0091 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0059 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0127 (435s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0080 (508s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0023 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0032 (652s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0025 (724s, peak 7.4 GiB)
+    725 s, peak 7548 MB
+  vaihingen draw 2 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.0947 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0432 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0251 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0126 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0080 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0083 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0084 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0053 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0035 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0040 (722s, peak 7.4 GiB)
+    722 s, peak 7549 MB
+  vaihingen draw 2 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.1308 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1033 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0451 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0230 (290s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0210 (362s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0167 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0078 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0116 (580s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0131 (654s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0093 (726s, peak 7.4 GiB)
+    727 s, peak 7548 MB
+  vaihingen draw 2 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2177 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1411 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0913 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0586 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0475 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0594 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0472 (507s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0513 (579s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0328 (653s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0406 (725s, peak 7.4 GiB)
+    725 s, peak 7547 MB
+  vaihingen draw 2 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2006 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1460 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1165 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0971 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0642 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0504 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0520 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0520 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0208 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0301 (723s, peak 7.4 GiB)
+    723 s, peak 7545 MB
+  vaihingen draw 2 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.2567 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1731 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1204 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1057 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1131 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0478 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0697 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0677 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0649 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0537 (722s, peak 7.4 GiB)
+    722 s, peak 7553 MB
+STUDENTS vaihingen DONE
+######## uavid students  Tue Nov 10 11:52:21 AM IST 2026
+  uavid draw 0 n5 student a: 2 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1858 (73s, peak 7.1 GiB)
+    iter 400/2000 loss 0.1046 (145s, peak 7.1 GiB)
+    iter 600/2000 loss 0.0765 (217s, peak 7.1 GiB)
+    iter 800/2000 loss 0.0841 (289s, peak 7.1 GiB)
+    iter 1000/2000 loss 0.0788 (361s, peak 7.1 GiB)
+    iter 1200/2000 loss 0.0825 (433s, peak 7.1 GiB)
+    iter 1400/2000 loss 0.0570 (505s, peak 7.1 GiB)
+    iter 1600/2000 loss 0.0681 (577s, peak 7.1 GiB)
+    iter 1800/2000 loss 0.0554 (649s, peak 7.1 GiB)
+    iter 2000/2000 loss 0.0539 (721s, peak 7.1 GiB)
+    722 s, peak 7315 MB
+  uavid draw 0 n5 student b: 3 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.1664 (73s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1058 (145s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0876 (217s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0958 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0859 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0649 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0690 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0484 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0597 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0577 (722s, peak 7.4 GiB)
+    722 s, peak 7543 MB
+  uavid draw 0 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.2068 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1166 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0995 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1003 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0910 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0847 (434s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0850 (506s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0679 (578s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0771 (650s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0736 (722s, peak 7.4 GiB)
+    722 s, peak 7550 MB
+  uavid draw 0 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2975 (92s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2918 (164s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2771 (236s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2302 (309s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2186 (381s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2349 (453s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1612 (525s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1767 (598s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2246 (670s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2254 (742s, peak 7.4 GiB)
+    742 s, peak 7546 MB
+  uavid draw 0 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.4174 (92s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2841 (164s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3424 (236s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2526 (308s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2401 (380s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2087 (452s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1788 (524s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2039 (596s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2471 (668s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1991 (740s, peak 7.4 GiB)
+    740 s, peak 7547 MB
+  uavid draw 0 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3027 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2696 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3136 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2663 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2378 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2338 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2538 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2058 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2204 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2291 (720s, peak 7.4 GiB)
+    720 s, peak 7551 MB
+  uavid draw 1 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.1633 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1247 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0982 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0718 (289s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0575 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0628 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0541 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0659 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0531 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0610 (721s, peak 7.4 GiB)
+    721 s, peak 7554 MB
+  uavid draw 1 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.1645 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1157 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0881 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0862 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0701 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0667 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0649 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0558 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0604 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0593 (720s, peak 7.4 GiB)
+    720 s, peak 7553 MB
+  uavid draw 1 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.2668 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1500 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1151 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1038 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1058 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0794 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0725 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0803 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0731 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0719 (720s, peak 7.4 GiB)
+    721 s, peak 7555 MB
+  uavid draw 1 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.2751 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2001 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1788 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1540 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1255 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1551 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1256 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1379 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1222 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1261 (721s, peak 7.4 GiB)
+    721 s, peak 7557 MB
+  uavid draw 1 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.2720 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2627 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1640 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1476 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1230 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1093 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1403 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0991 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1096 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1202 (721s, peak 7.4 GiB)
+    721 s, peak 7555 MB
+  uavid draw 1 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.3024 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1923 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2255 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1915 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1759 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1662 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1394 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1556 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1553 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1547 (721s, peak 7.4 GiB)
+    721 s, peak 7567 MB
+  uavid draw 1 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.3584 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3583 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2411 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2440 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2626 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2022 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2315 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1999 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1983 (648s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2011 (721s, peak 7.4 GiB)
+    721 s, peak 7554 MB
+  uavid draw 1 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.3813 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3557 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2729 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2625 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2267 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2133 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1904 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1616 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1847 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1917 (721s, peak 7.4 GiB)
+    721 s, peak 7560 MB
+  uavid draw 1 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3771 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3542 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.3041 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2624 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2435 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2197 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2380 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2432 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1967 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2310 (721s, peak 7.4 GiB)
+    721 s, peak 7557 MB
+  uavid draw 2 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.1275 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0967 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0867 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0831 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0762 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0696 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0703 (504s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0657 (576s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0609 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0574 (721s, peak 7.4 GiB)
+    721 s, peak 7560 MB
+  uavid draw 2 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.1898 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.0920 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.0678 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0680 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1057 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0426 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0700 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0530 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0631 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0483 (721s, peak 7.4 GiB)
+    722 s, peak 7555 MB
+  uavid draw 2 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.1516 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1482 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1464 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.0887 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.0925 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.0943 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.0776 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.0564 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0695 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.0806 (721s, peak 7.4 GiB)
+    721 s, peak 7560 MB
+  uavid draw 2 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.2492 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.1734 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1582 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1529 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1476 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1568 (432s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1231 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1031 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1000 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1147 (721s, peak 7.4 GiB)
+    721 s, peak 7558 MB
+  uavid draw 2 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.2149 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2158 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1682 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1283 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1118 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1195 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1049 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1202 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.0886 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1109 (721s, peak 7.4 GiB)
+    721 s, peak 7553 MB
+  uavid draw 2 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.3216 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2894 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.1789 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.1718 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1549 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1692 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.1621 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1198 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1305 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1429 (721s, peak 7.4 GiB)
+    721 s, peak 7556 MB
+  uavid draw 2 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.3627 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.2898 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2508 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2239 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2220 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2145 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2327 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.2251 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1608 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1700 (721s, peak 7.4 GiB)
+    721 s, peak 7554 MB
+  uavid draw 2 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.4146 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3093 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2771 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2694 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.1948 (361s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.2241 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2211 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1681 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.1841 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.2008 (721s, peak 7.4 GiB)
+    721 s, peak 7560 MB
+  uavid draw 2 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3722 (72s, peak 7.4 GiB)
+    iter 400/2000 loss 0.3308 (144s, peak 7.4 GiB)
+    iter 600/2000 loss 0.2696 (216s, peak 7.4 GiB)
+    iter 800/2000 loss 0.2677 (288s, peak 7.4 GiB)
+    iter 1000/2000 loss 0.2531 (360s, peak 7.4 GiB)
+    iter 1200/2000 loss 0.1949 (433s, peak 7.4 GiB)
+    iter 1400/2000 loss 0.2277 (505s, peak 7.4 GiB)
+    iter 1600/2000 loss 0.1978 (577s, peak 7.4 GiB)
+    iter 1800/2000 loss 0.2299 (649s, peak 7.4 GiB)
+    iter 2000/2000 loss 0.1837 (721s, peak 7.4 GiB)
+    721 s, peak 7556 MB
+STUDENTS uavid DONE
+######## dlrsd students  Tue Nov 10 04:41:29 PM IST 2026
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 0 n5 student a: 2 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0663 (19s, peak 2.1 GiB)
+    iter 400/2000 loss 0.0499 (38s, peak 2.1 GiB)
+    iter 600/2000 loss 0.0520 (57s, peak 2.1 GiB)
+    iter 800/2000 loss 0.0308 (78s, peak 2.1 GiB)
+    iter 1000/2000 loss 0.0270 (97s, peak 2.1 GiB)
+    iter 1200/2000 loss 0.0330 (117s, peak 2.1 GiB)
+    iter 1400/2000 loss 0.0242 (137s, peak 2.1 GiB)
+    iter 1600/2000 loss 0.0387 (157s, peak 2.1 GiB)
+    iter 1800/2000 loss 0.0586 (176s, peak 2.1 GiB)
+    iter 2000/2000 loss 0.0384 (195s, peak 2.1 GiB)
+    196 s, peak 2146 MB
+  dlrsd draw 0 n5 student b: 3 tiles, 2000 iters
+/home/priyanshu/FreeTraining-OVSS/scripts/segformer_lite.py:229: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  sd = torch.load(path, map_location='cpu')
+    iter 200/2000 loss 0.0849 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0738 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0386 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0330 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0315 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0307 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0276 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0284 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0322 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0473 (193s, peak 2.3 GiB)
+    193 s, peak 2362 MB
+  dlrsd draw 0 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0818 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0765 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0587 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0433 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0883 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0463 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0431 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0714 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0438 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0414 (193s, peak 2.3 GiB)
+    193 s, peak 2368 MB
+  dlrsd draw 0 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2990 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.1536 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.2403 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1187 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1243 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1656 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1226 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1900 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1535 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1141 (192s, peak 2.3 GiB)
+    192 s, peak 2376 MB
+  dlrsd draw 0 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.5341 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.2523 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.1079 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.2290 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1842 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1981 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1894 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1907 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1649 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1409 (193s, peak 2.3 GiB)
+    194 s, peak 2377 MB
+  dlrsd draw 0 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3383 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.3472 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.1788 (57s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1695 (76s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1819 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.2353 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1515 (136s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.2889 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1043 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1288 (193s, peak 2.3 GiB)
+    193 s, peak 2378 MB
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 1 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0935 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0638 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0478 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0458 (79s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0431 (98s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0418 (118s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0420 (138s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0390 (157s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0349 (176s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0325 (197s, peak 2.3 GiB)
+    197 s, peak 2369 MB
+  dlrsd draw 1 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.1341 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0956 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0820 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0636 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0554 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1230 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1102 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1319 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0447 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1766 (192s, peak 2.3 GiB)
+    192 s, peak 2375 MB
+  dlrsd draw 1 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.1943 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0973 (40s, peak 2.3 GiB)
+    iter 600/2000 loss 0.2103 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0921 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1721 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1088 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1351 (136s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1321 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0366 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1956 (193s, peak 2.3 GiB)
+    194 s, peak 2375 MB
+  dlrsd draw 1 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.2049 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.1610 (40s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0899 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0773 (79s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1011 (98s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0968 (117s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1116 (136s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0591 (156s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0716 (175s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0655 (194s, peak 2.3 GiB)
+    194 s, peak 2373 MB
+  dlrsd draw 1 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.1550 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0530 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0563 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0499 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0180 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0358 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0387 (134s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0406 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0240 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0635 (192s, peak 2.3 GiB)
+    192 s, peak 2372 MB
+  dlrsd draw 1 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.2053 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.1116 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0818 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1723 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0628 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1024 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0974 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1154 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0782 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0962 (192s, peak 2.3 GiB)
+    192 s, peak 2374 MB
+  dlrsd draw 1 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.2929 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.3210 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.2693 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1874 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1660 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1920 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1244 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1911 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1365 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0862 (192s, peak 2.3 GiB)
+    193 s, peak 2369 MB
+  dlrsd draw 1 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.4340 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.2709 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.2754 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1195 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1967 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.2655 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0727 (136s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1098 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.2022 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1343 (193s, peak 2.3 GiB)
+    193 s, peak 2380 MB
+  dlrsd draw 1 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.2551 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.4287 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.3155 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.2247 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.2213 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1885 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1689 (134s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1763 (153s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1346 (172s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1309 (192s, peak 2.3 GiB)
+    192 s, peak 2385 MB
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 2 n5 student a: 2 tiles, 2000 iters
+    iter 200/2000 loss 0.0716 (21s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0526 (40s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0369 (60s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0358 (79s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0358 (98s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0279 (118s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0273 (137s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0235 (156s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0265 (176s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0232 (195s, peak 2.3 GiB)
+    195 s, peak 2379 MB
+  dlrsd draw 2 n5 student b: 3 tiles, 2000 iters
+    iter 200/2000 loss 0.0164 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0202 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0088 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0047 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0142 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0077 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0034 (136s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0098 (155s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0044 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0042 (193s, peak 2.3 GiB)
+    193 s, peak 2379 MB
+  dlrsd draw 2 n5 student f: 5 tiles, 2000 iters
+    iter 200/2000 loss 0.0650 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0287 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0424 (57s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0315 (76s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0182 (95s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0216 (114s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0234 (134s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0133 (153s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0216 (172s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0121 (192s, peak 2.3 GiB)
+    192 s, peak 2380 MB
+  dlrsd draw 2 n25 student a: 12 tiles, 2000 iters
+    iter 200/2000 loss 0.1220 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.0923 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0781 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.0981 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1046 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0302 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0543 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0375 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0497 (174s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0294 (193s, peak 2.3 GiB)
+    193 s, peak 2373 MB
+  dlrsd draw 2 n25 student b: 13 tiles, 2000 iters
+    iter 200/2000 loss 0.2068 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.1084 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.1374 (57s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1138 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.0797 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.0760 (117s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1240 (136s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.0670 (156s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0722 (176s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0489 (195s, peak 2.3 GiB)
+    195 s, peak 2375 MB
+  dlrsd draw 2 n25 student f: 25 tiles, 2000 iters
+    iter 200/2000 loss 0.2090 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.1482 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.0899 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1734 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1543 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1110 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0952 (134s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1005 (153s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.0703 (172s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1119 (192s, peak 2.3 GiB)
+    192 s, peak 2380 MB
+  dlrsd draw 2 n200 student a: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.3708 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.3407 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.1136 (58s, peak 2.3 GiB)
+    iter 800/2000 loss 0.2396 (77s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1710 (96s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1463 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.0689 (134s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1339 (153s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1466 (172s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0882 (191s, peak 2.3 GiB)
+    191 s, peak 2376 MB
+  dlrsd draw 2 n200 student b: 100 tiles, 2000 iters
+    iter 200/2000 loss 0.3343 (19s, peak 2.3 GiB)
+    iter 400/2000 loss 0.5329 (38s, peak 2.3 GiB)
+    iter 600/2000 loss 0.2614 (57s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1459 (76s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.1094 (95s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1358 (115s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.1112 (134s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.1293 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1446 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.0927 (193s, peak 2.3 GiB)
+    193 s, peak 2376 MB
+  dlrsd draw 2 n200 student f: 200 tiles, 2000 iters
+    iter 200/2000 loss 0.3533 (20s, peak 2.3 GiB)
+    iter 400/2000 loss 0.2118 (39s, peak 2.3 GiB)
+    iter 600/2000 loss 0.1708 (59s, peak 2.3 GiB)
+    iter 800/2000 loss 0.1955 (78s, peak 2.3 GiB)
+    iter 1000/2000 loss 0.3111 (97s, peak 2.3 GiB)
+    iter 1200/2000 loss 0.1944 (116s, peak 2.3 GiB)
+    iter 1400/2000 loss 0.2191 (135s, peak 2.3 GiB)
+    iter 1600/2000 loss 0.2033 (154s, peak 2.3 GiB)
+    iter 1800/2000 loss 0.1081 (173s, peak 2.3 GiB)
+    iter 2000/2000 loss 0.1758 (193s, peak 2.3 GiB)
+    193 s, peak 2382 MB
+STUDENTS dlrsd DONE
+######## 2 full run: scoring  Tue Nov 10 05:58:50 PM IST 2026
+######## loveda scoring  Tue Nov 10 05:58:50 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 0 n5 FS: alpha 0.0, calibration objective 67.19 64.54 60.50 55.26 44.58 37.44
+  loveda draw 0 n5 LFS: alpha 0.0, calibration objective 67.95 65.76 62.10 50.65 42.44 36.68
+  loveda draw 0 n5 gates: P_A True P_C True (exact); L_B 48.890 vs Stage B 48.890 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n5: P_C 47.49  L_B 48.89  SS 39.02  FS 47.40  LFS 46.92  ORC 65.34
+  loveda draw 0 n25: done before
+  loveda draw 0 n200 FS: alpha 2.0, calibration objective 50.91 54.76 57.96 60.68 61.57 61.49
+  loveda draw 0 n200 LFS: alpha 1.0, calibration objective 53.74 59.74 61.67 62.35 62.25 61.82
+  loveda draw 0 n200 gates: P_A True P_C True (exact); L_B 50.813 vs Stage B 50.813 (100% of tiles identical); per-pixel L_B True
+    loveda draw 0 n200: P_C 50.95  L_B 50.81  SS 60.52  FS 62.01  LFS 62.53  ORC 73.00
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 1 n5 FS: alpha 0.0, calibration objective 66.41 65.94 60.51 52.15 45.29 39.64
+  loveda draw 1 n5 LFS: alpha 0.0, calibration objective 71.60 67.67 61.55 51.62 44.78 39.65
+  loveda draw 1 n5 gates: P_A True P_C True (exact); L_B 41.939 vs Stage B 41.939 (100% of tiles identical); per-pixel L_B True
+    loveda draw 1 n5: P_C 39.97  L_B 41.94  SS 37.71  FS 39.80  LFS 44.58  ORC 60.69
+  loveda draw 1 n25 FS: alpha 0.5, calibration objective 52.91 54.67 54.70 54.68 53.64 52.13
+  loveda draw 1 n25 LFS: alpha 0.0, calibration objective 59.41 58.75 56.48 55.54 53.52 51.67
+  loveda draw 1 n25 gates: P_A True P_C True (exact); L_B 49.894 vs Stage B 49.894 (100% of tiles identical); per-pixel L_B True
+    loveda draw 1 n25: P_C 46.19  L_B 49.89  SS 51.56  FS 52.48  LFS 51.13  ORC 69.12
+  loveda draw 1 n200 FS: alpha 2.0, calibration objective 52.91 55.04 57.45 59.52 60.16 60.06
+  loveda draw 1 n200 LFS: alpha 1.0, calibration objective 54.89 59.30 60.34 60.94 60.85 60.38
+  loveda draw 1 n200 gates: P_A True P_C True (exact); L_B 50.243 vs Stage B 50.243 (100% of tiles identical); per-pixel L_B True
+    loveda draw 1 n200: P_C 49.87  L_B 50.24  SS 60.16  FS 60.30  LFS 61.04  ORC 72.13
+  ⚠️ /home/priyanshu/outputs/loveda_full_all/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  loveda draw 2 n5 FS: alpha 0.0, calibration objective 66.19 63.57 62.74 59.63 52.76 46.32
+  loveda draw 2 n5 LFS: alpha 0.0, calibration objective 66.85 64.10 62.71 57.83 50.75 44.57
+  loveda draw 2 n5 gates: P_A True P_C True (exact); L_B 44.972 vs Stage B 44.972 (100% of tiles identical); per-pixel L_B True
+    loveda draw 2 n5: P_C 46.45  L_B 44.97  SS 42.41  FS 46.41  LFS 45.49  ORC 63.50
+  loveda draw 2 n25 FS: alpha 1.0, calibration objective 47.18 46.71 47.96 56.31 55.23 52.58
+  loveda draw 2 n25 LFS: alpha 0.25, calibration objective 56.39 57.52 57.50 56.80 54.32 51.56
+  loveda draw 2 n25 gates: P_A True P_C True (exact); L_B 46.951 vs Stage B 46.951 (100% of tiles identical); per-pixel L_B True
+    loveda draw 2 n25: P_C 45.07  L_B 46.95  SS 55.11  FS 55.11  LFS 51.97  ORC 69.68
+  loveda draw 2 n200 FS: alpha 2.0, calibration objective 53.21 57.75 60.16 62.51 63.23 63.05
+  loveda draw 2 n200 LFS: alpha 1.0, calibration objective 56.54 62.03 63.27 63.75 63.57 63.13
+  loveda draw 2 n200 gates: P_A True P_C True (exact); L_B 48.019 vs Stage B 48.019 (100% of tiles identical); per-pixel L_B True
+    loveda draw 2 n200: P_C 46.88  L_B 48.02  SS 61.27  FS 61.66  LFS 61.45  ORC 72.49
+SCORE loveda DONE
+######## potsdam scoring  Tue Nov 10 07:46:49 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 0 n5 FS: alpha 0.0, calibration objective 83.80 82.90 83.22 82.89 81.55 79.90
+  potsdam draw 0 n5 LFS: alpha 0.25, calibration objective 87.55 87.77 86.28 84.03 82.38 80.87
+  potsdam draw 0 n5 gates: P_A True P_C True (exact); L_B 69.356 vs Stage B 69.356 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 0 n5: P_C 70.09  L_B 69.36  SS 58.25  FS 70.00  LFS 75.98  ORC 83.37
+  potsdam draw 0 n25: done before
+  potsdam draw 0 n200 FS: alpha 2.0, calibration objective 73.72 81.57 83.52 84.54 84.82 84.75
+  potsdam draw 0 n200 LFS: alpha 0.5, calibration objective 79.11 85.68 85.95 85.81 85.60 85.29
+  potsdam draw 0 n200 gates: P_A True P_C True (exact); L_B 73.867 vs Stage B 73.867 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 0 n200: P_C 70.36  L_B 73.87  SS 78.46  FS 80.55  LFS 80.34  ORC 88.70
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 1 n5 FS: alpha 0.25, calibration objective 86.87 88.33 84.82 68.30 63.67 62.80
+  potsdam draw 1 n5 LFS: alpha 0.25, calibration objective 86.66 88.69 84.33 68.03 64.00 63.24
+  potsdam draw 1 n5 gates: P_A True P_C True (exact); L_B 73.000 vs Stage B 73.000 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 1 n5: P_C 72.47  L_B 73.00  SS 56.31  FS 74.84  LFS 75.55  ORC 84.84
+  potsdam draw 1 n25 FS: alpha 1.0, calibration objective 74.93 81.77 82.33 85.96 84.50 83.26
+  potsdam draw 1 n25 LFS: alpha 0.25, calibration objective 77.96 87.30 87.27 86.57 84.81 83.26
+  potsdam draw 1 n25 gates: P_A True P_C True (exact); L_B 68.358 vs Stage B 68.358 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 1 n25: P_C 71.32  L_B 68.36  SS 68.44  FS 75.61  LFS 76.68  ORC 87.20
+  potsdam draw 1 n200 FS: alpha 2.0, calibration objective 71.08 81.85 85.60 87.15 87.29 87.13
+  potsdam draw 1 n200 LFS: alpha 0.5, calibration objective 78.52 87.34 87.91 87.72 87.48 87.21
+  potsdam draw 1 n200 gates: P_A True P_C True (exact); L_B 74.614 vs Stage B 74.614 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 1 n200: P_C 72.30  L_B 74.61  SS 77.40  FS 79.20  LFS 78.90  ORC 87.45
+  note: catch-all `clutter` is at mask value 6, not 1. Could not read the segmentor's `bg_idx` here, so the discard target is unverified -- confirm the config sets bg_idx=5.
+  ⚠️ /home/priyanshu/outputs/potsdam_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  potsdam draw 2 n5 FS: alpha 0.0, calibration objective 81.83 79.27 74.77 70.98 68.26 66.28
+  potsdam draw 2 n5 LFS: alpha 0.0, calibration objective 83.74 80.06 76.39 72.18 69.15 66.97
+  potsdam draw 2 n5 gates: P_A True P_C True (exact); L_B 64.709 vs Stage B 64.709 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 2 n5: P_C 67.62  L_B 64.71  SS 59.86  FS 67.60  LFS 70.30  ORC 82.27
+  potsdam draw 2 n25 FS: alpha 0.5, calibration objective 75.76 78.70 79.37 78.97 77.98 76.78
+  potsdam draw 2 n25 LFS: alpha 0.25, calibration objective 79.83 81.73 80.87 79.95 79.08 78.21
+  potsdam draw 2 n25 gates: P_A True P_C True (exact); L_B 71.018 vs Stage B 71.018 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 2 n25: P_C 71.74  L_B 71.02  SS 73.97  FS 77.49  LFS 77.34  ORC 86.22
+  potsdam draw 2 n200 FS: alpha 2.0, calibration objective 76.58 82.46 84.51 85.65 85.81 85.69
+  potsdam draw 2 n200 LFS: alpha 0.5, calibration objective 80.59 86.14 86.57 86.54 86.24 85.94
+  potsdam draw 2 n200 gates: P_A True P_C True (exact); L_B 74.957 vs Stage B 74.957 (100% of tiles identical); per-pixel L_B True
+    potsdam draw 2 n200: P_C 73.40  L_B 74.96  SS 80.95  FS 82.08  LFS 82.51  ORC 89.34
+SCORE potsdam DONE
+######## vaihingen scoring  Tue Nov 10 08:44:35 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 0 n5 FS: alpha 0.25, calibration objective 71.45 74.10 73.98 66.16 57.37 55.89
+  vaihingen draw 0 n5 LFS: alpha 0.0, calibration objective 78.84 78.14 76.62 65.79 58.26 56.53
+  vaihingen draw 0 n5 gates: P_A True P_C True (exact); L_B 72.899 vs Stage B 72.899 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 0 n5: P_C 72.07  L_B 72.90  SS 62.80  FS 72.50  LFS 71.07  ORC 85.16
+  vaihingen draw 0 n25: done before
+  vaihingen draw 0 n200 FS: alpha 2.0, calibration objective 76.49 80.86 82.41 83.51 83.54 83.15
+  vaihingen draw 0 n200 LFS: alpha 1.0, calibration objective 79.07 82.85 83.62 84.00 83.61 83.19
+  vaihingen draw 0 n200 gates: P_A True P_C True (exact); L_B 77.385 vs Stage B 77.385 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 0 n200: P_C 73.83  L_B 77.39  SS 79.68  FS 81.60  LFS 82.06  ORC 88.84
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 1 n5 FS: alpha 0.25, calibration objective 81.47 84.06 81.51 77.46 73.32 69.92
+  vaihingen draw 1 n5 LFS: alpha 0.25, calibration objective 83.35 85.89 82.17 77.44 73.08 70.34
+  vaihingen draw 1 n5 gates: P_A True P_C True (exact); L_B 76.019 vs Stage B 76.019 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 1 n5: P_C 73.31  L_B 76.02  SS 67.70  FS 76.13  LFS 77.81  ORC 86.82
+  vaihingen draw 1 n25 FS: alpha 0.25, calibration objective 77.25 80.00 79.87 78.99 77.22 75.68
+  vaihingen draw 1 n25 LFS: alpha 0.25, calibration objective 78.48 80.55 80.03 78.47 77.03 75.85
+  vaihingen draw 1 n25 gates: P_A True P_C True (exact); L_B 75.351 vs Stage B 75.351 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 1 n25: P_C 73.91  L_B 75.35  SS 74.91  FS 76.77  LFS 77.95  ORC 87.71
+  vaihingen draw 1 n200 FS: alpha 2.0, calibration objective 77.19 82.00 83.57 84.44 84.53 84.19
+  vaihingen draw 1 n200 LFS: alpha 1.0, calibration objective 79.34 83.85 84.77 85.02 84.78 84.32
+  vaihingen draw 1 n200 gates: P_A True P_C True (exact); L_B 77.017 vs Stage B 77.017 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 1 n200: P_C 74.00  L_B 77.02  SS 80.20  FS 81.05  LFS 81.98  ORC 88.79
+  cache meta: bg_idx=5
+  ⚠️ /home/priyanshu/outputs/vaihingen_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  ⚠️ /home/priyanshu/outputs/vaihingen_train_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  vaihingen draw 2 n5 FS: alpha 0.25, calibration objective 75.25 76.17 74.06 67.31 55.29 48.47
+  vaihingen draw 2 n5 LFS: alpha 0.0, calibration objective 81.25 79.28 76.25 67.61 55.89 49.36
+  vaihingen draw 2 n5 gates: P_A True P_C True (exact); L_B 74.942 vs Stage B 74.942 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 2 n5: P_C 71.90  L_B 74.94  SS 61.08  FS 74.56  LFS 70.40  ORC 85.18
+  vaihingen draw 2 n25 FS: alpha 0.5, calibration objective 78.57 82.84 83.60 83.36 82.34 81.25
+  vaihingen draw 2 n25 LFS: alpha 0.25, calibration objective 80.10 84.21 83.89 83.10 82.03 81.31
+  vaihingen draw 2 n25 gates: P_A True P_C True (exact); L_B 75.629 vs Stage B 75.629 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 2 n25: P_C 73.40  L_B 75.63  SS 72.81  FS 78.33  LFS 79.30  ORC 87.76
+  vaihingen draw 2 n200 FS: alpha 2.0, calibration objective 76.31 81.32 82.95 84.03 84.11 83.69
+  vaihingen draw 2 n200 LFS: alpha 1.0, calibration objective 78.78 83.32 84.28 84.60 84.22 83.65
+  vaihingen draw 2 n200 gates: P_A True P_C True (exact); L_B 76.605 vs Stage B 76.605 (100% of tiles identical); per-pixel L_B True
+    vaihingen draw 2 n200: P_C 74.11  L_B 76.61  SS 79.43  FS 81.35  LFS 81.72  ORC 88.47
+SCORE vaihingen DONE
+######## uavid scoring  Tue Nov 10 09:42:07 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  max_side: 1008 (frames longer than this are downscaled before SAM 3)
+  uavid draw 0 n5 FS: alpha 0.25, calibration objective 67.98 68.45 67.59 63.87 62.34 55.15
+  uavid draw 0 n5 LFS: alpha 0.0, calibration objective 68.97 68.96 68.08 65.49 61.40 54.35
+  uavid draw 0 n5 gates: P_A True P_C True (exact); L_B 64.169 vs Stage B 64.169 (100% of tiles identical); per-pixel L_B True
+    uavid draw 0 n5: P_C 64.57  L_B 64.17  SS 52.53  FS 64.91  LFS 63.81  ORC 74.57
+  uavid draw 0 n25: done before
+  uavid draw 0 n200 FS: alpha 2.0, calibration objective 64.76 66.99 68.62 70.19 70.78 70.35
+  uavid draw 0 n200 LFS: alpha 1.0, calibration objective 69.12 71.82 72.81 73.16 72.46 71.28
+  uavid draw 0 n200 gates: P_A True P_C True (exact); L_B 67.309 vs Stage B 67.309 (100% of tiles identical); per-pixel L_B True
+    uavid draw 0 n200: P_C 64.82  L_B 67.31  SS 66.30  FS 69.02  LFS 71.50  ORC 79.29
+  uavid draw 1 n5 FS: alpha 0.5, calibration objective 57.92 58.45 59.42 58.29 52.92 47.77
+  uavid draw 1 n5 LFS: alpha 0.0, calibration objective 62.12 61.80 61.07 55.49 48.99 45.94
+  uavid draw 1 n5 gates: P_A True P_C True (exact); L_B 64.700 vs Stage B 64.700 (100% of tiles identical); per-pixel L_B True
+    uavid draw 1 n5: P_C 62.25  L_B 64.70  SS 52.77  FS 62.02  LFS 64.44  ORC 75.34
+  uavid draw 1 n25 FS: alpha 1.0, calibration objective 64.50 65.76 66.79 67.08 66.75 65.73
+  uavid draw 1 n25 LFS: alpha 0.5, calibration objective 67.21 68.74 69.20 68.63 67.41 65.95
+  uavid draw 1 n25 gates: P_A True P_C True (exact); L_B 65.180 vs Stage B 65.180 (100% of tiles identical); per-pixel L_B True
+    uavid draw 1 n25: P_C 64.91  L_B 65.18  SS 63.56  FS 66.80  LFS 67.94  ORC 77.55
+  uavid draw 1 n200 FS: alpha 2.0, calibration objective 64.72 66.75 68.28 69.76 70.41 70.30
+  uavid draw 1 n200 LFS: alpha 1.0, calibration objective 68.79 71.27 72.16 72.38 71.99 70.85
+  uavid draw 1 n200 gates: P_A True P_C True (exact); L_B 66.872 vs Stage B 66.872 (100% of tiles identical); per-pixel L_B True
+    uavid draw 1 n200: P_C 64.82  L_B 66.87  SS 66.47  FS 69.05  LFS 71.43  ORC 79.02
+  uavid draw 2 n5 FS: alpha 0.0, calibration objective 70.25 69.94 67.34 60.77 54.43 50.66
+  uavid draw 2 n5 LFS: alpha 0.0, calibration objective 71.07 69.23 62.58 57.35 52.84 49.94
+  uavid draw 2 n5 gates: P_A True P_C True (exact); L_B 65.316 vs Stage B 65.316 (100% of tiles identical); per-pixel L_B True
+    uavid draw 2 n5: P_C 64.00  L_B 65.32  SS 52.10  FS 63.27  LFS 65.01  ORC 74.39
+  uavid draw 2 n25 FS: alpha 1.0, calibration objective 66.06 67.06 67.55 67.71 66.56 64.05
+  uavid draw 2 n25 LFS: alpha 0.25, calibration objective 67.68 68.60 68.56 67.73 65.83 63.50
+  uavid draw 2 n25 gates: P_A True P_C True (exact); L_B 64.764 vs Stage B 64.764 (100% of tiles identical); per-pixel L_B True
+    uavid draw 2 n25: P_C 64.64  L_B 64.76  SS 62.17  FS 66.65  LFS 66.90  ORC 76.71
+  uavid draw 2 n200 FS: alpha 2.0, calibration objective 64.56 66.85 68.59 69.97 70.37 69.85
+  uavid draw 2 n200 LFS: alpha 1.0, calibration objective 68.79 71.38 72.32 72.38 71.52 70.08
+  uavid draw 2 n200 gates: P_A True P_C True (exact); L_B 67.053 vs Stage B 67.053 (100% of tiles identical); per-pixel L_B True
+    uavid draw 2 n200: P_C 64.82  L_B 67.05  SS 66.43  FS 68.93  LFS 71.32  ORC 79.23
+SCORE uavid DONE
+######## dlrsd scoring  Tue Nov 10 10:36:30 PM IST 2026
+/home/priyanshu/miniforge3/envs/segov3/lib/python3.11/site-packages/mmengine/optim/optimizer/zero_optimizer.py:11: DeprecationWarning: `TorchScript` support for functional optimizers is deprecated and will be removed in a future PyTorch release. Consider using the `torch.compile` optimizer instead.
+  from torch.distributed.optim import \
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:254: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  R.load_state_dict(torch.load(pb / ('R_%s_d%d_n%d.pt' % (a.dataset, d, n)), map_location=G.dev))
+/home/priyanshu/FreeTraining-OVSS/scripts/prompt_stagec.py:212: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  m.load_state_dict(torch.load(path, map_location='cpu'))
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 0 n5 FS: alpha 0.0, calibration objective 72.38 70.82 66.70 29.92 7.06 3.27
+  dlrsd draw 0 n5 LFS: alpha 0.0, calibration objective 75.83 72.02 68.36 31.25 6.73 3.16
+  dlrsd draw 0 n5 gates: P_A True P_C True (exact); L_B 32.588 vs Stage B 32.588 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 0 n5: P_C 33.82  L_B 32.59  SS 17.33  FS 33.28  LFS 32.01  ORC 41.39
+  dlrsd draw 0 n25: done before
+  dlrsd draw 0 n200 FS: alpha 1.0, calibration objective 50.01 62.20 68.47 69.56 68.91 67.64
+  dlrsd draw 0 n200 LFS: alpha 0.25, calibration objective 64.99 72.49 72.46 71.53 69.91 68.14
+  dlrsd draw 0 n200 gates: P_A True P_C True (exact); L_B 49.798 vs Stage B 49.798 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 0 n200: P_C 40.56  L_B 49.80  SS 71.74  FS 67.58  LFS 65.16  ORC 83.50
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 1 n5 FS: alpha 0.0, calibration objective 55.37 54.13 45.65 24.13 16.47 13.32
+  dlrsd draw 1 n5 LFS: alpha 0.0, calibration objective 63.54 62.38 46.18 25.97 17.31 13.66
+  dlrsd draw 1 n5 gates: P_A True P_C True (exact); L_B 37.092 vs Stage B 37.092 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 1 n5: P_C 32.02  L_B 37.09  SS 14.05  FS 33.91  LFS 36.45  ORC 45.80
+  dlrsd draw 1 n25 FS: alpha 0.25, calibration objective 50.94 54.39 44.85 40.40 36.97 34.69
+  dlrsd draw 1 n25 LFS: alpha 0.0, calibration objective 53.23 50.80 43.40 40.06 36.62 34.82
+  dlrsd draw 1 n25 gates: P_A True P_C True (exact); L_B 39.153 vs Stage B 39.153 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 1 n25: P_C 38.51  L_B 39.15  SS 37.24  FS 40.22  LFS 39.37  ORC 58.18
+  dlrsd draw 1 n200 FS: alpha 1.0, calibration objective 50.15 63.83 68.81 69.81 69.11 67.82
+  dlrsd draw 1 n200 LFS: alpha 0.25, calibration objective 65.44 73.89 73.22 71.58 69.71 68.13
+  dlrsd draw 1 n200 gates: P_A True P_C True (exact); L_B 52.389 vs Stage B 52.389 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 1 n200: P_C 43.00  L_B 52.39  SS 70.69  FS 68.17  LFS 69.80  ORC 82.93
+  cache meta: bg_idx=17
+  ⭐ no catch-all class, and the segmentor sends sub-τ pixels to bg_idx=17, outside the 17 classes. Treating it as an UNSCORED SINK: a discarded pixel is a false negative for its true class and a false positive for nothing. Full mIoU == catch-all-excluded mIoU here.
+  ⚠️ /home/priyanshu/outputs/dlrsd_full/cache: no stride recorded in _meta.json, assuming 1 (scripts/set_cache_stride.py records the true one)
+  dlrsd draw 2 n5 FS: alpha 0.0, calibration objective 49.17 43.86 36.06 21.13 5.11 3.73
+  dlrsd draw 2 n5 LFS: alpha 0.0, calibration objective 65.97 62.63 52.77 26.67 5.12 3.77
+  dlrsd draw 2 n5 gates: P_A True P_C True (exact); L_B 43.244 vs Stage B 43.244 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 2 n5: P_C 30.21  L_B 43.24  SS 11.78  FS 30.32  LFS 41.80  ORC 48.24
+  dlrsd draw 2 n25 FS: alpha 0.25, calibration objective 45.13 46.25 44.68 36.75 29.88 27.53
+  dlrsd draw 2 n25 LFS: alpha 0.0, calibration objective 56.62 51.65 45.43 36.56 29.42 27.77
+  dlrsd draw 2 n25 gates: P_A True P_C True (exact); L_B 44.600 vs Stage B 44.600 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 2 n25: P_C 42.95  L_B 44.60  SS 46.25  FS 47.08  LFS 48.22  ORC 69.30
+  dlrsd draw 2 n200 FS: alpha 1.0, calibration objective 48.49 60.17 61.44 62.42 62.14 61.03
+  dlrsd draw 2 n200 LFS: alpha 0.25, calibration objective 64.83 71.05 68.45 66.12 64.11 62.34
+  dlrsd draw 2 n200 gates: P_A True P_C True (exact); L_B 59.568 vs Stage B 59.568 (100% of tiles identical); per-pixel L_B True
+    dlrsd draw 2 n200: P_C 48.18  L_B 59.57  SS 74.20  FS 72.41  LFS 71.16  ORC 86.04
+SCORE dlrsd DONE
+######## 3 score, commit, push  Wed Nov 11 01:43:49 AM IST 2026
+| C1 | ⭐ | with 25 labelled tiles, learned prompts + τ beat a SegFormer-B2 student trained on the same 25: L_B − SS > 0 with its scene interval > 0 on ≥ 3 of 5 | loveda -5.11 [-6.70, -3.44], potsdam -2.05 [-3.66, -0.52], vaihingen +1.33 [-0.02, +2.55], uavid +2.75 [+1.59, +4.28], dlrsd -3.64 [-5.68, -1.48] | ⛔ |
+| C2 | ⭐ | with 25 labelled tiles, learned prompts add to student fusion: LFS − FS > 0 with its interval > 0 on ≥ 3 of 5 | loveda -1.78 [-2.59, -1.01], potsdam +0.79 [+0.31, +1.17], vaihingen +0.73 [+0.44, +1.09], uavid +0.98 [-0.17, +1.41], dlrsd +0.67 [-0.61, +2.11] | ⛔ |
+| C3 |  | with 200 tiles they still add: LFS − FS > 0 with its interval > 0 on ≥ 3 of 5 | loveda +0.36 [-0.12, +0.94], potsdam -0.03 [-0.50, +0.42], vaihingen +0.58 [+0.35, +0.84], uavid +2.42 [+1.08, +2.96], dlrsd -0.68 [-1.87, +0.47] | ⛔ |
+| C4 |  | with 200 tiles the student alone is stronger than learned prompts: SS − L_B > 0 on ≥ 3 of 5 | loveda +10.96 [+9.28, +12.46], potsdam +4.46 [+3.49, +5.47], vaihingen +2.77 [+1.74, +3.88], uavid -0.68 [-1.13, +0.86], dlrsd +18.29 [+16.10, +20.72] | ✅ |

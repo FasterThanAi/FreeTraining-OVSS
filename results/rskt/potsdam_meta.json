@@ -1,0 +1,38 @@
+{
+ "prob_thd": 0.0,
+ "tau": 0.0,
+ "method": "RSKT-Seg",
+ "ref_cache": "/home/priyanshu/outputs/potsdam_full/cache",
+ "rskt_prompts": [
+  "Impervious surfaces",
+  "Building",
+  "Low vegetation",
+  "Tree",
+  "Car",
+  "Clutter/background"
+ ],
+ "rskt_to": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "weights": "/home/priyanshu/RSKT-Seg/weights/vitl_336_DLRSD.pth",
+ "config": "configs/vitl_336_DLRSD.yaml",
+ "opts": [
+  "MODEL.SEM_SEG_HEAD.USE_ROTATE",
+  "True",
+  "MODEL.SEM_SEG_HEAD.USE_REMOTE_CLIP",
+  "True",
+  "MODEL.SEM_SEG_HEAD.USE_REMOTE_DINO",
+  "True",
+  "MODEL.SEM_SEG_HEAD.NUM_LAYERS",
+  "5",
+  "TEST.SLIDING_WINDOW",
+  "False",
+  "MODEL.SEM_SEG_HEAD.POOLING_SIZES",
+  "[1,1]"
+ ]
+}

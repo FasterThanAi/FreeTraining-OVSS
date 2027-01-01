@@ -1,0 +1,7 @@
+{
+ "miou": 33.67991123219442,
+ "readme": 31.43,
+ "tol": 3.0,
+ "ok": true,
+ "weights": "/home/priyanshu/RSKT-Seg/weights/vitl_336_DLRSD.pth"
+}

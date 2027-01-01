@@ -1,0 +1,393 @@
+% joint_query.tex: the guide's joint-query proposal (M_C), how it was tested, and what happened.
+% Numbers are copied from branch fable/research: results/joint_fill/CEILING.md, results/joint_query/SCORECARD.md,
+% prereg/predict_joint_fill.md, prereg/predict_joint_query.md; and from branch claude/sam3-eccv2026:
+% results/joint/potsdam.md, prereg/predict_joint_grounding.md (the earlier joint-grounding test).
+% Build: cd explainer/joint_query && latexmk -pdf joint_query.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,xcolor,float,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\graphicspath{{figs/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\newtcolorbox{idea}[1][]{colback=blue!4,colframe=blue!50!black,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{verdict}[1][]{colback=gray!6,colframe=black!60,fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{say}{colback=green!5,colframe=green!40!black,fonttitle=\bfseries,
+  title={How to say it in front of the guide},breakable}
+\newcommand{\src}[1]{\textsf{\footnotesize [source: #1]}}
+\newcommand{\pass}{\textcolor{green!45!black}{\textbf{passed}}}
+\newcommand{\fail}{\textcolor{red!60!black}{\textbf{failed}}}
+
+\title{\textbf{The joint-query experiment}\\[4pt]
+\large Can one prompt with all class names tell SAM~3 which uncertain pixels to keep?\\
+What the guide proposed, how we tested it, what happened and why}
+\author{Priyanshu Kumar \quad Raj Gautam\\ \small Supervisor: Dr.\ Shounak Chakraborty, IIITDM Kurnool}
+\date{13 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent SAM~3 is normally asked about one class at a time: ``building'', then ``road'', then ``water'', giving one
+map per class. Our guide proposed to also ask it once with \emph{all} the class names together (a ``joint query''),
+and to use that joint map, with no labelled tile at all, to improve how the per-class maps are combined. We tested
+this in two pre-registered stages. Stage~1, on paper, measured how much any such rule could gain on five datasets:
+perfectly filling the pixels the baseline leaves blank would add +9.00 mIoU on LoveDA and +4.19 on UAVid, but less than
++3 on the other three. Stage~2 ran the real joint query on LoveDA and UAVid. The joint map did not find the right
+pixels: on LoveDA it fired almost nowhere (gain +0.00), and on UAVid it fired on 17\% of the right blank pixels and 13\%
+of the wrong ones, which lost 0.44 mIoU; simply lowering the threshold by the same amount did better. The reason is
+that SAM~3 is built to answer one concept per query; a list of names is not read as ``any of these''. This document
+explains every step in plain words, with the real numbers.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==========================================================================================
+\section{The background in five minutes}
+
+\subsection{How SAM~3 is used for segmentation}
+\textbf{SAM~3} is a large, frozen (never retrained by us) model that finds in an image whatever a short text phrase
+names. Our base pipeline, \textbf{SegEarth-OV3}, uses it for aerial images like this:
+\begin{enumerate}
+\item For each class of the dataset, SAM~3 is asked separately: ``building'', ``road'', ``water'', \dots. Each query
+returns a \textbf{score map}: for every pixel, a number from 0 to 1 saying how sure SAM~3 is that the pixel shows that
+class.
+\item At every pixel the class with the highest score wins.
+\item If even the winner's score is below a fixed threshold $\tau$ (0.5 on LoveDA, 0.3 on UAVid, 0.1 on Potsdam and
+Vaihingen), the pixel is left ``blank'': it goes to the catch-all class (background or clutter).
+\end{enumerate}
+
+\subsection{The gaps}
+A \textbf{gap} is a pixel left blank in step 3: SAM~3's best class for it scored below the threshold. Gaps are the
+baseline's main error on LoveDA: at the published setting 29.68\% of real land-cover pixels end up in the catch-all.
+Among the gaps, some have the \emph{right} best class (keeping them would be correct), and some have a \emph{wrong} best
+class (keeping them would paint a wrong label). We call these \textbf{right gaps} and \textbf{wrong gaps}.
+
+\begin{idea}[A small example]
+A LoveDA pixel of a pond gets the scores water 0.31, agricultural 0.12, road 0.04. Water wins, but 0.31 is below
+LoveDA's threshold 0.5, so the pixel is left blank. It is a \emph{right gap}: keeping its best class (water) would be
+correct. Another blank pixel on a bare field might have best class ``road'' at 0.28: keeping it would be wrong, so it
+is a \emph{wrong gap}. A good rule must keep the first and leave the second blank, \emph{without being told which is
+which}.
+\end{idea}
+
+\subsection{How results are measured}
+\textbf{IoU} of a class: correct pixels divided by (correct + wrong + missed). \textbf{mIoU}: the average over classes.
+We report \textbf{land-cover mIoU} (catch-all class left out) unless ``full'' is written. A \textbf{95\% interval},
+written [low, high], is computed by re-drawing whole scenes; if it lies entirely above 0, a gain is not luck. All
+numbers here use the published SegEarth-OV3 and \textbf{no labelled tile}; the labels are used only to mark the result.
+
+% ==========================================================================================
+\section{What the guide proposed}
+
+In his notes of 12 November the guide wrote the per-class maps as $M_B$ (building), $M_S$, $M_R$ (road), \dots, the map
+obtained by combining them as $\bar M_C$, and the map of one \textbf{joint query} (all class names in one prompt) as
+$M_C$. He asked for a better way of combining the per-class maps, with \textbf{no labelled tile}, that keeps the
+combined map close to the joint map, $|\bar M_C - M_C|\approx 0$, and that works on every dataset.
+
+\begin{center}
+\begin{tikzpicture}[font=\small, >={Latex[length=2mm]},
+  b/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=0.8cm}]
+  \node[b, fill=gray!10] (img) {aerial\\tile};
+  \node[b, fill=teal!12, right=1.2cm of img, yshift=1.3cm] (q1) {SAM 3: ``building'' $\to M_B$};
+  \node[b, fill=teal!12, right=1.2cm of img, yshift=0.4cm] (q2) {SAM 3: ``road'' $\to M_R$};
+  \node[b, fill=teal!12, right=1.2cm of img, yshift=-0.5cm] (q3) {SAM 3: ``water'' $\to M_W$ \ \dots};
+  \node[b, fill=orange!15, right=1.2cm of img, yshift=-1.7cm] (qj) {SAM 3: ``building, road, water, \dots'' $\to M_C$};
+  \node[b, fill=blue!8, right=1.0cm of q2] (comb) {combine: winner\\+ threshold $\to \bar M_C$};
+  \draw[->] (img) -- (q1.west); \draw[->] (img) -- (q2.west); \draw[->] (img) -- (q3.west); \draw[->] (img) -- (qj.west);
+  \draw[->] (q1.east) -- (comb); \draw[->] (q2.east) -- (comb); \draw[->] (q3.east) -- (comb);
+  \draw[<->, dashed, red!60!black] (comb.south) |- node[pos=0.25, right, font=\footnotesize] {agree?} (qj.east);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Turning the idea into something testable}
+One thing must be clear before testing. A joint query returns \emph{one} score map for the whole phrase. It cannot say
+\emph{which} class is at a pixel, only ``something from my list is here''. So the only part of $\bar M_C$ that can be
+compared with $M_C$ is \textbf{where there is something}. Agreement between the two maps can be imposed with three
+rules, none of which has any parameter to fit:
+\begin{itemize}
+\item \textbf{Fill}: where the joint map says ``something is here'' and the per-class rule left a gap, keep the gap's
+best class. (The joint map rescues blank pixels.)
+\item \textbf{Veto}: where the per-class rule kept a class but the joint map is silent, blank the pixel. (The joint
+map removes doubtful pixels.)
+\item \textbf{Both}: fill and veto together.
+\end{itemize}
+The joint map ``says something is here'' where its score is at least the dataset's published threshold: no new
+threshold is introduced. Fill is the rule that can help with gaps; veto was included because it is the other half of
+``agreement''.
+
+% ==========================================================================================
+\section{What we already knew: the joint-grounding test of 2 October}
+
+This was not the first time all class names were given to SAM~3 at once. On 2 October we tested \textbf{joint
+grounding}: all class names were fed into SAM~3 in one pass, and we read out, inside the model, how much attention each
+pixel paid to each class's words. The hope was that classes would ``compete'' inside the model and that this competition
+would separate confused classes such as grass and tree.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}
+\toprule
+pair of classes (Potsdam) & AUC, SAM~3's own scores & AUC, joint attention \\
+\midrule
+grass / tree & 0.872 & 0.561 \\
+road / building & 0.977 & 0.416 \\
+building / tree & 0.996 & 0.579 \\
+\bottomrule
+\end{tabular}
+\caption{AUC 1.0 means the two classes are perfectly told apart; 0.5 means a coin toss. The joint attention carried
+almost no information about \emph{which} class is at a pixel. Added to the published pipeline it gave +0.32 mIoU on
+Potsdam, and +0.08 on top of the tuned model. \src{results/joint/potsdam.md, results/joint/potsdam\_levers.md}}
+\end{table}
+
+So reading \emph{class identity} out of a joint query was already closed. What is different in the new experiment: the
+joint map's own segmentation score is used only as a class-free ``something is here'' signal, and it is tested where
+the room for gain is largest. The pre-registration listed this and two other closed results (label-free threshold
+rules; the Stage~0 finding that the per-class score maps cannot locate the right gaps) as predicting failure, and named
+what was different, as our rules require.
+
+% ==========================================================================================
+\section{Stage 1: how much could any gap rule gain? (the ceiling)}
+
+\subsection{Why a ceiling first}
+Before spending GPU time on the joint query, we asked: even with a \emph{perfect} selector, how much is there to gain
+by filling gaps? If very little, no selector (joint query or anything else) can matter. This costs only CPU minutes on
+the saved score maps.
+
+\subsection{How}
+On the recorded evaluation tiles of five datasets, with published SAM~3 and no labelled tile:
+\begin{itemize}
+\item \textbf{A}: the published rule (gaps stay blank).
+\item \textbf{Fill every gap}: keep the best class of every gap (equivalent to threshold 0).
+\item \textbf{Fill exactly the right gaps}: a peeking oracle that looks at the truth and keeps only the right gaps. No
+real rule can do better; this is the ceiling.
+\item \textbf{Selector requirement}: the expected gain of a selector that fills a share $r$ of the right gaps and a
+share $f$ of the wrong gaps, on a grid of $r$ and $f$; in particular the largest $f$ that still breaks even when
+$r=50\%$.
+\end{itemize}
+The stop line, written before the run: the oracle must gain at least +3.0 on at least 3 of the 5 datasets, otherwise
+stage~2 is not run.
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{ceiling.pdf}
+\caption{Left: how much of each dataset is gaps, and how many gaps have the right best class. Right: gain from filling
+every gap and from filling exactly the right ones (oracle). \src{results/joint\_fill/CEILING.md}}\label{fig:ceiling}
+\end{figure}
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+& gaps & right gaps & & fill every & fill right gaps & break-even $f$ \\
+dataset & (\% of pixels) & (\% of gaps) & A & gap & (oracle) & at $r=50\%$ \\
+\midrule
+LoveDA & 38.9 & 18.8 & 47.88 & $-$6.32 & \textbf{+9.00} & 22\% \\
+Potsdam & 5.7 & 42.7 & 66.00 & $-$0.04 & +1.52 & 48\% \\
+Vaihingen & 7.8 & 45.1 & 71.62 & +0.20 & +2.66 & 54\% \\
+UAVid & 16.5 & 19.8 & 57.15 & $-$2.80 & \textbf{+4.19} & 25\% \\
+DLRSD & 6.3 & 40.9 & 37.63 & $-$0.17 & +0.83 & 40\% \\
+\bottomrule
+\end{tabular}
+\caption{The ceiling, land-cover mIoU. ``Break-even $f$'': a selector that finds half the right gaps still gains as
+long as it wrongly fills fewer than this share of the wrong gaps. \src{results/joint\_fill/CEILING.md}}\label{tab:ceiling}
+\end{table}
+
+\subsection{What it means}
+\begin{itemize}
+\item \textbf{Gaps are a big problem only on LoveDA and UAVid}: 38.9\% and 16.5\% of pixels. On Potsdam, Vaihingen and
+DLRSD gaps are 6--8\% of pixels; their errors are mostly wrong classes, which no gap rule can fix.
+\item \textbf{Most gaps are wrong.} On LoveDA only 18.8\% of the gaps have the right best class. That is why filling
+every gap \emph{loses} 6.32: for every right gap filled, about four wrong ones are filled too.
+\item \textbf{So a selector is essential, and it must be good.} On LoveDA, a selector that finds half of the right
+gaps must fill fewer than 22\% of the wrong ones; on UAVid, fewer than 25\%.
+\end{itemize}
+
+\begin{verdict}[Stage 1 predictions]
+\begin{tabular}{p{0.6cm}p{9.6cm}p{3.4cm}}
+K1 & the oracle gains $\ge$ +3.0 on $\ge$ 3 of 5 datasets (stop line) & \fail{} (2 of 5) \\
+K2 & filling every gap gains less than +1.0 on $\ge$ 3 of 5 & \pass{} (5 of 5) \\
+K3 & a selector finding half the right gaps breaks even with $\ge$ 25\% wrong fills on $\ge$ 3 of 5 & \pass{} (4 of 5) \\
+\end{tabular}
+\end{verdict}
+By the pre-registered branch, the joint query was \emph{not} run on all five datasets: even perfect gap filling buys too
+little on three of them. A gap rule cannot be the general answer the guide asked for.
+
+% ==========================================================================================
+\section{Stage 2: the real joint query on LoveDA and UAVid}
+
+\subsection{Why it was still run}
+The ceiling did show large room on two datasets (+9.00 and +4.19). Since the joint query is the direct test of the
+guide's proposal and costs under an hour of GPU, we wrote a \textbf{new} pre-registration, restricted to LoveDA and
+UAVid, before running it. It states openly that these two datasets were chosen after seeing the ceiling, so a success
+there could not have been claimed for all datasets. It also stated the expectation in advance: likely to fail.
+
+\subsection{How it was done}
+\begin{itemize}
+\item \textbf{The joint phrase.} The first prompt word of every real class, in the dataset's order, joined by commas:
+\begin{itemize}
+\item LoveDA: ``building, road, water, barren, forest, agricultural''
+\item UAVid: ``building, road, car, tree, vegetation, human''
+\end{itemize}
+One alternative wording only, to check sensitivity: the same words joined by `` or '' (``building or road or \dots'').
+No other wording was allowed, so we could not keep trying phrases until one happened to work.
+\item \textbf{Same pipeline.} The phrase was sent to SegEarth-OV3 exactly as if it were one class word: same image
+windows, same combination of SAM~3's two outputs, same presence check. The pipeline's code was not edited; only its
+list of queries was replaced from our script.
+\item \textbf{When does the joint map ``fire''?} Where its score is at least the dataset's published threshold (LoveDA
+0.5, UAVid 0.3).
+\item \textbf{Arms}: A (published); fill; veto; both; and a \textbf{control}: lower the ordinary threshold for all
+classes until exactly as many gap pixels are filled as the joint map filled. The control asks whether the joint map
+chooses \emph{better places} than simply ``the next most confident pixels''.
+\item \textbf{Data}: the recorded evaluation tiles (LoveDA 1469 tiles from 172 scenes; UAVid 70 frames from 7
+flights, so UAVid's intervals are wide).
+\end{itemize}
+
+\textbf{Checks before trusting anything (gates).}
+\begin{itemize}
+\item \textbf{G-word}: the single word ``road'' sent through the same new query path must reproduce the saved ``road''
+score map. Measured difference: 0.0000 on 20 tiles of each dataset.
+\item \textbf{G-A}: the published result must equal the record: LoveDA 47.876 = 47.876, UAVid 57.149 = 57.149.
+\item A CPU self-test: a joint map that fires everywhere must make ``fill'' equal to threshold 0 and ``veto'' equal to
+A. It passed.
+\end{itemize}
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{arms.pdf}
+\caption{Change in land-cover mIoU from filling gaps where the joint map fires, from the control (same number of pixels
+chosen by score), and their difference. \src{results/joint\_query/SCORECARD.md, arms}}\label{fig:arms}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+dataset & phrase & fill & veto & both & control & fill $-$ control \\
+\midrule
+LoveDA & comma & +0.00 & $-$47.87 & $-$47.87 & +0.00 & +0.00 \\
+LoveDA & ``or'' & $-$0.20 & $-$45.76 & $-$45.71 & +0.07 & $-$0.27 \\
+UAVid & comma & $-$0.44 [$-$0.92, $-$0.03] & $-$41.90 & $-$41.86 & +0.58 & $-$1.02 [$-$1.72, $-$0.51] \\
+UAVid & ``or'' & $-$0.01 & $-$52.89 & $-$52.89 & +0.05 & $-$0.06 \\
+\bottomrule
+\end{tabular}
+\caption{Change over the published rule A (LoveDA 47.88, UAVid 57.15), land-cover mIoU. The comma phrase is primary.
+\src{results/joint\_query/SCORECARD.md}}\label{tab:arms}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{fires.pdf}
+\caption{Where the joint map fires: on how many pixels, on how many right and wrong gaps, and on how many kept pixels
+it is silent. \src{results/joint\_query/SCORECARD.md, ``What the joint map does''}}\label{fig:fires}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{selector.pdf}
+\caption{What a selector needed to do (green zone, from stage~1) and what the joint map did (red points).
+\src{results/joint\_fill/CEILING.md; results/joint\_query/SCORECARD.md}}\label{fig:selector}
+\end{figure}
+
+\subsection{What happened, dataset by dataset}
+\textbf{LoveDA.} With the comma phrase the joint map almost never reached the threshold 0.5: it fired on 43,197 of
+374.6 million labelled pixels (0.01\%) and on \emph{none} of the gaps, so ``fill'' changed nothing (+0.00). In the run's
+diagnostic note the median per-tile maximum of the joint score was 0.086, and only 50 of the 1469 tiles reached 0.3
+anywhere. In other words, SAM~3 answered the list of six land-cover names with ``I see nothing''. Because it is silent
+almost everywhere, ``veto'' blanked 100\% of the kept pixels and the map collapsed ($-$47.87). The ``or'' phrase fired a
+little more (3.9\% of pixels) but found 1.4\% of the right gaps against 0.8\% of the wrong ones: $-$0.20.
+
+\textbf{UAVid.} Here the comma phrase did fire, on 29.2\% of pixels. But it found 16.6\% of the right gaps and 12.9\%
+of the wrong ones. A selector with no information at all (random) would find the same share of both; the joint map is
+only slightly better than that, and far from the 50\% right / under 25\% wrong that was needed. Filling where it fires
+lost 0.44 [$-$0.92, $-$0.03]. Simply lowering the ordinary threshold to 0.215, which fills the same number of gap
+pixels but chooses them by SAM~3's own per-class score, \emph{gained} +0.58. So the joint map chose worse places than
+the per-class scores themselves ($-$1.02 [$-$1.72, $-$0.51]). The ``or'' phrase fired on 6.8\% of pixels and found almost
+no gaps ($-$0.01).
+
+\textbf{Per class.} With fill on UAVid, road fell from 67.9 to 65.8 IoU and vegetation from 50.2 to 49.7; nothing rose
+by more than 0.1. Veto destroyed every class (UAVid building 90.7 $\to$ 9.6). \src{results/joint\_query/SCORECARD.md,
+per class}
+
+\textbf{Cost.} One extra SAM~3 query per tile: 0.48 s per tile on LoveDA, 0.75 s on UAVid, peak GPU memory 5.3\,GB.
+
+\begin{verdict}[Stage 2 predictions]
+\begin{tabular}{p{0.6cm}p{9.6cm}p{3.4cm}}
+Q1 & fill gains $\ge$ +1.0 with interval above 0, on both datasets (stop line) & \fail{} (0 of 2) \\
+Q2 & fill beats the same-amount control, on both & \fail{} (0 of 2) \\
+Q3 & the joint map fires on $\ge$ 50\% of right gaps and below break-even on wrong gaps & \fail{} (0 of 2) \\
+Q4 & fill does not lower full mIoU by more than 0.5, on both & \fail{} (UAVid $-$0.96) \\
+Q5 & veto does not help (veto $-$ A $\le$ 0), on both & \pass{} \\
+Q6 & the ``or'' wording changes fill $-$ A by less than 0.5, on both & \pass{} ($-$0.20, +0.43) \\
+\end{tabular}
+\end{verdict}
+
+% ==========================================================================================
+\section{Why the joint query cannot work this way}
+
+\begin{itemize}
+\item \textbf{SAM~3 answers one concept per query.} It was trained on prompts that name one thing (``red car'', ``solar
+panel''). Inside the model, the image is matched against that one phrase, and a separate ``presence'' check asks
+whether that concept is in the image at all. A comma-separated list of six land-cover names is not read as ``any of
+these''; it is read as one strange phrase. On LoveDA its presence was judged low almost everywhere, so the joint map
+stayed near zero.
+\item \textbf{Even when it fires, it does not know which blank pixels are right.} The hard part of the gap problem is
+not ``is there something here?'' (there is always something: every pixel belongs to some class), but ``is SAM~3's best
+guess for this pixel correct?''. A joint map has no access to that.
+\item \textbf{It agrees with the earlier joint-grounding result.} Putting all classes into one query, whether read
+through attention (2 October) or through the segmentation score (now), gives almost no usable signal.
+\item \textbf{It agrees with every label-free attempt in the project.} Deciding which uncertain pixels to keep is a
+threshold decision, and our threshold law shows that the information needed (how often borderline pixels are correct)
+is not in the model's outputs without labels.
+\end{itemize}
+
+% ==========================================================================================
+\section{Conclusion}
+
+\begin{idea}[What we conclude]
+\begin{enumerate}
+\item The guide's idea was tested in its only testable form: a joint query can only say ``something is here'', so it
+can only decide which blank pixels to fill (or which kept pixels to blank).
+\item Even a perfect version of such a rule buys more than +3 mIoU on only 2 of 5 datasets (LoveDA +9.00, UAVid
++4.19): on the others the baseline's errors are wrong classes, not blanks.
+\item On those two datasets the real joint query does not find the right blanks: LoveDA +0.00 (it hardly fires), UAVid
+$-$0.44 (it fires about as often on wrong blanks as on right ones), and lowering the threshold is better.
+\item Using the joint map to remove pixels is catastrophic ($-$42 to $-$53).
+\item The wording (commas or ``or'') does not change the conclusion.
+\end{enumerate}
+The joint-query direction is closed, as the pre-registration's branch says. No other wording, rule or threshold was
+tried on these tiles, so the result cannot be the product of trying many variants.
+\end{idea}
+
+\textbf{Limits, stated honestly.} One pipeline (SegEarth-OV3); one draw of evaluation tiles; two datasets in stage~2,
+chosen after the ceiling; two wordings. A joint prompt is outside SAM~3's one-concept design, so a different model built
+for multi-concept prompts could behave differently; that would be a new experiment.
+
+\textbf{What does work instead.} The blanks and the threshold can be fixed with a few labels. A small network trained on
+25 labelled tiles of the dataset and joined with SAM~3 beats per-class tuning on all five datasets (+1.96 to +5.53
+mIoU; \texttt{results/promptc/SCORECARD.md}), and per-class thresholds and scales fitted on labelled tiles recover
+blanked pixels that are 63--72\% correct.
+
+\begin{say}
+``We tested your joint-query idea. A query with all class names can only say `something is here', not which class, so
+we used it to decide which blank pixels of SAM~3's map to fill. First we measured the ceiling: even a perfect filling
+rule gains more than 3 points only on LoveDA and UAVid. Then we ran the real joint query on those two. On LoveDA SAM~3
+answered the list of names with almost nothing (gain zero); on UAVid it marked right and wrong blanks almost equally,
+and lost 0.44, worse than simply lowering the threshold. SAM~3 is built for one concept per query, so a list of names
+does not work as `any of these'. Without labels this direction does not help; with 25 labelled tiles, a small network
+joined with SAM~3 does.''
+\end{say}
+
+\section*{Files}
+\begin{small}\sloppy\emergencystretch=4em
+\begin{itemize}
+\item Branch \texttt{fable/research}, stage 1: \texttt{prereg/predict\_joint\_fill.md}, \texttt{results/joint\_fill/CEILING.md}.
+\item Branch \texttt{fable/research}, stage 2: \texttt{prereg/predict\_joint\_query.md}, \texttt{scripts/joint\_query.py},
+\texttt{results/joint\_query/SCORECARD.md}; \texttt{CLAUDE.md} entries of 12--13 November (per-tile maximum statistic).
+\item Branch \texttt{claude/sam3-eccv2026}: \texttt{prereg/predict\_joint\_grounding.md}, \texttt{results/joint/potsdam.md}
+(joint grounding, 2 October); \texttt{results/promptc/SCORECARD.md} (25-tile fusion).
+\end{itemize}
+\end{small}
+
+\end{document}
