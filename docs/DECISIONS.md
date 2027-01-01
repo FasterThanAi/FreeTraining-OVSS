@@ -215,3 +215,5 @@ was added as a check; adding it would change the headline after the results.
 labelled experiments. Re-running CLIP without development labels was not taken: there is no released recipe to fall back on (untested).
 74. Release package and standalone scorer (problem 6): `scripts/make_release.py`, `benchmark/evaluate.py`. No image, label, weight or score map in it. Licence and public address are the authors' decision; the paper carries a
 visible placeholder until then.
+75. The headline is stated twice (1 Jan 2027): best mean in 14 of 15 cells, and clearly above every other use (each 95% interval above zero) in 13 (`scripts/headline_ci.py`, descriptive). The one unclear win is Potsdam with
+5 tiles against textual inversion (+0.91 [-0.31, +2.18]). The same standard as row 70. Found by our own check after the external review.

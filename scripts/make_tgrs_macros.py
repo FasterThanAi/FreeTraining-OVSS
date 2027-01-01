@@ -289,6 +289,18 @@ def build():
         raise SystemExit('headline changed: cells not won by an adapted arm: %s' % lost)
     put('tgBestWins', str(wins))
     put('tgBestCells', str(cells_))
+    hl = load('results/headline_ci/headline_ci.json')           # scripts/headline_ci.py: against every other use, each 95% interval above zero
+    if sum(r['mean'] for r in hl.values()) != wins or [k for k, r in hl.items() if r['mean'] and not r['clear']] != ['potsdam/5']:
+        raise SystemExit('the text names Potsdam with 5 tiles as the one win that is not clear')
+    put('tgBestClear', str(sum(r['clear'] for r in hl.values())))
+    v = hl['potsdam/5']['vs']['TI']
+    if hl['potsdam/5']['rival'] != 'TI':
+        raise SystemExit('the text names textual inversion as the closest use there')
+    put('tgBestUnclear', sg(v[0]))
+    put('tgBestUnclearCI', '[%s, %s]' % (sg(v[1]), sg(v[2])))
+    lead = [r['vs'][r['rival']][0] for k, r in hl.items() if not k.endswith('/5')]
+    put('tgLeadLo', '%.1f' % min(lead))
+    put('tgLeadHi', '%.1f' % max(lead))
     dl = [r['DLR_P_U'][0] for r in rows]
     put('tgHeldDLRKeepN', str(sum(x >= -1.0 for x in dl)))
     return M
@@ -328,6 +340,14 @@ def tables():
         ['dataset', 'tile', 'resolution', 'example', 'layout (draw 0)', 'content (draw 0)'],
         [[FULL[ds], '%d\\(\\times\\)%d' % tuple(f[ds]['tile_wh']), cell(f[ds]['FSM_PA']), cell(f[ds]['FSA_FSM']),
           cell(e[ds]['FSE_PA']), cell(e[ds]['FSA_FSE'])] for ds, _ in DS])
+    hl = load('results/headline_ci/headline_ci.json')
+    use = dict(P_C='tuned rule', L_B='learned words', TI='textual inversion', CB='ConceptBank', FSA='example image', SS='network', FS='frozen fusion', FT='fine-tune',
+               FTE='deep fine-tune', FTS='fine-tune + network', FTES='deep fine-tune + network', LR='LoRA', LRS='LoRA + network')
+    tab('headline', 'Is adaptation clearly ahead? The adapted model with the best mean minus the closest use of the labels that does not adapt SAM~3, and minus the zero-label model: '
+        'land-cover mIoU, mean of three draws, 95\\% scene intervals. Last column: every such difference, over all these uses, has its interval above zero.', 'tab:s_headline', 'lrllccc',
+        ['dataset', '\\(n\\)', 'best adapted', 'closest other use', 'difference', '\\(-\\) zero-label', 'clear'],
+        [[FULL[ds], n, use[r['best']], use[r['rival']], cell(r['vs'][r['rival']]), cell(r['vs']['P_A']), 'yes' if r['clear'] else 'no']
+         for ds, _ in DS for n in ('5', '25', '200') for r in [hl[ds + '/' + n]]])
     h = load('results/held/held.json')['per']
     body = []
     for ds, _ in DS:

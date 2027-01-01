@@ -73,21 +73,22 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 % TO SET BEFORE SUBMISSION: the public address of the release (scripts/make_release.py). Do not submit with the placeholder.
 \newcommand{\releaseURL}{\textbf{[address to be added when the release is public]}}
 \begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
 \maketitle
 
 \begin{abstract}
 Foundation models such as SAM~3 can map aerial images from class names alone. A mapping team can
-also label a few image tiles, but we found no study that compares all the ways to spend those labels: on the decision
+also label a few image tiles, but we found no study comparing all ways to spend those labels: on the decision
 thresholds, the prompts, a small extra network, or the foundation model itself. We compare thirteen uses of the same
-labelled tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the advice on a sixth. First, adapt the model: an adapted SAM~3 is the best use of the labels in \tgBestWins{} of
-\tgBestCells{} comparisons, and with 25 tiles the best adapted model gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
+tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the advice on a sixth. First, adapt the model: an adapted SAM~3 is the best use of the labels in \tgBestWins{} of
+\tgBestCells{} comparisons, clearly in \tgBestClear, and with 25 tiles the best adapted model gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
 of mean intersection over union over no labels. Second, protect what was not labelled: fine-tuning lowered the mean score of classes
 that nobody labelled in \tgHeldFTNegN{} of \tgHeldCells{} tests, with the 95\% interval below zero in \tgHeldFTHarmN, and letting the original model decide those classes repairs
 the loss without retraining. A memory of labelled patches, which trains nothing, loses
 more of these classes than fine-tuning. Third, label where you map: on one dataset, tiles from a single region gave SAM~3 no gain
 elsewhere in any use we compared. On CLIP, a weaker base model, adaptation again beats tuning and needs this protection,
 but a small network alone often does better. None of five label-free substitutes matched 25 labelled tiles. We release the
-splits, scores and scorer. Predictions were fixed before the runs, with marked exceptions, and failures are reported.
+splits, scores and scorer. Predictions were fixed before the runs, with marked exceptions; failures are reported.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -145,7 +146,7 @@ uses on the same labels, for a full set of land-cover classes. This paper is tha
 how the labels are used. We find:
 \begin{enumerate}
 \item \textbf{Adapt the model.} An adapted SAM~3 is the best use of the labels in \tgBestWins{} of \tgBestCells{}
-      combinations of dataset and budget. In the last one, no use of the labels helps. Which form of adaptation wins depends on
+      combinations of dataset and budget, and clearly ahead of every other use in \tgBestClear. In the last one, no use of the labels helps. Which form of adaptation wins depends on
       the dataset (Secs.~\ref{sec:adapt} and~\ref{sec:ft25}).
 \item \textbf{Protect what you did not label.} Adaptation lowers the scores of classes that nobody labelled. So does a memory of
       labelled patches that leaves every weight frozen. Letting the original model decide those classes restores them, with no
@@ -337,7 +338,7 @@ All runs fit on one 16\,GB graphics card. Supplement Sec.~\ref{sec:s_recipes} ha
 \label{sec:adapt}
 
 \begin{table*}[t]\centering\small
-\caption{Adapting SAM~3 is the best use of the labels in \tgBestWins{} of \tgBestCells{} cells. Gain in land-cover mIoU over the
+\caption{Adapting SAM~3 has the best mean in \tgBestWins{} of \tgBestCells{} cells; in \tgBestClear{} it is clearly above every other use (supplement Table~\ref{tab:s_headline}). Gain in land-cover mIoU over the
 zero-label model, mean of three draws; bold marks the best mean in a row, which need not be a resolved lead (supplement Table~\ref{tab:s_rank}). OpenEarthMap was added as a check and is not one of the \tgBestCells{} cells;
 its intervals are in supplement Table~\ref{tab:s_oemfull}. Dashes: not run. Textual inversion is measured against its own code's zero-label score.}
 \label{tab:ladder}
@@ -407,7 +408,8 @@ mean of three draws. The horizontal line is the zero-label model; LoRA is in Tab
 \end{figure*}
 
 Table~\ref{tab:ladder} compares the uses at 5, 25 and 200 tiles, and Fig.~\ref{fig:curves} shows the label curves. An adapted
-SAM~3 has the best mean in \tgBestWins{} of the \tgBestCells{} combinations of dataset and budget. The gain grows with
+SAM~3 has the best mean in \tgBestWins{} of the \tgBestCells{} combinations of dataset and budget. In \tgBestClear{} the 95\% interval of its lead over every other use is above zero, including all ten with 25 or 200 tiles (\tgLeadLo{} to \tgLeadHi{} points over the closest use).
+On Potsdam with 5 tiles, textual inversion is level (\tgBestUnclear{} \tgBestUnclearCI). The gain grows with
 the budget: the best adapted model gains up to \rptgBestGainVHi{} points with 5 tiles, \rptgBestGainXXVLo{} to
 \rptgBestGainXXVHi{} with 25, and \rptgBestGainCCLo{} to \rptgBestGainCCHi{} with 200.
 
@@ -683,8 +685,8 @@ not fuse the adapted model at 5 or 200 tiles. CLIP is also much weaker here, so 
 as strong as SAM~3 remains to be tested.
 
 \paragraph*{One recipe per method}
-We ran each method with one configuration and did not tune it on the evaluation tiles. In a check made with hindsight, other settings gave
-both the fine-tune and LoRA higher scores on some datasets. Their lead over the frozen uses is therefore more likely too small than too large, but the
+We ran each method with one configuration, not tuned on the evaluation tiles. In a hindsight check, other settings gave
+the fine-tune and LoRA higher scores on some datasets. Their lead over the frozen uses is therefore more likely too small than too large, but the
 order among the adapted models could change.
 
 \paragraph*{Few scenes, and one seed at two budgets}
@@ -716,13 +718,13 @@ adapted SAM~3 beat new thresholds, better prompts, example images and a separate
 graphics card.
 
 Two conditions come with this advice. The labels must come from the area to be mapped, and the classes left unlabelled must be protected, because
-adaptation makes the model forget them, and so does a frozen memory. A simple rule, deferring to the original model on those classes, does so without retraining. Both the
+adaptation makes the model forget them, and so does a frozen memory. Deferring to the original model on those classes protects them without retraining. Both the
 gain over tuning and this cost appeared again on CLIP, where the adapted model also needed a small network beside it. How to
 adapt a promptable model without this loss is, in our view, the most useful question left open. The benchmark can test the answers.
 
 \section*{Data and Code Availability}
-The benchmark release (version 1.0) is at \releaseURL. It contains tile identifiers and splits, per-tile confusion matrices, run settings, pre-registrations,
-scorecards, code and a standalone scorer. It contains no imagery, labels or model weights; these must be obtained from their owners.
+The benchmark release (version 1.0) is at \releaseURL. It holds tile identifiers and splits, per-tile confusion matrices, settings, pre-registrations,
+code and a standalone scorer, but no imagery, labels or model weights; these must be obtained from their owners.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}

@@ -1569,6 +1569,12 @@ dataset & FTE \(-\) halves & net.\ on FTE halves & LR \(-\) halves & net.\ on LR
 \end{tabular}
 \end{table*}
 
+\paragraph{Is adaptation clearly ahead of the other uses?}\sloppy
+Table~\ref{tab:s_headline}: in each of the \tgBestCells{} cells, the adapted model with the best mean is compared with every use of the labels that does not adapt SAM~3, and with the zero-label model
+(\texttt{scripts/headline\_ci.py}). Its lead over all of them is above zero, interval included, in \tgBestClear. This check is descriptive. It was made after the results, and the adapted model is
+chosen by its mean on the same tiles, which favours it slightly. The intervals cover draws and scenes, not training seeds.\par\fussy
+\input{tab_tgrs_headline}
+
 \paragraph{Mean winners and resolved winners}
 Table~\ref{tab:s_rank}: among the six adapted arms at 25 tiles, the arm with the best mean and the runner-up, with the
 interval of their difference (\texttt{scripts/rank\_ci.py}, from the benchmark's per-tile confusions). Bold cells in
