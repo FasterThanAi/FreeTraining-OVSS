@@ -203,3 +203,6 @@ not inside Table III: a column from draws 0-2 would show +4.14 on LoveDA with fi
 assistant's OpenEarthMap scores (not re-run); any claim that the method is ours (DINO-KNN, kNN-CLIP).
 68. Points in place of tiles (descriptive, 1 Jan 2027): recorded fits re-scored on the main table's 300 evaluation tiles; one sentence in Limitations and a supplement table, not a recommendation, because it concerns the
 tuned rule, which is not the use we advise, and because no human was timed.
+69. Deferral written as implemented (1 Jan 2027, external review, problem 1): pixels the original model does not give to an unlabelled class are decided from mixed scores (original for unlabelled, adapted for labelled), not
+from the adapted model alone. The code was right and the text was short; no number changed. Main-text Eq. 4, procedure in the supplement's recipes. The alternative, re-scoring with the adapted model alone, was not taken: it
+would be a new rule chosen after the results (untested).

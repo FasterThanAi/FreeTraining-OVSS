@@ -476,8 +476,8 @@ leading models, and the best on the most datasets.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{fig_tradeoff}
-\caption{Adapting on 25 tiles raises the labelled classes and lowers the unlabelled ones; deferral repairs the loss. Change in IoU against the zero-label model.
-Filled: the adapted model. Open: the same model with deferral. Each point is one choice of unlabelled classes (mean of three training runs).}
+\caption{Adapting on 25 tiles raises the labelled classes and lowers the unlabelled ones; deferral repairs the loss. Change in IoU against the zero-label model, here with
+thresholds fitted on the same tiles for the labelled classes. Filled: the adapted model. Open: the same model with deferral. Each point is one choice of unlabelled classes (mean of three training runs).}
 \label{fig:tradeoff}
 \end{figure*}
 
@@ -499,8 +499,16 @@ found a related collapse in models trained on natural images and predicted its v
 our \yanNcls{} unlabelled classes.
 
 \paragraph*{The repair}
-A simple rule undoes the damage. Where the original model assigns a pixel to an unlabelled class, keep that decision; everywhere else,
-use the adapted model. This rule, known as deferral \cite{chao2016gzsl}, brings the unlabelled classes back to within one point of
+A simple rule undoes the damage. Let \(U\) be the unlabelled classes. Where the original model's decision \(\hat c_0\) is a class in \(U\), keep it. Every other
+pixel is decided from a mixed set of scores, original for the classes in \(U\) and adapted for the rest:
+\begin{equation}
+\hat c=\begin{cases}\hat c_0, & \hat c_0\in U,\\ \hat c_{\mathrm{mix}}, & \text{otherwise},\end{cases}
+\qquad
+s^{\mathrm{mix}}_c=\begin{cases}s^{0}_c, & c\in U,\\ s^{\mathrm{ad}}_c, & c\notin U.\end{cases}
+\label{eq:defer}
+\end{equation}
+Both decisions take the best-scoring class and apply a threshold per class. Classes in \(U\) keep the published threshold; the others are
+fitted on the labelled tiles (supplement Sec.~\ref{sec:s_recipes}). This rule, a form of deferral \cite{chao2016gzsl}, brings the unlabelled classes back to within one point of
 the zero-label model, or above it, in all \tgHeldCells{} tests, for the fine-tune and for LoRA. In \tgHeldLabKeepN{} of
 \tgHeldPts{} cases it also keeps the gain on the labelled classes to within half a point. It needs no retraining, but both models
 must run at test time. It can also cost labelled classes: where the original model finds an unlabelled class too often, as on UAVid,
@@ -529,7 +537,7 @@ loss of \rnfmLoveNewV{}. We had predicted that the gain would hold. The cause is
 
 \paragraph*{With some classes unlabelled}
 The same happens, in full, to a class without labels. With a third of the classes unlabelled, the memory scores below the fine-tune on those classes in all \fmHeldN{} tests.
-On LoveDA they fall from at least \fmHeldLoveZeroLo{} IoU to at most \fmHeldLoveHi{}. No weight has changed; the labelled classes simply receive extra votes and take the pixels. Deferral restores the unlabelled classes exactly.
+On LoveDA they fall from at least \fmHeldLoveZeroLo{} IoU to at most \fmHeldLoveHi{}. No weight has changed; the labelled classes simply receive extra votes and take the pixels. Deferral, here with the memory's decision on every other pixel, restores the unlabelled classes exactly.
 Forgetting is thus not only a matter of changed weights. Any use that raises the scores of the labelled classes alone can cause it.
 
 \subsection{Labels must come from the area to be mapped}

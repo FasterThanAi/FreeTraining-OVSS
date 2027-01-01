@@ -257,6 +257,28 @@ of it, the box encloses its largest connected region, the catch-all keeps its wo
 decides. This adaptation to land-cover legends, fixed before the run, is ours.
 
 
+\paragraph*{Deferral, step by step}
+Main-text Eq.~(\ref{M-eq:defer}) is used for the fine-tune and for LoRA, on both base models and on OpenEarthMap. \(U\) is the set of
+unlabelled classes; the catch-all is never in \(U\). Let \(s^{0}\) be the scores of the original weights and \(s^{\mathrm{ad}}\) those of the adapted weights.
+\begin{enumerate}
+\item \emph{Mix.} Set \(s^{\mathrm{mix}}_c=s^{0}_c\) for \(c\in U\) and \(s^{\mathrm{mix}}_c=s^{\mathrm{ad}}_c\) for every other class, the catch-all included.
+\item \emph{Fit the thresholds.} Each score set has its own thresholds, \(\tau^{0}\) for \(s^{0}\) and \(\tau^{\mathrm{mix}}\) for \(s^{\mathrm{mix}}\). For \(c\in U\)
+both equal the published \(\tau\). For the labelled classes they maximise land-cover mIoU on the labelled tiles used for training, over the grid \(0,0.005,\dots,1\).
+The search starts from the best single threshold and then changes one class at a time, for at most three rounds. Pixels whose true class is in \(U\) are left
+out of the fit. No score is scaled.
+\item \emph{Decide twice.} For each score set, take \(c^{*}=\arg\max_c s_c\). Keep \(c^{*}\) if \(s_{c^{*}}\ge\tau_{c^{*}}\), otherwise output the catch-all. This gives
+\(\hat c_0\) from \((s^{0},\tau^{0})\) and \(\hat c_{\mathrm{mix}}\) from \((s^{\mathrm{mix}},\tau^{\mathrm{mix}})\).
+\item \emph{Combine.} Output \(\hat c_0\) if \(\hat c_0\in U\), and \(\hat c_{\mathrm{mix}}\) otherwise.
+\end{enumerate}
+Two consequences follow. First, \(\hat c_{\mathrm{mix}}\) can itself be a class in \(U\), where the adapted labelled scores have fallen below the original score of
+that class. Deferral can therefore add pixels to an unlabelled class but never remove one; Sec.~\ref{sec:s_full} measures the added pixels. Second, the labels enter
+\(\hat c_0\) only through the thresholds of the labelled classes. These thresholds cannot change which pixels \(\hat c_0\) gives to \(U\), so on the classes in \(U\)
+it is exactly the zero-label model. On the labelled classes it is not, and comparisons with unlabelled classes that also score
+the labelled ones use the zero-label model with these fitted thresholds. The exceptions are OpenEarthMap (Table~\ref{tab:s_oemheld}) and the frozen memory, which use the published settings. Step~3 alone, \(\hat c_{\mathrm{mix}}\) on every pixel, is the rule called scope in this supplement.
+
+For the frozen memory the rule is simpler. \(\hat c_0\) uses the published threshold for every class, and \(\hat c_{\mathrm{mix}}\) is replaced by the memory's own
+decision (Sec.~\ref{sec:s_memory}). Nothing is fitted. An unlabelled class gets no votes there, so the memory never adds a pixel to it.
+
 % =====================================================================
 \section{Results in full}
 \label{sec:s_full}
