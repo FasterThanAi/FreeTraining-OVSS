@@ -257,6 +257,16 @@ of it, the box encloses its largest connected region, the catch-all keeps its wo
 decides. This adaptation to land-cover legends, fixed before the run, is ours.
 
 
+\paragraph*{Training labels and development labels}
+``Equal labels'' in this paper means equal training labels: at a budget of \(n\), a method fits its weights, thresholds, scales and fusion weight on the same \(n\) tiles.
+Labels can also enter through the choice of settings, and there the uses differ.
+\emph{SAM~3 adapted:} the fine-tune uses SAM~3's released recipe, and the rate of LoRA was fixed before its first run; no development tiles were used. Other rates were scored afterwards, on evaluation tiles,
+only to show how much the choice matters (Sec.~\ref{sec:s_full}), and no reported result uses them.
+\emph{Small network:} its optimiser settings are the standard ones for SegFormer, but we chose this architecture over a smaller one (ResNet-18) after earlier experiments with up to 200 labelled tiles on LoveDA, Potsdam and
+Vaihingen. This can only favour the network.
+\emph{CLIP adapted:} the learning rates were chosen on \clDevTiles{} extra labelled tiles per dataset (Sec.~\ref{sec:s_clipft}).
+\emph{Zero-label model:} the words and thresholds are those its authors published for each dataset.
+
 \paragraph*{Deferral, step by step}
 Main-text Eq.~(\ref{M-eq:defer}) is used for the fine-tune and for LoRA, on both base models and on OpenEarthMap. \(U\) is the set of
 unlabelled classes; the catch-all is never in \(U\). Let \(s^{0}\) be the scores of the original weights and \(s^{\mathrm{ad}}\) those of the adapted weights.
@@ -915,7 +925,9 @@ are those of the SAM~3 runs. The network and its halves are those of Sec.~\ref{s
 \paragraph{Learning rates}
 For each dataset we trained on the 25 tiles of the first draw and scored 30 other tiles of its labelled pool, none of which is in any
 draw's evaluation set. The rate with the best mean gain over the five datasets was used everywhere: \clRateFT{} for the fine-tune, \clRateLR{} for LoRA
-and \clRateLW{} for learned words. So this choice used labels beyond the 25 tiles, once per method. LoRA diverged at the next higher rate we tried.
+and \clRateLW{} for learned words. So this choice used labels beyond the 25 tiles, once per method, and the runs on CLIP are not equal in development labels: the tuned rule and the network had no such
+tiles. On the development tiles, the chosen rate beats the worst rate we tried by \clRateSpreadFT{} points for the fine-tune, \clRateSpreadLR{} for LoRA and \clRateSpreadLW{} for learned words (means over
+the datasets). This leaves out the next higher rate for LoRA, at which training diverged.
 
 \paragraph{Checks}
 The upsampler is linear in the features, so we applied it as one matrix per window. The zero-label scores repeat the earlier record within
@@ -1887,16 +1899,18 @@ this benchmark & 5 to 200 target tiles, three nested draws, fixed evaluation til
 \bottomrule
 \end{tabular}}
 \end{table}
-\begin{sloppypar}\noindent The code, records and pre-registrations are released with the paper. For every
+\begin{sloppypar}\noindent The release is one versioned package. It holds the tile identifiers and splits of every draw, the per-tile confusion matrices of the recorded uses (also for
+the classes never labelled), the fitted thresholds, scales and seeds of the runs, the pre-registrations with their commit dates, and the code. A scorer that needs only NumPy and Pillow recomputes the recorded
+levels and intervals from these files without any image (\texttt{evaluate.py}). The images and labels are not in it and must be obtained from their owners. For every
 result: the pre-registration (\texttt{prereg/predict\_*.md}, committed before the run, with any amendment dated
 inside it), the script and its CPU self-test (\texttt{scripts/}), the generated scorecard and record
 (\texttt{results/*/SCORECARD.md} and \texttt{.json}), the per-draw tile lists and seeds (inside the records), and the
 macro generators that write every number of the paper (\texttt{scripts/make\_equal\_macros.py},
-\texttt{scripts/make\_revision\_macros.py}, \texttt{scripts/make\_ft\_macros.py}). Datasets, model weights and score caches are not redistributed; the
+\texttt{scripts/make\_revision\_macros.py}, \texttt{scripts/make\_ft\_macros.py}). Model weights and score caches are not redistributed either; the
 scripts rebuild the caches from the public releases. The pre-registrations behind this paper: label curve and
 learned words (\texttt{predict\_prompt\_stageb.md}), networks and fusion (\texttt{predict\_prompt\_stagec.md}),
 textual inversion (\texttt{predict\_heo\_audit.md}), the five label-free substitutes (\texttt{predict\_zero\_label.md},
-\texttt{predict\_specialist\_panel.md}, \texttt{predict\_conflict.md}, \texttt{predict\_joint\_query.md},
+\texttt{predict\_specialist\_panel.md}, \texttt{predict\_conflict\_rules.md}, \texttt{predict\_joint\_query.md},
 \texttt{predict\_combiner.md}), tile selection (\texttt{predict\_tile\_select.md}), unlabelled classes and the CLIP
 pipeline (\texttt{predict\_fusion\_ext.md}, \texttt{predict\_clip\_base.md}), and the checks of this supplement (\texttt{predict\_revision\_cpu.md},
 \texttt{predict\_revision\_gpu.md}, \texttt{predict\_revision\_gpu2.md}), CPR-SAM3 (\texttt{predict\_audit\_wave2.md}), and fine-tuning (\texttt{predict\_sam3\_finetune.md},

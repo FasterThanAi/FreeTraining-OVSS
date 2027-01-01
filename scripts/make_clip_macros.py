@@ -89,6 +89,14 @@ def build():
     for k, t in (('P_C', 'PC'), ('FT', 'FT'), ('LR', 'LR'), ('LW', 'LW'), ('SS', 'SS')):
         M['clReg' + t], M['clReg' + t + 'CI'] = sg(J['region'][k][0]), ci(J['region'][k])
     e = lambda x: '\\(%s\\times 10^{%d}\\)' % (('%e' % x).split('e')[0].rstrip('0').rstrip('.'), int(('%e' % x).split('e')[1]))  # noqa: E731
+    import re
+    M['clDevTiles'] = re.search(r'^N_DEV = (\d+)$', open(os.path.join(ROOT, 'scripts/clip_adapt.py')).read(), re.M).group(1)
+    # how much the rate matters on the development tiles: chosen minus worst tried rate (mean of five datasets), diverged rates apart
+    for k in ('FT', 'LR', 'LW'):
+        m = {r: v for r, v in J['lr']['mean'][k].items() if v > 0}
+        if (k == 'LR') != (len(m) < len(J['lr']['mean'][k])):
+            raise SystemExit('the text says that only LoRA diverged, at one rate')
+        M['clRateSpread' + k] = '%.1f' % (max(m.values()) - min(m.values()))
     for k in ('FT', 'LR', 'LW'):
         M['clRate' + k] = e(J['lr']['chosen'][k])
     M['clShipLo'], M['clShipHi'] = '%.2f' % min(G2['land'][1:]), '%.2f' % max(G2['land'][1:])

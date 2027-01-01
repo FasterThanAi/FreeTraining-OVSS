@@ -70,6 +70,8 @@
 \thanks{The authors are with the Indian Institute of Information Technology Design and
 Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iiitk.ac.in).}}
 
+% TO SET BEFORE SUBMISSION: the public address of the release (scripts/make_release.py). Do not submit with the placeholder.
+\newcommand{\releaseURL}{\textbf{[address to be added when the release is public]}}
 \begin{document}
 \maketitle
 
@@ -246,7 +248,8 @@ OpenEarthMap & \oeNtiles{} & \oeNscenes{} & many regions; 5 and 25 tiles only \\
 \paragraph*{Equal labels}
 For each dataset we draw three random splits. Each split has a pool of 200 labelled tiles and a separate set of 300 evaluation
 tiles (70 frames on UAVid). Budgets are nested: the 5 tiles are among the 25, and the 25 among the 200. Every method sees
-exactly these labels and is scored on exactly these pixels. Labelled and evaluation tiles come from different large images
+exactly these labels and is scored on exactly these pixels. Training settings were fixed in advance, with one exception. For the CLIP models of Sec.~\ref{sec:clip},
+we chose the learning rates with \clDevTiles{} more labelled tiles per dataset, so those runs are equal in training labels but not in development labels (supplement Sec.~\ref{sec:s_recipes}). Labelled and evaluation tiles come from different large images
 on every main dataset except LoveDA, whose tiles carry no scene names. There, \rvLoveTouch\% of the evaluation tiles touch a labelled tile, and we test the
 effect in Sec.~\ref{sec:robust}.
 
@@ -335,8 +338,8 @@ All runs fit on one 16\,GB graphics card. Supplement Sec.~\ref{sec:s_recipes} ha
 
 \begin{table*}[t]\centering\small
 \caption{Adapting SAM~3 is the best use of the labels in \tgBestWins{} of \tgBestCells{} cells. Gain in land-cover mIoU over the
-zero-label model, mean of three draws; bold marks the best mean in a row, which need not be a resolved lead (supplement Table~\ref{tab:s_rank}). Dashes: not
-run. Textual inversion is measured against its own code's zero-label score.}
+zero-label model, mean of three draws; bold marks the best mean in a row, which need not be a resolved lead (supplement Table~\ref{tab:s_rank}). OpenEarthMap was added as a check and is not one of the \tgBestCells{} cells;
+its intervals are in supplement Table~\ref{tab:s_oemfull}. Dashes: not run. Textual inversion is measured against its own code's zero-label score.}
 \label{tab:ladder}
 \setlength{\tabcolsep}{2.6pt}
 \resizebox{\textwidth}{!}{%
@@ -602,8 +605,8 @@ Sec.~\ref{sec:s_nolabels}).
 Which of these findings are about adaptation, and which are about SAM~3? To find out, we repeated the main uses on CLIP, with the
 same tiles, splits and scoring. The base is now SegEarth-OV \cite{segearthov}, whose zero-label maps score \rpclZeroGapLo{} to
 \rpclZeroGapHi{} points below those of SAM~3. We trained CLIP's image encoder on the labelled tiles, either in full or through
-LoRA. CLIP has no released recipe for this task, so we chose one learning rate per method for all datasets, on labelled tiles that are in no evaluation
-set (supplement Sec.~\ref{sec:s_clipft}).
+LoRA. CLIP has no released recipe for this task, so we chose one learning rate per method for all datasets, on \clDevTiles{} further labelled tiles per dataset that are in no evaluation
+set (supplement Sec.~\ref{sec:s_clipft}). The tuned rule and the network received no such tiles.
 
 \paragraph*{What carries over}
 Adaptation again beats tuning. With 25 tiles, the fine-tune and LoRA both beat the tuned rule on all five datasets, by
@@ -716,6 +719,10 @@ Two conditions come with this advice. The labels must come from the area to be m
 adaptation makes the model forget them, and so does a frozen memory. A simple rule, deferring to the original model on those classes, does so without retraining. Both the
 gain over tuning and this cost appeared again on CLIP, where the adapted model also needed a small network beside it. How to
 adapt a promptable model without this loss is, in our view, the most useful question left open. The benchmark can test the answers.
+
+\section*{Data and Code Availability}
+The benchmark release (version 1.0) is at \releaseURL. It contains tile identifiers and splits, per-tile confusion matrices, run settings, pre-registrations,
+scorecards, code and a standalone scorer. It contains no imagery, labels or model weights; these must be obtained from their owners.
 
 \bibliographystyle{IEEEtran}
 \bibliography{../paper_audit/refs,../slides/review_nov,refs_equal}

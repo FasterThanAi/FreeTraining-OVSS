@@ -120,14 +120,17 @@ def build():
             lead = (r'\multirow{3}{*}{' + NAME[ds] + '}') if i == 0 else ''
             rows.append(f"{lead} & {n} & {r['base']:.2f} & " + ' & '.join(cell(k) for k in keys) + r' \\')
         rows.append(r'\midrule')
-    # OpenEarthMap, the sixth dataset: 25 tiles, the arms run there (prereg/predict_oem_equal.md)
-    O = R('oem_equal/oem_equal.json')['per']['land']
-    r = dict(tuned=O['P_C'] - O['P_A'], words=O['L_B'] - O['P_A'], ti=None, cb=None, ex=None, student=O['SS'] - O['P_A'],
-             fused=O['FS'] - O['P_A'], ft=O['FT'] - O['P_A'], fts=O['FTS'] - O['P_A'], fte=None, ftes=None, lr=None,
-             lrs=None)
-    best = max(r[k] for k in keys if r[k] is not None)
-    cell = lambda k: ('---' if r[k] is None else (r'\textbf{' + sg(r[k]) + '}' if r[k] == best else sg(r[k])))
-    rows.append(f"OpenEarthMap & 25 & {O['P_A']:.2f} & " + ' & '.join(cell(k) for k in keys) + r' \\')
+    # OpenEarthMap, the sixth dataset: 25 tiles (prereg/predict_oem_equal.md), with LoRA and the 5-tile runs added later
+    # (prereg/predict_oem_confirm.md); gate: the later record repeats every use of the first one
+    O, OC = R('oem_equal/oem_equal.json')['per']['land'], R('oem_confirm/oem_confirm.json')
+    O25, O5 = OC['full']['land'], OC['five']['land']
+    assert all(abs(O25[k] - v) < 1e-6 for k, v in O.items()) and abs(O5['P_A'] - O['P_A']) < 1e-6, 'OpenEarthMap records differ'
+    names = dict(tuned='P_C', words='L_B', student='SS', fused='FS', ft='FT', fts='FTS', lr='LR')
+    for i, (n, L) in enumerate((('5', O5), ('25', O25))):
+        r = {k: (L[names[k]] - L['P_A'] if names.get(k) in L else None) for k in keys}
+        best = max(v for v in r.values() if v is not None)
+        cell = lambda k: ('---' if r[k] is None else (r'\textbf{' + sg(r[k]) + '}' if r[k] == best else sg(r[k])))  # noqa: E731
+        rows.append((r'\multirow{2}{*}{OpenEarthMap}' if i == 0 else '') + f" & {n} & {L['P_A']:.2f} & " + ' & '.join(cell(k) for k in keys) + r' \\')
     put('ftLadderRows', '\n'.join(rows), 'sam3ft.json, sam3ft_fuse.json, sam3ft_f200.json, heo.json (gain over P_A)')
     for n in ['5', '25', '200']:
         bestk = [max((k for k in keys if lad[ds, n][k] is not None), key=lambda k: lad[ds, n][k]) for ds in DS]

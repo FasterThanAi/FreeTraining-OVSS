@@ -209,3 +209,9 @@ would be a new rule chosen after the results (untested).
 70. Losses on unlabelled classes are counted twice, and both counts are named (1 Jan 2027, external review, problem 2): mean below zero, and 95% interval below zero (SAM 3 fine-tune 14 and 13 of 15, LoRA 15 and 15; CLIP
 fine-tune 13 and 13, LoRA 15 and 14; frozen memory against the fine-tune 15 and 14). The CLIP intervals are new and descriptive (`scripts/clip_unlabelled_ci.py`); its card had only means.
 71. The supplement's two map figures are redrawn at page size in two parts each (`scripts/fig_maps_supp.py`; problem 3). Shrinking the old one-page images was not taken: their labels would have been unreadable.
+72. Table III shows OpenEarthMap at 5 and 25 tiles with LoRA (1 Jan 2027, external review, problem 4): the row was read from the first record, which predates the LoRA runs. It stays outside the 15 headline cells, because it
+was added as a check; adding it would change the headline after the results.
+73. "Equal labels" is defined as equal training labels, with the exceptions named (problem 5): 30 development tiles per dataset for the CLIP learning rates, and the small network's architecture, preferred after earlier
+labelled experiments. Re-running CLIP without development labels was not taken: there is no released recipe to fall back on (untested).
+74. Release package and standalone scorer (problem 6): `scripts/make_release.py`, `benchmark/evaluate.py`. No image, label, weight or score map in it. Licence and public address are the authors' decision; the paper carries a
+visible placeholder until then.
