@@ -217,3 +217,5 @@ labelled experiments. Re-running CLIP without development labels was not taken: 
 visible placeholder until then.
 75. The headline is stated twice (1 Jan 2027): best mean in 14 of 15 cells, and clearly above every other use (each 95% interval above zero) in 13 (`scripts/headline_ci.py`, descriptive). The one unclear win is Potsdam with
 5 tiles against textual inversion (+0.91 [-0.31, +2.18]). The same standard as row 70. Found by our own check after the external review.
+76. Five tiles on seven further draws (1 Jan 2027, `prereg/predict_five_draws.md`, V1-V7): fine-tune, LoRA and learned words, recorded recipes. Why the primary interval resamples draws and scenes: the frozen memory's
+interval on three draws covered scenes only and missed that the draw decided the sign. Not taken: textual inversion, ConceptBank, the network and fusion on these draws (cost); new random draws (no recorded comparators).
