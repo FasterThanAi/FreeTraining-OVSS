@@ -1,0 +1,4 @@
+  G-rep potsdam draw 0 FT: 72.05, record 71.61 (+0.44, limit 1.5) ✅
+  G-rep potsdam draw 0 LR: 76.11, record 75.82 (+0.29, limit 1.5) ✅
+  G-rep potsdam draw 0 LW: 67.56, record 69.36 (-1.80, limit 1.5) ⛔
+REP FAIL
