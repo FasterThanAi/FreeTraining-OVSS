@@ -116,9 +116,10 @@ def cmd_tuned(_):
     print('TUNED DONE')
 
 
-def cmd_rep(_):
+def cmd_rep(a_):
     land, bad = E.split('potsdam')['land_cover'], []
-    for arm, (pat, key, rec) in FILES.items():
+    for arm in a_.arms.split():
+        pat, key, rec = FILES[arm]
         a, b = (np.load(Path(p).expanduser() / (pat % ('potsdam', 0))) for p in (OUT / 'rep' / arm, rec))
         if [str(x) for x in a['ev']] != [str(x) for x in b['ev']]:
             raise SystemExit('⛔ G-rep: other tiles')
@@ -290,7 +291,10 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     q = p.add_subparsers(dest='cmd', required=True)
     for n, fn in (('selftest', selftest), ('plan', cmd_plan), ('tuned', cmd_tuned), ('rep', cmd_rep), ('card', cmd_card)):
-        q.add_parser(n).set_defaults(f=fn)
+        s_ = q.add_parser(n)
+        s_.set_defaults(f=fn)
+        if n == 'rep':
+            s_.add_argument('--arms', default='FT LR LW')       # amendment A1: the arms of this launch
     t = q.add_parser('train')
     t.add_argument('--arm', choices=list(FILES), required=True)
     for x in ('--dataset', '--config', '--img-ev', '--img-cal'):

@@ -50,10 +50,10 @@ for arm in $ARMS; do
   grep -q "smoke: s/step" "$l" || { tail -n 15 "$l"; die "smoke $arm"; }
   grep -hE "G-init|G-hook|G-restore|smoke:" "$l"
 done
-for arm in FT LR LW; do
+for arm in $ARMS; do
   timeout 5400 "$PY" "$X" train --arm "$arm" $(args potsdam) --draws 0 --out "$O/rep/$arm" > "$O/rep_$arm.txt" 2>&1 || { tail -n 15 "$O/rep_$arm.txt"; die "G-rep run $arm"; }
 done
-"$PY" "$X" rep 2>&1 | tee "$O/rep.txt" | grep -E "G-rep|REP"; grep -q "REP PASS" "$O/rep.txt" || die "G-rep"
+"$PY" "$X" rep --arms "$ARMS" 2>&1 | tee "$O/rep.txt" | grep -E "G-rep|REP"; grep -q "REP PASS" "$O/rep.txt" || die "G-rep"
 
 echo "######## 2 runs: $ARMS  $(date)"
 for arm in $ARMS; do for ds in loveda potsdam vaihingen uavid dlrsd; do

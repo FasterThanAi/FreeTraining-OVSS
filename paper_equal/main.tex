@@ -48,6 +48,7 @@
 \input{numbers_clip}
 \input{numbers_oem}
 \input{numbers_memory}
+\input{numbers_five}
 \input{numbers_round}
 
 \newcommand{\best}[1]{\textbf{#1}}
@@ -78,14 +79,13 @@ Manufacturing Kurnool, India (e-mail: \{123cs0045, 123ad0059, shounak, ksb\}@iii
 
 \begin{abstract}
 Foundation models such as SAM~3 can map aerial images from class names alone. A mapping team can
-also label a few image tiles, but we found no study comparing all ways to spend those labels: on the decision
-thresholds, the prompts, a small extra network, or the foundation model itself. We compare thirteen uses of the same
+also label a few tiles, but we found no study comparing the ways to spend them: on decision
+thresholds, prompts, a small extra network, or the foundation model itself. We compare thirteen uses of the same
 tiles on five remote-sensing datasets, with 5, 25 and 200 tiles, and test the advice on a sixth. First, adapt the model: an adapted SAM~3 has the highest mean score in \tgBestWins{} of
 \tgBestCells{} comparisons. With 25 and 200 tiles, the best adapted variant, which varies, beats all non-adapted uses in all ten; with 25 it gains \rptgBestGainXXVLo{} to \rptgBestGainXXVHi{} points
-of mean intersection over union over no labels. Second, protect what was not labelled: fine-tuning lowered the mean score of unlabelled
+of mean intersection over union over no labels. Five tiles are a risk: on new draws, adaptation gained on three datasets and lost on two. Second, protect what was not labelled: fine-tuning lowered the mean score of unlabelled
 classes in \tgHeldFTNegN{} of \tgHeldCells{} tests, with the 95\% interval below zero in \tgHeldFTHarmN, and letting the original model decide those classes repairs
-the loss without retraining. A memory of labelled patches, which trains nothing, loses
-more than fine-tuning. Third, label where you map: on one dataset, tiles from a single region gave no use of SAM~3 a gain
+the loss without retraining. Third, label where you map: on one dataset, tiles from a single region gave no use of SAM~3 a gain
 elsewhere. On CLIP, a weaker base model, adaptation again beats tuning and needs this protection,
 but a small network alone often does better. None of five label-free substitutes matched 25 labelled tiles. We release the
 splits, scores and scorer. Predictions were fixed before the runs, with marked exceptions; failures are reported.
@@ -405,17 +405,18 @@ mean of three draws. The horizontal line is the zero-label model; LoRA is in Tab
 
 Table~\ref{tab:ladder} compares the uses at 5, 25 and 200 tiles, and Fig.~\ref{fig:curves} shows the label curves. An adapted
 SAM~3 has the best mean in \tgBestWins{} of the \tgBestCells{} combinations of dataset and budget. With 25 and 200 tiles, the best adapted variant leads the closest non-adapted use by \tgLeadLo{} to \tgLeadHi{} points, and every interval is above zero.
-With 5 tiles this holds on three datasets. On Potsdam textual inversion is level (\tgBestUnclear{} \tgBestUnclearCI), and on LoveDA no use helps. We picked the best variant after seeing the scores, but repeating the pick in every bootstrap sample
+With 5 tiles this holds on three datasets, one of which, DLRSD, does not survive further draws (see below). On Potsdam textual inversion is level (\tgBestUnclear{} \tgBestUnclearCI), and on LoveDA no use helps. We picked the best variant after seeing the scores; repeating the pick in every bootstrap sample
 gives the same \tgBestClear{} clear cells. LoRA alone is above every non-adapted use in \tgLRMeanN{} cells, clearly in \tgLRClearN, including all five datasets with 25 tiles. The gain grows with
 the budget: the best adapted model gains up to \rptgBestGainVHi{} points with 5 tiles, \rptgBestGainXXVLo{} to
 \rptgBestGainXXVHi{} with 25, and \rptgBestGainCCLo{} to \rptgBestGainCCHi{} with 200.
 
 \paragraph*{Five tiles}
-Can five tiles do anything useful? For most uses that leave SAM~3 frozen, not reliably. The tuned rule falls below the zero-label
+If SAM~3 stays frozen, five tiles help little. The tuned rule falls below the zero-label
 model on \nw{\eqTunedNegV} datasets, because a rare class has too few pixels to set its threshold. The network alone falls below it
-on all five. The fine-tune is safer. It gains clearly on three datasets, its gain on DLRSD is unresolved, and it does no measurable
-harm on LoveDA, where no use of five tiles helps. LoRA performs about as well as the fine-tune. With five tiles, then, adapt SAM~3 or
-leave it alone, but do not tune its thresholds.
+on all five. Adaptation is better, but not safe. We repeated the fine-tune and LoRA on seven new draws (supplement Table~\ref{tab:s_five}). On Potsdam, Vaihingen and UAVid
+both gain on all seven, by \rpfvGainLo{} to \rpfvGainHi{} points on average. On LoveDA and DLRSD both lose about five points, intervals below zero.
+The likely reason is that five tiles show too little. On DLRSD they miss \fvAbsLo{} to \fvAbsHi{} of the \fvDlrClasses{} classes completely, and these account for the whole loss; deferral (Sec.~\ref{sec:unlab}) recovers most of it but leaves no gain (supplement Sec.~\ref{sec:s_five}). On LoveDA, \cls{barren} loses \fvBarLoR{} to \fvBarHiR{} IoU points
+in \nw{\fvBarN} draws, where it fills under 4\% of the labelled pixels.
 
 \paragraph*{Twenty-five tiles}
 With 25 tiles, adaptation pulls ahead. Even the plain fine-tune beats the tuned rule by \rpftPCXXVLo{} to \rpftPCXXVHi{} points,
@@ -656,8 +657,8 @@ For a user who has SAM~3 and a new area to map, our results suggest:
 \begin{enumerate}
 \item \textbf{Choose the tiles with care.} Take them from the area to be mapped and spread them over it. Label every class you
       will need.
-\item \textbf{With about 5 tiles,} fine-tune SAM~3 with its released recipe, or use LoRA, or leave the model alone. Do not tune
-      thresholds.
+\item \textbf{With about 5 tiles,} use the fine-tune or LoRA only if the tiles show every class well. Otherwise label more, or leave
+      the model alone. Do not tune thresholds.
 \item \textbf{With about 25 tiles,} train LoRA in every block, on all the tiles. On OpenEarthMap the plain
       fine-tune did about as well.
 \item \textbf{With about 200 tiles,} use LoRA, or fuse the fine-tune with a small network. Try both if you can: each wins on some
@@ -669,7 +670,7 @@ If the base model is weaker than SAM~3, train the small network first. In our te
 helped on three datasets of five.
 
 Researchers who propose a new few-label method should compare it with three cheap baselines on the same tiles: the released
-fine-tuning recipe, LoRA, and a small network. In our tests, each of them beat a more elaborate method on some dataset. A paper should also
+fine-tuning recipe, LoRA, and a small network. A paper should also
 state how many labels of the target dataset it used for anything, thresholds included.
 
 % =====================================================================
@@ -678,24 +679,22 @@ state how many labels of the target dataset it used for anything, thresholds inc
 
 \paragraph*{Two base models, one studied in full}
 The full comparison uses SAM~3 inside one pipeline, SegEarth-OV3. On CLIP we repeated the main uses only, with one training seed, and we did
-not fuse the adapted model at 5 or 200 tiles. CLIP is also much weaker here, so the two models show a contrast and not a trend.
+not fuse the adapted model at 5 or 200 tiles. CLIP is also much weaker here.
 
 \paragraph*{One recipe per method}
 We ran each method with one configuration, not tuned on the evaluation tiles. In a hindsight check, other settings gave
-the fine-tune and LoRA higher scores on some datasets. Their lead over the frozen uses is therefore more likely too small than too large, but the
-order among the adapted models could change.
+the fine-tune and LoRA higher scores on some datasets, so the order among the adapted models could change.
 
 \paragraph*{Few scenes, and one seed at two budgets}
 Potsdam, Vaihingen and UAVid have only \eqNscenesPots{}, \eqNscenesVaih{} and \eqNscenesUav{} evaluation scenes, so their
 intervals are wide. We repeated the training with three seeds at 25 tiles only. Small differences at 5 and 200 tiles are not
-rankings. Three draws can also mislead: with 5 tiles, the frozen memory's gain on LoveDA turned into a loss on seven further draws
-(Sec.~\ref{sec:memory}). The other uses were not repeated on further draws at five tiles.
+rankings. Three draws can also mislead: with 5 tiles, seven further draws turned a gain into a loss twice, for the frozen memory on LoveDA and for adaptation on DLRSD. We did not repeat the other uses at 5 tiles, or any adapted model at 25 or 200, on further draws.
 
 \paragraph*{Tiles are not hours}
 We count labels in tiles, and tiles differ. A LoveDA tile holds \rvTilePxLove{} million labelled pixels, a DLRSD tile
 \rvTilePxDlr{} million. Nor must a tile be labelled densely. For the tuned rule, 3,000 labelled points spread over the 200 tiles come within one point of the dense labels
-on average on every dataset (the worst single sample loses \rnptThreeWorst{}; supplement Table~\ref{tab:s_points}). The points were simulated from dense masks, and we did not test them for
-adaptation. We did not measure annotation time; the release includes a tool for it.
+on average on every dataset (the worst single sample loses \rnptThreeWorst{}; supplement Table~\ref{tab:s_points}). The points were simulated from dense masks and not tested for
+adaptation. We did not measure annotation time.
 
 \paragraph*{Unlabelled classes remain hard}
 Deferral restores what the original model knew, and no more. A search with hindsight shows room for a better mixture of the two models
@@ -709,8 +708,8 @@ What are a few labelled tiles worth? With SAM~3, a great deal, if they are used 
 adapted SAM~3 beat new thresholds, better prompts, example images and a separate network on all five datasets, and it can be trained on one 16\,GB
 graphics card.
 
-Two conditions come with this advice. The labels must come from the area to be mapped, and the classes left unlabelled must be protected, because
-adaptation makes the model forget them, and so does a frozen memory. Deferring to the original model on those classes protects them without retraining. Both the
+Two conditions come with this advice. The labels must come from the area to be mapped and show its classes, and the classes left unlabelled must be protected, because
+adaptation makes the model forget them. Deferring to the original model on those classes protects them without retraining. Both the
 gain over tuning and this cost appeared again on CLIP, where the adapted model also needed a small network beside it. How to
 adapt a promptable model without this loss is, in our view, the most useful question left open.
 
