@@ -38,7 +38,7 @@ methods and budgets: [`benchmark/BASELINES.md`](benchmark/BASELINES.md). Interva
 
 | You have | Our advice |
 |---|---|
-| About 5 tiles | Fine-tune SAM 3 with its released recipe, or use LoRA, or leave it alone. Do not tune thresholds. |
+| About 5 tiles | Use the fine-tune or LoRA only if the tiles show every class well. Otherwise label more, or leave SAM 3 alone. Do not tune thresholds. |
 | About 25 tiles | Train LoRA in every block, on all the tiles. |
 | About 200 tiles | Try both: LoRA, and the fine-tune combined with a small network. |
 | Classes you could not label | Keep the original model and let it decide those classes. |
@@ -77,7 +77,8 @@ The other `paper*` folders and the `*_RESULTS.md` files come from earlier stages
 ## Limits to know about
 
 - SAM 3 was studied in full. On CLIP we repeated only the main methods.
-- The results with 5 tiles rest on three random sets of tiles, and three sets can mislead.
+- Five tiles are a risk. On seven further random sets, the fine-tune and LoRA gained on Potsdam, Vaihingen and UAVid in every set, and lost about five points on average on LoveDA and DLRSD ([scorecard](results/five_draws/SCORECARD.md)). The main tables use the first three sets.
+- The results with 25 and 200 tiles for the adapted models rest on three random sets.
 - "Equal labels" means equal *training* labels. The learning rates for CLIP were chosen with 30 extra labelled tiles per dataset.
 - We counted labelled tiles, not hours of labelling work.
 

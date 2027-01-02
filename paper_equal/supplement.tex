@@ -35,6 +35,7 @@
 \input{numbers_clip}
 \input{numbers_oem}
 \input{numbers_memory}
+\input{numbers_five}
 \graphicspath{{./}{../docs/}}
 \providecommand{\cnBatchPub}{50}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -1831,6 +1832,23 @@ memory leads the fine-tune with deferral on the labelled classes on LoveDA only 
 \input{tab_memory_full}
 \input{tab_memory_held}
 
+\section{Five tiles: seven further draws}
+\label{sec:s_five}
+\paragraph{What was predicted} The main comparison uses three draws. We fixed seven predictions (\texttt{predict\_five\_draws.md}) and then trained the fine-tune and LoRA with 5 tiles on draws 4 to 10, with the recorded code, settings and
+seed rule. Before that, both had to repeat a recorded Potsdam score within 1.5 points, and did. The main interval here resamples draws as well as scenes.
+
+\paragraph{Results} Table~\ref{tab:s_five} gives every draw. Three predictions held: the fine-tune and LoRA each beat the zero-label model on at least three datasets, and LoRA is at most half a point behind the fine-tune on at least three.
+Three failed. The fine-tune was to lose at most 1.5 points on LoveDA; its change was \fvFTLove{} \fvFTLoveCI. It was to beat the tuned rule on four datasets; it did on \nw{\fvVfive}. Its gain was to stay within two points of draws 1 to 3 on four
+datasets; it did on \nw{\fvVsix}: on DLRSD it went from \fvOldFTDlr{} to \fvFTDlr. On Potsdam, Vaihingen and UAVid both adapted models are also clearly above the tuned rule and the frozen memory on the new draws.
+
+\paragraph{Cause} No fault was found in the code: retraining a recorded draw of DLRSD and of LoveDA through the new script came within 0.3 points of the record. The split by class that follows was made after the scores and is not a test. On DLRSD five tiles contain no pixel of \fvAbsLo{} to \fvAbsHi{} of the \fvDlrClasses{} classes. On the new
+draws these classes contribute \fvFTDlrAbs{} points to the fine-tune's mean change and the labelled ones \fvFTDlrLab{} (LoRA: \fvLRDlrAbs{} and \fvLRDlrLab). On LoveDA every class is present, but \cls{barren} can be very rare: in \nw{\fvBarN} of the seven draws it
+has at most \fvBarShare\% of the labelled pixels and the fine-tune changes its IoU by \fvBarLo{} to \fvBarHi{} points. Deferral was not tried on these classes.
+
+\paragraph{Not tested} The remaining prediction compared the adapted models with learned words, which did not run on the new draws. Repeating the recorded Potsdam run gave a score 1.8 points lower, outside the limit of 1.5. Six more trainings with the same seed, three with the original
+code, all came within 0.5 points of the record, so the low score is one outlier in eight trainings. In it, the learned vector of one word, \cls{tree}, stopped growing early. We have not found out why.
+\input{tab_five}
+
 \section{Predictions that failed}
 \label{sec:s_failed}
 We predicted that the frozen model fused with a network would beat fine-tuning at 25 tiles, at 200 tiles and against
@@ -1878,7 +1896,7 @@ never-labelled unit, deferring every pairwise comparison with a never-labelled c
 the pixel's decision, and predicted that it would beat deferral in H on three datasets and reach half of the
 hindsight mixture's room; it changed H by \tgPairLo{} to \tgPairHi{} and did neither. We predicted that the frozen memory's gain on LoveDA
 with five tiles would hold on new draws; it became a loss. We also predicted that with 25 tiles the memory would beat the tuned rule on four datasets; it did on
-\nw{\fmTunedN} (Sec.~\ref{sec:s_memory}). The cause of
+\nw{\fmTunedN} (Sec.~\ref{sec:s_memory}). With five tiles on new draws, three of six tested predictions about the fine-tune and LoRA failed (Sec.~\ref{sec:s_five}). The cause of
 each failure is written in the released results; for the failures from the three-seed study on, no code fault was found. In each case the pre-registered consequence was applied, and no second variant was tried on the same
 unit.
 
