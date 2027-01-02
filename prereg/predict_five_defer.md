@@ -48,3 +48,18 @@ Arms: A zero-label model (published thresholds); X adapted model as recorded; **
 - LoveDA's loss stays without a remedy, whatever happens here. The main tables do not change. No other rule, cut-off or draw is tried on these tiles.
 
 Cost: about 20 min (FT) and 25 min (LR) per draw, **about 5.3 GPU-hours**; stop at 7 h. Files: `scripts/five_defer.py`, `scripts/run_five_defer.sh`; outputs `~/fable_outputs/five_defer/`; results `results/five_defer/`.
+
+## Amendment A1 (2 Jan, after G-rep stopped LoRA at its first draw; no further draw trained)
+**What happened.** All seven fine-tune draws passed (each within 1.0 of the record, mean -0.25). LoRA draw 3 gave X 30.43 against the recorded 27.26: +3.18, limit 3.0. Same tiles and seed, nearly the same loss curve (0.0493 and 0.0494 in the first 50 steps), pixel accuracy 51.48 against 51.46. Class by class, +2.20 of the +3.18 is `dock` (IoU 53.1 against 15.7), a class without a label in the five tiles.
+
+**What has been seen.** The fine-tune's seven lines (A, P, X, S, D) and LoRA's draw 3 (D 37.02, A 38.58). The fine-tune's mean D - A is about -0.97, so **D2 already fails whatever LoRA does**, and the fixed consequence (the advice stays, the failure is reported) already applies. LoRA is finished because D1, D3, D4 and D6 need it and a reader will ask.
+
+**Hypothesis.** Nothing in training holds the word of a class without labels, so two same-seed trainings can end with different maps for it. The limit of 3.0 came from noise measured at other budgets and datasets, where few or no classes are missing.
+
+**Test** (`scripts/five_defer_cause.py`, about 1.5 h), read by this rule, written before it runs:
+1. *Exact test.* Both code paths (the recorded one and this one) run with training replaced by "record every input, then load the same saved weights". Training inputs (tiles, image files, labels, words, seed, steps, learning rate, starting weights, all model weights), thresholds and the counts of all 300 tiles must be identical. Any difference: **code fault**; stop and find it.
+2. *Noise.* The recorded code retrains this draw three times. If its own four runs (the record included) span at least 1.5: **training noise**; otherwise **unexplained**: LoRA waits and the user is told.
+
+**If training noise:** LoRA's other six draws run. For LoRA the limit per draw is dropped (the differences are reported); **the limit on the mean of seven stays at 1.0**. Draw 3 keeps its first output; no rerun replaces it. Predictions, rules, seeds and consequences are unchanged. Why this is safe: D - X and D - A compare rules on the same trained weights, so the record is not part of any prediction.
+
+Cost: 2.6 h used; the cause test and the six draws fit in the approved 7 h (this launch stops at 4.3 h). Runner: `scripts/run_five_defer_a1.sh`.

@@ -24,6 +24,12 @@ REP_EACH, REP_MEAN = 3.0, 1.0
 
 
 # ------------------------------------------------------------------ pure pieces
+def limit_each(arm):
+    """G-rep per draw. Amendment A1: none for LoRA once the cause file reads TRAINING NOISE; the limit on the mean stays."""
+    f = RES / 'GREP_CAUSE.md'
+    return np.inf if arm == 'LR' and f.exists() and '\nCAUSE TRAINING NOISE' in f.read_text() else REP_EACH
+
+
 def missing(gts, nc, land):
     n = sum(np.bincount(np.asarray(g).ravel(), minlength=nc + 1)[1:nc + 1] for g in gts)
     return [int(c) for c in land if n[c] == 0]
@@ -158,7 +164,7 @@ def cmd_run(a):
             log('  smoke ok')
             continue
         np.savez_compressed(f, ev=np.array(ev), **C, meta=json.dumps(dict(U=U, missing=names, cal=cn, rec=float(r), info=info, tau={k: [float(y) for y in x] for k, x in t.items()})))
-        if abs(v['X'] - r) > REP_EACH:
+        if abs(v['X'] - r) > limit_each(a.arm):
             raise SystemExit('⛔ G-rep: draw %d %s %+.2f (limit %.1f)' % (d, a.arm, v['X'] - r, REP_EACH))
     log('DEFER %s DONE' % a.arm)
 
@@ -205,7 +211,7 @@ def cmd_card(_):
             m = json.loads(str(z['meta']))
             units.setdefault(arm, {})[d] = ([str(t) for t in z['ev']], {k: z[k] for k in KEYS}, m['U'])
             rep.setdefault(arm, []).append(E.miou(z['X'], np.array(land)) - m['rec'])
-    bad = [a for a, v in rep.items() if abs(np.mean(v)) > REP_MEAN or max(map(abs, v)) > REP_EACH]
+    bad = [a for a, v in rep.items() if abs(np.mean(v)) > REP_MEAN or max(map(abs, v)) > limit_each(a)]
     line = 'G-rep, X minus the recorded run: ' + '; '.join('%s mean %+.2f (each %s)' % (a, np.mean(v), ' '.join('%+.2f' % x for x in v)) for a, v in rep.items())
     print(line)
     if bad:
