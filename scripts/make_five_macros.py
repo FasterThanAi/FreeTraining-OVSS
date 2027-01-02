@@ -57,6 +57,22 @@ def build():
     need(min(w)[1] == 'loveda', 'the worst fine-tune draw is on LoveDA')
     M['fvVfive'] = str(sum(n(d, 'FT-P_C')['two'][0] > 0 for d, _ in DS))
     M['fvVsix'] = str(sum(abs(n(d, 'FT-P_A')['est'] - n(d, 'FT-P_A', 'old')['est']) <= 2 for d, _ in DS))
+    # deferral on the classes missing from the five DLRSD tiles (prereg/predict_five_defer.md)
+    F, Y = load('results/five_defer/five_defer.json'), load('results/five_defer/why.json')
+    need({v['id']: v['ok'] for v in F['verdicts']} == dict(D1=True, D2=False, D3=False, D4=False, D5=True, D6=True), 'D1, D5, D6 held; D2, D3, D4 failed')
+    for a in ('FT', 'LR'):
+        q = F['results'][a]
+        for p, s in (('D-X', 'Rep'), ('D-A', 'Net')):
+            M['fd%s%s' % (a, s)], M['fd%s%sCI' % (a, s)] = sg(q[p]['all']['est']), iv(q[p]['all'])
+        M['fd%sLab' % a], M['fd%sLabCI' % a], M['fd%sMiss' % a] = sg(q['D-X']['lab']['est']), iv(q['D-X']['lab']), sg(q['D-A']['miss']['est'])
+        need(q['D-X']['all']['two'][0] > 0 and q['D-X']['all']['pos'] == 7, 'deferral repairs on every draw')
+        need(q['D-A']['all']['est'] < 0 and q['D-A']['all']['two'][1] > 0, 'no gain over the zero-label model, interval contains zero')
+        for k, s in (('adapt', 'Adapt'), ('keep', 'Keep')):
+            M['fd%sPart%s' % (a, s)] = sg(Y[a]['parts'][k])
+    need(Y['FT']['parts']['threshold'] == Y['LR']['parts']['threshold'], 'the threshold part is shared')
+    M['fdPartThr'], M['fdFalse'] = sg(Y['FT']['parts']['threshold']), '%.0f' % Y['FT']['lab_to_missing']['A']
+    M['fdLRrepMax'] = '%.1f' % max(abs(x) for x in F['rep']['LR'])
+    M['fdLRNetB'], M['fdLRRepB'] = (sg(Y['LR']['without_first_draw'][k]) for k in ('D-A', 'D-X'))
     return M
 
 

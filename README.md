@@ -77,7 +77,7 @@ The other `paper*` folders and the `*_RESULTS.md` files come from earlier stages
 ## Limits to know about
 
 - SAM 3 was studied in full. On CLIP we repeated only the main methods.
-- Five tiles are a risk. On seven further random sets, the fine-tune and LoRA gained on Potsdam, Vaihingen and UAVid in every set, and lost about five points on average on LoveDA and DLRSD ([scorecard](results/five_draws/SCORECARD.md)). The main tables use the first three sets.
+- Five tiles are a risk. On seven further random sets, the fine-tune and LoRA gained on Potsdam, Vaihingen and UAVid in every set, and lost about five points on average on LoveDA and DLRSD ([scorecard](results/five_draws/SCORECARD.md)). The main tables use the first three sets. On DLRSD, letting the original model decide the classes that the five tiles miss recovers most of the loss but leaves no gain ([scorecard](results/five_defer/SCORECARD.md)).
 - The results with 25 and 200 tiles for the adapted models rest on three random sets.
 - "Equal labels" means equal *training* labels. The learning rates for CLIP were chosen with 30 extra labelled tiles per dataset.
 - We counted labelled tiles, not hours of labelling work.

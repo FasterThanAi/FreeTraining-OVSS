@@ -1843,9 +1843,19 @@ datasets; it did on \nw{\fvVsix}: on DLRSD it went from \fvOldFTDlr{} to \fvFTDl
 
 \paragraph{Cause} No fault was found in the code: retraining a recorded draw of DLRSD and of LoveDA through the new script came within 0.3 points of the record. The split by class that follows was made after the scores and is not a test. On DLRSD five tiles contain no pixel of \fvAbsLo{} to \fvAbsHi{} of the \fvDlrClasses{} classes. On the new
 draws these classes contribute \fvFTDlrAbs{} points to the fine-tune's mean change and the labelled ones \fvFTDlrLab{} (LoRA: \fvLRDlrAbs{} and \fvLRDlrLab). On LoveDA every class is present, but \cls{barren} can be very rare: in \nw{\fvBarN} of the seven draws it
-has at most \fvBarShare\% of the labelled pixels and the fine-tune changes its IoU by \fvBarLo{} to \fvBarHi{} points. Deferral was not tried on these classes.
+has at most \fvBarShare\% of the labelled pixels and the fine-tune changes its IoU by \fvBarLo{} to \fvBarHi{} points.
 
-\paragraph{Not tested} The remaining prediction compared the adapted models with learned words, which did not run on the new draws. Repeating the recorded Potsdam run gave a score 1.8 points lower, outside the limit of 1.5. Six more trainings with the same seed, three with the original
+\paragraph{Does deferral repair the DLRSD loss?} This question came from the loss on these same seven draws, so the test is not independent of it. We fixed six predictions (\texttt{predict\_five\_defer.md}), trained both models again on the same tiles, and applied main-text
+Eq.~(\ref{M-eq:defer}) with \(U\) the classes that have no pixel in the five tiles. Three held. Deferral raises both models on every draw: \fdFTRep{} \fdFTRepCI{} for the fine-tune and \fdLRRep{} \fdLRRepCI{} for LoRA. It keeps the missing classes near their zero-label level
+(\fdFTMiss{} and \fdLRMiss), which the rule nearly guarantees. LoRA stays ahead of the fine-tune. Three failed. Both models were to end at most half a point below the zero-label model; the fine-tune ends at \fdFTNet{} \fdFTNetCI. LoRA was to end clearly above it; it ends at \fdLRNet{} \fdLRNetCI.
+The labelled classes were to lose at most one point against the adapted model; they lose more, \fdFTLab{} \fdFTLabCI{} and \fdLRLab{} \fdLRLabCI. So with five DLRSD tiles deferral limits the damage and does not make adaptation pay.
+
+The saved counts show why; this was read after the scores. The zero-label model gives \fdFalse\% of the labelled pixels, all from classes that the tiles do show, to a missing class, and deferral keeps these errors. In points of land-cover mIoU, adaptation adds \fdFTPartAdapt{} (LoRA \fdLRPartAdapt) on the
+labelled classes, keeping those pixels costs \fdFTPartKeep{} (\fdLRPartKeep), and fitting thresholds on five tiles costs \fdPartThr. One check stopped this run: LoRA on draw 4 scored \fdLRrepMax{} points above its first training, outside the limit of 3. Given the same weights, both scripts returned identical counts on all 300 tiles,
+and four trainings with the first script and the same seed, the original included, varied by 1.9 points, above the 1.5 that we had set for calling it training noise. Most of the difference is one missing class, \cls{dock}, whose IoU was 53 in this run and 12 to 18 in the other four. We kept the run. Without that draw LoRA's
+two differences are \fdLRRepB{} and \fdLRNetB, and the conclusion is the same.
+
+\paragraph{Not tested} The remaining prediction of the first plan compared the adapted models with learned words, which did not run on the new draws. Repeating the recorded Potsdam run gave a score 1.8 points lower, outside the limit of 1.5. Six more trainings with the same seed, three with the original
 code, all came within 0.5 points of the record, so the low score is one outlier in eight trainings. In it, the learned vector of one word, \cls{tree}, stopped growing early. We have not found out why.
 \input{tab_five}
 

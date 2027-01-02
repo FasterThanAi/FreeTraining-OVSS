@@ -405,18 +405,18 @@ mean of three draws. The horizontal line is the zero-label model; LoRA is in Tab
 
 Table~\ref{tab:ladder} compares the uses at 5, 25 and 200 tiles, and Fig.~\ref{fig:curves} shows the label curves. An adapted
 SAM~3 has the best mean in \tgBestWins{} of the \tgBestCells{} combinations of dataset and budget. With 25 and 200 tiles, the best adapted variant leads the closest non-adapted use by \tgLeadLo{} to \tgLeadHi{} points, and every interval is above zero.
-With 5 tiles this holds on three datasets, one of which, DLRSD, does not survive further draws (see below). On Potsdam textual inversion is level (\tgBestUnclear{} \tgBestUnclearCI), and on LoveDA no use helps. We picked the best variant after seeing the scores, but repeating the pick in every bootstrap sample
+With 5 tiles this holds on three datasets, one of which, DLRSD, does not survive further draws (see below). On Potsdam textual inversion is level (\tgBestUnclear{} \tgBestUnclearCI), and on LoveDA no use helps. We picked the best variant after seeing the scores; repeating the pick in every bootstrap sample
 gives the same \tgBestClear{} clear cells. LoRA alone is above every non-adapted use in \tgLRMeanN{} cells, clearly in \tgLRClearN, including all five datasets with 25 tiles. The gain grows with
 the budget: the best adapted model gains up to \rptgBestGainVHi{} points with 5 tiles, \rptgBestGainXXVLo{} to
 \rptgBestGainXXVHi{} with 25, and \rptgBestGainCCLo{} to \rptgBestGainCCHi{} with 200.
 
 \paragraph*{Five tiles}
-Can five tiles do anything useful? If SAM~3 stays frozen, mostly not. The tuned rule falls below the zero-label
+If SAM~3 stays frozen, five tiles help little. The tuned rule falls below the zero-label
 model on \nw{\eqTunedNegV} datasets, because a rare class has too few pixels to set its threshold. The network alone falls below it
 on all five. Adaptation is better, but not safe. We repeated the fine-tune and LoRA on seven new draws (supplement Table~\ref{tab:s_five}). On Potsdam, Vaihingen and UAVid
 both gain on all seven, by \rpfvGainLo{} to \rpfvGainHi{} points on average. On LoveDA and DLRSD both lose about five points, intervals below zero.
-The likely reason is that five tiles show too little. On DLRSD they miss \fvAbsLo{} to \fvAbsHi{} of the \fvDlrClasses{} classes completely, and these account for the whole loss. On LoveDA, \cls{barren} loses \fvBarLoR{} to \fvBarHiR{} IoU points
-in \nw{\fvBarN} of the seven draws; in each, it fills under 4\% of the labelled pixels.
+The likely reason is that five tiles show too little. On DLRSD they miss \fvAbsLo{} to \fvAbsHi{} of the \fvDlrClasses{} classes completely, and these account for the whole loss; deferral (Sec.~\ref{sec:unlab}) recovers most of it but leaves no gain (supplement Sec.~\ref{sec:s_five}). On LoveDA, \cls{barren} loses \fvBarLoR{} to \fvBarHiR{} IoU points
+in \nw{\fvBarN} draws, where it fills under 4\% of the labelled pixels.
 
 \paragraph*{Twenty-five tiles}
 With 25 tiles, adaptation pulls ahead. Even the plain fine-tune beats the tuned rule by \rpftPCXXVLo{} to \rpftPCXXVHi{} points,
